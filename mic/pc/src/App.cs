@@ -332,7 +332,9 @@ namespace SabaijaiMic
         // ---------- ชิ้นส่วนช่วยสร้าง ----------
         static Label Lbl(Control parent, string t, Font f, Color c, int x, int y, int w, int h, ContentAlignment al = ContentAlignment.TopLeft)
         {
-            var l = new Label { Text = t, Font = f, ForeColor = c, Location = new Point(x, y), Size = new Size(w, h), TextAlign = al, AutoEllipsis = true };
+            // ภาษาไทยมีสระ/วรรณยุกต์เหนือบรรทัด → เผื่อที่บน-ล่าง และจัดกลางแนวตั้งสำหรับบรรทัดเดียว
+            if (h <= 34 && al == ContentAlignment.TopLeft) al = ContentAlignment.MiddleLeft;
+            var l = new Label { Text = t, Font = f, ForeColor = c, Location = new Point(x, y - 3), Size = new Size(w, h + 6), TextAlign = al, AutoEllipsis = true };
             var card = parent as Card; l.BackColor = card != null ? card.Fill : parent.BackColor;
             parent.Controls.Add(l); return l;
         }
@@ -354,9 +356,9 @@ namespace SabaijaiMic
             var logo = new Panel { Location = new Point(Pad, 18), Size = new Size(40, 40), BackColor = Theme.Bg };
             logo.Paint += (s, e) => MicGlyph.Draw(e.Graphics, new RectangleF(0, 0, 39, 39), Theme.Green);
             Controls.Add(logo);
-            Lbl(this, "ไมค์มือถือ", Theme.F(18f, FontStyle.Bold), Theme.Ink, Pad + 50, 14, 220, 34);
-            Lbl(this, "ใช้มือถือเป็นไมโครโฟนของคอมเครื่องนี้", Theme.F(9.5f), Theme.Soft, Pad + 52, 44, 320, 20);
-            verPill = new Pill { Location = new Point(Pad + 200, 22), BackColor = Theme.Bg }; verPill.Set("v" + Proto.Version, Theme.Gray, Theme.Soft, Color.Empty); Controls.Add(verPill);
+            Lbl(this, "ไมค์มือถือ", Theme.F(18f, FontStyle.Bold), Theme.Ink, Pad + 50, 12, 150, 34);
+            Lbl(this, "ใช้มือถือเป็นไมโครโฟนของคอมเครื่องนี้", Theme.F(9.5f), Theme.Soft, Pad + 52, 46, 420, 20);
+            verPill = new Pill { Location = new Point(Pad + 204, 20), BackColor = Theme.Bg }; verPill.Set("v" + Proto.Version, Theme.Gray, Theme.Soft, Color.Empty); Controls.Add(verPill);
             netPill = new Pill { BackColor = Theme.Bg }; Controls.Add(netPill);
 
             // แถบแจ้ง (ติดตั้ง/อัปเดต)
@@ -402,7 +404,7 @@ namespace SabaijaiMic
             qr = new PictureBox { Size = new Size(236, 236), Location = new Point((rw - 236) / 2, 70), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White, Cursor = Cursors.Hand };
             qr.Click += (s, e) => ZoomQr();
             pairCard.Controls.Add(qr);
-            Lbl(pairCard, "🔍 คลิกที่ QR เพื่อขยายเต็มจอ", Theme.F(9f), Theme.Faint, 22, 310, rw - 44, 18, ContentAlignment.MiddleCenter);
+            Lbl(pairCard, "คลิกที่ QR เพื่อขยายเต็มจอ", Theme.F(9f), Theme.Faint, 22, 310, rw - 44, 18, ContentAlignment.MiddleCenter);
             Lbl(pairCard, "หรือพิมพ์รหัสนี้ในแอป (ใช้ได้แม้อยู่คนละที่)", Theme.F(9.5f), Theme.Soft, 22, 340, rw - 44, 20);
             codeBox = new CodeBoxes { Location = new Point(22, 366), Size = new Size(rw - 44, 54), BackColor = Theme.Card }; pairCard.Controls.Add(codeBox);
             codeSub = Lbl(pairCard, "", Theme.F(9f), Theme.Soft, 22, 428, rw - 150, 22, ContentAlignment.MiddleLeft);
@@ -469,7 +471,7 @@ namespace SabaijaiMic
                 string via = a.Via == "usb" ? "สาย USB" : a.Via == "hotspot" ? "ฮอตสปอตมือถือ" : (a.Via == "net" || !a.Link.Local) ? "อินเทอร์เน็ต" : "Wi-Fi";
                 stTitle.Text = a.Paused ? "พักไว้ — มือถือใช้ไมค์กับแอปอื่นอยู่" : a.Muted ? "มือถือปิดเสียงชั่วคราว" : "กำลังรับเสียงจากมือถือ";
                 stTitle.ForeColor = state == 1 ? Theme.GreenDark : Theme.Amber;
-                stSub.Text = "📱 " + a.PhoneName;
+                stSub.Text = a.PhoneName;
                 viaPill.Set("ทาง " + via, state == 1 ? Theme.GreenSoft : Theme.AmberSoft, state == 1 ? Theme.GreenDark : Theme.Amber, Color.Empty);
                 viaPill.Visible = true; viaPill.Location = new Point(stCard.Width - 22 - viaPill.Width, 52);
                 stHint.Text = cable ? "โปรแกรมอื่น (Zoom, Discord, อัดเสียง, พิมพ์ด้วยเสียง) ได้ยินเสียงนี้ทางไมค์ \"CABLE Output\" — ถ้าตั้งเป็นไมค์หลักแล้วไม่ต้องเลือกอะไร"
@@ -518,9 +520,9 @@ namespace SabaijaiMic
             foreach (var p in eng.S.phones.ToArray())
             {
                 bool live = act != null && act.PhoneId == p.id;
-                var row = new Card { Size = new Size(phoneList.Width - 26, 46), Radius = 12, Fill = live ? Theme.GreenSoft : Theme.Gray, Line = Color.Empty, BackColor = Theme.Card, Margin = new Padding(6, 3, 0, 3) };
-                Lbl(row, (live ? "🟢  " : "📱  ") + p.name, Theme.F(10.5f, FontStyle.Bold), Theme.Ink, 12, 4, row.Width - 120, 22);
-                Lbl(row, live ? "กำลังใช้อยู่" : "ใช้ล่าสุด " + p.last, Theme.F(8.5f), Theme.Soft, 14, 24, row.Width - 120, 18);
+                var row = new Card { Size = new Size(phoneList.Width - 26, 50), Radius = 12, Fill = live ? Theme.GreenSoft : Theme.Gray, Line = Color.Empty, BackColor = Theme.Card, Margin = new Padding(6, 3, 0, 3) };
+                Lbl(row, p.name, Theme.F(10.5f, FontStyle.Bold), Theme.Ink, 14, 5, row.Width - 120, 20);
+                Lbl(row, live ? "กำลังใช้อยู่" : "ใช้ล่าสุด " + p.last, Theme.F(8.5f), live ? Theme.GreenDark : Theme.Soft, 14, 26, row.Width - 120, 16);
                 string id = p.id, nm = p.name;
                 Btn(row, "ลบ", BtnKind.Danger, row.Width - 72, 8, 60, 30, (s, e) => {
                     if (MessageBox.Show("ลบ \"" + nm + "\" ออก?\nมือถือเครื่องนี้จะใช้เป็นไมค์ไม่ได้ จนกว่าจะกดอนุญาตใหม่", Program.AppName, MessageBoxButtons.YesNo) == DialogResult.Yes) eng.RemovePhone(id);
