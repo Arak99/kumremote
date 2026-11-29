@@ -397,7 +397,7 @@ namespace SabaijaiMic
             micPill = new Pill { Location = new Point(170, 70), BackColor = Theme.Card }; setCard.Controls.Add(micPill);
             Lbl(setCard, "Chrome / Edge", Theme.F(10.5f, FontStyle.Bold), Theme.Ink, 22, 116, 150, 24);
             brPill = new Pill { Location = new Point(170, 114), BackColor = Theme.Card }; setCard.Controls.Add(brPill);
-            brBtn = Btn(setCard, "แก้ให้", BtnKind.Secondary, ColL - Pad - 182, 110, 160, 34, (s, e) => FixBrowsers());
+            brBtn = Btn(setCard, "แก้ให้", BtnKind.Primary, ColL - Pad - 132, 110, 110, 34, (s, e) => FixBrowsers());
             micBtn = Btn(setCard, "ตั้งเป็นไมค์หลัก", BtnKind.Secondary, ColL - Pad - 182, 66, 160, 34, (s, e) => { try { AudioDevices.MakeCableDefaultMic(); tick = 0; } catch { } });
 
             // ---- ขวา: ต่อมือถือ ----
@@ -539,9 +539,9 @@ namespace SabaijaiMic
             else if (def) micPill.Set("✓ ไมค์มือถือ", Theme.GreenSoft, Theme.GreenDark, Color.Empty);
             else micPill.Set("ยังเป็นไมค์ตัวอื่น", Theme.AmberSoft, Theme.Amber, Color.Empty);
             micBtn.Visible = cable && !def;
-            if (brPending) brPill.Set("ปิด " + (brNeed == "" ? "เบราว์เซอร์" : brNeed) + " แล้วจะแก้ให้เอง", Theme.AmberSoft, Theme.Amber, Color.Empty);
+            if (brPending) brPill.Set("ปิด " + (brNeed == "" ? "เบราว์เซอร์" : brNeed) + " แล้วแก้ให้เอง", Theme.AmberSoft, Theme.Amber, Color.Empty);
             else if (brNeed == "") brPill.Set("✓ ใช้ไมค์หลักของคอม", Theme.GreenSoft, Theme.GreenDark, Color.Empty);
-            else brPill.Set(brNeed + " เลือกไมค์ตัวอื่นไว้", Theme.AmberSoft, Theme.Amber, Color.Empty);
+            else brPill.Set(brNeed + " ใช้ไมค์ตัวอื่นอยู่", Theme.AmberSoft, Theme.Amber, Color.Empty);
             brBtn.Visible = brNeed != "" && !brPending;
             autoT.Enabled = installed; if (installed && tick % 20 == 1) autoT.Checked = autoOn;
         }
