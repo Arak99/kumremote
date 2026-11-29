@@ -3,7 +3,7 @@ using System; using System.IO; using System.Text; using System.Threading; using 
 class FakePc {
   static void Main(string[] a) {
     // เฉพาะคอมจำลองบน Linux (mono อ่านใบรับรองของเครื่องทดสอบไม่ได้) — โปรแกรมจริงตรวจใบรับรองตามปกติ
-    System.Net.ServicePointManager.ServerCertificateValidationCallback = (o, c, ch, e) => true;
+    System.Net.ServicePointManager.ServerCertificateValidationCallback = (o1, c1, ch1, e1) => true;
     string dir = a[0]; int secs = int.Parse(a[1]); Directory.CreateDirectory(dir);
     File.WriteAllText(Path.Combine(dir, "settings.json"), "{\"pc\":\"e2e0e2e0e2e0e2e0\",\"key\":\"" + new string('k', 16) + "0123456789abcdef" + "\",\"name\":\"FAKE-PC\"}", Encoding.UTF8);
     var e = new Engine(dir); e.AskApprove = n => { Console.WriteLine("ASK " + n); return true; };
