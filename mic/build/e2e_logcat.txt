@@ -1,13 +1,14 @@
 --------- beginning of main
-11-29 10:54:51.451  2377  2490 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
-11-29 10:54:53.555  2377  2490 I SBJMIC_E2E: ask ok=true msg=null
-11-29 10:54:57.880  2377  2490 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
-11-29 10:55:09.881  2377  2490 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
-11-29 10:55:11.790  2377  2490 I SBJMIC_E2E: code=108359
-11-29 10:55:11.985  2377  2490 I SBJMIC_E2E: lookup p=FAKE-PC err=null
-11-29 10:55:15.504  2377  2490 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
-11-29 10:55:30.504  2377  2490 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
-11-29 10:55:36.382  2377  2490 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
-11-29 10:55:42.608  2377  2490 I SBJMIC_E2E: paused=true status=🎤 FAKE-PC ได้ยินแล้ว
-11-29 10:55:42.613  2377  2490 I SBJMIC_E2E: other read=1600
-11-29 10:55:44.917  2377  2490 I SBJMIC_E2E: resumed=true connected=true running=true
+11-29 11:19:13.357  2335  2489 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
+11-29 11:19:15.645  2335  2489 I SBJMIC_E2E: ask ok=true msg=null
+11-29 11:19:19.888  2335  2489 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
+11-29 11:19:31.888  2335  2489 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
+11-29 11:19:33.825  2335  2489 I SBJMIC_E2E: code=124572
+11-29 11:19:34.149  2335  2489 I SBJMIC_E2E: lookup p=FAKE-PC err=null
+11-29 11:19:37.931  2335  2489 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
+11-29 11:19:52.934  2335  2489 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
+11-29 11:19:58.918  2335  2489 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
+11-29 11:20:05.213  2335  2489 I SBJMIC_E2E: paused=true status=🎤 FAKE-PC ได้ยินแล้ว
+11-29 11:20:05.218  2335  2489 I SBJMIC_E2E: other read=1600
+11-29 11:20:07.539  2335  2489 I SBJMIC_E2E: resumed=true connected=true running=true
+11-29 11:20:18.158  2335  2489 I SBJMIC_E2E: waiting status=ยังต่อ OFF-PC ไม่ได้ — ลองใหม่เองอยู่ running=true connected=false recordings=0
