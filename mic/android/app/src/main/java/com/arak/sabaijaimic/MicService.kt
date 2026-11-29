@@ -173,6 +173,8 @@ class MicService : Service() {
         val out48 = ShortArray(960); val relayBuf = ShortArray(960); var relayFill = 0
         val st = Proto.AdpcmState(); var seq = 0; var openFails = 0
         while (!stopping) {
+            // ใช้ไมค์เฉพาะตอนต่อคอมติดแล้ว — ระหว่างรอต่อ/คอมรีสตาร์ท ไมค์ว่างให้แอปอื่นใช้ (v1.2)
+            if (!MicState.connected) { MicState.level = 0f; Thread.sleep(150); continue }
             if (otherAppMic) { setPaused(true); Thread.sleep(200); continue }
             if (MicState.paused) { Thread.sleep(600); if (otherAppMic) continue; setPaused(false) }
             val opened = openRecorder()
@@ -189,7 +191,7 @@ class MicService : Service() {
             try {
                 mySession = rec.audioSessionId
                 rec.startRecording()
-                while (!stopping && !otherAppMic && !MicService.restartRecorder) {
+                while (!stopping && !otherAppMic && !MicService.restartRecorder && MicState.connected) {
                     var got = 0
                     while (got < chunk && !stopping) { val n = rec.read(buf, got, chunk - got); if (n < 0) throw IllegalStateException("read $n"); got += n }
                     if (stopping) break

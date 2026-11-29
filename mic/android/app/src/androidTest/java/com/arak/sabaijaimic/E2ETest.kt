@@ -106,4 +106,18 @@ class E2ETest {
         assertTrue("ไม่กลับมาส่งต่อเอง", resumed && MicState.connected && MicState.running)
         MicService.stop(ctx); Thread.sleep(1500)
     }
+
+    @Test fun f_noMicHeldWhileWaitingForPc() {
+        // คอมปิด/รีสตาร์ท: ใส่คอมที่ไม่มีอยู่จริง → แอปต้องลองต่อเรื่อยๆ แต่ไม่จองไมค์
+        val s = Store(ctx); s.pcs = emptyList()
+        s.upsert(PcInfo("0f0f0f0f0f0f0f0f", "z".repeat(32), "OFF-PC", listOf("10.0.2.99")))
+        front(); MicService.start(ctx)
+        Thread.sleep(6000)
+        val am = ctx.getSystemService(android.media.AudioManager::class.java)
+        val cfgs = am.activeRecordingConfigurations
+        log("waiting status=${MicState.status} running=${MicState.running} connected=${MicState.connected} recordings=${cfgs.size}")
+        assertTrue(MicState.running && !MicState.connected)
+        assertEquals("ระหว่างรอต่อคอม ต้องไม่จองไมค์", 0, cfgs.size)
+        MicService.stop(ctx); Thread.sleep(1500)
+    }
 }
