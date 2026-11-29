@@ -1,0 +1,5 @@
+โฟลเดอร์ "ไมค์มือถือ" (Arak Lab Tools #05) — ใช้มือถือ Android เป็นไมค์ของคอม Windows
+index.html = หน้าโหลด (https://arak99.github.io/kumremote/mic/)
+ไมค์มือถือ_vX.Y.apk = แอปมือถือ · ไมค์มือถือ_vX.Y.exe = โปรแกรมคอม (สร้างเองโดย GitHub Actions จาก android/ และ pc/)
+android/ = โค้ดแอป · pc/ = โค้ดโปรแกรมคอม (+ test/) · build/ = บันทึกการสร้าง/ทดสอบล่าสุด
+ตัวกลางตอนอยู่คนละที่: repo Arak99/sabaijai (v0.4 ขึ้นไป /mic/...)

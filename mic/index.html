@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ไมค์มือถือ — โหลดแอปและโปรแกรมคอม</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { --g:#16a34a; --ink:#1e1e28; --soft:#646473; --bg:#f4f6fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Leelawadee UI","Noto Sans Thai",system-ui,sans-serif; color:var(--ink); background:#fff; line-height:1.6; }
+  main { max-width:720px; margin:0 auto; padding:24px 18px 60px; }
+  h1 { font-size:28px; margin:8px 0 4px; display:flex; align-items:center; gap:12px; }
+  h1 img { width:48px; height:48px; }
+  .sub { color:var(--soft); margin:0 0 20px; }
+  .card { background:var(--bg); border-radius:18px; padding:18px 20px; margin:14px 0; }
+  .card h2 { margin:0 0 6px; font-size:21px; }
+  a.dl { display:block; text-align:center; background:var(--g); color:#fff; text-decoration:none; font-size:20px; font-weight:700; padding:16px; border-radius:14px; margin:12px 0 8px; }
+  a.dl.win { background:#2563eb; }
+  ol { padding-left:22px; margin:8px 0; } li { margin:4px 0; }
+  .note { font-size:14px; color:var(--soft); }
+  .ver { font-size:13px; color:var(--soft); text-align:center; margin-top:30px; }
+</style>
+</head>
+<body>
+<main>
+  <h1><img src="icon-192.png" alt="">ไมค์มือถือ</h1>
+  <p class="sub">ใช้มือถือ Android เป็นไมโครโฟนของคอม Windows — ต่อได้ทั้ง Wi-Fi, สาย USB, ฮอตสปอต หรืออยู่คนละที่ผ่านอินเทอร์เน็ต</p>
+
+  <div class="card">
+    <h2>📱 1. แอปในมือถือ (Android)</h2>
+    <a class="dl" id="apk" href="ไมค์มือถือ_v1.0.apk" download>โหลดแอป ไมค์มือถือ v1.0</a>
+    <ol>
+      <li>เปิดไฟล์ที่โหลด → ถ้ามือถือถาม "อนุญาตให้ติดตั้งแอปจากแหล่งนี้" ให้กดอนุญาต แล้วกดติดตั้ง</li>
+      <li>เปิดแอป → แตะ "เปิดไมค์ให้คอม" ครั้งแรกจะถามสิทธิ์ใช้ไมค์ ให้กดอนุญาต</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>💻 2. โปรแกรมในคอม (Windows 10/11)</h2>
+    <a class="dl win" id="exe" href="ไมค์มือถือ_v1.0.exe" download>โหลดโปรแกรมคอม ไมค์มือถือ v1.0</a>
+    <ol>
+      <li>ดับเบิลคลิกไฟล์ที่โหลด (ถ้า Windows ขึ้นจอน้ำเงิน "Windows protected your PC" ให้กด <b>More info → Run anyway</b> — เพราะโปรแกรมทำเอง ไม่ได้ซื้อใบรับรอง)</li>
+      <li>กด "ติดตั้งให้เลย" → Windows ถาม Yes 1 ครั้ง (ลงไมค์เสมือนฟรี VB-CABLE ให้เอง)</li>
+      <li>เสร็จแล้วโปรแกรมเปิดเองทุกครั้งที่เปิดคอม และตั้งให้เป็นไมค์หลักของคอมให้แล้ว</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>🔗 3. ต่อมือถือกับคอม (ครั้งแรกครั้งเดียว)</h2>
+    <p>ในแอปมือถือเลือกวิธีไหนก็ได้:</p>
+    <ol>
+      <li><b>สแกน QR</b> ที่ขึ้นบนจอโปรแกรมคอม</li>
+      <li><b>พิมพ์รหัส 6 หลัก</b> ที่ขึ้นบนจอคอม (อยู่คนละที่ก็ได้)</li>
+      <li><b>แตะชื่อคอม</b> ที่ขึ้นในแอปเอง (ถ้าอยู่ Wi-Fi / สาย USB / ฮอตสปอตเดียวกัน) แล้วกด "อนุญาต" ที่คอม</li>
+    </ol>
+    <p class="note">ครั้งต่อไปแค่เปิดแอปแล้วแตะ "เปิดไมค์ให้คอม" — แอปเลือกทางที่ดีที่สุดเอง (ทางตรงก่อน ไม่ได้ค่อยผ่านเน็ต) และต่อใหม่เองถ้าหลุด</p>
+    <p class="note">สาย USB: เสียบสาย → ตั้งค่ามือถือ → การเชื่อมต่อ → ฮอตสปอตและการปล่อยสัญญาณ → เปิด "USB tethering" (ไม่ต้องมี Wi-Fi หรือเน็ต)</p>
+  </div>
+
+  <p class="ver">ไมค์มือถือ v1.0 · Arak Lab Tools · ไมค์เสมือนโดย VB-Audio (vb-audio.com)</p>
+</main>
+</body>
+</html>

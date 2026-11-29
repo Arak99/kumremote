@@ -1,0 +1,90 @@
+# ไมค์มือถือ — สร้างแอป Android + โปรแกรม Windows, ทดสอบ, แล้วเอาไฟล์ใส่ mic/ ให้โหลดได้
+name: mic-build
+on:
+  push:
+    branches: [main]
+    paths: ["mic/android/**", "mic/pc/**", ".github/workflows/mic.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: mic-build, cancel-in-progress: false }
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: build
+        shell: bash
+        run: |
+          mkdir -p out
+          set -o pipefail
+          gradle -p mic/android --no-daemon testReleaseUnitTest assembleRelease 2>&1 | tee out/android_build_log.txt
+          V=$(grep -oP 'versionName = "\K[^"]+' mic/android/app/build.gradle.kts)
+          cp mic/android/app/build/outputs/apk/release/app-release.apk "out/ไมค์มือถือ_v$V.apk"
+          for f in mic/android/app/build/test-results/testReleaseUnitTest/*.xml; do cat "$f"; done > out/android_test_results.txt || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: android, path: out/ }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          New-Item -ItemType Directory -Force out | Out-Null
+          $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          $refs = "/r:System.Web.Extensions.dll", "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll", "/r:System.Net.Http.dll"
+          $src = Get-ChildItem mic/pc/src/*.cs | ForEach-Object { $_.FullName }
+          $ver = (Select-String -Path mic/pc/src/Proto.cs -Pattern 'Version = "([^"]+)"').Matches[0].Groups[1].Value
+          $exe = "out\ไมค์มือถือ_v$ver.exe"
+          $log = "out\windows_build_log.txt"
+          "== compile app v$ver ==" | Out-File $log -Encoding utf8
+          & $csc /nologo /codepage:65001 /optimize+ /platform:anycpu /target:winexe /win32icon:mic/pc/app.ico "/out:$exe" @refs @src 2>&1 | Out-File $log -Append -Encoding utf8
+          "exit=$LASTEXITCODE" | Out-File $log -Append -Encoding utf8
+          $core = "mic/pc/src/Proto.cs", "mic/pc/src/Engine.cs"
+          & $csc /nologo /codepage:65001 /target:exe /out:out\ProtoTest.exe /r:System.Web.Extensions.dll @core mic/pc/test/ProtoTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
+          & $csc /nologo /codepage:65001 /target:exe /out:out\EngineTest.exe /r:System.Web.Extensions.dll @core mic/pc/test/EngineTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
+          "== ProtoTest (Windows) ==" | Out-File $log -Append -Encoding utf8
+          & out\ProtoTest.exe 2>&1 | Out-File $log -Append -Encoding utf8
+          "== EngineTest กับตัวกลางจริง ==" | Out-File $log -Append -Encoding utf8
+          & out\EngineTest.exe "wss://sabaijai.arak-tattoo.workers.dev/mic/" "https://sabaijai.arak-tattoo.workers.dev/mic/code/" 2>&1 | Out-File $log -Append -Encoding utf8
+          "== เปิดโปรแกรมจริง 10 วินาที ==" | Out-File $log -Append -Encoding utf8
+          if (Test-Path $exe) {
+            $p = Start-Process -FilePath $exe -PassThru
+            Start-Sleep 10
+            if ($p.HasExited) { "FAIL app exited early code=$($p.ExitCode)" | Out-File $log -Append -Encoding utf8 } else { "PASS app still running after 10s" | Out-File $log -Append -Encoding utf8; Stop-Process -Id $p.Id -Force }
+            $d = Join-Path $env:LOCALAPPDATA "ไมค์มือถือ"
+            if (Test-Path "$d\settings.json") { "PASS settings.json created" | Out-File $log -Append -Encoding utf8 } else { "FAIL no settings.json" | Out-File $log -Append -Encoding utf8 }
+            Get-ChildItem $d -Filter "log_*.txt" | ForEach-Object { Get-Content $_.FullName } | Out-File $log -Append -Encoding utf8
+          }
+          Remove-Item out\ProtoTest.exe, out\EngineTest.exe -ErrorAction SilentlyContinue
+          Get-Content $log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: windows, path: out/ }
+  publish:
+    needs: [android, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: art }
+      - name: commit results
+        shell: bash
+        run: |
+          mkdir -p mic/build
+          cp art/*/*.txt mic/build/ 2>/dev/null || true
+          echo "android=${{ needs.android.result }} windows=${{ needs.windows.result }} run=${{ github.run_id }} sha=${{ github.sha }}" > mic/build/result.txt
+          if [ "${{ needs.android.result }}" = "success" ]; then rm -f mic/*.apk; cp art/android/*.apk mic/; fi
+          if ls art/windows/*.exe >/dev/null 2>&1; then rm -f mic/*.exe; cp art/windows/*.exe mic/; fi
+          git config user.name "mic-build"; git config user.email "actions@users.noreply.github.com"
+          git add mic
+          git commit -m "ไมค์มือถือ: ไฟล์ที่สร้างเสร็จ + ผลทดสอบ (${{ github.sha }})" || exit 0
+          git push
