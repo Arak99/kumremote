@@ -1,9 +1,12 @@
 --------- beginning of main
-11-29 08:48:34.007  2256  2506 I SBJMIC_E2E: ask ok=true msg=null
-11-29 08:48:38.048  2256  2506 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
-11-29 08:48:50.048  2256  2506 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
-11-29 08:48:52.375  2256  2506 I SBJMIC_E2E: code=991609
-11-29 08:48:52.704  2256  2506 I SBJMIC_E2E: lookup p=FAKE-PC err=null
-11-29 08:48:56.501  2256  2506 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
-11-29 08:49:11.501  2256  2506 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
-11-29 08:49:17.643  2256  2506 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
+11-29 10:50:21.645  2671  2744 I SBJMIC_E2E: ask ok=true msg=null
+11-29 10:50:25.962  2671  2744 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
+11-29 10:50:37.962  2671  2744 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
+11-29 10:50:40.049  2671  2744 I SBJMIC_E2E: code=220383
+11-29 10:50:40.405  2671  2744 I SBJMIC_E2E: lookup p=FAKE-PC err=null
+11-29 10:50:43.687  2671  2744 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
+11-29 10:50:58.687  2671  2744 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
+11-29 10:51:04.690  2671  2744 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
+11-29 10:51:10.909  2671  2744 I SBJMIC_E2E: paused=true status=🎤 FAKE-PC ได้ยินแล้ว
+11-29 10:51:10.914  2671  2744 I SBJMIC_E2E: other read=1600
+11-29 10:51:13.234  2671  2744 I SBJMIC_E2E: resumed=true connected=true running=true
