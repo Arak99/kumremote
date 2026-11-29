@@ -33,6 +33,7 @@
     2.10 (27/11/2026) เลือก "ใช้ตาในรูป" ได้ (ตัวละครที่มีตาอยู่แล้ว ตาจะไม่ขยับ) · ติ๊กตอนครอบรูป หรือกดปุ่มสลับในหน้าวาด (ต้อง KumWake v2.6)
     2.11 (27/11/2026) ตาจากรูปที่ขยับได้: ลากกรอบครอบตาในรูป (🔲 กรอบตา) แล้วบอร์ดจะตัดตาไปกะพริบ/เลื่อนมองเอง · หน้าครอบรูปเลือกโหมดตาได้ 3 แบบ (ต้อง KumWake v2.8)
     2.12 (27/11/2026) ทำตัวละครจากรูปให้ดีขึ้น: หน้าครอบรูปจัดตัวละครเต็มกรอบให้เอง · สีแต่ละช่องคมขึ้น (ใช้สีที่พบมากสุด ไม่เลอะที่ขอบ) · ลบพื้นหลังได้ดีขึ้น
+    2.38 (29/11/2026) "เปิดอยู่/สลีป ตั้งแต่…" = เวลาที่คอมเปลี่ยนสถานะครั้งแรกจริง (เดิมขึ้นเวลารายงานล่าสุด ทำให้เวลาเลื่อนไปเรื่อยๆ) · ถ้าข้ามวันบอกวันด้วย เช่น "เมื่อวาน 22:10"
     2.37 (28/11/2026) ธีมซากุระมีชีวิต: กลีบซากุระปลิว ประกายลอย แสงระยิบบนน้ำ หมอกลอยรอบเกาะ พระจันทร์เรือง (วาดเองในแอป ไฟล์เล็ก หยุดเองเมื่อสลับแอป · ธีมอื่นไม่เล่น)
     2.36 (28/11/2026) ธีมซากุระ: หน้าตั้งค่า/หน้าต่างถาม เปลี่ยนเป็นพื้นม่วงเข้ม ตัวหนังสือสว่าง (เดิมตัวหนังสือสีเข้มบนพื้นเข้ม อ่านไม่ออก)
     2.35 (28/11/2026) ธีมซากุระแบบใหม่ ทำตามภาพต้นแบบ: ภาพวาดจริงเป็นพื้นหลัง (ปราสาท พระจันทร์ ซากุระ เกาะลอย หมอก ทะเลสาบ วาดด้วย Gemini)
@@ -560,7 +561,7 @@
 </head>
 <body data-theme="cyber">
 <main>
-  <header><h1>สบายใจ <span class="ver">v2.37</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPad" aria-label="ทัชแพด ใช้มือถือแทนเมาส์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 2.5v6.5"/><path d="M6 9h12"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
+  <header><h1>สบายใจ <span class="ver">v2.38</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPad" aria-label="ทัชแพด ใช้มือถือแทนเมาส์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 2.5v6.5"/><path d="M6 9h12"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
 
   <section class="setup" id="setup">
     <h2>ตั้งค่าครั้งแรก</h2>
@@ -754,7 +755,7 @@ var NTFY = 'https://ntfy.sh/';
 var SBJ = window.KUM_RELAY || 'https://sabaijai.arak-tattoo.workers.dev';   // ตัวกลาง "สบายใจ" (หลัก) — ntfy เป็นตัวสำรอง
 var sbWs = null, sbLast = -1, sbOk = false, ntOk = false, sbFails = 0, sbTimer = null, sbPing = null, sbAt = 0;
 var KEY = 'kumremote_topic', PAD_KEY = 'kumremote_pad', PAD_AT = 'kumremote_pad_at';
-var topic = null, es = null, seen = {}, msgs = [], state = 'unknown', stateAt = 0, pending = null, lastStatusAsk = 0;
+var topic = null, es = null, seen = {}, msgs = [], state = 'unknown', stateAt = 0, stateSince = 0, pending = null, lastStatusAsk = 0;
 var scr = null, scrAt = 0, sliding = false;
 var want = { bri: null, dim: null, t: 0 }, briTimer = null, holdTimer = null, HOLD = 12000;   // ค่าที่ผู้ใช้เพิ่งเลือก (ยึดไว้จนบอร์ดตอบตรงกัน)   // ค่าจอตัวปลุกล่าสุดที่บอร์ดบอกมา {bri, dim}
 var $ = function (id) { return document.getElementById(id); };
@@ -895,7 +896,7 @@ function render() {
   $('status').setAttribute('data-s', v[0]);
   var shutP0 = pendNow().shut;   // v2.32 ข้อความบนจอ HUD
   $('big').textContent = shutP0 ? 'กำลังจะปิด…' : state === 'on' ? 'เปิดอยู่' : (state === 'off' || state === 'sleeping' || state === 'shuttingdown') ? 'สลีป / ปิดอยู่' : state === 'waking' ? 'กำลังปลุก…' : state === 'wakefail' ? 'ปลุกไม่ขึ้น' : state === 'noboard' ? 'ตัวปลุกไม่ตอบ' : 'กำลังเช็ค…';
-  $('since').textContent = (state === 'on' || state === 'off') && stateAt && !shutP0 ? 'ตั้งแต่ ' + hhmm(stateAt) : '';
+  $('since').textContent = (state === 'on' || state === 'off') && stateSince && !shutP0 ? 'ตั้งแต่ ' + sinceTxt(stateSince) : '';
   var small = stateAt ? 'ข้อมูลเมื่อ ' + hhmm(stateAt) + (stale() ? ' (นานแล้ว กำลังเช็คใหม่…)' : '') : ' ';
   if (state === 'wakefail') small = 'เช็คว่าคอมเสียบสายแลนและมีไฟเข้า แล้วลองอีกครั้ง';
   if (state === 'noboard') small = 'ตัวปลุกไม่ตอบกลับ แต่ยังรับคำสั่งได้ — กดปลุกคอมได้เลย';
@@ -940,7 +941,7 @@ function handle(m, live) {
   archAdd(m);
   if (msgs.length > 60) msgs.shift();
   if (live && /^(🌙|⏳|🧪)/.test((m.message || '').trim())) note(firstLine(m.message), 'ok');
-  if (c.state && m.time >= stateAt) { state = c.state; stateAt = m.time; }
+  if (c.state && m.time >= stateAt) { if (c.state !== state || !stateSince) stateSince = m.time; state = c.state; stateAt = m.time; if (live) saveSince(); }   // v2.38 "ตั้งแต่" = เวลาที่เปลี่ยนสถานะครั้งแรก ไม่ใช่รายงานล่าสุด
   if (c.kind === 'claude' && m.time >= claude.at) { claude = { mode: c.claude, at: m.time, title: firstLine((m.message || '').replace(/^🤖(✅|⚠️?)?\s*/, '').replace(/^(Claude\s*(กำลังทำงานบนคอม|ทำงานเสร็จ)|งานไม่สำเร็จ|งานใช้เวลานานเกิน หยุดไว้ก่อน)\s*:\s*/, '')) }; if (live && c.claude !== 'work') speak(c.claude === 'done' ? 'เสร็จแล้ว' : 'งานไม่สำเร็จ'); }
   var sm = /💡[^\n]*?(\d+)%[^\n]*?หรี่เอง:\s*(เปิด|ปิด)/.exec(m.message || '');
   if (sm && m.time >= scrAt) { scr = { bri: +sm[1], dim: sm[2] === 'เปิด' }; scrAt = m.time; if (want.bri === scr.bri) want.bri = null; if (want.dim === scr.dim) want.dim = null; }
@@ -957,6 +958,7 @@ function loadHistory() {
   var cut = Date.now() - 12 * 3600 * 1000;
   var a = fetch(SBJ + '/t/' + topic + '/sub?since=0&limit=200').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
     (j.messages || []).forEach(function (o) { if (o.ts >= cut) handle(sbMsg(o), false); });
+    sinceScan = (j.messages || []).slice().sort(function (x, y) { return x.ts - y.ts; }).map(function (o) { var c = classify(o.body || ''); return c.state ? { s: c.state, t: Math.floor(o.ts / 1000) } : null; }).filter(Boolean);   // v2.38 ใช้หาเวลาเปลี่ยนสถานะที่เก่ากว่า 12 ชม.
     if (j.last > sbLast) sbLast = j.last;
     return true;
   }).catch(function () { return false; });
@@ -966,10 +968,21 @@ function loadHistory() {
   }).catch(function () { return false; });
   return Promise.all([a, b]).then(function (r) {
     msgs.sort(function (x, y) { return x.t - y.t; });
+    fixSince(); saveSince();
     if (r[0] || r[1]) histReady = true;   // v2.25: รู้ประวัติจริงแล้วเท่านั้นถึงบอกว่า "ไม่มีคำสั่งค้าง"
     setNet(r[0] || r[1]); render(); renderScr();
   });
 }
+var sinceScan = [], SINCE_KEY = 'kumremote_since';
+function fixSince() {   // v2.38 หา "ตั้งแต่" ที่แท้จริง: ย้อนดูข้อความในตัวกลางทั้งหมด (ไม่ใช่แค่ 12 ชม.) แล้วใช้ค่าที่จำไว้ถ้ายังสถานะเดิมตลอด
+  if (!stateSince || (state !== 'on' && state !== 'off')) return;
+  var t = 0, changed = false;
+  for (var i = sinceScan.length - 1; i >= 0; i--) { if (sinceScan[i].t > stateAt) continue; if (sinceScan[i].s !== state) { changed = true; break; } t = sinceScan[i].t; }
+  if (t && t < stateSince) stateSince = t;
+  var mem = null; try { mem = JSON.parse(store(SINCE_KEY) || 'null'); } catch (e) {}
+  if (!changed && mem && mem.s === state && mem.t < stateSince) stateSince = mem.t;
+}
+function saveSince() { if ((state === 'on' || state === 'off') && stateSince) store(SINCE_KEY, JSON.stringify({ s: state, t: stateSince })); }
 function setNet(ok) {
   var n = $('net');
   if (ok === false && (sbOk || ntOk)) ok = true;
@@ -1204,6 +1217,12 @@ var CHAR_KEY = 'kumremote_char', claude = { mode: null, at: 0, title: '' }, list
 // จอบอร์ดจำลอง: วาดเหมือนจอ KumWake v2.0 (320x240)
 var BOARD_BTN = { x: 6, y: 184, w: 308, h: 52 };
 // v2.5: สถานะเก่าเกิน 15 นาที = ไม่แน่ใจแล้ว (เช่น ตัวปลุกส่งข้อความกลับไม่ได้) → ให้กดปลุกได้เสมอ
+function sinceTxt(t) {   // v2.38 ถ้าไม่ใช่วันนี้ บอกวันด้วย เช่น "เมื่อวาน 22:10" / "27/11 22:10"
+  var d = new Date(t * 1000), n = new Date(), y = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
+  if (d.toDateString() === n.toDateString()) return hhmm(t);
+  if (d.toDateString() === y.toDateString()) return 'เมื่อวาน ' + hhmm(t);
+  return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + hhmm(t);
+}
 function stale() { return !stateAt || Date.now() / 1000 - stateAt > 15 * 60; }
 function boardChrome(c, t) {
   var F = 'system-ui,"Noto Sans Thai","Leelawadee UI",sans-serif', now = new Date();
@@ -1218,7 +1237,7 @@ function boardChrome(c, t) {
   var shutP = pendNow().shut;   // v2.24: กำลังนับถอยหลังปิด = คอมยังเปิดอยู่
   var st = shutP ? 'กำลังจะปิด…' : state === 'on' ? 'เปิดอยู่' : (state === 'off' || state === 'sleeping' || state === 'shuttingdown') ? 'ปิด / หลับอยู่' : state === 'waking' ? 'กำลังปลุก...' : 'กำลังเช็ค...';
   c.textAlign = 'left'; c.fillStyle = '#F1F5F9'; c.font = '700 26px ' + F; c.fillText(st, 8, 60);
-  if ((state === 'on' || state === 'off') && stateAt) { var w = c.measureText(st).width; c.fillStyle = '#94A3B8'; c.font = '15px ' + F; c.fillText('ตั้งแต่ ' + hhmm(stateAt), 8 + w + 10, 62); }
+  if ((state === 'on' || state === 'off') && stateAt) { var w = c.measureText(st).width; c.fillStyle = '#94A3B8'; c.font = '15px ' + F; c.fillText('ตั้งแต่ ' + sinceTxt(stateSince), 8 + w + 10, 62); }
   c.fillStyle = ok ? '#16A34A' : '#D97706'; c.beginPath(); c.arc(306, 46, 5, 0, 7); c.fill();
   var bc = '#16A34A', bt = 'ปลุกคอม', bs = 24;
   if (shutP) { bc = '#DC2626'; bt = 'กำลังจะปิด — แตะเพื่อยกเลิก'; bs = 17; }
@@ -1466,7 +1485,7 @@ $('bPhotoChar').onclick = function () { openDraw(true); };
 function curChar() { var id = store(CHAR_KEY), l = window.KUM_CHARACTERS || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return l[0]; }
 if (window.KumShow) {
   KumShow.busy = function () { return anySheetOpen() || listening || document.activeElement === $('txtIn') || document.activeElement === $('setupIn') || document.body.classList.contains('needsetup'); };
-  KumShow.init({ getInfo: function () { return { state: state, since: stateAt, claude: claudeNow() || {}, char: curChar() }; } });
+  KumShow.init({ getInfo: function () { return { state: state, since: stateSince || stateAt, claude: claudeNow() || {}, char: curChar() }; } });
 }
 function postRaw(body, okMsg) {
   return pub(body).then(function () { setNet(true); if (okMsg) note(okMsg, 'ok'); })
