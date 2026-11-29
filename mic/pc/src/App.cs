@@ -89,8 +89,15 @@ namespace SabaijaiMic
                     TrustPublisher(pd, setup);
                     Log("ติดตั้ง VB-CABLE");
                     var p = Process.Start(new ProcessStartInfo(setup, "-i -h") { UseShellExecute = false, WorkingDirectory = pd });
-                    if (!p.WaitForExit(180000)) Log("ตัวติดตั้งช้าเกิน 3 นาที");
-                    for (int i = 0; i < 30 && !CableReady(); i++) Thread.Sleep(1000);
+                    if (!p.WaitForExit(180000)) Log("ตัวติดตั้งช้าเกิน 3 นาที"); else Log("ตัวติดตั้ง VB-CABLE จบ code=" + p.ExitCode);
+                    for (int i = 0; i < 20 && !CableReady(); i++) Thread.Sleep(1000);
+                    if (!CableReady())
+                    {
+                        // ทางที่สอง: ลงไดรเวอร์เองด้วยวิธีของ Windows
+                        string inf = Path.Combine(pd, Environment.Is64BitOperatingSystem ? "vbMmeCable64_win10.inf" : "vbMmeCable_win7.inf");
+                        if (File.Exists(inf)) { string err = Driver.Install(inf, Log); if (err != null) Log("ลงไดรเวอร์เองไม่ได้: " + err); }
+                        for (int i = 0; i < 20 && !CableReady(); i++) Thread.Sleep(1000);
+                    }
                     // VB-CABLE ชอบตั้งตัวเองเป็นลำโพงหลัก → คืนลำโพงเดิม
                     if (oldSpeaker != null && AudioDevices.DefaultId(AudioDevices.Render) != oldSpeaker) AudioDevices.SetDefault(oldSpeaker);
                 }
@@ -140,6 +147,8 @@ namespace SabaijaiMic
             string pd = Path.Combine(Program.Dir, "VBCABLE");
             string setup = Path.Combine(pd, Environment.Is64BitOperatingSystem ? "VBCABLE_Setup_x64.exe" : "VBCABLE_Setup.exe");
             if (File.Exists(setup)) { var p = Process.Start(new ProcessStartInfo(setup, "-u -h") { UseShellExecute = false, WorkingDirectory = pd }); p.WaitForExit(180000); }
+            string inf = Path.Combine(pd, Environment.Is64BitOperatingSystem ? "vbMmeCable64_win10.inf" : "vbMmeCable_win7.inf");
+            try { if (File.Exists(inf)) Driver.Remove(inf); } catch { }
             return 0;
         }
 
