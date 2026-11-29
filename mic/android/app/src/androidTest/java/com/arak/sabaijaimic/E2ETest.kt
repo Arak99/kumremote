@@ -1,0 +1,76 @@
+package com.arak.sabaijaimic
+
+import android.content.Context
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.FixMethodOrder
+import org.junit.Test
+import org.junit.runners.MethodSorters
+
+// ทดสอบแอปจริงในเครื่องจำลอง กับคอมจำลอง (mic/pc/test/FakePc.cs) ที่รันบนเครื่องเดียวกัน (10.0.2.2)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class E2ETest {
+    private val ctx: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
+    private val key = "kkkkkkkkkkkkkkkk0123456789abcdef"
+    private fun log(s: String) = android.util.Log.i("SBJMIC_E2E", s)
+
+    private fun waitConnected(sec: Int): Boolean {
+        for (i in 0 until sec * 4) { if (MicState.connected) return true; Thread.sleep(250) }
+        return false
+    }
+    private fun front() {
+        ctx.startActivity(android.content.Intent(ctx, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        Thread.sleep(3000)
+    }
+    private fun runMic(sec: Int) {
+        front()
+        MicService.start(ctx)
+        val ok = waitConnected(40)
+        log("connected=$ok status=${MicState.status} detail=${MicState.detail} reason=${MicState.stopReason}")
+        assertTrue("ต่อไม่ได้: ${MicState.status} / ${MicState.detail} / ${MicState.stopReason}", ok)
+        Thread.sleep(sec * 1000L)
+        assertTrue("หลุดระหว่างทดสอบ: ${MicState.status}", MicState.connected)
+        MicService.stop(ctx); Thread.sleep(1500)
+        assertTrue(!MicState.running)
+    }
+
+    @Test fun a_askPairingOverDirect() {
+        val l = TcpLink(ctx, "10.0.2.2", Proto.TCP_PORT, 3000)
+        val r = Handshake.run(l, Store(ctx), null, true); l.close()
+        log("ask ok=${r.ok} msg=${r.msg}")
+        assertTrue(r.ok); assertNotNull(r.welcome); assertEquals(key, r.welcome!!.key); assertEquals("FAKE-PC", r.welcome.name)
+    }
+
+    @Test fun b_directPath() {
+        val s = Store(ctx); s.pcs = emptyList()
+        s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", listOf("10.0.2.2")))
+        runMic(12)
+    }
+
+    @Test fun c_codeLookupAndRelayPath() {
+        // รหัส 6 หลักที่คอมจำลองฝากไว้กับตัวกลางจริง (ส่งมาทาง argument)
+        val code = InstrumentationRegistry.getArguments().getString("code") ?: ""
+        log("code=$code")
+        val s = Store(ctx); s.pcs = emptyList()
+        if (code.length == 6) {
+            val (p, err) = Net.lookupCode(code)
+            log("lookup p=${p?.name} err=$err")
+            assertNotNull("ค้นรหัสไม่เจอ: $err", p); assertEquals(key, p!!.key)
+        }
+        // ไม่ใส่ IP → ทางตรงไม่เจอ (เครื่องจำลองตะโกนหาไม่ถึง) → ต้องไปทางเน็ต
+        s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", emptyList()))
+        runMic(15)
+    }
+
+    @Test fun d_wrongKeyStopsWithMessage() {
+        val s = Store(ctx); s.pcs = emptyList()
+        s.upsert(PcInfo("e2e0e2e0e2e0e2e0", "x".repeat(32), "FAKE-PC", listOf("10.0.2.2")))
+        front()
+        MicService.start(ctx)
+        for (i in 0 until 60) { if (!MicState.running) break; Thread.sleep(250) }
+        log("wrongkey running=${MicState.running} reason=${MicState.stopReason}")
+        assertTrue(!MicState.running); assertTrue(MicState.stopReason?.contains("เพิ่มคอมใหม่") == true)
+    }
+}
