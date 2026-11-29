@@ -136,7 +136,7 @@ class E2ETest {
         val s = Store(ctx)
         s.pcs = emptyList(); MicState.stopReason = null
         front(); shot("phone_1_first_open")
-        sh("input swipe 540 1700 540 500 300"); shot("phone_2_first_open_scrolled")
+        sh("input swipe 540 1700 540 200 300"); sh("input swipe 540 1700 540 200 300"); shot("phone_2_first_open_scrolled")
         sh("input swipe 540 500 540 1700 300")
         s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "RUBY_PC", listOf("10.0.2.2")))
         front(); shot("phone_3_pc_added")

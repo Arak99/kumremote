@@ -31,6 +31,8 @@ class UiShot {
     f.Show(); f.WindowState = FormWindowState.Normal; Pump(800, -1);
     Console.WriteLine((f.Visible && f.WindowState == FormWindowState.Normal ? "PASS" : "FAIL") + " can show again");
     Shot("ui_5_after_reopen.png");
+    foreach (Control c in f.Controls) if (c is FlatBtn && c.Text == "เช็กอัปเดต") { ((FlatBtn)c).GetType().GetMethod("OnClick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(c, new object[] { EventArgs.Empty }); }
+    Pump(1500, -1); Shot("ui_6_check_update.png");
     Environment.Exit(0);
   }
 }

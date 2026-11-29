@@ -42,7 +42,7 @@ class MainActivity : Activity() {
     private lateinit var muteBtn: Button
     private lateinit var pcBox: LinearLayout; private lateinit var nearBox: LinearLayout
     private lateinit var updBox: LinearLayout; private lateinit var updT: TextView
-    private lateinit var usbHelp: TextView
+    private lateinit var usbHelp: TextView; private lateinit var updCheckT: TextView
     private var visible = false; private var pendingStart = false; private var lastUpdCheck = 0L
     @Volatile private var near: List<Net.Found> = emptyList()
     private var nearShown = ""; private var pcsShown = ""
@@ -138,6 +138,9 @@ class MainActivity : Activity() {
         help.addView(usbHelp)
         help.addView(View(this).apply { setBackgroundColor(Ui.line); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { topMargin = dp(8); bottomMargin = dp(8) } })
         help.addView(tv("โหลดโปรแกรม PhoneMic ฝั่งคอม (Windows)  ›", 16f, Ui.blue).apply { setPadding(0, dp(6), 0, dp(6)); setOnClickListener { openPage() } })
+        help.addView(View(this).apply { setBackgroundColor(Ui.line); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { topMargin = dp(8); bottomMargin = dp(8) } })
+        updCheckT = tv("เช็กอัปเดต (เครื่องนี้ v${Proto.VERSION})  ›", 16f, Ui.blue).apply { setPadding(0, dp(6), 0, dp(6)); setOnClickListener { checkUpdate(true) } }
+        help.addView(updCheckT)
         root.addView(help)
         setContentView(ScrollView(this).apply { addView(root); setBackgroundColor(Ui.bg) })
     }
@@ -244,16 +247,25 @@ class MainActivity : Activity() {
     }
 
     /** ถามหน้าเว็บว่ามีเวอร์ชันใหม่ไหม (ไม่เกินชั่วโมงละครั้ง) */
-    private fun checkUpdate() {
-        if (System.currentTimeMillis() - lastUpdCheck < 3600_000) return
+    private fun checkUpdate(manual: Boolean = false) {
+        if (!manual && System.currentTimeMillis() - lastUpdCheck < 3600_000) return
         lastUpdCheck = System.currentTimeMillis()
+        if (manual) updCheckT.text = "กำลังเช็ก…"
         Thread {
+            var v: String? = null
             try {
                 Net.http.newCall(okhttp3.Request.Builder().url("https://arak99.github.io/kumremote/mic/version.json?t=" + System.currentTimeMillis()).build()).execute().use { r ->
-                    val v = JSONObject(r.body?.string() ?: "{}").optString("android")
-                    if (newer(v, Proto.VERSION)) h.post { updT.text = "มีแอปเวอร์ชันใหม่ v$v (เครื่องนี้ v${Proto.VERSION})"; updBox.visibility = View.VISIBLE }
+                    v = JSONObject(r.body?.string() ?: "{}").optString("android")
                 }
             } catch (_: Exception) {}
+            h.post {
+                val nv = v
+                if (nv != null && newer(nv, Proto.VERSION)) { updT.text = "มีแอปเวอร์ชันใหม่ v$nv (เครื่องนี้ v${Proto.VERSION})"; updBox.visibility = View.VISIBLE }
+                if (manual) {
+                    updCheckT.text = "เช็กอัปเดต (เครื่องนี้ v${Proto.VERSION})  ›"
+                    Toast.makeText(this, when { nv == null -> "เช็กไม่ได้ — ไม่มีเน็ต"; newer(nv, Proto.VERSION) -> "มีรุ่นใหม่ v$nv — กดแถบสีฟ้าด้านบน"; else -> "✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})" }, Toast.LENGTH_LONG).show()
+                }
+            }
         }.start()
     }
     private fun newer(a: String, b: String): Boolean {

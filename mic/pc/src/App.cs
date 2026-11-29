@@ -421,6 +421,8 @@ namespace SabaijaiMic
             Lbl(this, "ใช้มือถือเป็นไมโครโฟนของคอมเครื่องนี้", Theme.F(9.5f), Theme.Soft, Pad + 52, 46, 420, 20);
             verPill = new Pill { Location = new Point(Pad + 204, 20), BackColor = Theme.Bg }; verPill.Set("v" + Proto.Version, Theme.Gray, Theme.Soft, Color.Empty); Controls.Add(verPill);
             netPill = new Pill { BackColor = Theme.Bg }; Controls.Add(netPill);
+            updBtn = Btn(this, "เช็กอัปเดต", BtnKind.Link, Pad + 262, 20, 96, 28, (s, e) => CheckUpdateClick());
+            updMsg = Lbl(this, "", Theme.F(9f, FontStyle.Bold), Theme.GreenDark, Pad + 362, 24, 260, 20);
 
             // แถบแจ้ง (ติดตั้ง/อัปเดต)
             banner = NewCard(this, Pad, 76, W - Pad * 2, 60); banner.Fill = Theme.AmberSoft; banner.Line = Color.FromArgb(253, 230, 138);
@@ -501,6 +503,18 @@ namespace SabaijaiMic
             ClientSize = new Size(W, 76 + 598 + 38 + Pad + shift);
         }
 
+        FlatBtn updBtn; Label updMsg; DateTime updMsgUntil;
+        void CheckUpdateClick()
+        {
+            updBtn.Enabled = false; updBtn.Text = "กำลังเช็ก…"; updMsg.Text = "";
+            string v = null; var th = new Thread(() => { v = eng.CheckNow(); }); th.Start();
+            while (th.IsAlive) { Application.DoEvents(); Thread.Sleep(30); }
+            updBtn.Enabled = true; updBtn.Text = "เช็กอัปเดต";
+            if (v == null) { updMsg.ForeColor = Theme.Amber; updMsg.Text = "เช็กไม่ได้ — ไม่มีเน็ต"; }
+            else if (Proto.Newer(v, Proto.Version)) { updMsg.ForeColor = Theme.Blue; updMsg.Text = "มีรุ่นใหม่ v" + v + " — กดปุ่มฟ้าด้านล่าง"; }
+            else { updMsg.ForeColor = Theme.GreenDark; updMsg.Text = "✓ เป็นรุ่นล่าสุดแล้ว (v" + Proto.Version + ")"; }
+            updMsgUntil = DateTime.Now.AddSeconds(8); tick = 0;
+        }
         int tick; bool cable, installed, isDefault, autoOn, brPending; string brNeed = "";
         Pill brPill; FlatBtn brBtn;
 
@@ -559,6 +573,7 @@ namespace SabaijaiMic
             bannerText.BackColor = banner.Fill; bannerBtn.BackColor = banner.Fill; bannerBtn.Accent = bannerMode == "update" ? Theme.Blue : Theme.Green;
             Relayout(bannerMode != null);
 
+            if (updMsg.Text != "" && DateTime.Now > updMsgUntil) updMsg.Text = "";
             // หัว: สถานะเน็ต
             if (eng.RelayOk) netPill.Set("ออนไลน์ — มือถือต่อได้จากทุกที่", Theme.GreenSoft, Theme.GreenDark, Theme.Green);
             else netPill.Set("ไม่มีเน็ต — ต่อได้เฉพาะ Wi-Fi / สาย USB เดียวกัน", Theme.AmberSoft, Theme.Amber, Color.FromArgb(245, 158, 11));

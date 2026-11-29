@@ -335,6 +335,20 @@ namespace SabaijaiMic
         public volatile string LatestVersion;
         public string VersionUrl = "https://arak99.github.io/kumremote/mic/version.json";
         readonly AutoResetEvent updNow = new AutoResetEvent(false); DateTime lastUpd = DateTime.MinValue;
+        /// <summary>กดปุ่ม "เช็กอัปเดต": ถามหน้าเว็บทันที คืนเลขรุ่นล่าสุด (null = เช็กไม่ได้)</summary>
+        public string CheckNow()
+        {
+            try
+            {
+                using (var wc = new WebClient { Encoding = Encoding.UTF8 })
+                {
+                    var j = Json.Parse(wc.DownloadString(VersionUrl + "?t=" + DateTime.UtcNow.Ticks));
+                    string v = Json.Str(j, "pc"); if (v != null) { LatestVersion = v; lastUpd = DateTime.UtcNow; }
+                    return v;
+                }
+            }
+            catch { return null; }
+        }
         /// <summary>เปิดหน้าต่างขึ้นมาดู → เช็กเวอร์ชันใหม่ (ไม่ถี่กว่า 10 นาที)</summary>
         public void CheckUpdateSoon() { if ((DateTime.UtcNow - lastUpd).TotalMinutes >= 10) updNow.Set(); }
         void UpdateLoop()
