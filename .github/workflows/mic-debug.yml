@@ -19,10 +19,8 @@ jobs:
           New-Item -ItemType Directory -Force out | Out-Null
           $log = "out\debug_log.txt"
           $old = Join-Path $env:LOCALAPPDATA "ไมค์มือถือ"; New-Item -ItemType Directory -Force $old | Out-Null
-          git show "658d2d9:mic/ไมค์มือถือ_v1.1.exe" > $null
-          git cat-file blob "658d2d9:mic/ไมค์มือถือ_v1.1.exe" | Out-Null
-          & git -c core.quotepath=off show 658d2d9 --stat | Select-Object -First 3 | Out-File $log -Encoding utf8
-          cmd /c "git cat-file blob 658d2d9:mic/ไมค์มือถือ_v1.1.exe > `"$old\ไมค์มือถือ_v1.1.exe`""
+          cmd /c "git cat-file blob  > old11.exe"
+          Copy-Item old11.exe "$old\ไมค์มือถือ_v1.1.exe"
           "size=" + (Get-Item "$old\ไมค์มือถือ_v1.1.exe").Length | Out-File $log -Append -Encoding utf8
           Set-Service Audiosrv -StartupType Automatic -ErrorAction SilentlyContinue; Start-Service Audiosrv -ErrorAction SilentlyContinue
           $ip = Start-Process -FilePath "$old\ไมค์มือถือ_v1.1.exe" -ArgumentList "/install-admin" -PassThru -Wait
