@@ -1,15 +1,74 @@
 == compile app v1.0 ==
 exit=0
-error CS1504: Source file 'd:\a\kumremote\kumremote\Proto.cs' could not be opened ('The system cannot find the file specified. ')
-error CS1504: Source file 'd:\a\kumremote\kumremote\Engine.cs' could not be opened ('The system cannot find the file specified. ')
-error CS1504: Source file 'd:\a\kumremote\kumremote\ProtoTest.cs' could not be opened ('The system cannot find the file specified. ')
-error CS1504: Source file 'd:\a\kumremote\kumremote\Proto.cs' could not be opened ('The system cannot find the file specified. ')
-error CS1504: Source file 'd:\a\kumremote\kumremote\Engine.cs' could not be opened ('The system cannot find the file specified. ')
-error CS1504: Source file 'd:\a\kumremote\kumremote\EngineTest.cs' could not be opened ('The system cannot find the file specified. ')
+mic\pc\test\EngineTest.cs(75,5): warning CS0164: This label has not been referenced
 == ProtoTest (Windows) ==
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+PASS adpcm size 484
+snr=36.5
+PASS adpcm snr > 20dB
+PASS adpcm packet -> 1920 samples @48k
+PASS pcm packet decode
+PASS unknown type ignored
+PASS hmac vector
+PASS room 32 hex
+room(abc)=2b8b1290ab4b60e9dc5102433f2d583b
+PASS frame1
+PASS frame2
+PASS json
+PASS bad json null
+PASS sametext
+passed=31 failed=0
 == EngineTest กับตัวกลางจริง ==
+PASS settings created with pc id + key
+PASS discovery reply {"t":"here","pc":"6cee967fc68dfdb8","name":"runnervmop6rv","port":47921,"v":"1.0"}
+PASS junk udp ignored
+PASS tcp hello with nonce
+PASS ask approved -> welcome with key
+PASS phone active + saved
+PASS audio reaches jitter buffer, burst trimmed to low delay (3840 samples, level 0.49)
+PASS pull gives non-silent audio
+PASS ping/pong
+PASS mute flag
+PASS close -> no active
+PASS auth with key ok (via usb)
+PASS wrong key rejected
+PASS ask denied
+PASS denied attempt did not disturb active phone
+PASS idle connection dropped by watchdog
+PASS pinging phone kept alive
+PASS remove phone kicks + blocks
+PASS removed phone must be approved again
+PASS 6-digit code registered: 177338
+PASS code lookup returns key
+PASS pc connected to relay
+PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.4"}
+PASS hello over relay
+PASS auth over relay ok
+PASS adpcm audio over relay arrives (9600)
+PASS ping over relay
+PASS ask not allowed over internet
+PASS relay phone leaves -> no active
+passed=29 failed=0
 == เปิดโปรแกรมจริง 10 วินาที ==
 PASS app still running after 10s
 PASS settings.json created
-29 07:26:40 เริ่ม v1.0 ชื่อคอม runnervmop6rv
-29 07:26:40 ต่อทางเน็ตได้
+29 07:33:09 เริ่ม v1.0 ชื่อคอม runnervmop6rv
+29 07:33:10 ต่อทางเน็ตได้

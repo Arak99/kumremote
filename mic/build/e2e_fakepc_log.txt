@@ -1,0 +1,13 @@
+07:33:09 ACTIVE none
+07:33:09 pulled10ms=0 relay=False code=
+07:33:14 pulled10ms=0 relay=False code=
+07:33:19 pulled10ms=0 relay=False code=
+07:33:24 pulled10ms=0 relay=False code=
+07:33:29 pulled10ms=0 relay=False code=
+07:33:34 pulled10ms=0 relay=False code=
+07:33:39 pulled10ms=0 relay=False code=
+07:33:44 pulled10ms=0 relay=False code=
+07:33:49 pulled10ms=0 relay=False code=
+07:33:54 pulled10ms=0 relay=False code=
+07:33:59 pulled10ms=0 relay=False code=
+07:34:04 pulled10ms=0 relay=False code=
