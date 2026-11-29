@@ -1,0 +1,5 @@
+--------- beginning of main
+11-29 07:42:42.108  2071  2318 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
+11-29 07:42:56.175  2071  2318 I SBJMIC_E2E: code=
+11-29 07:43:00.452  2071  2318 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
+11-29 07:43:20.297  2071  2318 I SBJMIC_E2E: wrongkey running=false reason=null
