@@ -38,7 +38,7 @@ PASS sametext
 passed=31 failed=0
 == EngineTest กับตัวกลางจริง ==
 PASS settings created with pc id + key
-PASS discovery reply {"t":"here","pc":"59a2cb2e5f35b29e","name":"runnervmop6rv","port":47921,"v":"1.0"}
+PASS discovery reply {"t":"here","pc":"2f5303f59a908789","name":"runnervmop6rv","port":47921,"v":"1.0"}
 PASS junk udp ignored
 PASS tcp hello with nonce
 PASS ask approved -> welcome with key
@@ -56,7 +56,7 @@ PASS idle connection dropped by watchdog
 PASS pinging phone kept alive
 PASS remove phone kicks + blocks
 PASS removed phone must be approved again
-PASS 6-digit code registered: 183821
+PASS 6-digit code registered: 572874
 PASS code lookup returns key
 PASS pc connected to relay
 PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.4"}
@@ -70,8 +70,8 @@ passed=29 failed=0
 == เปิดโปรแกรมจริง 10 วินาที ==
 PASS app still running after 10s
 PASS settings.json created
-29 08:22:36 เริ่ม v1.0 ชื่อคอม runnervmop6rv
-29 08:22:37 ต่อทางเน็ตได้
+29 08:31:26 เริ่ม v1.0 ชื่อคอม runnervmop6rv
+29 08:31:27 ต่อทางเน็ตได้
 == ติดตั้งไมค์เสมือนจริง (ส่วนของ Windows) ==
 
 Status   Name               DisplayName
@@ -79,15 +79,15 @@ Status   Name               DisplayName
 Running  Audiosrv           Windows Audio
 
 
-install-admin exit=3
-2026-11-29 08:22:46 โหลด VB-CABLE
-2026-11-29 08:22:47 เชื่อถือผู้ผลิต: CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR
-2026-11-29 08:22:47 เชื่อถือผู้ผลิต: CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization
-2026-11-29 08:22:47 ติดตั้ง VB-CABLE
-2026-11-29 08:22:47 ตัวติดตั้ง VB-CABLE จบ code=-1
-2026-11-29 08:23:08 ลงไดรเวอร์เอง: vbMmeCable64_win10.inf id=VBAudioVACWDM
-2026-11-29 08:23:08 ลงไดรเวอร์เองสำเร็จ
-2026-11-29 08:23:29 ส่วนของ Windows เสร็จ ไมค์เสมือนพร้อม=False
+install-admin exit=0
+2026-11-29 08:31:37 โหลด VB-CABLE
+2026-11-29 08:31:37 เชื่อถือผู้ผลิต: CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR
+2026-11-29 08:31:37 เชื่อถือผู้ผลิต: CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization
+2026-11-29 08:31:37 ติดตั้ง VB-CABLE
+2026-11-29 08:31:37 ตัวติดตั้ง VB-CABLE จบ code=-1
+2026-11-29 08:31:57 ลงไดรเวอร์เอง: vbMmeCable64_win10.inf id=VBAudioVACWDM
+2026-11-29 08:31:58 ลงไดรเวอร์เองสำเร็จ
+2026-11-29 08:32:00 ส่วนของ Windows เสร็จ ไมค์เสมือนพร้อม=True
 
 Rule Name:                            ไมค์มือถือ (UDP 47820)
 Rule Name:                            ไมค์มือถือ (TCP 47821)
@@ -151,16 +151,17 @@ OK     MEDIA         VB-Audio Virtual Cable
 
 
 == AudioTest เสียงออกไมค์เสมือนจริง ==
-FAIL CABLE Input found (waveOut)
+PASS virtual cable input found (waveOut)
 capture: CABLE Output (VB-Audio Virtual Cable)
-render: Speakers (VB-Audio Virtual Cable)
 render: CABLE In 16 Ch (VB-Audio Virtual Cable)
+render: Speakers (VB-Audio Virtual Cable)
 PASS set CABLE Output as default mic
 wavein 0: CABLE Output (VB-Audio Virtual 
 PASS CABLE Output found (waveIn)
-FAIL player opened CABLE Input: ไม่พบไมค์เสมือน
+PASS player opened CABLE Input: 
+48k mono rc=1 → ลองผ่าน WAVE_MAPPER
 FAIL open CABLE Output for recording rc=1
 recorded=0 rms=0 freq~NaNHz
 FAIL sound comes out of CABLE Output (rms 0)
 FAIL frequency is ~1kHz (NaN)
-passed=2 failed=5
+passed=4 failed=3
