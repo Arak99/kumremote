@@ -15,10 +15,10 @@ Daemon will be stopped at the end of the build
 > Task :app:parseReleaseLocalResources
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
-> Task :app:preReleaseUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileRelease
-> Task :app:javaPreCompileReleaseUnitTest
 > Task :app:processReleaseManifestForPackage
+> Task :app:javaPreCompileRelease
+> Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileReleaseUnitTest
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:mergeReleaseNativeLibs NO-SOURCE
 > Task :app:stripReleaseDebugSymbols NO-SOURCE
@@ -49,8 +49,8 @@ w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/co
 
 > Task :app:compileReleaseJavaWithJavac NO-SOURCE
 > Task :app:bundleReleaseClassesToRuntimeJar
-> Task :app:bundleReleaseClassesToCompileJar
 > Task :app:processReleaseJavaRes
+> Task :app:bundleReleaseClassesToCompileJar
 > Task :app:compileReleaseUnitTestKotlin
 > Task :app:dexBuilderRelease
 > Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
@@ -63,7 +63,7 @@ w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/co
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1795951007357.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1795958538606.json
 
-BUILD SUCCESSFUL in 39s
+BUILD SUCCESSFUL in 27s
 47 actionable tasks: 47 executed
