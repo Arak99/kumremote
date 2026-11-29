@@ -77,6 +77,7 @@ jobs:
           (pnputil /enum-drivers | Select-String -Context 0,6 "vbaudio") | Out-File $log -Append -Encoding utf8
           (Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -like "*CABLE*" -or $_.FriendlyName -like "*VB-Audio*" } | Format-Table -AutoSize Status, Class, FriendlyName | Out-String) | Out-File $log -Append -Encoding utf8
           Restart-Service Audiosrv -Force -ErrorAction SilentlyContinue; Start-Sleep 15
+          foreach ($root in "HKCU:", "HKLM:") { $k = "$root\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"; New-Item -Path $k -Force | Out-Null; Set-ItemProperty -Path $k -Name Value -Value Allow; New-Item -Path "$k\NonPackaged" -Force | Out-Null; Set-ItemProperty -Path "$k\NonPackaged" -Name Value -Value Allow }
           "== AudioTest เสียงออกไมค์เสมือนจริง ==" | Out-File $log -Append -Encoding utf8
           & $csc /nologo /codepage:65001 /target:exe /out:out\AudioTest.exe /r:System.Web.Extensions.dll @core mic\pc\src\Audio.cs mic\pc\test\AudioTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
           & out\AudioTest.exe 2>&1 | Out-File $log -Append -Encoding utf8
