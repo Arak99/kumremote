@@ -1,19 +1,19 @@
 --------- beginning of main
-11-29 15:03:15.080  2526  2688 I SBJMIC_E2E: ask ok=true msg=null
-11-29 15:03:19.865  2526  2688 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
-11-29 15:03:31.865  2526  2688 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
-11-29 15:03:34.958  2526  2688 I SBJMIC_E2E: code=827619
-11-29 15:03:36.049  2526  2688 I SBJMIC_E2E: lookup p=FAKE-PC err=null
-11-29 15:03:39.902  2526  2688 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
-11-29 15:03:54.902  2526  2688 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
-11-29 15:04:00.869  2526  2688 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
-11-29 15:04:08.108  2526  2688 I SBJMIC_E2E: paused=true status=🎤 FAKE-PC ได้ยินแล้ว
-11-29 15:04:08.108  2526  2688 I SBJMIC_E2E: other read=1600
-11-29 15:04:10.482  2526  2688 I SBJMIC_E2E: resumed=true connected=true running=true
-11-29 15:04:21.956  2526  2688 I SBJMIC_E2E: waiting status=ยังต่อ OFF-PC ไม่ได้ — ลองใหม่เองอยู่ running=true connected=false recordings=0
-11-29 15:04:29.479  2526  2688 I SBJMIC_E2E: shot phone_1_first_open
-11-29 15:04:31.905  2526  2688 I SBJMIC_E2E: shot phone_2_first_open_scrolled
-11-29 15:04:37.649  2526  2688 I SBJMIC_E2E: shot phone_3_pc_added
-11-29 15:04:43.098  2526  2688 I SBJMIC_E2E: shot phone_4_mic_on
-11-29 15:04:45.497  2526  2688 I SBJMIC_E2E: shot phone_5_muted
-11-29 15:04:48.613  2526  2688 I SBJMIC_E2E: shot phone_6_notification
+11-29 15:13:48.697  2314  2584 I SBJMIC_E2E: ask ok=true msg=null
+11-29 15:13:53.427  2314  2584 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
+11-29 15:14:05.427  2314  2584 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
+11-29 15:14:08.042  2314  2584 I SBJMIC_E2E: code=719805
+11-29 15:14:08.645  2314  2584 I SBJMIC_E2E: lookup p=FAKE-PC err=null
+11-29 15:14:11.986  2314  2584 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
+11-29 15:14:26.994  2314  2584 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
+11-29 15:14:33.315  2314  2584 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
+11-29 15:14:40.475  2314  2584 I SBJMIC_E2E: paused=true status=🎤 FAKE-PC ได้ยินแล้ว
+11-29 15:14:40.475  2314  2584 I SBJMIC_E2E: other read=1600
+11-29 15:14:42.813  2314  2584 I SBJMIC_E2E: resumed=true connected=true running=true
+11-29 15:14:53.921  2314  2584 I SBJMIC_E2E: waiting status=ยังต่อ OFF-PC ไม่ได้ — ลองใหม่เองอยู่ running=true connected=false recordings=0
+11-29 15:15:01.048  2314  2584 I SBJMIC_E2E: shot phone_1_first_open
+11-29 15:15:04.133  2314  2584 I SBJMIC_E2E: shot phone_2_first_open_scrolled
+11-29 15:15:09.545  2314  2584 I SBJMIC_E2E: shot phone_3_pc_added
+11-29 15:15:14.997  2314  2584 I SBJMIC_E2E: shot phone_4_mic_on
+11-29 15:15:17.207  2314  2584 I SBJMIC_E2E: shot phone_5_muted
+11-29 15:15:19.747  2314  2584 I SBJMIC_E2E: shot phone_6_notification

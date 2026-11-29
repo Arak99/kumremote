@@ -1,4 +1,4 @@
-== compile app v1.7 ==
+== compile app v1.8 ==
 exit=0
 mic\pc\test\EngineTest.cs(83,5): warning CS0164: This label has not been referenced
 == ProtoTest (Windows) ==
@@ -59,7 +59,7 @@ PASS second run changes nothing
 passed=18 failed=0
 == EngineTest กับตัวกลางจริง ==
 PASS settings created with pc id + key
-PASS discovery reply {"t":"here","pc":"191302c7a9fd9ba2","name":"runnervmop6rv","port":47921,"v":"1.7"}
+PASS discovery reply {"t":"here","pc":"486b153d96db0f98","name":"runnervmop6rv","port":47921,"v":"1.8"}
 PASS junk udp ignored
 PASS tcp hello with nonce
 PASS ask approved -> welcome with key
@@ -73,13 +73,13 @@ PASS auth with key ok (via usb)
 PASS wrong key rejected
 PASS ask denied
 PASS denied attempt did not disturb active phone
-PASS slow approval (12s) still pairs: {"t":"welcome","key":"bedd43a848c89b5169
+PASS slow approval (12s) still pairs: {"t":"welcome","key":"a3d41ae64f3a190938
 PASS pause flag from phone
 PASS idle connection dropped by watchdog
 PASS pinging phone kept alive
 PASS remove phone kicks + blocks
 PASS removed phone must be approved again
-PASS 6-digit code registered: 878598
+PASS 6-digit code registered: 585485
 PASS code lookup returns key
 PASS pc connected to relay
 PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.4"}
@@ -93,9 +93,9 @@ passed=31 failed=0
 == เปิดโปรแกรมจริง 10 วินาที ==
 PASS app still running after 10s
 PASS settings.json created
-29 15:00:48 เริ่ม v1.7 ชื่อคอม runnervmop6rv
-29 15:00:48 เบราว์เซอร์: cable= | Edge/Default=
-29 15:00:49 ต่อทางเน็ตได้
+29 15:11:47 เริ่ม v1.8 ชื่อคอม runnervmop6rv
+29 15:11:47 เบราว์เซอร์: cable= | Edge/Default=
+29 15:11:47 ต่อทางเน็ตได้
 == ติดตั้งไมค์เสมือนจริง (ส่วนของ Windows) ==
 
 Status   Name               DisplayName
@@ -110,8 +110,8 @@ install-admin exit=0
 Status Class         FriendlyName
 ------ -----         ------------
 OK     AudioEndpoint Speakers (VB-Audio Virtual Cable)
-OK     AudioEndpoint CABLE In 16 Ch (VB-Audio Virtual Cable)
 OK     AudioEndpoint CABLE Output (VB-Audio Virtual Cable)
+OK     AudioEndpoint CABLE In 16 Ch (VB-Audio Virtual Cable)
 OK     MEDIA         VB-Audio Virtual Cable
 
 
@@ -128,7 +128,7 @@ PASS open CABLE Output for recording rc=0
 recorded=96000 rms=8485 freq~1000Hz
 PASS sound comes out of CABLE Output (rms 8485)
 goertzel: strongest=1000Hz  share1k=100.0%  silentGaps(2ms+)=0
-samples: -11086 -11591 -11896 -12000 -11897 -11591 -11086 -10392 -9520 -8485 -7305 -6000 -4592 -3105 -1566 0 1566 3104 4592 5999 7305 8486 9520 10392 11086 11591 11896 12000 11896 11591 11087 10392 9520 8486 7305 6000 4592 3105 1566 0 -1566 -3105 -4592 -5999 -7304 -8486 -9520 -10393 
+samples: -10392 -9520 -8484 -7305 -6000 -4592 -3105 -1566 0 1566 3105 4592 5999 7305 8485 9520 10392 11085 11591 11897 12000 11898 11591 11086 10392 9520 8484 7305 5999 4592 3106 1566 0 -1565 -3105 -4592 -5999 -7305 -8485 -9520 -10392 -11086 -11591 -11897 -11999 -11898 -11591 -11087 
 PASS strongest frequency is 1kHz (1000)
 PASS no dropouts (0)
 passed=8 failed=0
@@ -141,13 +141,14 @@ PASS close button hides to tray (disposed=False visible=False)
 PASS minimize hides to tray
 PASS can show again
 saved ui_5_after_reopen.png 986x765 font=Leelawadee UI
+saved ui_6_check_update.png 986x765 font=Leelawadee UI
 == ทดสอบอัปเดตจากชื่อเดิม (ไมค์มือถือ v1.1 → PhoneMic) ==
 PASS key carried over (phone needs no re-pair)
 PASS phone list carried over
-PASS installed as PhoneMic_v1.7.exe
-PASS autostart points to new exe: "C:\Users\runneradmin\AppData\Local\PhoneMic\PhoneMic_v1.7.exe" /tray
+PASS installed as PhoneMic_v1.8.exe
+PASS autostart points to new exe: "C:\Users\runneradmin\AppData\Local\PhoneMic\PhoneMic_v1.8.exe" /tray
 PASS old autostart removed
 PASS old folder removed
-PASS exactly one PhoneMic running: PhoneMic_v1.7
-2026-11-29 15:01:50 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
-2026-11-29 15:01:50 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+PASS exactly one PhoneMic running: PhoneMic_v1.8
+2026-11-29 15:12:49 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+2026-11-29 15:12:49 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
