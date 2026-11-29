@@ -335,7 +335,9 @@ namespace SabaijaiMic
             tray = new NotifyIcon { Icon = icoIdle, Text = Program.AppName, Visible = true };
             var menu = new ContextMenuStrip();
             menu.Items.Add("เปิดหน้าต่าง PhoneMic", null, (s, e) => ShowMe());
-            menu.Items.Add("ปิดโปรแกรม (มือถือจะต่อไม่ได้)", null, (s, e) => { reallyClose = true; Close(); });
+            menu.Items.Add("ปิดโปรแกรม (มือถือจะต่อไม่ได้)", null, (s, e) => {
+                if (MessageBox.Show("ปิดโปรแกรมแล้วมือถือจะใช้เป็นไมค์ไม่ได้จนกว่าจะเปิดใหม่\nปิดเลยไหม?", Program.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) { reallyClose = true; Close(); }
+            });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("ถอนการติดตั้ง…", null, (s, e) => DoUninstall());
             tray.ContextMenuStrip = menu;
@@ -354,15 +356,29 @@ namespace SabaijaiMic
             if (hiddenStart && !IsHandleCreated) { CreateHandle(); value = false; hiddenStart = false; }
             base.SetVisibleCore(value);
         }
-        void ShowMe() { Show(); WindowState = FormWindowState.Normal; Activate(); BringToFront(); eng.CheckUpdateSoon(); }
+        void ShowMe() { Show(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; WindowState = FormWindowState.Normal; Activate(); BringToFront(); eng.CheckUpdateSoon(); }
         protected override void OnActivated(EventArgs e) { base.OnActivated(e); if (eng != null) eng.CheckUpdateSoon(); }
 
+        // กด X หรือ ย่อ (_) = ย่อหน้าต่างลงไปซ่อนที่ไอคอนมุมขวาล่าง (โปรแกรมยังทำงาน) · ปิดจริงได้ที่คลิกขวาไอคอน
+        bool toldHidden;
+        void HideToTray()
+        {
+            if (WindowState != FormWindowState.Minimized) WindowState = FormWindowState.Minimized; // ให้เห็นหน้าต่างหดลง
+            var t = new System.Windows.Forms.Timer { Interval = 300 };
+            t.Tick += (s, e) => { t.Stop(); t.Dispose(); Hide(); };
+            t.Start();
+            if (!toldHidden) { toldHidden = true; tray.ShowBalloonTip(4000, Program.AppName, "ซ่อนไว้ที่ไอคอนไมค์มุมขวาล่าง — ยังทำงานอยู่ มือถือต่อได้ตามปกติ", ToolTipIcon.Info); }
+        }
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (WindowState == FormWindowState.Minimized && Visible && tray != null) HideToTray();
+        }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             if (!reallyClose && e.CloseReason == CloseReason.UserClosing)
             {
-                e.Cancel = true; Hide();
-                tray.ShowBalloonTip(4000, Program.AppName, "ยังทำงานอยู่ที่ไอคอนไมค์มุมขวาล่าง — มือถือต่อได้ตามปกติ (คลิกขวาที่ไอคอนเพื่อปิดจริง)", ToolTipIcon.Info);
+                e.Cancel = true; HideToTray();
                 return;
             }
             eng.Stop(); player.Stop(); tray.Visible = false; base.OnFormClosing(e);
@@ -458,10 +474,8 @@ namespace SabaijaiMic
 
             // ---- ปุ่มล่าง ----
             Btn(this, "โหลดแอปมือถือ", BtnKind.Ghost, Pad, top + 598, 150, 38, (s, e) => { try { Process.Start(Program.AppPage); } catch { } });
-            Btn(this, "ซ่อนไว้มุมขวาล่าง", BtnKind.Secondary, W - Pad - 300, top + 598, 170, 38, (s, e) => Close());
-            Btn(this, "ปิดโปรแกรม", BtnKind.Danger, W - Pad - 120, top + 598, 120, 38, (s, e) => {
-                if (MessageBox.Show("ปิดโปรแกรมแล้วมือถือจะใช้เป็นไมค์ไม่ได้จนกว่าจะเปิดใหม่\nปิดเลยไหม?", Program.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) { reallyClose = true; Close(); }
-            });
+            Btn(this, "ซ่อนไว้มุมขวาล่าง", BtnKind.Secondary, W - Pad - 190, top + 598, 190, 38, (s, e) => HideToTray());
+            Lbl(this, "ปิดโปรแกรมจริง: คลิกขวาที่ไอคอนไมค์มุมขวาล่าง", Theme.F(9f), Theme.Faint, Pad + 166, top + 607, 360, 20);
             ClientSize = new Size(W, top + 598 + 38 + Pad);
         }
 

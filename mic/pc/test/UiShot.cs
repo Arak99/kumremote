@@ -20,6 +20,16 @@ class UiShot {
     f.Eng.Active = s; Pump(3000, 0.5f); Shot("ui_3_receiving_wifi.png");
     var s2 = new Session(f.Eng, new DummyLink { L = false }) { PhoneId = "p2", PhoneName = "Xiaomi Redmi Note 13", Via = "net", Authed = true, Paused = true };
     f.Eng.Active = s2; Pump(2000, 0.5f); Shot("ui_4_paused_internet.png");
+    // กด X → ต้องย่อลงไปซ่อน ไม่ปิดโปรแกรม
+    f.Eng.Active = null; Pump(500, -1);
+    f.Close(); Pump(1500, -1);
+    Console.WriteLine((!f.IsDisposed && !f.Visible ? "PASS" : "FAIL") + " close button hides to tray (disposed=" + f.IsDisposed + " visible=" + f.Visible + ")");
+    f.WindowState = FormWindowState.Normal; f.Show(); Pump(800, -1);
+    f.WindowState = FormWindowState.Minimized; Pump(1500, -1);
+    Console.WriteLine((!f.IsDisposed && !f.Visible ? "PASS" : "FAIL") + " minimize hides to tray");
+    f.Show(); f.WindowState = FormWindowState.Normal; Pump(800, -1);
+    Console.WriteLine((f.Visible && f.WindowState == FormWindowState.Normal ? "PASS" : "FAIL") + " can show again");
+    Shot("ui_5_after_reopen.png");
     Environment.Exit(0);
   }
 }
