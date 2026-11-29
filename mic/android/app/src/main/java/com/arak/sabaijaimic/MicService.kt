@@ -41,6 +41,8 @@ class MicService : Service() {
             if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
         }
         fun stop(ctx: Context) { ctx.startService(Intent(ctx, MicService::class.java).setAction(ACT_STOP)) }
+        /** ใช้ในชุดทดสอบเท่านั้น: บังคับไปทางเน็ต */
+        @Volatile var testForceRelay = false
         fun toggleMute(ctx: Context) { ctx.startService(Intent(ctx, MicService::class.java).setAction(ACT_MUTE)) }
     }
 
@@ -170,6 +172,7 @@ class MicService : Service() {
 
     // ---------------- ต่อคอม ----------------
     private fun tryLocal(pc: PcInfo, quick: Boolean): Link? {
+        if (testForceRelay) return null
         val cands = LinkedHashSet<String>()
         for (f in Net.discover(if (quick) 500 else 800)) if (f.pc == pc.pc) cands.add(f.ip)
         cands.addAll(pc.ips)
