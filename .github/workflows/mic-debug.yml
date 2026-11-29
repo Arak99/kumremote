@@ -12,14 +12,14 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 60 }
+        with: { fetch-depth: 0 }
       - name: run old v1.1 as installed
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
           $log = "out\debug_log.txt"
           $old = Join-Path $env:LOCALAPPDATA "ไมค์มือถือ"; New-Item -ItemType Directory -Force $old | Out-Null
-          cmd /c "git cat-file blob  > old11.exe"
+          cmd /c "git cat-file blob 24be8ac6c8115cb6365e4b381cf5f0f66877f1ae > old11.exe"
           Copy-Item old11.exe "$old\ไมค์มือถือ_v1.1.exe"
           "size=" + (Get-Item "$old\ไมค์มือถือ_v1.1.exe").Length | Out-File $log -Append -Encoding utf8
           Set-Service Audiosrv -StartupType Automatic -ErrorAction SilentlyContinue; Start-Service Audiosrv -ErrorAction SilentlyContinue
