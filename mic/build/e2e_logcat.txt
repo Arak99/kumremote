@@ -1,14 +1,14 @@
 --------- beginning of main
-11-29 13:24:20.235  2272  2392 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
-11-29 13:24:22.396  2272  2392 I SBJMIC_E2E: ask ok=true msg=null
-11-29 13:24:26.717  2272  2392 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
-11-29 13:24:38.717  2272  2392 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
-11-29 13:24:40.593  2272  2392 I SBJMIC_E2E: code=495934
-11-29 13:24:41.226  2272  2392 I SBJMIC_E2E: lookup p=FAKE-PC err=null
-11-29 13:24:44.748  2272  2392 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
-11-29 13:24:59.748  2272  2392 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
-11-29 13:25:05.511  2272  2392 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
-11-29 13:25:11.693  2272  2392 I SBJMIC_E2E: paused=true status=🎤 FAKE-PC ได้ยินแล้ว
-11-29 13:25:11.699  2272  2392 I SBJMIC_E2E: other read=1600
-11-29 13:25:14.017  2272  2392 I SBJMIC_E2E: resumed=true connected=true running=true
-11-29 13:25:24.629  2272  2392 I SBJMIC_E2E: waiting status=ยังต่อ OFF-PC ไม่ได้ — ลองใหม่เองอยู่ running=true connected=false recordings=0
+11-29 13:28:56.614  2283  2425 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /10.0.2.16 (port 34064) after 3000ms: isConnected failed: ECONNABORTED (Software caused connection abort)
+11-29 13:28:58.683  2283  2425 I SBJMIC_E2E: ask ok=true msg=null
+11-29 13:29:02.731  2283  2425 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
+11-29 13:29:14.731  2283  2425 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
+11-29 13:29:16.673  2283  2425 I SBJMIC_E2E: code=626661
+11-29 13:29:16.998  2283  2425 I SBJMIC_E2E: lookup p=FAKE-PC err=null
+11-29 13:29:20.366  2283  2425 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
+11-29 13:29:35.366  2283  2425 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
+11-29 13:29:41.324  2283  2425 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
+11-29 13:29:47.572  2283  2425 I SBJMIC_E2E: paused=true status=🎤 FAKE-PC ได้ยินแล้ว
+11-29 13:29:47.577  2283  2425 I SBJMIC_E2E: other read=1600
+11-29 13:29:49.852  2283  2425 I SBJMIC_E2E: resumed=true connected=true running=true
+11-29 13:30:00.469  2283  2425 I SBJMIC_E2E: waiting status=ยังต่อ OFF-PC ไม่ได้ — ลองใหม่เองอยู่ running=true connected=false recordings=0
