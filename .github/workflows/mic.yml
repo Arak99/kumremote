@@ -90,6 +90,7 @@ jobs:
           cert-sync --user /etc/ssl/certs/ca-certificates.crt >/dev/null 2>&1 || true
           mcs -out:fakepc.exe -r:System.Web.Extensions mic/pc/src/Proto.cs mic/pc/src/Engine.cs mic/pc/test/FakePc.cs
           nohup mono fakepc.exe /tmp/fakepc 900 > out/e2e_fakepc_log.txt 2>&1 &
+          nohup node mic/pc/test/fake_pc_relay.mjs kkkkkkkkkkkkkkkk0123456789abcdef 900 > out/e2e_fakepc_relay_log.txt 2>&1 &
           for i in $(seq 1 30); do [ -s /tmp/fakepc/code.txt ] && break; sleep 1; done; echo "code=$(cat /tmp/fakepc/code.txt)"
           gradle -p mic/android --no-daemon assembleDebug assembleDebugAndroidTest > out/e2e_gradle_log.txt 2>&1
       - name: emulator test
@@ -102,7 +103,7 @@ jobs:
           disable-animations: true
           script: bash mic/android/e2e.sh
       - if: always()
-        run: sleep 2; cat out/e2e_fakepc_log.txt | tail -40
+        run: sleep 2; cat out/e2e_fakepc_log.txt | tail -40; cat out/e2e_fakepc_relay_log.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: e2e, path: out/ }
