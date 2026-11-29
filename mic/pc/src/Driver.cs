@@ -56,16 +56,35 @@ namespace SabaijaiMic
                 {
                     var parts = l.Split('='); if (parts.Length != 2) continue;
                     var p = parts[1].Split(',');
-                    if (p.Length >= 2) return p[1].Trim();
+                    if (p.Length >= 2) return Resolve(lines, p[1].Trim());
                 }
             }
             return null;
         }
 
+        // แทน %ชื่อ% ด้วยค่าจากส่วน [Strings]
+        static string Resolve(string[] lines, string v)
+        {
+            if (!(v.StartsWith("%") && v.EndsWith("%") && v.Length > 2)) return v;
+            string key = v.Substring(1, v.Length - 2), section = null;
+            foreach (string raw in lines)
+            {
+                string l = raw.Split(';')[0].Trim(); if (l.Length == 0) continue;
+                var m = Regex.Match(l, @"^\[(.+)\]$");
+                if (m.Success) { section = m.Groups[1].Value.Trim(); continue; }
+                if (section != null && section.Equals("Strings", StringComparison.OrdinalIgnoreCase))
+                {
+                    int eq = l.IndexOf('='); if (eq < 0) continue;
+                    if (l.Substring(0, eq).Trim().Equals(key, StringComparison.OrdinalIgnoreCase)) return l.Substring(eq + 1).Trim().Trim('"');
+                }
+            }
+            return v;
+        }
+
         public static string Install(string inf, Action<string> log)
         {
             string hwid = HardwareId(inf);
-            if (hwid == null) return "อ่าน hardware id จาก inf ไม่ได้";
+            if (hwid == null || hwid.Contains("%")) return "อ่าน hardware id จาก inf ไม่ได้ (" + hwid + ")";
             log("ลงไดรเวอร์เอง: " + Path.GetFileName(inf) + " id=" + hwid);
             Guid cls; var name = new StringBuilder(64); int req;
             if (!SetupDiGetINFClass(inf, out cls, name, 64, out req)) return "GetINFClass ผิดพลาด " + Marshal.GetLastWin32Error();
