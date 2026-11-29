@@ -38,7 +38,15 @@ class AudioTest {
     double rms = Math.Sqrt(sum / Math.Max(1, ns * 3 / 4)); double hz = cross / 2.0 / ((ns * 3 / 4) / 48000.0);
     Console.WriteLine("recorded=" + ns + " rms=" + rms.ToString("0") + " freq~" + hz.ToString("0") + "Hz");
     Ok(ns > 48000 && rms > 2000, "sound comes out of CABLE Output (rms " + rms.ToString("0") + ")");
-    Ok(hz > 900 && hz < 1100, "frequency is ~1kHz (" + hz.ToString("0") + ")");
+    // วัดละเอียด: พลังที่ 1kHz เทียบทั้งหมด (Goertzel) + ช่วงเงียบ (เสียงขาด)
+    int st0 = ns / 4, len2 = ns - st0; Func<double, double> gz = fq => { double w = 2 * Math.PI * fq / 48000, cw = 2 * Math.Cos(w), s0 = 0, s1 = 0, s2 = 0; for (int i = st0; i < ns; i++) { s0 = rec[i] + cw * s1 - s2; s2 = s1; s1 = s0; } return (s1 * s1 + s2 * s2 - cw * s1 * s2) / len2; };
+    double tot = sum / len2 * len2 / 2.0, p1k = gz(1000); 
+    int gaps = 0, run = 0; for (int i = st0; i < ns; i++) { if (Math.Abs((int)rec[i]) < 50) { run++; if (run == 96) gaps++; } else run = 0; }
+    double best = 0, bestF = 0; for (int fq = 100; fq <= 6000; fq += 50) { double pw = gz(fq); if (pw > best) { best = pw; bestF = fq; } }
+    Console.WriteLine("goertzel: strongest=" + bestF + "Hz  share1k=" + (p1k / Math.Max(1, tot) * 100).ToString("0.0") + "%  silentGaps(2ms+)=" + gaps);
+    int show = st0; var sb = new System.Text.StringBuilder(); for (int i = 0; i < 48; i++) sb.Append(rec[show + i] + " "); Console.WriteLine("samples: " + sb);
+    Ok(bestF == 1000, "strongest frequency is 1kHz (" + bestF + ")");
+    Ok(gaps == 0, "no dropouts (" + gaps + ")");
     stop = true; player.Stop();
     Console.WriteLine("passed="+pass+" failed="+fail);
   }
