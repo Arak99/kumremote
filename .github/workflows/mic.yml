@@ -85,6 +85,8 @@ jobs:
         run: |
           mkdir -p out
           sudo apt-get install -y -q mono-mcs mono-devel >/dev/null 2>&1 || (sudo apt-get update -q >/dev/null && sudo apt-get install -y -q mono-devel >/dev/null)
+          sudo apt-get install -y -q ca-certificates-mono >/dev/null 2>&1 || true
+          sudo cert-sync /etc/ssl/certs/ca-certificates.crt >/dev/null 2>&1 || true
           mcs -out:fakepc.exe -r:System.Web.Extensions mic/pc/src/Proto.cs mic/pc/src/Engine.cs mic/pc/test/FakePc.cs
           nohup mono fakepc.exe /tmp/fakepc 900 > out/e2e_fakepc_log.txt 2>&1 &
           for i in $(seq 1 30); do [ -s /tmp/fakepc/code.txt ] && break; sleep 1; done; echo "code=$(cat /tmp/fakepc/code.txt)"

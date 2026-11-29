@@ -40,7 +40,7 @@ class E2ETest {
         val l = TcpLink(ctx, "10.0.2.2", Proto.TCP_PORT, 3000)
         val r = Handshake.run(l, Store(ctx), null, true); l.close()
         log("ask ok=${r.ok} msg=${r.msg}")
-        assertTrue(r.ok); assertNotNull(r.welcome); assertEquals(key, r.welcome!!.key); assertEquals("FAKE-PC", r.welcome.name)
+        assertTrue(r.ok); assertNotNull(r.welcome); assertEquals(key, r.welcome!!.key); assertEquals("FAKE-PC", r.welcome!!.name)
     }
 
     @Test fun b_directPath() {
