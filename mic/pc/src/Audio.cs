@@ -38,6 +38,20 @@ namespace SabaijaiMic
             return -1;
         }
 
+        /// <summary>ทางเข้าของไมค์เสมือน: ปกติชื่อ "CABLE Input (VB-Audio…)" บางเครื่องชื่อ "Speakers (VB-Audio Virtual Cable)" — ไม่เอาตัว 16 ช่อง</summary>
+        public static int FindCable()
+        {
+            int n = waveOutGetNumDevs(), alt = -1;
+            for (int i = 0; i < n; i++)
+            {
+                var c = new WAVEOUTCAPS();
+                if (waveOutGetDevCapsW((IntPtr)i, ref c, Marshal.SizeOf(c)) != 0 || c.szPname == null) continue;
+                if (c.szPname.StartsWith(CableIn, StringComparison.OrdinalIgnoreCase)) return i;
+                if (c.szPname.IndexOf("VB-Audio Virtual", StringComparison.OrdinalIgnoreCase) >= 0 && c.szPname.IndexOf("16 Ch", StringComparison.OrdinalIgnoreCase) < 0) alt = i;
+            }
+            return alt;
+        }
+
         public void Start() { th = new Thread(Run); th.IsBackground = true; th.Priority = ThreadPriority.AboveNormal; th.Start(); }
         public void Stop() { stop = true; }
 
@@ -45,7 +59,7 @@ namespace SabaijaiMic
         {
             while (!stop)
             {
-                int dev = FindDevice(CableIn);
+                int dev = FindCable();
                 if (dev < 0) { DeviceOk = false; Error = "ไม่พบไมค์เสมือน"; Thread.Sleep(2000); continue; }
                 try { Play(dev); } catch (Exception ex) { Error = ex.Message; }
                 DeviceOk = false;
@@ -87,7 +101,7 @@ namespace SabaijaiMic
                         any = true;
                     }
                     if (!any) Thread.Sleep(2);
-                    if (++idleChecks > 1500) { idleChecks = 0; if (FindDevice(CableIn) != dev) throw new Exception("อุปกรณ์เปลี่ยน"); }
+                    if (++idleChecks > 1500) { idleChecks = 0; if (FindCable() != dev) throw new Exception("อุปกรณ์เปลี่ยน"); }
                 }
             }
             finally

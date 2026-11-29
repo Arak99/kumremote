@@ -51,7 +51,7 @@ namespace SabaijaiMic
         static string AdminDone { get { return Path.Combine(Program.Dir, "ติดตั้งส่วนของ Windows แล้ว.txt"); } }
         static string InstalledExe { get { return Path.Combine(Program.Dir, Program.ExeName); } }
 
-        public static bool CableReady() { return WaveOutPlayer.FindDevice(WaveOutPlayer.CableIn) >= 0; }
+        public static bool CableReady() { return WaveOutPlayer.FindCable() >= 0; }
         public static bool NeedsAdmin() { return !CableReady() || !File.Exists(AdminDone); }
         public static bool RunningInstalled() { return string.Equals(Path.GetFullPath(Program.Self), Path.GetFullPath(InstalledExe), StringComparison.OrdinalIgnoreCase); }
         public static bool IsInstalled() { return File.Exists(InstalledExe) && File.Exists(AdminDone) && CableReady(); }

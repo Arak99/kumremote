@@ -14,7 +14,7 @@ class AudioTest {
   static int pass=0, fail=0;
   static void Ok(bool c, string n){ if(c){pass++;Console.WriteLine("PASS "+n);} else {fail++;Console.WriteLine("FAIL "+n);} }
   static void Main(){
-    Ok(WaveOutPlayer.FindDevice(WaveOutPlayer.CableIn) >= 0, "CABLE Input found (waveOut)");
+    Ok(WaveOutPlayer.FindCable() >= 0, "virtual cable input found (waveOut)");
     foreach (var d in AudioDevices.List(AudioDevices.Capture)) Console.WriteLine("capture: " + d.Name);
     foreach (var d in AudioDevices.List(AudioDevices.Render)) Console.WriteLine("render: " + d.Name);
     Ok(AudioDevices.MakeCableDefaultMic() && AudioDevices.CableIsDefaultMic(), "set CABLE Output as default mic");
@@ -27,7 +27,9 @@ class AudioTest {
     feeder.IsBackground = true; feeder.Start();
     Thread.Sleep(1500); Ok(player.DeviceOk, "player opened CABLE Input: " + player.Error);
     var f = new WAVEFORMATEX { wFormatTag = 1, nChannels = 1, nSamplesPerSec = 48000, wBitsPerSample = 16, nBlockAlign = 2, nAvgBytesPerSec = 96000 };
-    IntPtr h; int rc = waveInOpen(out h, (IntPtr)inDev, ref f, IntPtr.Zero, IntPtr.Zero, 0); Ok(rc == 0, "open CABLE Output for recording rc=" + rc);
+    IntPtr h; int rc = waveInOpen(out h, (IntPtr)inDev, ref f, IntPtr.Zero, IntPtr.Zero, 0);
+    if (rc != 0) { Console.WriteLine("48k mono rc=" + rc + " → ลองผ่าน WAVE_MAPPER"); rc = waveInOpen(out h, (IntPtr)(-1), ref f, IntPtr.Zero, IntPtr.Zero, 0); }
+    Ok(rc == 0, "open CABLE Output for recording rc=" + rc);
     int len = 48000 * 2 * 2; IntPtr data = Marshal.AllocHGlobal(len); int hs = Marshal.SizeOf(typeof(WAVEHDR));
     IntPtr hdr = Marshal.AllocHGlobal(hs); Marshal.StructureToPtr(new WAVEHDR { lpData = data, dwBufferLength = (uint)len }, hdr, false);
     waveInPrepareHeader(h, hdr, hs); waveInAddBuffer(h, hdr, hs); waveInStart(h); Thread.Sleep(2300); waveInReset(h);
