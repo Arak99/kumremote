@@ -70,6 +70,9 @@ jobs:
           "install-admin exit=$($ip.ExitCode)" | Out-File $log -Append -Encoding utf8
           Get-Content (Join-Path $env:LOCALAPPDATA "ไมค์มือถือ\ติดตั้ง_log.txt") -ErrorAction SilentlyContinue | Out-File $log -Append -Encoding utf8
           (netsh advfirewall firewall show rule name=all | Select-String "ไมค์มือถือ") | Out-File $log -Append -Encoding utf8
+          $vb = Join-Path $env:LOCALAPPDATA "ไมค์มือถือ\VBCABLE"
+          (Get-ChildItem $vb | Format-Table Name, Length | Out-String) | Out-File $log -Append -Encoding utf8
+          (Get-Content C:\Windows\INF\setupapi.dev.log -Tail 400 | Select-String -Context 2,4 -Pattern "vbaudio|VBAudio|CABLE" | Select-Object -Last 15 | Out-String) | Out-File $log -Append -Encoding utf8
           "== อุปกรณ์ที่ลงแล้ว ==" | Out-File $log -Append -Encoding utf8
           (pnputil /enum-drivers | Select-String -Context 0,6 "vbaudio") | Out-File $log -Append -Encoding utf8
           (Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -like "*CABLE*" -or $_.FriendlyName -like "*VB-Audio*" } | Format-Table -AutoSize Status, Class, FriendlyName | Out-String) | Out-File $log -Append -Encoding utf8
