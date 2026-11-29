@@ -1,10 +1,9 @@
 --------- beginning of main
-11-29 08:44:04.068  2146  2350 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /10.0.2.16 (port 59246) after 3000ms
-11-29 08:44:06.097  2146  2350 I SBJMIC_E2E: ask ok=true msg=null
-11-29 08:44:10.394  2146  2350 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
-11-29 08:44:22.394  2146  2350 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
-11-29 08:44:24.526  2146  2350 I SBJMIC_E2E: code=630906
-11-29 08:44:24.963  2146  2350 I SBJMIC_E2E: lookup p=FAKE-PC err=null
-11-29 08:44:28.739  2146  2350 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
-11-29 08:44:43.739  2146  2350 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
-11-29 08:44:49.814  2146  2350 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
+11-29 08:48:34.007  2256  2506 I SBJMIC_E2E: ask ok=true msg=null
+11-29 08:48:38.048  2256  2506 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
+11-29 08:48:50.048  2256  2506 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
+11-29 08:48:52.375  2256  2506 I SBJMIC_E2E: code=991609
+11-29 08:48:52.704  2256  2506 I SBJMIC_E2E: lookup p=FAKE-PC err=null
+11-29 08:48:56.501  2256  2506 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
+11-29 08:49:11.501  2256  2506 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
+11-29 08:49:17.643  2256  2506 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)

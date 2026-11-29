@@ -38,7 +38,7 @@ PASS sametext
 passed=31 failed=0
 == EngineTest กับตัวกลางจริง ==
 PASS settings created with pc id + key
-PASS discovery reply {"t":"here","pc":"cdf87767f7f4ac43","name":"runnervmop6rv","port":47921,"v":"1.0"}
+PASS discovery reply {"t":"here","pc":"0834d5c748153e33","name":"runnervmop6rv","port":47921,"v":"1.0"}
 PASS junk udp ignored
 PASS tcp hello with nonce
 PASS ask approved -> welcome with key
@@ -56,7 +56,7 @@ PASS idle connection dropped by watchdog
 PASS pinging phone kept alive
 PASS remove phone kicks + blocks
 PASS removed phone must be approved again
-PASS 6-digit code registered: 466760
+PASS 6-digit code registered: 617529
 PASS code lookup returns key
 PASS pc connected to relay
 PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.4"}
@@ -70,8 +70,8 @@ passed=29 failed=0
 == เปิดโปรแกรมจริง 10 วินาที ==
 PASS app still running after 10s
 PASS settings.json created
-29 08:41:53 เริ่ม v1.0 ชื่อคอม runnervmop6rv
-29 08:41:53 ต่อทางเน็ตได้
+29 08:46:21 เริ่ม v1.0 ชื่อคอม runnervmop6rv
+29 08:46:21 ต่อทางเน็ตได้
 == ติดตั้งไมค์เสมือนจริง (ส่วนของ Windows) ==
 
 Status   Name               DisplayName
@@ -80,14 +80,14 @@ Running  Audiosrv           Windows Audio
 
 
 install-admin exit=0
-2026-11-29 08:42:03 โหลด VB-CABLE
-2026-11-29 08:42:04 เชื่อถือผู้ผลิต: CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR
-2026-11-29 08:42:04 เชื่อถือผู้ผลิต: CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization
-2026-11-29 08:42:04 ติดตั้ง VB-CABLE
-2026-11-29 08:42:04 ตัวติดตั้ง VB-CABLE จบ code=-1
-2026-11-29 08:42:24 ลงไดรเวอร์เอง: vbMmeCable64_win10.inf id=VBAudioVACWDM
-2026-11-29 08:42:25 ลงไดรเวอร์เองสำเร็จ
-2026-11-29 08:42:27 ส่วนของ Windows เสร็จ ไมค์เสมือนพร้อม=True
+2026-11-29 08:46:31 โหลด VB-CABLE
+2026-11-29 08:46:32 เชื่อถือผู้ผลิต: CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR
+2026-11-29 08:46:32 เชื่อถือผู้ผลิต: CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization
+2026-11-29 08:46:32 ติดตั้ง VB-CABLE
+2026-11-29 08:46:32 ตัวติดตั้ง VB-CABLE จบ code=-1
+2026-11-29 08:46:52 ลงไดรเวอร์เอง: vbMmeCable64_win10.inf id=VBAudioVACWDM
+2026-11-29 08:46:53 ลงไดรเวอร์เองสำเร็จ
+2026-11-29 08:46:56 ส่วนของ Windows เสร็จ ไมค์เสมือนพร้อม=True
 
 Rule Name:                            ไมค์มือถือ (UDP 47820)
 Rule Name:                            ไมค์มือถือ (TCP 47821)
@@ -153,17 +153,17 @@ OK     MEDIA         VB-Audio Virtual Cable
 == AudioTest เสียงออกไมค์เสมือนจริง ==
 PASS virtual cable input found (waveOut)
 capture: CABLE Output (VB-Audio Virtual Cable)
-render: Speakers (VB-Audio Virtual Cable)
 render: CABLE In 16 Ch (VB-Audio Virtual Cable)
+render: Speakers (VB-Audio Virtual Cable)
 PASS set CABLE Output as default mic
 wavein 0: CABLE Output (VB-Audio Virtual 
 PASS CABLE Output found (waveIn)
 PASS player opened CABLE Input: 
 PASS open CABLE Output for recording rc=0
-recorded=96000 rms=7573 freq~1790Hz
-PASS sound comes out of CABLE Output (rms 7573)
-goertzel: strongest=1000Hz  share1k=80.0%  silentGaps(2ms+)=30
-samples: 2335 3849 5296 6652 7895 9002 9956 10739 11338 11744 11949 11948 11744 11338 10739 9956 9002 7894 6653 5296 3848 2336 783 -783 -2336 -3849 -5296 -6652 -7896 -9002 -9955 -10739 -11338 -11743 -11949 -11948 -11744 -11338 -10739 -9956 -9002 -7895 -6653 -5296 -3848 -2336 -783 782 
+recorded=96000 rms=8467 freq~1000Hz
+PASS sound comes out of CABLE Output (rms 8467)
+goertzel: strongest=1000Hz  share1k=100.0%  silentGaps(2ms+)=0
+samples: -2336 -3848 -5295 -6652 -7895 -9003 -9956 -10739 -11339 -11744 -11948 -11949 -11744 -11339 -10739 -9956 -9003 -7896 -6652 -5296 -3849 -2335 -783 783 2335 3848 5295 6652 7894 9003 9957 10739 11339 11745 11948 11949 11744 11339 10739 9956 9003 7895 6652 5296 3849 2335 783 -784 
 PASS strongest frequency is 1kHz (1000)
-FAIL no dropouts (30)
-passed=7 failed=1
+PASS no dropouts (0)
+passed=8 failed=0
