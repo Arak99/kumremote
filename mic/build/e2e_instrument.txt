@@ -1,64 +1,23 @@
 
-com.arak.sabaijaimic.E2ETest:
-Error in a_askPairingOverDirect(com.arak.sabaijaimic.E2ETest):
-java.net.ConnectException: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
-	at libcore.io.IoBridge.connect(IoBridge.java:188)
-	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
-	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
-	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
-	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
-	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
-	at java.net.Socket.connect(Socket.java:621)
-	at com.arak.sabaijaimic.TcpLink.<init>(Net.kt:118)
-	at com.arak.sabaijaimic.E2ETest.a_askPairingOverDirect(E2ETest.kt:40)
-	... 31 trimmed
-Caused by: android.system.ErrnoException: connect failed: ENETUNREACH (Network is unreachable)
-	at libcore.io.Linux.connect(Native Method)
-	at libcore.io.ForwardingOs.connect(ForwardingOs.java:204)
-	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:157)
-	at libcore.io.ForwardingOs.connect(ForwardingOs.java:204)
-	at libcore.io.IoBridge.connectErrno(IoBridge.java:219)
-	at libcore.io.IoBridge.connect(IoBridge.java:180)
-	... 40 more
-..
-Error in d_wrongKeyStopsWithMessage(com.arak.sabaijaimic.E2ETest):
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
+com.arak.sabaijaimic.E2ETest:..
+Error in c_codeLookupAndRelayPath(com.arak.sabaijaimic.E2ETest):
+java.lang.AssertionError: ต่อไม่ได้: ยังต่อ FAKE-PC ไม่ได้ — ลองใหม่เองอยู่ / คอมยังไม่ได้เปิดโปรแกรมไมค์มือถือ หรือคอมไม่มีเน็ต / null
+	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.sabaijaimic.E2ETest.d_wrongKeyStopsWithMessage(E2ETest.kt:74)
+	at com.arak.sabaijaimic.E2ETest.runMic(E2ETest.kt:33)
+	at com.arak.sabaijaimic.E2ETest.c_codeLookupAndRelayPath(E2ETest.kt:69)
+.
 
-
-Time: 42.413
-There were 2 failures:
-1) a_askPairingOverDirect(com.arak.sabaijaimic.E2ETest)
-java.net.ConnectException: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
-	at libcore.io.IoBridge.connect(IoBridge.java:188)
-	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
-	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
-	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
-	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
-	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
-	at java.net.Socket.connect(Socket.java:621)
-	at com.arak.sabaijaimic.TcpLink.<init>(Net.kt:118)
-	at com.arak.sabaijaimic.E2ETest.a_askPairingOverDirect(E2ETest.kt:40)
-	... 31 trimmed
-Caused by: android.system.ErrnoException: connect failed: ENETUNREACH (Network is unreachable)
-	at libcore.io.Linux.connect(Native Method)
-	at libcore.io.ForwardingOs.connect(ForwardingOs.java:204)
-	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:157)
-	at libcore.io.ForwardingOs.connect(ForwardingOs.java:204)
-	at libcore.io.IoBridge.connectErrno(IoBridge.java:219)
-	at libcore.io.IoBridge.connect(IoBridge.java:180)
-	... 40 more
-2) d_wrongKeyStopsWithMessage(com.arak.sabaijaimic.E2ETest)
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
+Time: 69.958
+There was 1 failure:
+1) c_codeLookupAndRelayPath(com.arak.sabaijaimic.E2ETest)
+java.lang.AssertionError: ต่อไม่ได้: ยังต่อ FAKE-PC ไม่ได้ — ลองใหม่เองอยู่ / คอมยังไม่ได้เปิดโปรแกรมไมค์มือถือ หรือคอมไม่มีเน็ต / null
+	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.sabaijaimic.E2ETest.d_wrongKeyStopsWithMessage(E2ETest.kt:74)
+	at com.arak.sabaijaimic.E2ETest.runMic(E2ETest.kt:33)
+	at com.arak.sabaijaimic.E2ETest.c_codeLookupAndRelayPath(E2ETest.kt:69)
 
 FAILURES!!!
-Tests run: 4,  Failures: 2
+Tests run: 4,  Failures: 1
 
 
