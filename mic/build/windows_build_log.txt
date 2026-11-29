@@ -38,7 +38,7 @@ PASS sametext
 passed=31 failed=0
 == EngineTest กับตัวกลางจริง ==
 PASS settings created with pc id + key
-PASS discovery reply {"t":"here","pc":"252287dd741eabad","name":"runnervmop6rv","port":47921,"v":"1.0"}
+PASS discovery reply {"t":"here","pc":"59a2cb2e5f35b29e","name":"runnervmop6rv","port":47921,"v":"1.0"}
 PASS junk udp ignored
 PASS tcp hello with nonce
 PASS ask approved -> welcome with key
@@ -56,7 +56,7 @@ PASS idle connection dropped by watchdog
 PASS pinging phone kept alive
 PASS remove phone kicks + blocks
 PASS removed phone must be approved again
-PASS 6-digit code registered: 645088
+PASS 6-digit code registered: 183821
 PASS code lookup returns key
 PASS pc connected to relay
 PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.4"}
@@ -70,8 +70,8 @@ passed=29 failed=0
 == เปิดโปรแกรมจริง 10 วินาที ==
 PASS app still running after 10s
 PASS settings.json created
-29 08:17:38 เริ่ม v1.0 ชื่อคอม runnervmop6rv
-29 08:17:38 ต่อทางเน็ตได้
+29 08:22:36 เริ่ม v1.0 ชื่อคอม runnervmop6rv
+29 08:22:37 ต่อทางเน็ตได้
 == ติดตั้งไมค์เสมือนจริง (ส่วนของ Windows) ==
 
 Status   Name               DisplayName
@@ -80,14 +80,14 @@ Running  Audiosrv           Windows Audio
 
 
 install-admin exit=3
-2026-11-29 08:17:48 โหลด VB-CABLE
-2026-11-29 08:17:49 เชื่อถือผู้ผลิต: CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR
-2026-11-29 08:17:49 เชื่อถือผู้ผลิต: CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization
-2026-11-29 08:17:49 ติดตั้ง VB-CABLE
-2026-11-29 08:17:49 ตัวติดตั้ง VB-CABLE จบ code=-1
-2026-11-29 08:18:09 ลงไดรเวอร์เอง: vbMmeCable64_win10.inf id=%HardwareId%
-2026-11-29 08:18:09 ลงไดรเวอร์เองไม่ได้: UpdateDriver ผิดพลาด 259
-2026-11-29 08:18:30 ส่วนของ Windows เสร็จ ไมค์เสมือนพร้อม=False
+2026-11-29 08:22:46 โหลด VB-CABLE
+2026-11-29 08:22:47 เชื่อถือผู้ผลิต: CN=Vincent Burel, OU=Individual Developer, OU=Digital ID Class 3 - Microsoft Software Validation v2, O=No Organization Affiliation, L=Eymet, S=Dordogne, C=FR
+2026-11-29 08:22:47 เชื่อถือผู้ผลิต: CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization
+2026-11-29 08:22:47 ติดตั้ง VB-CABLE
+2026-11-29 08:22:47 ตัวติดตั้ง VB-CABLE จบ code=-1
+2026-11-29 08:23:08 ลงไดรเวอร์เอง: vbMmeCable64_win10.inf id=VBAudioVACWDM
+2026-11-29 08:23:08 ลงไดรเวอร์เองสำเร็จ
+2026-11-29 08:23:29 ส่วนของ Windows เสร็จ ไมค์เสมือนพร้อม=False
 
 Rule Name:                            ไมค์มือถือ (UDP 47820)
 Rule Name:                            ไมค์มือถือ (TCP 47821)
@@ -130,24 +130,37 @@ vbMmeCable64_win7.inf           4146
 
 
 
-C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:2:; vbaudio_cable.inx
-C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:9:Provider=%ManufacturerName%
-C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:11:CatalogFile=vbaudio_cable64_win10.cat
-C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:28:vbaudio_cable64_win10.sys=222
-C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:29:vbaudio_cable64arm_win10.sys=222
-C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:31:[Manufacturer]
-C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:32:%ManufacturerName%=VBAudioVACWDM,NTamd64.10.0...16299,NTARM64.10.0...16299
-C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:34:[VBAudioVACWDM.NTamd64.10.0...16299]
 C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:35:%DeviceName%=VBCableInst.NTamd64,%HardwareId%
-C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:37:[VBAudioVACWDM.NTARM64.10.0...16299]
-C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:42:; VBCableInst .NTamd64
-C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:45:[VBCableInst.NTamd64]
+C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:38:%DeviceName%=VBCableInst.NTARM64,%HardwareId%
+C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:66:HKR,Drivers\wave\wdmaud.drv,Description,,%DeviceName%
+C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:67:;HKR,Drivers\midi\wdmaud.drv,Description,,%DeviceName_MIDI%
+C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:68:HKR,Drivers\mixer\wdmaud.drv,Description,,%DeviceName%
+C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:105:HKR,Drivers\wave\wdmaud.drv,Description,,%DeviceName%
+C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:106:;HKR,Drivers\midi\wdmaud.drv,Description,,%DeviceName_MIDI%
+C:\Users\runneradmin\AppData\Local\ไมค์มือถือ\VBCABLE\vbMmeCable64_win10.inf:107:HKR,Drivers\mixer\wdmaud.drv,Description,,%DeviceName%
 
 
 == อุปกรณ์ที่ลงแล้ว ==
 
+Status Class         FriendlyName
+------ -----         ------------
+OK     AudioEndpoint Speakers (VB-Audio Virtual Cable)
+OK     AudioEndpoint CABLE Output (VB-Audio Virtual Cable)
+OK     AudioEndpoint CABLE In 16 Ch (VB-Audio Virtual Cable)
+OK     MEDIA         VB-Audio Virtual Cable
+
+
 == AudioTest เสียงออกไมค์เสมือนจริง ==
 FAIL CABLE Input found (waveOut)
-FAIL set CABLE Output as default mic
-FAIL CABLE Output found (waveIn)
-passed=0 failed=3
+capture: CABLE Output (VB-Audio Virtual Cable)
+render: Speakers (VB-Audio Virtual Cable)
+render: CABLE In 16 Ch (VB-Audio Virtual Cable)
+PASS set CABLE Output as default mic
+wavein 0: CABLE Output (VB-Audio Virtual 
+PASS CABLE Output found (waveIn)
+FAIL player opened CABLE Input: ไม่พบไมค์เสมือน
+FAIL open CABLE Output for recording rc=1
+recorded=0 rms=0 freq~NaNHz
+FAIL sound comes out of CABLE Output (rms 0)
+FAIL frequency is ~1kHz (NaN)
+passed=2 failed=5
