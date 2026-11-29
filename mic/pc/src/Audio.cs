@@ -19,9 +19,12 @@ namespace SabaijaiMic
         [DllImport("winmm.dll")] static extern int waveOutWrite(IntPtr h, IntPtr hdr, int size);
         [DllImport("winmm.dll")] static extern int waveOutReset(IntPtr h);
         [DllImport("winmm.dll")] static extern int waveOutClose(IntPtr h);
+        [DllImport("winmm.dll")] static extern int timeBeginPeriod(int ms);
+        [DllImport("winmm.dll")] static extern int timeEndPeriod(int ms);
+        const int CALLBACK_EVENT = 0x50000;
 
         public const string CableIn = "CABLE Input";
-        const int Bufs = 4, Samples = 480; // 4 x 10ms
+        const int Bufs = 6, Samples = 480; // 6 x 10ms (ปลุกด้วย event ทุกครั้งที่ Windows เล่นจบหนึ่งก้อน)
         readonly JitterBuffer jb; volatile bool stop; Thread th;
         public volatile bool DeviceOk; public volatile string Error;
 
@@ -71,7 +74,8 @@ namespace SabaijaiMic
         {
             var f = new WAVEFORMATEX { wFormatTag = 1, nChannels = 1, nSamplesPerSec = 48000, wBitsPerSample = 16, nBlockAlign = 2, nAvgBytesPerSec = 96000, cbSize = 0 };
             IntPtr h;
-            int rc = waveOutOpen(out h, (IntPtr)dev, ref f, IntPtr.Zero, IntPtr.Zero, 0);
+            var ev = new AutoResetEvent(false);
+            int rc = waveOutOpen(out h, (IntPtr)dev, ref f, ev.SafeWaitHandle.DangerousGetHandle(), IntPtr.Zero, CALLBACK_EVENT);
             if (rc != 0) throw new Exception("เปิดไมค์เสมือนไม่ได้ (" + rc + ")");
             int hs = Marshal.SizeOf(typeof(WAVEHDR)); int flagsOff = (int)Marshal.OffsetOf(typeof(WAVEHDR), "dwFlags");
             var hdrs = new IntPtr[Bufs]; var datas = new IntPtr[Bufs];
@@ -88,6 +92,7 @@ namespace SabaijaiMic
                     waveOutWrite(h, hdrs[i], hs);
                 }
                 DeviceOk = true; Error = null;
+                timeBeginPeriod(1);
                 int idleChecks = 0;
                 while (!stop)
                 {
@@ -100,15 +105,17 @@ namespace SabaijaiMic
                         if (waveOutWrite(h, hdrs[i], hs) != 0) throw new Exception("ไมค์เสมือนหาย");
                         any = true;
                     }
-                    if (!any) Thread.Sleep(2);
+                    if (!any) ev.WaitOne(20);
                     if (++idleChecks > 1500) { idleChecks = 0; if (FindCable() != dev) throw new Exception("อุปกรณ์เปลี่ยน"); }
                 }
             }
             finally
             {
+                timeEndPeriod(1);
                 waveOutReset(h);
                 for (int i = 0; i < Bufs; i++) { if (hdrs[i] != IntPtr.Zero) { waveOutUnprepareHeader(h, hdrs[i], hs); Marshal.FreeHGlobal(hdrs[i]); } if (datas[i] != IntPtr.Zero) Marshal.FreeHGlobal(datas[i]); }
                 waveOutClose(h);
+                ev.Close();
             }
         }
     }

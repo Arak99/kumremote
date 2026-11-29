@@ -23,7 +23,7 @@ class AudioTest {
     Ok(inDev >= 0, "CABLE Output found (waveIn)"); if (inDev < 0) { Console.WriteLine("passed="+pass+" failed="+fail); return; }
     var jb = new JitterBuffer(); jb.Reset(40); var player = new WaveOutPlayer(jb); player.Start();
     bool stop = false; long t = 0;
-    var feeder = new Thread(() => { var s = new short[960]; while (!stop) { while (jb.Buffered < 4800) { for (int i = 0; i < 960; i++, t++) s[i] = (short)(12000 * Math.Sin(2 * Math.PI * 1000 * t / 48000.0)); jb.Push(s); } Thread.Sleep(5); } });
+    var feeder = new Thread(() => { var s = new short[960]; while (!stop) { while (jb.Buffered < 4800) { for (int i = 0; i < 960; i++, t++) s[i] = (short)(12000 * Math.Sin(2 * Math.PI * 1000 * t / 48000.0)); jb.Push(s); } Thread.Sleep(1); } });
     feeder.IsBackground = true; feeder.Start();
     Thread.Sleep(1500); Ok(player.DeviceOk, "player opened CABLE Input: " + player.Error);
     var f = new WAVEFORMATEX { wFormatTag = 1, nChannels = 1, nSamplesPerSec = 48000, wBitsPerSample = 16, nBlockAlign = 2, nAvgBytesPerSec = 96000 };
