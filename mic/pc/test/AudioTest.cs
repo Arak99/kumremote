@@ -1,0 +1,43 @@
+// ทดสอบเสียงจริงบน Windows: ส่งเสียง 1kHz เข้า "CABLE Input" ด้วย WaveOutPlayer แล้วอัดกลับจาก "CABLE Output"
+using System; using System.Runtime.InteropServices; using System.Threading; using SabaijaiMic;
+class AudioTest {
+  [StructLayout(LayoutKind.Sequential)] struct WAVEFORMATEX { public ushort wFormatTag, nChannels; public uint nSamplesPerSec, nAvgBytesPerSec; public ushort nBlockAlign, wBitsPerSample, cbSize; }
+  [StructLayout(LayoutKind.Sequential)] struct WAVEHDR { public IntPtr lpData; public uint dwBufferLength, dwBytesRecorded; public IntPtr dwUser; public uint dwFlags, dwLoops; public IntPtr lpNext, reserved; }
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct WAVEINCAPS { public ushort wMid, wPid; public uint vDriverVersion; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string szPname; public uint dwFormats; public ushort wChannels, wReserved1; }
+  [DllImport("winmm.dll")] static extern int waveInGetNumDevs();
+  [DllImport("winmm.dll", CharSet = CharSet.Unicode)] static extern int waveInGetDevCapsW(IntPtr id, ref WAVEINCAPS c, int size);
+  [DllImport("winmm.dll")] static extern int waveInOpen(out IntPtr h, IntPtr dev, ref WAVEFORMATEX f, IntPtr cb, IntPtr inst, int flags);
+  [DllImport("winmm.dll")] static extern int waveInPrepareHeader(IntPtr h, IntPtr hdr, int size);
+  [DllImport("winmm.dll")] static extern int waveInAddBuffer(IntPtr h, IntPtr hdr, int size);
+  [DllImport("winmm.dll")] static extern int waveInStart(IntPtr h);
+  [DllImport("winmm.dll")] static extern int waveInReset(IntPtr h);
+  static int pass=0, fail=0;
+  static void Ok(bool c, string n){ if(c){pass++;Console.WriteLine("PASS "+n);} else {fail++;Console.WriteLine("FAIL "+n);} }
+  static void Main(){
+    Ok(WaveOutPlayer.FindDevice(WaveOutPlayer.CableIn) >= 0, "CABLE Input found (waveOut)");
+    foreach (var d in AudioDevices.List(AudioDevices.Capture)) Console.WriteLine("capture: " + d.Name);
+    foreach (var d in AudioDevices.List(AudioDevices.Render)) Console.WriteLine("render: " + d.Name);
+    Ok(AudioDevices.MakeCableDefaultMic() && AudioDevices.CableIsDefaultMic(), "set CABLE Output as default mic");
+    int inDev = -1; int n = waveInGetNumDevs();
+    for (int i = 0; i < n; i++) { var c = new WAVEINCAPS(); waveInGetDevCapsW((IntPtr)i, ref c, Marshal.SizeOf(c)); Console.WriteLine("wavein " + i + ": " + c.szPname); if (c.szPname.StartsWith("CABLE Output")) inDev = i; }
+    Ok(inDev >= 0, "CABLE Output found (waveIn)"); if (inDev < 0) { Console.WriteLine("passed="+pass+" failed="+fail); return; }
+    var jb = new JitterBuffer(); jb.Reset(40); var player = new WaveOutPlayer(jb); player.Start();
+    bool stop = false; long t = 0;
+    var feeder = new Thread(() => { var s = new short[960]; while (!stop) { while (jb.Buffered < 4800) { for (int i = 0; i < 960; i++, t++) s[i] = (short)(12000 * Math.Sin(2 * Math.PI * 1000 * t / 48000.0)); jb.Push(s); } Thread.Sleep(5); } });
+    feeder.IsBackground = true; feeder.Start();
+    Thread.Sleep(1500); Ok(player.DeviceOk, "player opened CABLE Input: " + player.Error);
+    var f = new WAVEFORMATEX { wFormatTag = 1, nChannels = 1, nSamplesPerSec = 48000, wBitsPerSample = 16, nBlockAlign = 2, nAvgBytesPerSec = 96000 };
+    IntPtr h; int rc = waveInOpen(out h, (IntPtr)inDev, ref f, IntPtr.Zero, IntPtr.Zero, 0); Ok(rc == 0, "open CABLE Output for recording rc=" + rc);
+    int len = 48000 * 2 * 2; IntPtr data = Marshal.AllocHGlobal(len); int hs = Marshal.SizeOf(typeof(WAVEHDR));
+    IntPtr hdr = Marshal.AllocHGlobal(hs); Marshal.StructureToPtr(new WAVEHDR { lpData = data, dwBufferLength = (uint)len }, hdr, false);
+    waveInPrepareHeader(h, hdr, hs); waveInAddBuffer(h, hdr, hs); waveInStart(h); Thread.Sleep(2300); waveInReset(h);
+    var got = (WAVEHDR)Marshal.PtrToStructure(hdr, typeof(WAVEHDR)); int ns = (int)got.dwBytesRecorded / 2; var rec = new short[ns]; Marshal.Copy(data, rec, 0, ns);
+    double sum = 0; int cross = 0; for (int i = ns / 4; i < ns; i++) { sum += (double)rec[i] * rec[i]; if (i > 0 && (rec[i - 1] < 0) != (rec[i] < 0)) cross++; }
+    double rms = Math.Sqrt(sum / Math.Max(1, ns * 3 / 4)); double hz = cross / 2.0 / ((ns * 3 / 4) / 48000.0);
+    Console.WriteLine("recorded=" + ns + " rms=" + rms.ToString("0") + " freq~" + hz.ToString("0") + "Hz");
+    Ok(ns > 48000 && rms > 2000, "sound comes out of CABLE Output (rms " + rms.ToString("0") + ")");
+    Ok(hz > 900 && hz < 1100, "frequency is ~1kHz (" + hz.ToString("0") + ")");
+    stop = true; player.Stop();
+    Console.WriteLine("passed="+pass+" failed="+fail);
+  }
+}

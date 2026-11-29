@@ -63,7 +63,17 @@ jobs:
             if (Test-Path "$d\settings.json") { "PASS settings.json created" | Out-File $log -Append -Encoding utf8 } else { "FAIL no settings.json" | Out-File $log -Append -Encoding utf8 }
             Get-ChildItem $d -Filter "log_*.txt" | ForEach-Object { Get-Content $_.FullName } | Out-File $log -Append -Encoding utf8
           }
-          Remove-Item out\ProtoTest.exe, out\EngineTest.exe -ErrorAction SilentlyContinue
+          "== ติดตั้งไมค์เสมือนจริง (ส่วนของ Windows) ==" | Out-File $log -Append -Encoding utf8
+          Set-Service Audiosrv -StartupType Automatic -ErrorAction SilentlyContinue; Start-Service AudioEndpointBuilder -ErrorAction SilentlyContinue; Start-Service Audiosrv -ErrorAction SilentlyContinue
+          (Get-Service Audiosrv | Out-String) | Out-File $log -Append -Encoding utf8
+          $ip = Start-Process -FilePath $exe -ArgumentList "/install-admin" -PassThru -Wait
+          "install-admin exit=$($ip.ExitCode)" | Out-File $log -Append -Encoding utf8
+          Get-Content (Join-Path $env:LOCALAPPDATA "ไมค์มือถือ\ติดตั้ง_log.txt") -ErrorAction SilentlyContinue | Out-File $log -Append -Encoding utf8
+          (netsh advfirewall firewall show rule name=all | Select-String "ไมค์มือถือ") | Out-File $log -Append -Encoding utf8
+          "== AudioTest เสียงออกไมค์เสมือนจริง ==" | Out-File $log -Append -Encoding utf8
+          & $csc /nologo /codepage:65001 /target:exe /out:out\AudioTest.exe /r:System.Web.Extensions.dll @core mic\pc\src\Audio.cs mic\pc\test\AudioTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
+          & out\AudioTest.exe 2>&1 | Out-File $log -Append -Encoding utf8
+          Remove-Item out\ProtoTest.exe, out\EngineTest.exe, out\AudioTest.exe -ErrorAction SilentlyContinue
           Get-Content $log
       - if: always()
         uses: actions/upload-artifact@v4
