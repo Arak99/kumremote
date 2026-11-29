@@ -1,9 +1,11 @@
 --------- beginning of main
-11-29 07:48:14.703  2107  2396 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
-11-29 07:48:16.704  2107  2396 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
-11-29 07:48:18.933  2107  2396 I SBJMIC_E2E: ask ok=true msg=null
-11-29 07:48:23.647  2107  2396 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
-11-29 07:48:35.647  2107  2396 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
-11-29 07:48:37.540  2107  2396 I SBJMIC_E2E: code=
-11-29 07:49:20.591  2107  2396 I SBJMIC_E2E: connected=false status=ยังต่อ FAKE-PC ไม่ได้ — ลองใหม่เองอยู่ detail=คอมยังไม่ได้เปิดโปรแกรมไมค์มือถือ หรือคอมไม่มีเน็ต reason=null
-11-29 07:49:24.493  2107  2396 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
+11-29 07:56:02.351  2024  2198 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
+11-29 07:56:04.354  2024  2198 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
+11-29 07:56:06.355  2024  2198 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
+11-29 07:56:08.665  2024  2198 I SBJMIC_E2E: ask ok=true msg=null
+11-29 07:56:13.674  2024  2198 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
+11-29 07:56:25.674  2024  2198 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
+11-29 07:56:27.829  2024  2198 I SBJMIC_E2E: code=611350
+11-29 07:56:28.833  2024  2198 I SBJMIC_E2E: lookup p=FAKE-PC err=null
+11-29 07:57:11.881  2024  2198 I SBJMIC_E2E: connected=false status=ยังต่อ FAKE-PC ไม่ได้ — ลองใหม่เองอยู่ detail=คอมยังไม่ได้เปิดโปรแกรมไมค์มือถือ หรือคอมไม่มีเน็ต reason=null
+11-29 07:57:16.672  2024  2198 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
