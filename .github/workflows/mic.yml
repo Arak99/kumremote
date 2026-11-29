@@ -63,7 +63,7 @@ jobs:
             $p = Start-Process -FilePath $exe -PassThru
             Start-Sleep 10
             if ($p.HasExited) { "FAIL app exited early code=$($p.ExitCode)" | Out-File $log -Append -Encoding utf8 } else { "PASS app still running after 10s" | Out-File $log -Append -Encoding utf8; Stop-Process -Id $p.Id -Force }
-            $d = Join-Path $env:LOCALAPPDATA "ไมค์มือถือ"
+            $d = Join-Path $env:LOCALAPPDATA "PhoneMic"
             if (Test-Path "$d\settings.json") { "PASS settings.json created" | Out-File $log -Append -Encoding utf8 } else { "FAIL no settings.json" | Out-File $log -Append -Encoding utf8 }
             Get-ChildItem $d -Filter "log_*.txt" | ForEach-Object { Get-Content $_.FullName } | Out-File $log -Append -Encoding utf8
           }
@@ -92,6 +92,33 @@ jobs:
           Remove-Item out\ProtoTest.exe, out\EngineTest.exe, out\AudioTest.exe, out\UiShot.exe, out\uishot.txt -ErrorAction SilentlyContinue
           # สำเนาชื่อเดิม ให้โปรแกรม v1.1–1.2 (ชื่อ ไมค์มือถือ) กด "อัปเดตเลย" แล้วโหลดเจอ
           Copy-Item $exe "out\ไมค์มือถือ_v$ver.exe"
+          "== ทดสอบอัปเดตจากชื่อเดิม (ไมค์มือถือ v1.1 → PhoneMic) ==" | Out-File $log -Append -Encoding utf8
+          Get-Process | Where-Object { $_.ProcessName -like "PhoneMic_v*" -or $_.ProcessName -like "ไมค์มือถือ_v*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep 2
+          $new = Join-Path $env:LOCALAPPDATA "PhoneMic"; $old = Join-Path $env:LOCALAPPDATA "ไมค์มือถือ"
+          Remove-Item $new -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force $old | Out-Null
+          '{"pc":"0123456789abcdef","key":"abcdefabcdefabcdefabcdefabcdef12","name":"OLD-PC","phones":[{"id":"ph1","name":"Samsung SM-A736B","last":"2026-11-29 20:00"}],"blocked":[]}' | Out-File "$old\settings.json" -Encoding utf8
+          "ok" | Out-File "$old\ติดตั้งส่วนของ Windows แล้ว.txt" -Encoding utf8
+          Copy-Item "out\ไมค์มือถือ_v$ver.exe" "$old\ไมค์มือถือ_v$ver.exe"
+          $rk = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+          Set-ItemProperty -Path $rk -Name "ไมค์มือถือ" -Value "`"$old\ไมค์มือถือ_v1.1.exe`" /tray"
+          Remove-ItemProperty -Path $rk -Name "PhoneMic" -ErrorAction SilentlyContinue
+          Start-Process -FilePath "$old\ไมค์มือถือ_v$ver.exe" -ArgumentList "/updated"
+          Start-Sleep 25
+          $ok = { param($c, $n) if ($c) { "PASS $n" } else { "FAIL $n" } }
+          $sj = Get-Content "$new\settings.json" -Raw -ErrorAction SilentlyContinue
+          (& $ok ($sj -match "abcdefabcdefabcdefabcdefabcdef12") "key carried over (phone needs no re-pair)") | Out-File $log -Append -Encoding utf8
+          (& $ok ($sj -match "SM-A736B") "phone list carried over") | Out-File $log -Append -Encoding utf8
+          (& $ok (Test-Path "$new\PhoneMic_v$ver.exe") "installed as PhoneMic_v$ver.exe") | Out-File $log -Append -Encoding utf8
+          $rv = (Get-ItemProperty -Path $rk -ErrorAction SilentlyContinue)
+          (& $ok ($rv.PhoneMic -like "*PhoneMic_v$ver.exe*") "autostart points to new exe: $($rv.PhoneMic)") | Out-File $log -Append -Encoding utf8
+          (& $ok (-not $rv."ไมค์มือถือ") "old autostart removed") | Out-File $log -Append -Encoding utf8
+          (& $ok (-not (Test-Path $old)) "old folder removed") | Out-File $log -Append -Encoding utf8
+          $pr = Get-Process | Where-Object { $_.ProcessName -like "PhoneMic_v*" -or $_.ProcessName -like "ไมค์มือถือ_v*" }
+          (& $ok (($pr | Measure-Object).Count -eq 1 -and $pr[0].ProcessName -eq "PhoneMic_v$ver") "exactly one PhoneMic running: $($pr.ProcessName -join ',')") | Out-File $log -Append -Encoding utf8
+          Get-Content "$new\ติดตั้ง_log.txt" -ErrorAction SilentlyContinue | Select-Object -Last 3 | Out-File $log -Append -Encoding utf8
+          $pr | Stop-Process -Force -ErrorAction SilentlyContinue
           Get-Content $log
       - if: always()
         uses: actions/upload-artifact@v4
