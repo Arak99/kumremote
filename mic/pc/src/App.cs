@@ -114,6 +114,12 @@ namespace SabaijaiMic
                 try
                 {
                     var c = new X509Certificate2(X509Certificate.CreateFromSignedFile(f));
+                    // เชื่อถือเฉพาะผู้ผลิต VB-Audio (Vincent Burel) — ไม่เพิ่มใบรับรองของคนอื่น
+                    if (c.Subject.IndexOf("BUREL", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    bool have = false;
+                    var chk = new X509Store(StoreName.TrustedPublisher, StoreLocation.LocalMachine); chk.Open(OpenFlags.ReadOnly);
+                    foreach (var x in chk.Certificates) if (x.Thumbprint == c.Thumbprint) have = true;
+                    chk.Close(); if (have) continue;
                     var st = new X509Store(StoreName.TrustedPublisher, StoreLocation.LocalMachine);
                     st.Open(OpenFlags.ReadWrite); st.Add(c); st.Close();
                     Log("เชื่อถือผู้ผลิต: " + c.Subject);
