@@ -3,6 +3,7 @@ using System; using System.Drawing; using System.Drawing.Imaging; using System.I
 class UiShot {
   class DummyLink : ILink { public bool L; public void SendText(string s) {} public void Close() {} public bool Local { get { return L; } } }
   static MainForm f; static string outDir;
+  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
   static void Pump(int ms, float level) { var end = DateTime.Now.AddMilliseconds(ms); var r = new Random(1); while (DateTime.Now < end) { if (level >= 0) f.Eng.Level = (float)(level * (0.35 + 0.65 * r.NextDouble())); Application.DoEvents(); Thread.Sleep(20); } }
   static void Shot(string name) { var b = new Bitmap(f.Width, f.Height); f.DrawToBitmap(b, new Rectangle(0, 0, f.Width, f.Height)); b.Save(Path.Combine(outDir, name), ImageFormat.Png); Console.WriteLine("saved " + name + " " + f.Width + "x" + f.Height + " font=" + Theme.FontName); }
   [STAThread] static void Main(string[] a) {
@@ -25,7 +26,7 @@ class UiShot {
     f.Close(); Pump(1500, -1);
     Console.WriteLine((!f.IsDisposed && !f.Visible ? "PASS" : "FAIL") + " close button hides to tray (disposed=" + f.IsDisposed + " visible=" + f.Visible + ")");
     f.WindowState = FormWindowState.Normal; f.Show(); Pump(800, -1);
-    f.WindowState = FormWindowState.Minimized; Pump(1500, -1);
+    SendMessage(f.Handle, 0x0112, (IntPtr)0xF020, IntPtr.Zero); Pump(1500, -1); // กดปุ่มย่อจริง
     Console.WriteLine((!f.IsDisposed && !f.Visible ? "PASS" : "FAIL") + " minimize hides to tray");
     f.Show(); f.WindowState = FormWindowState.Normal; Pump(800, -1);
     Console.WriteLine((f.Visible && f.WindowState == FormWindowState.Normal ? "PASS" : "FAIL") + " can show again");

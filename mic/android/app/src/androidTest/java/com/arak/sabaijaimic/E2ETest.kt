@@ -120,4 +120,29 @@ class E2ETest {
         assertEquals("ระหว่างรอต่อคอม ต้องไม่จองไมค์", 0, cfgs.size)
         MicService.stop(ctx); Thread.sleep(1500)
     }
+
+    // ภาพหน้าจอจริงของแอป (ไว้ตรวจหน้าตา) → /sdcard/Android/data/<pkg>/files/shots/
+    private fun shot(name: String) {
+        val ua = InstrumentationRegistry.getInstrumentation().uiAutomation
+        Thread.sleep(1200)
+        val b = ua.takeScreenshot() ?: return
+        val dir = java.io.File(ctx.getExternalFilesDir(null), "shots"); dir.mkdirs()
+        java.io.FileOutputStream(java.io.File(dir, "$name.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        log("shot $name")
+    }
+    private fun sh(cmd: String) { InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(cmd).close(); Thread.sleep(800) }
+
+    @Test fun z_screens() {
+        val s = Store(ctx)
+        s.pcs = emptyList(); MicState.stopReason = null
+        front(); shot("phone_1_first_open")
+        sh("input swipe 540 1700 540 500 300"); shot("phone_2_first_open_scrolled")
+        sh("input swipe 540 500 540 1700 300")
+        s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "RUBY_PC", listOf("10.0.2.2")))
+        front(); shot("phone_3_pc_added")
+        MicService.start(ctx); waitConnected(40); Thread.sleep(2500); shot("phone_4_mic_on")
+        MicService.toggleMute(ctx); Thread.sleep(800); shot("phone_5_muted"); MicService.toggleMute(ctx)
+        sh("cmd statusbar expand-notifications"); shot("phone_6_notification"); sh("cmd statusbar collapse")
+        MicService.stop(ctx); Thread.sleep(1500)
+    }
 }

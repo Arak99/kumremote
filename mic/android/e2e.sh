@@ -8,5 +8,6 @@ ARGS=""
 [ -n "$CODE" ] && ARGS="-e code $CODE"
 adb shell am instrument -w $ARGS com.arak.sabaijaimic.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
 adb logcat -d -s SBJMIC_E2E:* AndroidRuntime:E > out/e2e_logcat.txt 2>&1
+adb pull /sdcard/Android/data/com.arak.sabaijaimic/files/shots out/ >/dev/null 2>&1 && mv out/shots/*.png out/ 2>/dev/null
 cat out/e2e_instrument.txt
 exit 0

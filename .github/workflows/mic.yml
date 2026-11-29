@@ -155,6 +155,7 @@ jobs:
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
+          profile: pixel_6
           disable-animations: true
           script: bash mic/android/e2e.sh
       - if: always()

@@ -19,7 +19,7 @@ namespace SabaijaiMic
 {
     public static class Proto
     {
-        public const string Version = "1.5";
+        public const string Version = "1.6";
         public const int DiscoveryPort = 47820;
         public const int TcpPort = 47821;
         public const string DiscoveryAsk = "SBJMIC1?";

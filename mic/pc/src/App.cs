@@ -341,7 +341,7 @@ namespace SabaijaiMic
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("ถอนการติดตั้ง…", null, (s, e) => DoUninstall());
             tray.ContextMenuStrip = menu;
-            tray.DoubleClick += (s, e) => ShowMe();
+            tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ShowMe(); };
             tray.BalloonTipClicked += (s, e) => ShowMe();
 
             eng.Start(); player.Start();
@@ -368,6 +368,12 @@ namespace SabaijaiMic
             t.Tick += (s, e) => { t.Stop(); t.Dispose(); Hide(); };
             t.Start();
             if (!toldHidden) { toldHidden = true; tray.ShowBalloonTip(4000, Program.AppName, "ซ่อนไว้ที่ไอคอนไมค์มุมขวาล่าง — ยังทำงานอยู่ มือถือต่อได้ตามปกติ", ToolTipIcon.Info); }
+        }
+        protected override void WndProc(ref Message m)
+        {
+            // ปุ่มย่อ (_) → หดลงไปซ่อนที่มุมขวาล่าง
+            if (m.Msg == 0x0112 && ((int)m.WParam & 0xFFF0) == 0xF020 && !reallyClose) { HideToTray(); return; }
+            base.WndProc(ref m);
         }
         protected override void OnResize(EventArgs e)
         {
@@ -570,7 +576,7 @@ namespace SabaijaiMic
                 stSub.Text = a.PhoneName;
                 viaPill.Set("ทาง " + via, state == 1 ? Theme.GreenSoft : Theme.AmberSoft, state == 1 ? Theme.GreenDark : Theme.Amber, Color.Empty);
                 viaPill.Visible = true; viaPill.Location = new Point(stCard.Width - 22 - viaPill.Width, 52);
-                stHint.Text = cable ? "โปรแกรมอื่น (Zoom, Discord, อัดเสียง, พิมพ์ด้วยเสียง) ได้ยินเสียงนี้ทางไมค์ \"CABLE Output\" — ถ้าตั้งเป็นไมค์หลักแล้วไม่ต้องเลือกอะไร"
+                stHint.Text = cable ? "ทุกโปรแกรมในคอมได้ยินเสียงนี้ (Zoom, Discord, เว็บ, อัดเสียง, พิมพ์ด้วยเสียง) — ไม่ต้องตั้งค่าอะไรเพิ่ม"
                                     : "⚠️ ยังไม่มีไมค์เสมือน — เสียงยังไม่เข้าคอม กด \"ติดตั้งให้เลย\" ด้านบน";
                 tray.Icon = state == 1 ? icoOn : icoPause; tray.Text = Trunc("PhoneMic: " + a.PhoneName, 60);
             }
