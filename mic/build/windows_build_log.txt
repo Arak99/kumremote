@@ -38,7 +38,7 @@ PASS sametext
 passed=31 failed=0
 == EngineTest กับตัวกลางจริง ==
 PASS settings created with pc id + key
-PASS discovery reply {"t":"here","pc":"fe414d04793db681","name":"runnervmop6rv","port":47921,"v":"1.0"}
+PASS discovery reply {"t":"here","pc":"b28ca2db77a08935","name":"runnervmop6rv","port":47921,"v":"1.0"}
 PASS junk udp ignored
 PASS tcp hello with nonce
 PASS ask approved -> welcome with key
@@ -56,7 +56,7 @@ PASS idle connection dropped by watchdog
 PASS pinging phone kept alive
 PASS remove phone kicks + blocks
 PASS removed phone must be approved again
-PASS 6-digit code registered: 399532
+PASS 6-digit code registered: 438042
 PASS code lookup returns key
 PASS pc connected to relay
 PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.4"}
@@ -70,5 +70,5 @@ passed=29 failed=0
 == เปิดโปรแกรมจริง 10 วินาที ==
 PASS app still running after 10s
 PASS settings.json created
-29 07:45:26 เริ่ม v1.0 ชื่อคอม runnervmop6rv
-29 07:45:26 ต่อทางเน็ตได้
+29 07:50:53 เริ่ม v1.0 ชื่อคอม runnervmop6rv
+29 07:50:54 ต่อทางเน็ตได้
