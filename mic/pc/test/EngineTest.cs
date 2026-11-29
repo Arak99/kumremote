@@ -11,7 +11,7 @@ class EngineTest {
     string codeb = args.Length>1? args[1] : "http://127.0.0.1:8787/mic/code/";
     string dir=Path.Combine(Path.GetTempPath(),"sbjmic_test_"+DateTime.Now.Ticks); 
     var e=new Engine(dir); e.TcpPort=47921; e.UdpPort=47920; e.RelayBase=relay; e.CodeBase=codeb;
-    bool askAnswer=true; string askedName=null; e.AskApprove = n => { askedName=n; return askAnswer; };
+    bool askAnswer=true; string askedName=null; int askDelay=0; e.AskApprove = n => { askedName=n; Thread.Sleep(askDelay); return askAnswer; };
     e.Start(); Thread.Sleep(1500);
     Ok(File.Exists(Path.Combine(dir,"settings.json")) && e.S.key.Length==32 && e.S.pc.Length==16, "settings created with pc id + key");
     // discovery
@@ -43,6 +43,14 @@ class EngineTest {
     askAnswer=false; c2=new TcpClient("127.0.0.1",47921); s2=c2.GetStream(); ReadT(s2);
     SendT(s2,Json.Make("t","ask","phone","ph8","pname","ไม่ให้")); Ok(ReadT(s2).Contains("denied"),"ask denied"); c2.Close(); askAnswer=true;
     Ok(e.Active!=null && e.Active.PhoneId=="ph1","denied attempt did not disturb active phone");
+    // กดอนุญาตช้า 12 วิ (เกินตัวตัดสาย 8 วิ) ต้องยังจับคู่ได้
+    askDelay=12000; var c5=new TcpClient("127.0.0.1",47921); var s5=c5.GetStream(); s5.ReadTimeout=20000; ReadT(s5);
+    SendT(s5,Json.Make("t","ask","phone","ph5","pname","กดช้า")); string slow=""; try{ slow=ReadT(s5);}catch{}
+    Ok(slow.Contains("welcome"),"slow approval (12s) still pairs: "+(slow.Length>40?slow.Substring(0,40):slow)); askDelay=0;
+    SendT(s5,"{\"t\":\"pause\",\"on\":true}"); Thread.Sleep(300); Ok(e.Active!=null && e.Active.PhoneId=="ph5" && e.Active.Paused,"pause flag from phone"); c5.Close(); Thread.Sleep(300);
+    // ให้ ph1 กลับมาเป็นตัวหลัก
+    c.Close(); c=new TcpClient("127.0.0.1",47921); s=c.GetStream(); hello=Json.Parse(ReadT(s));
+    SendT(s,Json.Make("t","auth","phone","ph1","pname","Galaxy ทดสอบ","mac",Proto.Mac(e.S.key,Json.Str(hello,"nonce")),"via","usb")); ReadT(s);
     // watchdog: silent connection dropped after ~8s
     var c3=new TcpClient("127.0.0.1",47921); ReadT(c3.GetStream());
     // keep ph1 alive with pings while waiting
@@ -50,7 +58,7 @@ class EngineTest {
     bool dropped=false; try{ c3.GetStream().ReadTimeout=1000; byte k; Proto.ReadFrame(c3.GetStream(),out k);}catch{dropped=true;}
     Ok(dropped,"idle connection dropped by watchdog"); Ok(e.Active!=null,"pinging phone kept alive");
     // remove phone -> blocked -> needs approval
-    e.RemovePhone("ph1"); Thread.Sleep(300); Ok(e.Active==null && e.S.blocked.Contains("ph1") && e.S.phones.Count==0,"remove phone kicks + blocks");
+    e.RemovePhone("ph1"); Thread.Sleep(300); Ok(e.Active==null && e.S.blocked.Contains("ph1") && !e.S.phones.Exists(x=>x.id=="ph1"),"remove phone kicks + blocks");
     askedName=null; askAnswer=false; c=new TcpClient("127.0.0.1",47921); s=c.GetStream(); hello=Json.Parse(ReadT(s));
     SendT(s,Json.Make("t","auth","phone","ph1","pname","Galaxy ทดสอบ","mac",Proto.Mac(e.S.key,Json.Str(hello,"nonce")))); 
     Ok(ReadT(s).Contains("denied") && askedName!=null && askedName.Contains("เคยลบ"),"removed phone must be approved again"); c.Close(); askAnswer=true;

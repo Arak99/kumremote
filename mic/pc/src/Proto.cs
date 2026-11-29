@@ -7,7 +7,7 @@
 // คุยกัน: คอม {"t":"hello","pc","name","nonce","v"} → มือถือ {"t":"auth","phone","pname","mac","via"}
 //         (mac = HMAC-SHA256(กุญแจ, nonce) เป็น hex) หรือ {"t":"ask",...} (ทางตรงเท่านั้น = ขออนุญาตครั้งแรก)
 //         → คอม {"t":"ok","name"} / {"t":"welcome","key","pc","name"} / {"t":"no","why"}
-//         มือถือส่ง {"t":"ping"} ทุก 2 วิ → คอม {"t":"pong"} · {"t":"mute","on":bool}
+//         มือถือส่ง {"t":"ping"} ทุก 2 วิ → คอม {"t":"pong"} · {"t":"mute","on":bool} · {"t":"pause","on":bool} (แอปอื่นในมือถือใช้ไมค์ — v1.1)
 // เสียง: [ชนิด][ลำดับ 2 ไบต์ LE][ข้อมูล] ชนิด 1 = PCM 16 บิต 48kHz โมโน · ชนิด 2 = IMA ADPCM 24kHz
 //        (ADPCM: [ค่าเริ่ม int16][index][0][ครึ่งไบต์ ตัวล่างก่อน])
 using System;
@@ -19,13 +19,25 @@ namespace SabaijaiMic
 {
     public static class Proto
     {
-        public const string Version = "1.0";
+        public const string Version = "1.1";
         public const int DiscoveryPort = 47820;
         public const int TcpPort = 47821;
         public const string DiscoveryAsk = "SBJMIC1?";
         public const string RelayBase = "wss://sabaijai.arak-tattoo.workers.dev/mic/";
         public const string CodeBase = "https://sabaijai.arak-tattoo.workers.dev/mic/code/";
         public const byte AudioPcm48 = 1, AudioAdpcm24 = 2;
+
+        public static bool Newer(string a, string b)
+        {
+            if (string.IsNullOrEmpty(a)) return false;
+            string[] x = a.Split('.'), y = (b ?? "0").Split('.');
+            for (int i = 0; i < Math.Max(x.Length, y.Length); i++)
+            {
+                int p = 0, q = 0; if (i < x.Length) int.TryParse(x[i], out p); if (i < y.Length) int.TryParse(y[i], out q);
+                if (p != q) return p > q;
+            }
+            return false;
+        }
 
         public static string Hex(byte[] b) { var sb = new StringBuilder(b.Length * 2); foreach (byte x in b) sb.Append(x.ToString("x2")); return sb.ToString(); }
         public static string RandomHex(int bytes) { var b = new byte[bytes]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); return Hex(b); }

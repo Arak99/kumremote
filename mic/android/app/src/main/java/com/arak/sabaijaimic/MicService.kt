@@ -11,7 +11,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
+import android.media.AudioRecordingConfiguration
 import android.media.MediaRecorder
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -30,6 +32,8 @@ object MicState {
     @Volatile var detail = ""
     @Volatile var level = 0f
     @Volatile var stopReason: String? = null
+    /** แอปอื่นในมือถือกำลังใช้ไมค์ → พักส่งให้คอมชั่วคราว */
+    @Volatile var paused = false
 }
 
 class MicService : Service() {
@@ -43,6 +47,8 @@ class MicService : Service() {
         fun stop(ctx: Context) { ctx.startService(Intent(ctx, MicService::class.java).setAction(ACT_STOP)) }
         /** ใช้ในชุดทดสอบเท่านั้น: บังคับไปทางเน็ต */
         @Volatile var testForceRelay = false
+        /** เปลี่ยนตัวเลือกเสียงระหว่างใช้งาน → เปิดไมค์ใหม่ทันที */
+        @Volatile var restartRecorder = false
         fun toggleMute(ctx: Context) { ctx.startService(Intent(ctx, MicService::class.java).setAction(ACT_MUTE)) }
     }
 
@@ -54,6 +60,9 @@ class MicService : Service() {
     private var recorder: Thread? = null
     private var wake: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
+    @Volatile private var otherAppMic = false
+    @Volatile private var mySession = -1
+    private var recCb: Any? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -70,7 +79,7 @@ class MicService : Service() {
         store = Store(this)
         val pc = store.selectedPc()
         if (pc == null) { MicState.status = "ยังไม่มีคอม — เพิ่มคอมก่อน"; stopSelf(); return START_NOT_STICKY }
-        MicState.running = true; MicState.connected = false; MicState.muted = false; MicState.stopReason = null
+        MicState.running = true; MicState.connected = false; MicState.muted = false; MicState.stopReason = null; MicState.paused = false
         MicState.status = "กำลังหา ${pc.name}…"; MicState.detail = ""
         stopping = false
         startFg()
@@ -99,7 +108,7 @@ class MicService : Service() {
             else PendingIntent.getService(this, rc, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH) else @Suppress("DEPRECATION") Notification.Builder(this)
-        val title = if (MicState.muted) "🔇 ไมค์ปิดเสียงอยู่" else if (MicState.connected) "🎤 ไมค์ส่งเสียงให้คอมอยู่" else "🎤 ไมค์มือถือ: กำลังต่อ…"
+        val title = if (MicState.paused) "⏸️ พักไว้ — แอปอื่นในมือถือใช้ไมค์อยู่" else if (MicState.muted) "🔇 ไมค์ปิดเสียงอยู่" else if (MicState.connected) "🎤 ไมค์ส่งเสียงให้คอมอยู่" else "🎤 ไมค์มือถือ: กำลังต่อ…"
         return b.setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle(title).setContentText(MicState.status)
             .setOngoing(true).setContentIntent(pi(null, 0))
             .addAction(Notification.Action.Builder(null, if (MicState.muted) "เปิดเสียง" else "ปิดเสียงชั่วคราว", pi(ACT_MUTE, 1)).build())
@@ -108,7 +117,7 @@ class MicService : Service() {
     }
     private var lastNote = ""
     private fun notifyNow() {
-        val key = "${MicState.muted}|${MicState.connected}|${MicState.status}"
+        val key = "${MicState.paused}|${MicState.muted}|${MicState.connected}|${MicState.status}"
         if (key == lastNote || !MicState.running) return
         lastNote = key
         getSystemService(NotificationManager::class.java).notify(1, buildNote())
@@ -119,55 +128,96 @@ class MicService : Service() {
     }
 
     // ---------------- อัดเสียง ----------------
+    // แหล่งเสียงที่นับว่า "แอปอื่นใช้ไมค์" (ไม่นับตัวฟังคำปลุกผู้ช่วยที่ระบบเปิดค้างไว้)
+    private val realSources = setOf(0, 1, 5, 6, 7, 9, 10)
+
+    private fun watchOtherApps() {
+        if (Build.VERSION.SDK_INT < 24) return
+        val am = getSystemService(AudioManager::class.java) ?: return
+        val cb = object : AudioManager.AudioRecordingCallback() {
+            override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) { evalConfigs(configs) }
+        }
+        am.registerAudioRecordingCallback(cb, null); recCb = cb
+        evalConfigs(am.activeRecordingConfigurations)
+    }
+    private fun evalConfigs(cs: List<AudioRecordingConfiguration>) {
+        val others = cs.any { c ->
+            c.clientAudioSessionId != mySession && (Build.VERSION.SDK_INT < 29 || c.clientAudioSource in realSources)
+        }
+        val silenced = Build.VERSION.SDK_INT >= 29 && cs.any { it.clientAudioSessionId == mySession && it.isClientSilenced }
+        otherAppMic = others || silenced
+    }
+    private fun setPaused(p: Boolean) {
+        if (MicState.paused == p) return
+        MicState.paused = p; if (p) MicState.level = 0f
+        try { link?.sendText(JSONObject().put("t", "pause").put("on", p).toString()) } catch (_: Exception) {}
+        notifyNow()
+    }
+
     @SuppressLint("MissingPermission")
-    private fun recordLoop() {
+    private fun openRecorder(): Pair<AudioRecord, Int>? {
         val src = if (store.cleanVoice) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.MIC
-        var rate = 48000
-        var rec: AudioRecord? = null
         for (r in intArrayOf(48000, 44100)) {
             try {
                 val min = AudioRecord.getMinBufferSize(r, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
                 if (min <= 0) continue
                 val a = AudioRecord(src, r, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, r / 5 * 2))
-                if (a.state == AudioRecord.STATE_INITIALIZED) { rec = a; rate = r; break } else a.release()
+                if (a.state == AudioRecord.STATE_INITIALIZED) return Pair(a, r) else a.release()
             } catch (_: Exception) {}
         }
-        if (rec == null) { shutdown("เปิดไมค์ของมือถือไม่ได้ (แอปอื่นใช้อยู่หรือไม่ได้ให้สิทธิ์ไมค์)"); return }
-        val chunk = rate / 50 // 20ms
-        val buf = ShortArray(chunk); val out48 = ShortArray(960)
-        val relayBuf = ShortArray(960); var relayFill = 0 // 40ms ที่ 24kHz
-        val st = Proto.AdpcmState(); var seq = 0
-        try {
-            rec.startRecording()
-            while (!stopping) {
-                var got = 0
-                while (got < chunk && !stopping) { val n = rec.read(buf, got, chunk - got); if (n < 0) throw IllegalStateException("read $n"); got += n }
-                if (stopping) break
-                // ปรับเป็น 48kHz 960 ตัว + ความดัง
-                val g = store.gainPct / 100f
-                var peak = 0
-                for (i in 0 until 960) {
-                    val v = if (rate == 48000) buf[i].toInt() else {
-                        val pos = i * (chunk - 1) / 959f; val a = pos.toInt(); val f = pos - a
-                        (buf[a] * (1 - f) + buf[min(a + 1, chunk - 1)] * f).toInt()
-                    }
-                    var x = (v * g).toInt(); if (x > 32767) x = 32767; if (x < -32768) x = -32768
-                    out48[i] = x.toShort(); val ax = abs(x); if (ax > peak) peak = ax
-                }
-                MicState.level = if (MicState.muted) 0f else maxOf(MicState.level * 0.8f, peak / 32768f)
-                val l = link
-                if (l == null || !l.alive || !MicState.connected || MicState.muted) { relayFill = 0; continue }
-                if (l.local) {
-                    l.sendAudio(Proto.audioPacket(Proto.AUDIO_PCM48, seq++, Proto.pcmBytes(out48, 960)))
-                } else {
-                    for (i in 0 until 480) relayBuf[relayFill + i] = ((out48[i * 2] + out48[i * 2 + 1]) / 2).toShort()
-                    relayFill += 480
-                    if (relayFill >= 960) { l.sendAudio(Proto.audioPacket(Proto.AUDIO_ADPCM24, seq++, Proto.adpcmEncode(relayBuf, 960, st))); relayFill = 0 }
-                }
+        return null
+    }
+
+    private fun recordLoop() {
+        try { watchOtherApps() } catch (_: Exception) {}
+        val out48 = ShortArray(960); val relayBuf = ShortArray(960); var relayFill = 0
+        val st = Proto.AdpcmState(); var seq = 0; var openFails = 0
+        while (!stopping) {
+            if (otherAppMic) { setPaused(true); Thread.sleep(200); continue }
+            if (MicState.paused) { Thread.sleep(600); if (otherAppMic) continue; setPaused(false) }
+            val opened = openRecorder()
+            if (opened == null) {
+                openFails++
+                if (openFails >= 6) { shutdown("เปิดไมค์ของมือถือไม่ได้ (ไม่ได้ให้สิทธิ์ไมค์ หรือแอปอื่นยึดไว้)"); return }
+                Thread.sleep(1000); continue
             }
-        } catch (e: Exception) {
-            if (!stopping) shutdown("ไมค์ของมือถือหยุดทำงาน: ${e.message}")
-        } finally { try { rec.stop() } catch (_: Exception) {}; rec.release() }
+            openFails = 0
+            val (rec, rate) = opened
+            MicService.restartRecorder = false
+            val chunk = rate / 50 // 20ms
+            val buf = ShortArray(chunk)
+            try {
+                mySession = rec.audioSessionId
+                rec.startRecording()
+                while (!stopping && !otherAppMic && !MicService.restartRecorder) {
+                    var got = 0
+                    while (got < chunk && !stopping) { val n = rec.read(buf, got, chunk - got); if (n < 0) throw IllegalStateException("read $n"); got += n }
+                    if (stopping) break
+                    val g = store.gainPct / 100f
+                    var peak = 0
+                    for (i in 0 until 960) {
+                        val v = if (rate == 48000) buf[i].toInt() else {
+                            val pos = i * (chunk - 1) / 959f; val a = pos.toInt(); val f = pos - a
+                            (buf[a] * (1 - f) + buf[min(a + 1, chunk - 1)] * f).toInt()
+                        }
+                        var x = (v * g).toInt(); if (x > 32767) x = 32767; if (x < -32768) x = -32768
+                        out48[i] = x.toShort(); val ax = abs(x); if (ax > peak) peak = ax
+                    }
+                    MicState.level = if (MicState.muted) 0f else maxOf(MicState.level * 0.8f, peak / 32768f)
+                    val l = link
+                    if (l == null || !l.alive || !MicState.connected || MicState.muted) { relayFill = 0; continue }
+                    if (l.local) {
+                        l.sendAudio(Proto.audioPacket(Proto.AUDIO_PCM48, seq++, Proto.pcmBytes(out48, 960)))
+                    } else {
+                        for (i in 0 until 480) relayBuf[relayFill + i] = ((out48[i * 2] + out48[i * 2 + 1]) / 2).toShort()
+                        relayFill += 480
+                        if (relayFill >= 960) { l.sendAudio(Proto.audioPacket(Proto.AUDIO_ADPCM24, seq++, Proto.adpcmEncode(relayBuf, 960, st))); relayFill = 0 }
+                    }
+                }
+            } catch (e: Exception) {
+                if (!stopping) Thread.sleep(300) // อ่านไม่ได้ (เช่น แอปอื่นแย่ง) → เปิดใหม่รอบหน้า
+            } finally { try { rec.stop() } catch (_: Exception) {}; rec.release(); relayFill = 0 }
+        }
     }
 
     // ---------------- ต่อคอม ----------------
@@ -217,6 +267,7 @@ class MicService : Service() {
             link = l
             setStatus("🎤 ${pc.name} ได้ยินแล้ว", "ต่อทาง ${viaText(l.via)}", true)
             if (MicState.muted) l.sendText(JSONObject().put("t", "mute").put("on", true).toString())
+            if (MicState.paused) l.sendText(JSONObject().put("t", "pause").put("on", true).toString())
             // อยู่ในสาย: ping ทุก 2 วิ, ถ้าใช้ทางเน็ตอยู่ คอยหาทางตรงทุก 10 วิ
             var lastPong = System.currentTimeMillis(); var lastPing = 0L; var lastProbe = System.currentTimeMillis()
             var probe: Thread? = null
@@ -263,6 +314,8 @@ class MicService : Service() {
         MicState.running = false; MicState.connected = false; MicState.level = 0f
         MicState.status = reason ?: "ไมค์ปิดอยู่"; MicState.detail = ""
         try { link?.close() } catch (_: Exception) {}
+        try { if (Build.VERSION.SDK_INT >= 24) (recCb as? AudioManager.AudioRecordingCallback)?.let { getSystemService(AudioManager::class.java)?.unregisterAudioRecordingCallback(it) } } catch (_: Exception) {}
+        MicState.paused = false
         try { wake?.release() } catch (_: Exception) {}
         try { wifiLock?.release() } catch (_: Exception) {}
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)

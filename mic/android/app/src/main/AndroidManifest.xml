@@ -10,8 +10,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:label="ไมค์มือถือ"
         android:icon="@mipmap/ic_launcher"
@@ -26,8 +24,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name="com.journeyapps.barcodescanner.CaptureActivity"
-            android:screenOrientation="fullSensor" tools:replace="screenOrientation" />
+        <!-- ตัวสแกน QR ของ Google: ให้มือถือโหลดส่วนสแกนไว้ตั้งแต่ติดตั้งแอป -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />
         <service android:name=".MicService" android:exported="false" android:foregroundServiceType="microphone" />
     </application>
 </manifest>

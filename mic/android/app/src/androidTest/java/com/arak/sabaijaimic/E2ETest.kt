@@ -79,4 +79,31 @@ class E2ETest {
         log("wrongkey running=${MicState.running} reason=${MicState.stopReason}")
         assertTrue(!MicState.running); assertTrue(MicState.stopReason?.contains("เพิ่มคอมใหม่") == true)
     }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    @Test fun e_otherAppTakesMicThenGivesBack() {
+        val s = Store(ctx); s.pcs = emptyList()
+        s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", listOf("10.0.2.2")))
+        front(); MicService.start(ctx)
+        assertTrue("ต่อไม่ได้", waitConnected(40))
+        Thread.sleep(2000)
+        // แอปอื่น (จำลอง) เริ่มใช้ไมค์
+        val other = android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, 16000)
+        other.startRecording()
+        var paused = false
+        for (i in 0 until 40) { if (MicState.paused) { paused = true; break }; Thread.sleep(100) }
+        log("paused=$paused status=${MicState.status}")
+        assertTrue("ไม่พักเมื่อแอปอื่นใช้ไมค์", paused)
+        // แอปอื่นได้เสียงจริง (ไม่โดนตัดเป็นเงียบ) — อ่านได้ไม่ error
+        val buf = ShortArray(1600); val n = other.read(buf, 0, buf.size)
+        log("other read=$n")
+        assertTrue(n > 0)
+        other.stop(); other.release()
+        var resumed = false
+        for (i in 0 until 60) { if (!MicState.paused) { resumed = true; break }; Thread.sleep(100) }
+        Thread.sleep(1500)
+        log("resumed=$resumed connected=${MicState.connected} running=${MicState.running}")
+        assertTrue("ไม่กลับมาส่งต่อเอง", resumed && MicState.connected && MicState.running)
+        MicService.stop(ctx); Thread.sleep(1500)
+    }
 }

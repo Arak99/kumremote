@@ -81,7 +81,11 @@ jobs:
           "== AudioTest เสียงออกไมค์เสมือนจริง ==" | Out-File $log -Append -Encoding utf8
           & $csc /nologo /codepage:65001 /target:exe /out:out\AudioTest.exe /r:System.Web.Extensions.dll @core mic\pc\src\Audio.cs mic\pc\test\AudioTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
           & out\AudioTest.exe 2>&1 | Out-File $log -Append -Encoding utf8
-          Remove-Item out\ProtoTest.exe, out\EngineTest.exe, out\AudioTest.exe -ErrorAction SilentlyContinue
+          "== ภาพหน้าต่างโปรแกรม ==" | Out-File $log -Append -Encoding utf8
+          & $csc /nologo /codepage:65001 /target:winexe /main:UiShot /out:out\UiShot.exe @refs @src mic\pc\test\UiShot.cs 2>&1 | Out-File $log -Append -Encoding utf8
+          $us = Start-Process -FilePath out\UiShot.exe -ArgumentList "out", $exe -PassThru -Wait -RedirectStandardOutput out\uishot.txt
+          Get-Content out\uishot.txt | Out-File $log -Append -Encoding utf8
+          Remove-Item out\ProtoTest.exe, out\EngineTest.exe, out\AudioTest.exe, out\UiShot.exe, out\uishot.txt -ErrorAction SilentlyContinue
           Get-Content $log
       - if: always()
         uses: actions/upload-artifact@v4
@@ -138,6 +142,7 @@ jobs:
         run: |
           mkdir -p mic/build
           cp art/*/*.txt mic/build/ 2>/dev/null || true
+          rm -f mic/build/*.png; cp art/*/*.png mic/build/ 2>/dev/null || true
           echo "android=${{ needs.android.result }} windows=${{ needs.windows.result }} e2e=${{ needs.android-e2e.result }} run=${{ github.run_id }} sha=${{ github.sha }}" > mic/build/result.txt
           if [ "${{ needs.android.result }}" = "success" ]; then rm -f mic/*.apk; cp art/android/*.apk mic/; fi
           if ls art/windows/*.exe >/dev/null 2>&1; then rm -f mic/*.exe; cp art/windows/*.exe mic/; fi

@@ -23,7 +23,7 @@ class ProtoTest {
     var f1=Proto.ReadFrame(ms,out k); Ok(k==0&&f1.Length==3&&f1[2]==3,"frame1"); var f2=Proto.ReadFrame(ms,out k); Ok(k==1&&f2.Length==300,"frame2");
     var j=Json.Parse(Json.Make("t","hello","n",5,"b",true)); Ok(Json.Str(j,"t")=="hello"&&Json.Str(j,"n")=="5"&&Json.Bool(j,"b"),"json");
     Ok(Json.Parse("not json")==null,"bad json null");
-    Ok(Proto.SameText("ab","ab")&&!Proto.SameText("ab","ac")&&!Proto.SameText(null,"a"),"sametext");
+    Ok(Proto.Newer("1.10","1.9") && !Proto.Newer("1.1","1.1") && Proto.Newer("2.0","1.9") && !Proto.Newer(null,"1.0"),"version compare"); Ok(Proto.SameText("ab","ab")&&!Proto.SameText("ab","ac")&&!Proto.SameText(null,"a"),"sametext");
     Console.WriteLine("passed="+pass+" failed="+fail); Environment.Exit(fail>0?1:0);
   }
 }

@@ -1,0 +1,23 @@
+// ถ่ายภาพหน้าต่างโปรแกรมจริงบน Windows (ใช้ตรวจหน้าตา): UiShot.exe <โฟลเดอร์ผล> <exe ที่สร้าง>
+using System; using System.Drawing; using System.Drawing.Imaging; using System.IO; using System.Threading; using System.Windows.Forms; using SabaijaiMic;
+class UiShot {
+  class DummyLink : ILink { public bool L; public void SendText(string s) {} public void Close() {} public bool Local { get { return L; } } }
+  static MainForm f; static string outDir;
+  static void Pump(int ms, float level) { var end = DateTime.Now.AddMilliseconds(ms); var r = new Random(1); while (DateTime.Now < end) { if (level >= 0) f.Eng.Level = (float)(level * (0.35 + 0.65 * r.NextDouble())); Application.DoEvents(); Thread.Sleep(20); } }
+  static void Shot(string name) { var b = new Bitmap(f.Width, f.Height); f.DrawToBitmap(b, new Rectangle(0, 0, f.Width, f.Height)); b.Save(Path.Combine(outDir, name), ImageFormat.Png); Console.WriteLine("saved " + name + " " + f.Width + "x" + f.Height + " font=" + Theme.FontName); }
+  [STAThread] static void Main(string[] a) {
+    outDir = a[0]; Directory.CreateDirectory(outDir);
+    Application.EnableVisualStyles();
+    f = new MainForm(false, null, null); f.Show(); Pump(4000, -1);
+    Shot("ui_1_first_run.png");
+    if (a.Length > 1 && File.Exists(a[1])) { Directory.CreateDirectory(Program.Dir); File.Copy(a[1], Installer.InstalledExe, true); try { Installer.AutoStart = true; } catch {} }
+    f.Eng.S.phones.Add(new PhoneInfo { id = "p1", name = "Samsung Galaxy S24 Ultra", last = "2026-11-29 17:40" });
+    f.Eng.S.phones.Add(new PhoneInfo { id = "p2", name = "Xiaomi Redmi Note 13", last = "2026-11-28 21:05" });
+    Pump(1500, -1); Shot("ui_2_idle.png");
+    var s = new Session(f.Eng, new DummyLink { L = true }) { PhoneId = "p1", PhoneName = "Samsung Galaxy S24 Ultra", Via = "wifi", Authed = true };
+    f.Eng.Active = s; Pump(3000, 0.5f); Shot("ui_3_receiving_wifi.png");
+    var s2 = new Session(f.Eng, new DummyLink { L = false }) { PhoneId = "p2", PhoneName = "Xiaomi Redmi Note 13", Via = "net", Authed = true, Paused = true };
+    f.Eng.Active = s2; Pump(2000, 0.5f); Shot("ui_4_paused_internet.png");
+    Environment.Exit(0);
+  }
+}

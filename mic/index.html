@@ -29,7 +29,7 @@
 
   <div class="card">
     <h2>📱 1. แอปในมือถือ (Android)</h2>
-    <a class="dl" id="apk" href="ไมค์มือถือ_v1.0.apk" download>โหลดแอป ไมค์มือถือ v1.0</a>
+    <a class="dl" id="apk" href="ไมค์มือถือ_v1.1.apk" download>โหลดแอป ไมค์มือถือ v1.1</a>
     <ol>
       <li>เปิดไฟล์ที่โหลด → ถ้ามือถือถาม "อนุญาตให้ติดตั้งแอปจากแหล่งนี้" ให้กดอนุญาต แล้วกดติดตั้ง</li>
       <li>เปิดแอป → แตะ "เปิดไมค์ให้คอม" ครั้งแรกจะถามสิทธิ์ใช้ไมค์ ให้กดอนุญาต</li>
@@ -38,9 +38,9 @@
 
   <div class="card">
     <h2>💻 2. โปรแกรมในคอม (Windows 10/11)</h2>
-    <a class="dl win" id="exe" href="ไมค์มือถือ_v1.0.exe" download>โหลดโปรแกรมคอม ไมค์มือถือ v1.0</a>
+    <a class="dl win" id="exe" href="ไมค์มือถือ_v1.1.exe" download>โหลดโปรแกรมคอม ไมค์มือถือ v1.1</a>
     <ol>
-      <li>ดับเบิลคลิกไฟล์ที่โหลด (ถ้า Windows ขึ้นจอน้ำเงิน "Windows protected your PC" ให้กด <b>More info → Run anyway</b> — เพราะโปรแกรมทำเอง ไม่ได้ซื้อใบรับรอง)</li>
+      <li>ดับเบิลคลิกไฟล์ที่โหลด (ถ้าเคยลงเวอร์ชันเก่าไว้ ตัวใหม่จะปิดตัวเก่าและอัปเดตให้เอง) (ถ้า Windows ขึ้นจอน้ำเงิน "Windows protected your PC" ให้กด <b>More info → Run anyway</b> — เพราะโปรแกรมทำเอง ไม่ได้ซื้อใบรับรอง)</li>
       <li>กด "ติดตั้งให้เลย" → Windows ถาม Yes 1 ครั้ง (ลงไมค์เสมือนฟรี VB-CABLE ให้เอง)</li>
       <li>เสร็จแล้วโปรแกรมเปิดเองทุกครั้งที่เปิดคอม และตั้งให้เป็นไมค์หลักของคอมให้แล้ว</li>
     </ol>
@@ -58,7 +58,15 @@
     <p class="note">สาย USB: เสียบสาย → ตั้งค่ามือถือ → การเชื่อมต่อ → ฮอตสปอตและการปล่อยสัญญาณ → เปิด "USB tethering" (ไม่ต้องมี Wi-Fi หรือเน็ต)</p>
   </div>
 
-  <p class="ver">ไมค์มือถือ v1.0 · Arak Lab Tools · ไมค์เสมือนโดย VB-Audio (vb-audio.com)</p>
+  <p class="ver" id="ver">ไมค์มือถือ v1.1 · Arak Lab Tools · ไมค์เสมือนโดย VB-Audio (vb-audio.com)</p>
 </main>
+<script>
+// ลิงก์โหลดตามเวอร์ชันล่าสุดใน version.json (ไม่ต้องแก้หน้านี้ทุกครั้ง)
+fetch("version.json?t=" + Date.now()).then(r => r.json()).then(v => {
+  const a = document.getElementById("apk"), e = document.getElementById("exe");
+  a.href = "ไมค์มือถือ_v" + v.android + ".apk"; a.textContent = "โหลดแอป ไมค์มือถือ v" + v.android;
+  e.href = "ไมค์มือถือ_v" + v.pc + ".exe"; e.textContent = "โหลดโปรแกรมคอม ไมค์มือถือ v" + v.pc;
+}).catch(() => {});
+</script>
 </body>
 </html>

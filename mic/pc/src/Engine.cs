@@ -17,7 +17,8 @@ namespace SabaijaiMic
     {
         public readonly ILink Link; readonly Engine E;
         public string Nonce = Proto.RandomHex(16), PhoneId, PhoneName, Via;
-        public bool Authed, Muted, Closed;
+        public bool Authed, Muted, Paused, Closed;
+        public volatile bool Asking;
         public DateTime LastRx = DateTime.UtcNow;
         public Session(Engine e, ILink l) { E = e; Link = l; }
         public void SendHello() { Nonce = Proto.RandomHex(16); Send(Json.Make("t", "hello", "pc", E.S.pc, "name", E.S.name, "nonce", Nonce, "v", Proto.Version)); }
@@ -31,6 +32,7 @@ namespace SabaijaiMic
             if (t == "hi") { SendHello(); return; }
             if (t == "ping") { Send("{\"t\":\"pong\"}"); return; }
             if (t == "mute") { Muted = Json.Bool(j, "on"); return; }
+            if (t == "pause") { Paused = Json.Bool(j, "on"); return; }
             if (t == "auth" || t == "ask") E.HandleAuth(this, t, j);
         }
         public void OnAudio(byte[] p) { LastRx = DateTime.UtcNow; if (Authed) E.Audio(this, p); }
@@ -105,7 +107,7 @@ namespace SabaijaiMic
         public void Start()
         {
             Log("เริ่ม v" + Proto.Version + " ชื่อคอม " + S.name);
-            Thread(UdpLoop); Thread(TcpLoop); Thread(RelayLoop); Thread(CodeLoop); Thread(Watchdog);
+            Thread(UdpLoop); Thread(TcpLoop); Thread(RelayLoop); Thread(CodeLoop); Thread(Watchdog); Thread(UpdateLoop);
         }
         public void Stop()
         {
@@ -272,7 +274,10 @@ namespace SabaijaiMic
             {
                 if (t == "ask" && !s.Link.Local) { s.Send(Json.Make("t", "no", "why", "denied")); return; }
                 Log("ขออนุญาต: " + pname + (blocked ? " (เคยลบไว้)" : ""));
-                bool yes = false; try { yes = AskApprove(pname + (blocked ? "  (เคยลบออกไว้)" : "")); } catch { }
+                bool yes = false;
+                s.Asking = true; // ระหว่างรอคนกดอนุญาต ไม่ตัดสายเพราะเงียบ
+                try { yes = AskApprove(pname + (blocked ? "  (เคยลบออกไว้)" : "")); } catch { }
+                s.Asking = false; s.LastRx = DateTime.UtcNow;
                 if (!yes) { s.Send(Json.Make("t", "no", "why", "denied")); Log("ไม่อนุญาต " + pname); return; }
                 lock (lk) S.blocked.Remove(pid);
             }
@@ -313,7 +318,7 @@ namespace SabaijaiMic
             {
                 System.Threading.Thread.Sleep(1000);
                 Session[] all; lock (lk) all = sessions.ToArray();
-                foreach (var s in all) if ((DateTime.UtcNow - s.LastRx).TotalSeconds > 8) s.Close();
+                foreach (var s in all) if (!s.Asking && (DateTime.UtcNow - s.LastRx).TotalSeconds > 8) s.Close();
                 if (Active == null) Level *= 0.5f;
             }
         }
@@ -325,6 +330,27 @@ namespace SabaijaiMic
         }
         public void Rename(string name) { if (string.IsNullOrEmpty(name)) return; S.name = name.Trim(); Save(); codeNow.Set(); }
         public void NewCode() { codeNow.Set(); }
+
+        // ---------- เช็กเวอร์ชันใหม่ (ทุก 6 ชม.) ----------
+        public volatile string LatestVersion;
+        public string VersionUrl = "https://arak99.github.io/kumremote/mic/version.json";
+        void UpdateLoop()
+        {
+            System.Threading.Thread.Sleep(5000);
+            while (!stop)
+            {
+                try
+                {
+                    using (var wc = new WebClient { Encoding = Encoding.UTF8 })
+                    {
+                        var j = Json.Parse(wc.DownloadString(VersionUrl + "?t=" + DateTime.UtcNow.Ticks));
+                        string v = Json.Str(j, "pc"); if (v != null) LatestVersion = v;
+                    }
+                }
+                catch { }
+                for (int i = 0; i < 6 * 3600 && !stop; i++) System.Threading.Thread.Sleep(1000);
+            }
+        }
 
         // ---------- รหัส 6 หลัก ----------
         void CodeLoop()

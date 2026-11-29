@@ -29,7 +29,10 @@ import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
-import com.google.zxing.integration.android.IntentIntegrator
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import org.json.JSONObject
 
 class MainActivity : Activity() {
     private lateinit var store: Store
@@ -40,6 +43,8 @@ class MainActivity : Activity() {
     private var visible = false; private var pendingStart = false
     @Volatile private var near: List<Net.Found> = emptyList()
     private var nearShown = ""; private var pcsShown = ""
+    private lateinit var updBox: LinearLayout; private lateinit var updT: TextView
+    private var lastUpdCheck = 0L
 
     private val green = Color.rgb(22, 163, 74); private val ink = Color.rgb(30, 30, 40); private val soft = Color.rgb(100, 100, 115)
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -75,6 +80,14 @@ class MainActivity : Activity() {
             addView(tv("🎤 ไมค์มือถือ", 24f, ink, true))
             addView(tv("  v" + Proto.VERSION, 13f, soft))
         })
+        // แถบมีเวอร์ชันใหม่ (ซ่อนไว้ก่อน)
+        updBox = card(Color.rgb(219, 234, 254)).apply { visibility = View.GONE }
+        updT = tv("", 15f, Color.rgb(30, 64, 175), true)
+        updBox.addView(updT)
+        updBox.addView(btn("โหลดเวอร์ชันใหม่", Color.rgb(37, 99, 235)) {
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://arak99.github.io/kumremote/mic/"))) } catch (_: Exception) {}
+        })
+        root.addView(updBox)
         // สถานะ
         val st = card(Color.rgb(244, 246, 250))
         statusT = tv("", 19f, ink, true); detailT = tv("", 14f, soft)
@@ -112,7 +125,7 @@ class MainActivity : Activity() {
         root.addView(Switch(this).apply {
             text = "ตัดเสียงรบกวน / เสียงก้อง (แนะนำตอนคุยหรือสั่งงานด้วยเสียง)"; textSize = 15f; isChecked = store.cleanVoice
             setPadding(0, dp(8), 0, dp(8))
-            setOnCheckedChangeListener { _: CompoundButton, c: Boolean -> store.cleanVoice = c; if (MicState.running) Toast.makeText(this@MainActivity, "จะใช้ตอนเปิดไมค์ครั้งถัดไป", Toast.LENGTH_SHORT).show() }
+            setOnCheckedChangeListener { _: CompoundButton, c: Boolean -> store.cleanVoice = c; MicService.restartRecorder = true }
         })
         val gainT = tv("ความดังไมค์: ${store.gainPct}%", 15f)
         root.addView(gainT)
@@ -132,7 +145,7 @@ class MainActivity : Activity() {
     }
 
     override fun onResume() {
-        super.onResume(); visible = true; tick(); nearLoop()
+        super.onResume(); visible = true; tick(); nearLoop(); checkUpdate()
     }
     override fun onPause() { super.onPause(); visible = false }
 
@@ -145,8 +158,10 @@ class MainActivity : Activity() {
             pc == null -> "ยังไม่มีคอม — เพิ่มคอมด้านล่างก่อน"
             else -> "ไมค์ปิดอยู่"
         }
-        statusT.setTextColor(if (MicState.connected && !MicState.muted) green else if (MicState.stopReason != null && !MicState.running) Color.rgb(185, 28, 28) else ink)
-        detailT.text = if (MicState.running) (if (MicState.muted) "ปิดเสียงชั่วคราวอยู่ — คอมไม่ได้ยิน" else MicState.detail) else if (pc != null) "จะส่งเสียงไป: ${pc.name}" else ""
+        statusT.setTextColor(if (MicState.running && MicState.paused) Color.rgb(180, 83, 9) else if (MicState.connected && !MicState.muted) green else if (MicState.stopReason != null && !MicState.running) Color.rgb(185, 28, 28) else ink)
+        if (MicState.running && MicState.paused) statusT.text = "⏸️ พักไว้ชั่วคราว"
+        detailT.text = if (MicState.running && MicState.paused) "แอปอื่นในมือถือกำลังใช้ไมค์อยู่ — เลิกใช้เมื่อไหร่จะส่งให้คอมต่อเอง"
+            else if (MicState.running) (if (MicState.muted) "ปิดเสียงชั่วคราวอยู่ — คอมไม่ได้ยิน" else MicState.detail) else if (pc != null) "จะส่งเสียงไป: ${pc.name}" else ""
         detailT.visibility = if (detailT.text.isNullOrEmpty()) View.GONE else View.VISIBLE
         meter.progress = (MicState.level * 160).toInt().coerceAtMost(100)
         mainBtn.text = if (MicState.running) "หยุดไมค์" else "เปิดไมค์ให้คอม"
@@ -203,6 +218,25 @@ class MainActivity : Activity() {
         for (f in fresh) nearList.addView(btn("💻 ${f.name}  ➕", Color.rgb(241, 245, 249), ink) { pairNear(f) })
     }
 
+    /** ถามหน้าเว็บว่ามีเวอร์ชันใหม่ไหม (ไม่เกินชั่วโมงละครั้ง) */
+    private fun checkUpdate() {
+        if (System.currentTimeMillis() - lastUpdCheck < 3600_000) return
+        lastUpdCheck = System.currentTimeMillis()
+        Thread {
+            try {
+                Net.http.newCall(okhttp3.Request.Builder().url("https://arak99.github.io/kumremote/mic/version.json?t=" + System.currentTimeMillis()).build()).execute().use { r ->
+                    val v = JSONObject(r.body?.string() ?: "{}").optString("android")
+                    if (newer(v, Proto.VERSION)) h.post { updT.text = "มีแอปเวอร์ชันใหม่ v$v (เครื่องนี้ v${Proto.VERSION})"; updBox.visibility = View.VISIBLE }
+                }
+            } catch (_: Exception) {}
+        }.start()
+    }
+    private fun newer(a: String, b: String): Boolean {
+        val x = a.split(".").map { it.toIntOrNull() ?: 0 }; val y = b.split(".").map { it.toIntOrNull() ?: 0 }
+        for (i in 0 until maxOf(x.size, y.size)) { val p = x.getOrElse(i) { 0 }; val q = y.getOrElse(i) { 0 }; if (p != q) return p > q }
+        return false
+    }
+
     private fun nearLoop() {
         if (!visible) return
         Thread { val r = Net.discover(800); near = r; h.postDelayed({ nearLoop() }, 3000) }.start()
@@ -234,18 +268,19 @@ class MainActivity : Activity() {
     }
 
     private fun scan() {
-        IntentIntegrator(this).setDesiredBarcodeFormats(IntentIntegrator.QR_CODE).setPrompt("ส่องกล้องไปที่ QR บนจอคอม").setBeepEnabled(false).setOrientationLocked(false).initiateScan()
-    }
-    @Deprecated("ใช้กับ IntentIntegrator")
-    override fun onActivityResult(rc: Int, res: Int, data: Intent?) {
-        val r = IntentIntegrator.parseActivityResult(rc, res, data)
-        if (r != null) {
-            val c = r.contents ?: return
-            val p = Proto.parseQr(c)
-            if (p == null) Toast.makeText(this, "QR นี้ไม่ใช่ของโปรแกรมไมค์มือถือ", Toast.LENGTH_LONG).show() else added(p)
-            return
+        val opts = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+        try {
+            GmsBarcodeScanning.getClient(this, opts).startScan()
+                .addOnSuccessListener { code -> onScanned(code.rawValue) }
+                .addOnFailureListener { e -> Toast.makeText(this, "เปิดตัวสแกนไม่ได้ (${e.message}) — ใช้ \"พิมพ์รหัส\" แทนได้", Toast.LENGTH_LONG).show() }
+        } catch (e: Exception) {
+            Toast.makeText(this, "มือถือนี้ไม่มีตัวสแกนของ Google — ใช้ \"พิมพ์รหัส\" แทนได้", Toast.LENGTH_LONG).show()
         }
-        @Suppress("DEPRECATION") super.onActivityResult(rc, res, data)
+    }
+    private fun onScanned(c: String?) {
+        if (c == null) return
+        val p = Proto.parseQr(c)
+        if (p == null) Toast.makeText(this, "QR นี้ไม่ใช่ของโปรแกรมไมค์มือถือ", Toast.LENGTH_LONG).show() else added(p)
     }
 
     private fun askCode() {
