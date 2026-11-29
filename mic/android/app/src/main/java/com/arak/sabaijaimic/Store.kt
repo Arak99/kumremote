@@ -1,4 +1,4 @@
-// ไมค์มือถือ — เก็บรายชื่อคอมและตัวเลือกในเครื่อง
+// PhoneMic (ไมค์มือถือ) — เก็บรายชื่อคอมและตัวเลือกในเครื่อง
 package com.arak.sabaijaimic
 
 import android.content.Context

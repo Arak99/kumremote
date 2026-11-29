@@ -1,4 +1,4 @@
-// ไมค์มือถือ — ส่งเสียงเข้าไมค์เสมือน (VB-CABLE) + ตั้งไมค์หลักของ Windows
+// PhoneMic (ไมค์มือถือ) — ส่งเสียงเข้าไมค์เสมือน (VB-CABLE) + ตั้งไมค์หลักของ Windows
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;

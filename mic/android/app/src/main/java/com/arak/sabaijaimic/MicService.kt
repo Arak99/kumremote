@@ -1,4 +1,4 @@
-// ไมค์มือถือ — งานเบื้องหลัง: อัดเสียงจากไมค์มือถือแล้วส่งให้คอม (ทำงานต่อตอนจอดับ/สลับแอป)
+// PhoneMic (ไมค์มือถือ) — งานเบื้องหลัง: อัดเสียงจากไมค์มือถือแล้วส่งให้คอม (ทำงานต่อตอนจอดับ/สลับแอป)
 package com.arak.sabaijaimic
 
 import android.annotation.SuppressLint
@@ -96,7 +96,7 @@ class MicService : Service() {
     private fun startFg() {
         val nm = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null)
-            nm.createNotificationChannel(NotificationChannel(CH, "ไมค์มือถือ", NotificationManager.IMPORTANCE_LOW))
+            nm.createNotificationChannel(NotificationChannel(CH, "PhoneMic", NotificationManager.IMPORTANCE_LOW))
         val n = buildNote()
         if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) else startForeground(1, n)
     }
@@ -108,7 +108,7 @@ class MicService : Service() {
             else PendingIntent.getService(this, rc, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH) else @Suppress("DEPRECATION") Notification.Builder(this)
-        val title = if (MicState.paused) "⏸️ พักไว้ — แอปอื่นในมือถือใช้ไมค์อยู่" else if (MicState.muted) "🔇 ไมค์ปิดเสียงอยู่" else if (MicState.connected) "🎤 ไมค์ส่งเสียงให้คอมอยู่" else "🎤 ไมค์มือถือ: กำลังต่อ…"
+        val title = if (MicState.paused) "⏸️ พักไว้ — แอปอื่นในมือถือใช้ไมค์อยู่" else if (MicState.muted) "🔇 ไมค์ปิดเสียงอยู่" else if (MicState.connected) "🎤 ไมค์ส่งเสียงให้คอมอยู่" else "🎤 PhoneMic: กำลังต่อ…"
         return b.setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle(title).setContentText(MicState.status)
             .setOngoing(true).setContentIntent(pi(null, 0))
             .addAction(Notification.Action.Builder(null, if (MicState.muted) "เปิดเสียง" else "ปิดเสียงชั่วคราว", pi(ACT_MUTE, 1)).build())
@@ -243,7 +243,7 @@ class MicService : Service() {
     private fun tryRelay(pc: PcInfo): Link? {
         return try {
             val l = RelayLink(Proto.room(pc.key))
-            if (!l.alive) { MicState.detail = "คอมยังไม่ได้เปิดโปรแกรมไมค์มือถือ หรือคอมไม่มีเน็ต"; return null }
+            if (!l.alive) { MicState.detail = "คอมยังไม่ได้เปิดโปรแกรม PhoneMic หรือคอมไม่มีเน็ต"; return null }
             l.sendText("{\"t\":\"hi\"}")
             val r = Handshake.run(l, store, pc, false)
             if (r.ok) { store.updateNet(pc.pc, r.name, null); l } else { l.close(); if (r.fatal) shutdown(r.msg); null }
@@ -262,7 +262,7 @@ class MicService : Service() {
             if (stopping) { l?.close(); break }
             if (l == null) {
                 fails++
-                setStatus("ยังต่อ ${pc.name} ไม่ได้ — ลองใหม่เองอยู่", if (MicState.detail.isBlank()) "เช็กว่าคอมเปิดโปรแกรมไมค์มือถืออยู่ และมีเน็ต หรืออยู่ Wi-Fi/สาย USB เดียวกัน" else MicState.detail, false)
+                setStatus("ยังต่อ ${pc.name} ไม่ได้ — ลองใหม่เองอยู่", if (MicState.detail.isBlank()) "เช็กว่าคอมเปิดโปรแกรม PhoneMic อยู่ และมีเน็ต หรืออยู่ Wi-Fi/สาย USB เดียวกัน" else MicState.detail, false)
                 sleepMs(if (fails < 3) 1500 else 4000); continue
             }
             fails = 0

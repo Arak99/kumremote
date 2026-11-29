@@ -1,4 +1,4 @@
-// ไมค์มือถือ — ให้ Chrome / Edge ใช้ "ไมค์หลักของ Windows" (= ไมค์มือถือ)
+// PhoneMic (ไมค์มือถือ) — ให้ Chrome / Edge ใช้ "ไมค์หลักของ Windows" (= ไมค์มือถือ)
 // ถ้าเคยเลือกไมค์ตัวอื่นไว้ในเบราว์เซอร์ (เช่น WO Mic) เบราว์เซอร์จะไม่ตามไมค์หลักของ Windows
 // วิธีแก้: ล้างค่าที่เลือกไว้ในไฟล์ Preferences ของแต่ละโปรไฟล์ (ทำได้ตอนเบราว์เซอร์ปิดอยู่เท่านั้น) แล้วสำรองไฟล์เดิมไว้ก่อน
 using System;
@@ -89,7 +89,7 @@ namespace SabaijaiMic
                 {
                     string s = File.ReadAllText(p, Encoding.UTF8);
                     if (!Pinned(s, cableId)) continue;
-                    File.Copy(p, p + ".ก่อนไมค์มือถือ.bak", true);
+                    File.Copy(p, p + ".before-PhoneMic.bak", true);
                     File.WriteAllText(p, Unpin(s), new UTF8Encoding(false));
                     n++;
                 }

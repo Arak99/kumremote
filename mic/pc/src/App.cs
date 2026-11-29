@@ -1,4 +1,4 @@
-// ไมค์มือถือ v1.0 — โปรแกรมฝั่งคอม Windows: หน้าต่าง, ติดตั้ง, ไอคอนมุมขวาล่าง
+// PhoneMic (ไมค์มือถือ) v1.0 — โปรแกรมฝั่งคอม Windows: หน้าต่าง, ติดตั้ง, ไอคอนมุมขวาล่าง
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -17,8 +17,10 @@ namespace SabaijaiMic
 {
     public static class Program
     {
-        public const string AppName = "ไมค์มือถือ";
-        public const string ExeName = "ไมค์มือถือ_v" + Proto.Version + ".exe";
+        public const string AppName = "PhoneMic";
+        public const string OldName = "ไมค์มือถือ"; // ชื่อเดิม v1.0–1.2 (ย้ายข้อมูลมาให้เอง)
+        public const string ExeName = "PhoneMic_v" + Proto.Version + ".exe";
+        public static string OldDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), OldName); } }
         public const string AppPage = "https://arak99.github.io/kumremote/mic/";
         public static string Dir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName); } }
         public static string Self { get { return Process.GetCurrentProcess().MainModule.FileName; } }
@@ -33,7 +35,7 @@ namespace SabaijaiMic
             // เปิดเวอร์ชันใหม่ = ปิดเวอร์ชันเก่าที่ยังเปิดอยู่ให้เอง
             foreach (var p in Process.GetProcesses())
             {
-                try { if (p.Id != Process.GetCurrentProcess().Id && p.ProcessName.StartsWith("ไมค์มือถือ_v") && p.ProcessName != me) { p.Kill(); p.WaitForExit(5000); } } catch { }
+                try { if (p.Id != Process.GetCurrentProcess().Id && (p.ProcessName.StartsWith("ไมค์มือถือ_v") || p.ProcessName.StartsWith("PhoneMic_v")) && p.ProcessName != me) { p.Kill(); p.WaitForExit(5000); } } catch { }
             }
             bool created;
             var mutex = new Mutex(true, "Local\\SabaijaiMic", out created);
@@ -46,6 +48,7 @@ namespace SabaijaiMic
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             bool tray = args.Length > 0 && args[0] == "/tray";
+            Installer.MigrateOldName();
             // ติดตั้งแล้ว (ไม่ต้องใช้สิทธิ์ผู้ดูแล) แต่เปิดจากที่อื่น/เวอร์ชันใหม่ → ย้ายเข้าที่ + อัปเดตการเปิดเอง เงียบๆ
             string note = null;
             try
@@ -75,13 +78,45 @@ namespace SabaijaiMic
     {
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const string PackUrl = "https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack45.zip";
-        const string FwTcp = "ไมค์มือถือ (TCP 47821)", FwUdp = "ไมค์มือถือ (UDP 47820)";
+        const string FwTcp = "PhoneMic (TCP 47821)", FwUdp = "PhoneMic (UDP 47820)";
+        const string OldFwTcp = "ไมค์มือถือ (TCP 47821)", OldFwUdp = "ไมค์มือถือ (UDP 47820)";
         static string AdminDone { get { return Path.Combine(Program.Dir, "ติดตั้งส่วนของ Windows แล้ว.txt"); } }
         public static string InstalledExe { get { return Path.Combine(Program.Dir, Program.ExeName); } }
 
         public static bool CableReady() { return WaveOutPlayer.FindCable() >= 0; }
         public static bool NeedsAdmin() { return !CableReady() || !File.Exists(AdminDone); }
         public static bool RunningInstalled() { return string.Equals(Path.GetFullPath(Program.Self), Path.GetFullPath(InstalledExe), StringComparison.OrdinalIgnoreCase); }
+        /// <summary>ย้ายจากชื่อเดิม "ไมค์มือถือ" (v1.0–1.2): ข้อมูล/กุญแจ (มือถือไม่ต้องจับคู่ใหม่), ไมค์เสมือน, ลบเปิดเองและทางลัดชื่อเดิม</summary>
+        public static void MigrateOldName()
+        {
+            try
+            {
+                string od = Program.OldDir;
+                if (!Directory.Exists(od)) return;
+                Directory.CreateDirectory(Program.Dir);
+                foreach (var f in Directory.GetFiles(od))
+                {
+                    string n = Path.GetFileName(f);
+                    if (n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) continue;
+                    string dst = Path.Combine(Program.Dir, n);
+                    if (!File.Exists(dst)) File.Copy(f, dst);
+                }
+                string ovb = Path.Combine(od, "VBCABLE"), nvb = Path.Combine(Program.Dir, "VBCABLE");
+                if (Directory.Exists(ovb) && !Directory.Exists(nvb))
+                {
+                    Directory.CreateDirectory(nvb);
+                    foreach (var f in Directory.GetFiles(ovb)) File.Copy(f, Path.Combine(nvb, Path.GetFileName(f)), true);
+                }
+                using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) k.DeleteValue(Program.OldName, false);
+                try { File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), Program.OldName + ".lnk")); } catch { }
+                try { File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Program.OldName + ".lnk")); } catch { }
+                Log("ย้ายข้อมูลจากชื่อเดิม \"" + Program.OldName + "\" แล้ว");
+                // ลบโฟลเดอร์เดิม (ลองซ้ำเผื่อตัวเก่ายังปิดไม่เสร็จ)
+                new Thread(() => { for (int t = 0; t < 10; t++) { try { Directory.Delete(od, true); return; } catch { Thread.Sleep(2000); } } }) { IsBackground = true }.Start();
+            }
+            catch (Exception ex) { Log("ย้ายข้อมูลชื่อเดิมไม่ครบ: " + ex.Message); }
+        }
+
         public static bool UpToDate()
         {
             if (!RunningInstalled()) return false;
@@ -176,6 +211,8 @@ namespace SabaijaiMic
 
         public static int AdminUninstall()
         {
+            Netsh("advfirewall firewall delete rule name=\"" + OldFwTcp + "\"");
+            Netsh("advfirewall firewall delete rule name=\"" + OldFwUdp + "\"");
             Netsh("advfirewall firewall delete rule name=\"" + FwTcp + "\"");
             Netsh("advfirewall firewall delete rule name=\"" + FwUdp + "\"");
             string pd = Path.Combine(Program.Dir, "VBCABLE");
@@ -192,7 +229,7 @@ namespace SabaijaiMic
             Directory.CreateDirectory(Program.Dir);
             if (!RunningInstalled()) File.Copy(Program.Self, InstalledExe, true);
             File.WriteAllText(Path.Combine(Program.Dir, "นี่คืออะไร.txt"),
-                "โฟลเดอร์ของโปรแกรม \"ไมค์มือถือ\" — ใช้มือถือเป็นไมโครโฟนของคอมเครื่องนี้\r\n" +
+                "โฟลเดอร์ของโปรแกรม \"PhoneMic\" (ไมค์มือถือ) — ใช้มือถือเป็นไมโครโฟนของคอมเครื่องนี้\r\n" +
                 Program.ExeName + " = ตัวโปรแกรม · settings.json = ชื่อคอม/กุญแจ/รายชื่อมือถือ (ห้ามส่งให้คนอื่น) · log_*.txt = บันทึก\r\n" +
                 "VBCABLE = ไมค์เสมือนฟรีจาก vb-audio.com (ที่ทำให้คอมเห็นมือถือเป็นไมค์ \"CABLE Output\")\r\n" +
                 "ถอนการติดตั้ง: คลิกขวาไอคอนไมค์มุมขวาล่าง → ถอนการติดตั้ง\r\nแอปมือถือ: " + Program.AppPage + "\r\n", Encoding.UTF8);
@@ -221,7 +258,7 @@ namespace SabaijaiMic
                 for (int t = 0; t < 10; t++)
                 {
                     bool left = false;
-                    foreach (var f in Directory.GetFiles(Program.Dir, "ไมค์มือถือ_v*.exe"))
+                    foreach (var f in Directory.GetFiles(Program.Dir, "PhoneMic_v*.exe"))
                         if (!string.Equals(f, InstalledExe, StringComparison.OrdinalIgnoreCase)) { try { File.Delete(f); } catch { left = true; } }
                     foreach (var f in Directory.GetFiles(Program.Dir, "*.download")) try { File.Delete(f); } catch { }
                     if (!left) return; Thread.Sleep(2000);
@@ -232,7 +269,7 @@ namespace SabaijaiMic
         /// <summary>โหลดเวอร์ชันใหม่จากหน้าเว็บมาไว้ในโฟลเดอร์ แล้วคืนที่อยู่ไฟล์ (null = ไม่สำเร็จ)</summary>
         public static string Download(string ver)
         {
-            string name = "ไมค์มือถือ_v" + ver + ".exe";
+            string name = "PhoneMic_v" + ver + ".exe";
             string tmp = Path.Combine(Program.Dir, name + ".download"), dst = Path.Combine(Program.Dir, name);
             using (var wc = new WebClient()) wc.DownloadFile(Program.AppPage + Uri.EscapeDataString(name), tmp);
             if (new FileInfo(tmp).Length < 50000) { File.Delete(tmp); return null; }
@@ -297,7 +334,7 @@ namespace SabaijaiMic
             Build();
             tray = new NotifyIcon { Icon = icoIdle, Text = Program.AppName, Visible = true };
             var menu = new ContextMenuStrip();
-            menu.Items.Add("เปิดหน้าต่างไมค์มือถือ", null, (s, e) => ShowMe());
+            menu.Items.Add("เปิดหน้าต่าง PhoneMic", null, (s, e) => ShowMe());
             menu.Items.Add("ปิดโปรแกรม (มือถือจะต่อไม่ได้)", null, (s, e) => { reallyClose = true; Close(); });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("ถอนการติดตั้ง…", null, (s, e) => DoUninstall());
@@ -317,7 +354,8 @@ namespace SabaijaiMic
             if (hiddenStart && !IsHandleCreated) { CreateHandle(); value = false; hiddenStart = false; }
             base.SetVisibleCore(value);
         }
-        void ShowMe() { Show(); WindowState = FormWindowState.Normal; Activate(); BringToFront(); }
+        void ShowMe() { Show(); WindowState = FormWindowState.Normal; Activate(); BringToFront(); eng.CheckUpdateSoon(); }
+        protected override void OnActivated(EventArgs e) { base.OnActivated(e); if (eng != null) eng.CheckUpdateSoon(); }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
@@ -357,7 +395,7 @@ namespace SabaijaiMic
             var logo = new Panel { Location = new Point(Pad, 18), Size = new Size(40, 40), BackColor = Theme.Bg };
             logo.Paint += (s, e) => MicGlyph.Draw(e.Graphics, new RectangleF(0, 0, 39, 39), Theme.Green);
             Controls.Add(logo);
-            Lbl(this, "ไมค์มือถือ", Theme.F(18f, FontStyle.Bold), Theme.Ink, Pad + 50, 12, 150, 34);
+            Lbl(this, "PhoneMic", Theme.F(18f, FontStyle.Bold), Theme.Ink, Pad + 50, 12, 150, 34);
             Lbl(this, "ใช้มือถือเป็นไมโครโฟนของคอมเครื่องนี้", Theme.F(9.5f), Theme.Soft, Pad + 52, 46, 420, 20);
             verPill = new Pill { Location = new Point(Pad + 204, 20), BackColor = Theme.Bg }; verPill.Set("v" + Proto.Version, Theme.Gray, Theme.Soft, Color.Empty); Controls.Add(verPill);
             netPill = new Pill { BackColor = Theme.Bg }; Controls.Add(netPill);
@@ -404,7 +442,7 @@ namespace SabaijaiMic
             int rx = ColL + 16, rw = W - rx - Pad;
             pairCard = NewCard(this, rx, top, rw, 582);
             Lbl(pairCard, "ต่อมือถือเครื่องใหม่", Theme.F(12f, FontStyle.Bold), Theme.Ink, 22, 16, rw - 44, 26);
-            Lbl(pairCard, "ในแอปไมค์มือถือ แตะ \"สแกน QR\"", Theme.F(9.5f), Theme.Soft, 22, 42, rw - 44, 20);
+            Lbl(pairCard, "ในแอป PhoneMic บนมือถือ แตะ \"สแกน QR\"", Theme.F(9.5f), Theme.Soft, 22, 42, rw - 44, 20);
             qr = new PictureBox { Size = new Size(236, 236), Location = new Point((rw - 236) / 2, 70), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White, Cursor = Cursors.Hand };
             qr.Click += (s, e) => ZoomQr();
             pairCard.Controls.Add(qr);
@@ -509,15 +547,15 @@ namespace SabaijaiMic
                 viaPill.Visible = true; viaPill.Location = new Point(stCard.Width - 22 - viaPill.Width, 52);
                 stHint.Text = cable ? "โปรแกรมอื่น (Zoom, Discord, อัดเสียง, พิมพ์ด้วยเสียง) ได้ยินเสียงนี้ทางไมค์ \"CABLE Output\" — ถ้าตั้งเป็นไมค์หลักแล้วไม่ต้องเลือกอะไร"
                                     : "⚠️ ยังไม่มีไมค์เสมือน — เสียงยังไม่เข้าคอม กด \"ติดตั้งให้เลย\" ด้านบน";
-                tray.Icon = state == 1 ? icoOn : icoPause; tray.Text = Trunc("ไมค์มือถือ: " + a.PhoneName, 60);
+                tray.Icon = state == 1 ? icoOn : icoPause; tray.Text = Trunc("PhoneMic: " + a.PhoneName, 60);
             }
             else
             {
                 stTitle.Text = "รอมือถือ"; stTitle.ForeColor = Theme.Ink;
-                stSub.Text = "เปิดแอปไมค์มือถือ แล้วแตะ \"เปิดไมค์ให้คอม\"";
+                stSub.Text = "เปิดแอป PhoneMic ในมือถือ แล้วแตะ \"เปิดไมค์ให้คอม\"";
                 viaPill.Visible = false;
                 stHint.Text = "ต่อได้ทั้ง Wi-Fi, สาย USB, ฮอตสปอตมือถือ หรืออยู่คนละที่ผ่านอินเทอร์เน็ต — แอปเลือกทางที่ดีที่สุดเอง";
-                tray.Icon = icoIdle; tray.Text = "ไมค์มือถือ: รอมือถือ";
+                tray.Icon = icoIdle; tray.Text = "PhoneMic: รอมือถือ";
             }
             meter.Active = state == 1;
             meter.Push(state == 1 ? eng.Level : 0);
@@ -588,7 +626,7 @@ namespace SabaijaiMic
             using (var f = new Form { FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.CenterScreen, BackColor = Color.White, Size = new Size(size, size + 60), TopMost = true, ShowInTaskbar = false, KeyPreview = true })
             {
                 var pb = new PictureBox { Image = QrBitmap(eng.QrText(), 16), SizeMode = PictureBoxSizeMode.Zoom, Location = new Point(20, 20), Size = new Size(size - 40, size - 40), Cursor = Cursors.Hand };
-                var l = new Label { Text = "ส่องด้วยแอปไมค์มือถือ (สแกน QR) · คลิกที่ไหนก็ได้เพื่อปิด", Font = Theme.F(12f, FontStyle.Bold), ForeColor = Theme.Ink, TextAlign = ContentAlignment.MiddleCenter, Location = new Point(0, size - 10), Size = new Size(size, 50) };
+                var l = new Label { Text = "ส่องด้วยแอป PhoneMic (สแกน QR) · คลิกที่ไหนก็ได้เพื่อปิด", Font = Theme.F(12f, FontStyle.Bold), ForeColor = Theme.Ink, TextAlign = ContentAlignment.MiddleCenter, Location = new Point(0, size - 10), Size = new Size(size, 50) };
                 f.Controls.Add(pb); f.Controls.Add(l);
                 EventHandler close = (s, e) => f.Close();
                 pb.Click += close; l.Click += close; f.Click += close; f.KeyDown += (s, e) => f.Close(); f.Deactivate += close;
@@ -689,7 +727,7 @@ namespace SabaijaiMic
 
         void DoUninstall()
         {
-            if (MessageBox.Show("ถอนไมค์มือถือออกจากคอมนี้?\n(ลบโปรแกรม, ไมค์เสมือน, การเปิดเองตอนเปิดคอม — Windows จะถาม Yes 1 ครั้ง)", Program.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            if (MessageBox.Show("ถอน PhoneMic ออกจากคอมนี้?\n(ลบโปรแกรม, ไมค์เสมือน, การเปิดเองตอนเปิดคอม — Windows จะถาม Yes 1 ครั้ง)", Program.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             eng.Stop(); player.Stop(); tray.Visible = false;
             Installer.Uninstall();
             MessageBox.Show("ถอนการติดตั้งแล้ว (ควรรีสตาร์ทคอม 1 ครั้ง)", Program.AppName);

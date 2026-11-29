@@ -24,7 +24,7 @@ jobs:
           set -o pipefail
           gradle -p mic/android --no-daemon testReleaseUnitTest assembleRelease 2>&1 | tee out/android_build_log.txt
           V=$(grep -oP 'versionName = "\K[^"]+' mic/android/app/build.gradle.kts)
-          cp mic/android/app/build/outputs/apk/release/app-release.apk "out/ไมค์มือถือ_v$V.apk"
+          cp mic/android/app/build/outputs/apk/release/app-release.apk "out/PhoneMic_v$V.apk"
           for f in mic/android/app/build/test-results/testReleaseUnitTest/*.xml; do cat "$f"; done > out/android_test_results.txt || true
       - if: always()
         uses: actions/upload-artifact@v4
@@ -42,7 +42,7 @@ jobs:
           $refs = "/r:System.Web.Extensions.dll", "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll", "/r:System.Net.Http.dll"
           $src = Get-ChildItem mic/pc/src/*.cs | ForEach-Object { $_.FullName }
           $ver = (Select-String -Path mic/pc/src/Proto.cs -Pattern 'Version = "([^"]+)"').Matches[0].Groups[1].Value
-          $exe = "out\ไมค์มือถือ_v$ver.exe"
+          $exe = "out\PhoneMic_v$ver.exe"
           $log = "out\windows_build_log.txt"
           "== compile app v$ver ==" | Out-File $log -Encoding utf8
           & $csc /nologo /codepage:65001 /optimize+ /platform:anycpu /target:winexe /win32icon:mic/pc/app.ico "/out:$exe" @refs @src 2>&1 | Out-File $log -Append -Encoding utf8
@@ -90,6 +90,8 @@ jobs:
           $us = Start-Process -FilePath out\UiShot.exe -ArgumentList "out", $exe -PassThru -Wait -RedirectStandardOutput out\uishot.txt
           Get-Content out\uishot.txt | Out-File $log -Append -Encoding utf8
           Remove-Item out\ProtoTest.exe, out\EngineTest.exe, out\AudioTest.exe, out\UiShot.exe, out\uishot.txt -ErrorAction SilentlyContinue
+          # สำเนาชื่อเดิม ให้โปรแกรม v1.1–1.2 (ชื่อ ไมค์มือถือ) กด "อัปเดตเลย" แล้วโหลดเจอ
+          Copy-Item $exe "out\ไมค์มือถือ_v$ver.exe"
           Get-Content $log
       - if: always()
         uses: actions/upload-artifact@v4

@@ -20,6 +20,6 @@ class BrowserTest { static int pass=0,fail=0; static void Ok(bool c,string n){ i
     Ok(BrowserMic.Profiles(b).Count==2,"profiles = Default + Profile N only");
     Ok(BrowserMic.Fix(b,cable)==1,"fixed 1 file");
     Ok(!BrowserMic.Pinned(System.IO.File.ReadAllText(System.IO.Path.Combine(root,"Default","Preferences")),cable),"file fixed on disk");
-    Ok(System.IO.File.Exists(System.IO.Path.Combine(root,"Default","Preferences.ก่อนไมค์มือถือ.bak")),"backup kept");
+    Ok(System.IO.File.Exists(System.IO.Path.Combine(root,"Default","Preferences.before-PhoneMic.bak")),"backup kept");
     Ok(BrowserMic.Fix(b,cable)==0,"second run changes nothing");
     Console.WriteLine("passed="+pass+" failed="+fail); Environment.Exit(fail>0?1:0); } }

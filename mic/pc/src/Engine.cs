@@ -1,4 +1,4 @@
-// ไมค์มือถือ — ตัวรับเสียงฝั่งคอม: หาคอม (UDP), ทางตรง (TCP), ทางเน็ต (ตัวกลางสบายใจ), รหัส 6 หลัก
+// PhoneMic (ไมค์มือถือ) — ตัวรับเสียงฝั่งคอม: หาคอม (UDP), ทางตรง (TCP), ทางเน็ต (ตัวกลางสบายใจ), รหัส 6 หลัก
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -334,11 +334,15 @@ namespace SabaijaiMic
         // ---------- เช็กเวอร์ชันใหม่ (ทุก 6 ชม.) ----------
         public volatile string LatestVersion;
         public string VersionUrl = "https://arak99.github.io/kumremote/mic/version.json";
+        readonly AutoResetEvent updNow = new AutoResetEvent(false); DateTime lastUpd = DateTime.MinValue;
+        /// <summary>เปิดหน้าต่างขึ้นมาดู → เช็กเวอร์ชันใหม่ (ไม่ถี่กว่า 10 นาที)</summary>
+        public void CheckUpdateSoon() { if ((DateTime.UtcNow - lastUpd).TotalMinutes >= 10) updNow.Set(); }
         void UpdateLoop()
         {
             System.Threading.Thread.Sleep(5000);
             while (!stop)
             {
+                lastUpd = DateTime.UtcNow;
                 try
                 {
                     using (var wc = new WebClient { Encoding = Encoding.UTF8 })
@@ -348,7 +352,7 @@ namespace SabaijaiMic
                     }
                 }
                 catch { }
-                for (int i = 0; i < 6 * 3600 && !stop; i++) System.Threading.Thread.Sleep(1000);
+                updNow.WaitOne(TimeSpan.FromHours(1));
             }
         }
 

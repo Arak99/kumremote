@@ -1,4 +1,4 @@
-// ไมค์มือถือ — ข้อตกลงการคุยกับคอม (ต้องตรงกับ mic/pc/src/Proto.cs)
+// PhoneMic (ไมค์มือถือ) — ข้อตกลงการคุยกับคอม (ต้องตรงกับ mic/pc/src/Proto.cs)
 package com.arak.sabaijaimic
 
 import java.io.DataInputStream
@@ -9,7 +9,7 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 object Proto {
-    const val VERSION = "1.2"
+    const val VERSION = "1.3"
     const val DISCOVERY_PORT = 47820
     const val TCP_PORT = 47821
     const val DISCOVERY_ASK = "SBJMIC1?"

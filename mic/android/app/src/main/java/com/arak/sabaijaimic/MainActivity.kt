@@ -1,4 +1,4 @@
-// ไมค์มือถือ v1.0 — หน้าจอแอป
+// PhoneMic — หน้าจอแอป
 package com.arak.sabaijaimic
 
 import android.Manifest
@@ -77,7 +77,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(40)); setBackgroundColor(Color.WHITE) }
         root.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            addView(tv("🎤 ไมค์มือถือ", 24f, ink, true))
+            addView(tv("🎤 PhoneMic", 24f, ink, true))
             addView(tv("  v" + Proto.VERSION, 13f, soft))
         })
         // แถบมีเวอร์ชันใหม่ (ซ่อนไว้ก่อน)
@@ -108,7 +108,7 @@ class MainActivity : Activity() {
 
         // เพิ่มคอม
         root.addView(tv("เพิ่มคอม", 18f, ink, true).apply { setPadding(0, dp(22), 0, 0) })
-        root.addView(tv("เปิดโปรแกรม \"ไมค์มือถือ\" บนคอมก่อน แล้วเลือกวิธีไหนก็ได้", 14f, soft))
+        root.addView(tv("เปิดโปรแกรม \"PhoneMic\" บนคอมก่อน แล้วเลือกวิธีไหนก็ได้", 14f, soft))
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val b1 = btn("📷 สแกน QR", Color.rgb(37, 99, 235)) { scan() }
         val b2 = btn("🔢 พิมพ์รหัส", Color.rgb(37, 99, 235)) { askCode() }
@@ -280,7 +280,7 @@ class MainActivity : Activity() {
     private fun onScanned(c: String?) {
         if (c == null) return
         val p = Proto.parseQr(c)
-        if (p == null) Toast.makeText(this, "QR นี้ไม่ใช่ของโปรแกรมไมค์มือถือ", Toast.LENGTH_LONG).show() else added(p)
+        if (p == null) Toast.makeText(this, "QR นี้ไม่ใช่ของ PhoneMic", Toast.LENGTH_LONG).show() else added(p)
     }
 
     private fun askCode() {

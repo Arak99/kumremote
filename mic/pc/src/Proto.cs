@@ -1,4 +1,4 @@
-// ไมค์มือถือ — ข้อตกลงการคุยกันระหว่างมือถือกับคอม (ต้องตรงกับแอป Android)
+// PhoneMic (ไมค์มือถือ) — ข้อตกลงการคุยกันระหว่างมือถือกับคอม (ต้องตรงกับแอป Android)
 //
 // หาคอม (Wi-Fi/สาย USB/ฮอตสปอตเดียวกัน): มือถือส่ง UDP "SBJMIC1?" ไปพอร์ต 47820 → คอมตอบ {"t":"here","pc","name","port","v"}
 // ทางตรง: TCP พอร์ต 47821 · แต่ละก้อน = [ชนิด 1 ไบต์: 0=JSON 1=เสียง][ยาว 2 ไบต์ LE][ข้อมูล]
@@ -19,7 +19,7 @@ namespace SabaijaiMic
 {
     public static class Proto
     {
-        public const string Version = "1.2";
+        public const string Version = "1.3";
         public const int DiscoveryPort = 47820;
         public const int TcpPort = 47821;
         public const string DiscoveryAsk = "SBJMIC1?";

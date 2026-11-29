@@ -1,4 +1,4 @@
-// ไมค์มือถือ — ลงไดรเวอร์ไมค์เสมือนเอง (วิธีเดียวกับ devcon ของ Microsoft) ใช้เมื่อตัวติดตั้งของ VB-CABLE ไม่ทำงานแบบเงียบ
+// PhoneMic (ไมค์มือถือ) — ลงไดรเวอร์ไมค์เสมือนเอง (วิธีเดียวกับ devcon ของ Microsoft) ใช้เมื่อตัวติดตั้งของ VB-CABLE ไม่ทำงานแบบเงียบ
 using System;
 using System.IO;
 using System.Runtime.InteropServices;

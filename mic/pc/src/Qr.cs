@@ -1,4 +1,4 @@
-// ไมค์มือถือ — ตัวสร้าง QR (ไบต์, ระดับแก้ผิด M, รุ่น 1–10) เขียนเองตามมาตรฐาน ISO 18004
+// PhoneMic (ไมค์มือถือ) — ตัวสร้าง QR (ไบต์, ระดับแก้ผิด M, รุ่น 1–10) เขียนเองตามมาตรฐาน ISO 18004
 using System;
 using System.Collections.Generic;
 using System.Text;
