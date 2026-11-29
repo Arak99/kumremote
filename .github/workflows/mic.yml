@@ -52,6 +52,10 @@ jobs:
           & $csc /nologo /codepage:65001 /target:exe /out:out\EngineTest.exe /r:System.Web.Extensions.dll @core mic\pc\test\EngineTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
           "== ProtoTest (Windows) ==" | Out-File $log -Append -Encoding utf8
           & out\ProtoTest.exe 2>&1 | Out-File $log -Append -Encoding utf8
+          "== BrowserTest (Chrome/Edge) ==" | Out-File $log -Append -Encoding utf8
+          & $csc /nologo /codepage:65001 /target:exe /out:out\BrowserTest.exe /r:System.Web.Extensions.dll mic\pc\src\Proto.cs mic\pc\src\BrowserMic.cs mic\pc\test\BrowserTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
+          & out\BrowserTest.exe 2>&1 | Out-File $log -Append -Encoding utf8
+          Remove-Item out\BrowserTest.exe -ErrorAction SilentlyContinue
           "== EngineTest กับตัวกลางจริง ==" | Out-File $log -Append -Encoding utf8
           & out\EngineTest.exe "wss://sabaijai.arak-tattoo.workers.dev/mic/" "https://sabaijai.arak-tattoo.workers.dev/mic/code/" 2>&1 | Out-File $log -Append -Encoding utf8
           "== เปิดโปรแกรมจริง 10 วินาที ==" | Out-File $log -Append -Encoding utf8

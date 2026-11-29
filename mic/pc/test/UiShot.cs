@@ -8,6 +8,8 @@ class UiShot {
   [STAThread] static void Main(string[] a) {
     outDir = a[0]; Directory.CreateDirectory(outDir);
     Application.EnableVisualStyles();
+    // โปรไฟล์ Chrome ปลอมที่เลือกไมค์ตัวอื่นไว้ (ให้เห็นแถว Chrome / Edge แบบต้องแก้)
+    try { var cd = System.IO.Path.Combine(BrowserMic.All[0].UserData, "Default"); Directory.CreateDirectory(cd); File.WriteAllText(System.IO.Path.Combine(cd, "Preferences"), "{\"media\":{\"audio_input\":{\"user_preference_ranking\":[\"{0.0.1.00000000}.{womic}\"]}}}"); } catch {}
     f = new MainForm(false, null, null); f.Show(); Pump(4000, -1);
     Shot("ui_1_first_run.png");
     if (a.Length > 1 && File.Exists(a[1])) { Directory.CreateDirectory(Program.Dir); File.Copy(a[1], Installer.InstalledExe, true); try { Installer.AutoStart = true; } catch {} }

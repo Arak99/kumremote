@@ -206,6 +206,7 @@ namespace SabaijaiMic
                 if (p.ExitCode == 3) return "REBOOT";
             }
             AutoStart = true;
+            try { string id = null; var d = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); if (d != null) id = d.Id; foreach (var b in BrowserMic.NeedFix(id)) BrowserMic.Fix(b, id); } catch { }
             Shortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), Program.AppName + ".lnk"));
             Shortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Program.AppName + ".lnk"));
             CleanOld();
@@ -386,7 +387,7 @@ namespace SabaijaiMic
             phCard.Controls.Add(phoneList);
 
             // ---- ซ้าย: ตั้งค่า ----
-            setCard = NewCard(this, Pad, top + 422, ColL - Pad, 116);
+            setCard = NewCard(this, Pad, top + 422, ColL - Pad, 160);
             Lbl(setCard, "เปิดเองตอนเปิดคอม", Theme.F(10.5f, FontStyle.Bold), Theme.Ink, 22, 18, 300, 24);
             Lbl(setCard, "ไอคอนไมค์จะอยู่มุมขวาล่าง มือถือต่อได้ทันที", Theme.F(9f), Theme.Soft, 22, 40, 330, 20);
             autoT = new Toggle { Location = new Point(ColL - Pad - 70, 24), BackColor = Theme.Card };
@@ -394,11 +395,14 @@ namespace SabaijaiMic
             setCard.Controls.Add(autoT);
             Lbl(setCard, "ไมค์หลักของคอม", Theme.F(10.5f, FontStyle.Bold), Theme.Ink, 22, 72, 160, 24);
             micPill = new Pill { Location = new Point(170, 70), BackColor = Theme.Card }; setCard.Controls.Add(micPill);
+            Lbl(setCard, "Chrome / Edge", Theme.F(10.5f, FontStyle.Bold), Theme.Ink, 22, 116, 150, 24);
+            brPill = new Pill { Location = new Point(170, 114), BackColor = Theme.Card }; setCard.Controls.Add(brPill);
+            brBtn = Btn(setCard, "แก้ให้", BtnKind.Secondary, ColL - Pad - 182, 110, 160, 34, (s, e) => FixBrowsers());
             micBtn = Btn(setCard, "ตั้งเป็นไมค์หลัก", BtnKind.Secondary, ColL - Pad - 182, 66, 160, 34, (s, e) => { try { AudioDevices.MakeCableDefaultMic(); tick = 0; } catch { } });
 
             // ---- ขวา: ต่อมือถือ ----
             int rx = ColL + 16, rw = W - rx - Pad;
-            pairCard = NewCard(this, rx, top, rw, 538);
+            pairCard = NewCard(this, rx, top, rw, 582);
             Lbl(pairCard, "ต่อมือถือเครื่องใหม่", Theme.F(12f, FontStyle.Bold), Theme.Ink, 22, 16, rw - 44, 26);
             Lbl(pairCard, "ในแอปไมค์มือถือ แตะ \"สแกน QR\"", Theme.F(9.5f), Theme.Soft, 22, 42, rw - 44, 20);
             qr = new PictureBox { Size = new Size(236, 236), Location = new Point((rw - 236) / 2, 70), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White, Cursor = Cursors.Hand };
@@ -415,12 +419,12 @@ namespace SabaijaiMic
             Lbl(pairCard, "อยู่ Wi-Fi / สาย USB เดียวกัน? แตะชื่อคอมนี้ในแอปได้เลย", Theme.F(9f), Theme.Soft, 22, 502, rw - 44, 20);
 
             // ---- ปุ่มล่าง ----
-            Btn(this, "โหลดแอปมือถือ", BtnKind.Ghost, Pad, top + 554, 150, 38, (s, e) => { try { Process.Start(Program.AppPage); } catch { } });
-            Btn(this, "ซ่อนไว้มุมขวาล่าง", BtnKind.Secondary, W - Pad - 300, top + 554, 170, 38, (s, e) => Close());
-            Btn(this, "ปิดโปรแกรม", BtnKind.Danger, W - Pad - 120, top + 554, 120, 38, (s, e) => {
+            Btn(this, "โหลดแอปมือถือ", BtnKind.Ghost, Pad, top + 598, 150, 38, (s, e) => { try { Process.Start(Program.AppPage); } catch { } });
+            Btn(this, "ซ่อนไว้มุมขวาล่าง", BtnKind.Secondary, W - Pad - 300, top + 598, 170, 38, (s, e) => Close());
+            Btn(this, "ปิดโปรแกรม", BtnKind.Danger, W - Pad - 120, top + 598, 120, 38, (s, e) => {
                 if (MessageBox.Show("ปิดโปรแกรมแล้วมือถือจะใช้เป็นไมค์ไม่ได้จนกว่าจะเปิดใหม่\nปิดเลยไหม?", Program.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) { reallyClose = true; Close(); }
             });
-            ClientSize = new Size(W, top + 554 + 38 + Pad);
+            ClientSize = new Size(W, top + 598 + 38 + Pad);
         }
 
         // เลื่อนทุกอย่างลงเมื่อมีแถบแจ้ง
@@ -436,10 +440,38 @@ namespace SabaijaiMic
                 if (c.Tag == null) c.Tag = c.Top;
                 c.Top = (int)c.Tag + shift;
             }
-            ClientSize = new Size(W, 76 + 554 + 38 + Pad + shift);
+            ClientSize = new Size(W, 76 + 598 + 38 + Pad + shift);
         }
 
-        int tick; bool cable, installed, isDefault, autoOn;
+        int tick; bool cable, installed, isDefault, autoOn, brPending; string brNeed = "";
+        Pill brPill; FlatBtn brBtn;
+
+        void FixBrowsers()
+        {
+            string id = null; try { var d = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); if (d != null) id = d.Id; } catch { }
+            var need = BrowserMic.NeedFix(id); var still = new List<string>();
+            foreach (var b in need) { if (BrowserMic.Fix(b, id) < 0) still.Add(b.Name); }
+            if (still.Count > 0)
+            {
+                brPending = true;
+                MessageBox.Show(string.Join(" และ ", still.ToArray()) + " เปิดอยู่ — ปิดหน้าต่าง " + string.Join("/", still.ToArray()) + " ให้หมดก่อน แล้วโปรแกรมจะแก้ให้เองทันที (ไม่ต้องกดอีก)", Program.AppName);
+            }
+            else tray.ShowBalloonTip(4000, Program.AppName, "เรียบร้อย — Chrome / Edge จะใช้ไมค์มือถือ (เปิดใหม่ได้เลย)", ToolTipIcon.Info);
+            tick = 0;
+        }
+        void CheckBrowsers()
+        {
+            string id = null; try { var d = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); if (d != null) id = d.Id; } catch { }
+            var need = BrowserMic.NeedFix(id);
+            if (brPending)
+            {
+                bool any = false;
+                foreach (var b in need) { int n = BrowserMic.Fix(b, id); if (n < 0) any = true; }
+                if (!any) { brPending = false; tray.ShowBalloonTip(4000, Program.AppName, "เรียบร้อย — Chrome / Edge จะใช้ไมค์มือถือ (เปิดใหม่ได้เลย)", ToolTipIcon.Info); need = BrowserMic.NeedFix(id); }
+            }
+            var names = new List<string>(); foreach (var b in need) names.Add(b.Name);
+            brNeed = string.Join(" + ", names.ToArray());
+        }
         void Refresh2()
         {
             // ของที่เช็กช้า (อุปกรณ์เสียง/ไฟล์/รีจิสทรี) ทำวินาทีละครั้ง
@@ -450,6 +482,7 @@ namespace SabaijaiMic
                 try { isDefault = cable && AudioDevices.CableIsDefaultMic(); } catch { isDefault = false; }
                 try { autoOn = installed && Installer.AutoStart; } catch { autoOn = false; }
             }
+            if (tick % 60 == 1) { try { CheckBrowsers(); } catch { } }
             string upd = eng.LatestVersion;
             if (!installed) { bannerMode = "install"; bannerText.Text = !cable ? "ยังไม่ได้ติดตั้งไมค์เสมือนบนคอมนี้ (ครั้งเดียว ใช้ฟรี) — กดปุ่มแล้ว Windows จะถามให้กด Yes 1 ครั้ง" : "ติดตั้งให้ครบอีกนิด (เปิดทางให้มือถือเชื่อมเข้ามา + เปิดเองตอนเปิดคอม) — Windows จะถาม Yes 1 ครั้ง"; if (bannerBtn.Enabled) bannerBtn.Text = "ติดตั้งให้เลย"; banner.Fill = Theme.AmberSoft; banner.Line = Color.FromArgb(253, 230, 138); bannerText.ForeColor = Theme.Amber; }
             else if (Proto.Newer(upd, Proto.Version)) { bannerMode = "update"; bannerText.Text = "มีเวอร์ชันใหม่ v" + upd + " (ตอนนี้ v" + Proto.Version + ") — กดปุ่มเดียว ไม่ต้องกด Yes"; if (bannerBtn.Enabled) bannerBtn.Text = "อัปเดตเลย"; banner.Fill = Theme.BlueSoft; banner.Line = Color.FromArgb(191, 219, 254); bannerText.ForeColor = Color.FromArgb(30, 64, 175); }
@@ -506,6 +539,10 @@ namespace SabaijaiMic
             else if (def) micPill.Set("✓ ไมค์มือถือ", Theme.GreenSoft, Theme.GreenDark, Color.Empty);
             else micPill.Set("ยังเป็นไมค์ตัวอื่น", Theme.AmberSoft, Theme.Amber, Color.Empty);
             micBtn.Visible = cable && !def;
+            if (brPending) brPill.Set("ปิด " + (brNeed == "" ? "เบราว์เซอร์" : brNeed) + " แล้วจะแก้ให้เอง", Theme.AmberSoft, Theme.Amber, Color.Empty);
+            else if (brNeed == "") brPill.Set("✓ ใช้ไมค์หลักของคอม", Theme.GreenSoft, Theme.GreenDark, Color.Empty);
+            else brPill.Set(brNeed + " เลือกไมค์ตัวอื่นไว้", Theme.AmberSoft, Theme.Amber, Color.Empty);
+            brBtn.Visible = brNeed != "" && !brPending;
             autoT.Enabled = installed; if (installed && tick % 20 == 1) autoT.Checked = autoOn;
         }
         static string Trunc(string s, int n) { return s.Length > n ? s.Substring(0, n) : s; }
