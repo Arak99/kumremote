@@ -1,0 +1,15 @@
+== compile app v1.0 ==
+exit=0
+error CS1504: Source file 'd:\a\kumremote\kumremote\Proto.cs' could not be opened ('The system cannot find the file specified. ')
+error CS1504: Source file 'd:\a\kumremote\kumremote\Engine.cs' could not be opened ('The system cannot find the file specified. ')
+error CS1504: Source file 'd:\a\kumremote\kumremote\ProtoTest.cs' could not be opened ('The system cannot find the file specified. ')
+error CS1504: Source file 'd:\a\kumremote\kumremote\Proto.cs' could not be opened ('The system cannot find the file specified. ')
+error CS1504: Source file 'd:\a\kumremote\kumremote\Engine.cs' could not be opened ('The system cannot find the file specified. ')
+error CS1504: Source file 'd:\a\kumremote\kumremote\EngineTest.cs' could not be opened ('The system cannot find the file specified. ')
+== ProtoTest (Windows) ==
+== EngineTest กับตัวกลางจริง ==
+== เปิดโปรแกรมจริง 10 วินาที ==
+PASS app still running after 10s
+PASS settings.json created
+29 07:26:40 เริ่ม v1.0 ชื่อคอม runnervmop6rv
+29 07:26:40 ต่อทางเน็ตได้
