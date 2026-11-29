@@ -1,0 +1,49 @@
+# ตรวจปัญหา: แถบ "อัปเดตเลย" ของโปรแกรมคอมรุ่นเก่า ขึ้นไหม (รันโปรแกรมจริงแล้วถ่ายภาพหน้าจอ)
+name: mic-debug
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/mic-debug.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 60 }
+      - name: run old v1.1 as installed
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          $log = "out\debug_log.txt"
+          $old = Join-Path $env:LOCALAPPDATA "ไมค์มือถือ"; New-Item -ItemType Directory -Force $old | Out-Null
+          git show "658d2d9:mic/ไมค์มือถือ_v1.1.exe" > $null
+          git cat-file blob "658d2d9:mic/ไมค์มือถือ_v1.1.exe" | Out-Null
+          & git -c core.quotepath=off show 658d2d9 --stat | Select-Object -First 3 | Out-File $log -Encoding utf8
+          cmd /c "git cat-file blob 658d2d9:mic/ไมค์มือถือ_v1.1.exe > `"$old\ไมค์มือถือ_v1.1.exe`""
+          "size=" + (Get-Item "$old\ไมค์มือถือ_v1.1.exe").Length | Out-File $log -Append -Encoding utf8
+          Set-Service Audiosrv -StartupType Automatic -ErrorAction SilentlyContinue; Start-Service Audiosrv -ErrorAction SilentlyContinue
+          $ip = Start-Process -FilePath "$old\ไมค์มือถือ_v1.1.exe" -ArgumentList "/install-admin" -PassThru -Wait
+          "install-admin exit=$($ip.ExitCode)" | Out-File $log -Append -Encoding utf8
+          "version.json: " + (Invoke-WebRequest -UseBasicParsing "https://arak99.github.io/kumremote/mic/version.json").Content | Out-File $log -Append -Encoding utf8
+          Start-Process -FilePath "$old\ไมค์มือถือ_v1.1.exe"
+          Start-Sleep 25
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("out\debug_v11_screen.png")
+          (Get-Process | Where-Object { $_.ProcessName -like "*_v*" } | Select-Object ProcessName, Path | Out-String) | Out-File $log -Append -Encoding utf8
+          Get-ChildItem $old | Format-Table Name | Out-String | Out-File $log -Append -Encoding utf8
+          Get-Content "$old\log_*.txt" -ErrorAction SilentlyContinue | Out-File $log -Append -Encoding utf8
+          Get-Content $log
+      - name: commit
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p mic/build; cp out/debug_* mic/build/ 2>/dev/null || true
+          git config user.name "mic-build"; git config user.email "actions@users.noreply.github.com"
+          git add mic/build; git commit -m "ไมค์มือถือ: ผลตรวจ debug" || exit 0
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done
