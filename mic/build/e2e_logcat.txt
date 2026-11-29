@@ -1,13 +1,14 @@
 --------- beginning of main
-11-29 13:53:31.357  2559  2689 I SBJMIC_E2E: ask ok=true msg=null
-11-29 13:53:35.660  2559  2689 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
-11-29 13:53:47.660  2559  2689 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
-11-29 13:53:49.652  2559  2689 I SBJMIC_E2E: code=856490
-11-29 13:53:49.835  2559  2689 I SBJMIC_E2E: lookup p=FAKE-PC err=null
-11-29 13:53:53.366  2559  2689 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
-11-29 13:54:08.366  2559  2689 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
-11-29 13:54:14.311  2559  2689 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
-11-29 13:54:21.010  2559  2689 I SBJMIC_E2E: paused=true status=🎤 FAKE-PC ได้ยินแล้ว
-11-29 13:54:21.013  2559  2689 I SBJMIC_E2E: other read=1600
-11-29 13:54:23.333  2559  2689 I SBJMIC_E2E: resumed=true connected=true running=true
-11-29 13:54:33.955  2559  2689 I SBJMIC_E2E: waiting status=กำลังต่อ OFF-PC ใหม่… (ครั้งที่ 2) running=true connected=false recordings=0
+11-29 14:11:37.845  2162  2400 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
+11-29 14:11:40.032  2162  2400 I SBJMIC_E2E: ask ok=true msg=null
+11-29 14:11:44.106  2162  2400 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
+11-29 14:11:56.107  2162  2400 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
+11-29 14:11:58.100  2162  2400 I SBJMIC_E2E: code=283746
+11-29 14:11:58.316  2162  2400 I SBJMIC_E2E: lookup p=FAKE-PC err=null
+11-29 14:12:01.616  2162  2400 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
+11-29 14:12:16.617  2162  2400 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
+11-29 14:12:22.601  2162  2400 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
+11-29 14:12:28.833  2162  2400 I SBJMIC_E2E: paused=true status=🎤 FAKE-PC ได้ยินแล้ว
+11-29 14:12:28.835  2162  2400 I SBJMIC_E2E: other read=1600
+11-29 14:12:31.158  2162  2400 I SBJMIC_E2E: resumed=true connected=true running=true
+11-29 14:12:41.773  2162  2400 I SBJMIC_E2E: waiting status=ยังต่อ OFF-PC ไม่ได้ — ลองใหม่เองอยู่ running=true connected=false recordings=0
