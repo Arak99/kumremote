@@ -13,7 +13,7 @@ class FakePc {
       int b = e.Jb.Buffered; while (e.Jb.Buffered >= 480) { e.Jb.Pull(o, 480); frames++; }
       string k = s == null ? "none" : (s.PhoneName + "|" + s.Via + "|" + (s.Link.Local ? "local" : "relay"));
       if (k != lastKey) { Console.WriteLine(DateTime.Now.ToString("HH:mm:ss") + " ACTIVE " + k); lastKey = k; }
-      if (i % 20 == 0) Console.WriteLine(DateTime.Now.ToString("HH:mm:ss") + " pulled10ms=" + frames + " relay=" + e.RelayOk + " code=" + e.Code);
+      if (i % 20 == 0) Console.WriteLine(DateTime.Now.ToString("HH:mm:ss") + " pulled10ms=" + frames + " relay=" + e.RelayOk + " code=" + e.Code + " relayErr=" + e.RelayError + " codeErr=" + e.CodeError);
       File.WriteAllText(Path.Combine(dir, "code.txt"), e.Code ?? "");
     }
     Console.WriteLine("TOTAL pulled10ms=" + frames);
