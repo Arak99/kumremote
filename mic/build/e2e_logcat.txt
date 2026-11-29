@@ -1,10 +1,11 @@
 --------- beginning of main
-11-29 08:06:18.946  2149  2318 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /10.0.2.16 (port 55736) after 3000ms
-11-29 08:06:21.183  2149  2318 I SBJMIC_E2E: ask ok=true msg=null
-11-29 08:06:26.163  2149  2318 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
-11-29 08:06:38.163  2149  2318 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
-11-29 08:06:40.151  2149  2318 I SBJMIC_E2E: code=471884
-11-29 08:06:40.603  2149  2318 I SBJMIC_E2E: lookup p=FAKE-PC err=null
-11-29 08:06:43.890  2149  2318 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
-11-29 08:06:58.891  2149  2318 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
-11-29 08:07:04.959  2149  2318 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
+11-29 08:10:31.468  2192  2298 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
+11-29 08:10:33.469  2192  2298 I SBJMIC_E2E: wait net: failed to connect to /10.0.2.2 (port 47821) from /:: (port 0) after 3000ms: connect failed: ENETUNREACH (Network is unreachable)
+11-29 08:10:35.637  2192  2298 I SBJMIC_E2E: ask ok=true msg=null
+11-29 08:10:39.704  2192  2298 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
+11-29 08:10:51.704  2192  2298 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
+11-29 08:10:53.686  2192  2298 I SBJMIC_E2E: code=847055
+11-29 08:10:53.946  2192  2298 I SBJMIC_E2E: lookup p=FAKE-PC err=null
+11-29 08:10:57.480  2192  2298 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
+11-29 08:11:12.480  2192  2298 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
+11-29 08:11:18.284  2192  2298 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
