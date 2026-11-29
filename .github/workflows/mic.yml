@@ -47,9 +47,9 @@ jobs:
           "== compile app v$ver ==" | Out-File $log -Encoding utf8
           & $csc /nologo /codepage:65001 /optimize+ /platform:anycpu /target:winexe /win32icon:mic/pc/app.ico "/out:$exe" @refs @src 2>&1 | Out-File $log -Append -Encoding utf8
           "exit=$LASTEXITCODE" | Out-File $log -Append -Encoding utf8
-          $core = "mic/pc/src/Proto.cs", "mic/pc/src/Engine.cs"
-          & $csc /nologo /codepage:65001 /target:exe /out:out\ProtoTest.exe /r:System.Web.Extensions.dll @core mic/pc/test/ProtoTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
-          & $csc /nologo /codepage:65001 /target:exe /out:out\EngineTest.exe /r:System.Web.Extensions.dll @core mic/pc/test/EngineTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
+          $core = "mic\pc\src\Proto.cs", "mic\pc\src\Engine.cs"
+          & $csc /nologo /codepage:65001 /target:exe /out:out\ProtoTest.exe /r:System.Web.Extensions.dll @core mic\pc\test\ProtoTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
+          & $csc /nologo /codepage:65001 /target:exe /out:out\EngineTest.exe /r:System.Web.Extensions.dll @core mic\pc\test\EngineTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
           "== ProtoTest (Windows) ==" | Out-File $log -Append -Encoding utf8
           & out\ProtoTest.exe 2>&1 | Out-File $log -Append -Encoding utf8
           "== EngineTest กับตัวกลางจริง ==" | Out-File $log -Append -Encoding utf8
