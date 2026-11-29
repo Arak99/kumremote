@@ -53,7 +53,7 @@ jobs:
           "== ProtoTest (Windows) ==" | Out-File $log -Append -Encoding utf8
           & out\ProtoTest.exe 2>&1 | Out-File $log -Append -Encoding utf8
           "== BrowserTest (Chrome/Edge) ==" | Out-File $log -Append -Encoding utf8
-          & $csc /nologo /codepage:65001 /target:exe /out:out\BrowserTest.exe /r:System.Web.Extensions.dll mic\pc\src\Proto.cs mic\pc\src\BrowserMic.cs mic\pc\test\BrowserTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
+          & $csc /nologo /codepage:65001 /target:exe /out:out\BrowserTest.exe /r:System.Web.Extensions.dll mic\pc\src\Proto.cs mic\pc\src\Engine.cs mic\pc\src\Audio.cs mic\pc\src\BrowserMic.cs mic\pc\test\BrowserTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
           & out\BrowserTest.exe 2>&1 | Out-File $log -Append -Encoding utf8
           Remove-Item out\BrowserTest.exe -ErrorAction SilentlyContinue
           "== EngineTest กับตัวกลางจริง ==" | Out-File $log -Append -Encoding utf8

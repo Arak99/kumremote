@@ -243,7 +243,7 @@ namespace SabaijaiMic
                 if (p.ExitCode == 3) return "REBOOT";
             }
             AutoStart = true;
-            try { string id = null; var d = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); if (d != null) id = d.Id; foreach (var b in BrowserMic.NeedFix(id)) BrowserMic.Fix(b, id); } catch { }
+            try { string id = null; var d = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); if (d != null) id = d.Id; var act = BrowserMic.ActiveMics(); foreach (var n in BrowserMic.NeedFix(id, act)) BrowserMic.Fix(n.B, id, act); } catch { }
             Shortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), Program.AppName + ".lnk"));
             Shortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Program.AppName + ".lnk"));
             CleanOld();
@@ -484,32 +484,43 @@ namespace SabaijaiMic
         int tick; bool cable, installed, isDefault, autoOn, brPending; string brNeed = "";
         Pill brPill; FlatBtn brBtn;
 
+        string brLastDesc;
+        static string CableId() { try { var d = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); return d == null ? null : d.Id; } catch { return null; } }
+
         void FixBrowsers()
         {
-            string id = null; try { var d = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); if (d != null) id = d.Id; } catch { }
-            var need = BrowserMic.NeedFix(id); var still = new List<string>();
-            foreach (var b in need) { if (BrowserMic.Fix(b, id) < 0) still.Add(b.Name); }
+            string id = CableId(); var act = BrowserMic.ActiveMics();
+            var still = new List<string>(); int fixedN = 0;
+            foreach (var n in BrowserMic.NeedFix(id, act)) { int r = BrowserMic.Fix(n.B, id, act); if (r < 0) still.Add(n.B.Name); else fixedN += r; }
             if (still.Count > 0)
             {
                 brPending = true;
                 MessageBox.Show(string.Join(" และ ", still.ToArray()) + " เปิดอยู่ — ปิดหน้าต่าง " + string.Join("/", still.ToArray()) + " ให้หมดก่อน แล้วโปรแกรมจะแก้ให้เองทันที (ไม่ต้องกดอีก)", Program.AppName);
             }
-            else tray.ShowBalloonTip(4000, Program.AppName, "เรียบร้อย — Chrome / Edge จะใช้ไมค์มือถือ (เปิดใหม่ได้เลย)", ToolTipIcon.Info);
+            else if (fixedN > 0) tray.ShowBalloonTip(4000, Program.AppName, "เรียบร้อย — Chrome / Edge จะใช้ไมค์มือถือ (เปิดใหม่ได้เลย)", ToolTipIcon.Info);
             tick = 0;
         }
         void CheckBrowsers()
         {
-            string id = null; try { var d = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); if (d != null) id = d.Id; } catch { }
-            var need = BrowserMic.NeedFix(id);
+            string id = CableId(); var act = BrowserMic.ActiveMics();
+            var need = BrowserMic.NeedFix(id, act);
             if (brPending)
             {
-                bool any = false;
-                foreach (var b in need) { int n = BrowserMic.Fix(b, id); if (n < 0) any = true; }
-                if (!any) { brPending = false; tray.ShowBalloonTip(4000, Program.AppName, "เรียบร้อย — Chrome / Edge จะใช้ไมค์มือถือ (เปิดใหม่ได้เลย)", ToolTipIcon.Info); need = BrowserMic.NeedFix(id); }
+                if (need.Count == 0) brPending = false; // ไม่ต้องแก้แล้ว
+                else
+                {
+                    bool any = false; int fixedN = 0;
+                    foreach (var n in need) { int r = BrowserMic.Fix(n.B, id, act); if (r < 0) any = true; else fixedN += r; }
+                    if (!any) { brPending = false; if (fixedN > 0) tray.ShowBalloonTip(4000, Program.AppName, "เรียบร้อย — Chrome / Edge จะใช้ไมค์มือถือ (เปิดใหม่ได้เลย)", ToolTipIcon.Info); need = BrowserMic.NeedFix(id, act); }
+                }
             }
-            var names = new List<string>(); foreach (var b in need) names.Add(b.Name);
-            brNeed = string.Join(" + ", names.ToArray());
+            var names = new List<string>(); string mic = null;
+            foreach (var n in need) { names.Add(n.B.Name); if (mic == null) mic = n.Mic; }
+            brNeed = string.Join(" + ", names.ToArray()); brMic = mic;
+            try { string desc = BrowserMic.Describe(id); if (desc != brLastDesc) { brLastDesc = desc; eng.Log("เบราว์เซอร์: " + desc); } } catch { }
         }
+        string brMic;
+
         void Refresh2()
         {
             // ของที่เช็กช้า (อุปกรณ์เสียง/ไฟล์/รีจิสทรี) ทำวินาทีละครั้ง
@@ -578,11 +589,12 @@ namespace SabaijaiMic
             else micPill.Set("ยังเป็นไมค์ตัวอื่น", Theme.AmberSoft, Theme.Amber, Color.Empty);
             micBtn.Visible = cable && !def;
             if (brPending) brPill.Set("ปิด " + (brNeed == "" ? "เบราว์เซอร์" : brNeed) + " แล้วแก้ให้เอง", Theme.AmberSoft, Theme.Amber, Color.Empty);
-            else if (brNeed == "") brPill.Set("✓ ใช้ไมค์หลักของคอม", Theme.GreenSoft, Theme.GreenDark, Color.Empty);
-            else brPill.Set(brNeed + " ใช้ไมค์ตัวอื่นอยู่", Theme.AmberSoft, Theme.Amber, Color.Empty);
+            else if (brNeed == "") brPill.Set("✓ ใช้ไมค์มือถือ", Theme.GreenSoft, Theme.GreenDark, Color.Empty);
+            else brPill.Set(brNeed + " ใช้ " + ShortMic(brMic), Theme.AmberSoft, Theme.Amber, Color.Empty);
             brBtn.Visible = brNeed != "" && !brPending;
             autoT.Enabled = installed; if (installed && tick % 20 == 1) autoT.Checked = autoOn;
         }
+        static string ShortMic(string m) { if (string.IsNullOrEmpty(m)) return "ไมค์ตัวอื่น"; int i = m.IndexOf(" ("); if (i > 0) m = m.Substring(0, i); return m.Length > 18 ? m.Substring(0, 18) + "…" : m; }
         static string Trunc(string s, int n) { return s.Length > n ? s.Substring(0, n) : s; }
 
         void FillPhones()
