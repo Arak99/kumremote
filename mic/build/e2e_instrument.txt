@@ -1,7 +1,7 @@
 
 com.arak.sabaijaimic.E2ETest:....
 
-Time: 46.897
+Time: 45.824
 
 OK (4 tests)
 
