@@ -1,13 +1,13 @@
-12:42:23 relay open
-12:42:23 peer false
-12:45:09 peer true
-12:45:09 auth Google sdk_gphone64_x86_64 via=net ok=true
-12:45:09 audio type=2 frames=1 bytes=487
-12:45:11 audio type=2 frames=51 bytes=24837
-12:45:13 audio type=2 frames=101 bytes=49187
-12:45:15 audio type=2 frames=151 bytes=73537
-12:45:17 audio type=2 frames=201 bytes=97887
-12:45:19 audio type=2 frames=251 bytes=122237
-12:45:21 audio type=2 frames=301 bytes=146587
-12:45:23 audio type=2 frames=351 bytes=170937
-12:45:24 peer false
+13:05:58 relay open
+13:05:58 peer false
+13:08:34 peer true
+13:08:34 auth Google sdk_gphone64_x86_64 via=net ok=true
+13:08:35 audio type=2 frames=1 bytes=487
+13:08:37 audio type=2 frames=51 bytes=24837
+13:08:39 audio type=2 frames=101 bytes=49187
+13:08:41 audio type=2 frames=151 bytes=73537
+13:08:43 audio type=2 frames=201 bytes=97887
+13:08:45 audio type=2 frames=251 bytes=122237
+13:08:47 audio type=2 frames=301 bytes=146587
+13:08:49 audio type=2 frames=351 bytes=170937
+13:08:49 peer false
