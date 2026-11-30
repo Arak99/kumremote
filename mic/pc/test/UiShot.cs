@@ -6,6 +6,7 @@ class UiShot {
   [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
   static void Pump(int ms, float level) { var end = DateTime.Now.AddMilliseconds(ms); var r = new Random(1); while (DateTime.Now < end) { if (level >= 0) f.Eng.Level = (float)(level * (0.35 + 0.65 * r.NextDouble())); Application.DoEvents(); Thread.Sleep(20); } }
   static void Shot(string name) { var b = new Bitmap(f.Width, f.Height); f.DrawToBitmap(b, new Rectangle(0, 0, f.Width, f.Height)); b.Save(Path.Combine(outDir, name), ImageFormat.Png); Console.WriteLine("saved " + name + " " + f.Width + "x" + f.Height + " font=" + Theme.FontName); }
+  static void Click(string name) { foreach (Control c in f.Controls.Find(name, true)) c.GetType().GetMethod("OnClick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(c, new object[] { EventArgs.Empty }); }
   [STAThread] static void Main(string[] a) {
     outDir = a[0]; Directory.CreateDirectory(outDir);
     Application.EnableVisualStyles();
@@ -31,8 +32,15 @@ class UiShot {
     f.Show(); f.WindowState = FormWindowState.Normal; Pump(800, -1);
     Console.WriteLine((f.Visible && f.WindowState == FormWindowState.Normal ? "PASS" : "FAIL") + " can show again");
     Shot("ui_5_after_reopen.png");
-    foreach (Control c in f.Controls) if (c is FlatBtn && c.Text == "เช็กอัปเดต") { ((FlatBtn)c).GetType().GetMethod("OnClick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(c, new object[] { EventArgs.Empty }); }
-    Pump(1500, -1); Shot("ui_6_check_update.png");
+    Click("updBtn"); Pump(1500, -1); Shot("ui_6_check_update.png");
+    // v2.0: โหมดมืด + ภาษาอังกฤษ
+    f.SetLook("dark", "th"); f.Eng.Active = s; Pump(2500, 0.5f); Shot("ui_7_dark_receiving.png");
+    f.Eng.Active = s2; Pump(1500, 0.5f); Shot("ui_8_dark_paused.png");
+    f.Eng.Active = null; Pump(1000, -1); Shot("ui_9_dark_idle.png");
+    f.SetLook("light", "en"); f.Eng.Active = s; Pump(2500, 0.5f); Shot("ui_10_english_receiving.png");
+    f.SetLook("dark", "en"); f.Eng.Active = null; Pump(1500, -1); Shot("ui_11_dark_english_idle.png");
+    Console.WriteLine((f.Controls.Find("themeBtn", false).Length == 1 ? "PASS" : "FAIL") + " rebuilt after theme change");
+    f.SetLook("auto", "th"); Pump(500, -1);
     Environment.Exit(0);
   }
 }

@@ -45,6 +45,9 @@ namespace SabaijaiMic
         public string name { get; set; }
         public List<PhoneInfo> phones { get; set; }
         public List<string> blocked { get; set; }
+        /// <summary>หน้าตา: "auto" = ตาม Windows, "light", "dark" · ภาษา: "th" / "en" (v2.0)</summary>
+        public string theme { get; set; }
+        public string lang { get; set; }
         public Settings() { phones = new List<PhoneInfo>(); blocked = new List<string>(); }
     }
     public class PhoneInfo { public string id { get; set; } public string name { get; set; } public string last { get; set; } }
@@ -393,10 +396,10 @@ namespace SabaijaiMic
                     {
                         var hr = ex.Response as HttpWebResponse;
                         if (hr != null && (int)hr.StatusCode == 409) continue;
-                        CodeError = "ไม่มีเน็ต ใช้รหัสไม่ได้ตอนนี้"; Code = null;
+                        CodeError = L.T("ไม่มีเน็ต ใช้รหัสไม่ได้ตอนนี้", "No internet — codes don't work right now"); Code = null;
                         break;
                     }
-                    catch (Exception) { CodeError = "ไม่มีเน็ต ใช้รหัสไม่ได้ตอนนี้"; Code = null; break; }
+                    catch (Exception) { CodeError = L.T("ไม่มีเน็ต ใช้รหัสไม่ได้ตอนนี้", "No internet — codes don't work right now"); Code = null; break; }
                 }
                 codeNow.WaitOne(ok ? TimeSpan.FromMinutes(9) : TimeSpan.FromSeconds(20));
             }

@@ -17,6 +17,13 @@ using System.Text;
 
 namespace SabaijaiMic
 {
+    /// <summary>ภาษาของข้อความ: L.T("ไทย", "English") (v2.0)</summary>
+    public static class L
+    {
+        public static bool En;
+        public static string T(string th, string en) { return En ? en : th; }
+    }
+
     public static class Proto
     {
         public const string Version = "2.0";

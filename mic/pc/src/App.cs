@@ -8,6 +8,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
@@ -62,11 +63,11 @@ namespace SabaijaiMic
                         Process.Start(Installer.InstalledExe, tray ? "/tray" : "/updated");
                         return 0;
                     }
-                    if (err == null) note = "อัปเดตเป็น v" + Proto.Version + " แล้ว";
+                    if (err == null) note = "UPDATED";
                 }
             }
             catch { }
-            if (args.Length > 0 && args[0] == "/updated") note = "อัปเดตเป็น v" + Proto.Version + " แล้ว";
+            if (args.Length > 0 && args[0] == "/updated") note = "UPDATED";
             var f = new MainForm(tray, showEv, note);
             Application.Run(f);
             GC.KeepAlive(mutex);
@@ -237,9 +238,9 @@ namespace SabaijaiMic
             {
                 Process p;
                 try { p = Process.Start(new ProcessStartInfo(InstalledExe, "/install-admin") { Verb = "runas", UseShellExecute = true }); }
-                catch (System.ComponentModel.Win32Exception) { return "ยังไม่ได้ติดตั้ง — ต้องกด Yes ตอน Windows ถาม"; }
+                catch (System.ComponentModel.Win32Exception) { return L.T("ยังไม่ได้ติดตั้ง — ต้องกด Yes ตอน Windows ถาม", "Not installed — click Yes when Windows asks"); }
                 p.WaitForExit();
-                if (p.ExitCode == 2) return "ติดตั้งไม่สำเร็จ ดูรายละเอียดใน " + Path.Combine(Program.Dir, "ติดตั้ง_log.txt");
+                if (p.ExitCode == 2) return L.T("ติดตั้งไม่สำเร็จ ดูรายละเอียดใน ", "Install failed — details in ") + Path.Combine(Program.Dir, "ติดตั้ง_log.txt");
                 if (p.ExitCode == 3) return "REBOOT";
             }
             AutoStart = true;
@@ -303,53 +304,89 @@ namespace SabaijaiMic
         }
     }
 
-    /// <summary>หน้าต่างหลัก (v1.1 ออกแบบใหม่)</summary>
+    /// <summary>หน้าต่างหลัก (v2.0: หน้าตาใหม่แบบกะทัดรัด, สว่าง/มืด, ไทย/English)</summary>
     public class MainForm : Form
     {
         readonly Engine eng; readonly WaveOutPlayer player; readonly NotifyIcon tray; readonly EventWaitHandle showEv;
         readonly System.Windows.Forms.Timer ui = new System.Windows.Forms.Timer();
         public Engine Eng { get { return eng; } }
-        Card banner, stCard, phCard, setCard, pairCard; Label bannerText; FlatBtn bannerBtn;
-        Panel stIcon; Label stTitle, stSub, stHint; Meter meter; Pill viaPill, netPill, verPill, micPill;
-        PictureBox qr; CodeBoxes codeBox; Label codeSub, nameText; FlatBtn newCodeBtn, renameBtn, micBtn;
-        FlowLayoutPanel phoneList; Toggle autoT;
+        Card banner, hero, phCard, chkCard, pairCard; Label bannerText; FlatBtn bannerBtn;
+        Panel ring; Label kicker, stTitle, stSub; Meter meter; Pill viaPill, netPill;
+        PictureBox qr; CodeBoxes codeBox; Label codeSub, nameText, micState, brState; FlatBtn micBtn, themeBtn, gearBtn;
+        FlowLayoutPanel phoneList; Toggle autoT; Label verLbl;
         string lastQr, lastPhones, bannerMode, note; bool reallyClose, hiddenStart; Icon icoIdle, icoOn, icoPause;
         int stState = -1;
 
-        const int W = 980, Pad = 24, ColL = 560;
+        const int W = 820, Pad = 18, LW = 486, Top0 = 58, HBody = 352;
+        static int RX { get { return Pad + LW + 12; } }
+        static int RW { get { return W - Pad - RX; } }
+        static string T(string th, string en) { return L.T(th, en); }
 
         public MainForm(bool startHidden, EventWaitHandle ev, string updatedNote)
         {
             showEv = ev; hiddenStart = startHidden; note = updatedNote;
-            foreach (var ff in FontFamily.Families) if (ff.Name == "Leelawadee UI") Theme.FontName = "Leelawadee UI";
-            Text = Program.AppName; Font = Theme.F(10f); BackColor = Theme.Bg;
+            Theme.LoadFonts();
+            Text = Program.AppName;
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
-            AutoScaleMode = AutoScaleMode.Dpi; DoubleBuffered = true;
+            AutoScaleMode = AutoScaleMode.Dpi; DoubleBuffered = true; KeyPreview = true;
             int ts = Math.Max(16, SystemInformation.SmallIconSize.Width); // ขนาดไอคอนมุมขวาล่างจริงของจอนี้
-            icoIdle = MicGlyph.MakeIcon(Color.FromArgb(120, 125, 135), ts); icoOn = MicGlyph.MakeIcon(Theme.Green, ts); icoPause = MicGlyph.MakeIcon(Color.FromArgb(217, 119, 6), ts);
-            Icon = MicGlyph.MakeIcon(Theme.Green, 32);
+            icoIdle = MicGlyph.MakeIcon(Color.FromArgb(120, 125, 135), ts); icoOn = MicGlyph.MakeIcon(Color.FromArgb(22, 163, 74), ts); icoPause = MicGlyph.MakeIcon(Color.FromArgb(217, 119, 6), ts);
+            Icon = MicGlyph.MakeIcon(Color.FromArgb(22, 163, 74), 32);
 
             eng = new Engine(Program.Dir);
             player = new WaveOutPlayer(eng.Jb);
             eng.AskApprove = name => (bool)Invoke(new Func<bool>(() => Ask(name)));
-            Build();
             tray = new NotifyIcon { Icon = icoIdle, Text = Program.AppName, Visible = true };
-            var menu = new ContextMenuStrip();
-            menu.Items.Add("เปิดหน้าต่าง PhoneMic", null, (s, e) => ShowMe());
-            menu.Items.Add("ปิดโปรแกรม (มือถือจะต่อไม่ได้)", null, (s, e) => {
-                if (MessageBox.Show("ปิดโปรแกรมแล้วมือถือจะใช้เป็นไมค์ไม่ได้จนกว่าจะเปิดใหม่\nปิดเลยไหม?", Program.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) { reallyClose = true; Close(); }
-            });
-            menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("ถอนการติดตั้ง…", null, (s, e) => DoUninstall());
-            tray.ContextMenuStrip = menu;
             tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ShowMe(); };
             tray.BalloonTipClicked += (s, e) => ShowMe();
+            ApplyLook(false);
+            Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnSysPref;
 
             eng.Start(); player.Start();
             if (showEv != null) { var t = new Thread(() => { while (true) { showEv.WaitOne(); try { BeginInvoke(new Action(ShowMe)); } catch { } } }); t.IsBackground = true; t.Start(); }
             ui.Interval = 50; ui.Tick += (s, e) => Refresh2(); ui.Start();
-            if (note != null) Shown += (s, e) => tray.ShowBalloonTip(4000, Program.AppName, note, ToolTipIcon.Info);
+            if (note != null) Shown += (s, e) => tray.ShowBalloonTip(4000, Program.AppName, note == "UPDATED" ? T("อัปเดตเป็น v" + Proto.Version + " แล้ว", "Updated to v" + Proto.Version) : note, ToolTipIcon.Info);
             Refresh2();
+        }
+
+        // ---------- หน้าตา: สว่าง/มืด + ภาษา ----------
+        bool WantDark() { string t = eng.S.theme ?? "auto"; return t == "dark" || (t != "light" && Theme.WindowsDark()); }
+        void OnSysPref(object s, Microsoft.Win32.UserPreferenceChangedEventArgs e)
+        {
+            if ((eng.S.theme ?? "auto") == "auto" && WantDark() != Theme.Dark) try { BeginInvoke(new Action(() => ApplyLook(true))); } catch { }
+        }
+        /// <summary>เปลี่ยนหน้าตา/ภาษา (ใช้ในชุดทดสอบด้วย)</summary>
+        public void SetLook(string theme, string lang)
+        {
+            if (theme != null) eng.S.theme = theme; if (lang != null) eng.S.lang = lang; eng.Save(); ApplyLook(true);
+        }
+        void ApplyLook(bool rebuild)
+        {
+            L.En = eng.S.lang == "en";
+            Theme.Apply(WantDark());
+            SuspendLayout();
+            if (rebuild) { var old = new List<Control>(); foreach (Control c in Controls) old.Add(c); Controls.Clear(); foreach (var c in old) c.Dispose(); }
+            BackColor = Theme.Bg; ForeColor = Theme.Ink; Font = Theme.F(9.5f);
+            Tag = null; lastQr = null; lastPhones = null; stState = -1; tick = 0;
+            Build();
+            BuildTrayMenu();
+            ResumeLayout();
+            if (IsHandleCreated) Theme.TitleBar(Handle);
+            if (rebuild) Refresh2();
+        }
+        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Theme.TitleBar(Handle); }
+
+        void BuildTrayMenu()
+        {
+            var menu = new ContextMenuStrip();
+            menu.Items.Add(T("เปิดหน้าต่าง PhoneMic", "Open PhoneMic"), null, (s, e) => ShowMe());
+            menu.Items.Add(T("ปิดโปรแกรม (มือถือจะต่อไม่ได้)", "Quit (phones can't connect)"), null, (s, e) => {
+                if (MessageBox.Show(T("ปิดโปรแกรมแล้วมือถือจะใช้เป็นไมค์ไม่ได้จนกว่าจะเปิดใหม่\nปิดเลยไหม?", "Phones can't be used as a mic until you open PhoneMic again.\nQuit now?"), Program.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) { reallyClose = true; Close(); }
+            });
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(T("ถอนการติดตั้ง…", "Uninstall…"), null, (s, e) => DoUninstall());
+            MenuColors.Style(menu);
+            var old = tray.ContextMenuStrip; tray.ContextMenuStrip = menu; if (old != null) old.Dispose();
         }
 
         protected override void SetVisibleCore(bool value)
@@ -359,6 +396,12 @@ namespace SabaijaiMic
         }
         void ShowMe() { Show(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; WindowState = FormWindowState.Normal; Activate(); BringToFront(); eng.CheckUpdateSoon(); }
         protected override void OnActivated(EventArgs e) { base.OnActivated(e); if (eng != null) eng.CheckUpdateSoon(); }
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape) { HideToTray(); e.Handled = true; }
+            else if (e.KeyCode == Keys.F5) { tick = 0; lastQr = null; e.Handled = true; }
+            base.OnKeyDown(e);
+        }
 
         // กด X หรือ ย่อ (_) = ย่อหน้าต่างลงไปซ่อนที่ไอคอนมุมขวาล่าง (โปรแกรมยังทำงาน) · ปิดจริงได้ที่คลิกขวาไอคอน
         bool toldHidden;
@@ -368,7 +411,7 @@ namespace SabaijaiMic
             var t = new System.Windows.Forms.Timer { Interval = 300 };
             t.Tick += (s, e) => { t.Stop(); t.Dispose(); Hide(); };
             t.Start();
-            if (!toldHidden) { toldHidden = true; tray.ShowBalloonTip(4000, Program.AppName, "ซ่อนไว้ที่ไอคอนไมค์มุมขวาล่าง — ยังทำงานอยู่ มือถือต่อได้ตามปกติ", ToolTipIcon.Info); }
+            if (!toldHidden) { toldHidden = true; tray.ShowBalloonTip(4000, Program.AppName, T("ซ่อนไว้ที่ไอคอนไมค์มุมขวาล่าง — ยังทำงานอยู่ มือถือต่อได้ตามปกติ", "Hidden in the corner of the taskbar — still running, phones can connect"), ToolTipIcon.Info); }
         }
         protected override void WndProc(ref Message m)
         {
@@ -388,6 +431,7 @@ namespace SabaijaiMic
                 e.Cancel = true; HideToTray();
                 return;
             }
+            Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnSysPref;
             eng.Stop(); player.Stop(); tray.Visible = false; base.OnFormClosing(e);
         }
 
@@ -396,96 +440,149 @@ namespace SabaijaiMic
         {
             // ภาษาไทยมีสระ/วรรณยุกต์เหนือบรรทัด → เผื่อที่บน-ล่าง และจัดกลางแนวตั้งสำหรับบรรทัดเดียว
             if (h <= 34 && al == ContentAlignment.TopLeft) al = ContentAlignment.MiddleLeft;
-            var l = new Label { Text = t, Font = f, ForeColor = c, Location = new Point(x, y - 3), Size = new Size(w, h + 6), TextAlign = al, AutoEllipsis = true };
+            var l = new Label { Text = t, Font = f, ForeColor = c, Location = new Point(x, y - 3), Size = new Size(w, h + 6), TextAlign = al, AutoEllipsis = true, UseMnemonic = false };
             var card = parent as Card; l.BackColor = card != null ? card.Fill : parent.BackColor;
             parent.Controls.Add(l); return l;
         }
         static FlatBtn Btn(Control parent, string t, BtnKind k, int x, int y, int w, int h, EventHandler click)
         {
-            var b = new FlatBtn { Text = t, Kind = k, Location = new Point(x, y), Size = new Size(w, h) };
+            var b = new FlatBtn { Text = t, Kind = k, Location = new Point(x, y), Size = new Size(w, h), Font = Theme.F(9f, FontStyle.Bold) };
             var card = parent as Card; b.BackColor = card != null ? card.Fill : parent.BackColor;
-            if (k == BtnKind.Link) b.Font = Theme.F(10f, FontStyle.Bold);
             b.Click += click; parent.Controls.Add(b); return b;
         }
         static Card NewCard(Control parent, int x, int y, int w, int h)
         {
-            var c = new Card { Location = new Point(x, y), Size = new Size(w, h) }; c.BackColor = parent.BackColor; parent.Controls.Add(c); return c;
+            var c = new Card { Location = new Point(x, y), Size = new Size(w, h), Radius = 12, Fill = Theme.Card, Line = Theme.Border }; c.BackColor = parent.BackColor; parent.Controls.Add(c); return c;
         }
+        static Panel Line(Control parent, int x, int y, int w) { var l = new Panel { Location = new Point(x, y), Size = new Size(w, 1), BackColor = Theme.Border }; parent.Controls.Add(l); return l; }
 
         void Build()
         {
-            // หัว
-            var logo = new Panel { Location = new Point(Pad, 18), Size = new Size(40, 40), BackColor = Theme.Bg };
-            logo.Paint += (s, e) => MicGlyph.Draw(e.Graphics, new RectangleF(0, 0, 39, 39), Theme.Green);
+            // ---- หัว: โลโก้ ชื่อ รุ่น สถานะเน็ต | สว่าง/มืด เช็กอัปเดต ตั้งค่า ----
+            var logo = new Panel { Location = new Point(Pad, 14), Size = new Size(30, 30), BackColor = Theme.Bg };
+            logo.Paint += (s, e) => MicGlyph.Draw(e.Graphics, new RectangleF(0, 0, 29, 29), Color.FromArgb(22, 163, 74));
             Controls.Add(logo);
-            Lbl(this, "PhoneMic", Theme.F(18f, FontStyle.Bold), Theme.Ink, Pad + 50, 12, 150, 34);
-            Lbl(this, "ใช้มือถือเป็นไมโครโฟนของคอมเครื่องนี้", Theme.F(9.5f), Theme.Soft, Pad + 52, 46, 420, 20);
-            verPill = new Pill { Location = new Point(Pad + 204, 20), BackColor = Theme.Bg }; verPill.Set("v" + Proto.Version, Theme.Gray, Theme.Soft, Color.Empty); Controls.Add(verPill);
-            netPill = new Pill { BackColor = Theme.Bg }; Controls.Add(netPill);
-            updBtn = Btn(this, "เช็กอัปเดต", BtnKind.Link, Pad + 262, 20, 96, 28, (s, e) => CheckUpdateClick());
-            updMsg = Lbl(this, "", Theme.F(9f, FontStyle.Bold), Theme.GreenDark, Pad + 362, 24, 260, 20);
+            var title = Lbl(this, "PhoneMic", Theme.F(13f, FontStyle.Bold), Theme.Ink, Pad + 38, 14, 100, 28);
+            title.AutoSize = true; title.AutoEllipsis = false;
+            verLbl = Lbl(this, "v" + Proto.Version, Theme.F(8f), Theme.Faint, title.Right + 2, 17, 40, 22);
+            netPill = new Pill { BackColor = Theme.Bg, Height = 24, Font = Theme.F(8.5f, FontStyle.Bold), Location = new Point(verLbl.Right + 6, 17) }; Controls.Add(netPill);
+            gearBtn = Btn(this, "", BtnKind.Ghost, W - Pad - 30, 14, 30, 30, (s, e) => ShowSettingsMenu());
+            gearBtn.Glyph = "gear"; gearBtn.Name = "gearBtn";
+            updBtn = Btn(this, "", BtnKind.Ghost, W - Pad - 66, 14, 30, 30, (s, e) => CheckUpdateClick());
+            updBtn.Glyph = "refresh"; updBtn.Name = "updBtn";
+            themeBtn = Btn(this, Theme.Dark ? T("สว่าง", "Light") : T("มืด", "Dark"), BtnKind.Ghost, W - Pad - 66 - 84, 14, 78, 30, (s, e) => SetLook(Theme.Dark ? "light" : "dark", null));
+            themeBtn.Glyph = Theme.Dark ? "sun" : "moon"; themeBtn.Font = Theme.F(8.5f, FontStyle.Bold); themeBtn.Name = "themeBtn";
+            var tip = new ToolTip();
+            tip.SetToolTip(updBtn, T("เช็กอัปเดต", "Check for updates")); tip.SetToolTip(gearBtn, T("ตั้งค่า", "Settings"));
+            tip.SetToolTip(themeBtn, Theme.Dark ? T("เปลี่ยนเป็นโหมดสว่าง", "Switch to light mode") : T("เปลี่ยนเป็นโหมดมืด", "Switch to dark mode"));
+            updMsg = Lbl(this, "", Theme.F(8.5f, FontStyle.Bold), Theme.GreenDark, themeBtn.Left - 268, 18, 260, 22, ContentAlignment.MiddleRight);
 
-            // แถบแจ้ง (ติดตั้ง/อัปเดต)
-            banner = NewCard(this, Pad, 76, W - Pad * 2, 60); banner.Fill = Theme.AmberSoft; banner.Line = Color.FromArgb(253, 230, 138);
-            bannerText = Lbl(banner, "", Theme.F(10.5f, FontStyle.Bold), Theme.Amber, 18, 8, W - Pad * 2 - 260, 44, ContentAlignment.MiddleLeft);
-            bannerBtn = Btn(banner, "ติดตั้งให้เลย", BtnKind.Primary, W - Pad * 2 - 226, 12, 210, 36, (s, e) => BannerClick());
+            // ---- แถบแจ้ง (ติดตั้ง/อัปเดต) ----
+            banner = NewCard(this, Pad, Top0, W - Pad * 2, 44); banner.Fill = Theme.AmberSoft; banner.Line = Color.Empty; banner.Visible = false;
+            bannerText = Lbl(banner, "", Theme.F(9f, FontStyle.Bold), Theme.Amber, 14, 6, W - Pad * 2 - 200, 32, ContentAlignment.MiddleLeft);
+            bannerBtn = Btn(banner, T("ติดตั้งให้เลย", "Install now"), BtnKind.Primary, W - Pad * 2 - 170, 7, 160, 30, (s, e) => BannerClick());
 
-            int top = 76;
-            // ---- ซ้าย: สถานะ ----
-            stCard = NewCard(this, Pad, top, ColL - Pad, 214);
-            stIcon = new Panel { Location = new Point(22, 22), Size = new Size(56, 56), BackColor = Theme.Card };
-            stIcon.Paint += (s, e) => MicGlyph.Draw(e.Graphics, new RectangleF(0, 0, 55, 55), stState == 1 ? Theme.Green : stState == 2 ? Color.FromArgb(217, 119, 6) : Color.FromArgb(203, 208, 216));
-            stCard.Controls.Add(stIcon);
-            stTitle = Lbl(stCard, "", Theme.F(15f, FontStyle.Bold), Theme.Ink, 92, 20, ColL - Pad - 110, 32);
-            stSub = Lbl(stCard, "", Theme.F(10f), Theme.Soft, 93, 52, ColL - Pad - 230, 24);
-            viaPill = new Pill { BackColor = Theme.Card }; stCard.Controls.Add(viaPill);
-            meter = new Meter { Location = new Point(22, 96), Size = new Size(ColL - Pad - 44, 56), BackColor = Theme.Card };
-            stCard.Controls.Add(meter);
-            stHint = Lbl(stCard, "", Theme.F(9.5f), Theme.Soft, 22, 166, ColL - Pad - 44, 40);
+            // ---- ซ้าย: การ์ดสถานะสีเขียวเข้ม ----
+            hero = NewCard(this, Pad, Top0, LW, 112); hero.Fill = Theme.Hero; hero.Line = Color.Empty; hero.Radius = 14;
+            ring = new Panel { Location = new Point(16, 16), Size = new Size(44, 44), BackColor = Theme.Hero };
+            ring.Paint += (s, e) => PaintRing(e.Graphics);
+            hero.Controls.Add(ring);
+            kicker = Lbl(hero, "", Theme.F(8f, FontStyle.Bold), Theme.Live, 72, 13, LW - 190, 16);
+            stTitle = Lbl(hero, "", Theme.F(12f, FontStyle.Bold), Color.White, 72, 30, LW - 100, 22);
+            stSub = Lbl(hero, "", Theme.F(8.5f), Color.FromArgb(190, 215, 215), 73, 53, LW - 90, 16);
+            viaPill = new Pill { BackColor = Theme.Hero, Height = 22, Font = Theme.F(8f, FontStyle.Bold) }; hero.Controls.Add(viaPill);
+            meter = new Meter { Location = new Point(16, 76), Size = new Size(LW - 32, 24), BackColor = Theme.Hero };
+            hero.Controls.Add(meter);
 
-            // ---- ซ้าย: มือถือ ----
-            phCard = NewCard(this, Pad, top + 230, ColL - Pad, 176);
-            Lbl(phCard, "มือถือที่ใช้เป็นไมค์ได้", Theme.F(12f, FontStyle.Bold), Theme.Ink, 22, 16, 300, 26);
-            phoneList = new FlowLayoutPanel { Location = new Point(14, 48), Size = new Size(ColL - Pad - 28, 118), AutoScroll = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Theme.Card };
+            // ---- ซ้าย: มือถือของคุณ ----
+            phCard = NewCard(this, Pad, Top0 + 122, LW, 112);
+            Lbl(phCard, T("มือถือของคุณ", "Your phones"), Theme.F(8.5f, FontStyle.Bold), Theme.Soft, 16, 10, 300, 18);
+            phoneList = new FlowLayoutPanel { Location = new Point(8, 32), Size = new Size(LW - 16, 72), AutoScroll = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Theme.Card };
             phCard.Controls.Add(phoneList);
 
-            // ---- ซ้าย: ตั้งค่า ----
-            setCard = NewCard(this, Pad, top + 422, ColL - Pad, 160);
-            Lbl(setCard, "เปิดเองตอนเปิดคอม", Theme.F(10.5f, FontStyle.Bold), Theme.Ink, 22, 18, 300, 24);
-            Lbl(setCard, "ไอคอนไมค์จะอยู่มุมขวาล่าง มือถือต่อได้ทันที", Theme.F(9f), Theme.Soft, 22, 40, 330, 20);
-            autoT = new Toggle { Location = new Point(ColL - Pad - 70, 24), BackColor = Theme.Card };
+            // ---- ซ้าย: เช็กไมค์ 3 อย่าง ----
+            chkCard = NewCard(this, Pad, Top0 + 244, LW, 108);
+            Lbl(chkCard, T("ไมค์หลักของคอม", "PC default mic"), Theme.F(9f), Theme.Soft, 16, 4, 200, 30);
+            micState = Lbl(chkCard, "", Theme.F(9f, FontStyle.Bold), Theme.GreenDark, LW - 16 - 250, 4, 250, 30, ContentAlignment.MiddleRight);
+            micBtn = Btn(chkCard, T("ตั้งเป็นไมค์หลัก", "Make it default"), BtnKind.Link, LW - 16 - 120, 6, 120, 26, (s, e) => { try { AudioDevices.MakeCableDefaultMic(); tick = 0; } catch { } });
+            Line(chkCard, 16, 36, LW - 32);
+            Lbl(chkCard, "Chrome / Edge", Theme.F(9f), Theme.Soft, 16, 38, 200, 30);
+            brState = Lbl(chkCard, "", Theme.F(9f, FontStyle.Bold), Theme.GreenDark, LW - 16 - 300, 38, 300, 30, ContentAlignment.MiddleRight);
+            brBtn = Btn(chkCard, T("แก้ให้", "Fix it"), BtnKind.Link, LW - 16 - 64, 40, 64, 26, (s, e) => FixBrowsers());
+            Line(chkCard, 16, 70, LW - 32);
+            Lbl(chkCard, T("เปิดเองตอนเปิดคอม", "Start with Windows"), Theme.F(9f), Theme.Soft, 16, 72, 250, 30);
+            autoT = new Toggle { Location = new Point(LW - 16 - 36, 78), Size = new Size(36, 20), BackColor = Theme.Card };
             autoT.Changed += (s, e) => { try { Installer.AutoStart = autoT.Checked; autoOn = autoT.Checked; } catch { } };
-            setCard.Controls.Add(autoT);
-            Lbl(setCard, "ไมค์หลักของคอม", Theme.F(10.5f, FontStyle.Bold), Theme.Ink, 22, 72, 160, 24);
-            micPill = new Pill { Location = new Point(170, 70), BackColor = Theme.Card }; setCard.Controls.Add(micPill);
-            Lbl(setCard, "Chrome / Edge", Theme.F(10.5f, FontStyle.Bold), Theme.Ink, 22, 116, 150, 24);
-            brPill = new Pill { Location = new Point(170, 114), BackColor = Theme.Card }; setCard.Controls.Add(brPill);
-            brBtn = Btn(setCard, "แก้ให้", BtnKind.Primary, ColL - Pad - 132, 110, 110, 34, (s, e) => FixBrowsers());
-            micBtn = Btn(setCard, "ตั้งเป็นไมค์หลัก", BtnKind.Secondary, ColL - Pad - 182, 66, 160, 34, (s, e) => { try { AudioDevices.MakeCableDefaultMic(); tick = 0; } catch { } });
+            chkCard.Controls.Add(autoT);
 
-            // ---- ขวา: ต่อมือถือ ----
-            int rx = ColL + 16, rw = W - rx - Pad;
-            pairCard = NewCard(this, rx, top, rw, 582);
-            Lbl(pairCard, "ต่อมือถือเครื่องใหม่", Theme.F(12f, FontStyle.Bold), Theme.Ink, 22, 16, rw - 44, 26);
-            Lbl(pairCard, "ในแอป PhoneMic บนมือถือ แตะ \"สแกน QR\"", Theme.F(9.5f), Theme.Soft, 22, 42, rw - 44, 20);
-            qr = new PictureBox { Size = new Size(236, 236), Location = new Point((rw - 236) / 2, 70), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White, Cursor = Cursors.Hand };
-            qr.Click += (s, e) => ZoomQr();
+            // ---- ขวา: เพิ่มมือถือเครื่องใหม่ ----
+            pairCard = NewCard(this, RX, Top0, RW, HBody);
+            Lbl(pairCard, T("เพิ่มมือถือเครื่องใหม่", "Add a new phone"), Theme.F(10.5f, FontStyle.Bold), Theme.Ink, 16, 12, RW - 32, 22);
+            Lbl(pairCard, T("ในแอป PhoneMic แตะ \"สแกน QR\"", "In the PhoneMic app, tap \"Scan QR\""), Theme.F(8.5f), Theme.Soft, 16, 35, RW - 32, 16);
+            qr = new PictureBox { Size = new Size(140, 140), Location = new Point((RW - 140) / 2, 58), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White, Cursor = Cursors.Hand };
+            qr.Click += (s, e) => ZoomQr(); tip.SetToolTip(qr, T("คลิกเพื่อขยายเต็มจอ", "Click to show full screen"));
             pairCard.Controls.Add(qr);
-            Lbl(pairCard, "คลิกที่ QR เพื่อขยายเต็มจอ", Theme.F(9f), Theme.Faint, 22, 310, rw - 44, 18, ContentAlignment.MiddleCenter);
-            Lbl(pairCard, "หรือพิมพ์รหัสนี้ในแอป (ใช้ได้แม้อยู่คนละที่)", Theme.F(9.5f), Theme.Soft, 22, 340, rw - 44, 20);
-            codeBox = new CodeBoxes { Location = new Point(22, 366), Size = new Size(rw - 44, 54), BackColor = Theme.Card }; pairCard.Controls.Add(codeBox);
-            codeSub = Lbl(pairCard, "", Theme.F(9f), Theme.Soft, 22, 428, rw - 150, 22, ContentAlignment.MiddleLeft);
-            newCodeBtn = Btn(pairCard, "รหัสใหม่", BtnKind.Link, rw - 120, 424, 98, 28, (s, e) => { eng.Code = null; eng.NewCode(); });
-            var line = new Panel { Location = new Point(22, 462), Size = new Size(rw - 44, 1), BackColor = Theme.Border }; pairCard.Controls.Add(line);
-            nameText = Lbl(pairCard, "", Theme.F(10f), Theme.Ink, 22, 474, rw - 150, 22, ContentAlignment.MiddleLeft);
-            renameBtn = Btn(pairCard, "เปลี่ยนชื่อ", BtnKind.Link, rw - 120, 470, 98, 28, (s, e) => Rename());
-            Lbl(pairCard, "อยู่ Wi-Fi / สาย USB เดียวกัน? แตะชื่อคอมนี้ในแอปได้เลย", Theme.F(9f), Theme.Soft, 22, 502, rw - 44, 20);
+            Lbl(pairCard, T("คลิกที่ QR เพื่อขยาย", "Click the QR to enlarge"), Theme.F(7.5f), Theme.Faint, 16, 201, RW - 32, 14, ContentAlignment.MiddleCenter);
+            Lbl(pairCard, T("หรือพิมพ์รหัสในแอป (คนละที่ก็ได้)", "Or type this code in the app (works from anywhere)"), Theme.F(8.5f), Theme.Soft, 16, 222, RW - 32, 16);
+            codeBox = new CodeBoxes { Location = new Point(16, 244), Size = new Size(RW - 32, 38), BackColor = Theme.Card, Font = Theme.F(14f, FontStyle.Bold) }; pairCard.Controls.Add(codeBox);
+            codeSub = Lbl(pairCard, "", Theme.F(8f), Theme.Faint, 16, 288, RW - 112, 18);
+            Btn(pairCard, T("รหัสใหม่", "New code"), BtnKind.Link, RW - 16 - 80, 285, 80, 24, (s, e) => { eng.Code = null; eng.NewCode(); });
+            Line(pairCard, 16, 314, RW - 32);
+            nameText = Lbl(pairCard, "", Theme.F(9f), Theme.Ink, 16, 320, RW - 112, 22);
+            Btn(pairCard, T("เปลี่ยนชื่อ", "Rename"), BtnKind.Link, RW - 16 - 80, 319, 80, 24, (s, e) => Rename());
+            tip.SetToolTip(nameText, T("อยู่ Wi-Fi / สาย USB เดียวกัน? แตะชื่อคอมนี้ในแอปได้เลย", "Same Wi-Fi or USB cable? Tap this computer's name in the app"));
 
-            // ---- ปุ่มล่าง ----
-            Btn(this, "โหลดแอปมือถือ", BtnKind.Ghost, Pad, top + 598, 150, 38, (s, e) => { try { Process.Start(Program.AppPage); } catch { } });
-            Btn(this, "ซ่อนไว้มุมขวาล่าง", BtnKind.Secondary, W - Pad - 190, top + 598, 190, 38, (s, e) => HideToTray());
-            Lbl(this, "ปิดโปรแกรมจริง: คลิกขวาที่ไอคอนไมค์มุมขวาล่าง", Theme.F(9f), Theme.Faint, Pad + 166, top + 607, 360, 20);
-            ClientSize = new Size(W, top + 598 + 38 + Pad);
+            // ---- ล่าง ----
+            int fy = Top0 + HBody + 10;
+            Lbl(this, T("กด ✕ = ซ่อนไว้มุมขวาล่าง โปรแกรมยังทำงาน · ปิดจริง: คลิกขวาไอคอนมุมขวาล่าง", "✕ hides PhoneMic in the taskbar corner — it keeps running · To quit: right-click the tray icon"), Theme.F(8f), Theme.Faint, Pad, fy, W - Pad * 2 - 160, 22);
+            Btn(this, T("โหลดแอปมือถือ", "Get the phone app"), BtnKind.Link, W - Pad - 150, fy - 2, 150, 26, (s, e) => { try { Process.Start(Program.AppPage); } catch { } });
+            ClientSize = new Size(W, fy + 22 + 12);
+        }
+
+        void PaintRing(Graphics g)
+        {
+            Theme.Smooth(g);
+            Color c = stState == 1 ? Theme.Live : stState == 2 ? Theme.Pause : Theme.Idle;
+            using (var pen = new Pen(c, 2f)) g.DrawEllipse(pen, 1, 1, 41, 41);
+            // ไมค์
+            using (var b = new SolidBrush(c)) using (var p = Theme.Round(new RectangleF(18.5f, 10, 7, 13), 3.5f)) g.FillPath(b, p);
+            using (var pen = new Pen(c, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            { g.DrawArc(pen, 14, 13, 16, 15, 0, 180); g.DrawLine(pen, 22, 28, 22, 32); }
+        }
+
+        void ShowSettingsMenu()
+        {
+            var m = new ContextMenuStrip();
+            var look = new ToolStripMenuItem(T("หน้าตา", "Appearance"));
+            foreach (var o in new[] { new[] { "auto", T("ตาม Windows", "Same as Windows") }, new[] { "light", T("สว่าง", "Light") }, new[] { "dark", T("มืด", "Dark") } })
+            { string k = o[0]; var it = new ToolStripMenuItem(o[1], null, (s, e) => SetLook(k, null)) { Checked = (eng.S.theme ?? "auto") == k }; look.DropDownItems.Add(it); }
+            var lang = new ToolStripMenuItem(T("ภาษา", "Language"));
+            foreach (var o in new[] { new[] { "th", "ไทย" }, new[] { "en", "English" } })
+            { string k = o[0]; var it = new ToolStripMenuItem(o[1], null, (s, e) => SetLook(null, k)) { Checked = (eng.S.lang ?? "th") == k }; lang.DropDownItems.Add(it); }
+            m.Items.Add(look); m.Items.Add(lang);
+            m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(T("มีอะไรใหม่ (ประวัติเวอร์ชัน)", "What's new (version history)"), null, (s, e) => ShowChangelog());
+            m.Items.Add(T("โหลดแอปมือถือ / วิธีใช้", "Phone app and help"), null, (s, e) => { try { Process.Start(Program.AppPage); } catch { } });
+            m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(T("ถอนการติดตั้ง…", "Uninstall…"), null, (s, e) => DoUninstall());
+            MenuColors.Style(m);
+            m.Show(gearBtn, new Point(gearBtn.Width - m.PreferredSize.Width, gearBtn.Height + 4));
+        }
+
+        void ShowChangelog()
+        {
+            string txt = "";
+            try { using (var st = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("Changelog")) if (st != null) using (var r = new StreamReader(st, Encoding.UTF8)) txt = r.ReadToEnd(); } catch { }
+            if (txt == "") txt = Program.AppPage;
+            txt = txt.Replace("\r\n", "\n").Replace("\n", "\r\n").Replace("**", "");
+            using (var f = new Form { Text = T("มีอะไรใหม่ — PhoneMic v", "What's new — PhoneMic v") + Proto.Version, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(640, 480), BackColor = Theme.Card, Font = Theme.F(9.5f), MinimizeBox = false, ShowIcon = false, KeyPreview = true })
+            {
+                var tb = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, Text = txt, BorderStyle = BorderStyle.None, BackColor = Theme.Card, ForeColor = Theme.Ink, Font = Theme.F(9.5f) };
+                var pad = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16), BackColor = Theme.Card }; pad.Controls.Add(tb);
+                f.Controls.Add(pad); f.KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) f.Close(); };
+                f.HandleCreated += (s, e) => Theme.TitleBar(f.Handle);
+                tb.Select(0, 0); f.ShowDialog(this);
+            }
         }
 
         // เลื่อนทุกอย่างลงเมื่อมีแถบแจ้ง
@@ -493,31 +590,31 @@ namespace SabaijaiMic
         {
             if (banner.Visible == showBanner && Tag != null) return;
             Tag = 1;
-            int shift = showBanner ? 72 : 0;
+            int shift = showBanner ? 52 : 0;
             banner.Visible = showBanner;
             foreach (Control c in Controls)
             {
-                if (c == banner || c.Top < 70) continue;
+                if (c == banner || c.Top < Top0 - 4) continue;
                 if (c.Tag == null) c.Tag = c.Top;
                 c.Top = (int)c.Tag + shift;
             }
-            ClientSize = new Size(W, 76 + 598 + 38 + Pad + shift);
+            ClientSize = new Size(W, Top0 + HBody + 10 + 22 + 12 + shift);
         }
 
         FlatBtn updBtn; Label updMsg; DateTime updMsgUntil;
         void CheckUpdateClick()
         {
-            updBtn.Enabled = false; updBtn.Text = "กำลังเช็ก…"; updMsg.Text = "";
+            updBtn.Enabled = false; updMsg.ForeColor = Theme.Soft; updMsg.Text = T("กำลังเช็ก…", "Checking…");
             string v = null; var th = new Thread(() => { v = eng.CheckNow(); }); th.Start();
             while (th.IsAlive) { Application.DoEvents(); Thread.Sleep(30); }
-            updBtn.Enabled = true; updBtn.Text = "เช็กอัปเดต";
-            if (v == null) { updMsg.ForeColor = Theme.Amber; updMsg.Text = "เช็กไม่ได้ — ไม่มีเน็ต"; }
-            else if (Proto.Newer(v, Proto.Version)) { updMsg.ForeColor = Theme.Blue; updMsg.Text = "มีรุ่นใหม่ v" + v + " — กดปุ่มฟ้าด้านล่าง"; }
-            else { updMsg.ForeColor = Theme.GreenDark; updMsg.Text = "✓ เป็นรุ่นล่าสุดแล้ว (v" + Proto.Version + ")"; }
+            updBtn.Enabled = true;
+            if (v == null) { updMsg.ForeColor = Theme.Amber; updMsg.Text = T("เช็กไม่ได้ — ไม่มีเน็ต", "Couldn't check — no internet"); }
+            else if (Proto.Newer(v, Proto.Version)) { updMsg.ForeColor = Theme.GreenDark; updMsg.Text = T("มีรุ่นใหม่ v" + v + " — กดปุ่มด้านล่าง", "New version v" + v + " — use the button below"); }
+            else { updMsg.ForeColor = Theme.GreenDark; updMsg.Text = T("✓ เป็นรุ่นล่าสุดแล้ว (v" + Proto.Version + ")", "✓ You have the latest version (v" + Proto.Version + ")"); }
             updMsgUntil = DateTime.Now.AddSeconds(8); tick = 0;
         }
         int tick; bool cable, installed, isDefault, autoOn, brPending; string brNeed = "";
-        Pill brPill; FlatBtn brBtn;
+        FlatBtn brBtn;
 
         string brLastDesc;
         static string CableId() { try { var d = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); return d == null ? null : d.Id; } catch { return null; } }
@@ -530,9 +627,10 @@ namespace SabaijaiMic
             if (still.Count > 0)
             {
                 brPending = true;
-                MessageBox.Show(string.Join(" และ ", still.ToArray()) + " เปิดอยู่ — ปิดหน้าต่าง " + string.Join("/", still.ToArray()) + " ให้หมดก่อน แล้วโปรแกรมจะแก้ให้เองทันที (ไม่ต้องกดอีก)", Program.AppName);
+                string names = string.Join(T(" และ ", " and "), still.ToArray()), w = string.Join("/", still.ToArray());
+                MessageBox.Show(T(names + " เปิดอยู่ — ปิดหน้าต่าง " + w + " ให้หมดก่อน แล้วโปรแกรมจะแก้ให้เองทันที (ไม่ต้องกดอีก)", names + " is open — close every " + w + " window and PhoneMic fixes it right away (no need to click again)"), Program.AppName);
             }
-            else if (fixedN > 0) tray.ShowBalloonTip(4000, Program.AppName, "เรียบร้อย — Chrome / Edge จะใช้ไมค์มือถือ (เปิดใหม่ได้เลย)", ToolTipIcon.Info);
+            else if (fixedN > 0) tray.ShowBalloonTip(4000, Program.AppName, T("เรียบร้อย — Chrome / Edge จะใช้ไมค์มือถือ (เปิดใหม่ได้เลย)", "Done — Chrome / Edge will use the phone mic (you can open them again)"), ToolTipIcon.Info);
             tick = 0;
         }
         void CheckBrowsers()
@@ -546,7 +644,7 @@ namespace SabaijaiMic
                 {
                     bool any = false; int fixedN = 0;
                     foreach (var n in need) { int r = BrowserMic.Fix(n.B, id, act); if (r < 0) any = true; else fixedN += r; }
-                    if (!any) { brPending = false; if (fixedN > 0) tray.ShowBalloonTip(4000, Program.AppName, "เรียบร้อย — Chrome / Edge จะใช้ไมค์มือถือ (เปิดใหม่ได้เลย)", ToolTipIcon.Info); need = BrowserMic.NeedFix(id, act); }
+                    if (!any) { brPending = false; if (fixedN > 0) tray.ShowBalloonTip(4000, Program.AppName, T("เรียบร้อย — Chrome / Edge จะใช้ไมค์มือถือ (เปิดใหม่ได้เลย)", "Done — Chrome / Edge will use the phone mic (you can open them again)"), ToolTipIcon.Info); need = BrowserMic.NeedFix(id, act); }
                 }
             }
             var names = new List<string>(); string mic = null;
@@ -555,6 +653,8 @@ namespace SabaijaiMic
             try { string desc = BrowserMic.Describe(id); if (desc != brLastDesc) { brLastDesc = desc; eng.Log("เบราว์เซอร์: " + desc); } } catch { }
         }
         string brMic;
+
+        static void SetText(Label l, string t, Color c) { if (l.Text != t) l.Text = t; if (l.ForeColor != c) l.ForeColor = c; }
 
         void Refresh2()
         {
@@ -568,43 +668,56 @@ namespace SabaijaiMic
             }
             if (tick % 60 == 1) { try { CheckBrowsers(); } catch { } }
             string upd = eng.LatestVersion;
-            if (!installed) { bannerMode = "install"; bannerText.Text = !cable ? "ยังไม่ได้ติดตั้งไมค์เสมือนบนคอมนี้ (ครั้งเดียว ใช้ฟรี) — กดปุ่มแล้ว Windows จะถามให้กด Yes 1 ครั้ง" : "ติดตั้งให้ครบอีกนิด (เปิดทางให้มือถือเชื่อมเข้ามา + เปิดเองตอนเปิดคอม) — Windows จะถาม Yes 1 ครั้ง"; if (bannerBtn.Enabled) bannerBtn.Text = "ติดตั้งให้เลย"; banner.Fill = Theme.AmberSoft; banner.Line = Color.FromArgb(253, 230, 138); bannerText.ForeColor = Theme.Amber; }
-            else if (Proto.Newer(upd, Proto.Version)) { bannerMode = "update"; bannerText.Text = "มีเวอร์ชันใหม่ v" + upd + " (ตอนนี้ v" + Proto.Version + ") — กดปุ่มเดียว ไม่ต้องกด Yes"; if (bannerBtn.Enabled) bannerBtn.Text = "อัปเดตเลย"; banner.Fill = Theme.BlueSoft; banner.Line = Color.FromArgb(191, 219, 254); bannerText.ForeColor = Color.FromArgb(30, 64, 175); }
+            if (!installed)
+            {
+                bannerMode = "install";
+                SetText(bannerText, !cable ? T("ติดตั้งไมค์เสมือนบนคอมนี้ก่อน (ครั้งเดียว ฟรี) — Windows จะถามให้กด Yes 1 ครั้ง", "Install the virtual mic on this PC first (once, free) — Windows asks you to click Yes once")
+                                           : T("ติดตั้งให้ครบอีกนิด (ให้มือถือเชื่อมเข้ามาได้ + เปิดเองตอนเปิดคอม) — Windows จะถาม Yes 1 ครั้ง", "Finish setup (let phones connect + start with Windows) — Windows asks you to click Yes once"), Theme.Amber);
+                if (bannerBtn.Enabled) bannerBtn.Text = T("ติดตั้งให้เลย", "Install now");
+                banner.Fill = Theme.AmberSoft;
+            }
+            else if (Proto.Newer(upd, Proto.Version))
+            {
+                bannerMode = "update";
+                SetText(bannerText, T("มีเวอร์ชันใหม่ v" + upd + " (ตอนนี้ v" + Proto.Version + ") — กดปุ่มเดียว ไม่ต้องกด Yes", "New version v" + upd + " (you have v" + Proto.Version + ") — one click, no Yes needed"), Theme.GreenDark);
+                if (bannerBtn.Enabled) bannerBtn.Text = T("อัปเดตเลย", "Update now");
+                banner.Fill = Theme.GreenSoft;
+            }
             else bannerMode = null;
-            bannerText.BackColor = banner.Fill; bannerBtn.BackColor = banner.Fill; bannerBtn.Accent = bannerMode == "update" ? Theme.Blue : Theme.Green;
+            bannerText.BackColor = banner.Fill; bannerBtn.BackColor = banner.Fill; bannerBtn.Accent = bannerMode == "update" ? Theme.Green : Theme.Amber;
             Relayout(bannerMode != null);
 
             if (updMsg.Text != "" && DateTime.Now > updMsgUntil) updMsg.Text = "";
             // หัว: สถานะเน็ต
-            if (eng.RelayOk) netPill.Set("ออนไลน์ — มือถือต่อได้จากทุกที่", Theme.GreenSoft, Theme.GreenDark, Theme.Green);
-            else netPill.Set("ไม่มีเน็ต — ต่อได้เฉพาะ Wi-Fi / สาย USB เดียวกัน", Theme.AmberSoft, Theme.Amber, Color.FromArgb(245, 158, 11));
-            netPill.Location = new Point(W - Pad - netPill.Width, 24);
+            if (eng.RelayOk) netPill.Set(T("ออนไลน์", "Online"), Theme.GreenSoft, Theme.GreenDark, Theme.Green);
+            else netPill.Set(T("ไม่มีเน็ต — ต่อได้เฉพาะ Wi-Fi / สาย USB", "Offline — Wi-Fi / USB only"), Theme.AmberSoft, Theme.Amber, Color.FromArgb(245, 158, 11));
 
             // สถานะ
             var a = eng.Active;
             int state = a == null ? 0 : (a.Muted || a.Paused) ? 2 : 1;
-            if (state != stState) { stState = state; stIcon.Invalidate(); }
+            if (state != stState) { stState = state; ring.Invalidate(); }
+            Color rc = state == 1 ? Theme.Live : state == 2 ? Theme.Pause : Theme.Idle;
             if (a != null)
             {
-                string via = a.Via == "usb" ? "สาย USB" : a.Via == "hotspot" ? "ฮอตสปอตมือถือ" : (a.Via == "net" || !a.Link.Local) ? "อินเทอร์เน็ต" : "Wi-Fi";
-                stTitle.Text = a.Paused ? "พักไว้ — มือถือใช้ไมค์กับแอปอื่นอยู่" : a.Muted ? "มือถือปิดเสียงชั่วคราว" : "กำลังรับเสียงจากมือถือ";
-                stTitle.ForeColor = state == 1 ? Theme.GreenDark : Theme.Amber;
-                stSub.Text = a.PhoneName;
-                viaPill.Set("ทาง " + via, state == 1 ? Theme.GreenSoft : Theme.AmberSoft, state == 1 ? Theme.GreenDark : Theme.Amber, Color.Empty);
-                viaPill.Visible = true; viaPill.Location = new Point(stCard.Width - 22 - viaPill.Width, 52);
-                stHint.Text = cable ? "ทุกโปรแกรมในคอมได้ยินเสียงนี้ (Zoom, Discord, เว็บ, อัดเสียง, พิมพ์ด้วยเสียง) — ไม่ต้องตั้งค่าอะไรเพิ่ม"
-                                    : "⚠️ ยังไม่มีไมค์เสมือน — เสียงยังไม่เข้าคอม กด \"ติดตั้งให้เลย\" ด้านบน";
+                string via = a.Via == "usb" ? T("สาย USB", "USB cable") : a.Via == "hotspot" ? T("ฮอตสปอตมือถือ", "Phone hotspot") : (a.Via == "net" || !a.Link.Local) ? T("อินเทอร์เน็ต", "Internet") : "Wi-Fi";
+                SetText(kicker, a.Paused ? T("พักไว้ชั่วคราว", "Paused") : a.Muted ? T("ปิดเสียงชั่วคราว", "Muted") : T("กำลังรับเสียง", "Receiving"), rc);
+                SetText(stTitle, a.Paused ? T("มือถือใช้ไมค์กับแอปอื่นอยู่", "The phone's mic is busy with another app") : a.Muted ? T("มือถือปิดเสียงไว้", "The phone is muted") : a.PhoneName, Color.White);
+                SetText(stSub, !cable ? T("⚠ ยังไม่มีไมค์เสมือน — เสียงยังไม่เข้าคอม กด \"ติดตั้งให้เลย\" ด้านบน", "⚠ No virtual mic yet — sound isn't reaching the PC. Click \"Install now\" above")
+                    : a.Paused ? T(a.PhoneName + " · แอปนั้นเลิกใช้แล้ว จะส่งต่อเอง", a.PhoneName + " · resumes when that app is done")
+                    : a.Muted ? a.PhoneName : T("ทุกโปรแกรมในคอมได้ยินเสียงนี้ (Zoom, Discord, เว็บ, พิมพ์ด้วยเสียง)", "Every app on this PC hears it (Zoom, Discord, web, voice typing)"), Color.FromArgb(190, 215, 215));
+                viaPill.Set(via, Color.FromArgb(40, 70, 75), Color.FromArgb(220, 235, 235), Color.Empty);
+                viaPill.Visible = true; viaPill.Location = new Point(hero.Width - 16 - viaPill.Width, 14);
                 tray.Icon = state == 1 ? icoOn : icoPause; tray.Text = Trunc("PhoneMic: " + a.PhoneName, 60);
             }
             else
             {
-                stTitle.Text = "รอมือถือ"; stTitle.ForeColor = Theme.Ink;
-                stSub.Text = "เปิดแอป PhoneMic ในมือถือ แล้วแตะ \"เปิดไมค์ให้คอม\"";
+                SetText(kicker, T("พร้อมใช้งาน", "Ready"), rc);
+                SetText(stTitle, T("รอมือถือ", "Waiting for a phone"), Color.White);
+                SetText(stSub, T("เปิดแอป PhoneMic ในมือถือ แล้วแตะปุ่มไมค์ · ต่อได้ทั้ง Wi-Fi, สาย USB, คนละที่", "Open PhoneMic on the phone and tap the mic · Wi-Fi, USB or from anywhere"), Color.FromArgb(190, 215, 215));
                 viaPill.Visible = false;
-                stHint.Text = "ต่อได้ทั้ง Wi-Fi, สาย USB, ฮอตสปอตมือถือ หรืออยู่คนละที่ผ่านอินเทอร์เน็ต — แอปเลือกทางที่ดีที่สุดเอง";
-                tray.Icon = icoIdle; tray.Text = "PhoneMic: รอมือถือ";
+                tray.Icon = icoIdle; tray.Text = T("PhoneMic: รอมือถือ", "PhoneMic: waiting for a phone");
             }
-            meter.Active = state == 1;
+            meter.Bar = rc; meter.Active = state == 1;
             meter.Push(state == 1 ? eng.Level : 0);
 
             // QR + รหัส
@@ -612,44 +725,61 @@ namespace SabaijaiMic
             if (q != lastQr) { lastQr = q; var old = qr.Image; qr.Image = QrBitmap(q, 8); if (old != null) old.Dispose(); }
             string c = eng.Code;
             codeBox.Code = c ?? "";
-            if (c != null) { var left = eng.CodeExpiry - DateTime.Now; if (left.TotalSeconds < 0) left = TimeSpan.Zero; codeSub.Text = "รหัสนี้ใช้ได้อีก " + (int)left.TotalMinutes + ":" + left.Seconds.ToString("00") + " นาที (เปลี่ยนเอง)"; }
-            else codeSub.Text = eng.CodeError ?? "กำลังขอรหัส…";
-            nameText.Text = "ชื่อคอมนี้:  " + eng.S.name;
+            if (c != null) { var left = eng.CodeExpiry - DateTime.Now; if (left.TotalSeconds < 0) left = TimeSpan.Zero; codeSub.Text = T("เปลี่ยนเองใน ", "Changes in ") + (int)left.TotalMinutes + ":" + left.Seconds.ToString("00"); }
+            else codeSub.Text = eng.CodeError ?? T("กำลังขอรหัส…", "Getting a code…");
+            nameText.Text = T("ชื่อคอม  ", "PC name  ") + eng.S.name;
 
-            string ps = Json.Serialize(eng.S.phones) + (a == null ? "" : a.PhoneId);
+            string ps = Json.Serialize(eng.S.phones) + (a == null ? "" : a.PhoneId + a.Paused);
             if (ps != lastPhones) { lastPhones = ps; FillPhones(); }
 
             bool def = isDefault;
-            if (!cable) micPill.Set("ยังไม่มีไมค์เสมือน", Theme.Gray, Theme.Soft, Color.Empty);
-            else if (def) micPill.Set("✓ ไมค์มือถือ", Theme.GreenSoft, Theme.GreenDark, Color.Empty);
-            else micPill.Set("ยังเป็นไมค์ตัวอื่น", Theme.AmberSoft, Theme.Amber, Color.Empty);
+            if (!cable) SetText(micState, T("ยังไม่มีไมค์เสมือน", "No virtual mic yet"), Theme.Faint);
+            else if (def) SetText(micState, T("✓ ไมค์มือถือ", "✓ Phone mic"), Theme.GreenDark);
+            else SetText(micState, T("ยังเป็นไมค์ตัวอื่น", "Another mic"), Theme.Amber);
             micBtn.Visible = cable && !def;
-            if (brPending) brPill.Set("ปิด " + (brNeed == "" ? "เบราว์เซอร์" : brNeed) + " แล้วแก้ให้เอง", Theme.AmberSoft, Theme.Amber, Color.Empty);
-            else if (brNeed == "") brPill.Set("✓ ใช้ไมค์มือถือ", Theme.GreenSoft, Theme.GreenDark, Color.Empty);
-            else brPill.Set(brNeed + " ใช้ " + ShortMic(brMic), Theme.AmberSoft, Theme.Amber, Color.Empty);
+            micState.Width = micBtn.Visible ? 250 - 124 : 250; micState.Left = (micBtn.Visible ? micBtn.Left - 4 : LW - 16) - micState.Width;
+            if (brPending) SetText(brState, T("ปิด " + (brNeed == "" ? "เบราว์เซอร์" : brNeed) + " แล้วแก้ให้เอง", "Close " + (brNeed == "" ? "the browser" : brNeed) + " and it's fixed"), Theme.Amber);
+            else if (brNeed == "") SetText(brState, T("✓ ไมค์มือถือ", "✓ Phone mic"), Theme.GreenDark);
+            else SetText(brState, brNeed + T(" ใช้ ", " uses ") + ShortMic(brMic), Theme.Amber);
             brBtn.Visible = brNeed != "" && !brPending;
+            brState.Width = brBtn.Visible ? 300 - 68 : 300; brState.Left = (brBtn.Visible ? brBtn.Left - 4 : LW - 16) - brState.Width;
             autoT.Enabled = installed; if (installed && tick % 20 == 1) autoT.Checked = autoOn;
         }
-        static string ShortMic(string m) { if (string.IsNullOrEmpty(m)) return "ไมค์ตัวอื่น"; int i = m.IndexOf(" ("); if (i > 0) m = m.Substring(0, i); return m.Length > 18 ? m.Substring(0, 18) + "…" : m; }
+        static string ShortMic(string m) { if (string.IsNullOrEmpty(m)) return L.T("ไมค์ตัวอื่น", "another mic"); int i = m.IndexOf(" ("); if (i > 0) m = m.Substring(0, i); return m.Length > 18 ? m.Substring(0, 18) + "…" : m; }
         static string Trunc(string s, int n) { return s.Length > n ? s.Substring(0, n) : s; }
 
         void FillPhones()
         {
             phoneList.SuspendLayout();
+            foreach (Control old in phoneList.Controls.Cast<Control>().ToArray()) old.Dispose();
             phoneList.Controls.Clear();
             var act = eng.Active;
             if (eng.S.phones.Count == 0)
-                phoneList.Controls.Add(new Label { Text = "ยังไม่มี — ต่อครั้งแรกแล้วจะขึ้นที่นี่", AutoSize = true, Font = Theme.F(9.5f), ForeColor = Theme.Faint, BackColor = Theme.Card, Margin = new Padding(8, 8, 0, 0) });
+                phoneList.Controls.Add(new Label { Text = T("ยังไม่มี — ต่อครั้งแรกแล้วจะขึ้นที่นี่", "None yet — phones show up here after they connect"), AutoSize = true, Font = Theme.F(9f), ForeColor = Theme.Faint, BackColor = Theme.Card, Margin = new Padding(8, 6, 0, 0) });
+            int rw = phoneList.Width - (eng.S.phones.Count > 2 ? 22 : 4);
             foreach (var p in eng.S.phones.ToArray())
             {
                 bool live = act != null && act.PhoneId == p.id;
-                var row = new Card { Size = new Size(phoneList.Width - 26, 50), Radius = 12, Fill = live ? Theme.GreenSoft : Theme.Gray, Line = Color.Empty, BackColor = Theme.Card, Margin = new Padding(6, 3, 0, 3) };
-                Lbl(row, p.name, Theme.F(10.5f, FontStyle.Bold), Theme.Ink, 14, 5, row.Width - 120, 20);
-                Lbl(row, live ? "กำลังใช้อยู่" : "ใช้ล่าสุด " + p.last, Theme.F(8.5f), live ? Theme.GreenDark : Theme.Soft, 14, 26, row.Width - 120, 16);
-                string id = p.id, nm = p.name;
-                Btn(row, "ลบ", BtnKind.Danger, row.Width - 72, 8, 60, 30, (s, e) => {
-                    if (MessageBox.Show("ลบ \"" + nm + "\" ออก?\nมือถือเครื่องนี้จะใช้เป็นไมค์ไม่ได้ จนกว่าจะกดอนุญาตใหม่", Program.AppName, MessageBoxButtons.YesNo) == DialogResult.Yes) eng.RemovePhone(id);
-                });
+                Color bg = live ? Theme.RowHi : Theme.Card;
+                var row = new Card { Size = new Size(rw, 34), Radius = 8, Fill = bg, Line = Color.Empty, BackColor = Theme.Card, Margin = new Padding(0, 1, 0, 1) };
+                Color dotC = live ? (act.Paused || act.Muted ? Theme.Pause : Color.FromArgb(16, 185, 129)) : Theme.Border;
+                var dot = new Panel { Location = new Point(10, 13), Size = new Size(8, 8), BackColor = bg };
+                dot.Paint += (s, e) => { Theme.Smooth(e.Graphics); using (var b = new SolidBrush(dotC)) e.Graphics.FillEllipse(b, 0, 0, 7, 7); };
+                row.Controls.Add(dot);
+                var nm = Lbl(row, p.name, Theme.F(9.5f, FontStyle.Bold), Theme.Ink, 26, 6, 10, 22); nm.AutoSize = true; nm.AutoEllipsis = false;
+                if (nm.Width > rw - 200) { nm.AutoSize = false; nm.Width = rw - 200; nm.AutoEllipsis = true; }
+                string st = live ? (act.Paused ? T("พักไว้ — แอปอื่นใช้ไมค์", "Paused — mic busy") : act.Muted ? T("ปิดเสียงอยู่", "Muted") : T("กำลังใช้", "In use")) : T("ใช้ล่าสุด ", "Last used ") + p.last;
+                Lbl(row, st, Theme.F(8f), live ? (act.Paused || act.Muted ? Theme.Amber : Theme.GreenDark) : Theme.Faint, nm.Right + 6, 6, rw - nm.Right - 44, 22);
+                string id = p.id, name = p.name;
+                var more = Btn(row, "", BtnKind.Link, rw - 32, 3, 28, 28, null);
+                more.Glyph = "more"; more.Fore = Theme.Faint;
+                more.Click += (s, e) => {
+                    var m = new ContextMenuStrip();
+                    m.Items.Add(T("ลบ \"" + name + "\" ออก…", "Remove \"" + name + "\"…"), null, (s2, e2) => {
+                        if (MessageBox.Show(T("ลบ \"" + name + "\" ออก?\nมือถือเครื่องนี้จะใช้เป็นไมค์ไม่ได้ จนกว่าจะกดอนุญาตใหม่", "Remove \"" + name + "\"?\nThis phone can't be used as a mic until you allow it again"), Program.AppName, MessageBoxButtons.YesNo) == DialogResult.Yes) eng.RemovePhone(id);
+                    });
+                    MenuColors.Style(m); m.Show(more, new Point(0, more.Height));
+                };
                 phoneList.Controls.Add(row);
             }
             phoneList.ResumeLayout();
@@ -674,7 +804,7 @@ namespace SabaijaiMic
             using (var f = new Form { FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.CenterScreen, BackColor = Color.White, Size = new Size(size, size + 60), TopMost = true, ShowInTaskbar = false, KeyPreview = true })
             {
                 var pb = new PictureBox { Image = QrBitmap(eng.QrText(), 16), SizeMode = PictureBoxSizeMode.Zoom, Location = new Point(20, 20), Size = new Size(size - 40, size - 40), Cursor = Cursors.Hand };
-                var l = new Label { Text = "ส่องด้วยแอป PhoneMic (สแกน QR) · คลิกที่ไหนก็ได้เพื่อปิด", Font = Theme.F(12f, FontStyle.Bold), ForeColor = Theme.Ink, TextAlign = ContentAlignment.MiddleCenter, Location = new Point(0, size - 10), Size = new Size(size, 50) };
+                var l = new Label { Text = T("ส่องด้วยแอป PhoneMic (สแกน QR) · คลิกที่ไหนก็ได้เพื่อปิด", "Scan with the PhoneMic app · click anywhere to close"), Font = Theme.F(12f, FontStyle.Bold), ForeColor = Color.FromArgb(15, 23, 42), TextAlign = ContentAlignment.MiddleCenter, Location = new Point(0, size - 10), Size = new Size(size, 50) };
                 f.Controls.Add(pb); f.Controls.Add(l);
                 EventHandler close = (s, e) => f.Close();
                 pb.Click += close; l.Click += close; f.Click += close; f.KeyDown += (s, e) => f.Close(); f.Deactivate += close;
@@ -686,20 +816,21 @@ namespace SabaijaiMic
         bool Ask(string name)
         {
             ShowMe();
-            using (var f = new Form { Text = Program.AppName, FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterScreen, TopMost = true, ClientSize = new Size(460, 200), MinimizeBox = false, MaximizeBox = false, BackColor = Color.White, Font = Theme.F(10f) })
+            using (var f = new Form { Text = Program.AppName, FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterScreen, TopMost = true, ClientSize = new Size(440, 176), MinimizeBox = false, MaximizeBox = false, BackColor = Theme.Card, Font = Theme.F(9.5f), ShowIcon = false })
             {
-                var ic = new Panel { Location = new Point(22, 22), Size = new Size(44, 44), BackColor = Color.White };
-                ic.Paint += (s, e) => MicGlyph.Draw(e.Graphics, new RectangleF(0, 0, 43, 43), Theme.Blue);
-                var l = new Label { Text = "\"" + name + "\" ขอใช้เป็นไมค์ของคอมนี้", Location = new Point(80, 20), Size = new Size(360, 52), Font = Theme.F(13f, FontStyle.Bold), ForeColor = Theme.Ink, BackColor = Color.White };
-                var t = new Label { Location = new Point(80, 74), Size = new Size(360, 22), Font = Theme.F(9.5f), ForeColor = Theme.Soft, BackColor = Color.White };
-                var yes = new FlatBtn { Text = "อนุญาต", Kind = BtnKind.Primary, Location = new Point(22, 130), Size = new Size(200, 46), BackColor = Color.White };
-                var no = new FlatBtn { Text = "ไม่อนุญาต", Kind = BtnKind.Ghost, Location = new Point(238, 130), Size = new Size(200, 46), BackColor = Color.White };
+                f.HandleCreated += (s, e) => Theme.TitleBar(f.Handle);
+                var ic = new Panel { Location = new Point(20, 20), Size = new Size(40, 40), BackColor = Theme.Card };
+                ic.Paint += (s, e) => MicGlyph.Draw(e.Graphics, new RectangleF(0, 0, 39, 39), Color.FromArgb(22, 163, 74));
+                var l = new Label { Text = T("\"" + name + "\" ขอใช้เป็นไมค์ของคอมนี้", "\"" + name + "\" wants to be this PC's mic"), Location = new Point(74, 16), Size = new Size(350, 48), Font = Theme.F(12f, FontStyle.Bold), ForeColor = Theme.Ink, BackColor = Theme.Card, UseMnemonic = false };
+                var t = new Label { Location = new Point(74, 66), Size = new Size(350, 22), Font = Theme.F(9f), ForeColor = Theme.Soft, BackColor = Theme.Card };
+                var yes = new FlatBtn { Text = T("อนุญาต", "Allow"), Kind = BtnKind.Primary, Location = new Point(20, 112), Size = new Size(194, 42), BackColor = Theme.Card, Font = Theme.F(10f, FontStyle.Bold) };
+                var no = new FlatBtn { Text = T("ไม่อนุญาต", "Don't allow"), Kind = BtnKind.Ghost, Location = new Point(226, 112), Size = new Size(194, 42), BackColor = Theme.Card, Font = Theme.F(10f, FontStyle.Bold) };
                 yes.Click += (s, e) => { f.DialogResult = DialogResult.Yes; f.Close(); };
                 no.Click += (s, e) => { f.DialogResult = DialogResult.No; f.Close(); };
                 f.Controls.AddRange(new Control[] { ic, l, t, yes, no });
-                int left = 60; t.Text = "ถ้าไม่ตอบภายใน " + left + " วินาที = ไม่อนุญาต";
+                int left = 60; Func<string> msg = () => T("ถ้าไม่ตอบภายใน " + left + " วินาที = ไม่อนุญาต", "No answer in " + left + " seconds = don't allow"); t.Text = msg();
                 var tm = new System.Windows.Forms.Timer { Interval = 1000 };
-                tm.Tick += (s, e) => { left--; t.Text = "ถ้าไม่ตอบภายใน " + left + " วินาที = ไม่อนุญาต"; if (left <= 0) { f.DialogResult = DialogResult.No; f.Close(); } };
+                tm.Tick += (s, e) => { left--; t.Text = msg(); if (left <= 0) { f.DialogResult = DialogResult.No; f.Close(); } };
                 tm.Start();
                 var r = f.ShowDialog(this); tm.Stop();
                 return r == DialogResult.Yes;
@@ -708,16 +839,17 @@ namespace SabaijaiMic
 
         void Rename()
         {
-            using (var f = new Form { Text = "เปลี่ยนชื่อคอม", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(400, 150), MinimizeBox = false, MaximizeBox = false, BackColor = Color.White, Font = Theme.F(10.5f) })
+            using (var f = new Form { Text = T("เปลี่ยนชื่อคอม", "Rename this PC"), FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(380, 140), MinimizeBox = false, MaximizeBox = false, BackColor = Theme.Card, Font = Theme.F(10f), ShowIcon = false })
             {
-                var l = new Label { Text = "ชื่อนี้จะขึ้นในแอปมือถือ", Location = new Point(20, 14), Size = new Size(360, 22), ForeColor = Theme.Soft, BackColor = Color.White };
-                var tb = new TextBox { Text = eng.S.name, Location = new Point(20, 40), Size = new Size(360, 30), MaxLength = 40, Font = Theme.F(12f) };
-                var ok = new FlatBtn { Text = "บันทึก", Kind = BtnKind.Primary, Location = new Point(20, 90), Size = new Size(176, 42), BackColor = Color.White };
-                var cancel = new FlatBtn { Text = "ยกเลิก", Kind = BtnKind.Ghost, Location = new Point(204, 90), Size = new Size(176, 42), BackColor = Color.White };
+                f.HandleCreated += (s, e) => Theme.TitleBar(f.Handle);
+                var l = new Label { Text = T("ชื่อนี้จะขึ้นในแอปมือถือ", "This name shows in the phone app"), Location = new Point(18, 12), Size = new Size(344, 22), ForeColor = Theme.Soft, BackColor = Theme.Card };
+                var tb = new TextBox { Text = eng.S.name, Location = new Point(18, 38), Size = new Size(344, 30), MaxLength = 40, Font = Theme.F(11f), BackColor = Theme.Gray, ForeColor = Theme.Ink, BorderStyle = BorderStyle.FixedSingle };
+                var ok = new FlatBtn { Text = T("บันทึก", "Save"), Kind = BtnKind.Primary, Location = new Point(18, 84), Size = new Size(168, 38), BackColor = Theme.Card };
+                var cancel = new FlatBtn { Text = T("ยกเลิก", "Cancel"), Kind = BtnKind.Ghost, Location = new Point(194, 84), Size = new Size(168, 38), BackColor = Theme.Card };
                 ok.Click += (s, e) => { f.DialogResult = DialogResult.OK; f.Close(); };
                 cancel.Click += (s, e) => { f.DialogResult = DialogResult.Cancel; f.Close(); };
                 f.Controls.AddRange(new Control[] { l, tb, ok, cancel });
-                tb.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { f.DialogResult = DialogResult.OK; f.Close(); } };
+                tb.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { f.DialogResult = DialogResult.OK; f.Close(); } else if (e.KeyCode == Keys.Escape) f.Close(); };
                 if (f.ShowDialog(this) == DialogResult.OK && tb.Text.Trim().Length > 0) { eng.Rename(tb.Text.Trim().Replace(";", " ")); lastQr = null; }
             }
         }
@@ -742,7 +874,7 @@ namespace SabaijaiMic
         void DoUpdate()
         {
             string ver = eng.LatestVersion, path = null;
-            RunBusy("กำลังโหลด…", () => { path = Installer.Download(ver); return path == null ? "โหลดไม่สำเร็จ ลองใหม่อีกครั้ง" : null; }, err =>
+            RunBusy(T("กำลังโหลด…", "Downloading…"), () => { path = Installer.Download(ver); return path == null ? T("โหลดไม่สำเร็จ ลองใหม่อีกครั้ง", "Download failed — try again") : null; }, err =>
             {
                 if (err != null) { MessageBox.Show(err, Program.AppName); return; }
                 reallyClose = true; eng.Stop(); player.Stop(); tray.Visible = false;
@@ -753,13 +885,13 @@ namespace SabaijaiMic
 
         void DoInstall()
         {
-            bannerText.Text = "กำลังติดตั้ง ถ้า Windows ถาม ให้กด Yes (ไม่ถึง 1 นาที)";
-            RunBusy("กำลังติดตั้ง…", Installer.Install, err =>
+            bannerText.Text = T("กำลังติดตั้ง ถ้า Windows ถาม ให้กด Yes (ไม่ถึง 1 นาที)", "Installing — click Yes if Windows asks (under a minute)");
+            RunBusy(T("กำลังติดตั้ง…", "Installing…"), Installer.Install, err =>
             {
                 if (err == "REBOOT")
                 {
                     Installer.AutoStart = true;
-                    if (MessageBox.Show("ติดตั้งไมค์เสมือนแล้ว แต่ Windows ต้องรีสตาร์ท 1 ครั้งถึงจะใช้ได้\nรีสตาร์ทเลยไหม?", Program.AppName, MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    if (MessageBox.Show(T("ติดตั้งไมค์เสมือนแล้ว แต่ Windows ต้องรีสตาร์ท 1 ครั้งถึงจะใช้ได้\nรีสตาร์ทเลยไหม?", "The virtual mic is installed, but Windows needs one restart before it works.\nRestart now?"), Program.AppName, MessageBoxButtons.YesNo) == DialogResult.Yes)
                         Process.Start(new ProcessStartInfo("shutdown", "/r /t 5") { CreateNoWindow = true, UseShellExecute = false });
                     return;
                 }
@@ -775,10 +907,10 @@ namespace SabaijaiMic
 
         void DoUninstall()
         {
-            if (MessageBox.Show("ถอน PhoneMic ออกจากคอมนี้?\n(ลบโปรแกรม, ไมค์เสมือน, การเปิดเองตอนเปิดคอม — Windows จะถาม Yes 1 ครั้ง)", Program.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            if (MessageBox.Show(T("ถอน PhoneMic ออกจากคอมนี้?\n(ลบโปรแกรม, ไมค์เสมือน, การเปิดเองตอนเปิดคอม — Windows จะถาม Yes 1 ครั้ง)", "Remove PhoneMic from this PC?\n(Removes the app, the virtual mic and start with Windows — Windows asks for Yes once)"), Program.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             eng.Stop(); player.Stop(); tray.Visible = false;
             Installer.Uninstall();
-            MessageBox.Show("ถอนการติดตั้งแล้ว (ควรรีสตาร์ทคอม 1 ครั้ง)", Program.AppName);
+            MessageBox.Show(T("ถอนการติดตั้งแล้ว (ควรรีสตาร์ทคอม 1 ครั้ง)", "Uninstalled (restart the PC once)"), Program.AppName);
             reallyClose = true; Environment.Exit(0);
         }
     }

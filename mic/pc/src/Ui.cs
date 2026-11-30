@@ -7,17 +7,78 @@ using System.Windows.Forms;
 
 namespace SabaijaiMic
 {
+    /// <summary>ชุดสี (สว่าง/มืด) + ฟอนต์ IBM Plex Sans Thai ที่ฝังในโปรแกรม (v2.0)</summary>
     public static class Theme
     {
-        public static readonly Color Bg = Color.FromArgb(243, 245, 249), Card = Color.White, Border = Color.FromArgb(228, 231, 238);
-        public static readonly Color Ink = Color.FromArgb(17, 24, 39), Soft = Color.FromArgb(107, 114, 128), Faint = Color.FromArgb(156, 163, 175);
-        public static readonly Color Green = Color.FromArgb(22, 163, 74), GreenDark = Color.FromArgb(21, 128, 61), GreenSoft = Color.FromArgb(220, 252, 231);
-        public static readonly Color Blue = Color.FromArgb(37, 99, 235), BlueSoft = Color.FromArgb(219, 234, 254);
-        public static readonly Color Amber = Color.FromArgb(180, 83, 9), AmberSoft = Color.FromArgb(254, 243, 199);
-        public static readonly Color Red = Color.FromArgb(220, 38, 38), RedSoft = Color.FromArgb(254, 226, 226);
-        public static readonly Color Gray = Color.FromArgb(241, 243, 247);
+        public static bool Dark;
+        public static Color Bg, Card, Border, Ink, Soft, Faint, Gray, RowHi;
+        public static Color Green, GreenDark, GreenSoft, Blue, BlueSoft, Amber, AmberSoft, Red, RedSoft;
+        // การ์ดสถานะสีเขียวเข้ม (เหมือนกันทั้งสองโหมด)
+        public static readonly Color Hero = Color.FromArgb(12, 59, 64), Live = Color.FromArgb(52, 211, 153), Pause = Color.FromArgb(251, 191, 36), Idle = Color.FromArgb(148, 163, 184);
+        static Theme() { Apply(false); }
+        public static void Apply(bool dark)
+        {
+            Dark = dark;
+            if (dark)
+            {
+                Bg = Color.FromArgb(11, 15, 20); Card = Color.FromArgb(19, 26, 34); Border = Color.FromArgb(35, 45, 58); Gray = Color.FromArgb(27, 36, 48); RowHi = Color.FromArgb(17, 42, 38);
+                Ink = Color.FromArgb(232, 237, 243); Soft = Color.FromArgb(166, 176, 189); Faint = Color.FromArgb(124, 135, 150);
+                Green = Color.FromArgb(52, 211, 153); GreenDark = Color.FromArgb(110, 231, 183); GreenSoft = Color.FromArgb(17, 48, 40);
+                Blue = Color.FromArgb(96, 165, 250); BlueSoft = Color.FromArgb(23, 37, 64);
+                Amber = Color.FromArgb(251, 191, 36); AmberSoft = Color.FromArgb(51, 38, 14);
+                Red = Color.FromArgb(248, 113, 113); RedSoft = Color.FromArgb(60, 24, 24);
+            }
+            else
+            {
+                Bg = Color.FromArgb(244, 246, 248); Card = Color.White; Border = Color.FromArgb(228, 232, 236); Gray = Color.FromArgb(241, 244, 247); RowHi = Color.FromArgb(241, 251, 246);
+                Ink = Color.FromArgb(15, 23, 42); Soft = Color.FromArgb(91, 100, 114); Faint = Color.FromArgb(107, 116, 128);
+                Green = Color.FromArgb(15, 159, 110); GreenDark = Color.FromArgb(6, 113, 79); GreenSoft = Color.FromArgb(231, 248, 240);
+                Blue = Color.FromArgb(37, 99, 235); BlueSoft = Color.FromArgb(219, 234, 254);
+                Amber = Color.FromArgb(180, 83, 9); AmberSoft = Color.FromArgb(254, 243, 199);
+                Red = Color.FromArgb(220, 38, 38); RedSoft = Color.FromArgb(254, 226, 226);
+            }
+        }
+        /// <summary>Windows ตั้งให้แอปเป็นโหมดมืดไหม</summary>
+        public static bool WindowsDark()
+        {
+            try { using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")) { var v = k == null ? null : k.GetValue("AppsUseLightTheme"); return v is int && (int)v == 0; } } catch { return false; }
+        }
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int val, int size);
+        /// <summary>แถบหัวหน้าต่างสีเข้มตามโหมด (Windows 10 20H1+ / 11)</summary>
+        public static void TitleBar(IntPtr h) { try { int v = Dark ? 1 : 0; if (DwmSetWindowAttribute(h, 20, ref v, 4) != 0) DwmSetWindowAttribute(h, 19, ref v, 4); } catch { } }
+
         public static string FontName = "Segoe UI";
-        public static Font F(float size, FontStyle st = FontStyle.Regular) { return new Font(FontName, size, st, GraphicsUnit.Point); }
+        static System.Drawing.Text.PrivateFontCollection pfc; static FontFamily plex;
+        [System.Runtime.InteropServices.DllImport("gdi32.dll")] static extern IntPtr AddFontMemResourceEx(IntPtr pb, uint cb, IntPtr pdv, ref uint pcFonts);
+        /// <summary>โหลดฟอนต์ที่ฝังใน exe (PlexReg/PlexBold) — ไม่มีก็ใช้ Leelawadee UI ของ Windows</summary>
+        public static void LoadFonts()
+        {
+            if (plex != null) return;
+            try
+            {
+                pfc = new System.Drawing.Text.PrivateFontCollection();
+                foreach (var name in new[] { "PlexReg", "PlexBold" })
+                {
+                    using (var st = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
+                    {
+                        if (st == null) continue;
+                        var data = new byte[st.Length]; st.Read(data, 0, data.Length);
+                        IntPtr mem = System.Runtime.InteropServices.Marshal.AllocCoTaskMem(data.Length); // ไม่คืนหน่วยความจำ: ฟอนต์ต้องอยู่ตลอดโปรแกรม
+                        System.Runtime.InteropServices.Marshal.Copy(data, 0, mem, data.Length);
+                        pfc.AddMemoryFont(mem, data.Length);
+                        uint n = 0; AddFontMemResourceEx(mem, (uint)data.Length, IntPtr.Zero, ref n);
+                    }
+                }
+                if (pfc.Families.Length > 0) { plex = pfc.Families[0]; FontName = plex.Name; return; }
+            }
+            catch { }
+            foreach (var ff in FontFamily.Families) if (ff.Name == "Leelawadee UI") FontName = "Leelawadee UI";
+        }
+        public static Font F(float size, FontStyle st = FontStyle.Regular)
+        {
+            if (plex != null) try { return new Font(plex, size, st, GraphicsUnit.Point); } catch { }
+            return new Font(FontName, size, st, GraphicsUnit.Point);
+        }
 
         public static GraphicsPath Round(RectangleF r, float rad)
         {
@@ -28,6 +89,35 @@ namespace SabaijaiMic
             p.CloseFigure(); return p;
         }
         public static void Smooth(Graphics g) { g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit; g.PixelOffsetMode = PixelOffsetMode.HighQuality; }
+        public static Color A(int a, Color c) { return Color.FromArgb(a, c); }
+        public static Color Mix(Color a, Color b, float t) { return Color.FromArgb((int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t)); }
+    }
+
+    /// <summary>สีของเมนูคลิกขวา/เมนูตั้งค่า ให้เข้ากับโหมดสว่าง/มืด</summary>
+    public class MenuColors : ProfessionalColorTable
+    {
+        public override Color ToolStripDropDownBackground { get { return Theme.Card; } }
+        public override Color ImageMarginGradientBegin { get { return Theme.Card; } }
+        public override Color ImageMarginGradientMiddle { get { return Theme.Card; } }
+        public override Color ImageMarginGradientEnd { get { return Theme.Card; } }
+        public override Color MenuBorder { get { return Theme.Border; } }
+        public override Color MenuItemBorder { get { return Theme.Gray; } }
+        public override Color MenuItemSelected { get { return Theme.Gray; } }
+        public override Color MenuItemSelectedGradientBegin { get { return Theme.Gray; } }
+        public override Color MenuItemSelectedGradientEnd { get { return Theme.Gray; } }
+        public override Color MenuItemPressedGradientBegin { get { return Theme.Gray; } }
+        public override Color MenuItemPressedGradientEnd { get { return Theme.Gray; } }
+        public override Color SeparatorDark { get { return Theme.Border; } }
+        public override Color SeparatorLight { get { return Theme.Border; } }
+        public override Color CheckBackground { get { return Theme.GreenSoft; } }
+        public override Color CheckSelectedBackground { get { return Theme.GreenSoft; } }
+        public override Color CheckPressedBackground { get { return Theme.GreenSoft; } }
+        public static void Style(ToolStripDropDown m)
+        {
+            m.Renderer = new ToolStripProfessionalRenderer(new MenuColors()) { RoundedEdges = false };
+            m.BackColor = Theme.Card; m.ForeColor = Theme.Ink; m.Font = Theme.F(9.5f);
+            foreach (ToolStripItem it in m.Items) { it.ForeColor = Theme.Ink; var mi = it as ToolStripMenuItem; if (mi != null && mi.HasDropDownItems) Style(mi.DropDown); }
+        }
     }
 
     /// <summary>การ์ดพื้นขาวมุมมน (ลูกข้างในควรใช้ BackColor = Fill)</summary>
@@ -47,7 +137,7 @@ namespace SabaijaiMic
     public enum BtnKind { Primary, Secondary, Ghost, Danger, Link }
 
     /// <summary>ปุ่มแบนมุมมน มีสีตอนชี้/กด</summary>
-    public class FlatBtn : Control
+    public partial class FlatBtn : Control
     {
         public BtnKind Kind = BtnKind.Primary; bool hover, down;
         public Color Accent = Theme.Green;
@@ -58,29 +148,86 @@ namespace SabaijaiMic
         protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
         protected override void OnTextChanged(EventArgs e) { Invalidate(); base.OnTextChanged(e); }
         protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
-        static Color Mix(Color a, Color b, float t) { return Color.FromArgb((int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t)); }
+        static Color Mix(Color a, Color b, float t) { return Theme.Mix(a, b, t); }
+        /// <summary>ไอคอนนำหน้าข้อความ: "moon" "sun" "refresh" "gear" "more"</summary>
+        public string Glyph;
+        /// <summary>สีตัวหนังสือ/ไอคอนเอง (ว่าง = ตามชนิดปุ่ม)</summary>
+        public Color Fore = Color.Empty;
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; Theme.Smooth(g);
             Color fill, fg, line = Color.Empty;
             switch (Kind)
             {
-                case BtnKind.Primary: fill = Accent; fg = Color.White; break;
+                case BtnKind.Primary: fill = Accent; fg = Theme.Dark && Accent == Theme.Green ? Color.FromArgb(6, 48, 42) : Color.White; break;
                 case BtnKind.Secondary: fill = Theme.Gray; fg = Theme.Ink; break;
-                case BtnKind.Danger: fill = Color.White; fg = Theme.Red; line = Color.FromArgb(252, 202, 202); break;
-                case BtnKind.Link: fill = Color.Empty; fg = Theme.Blue; break;
-                default: fill = Color.White; fg = Theme.Ink; line = Theme.Border; break;
+                case BtnKind.Danger: fill = Theme.Card; fg = Theme.Red; line = Theme.RedSoft; break;
+                case BtnKind.Link: fill = Color.Empty; fg = Theme.Green; break;
+                default: fill = Theme.Card; fg = Theme.Ink; line = Theme.Border; break;
             }
             if (fill != Color.Empty)
             {
                 Color f = fill;
-                if (down) f = Mix(fill, Color.Black, 0.12f); else if (hover) f = Kind == BtnKind.Primary ? Mix(fill, Color.Black, 0.07f) : Mix(fill, Color.FromArgb(200, 205, 215), 0.25f);
-                if (!Enabled) f = Mix(f, Color.White, 0.5f);
+                if (down) f = Mix(fill, Theme.Dark ? Color.White : Color.Black, 0.12f); else if (hover) f = Kind == BtnKind.Primary ? Mix(fill, Color.Black, 0.07f) : Mix(fill, Theme.Dark ? Color.White : Color.FromArgb(200, 205, 215), Theme.Dark ? 0.08f : 0.25f);
+                if (!Enabled) f = Mix(f, Theme.Card, 0.5f);
                 using (var p = Theme.Round(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), Math.Min(10, Height / 2f)))
                 using (var b = new SolidBrush(f)) { g.FillPath(b, p); if (line != Color.Empty) using (var pen = new Pen(line)) g.DrawPath(pen, p); }
             }
-            if (Kind == BtnKind.Link && hover) fg = Color.FromArgb(29, 78, 216);
-            TextRenderer.DrawText(g, Text, Font, ClientRectangle, Enabled ? fg : Theme.Faint, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            if (Kind == BtnKind.Link && hover) fg = Theme.GreenDark;
+            if (Fore != Color.Empty) fg = hover ? Theme.Ink : Fore;
+            var rc = ClientRectangle;
+            if (Glyph != null)
+            {
+                bool only = string.IsNullOrEmpty(Text); int gw = 16;
+                int tw = only ? 0 : TextRenderer.MeasureText(Text, Font).Width;
+                int x0 = only ? (Width - gw) / 2 : (Width - gw - 4 - tw) / 2;
+                DrawGlyph(g, Glyph, new RectangleF(x0, (Height - gw) / 2f, gw, gw), Enabled ? fg : Theme.Faint);
+                if (only) return;
+                rc = new Rectangle(x0 + gw + 4, 0, tw + 4, Height);
+                TextRenderer.DrawText(g, Text, Font, rc, Enabled ? fg : Theme.Faint, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                return;
+            }
+            TextRenderer.DrawText(g, Text, Font, rc, Enabled ? fg : Theme.Faint, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        }
+    }
+
+    public partial class FlatBtn
+    {
+        /// <summary>ไอคอนเส้นบางแบบเดียวกันทั้งโปรแกรม (กรอบ 16×16)</summary>
+        public static void DrawGlyph(Graphics g, string kind, RectangleF r, Color c)
+        {
+            float s = r.Width / 24f; float ox = r.X, oy = r.Y;
+            Func<float, float, PointF> P = (x, y) => new PointF(ox + x * s, oy + y * s);
+            using (var pen = new Pen(c, 2f * s) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+            using (var b = new SolidBrush(c))
+            {
+                switch (kind)
+                {
+                    case "sun":
+                        g.DrawEllipse(pen, ox + 8 * s, oy + 8 * s, 8 * s, 8 * s);
+                        for (int i = 0; i < 8; i++) { double a = i * Math.PI / 4; float cs = (float)Math.Cos(a), sn = (float)Math.Sin(a); g.DrawLine(pen, P(12 + cs * 7, 12 + sn * 7), P(12 + cs * 9.5f, 12 + sn * 9.5f)); }
+                        break;
+                    case "moon":
+                        using (var path = new GraphicsPath())
+                        {
+                            path.AddArc(ox + 3 * s, oy + 3 * s, 18 * s, 18 * s, 300, 270);
+                            path.AddArc(ox + 9 * s, oy + 2 * s, 12 * s, 12 * s, 120, -150);
+                            path.CloseFigure(); g.DrawPath(pen, path);
+                        }
+                        break;
+                    case "refresh":
+                        g.DrawArc(pen, ox + 4 * s, oy + 4 * s, 16 * s, 16 * s, 20, 290);
+                        g.DrawLine(pen, P(20, 4), P(20, 10)); g.DrawLine(pen, P(20, 10), P(14, 10));
+                        break;
+                    case "gear":
+                        g.DrawLine(pen, P(4, 7), P(13, 7)); g.DrawLine(pen, P(18, 7), P(20, 7)); g.DrawEllipse(pen, ox + 13 * s, oy + 4.5f * s, 5 * s, 5 * s);
+                        g.DrawLine(pen, P(4, 17), P(7, 17)); g.DrawLine(pen, P(12, 17), P(20, 17)); g.DrawEllipse(pen, ox + 7 * s, oy + 14.5f * s, 5 * s, 5 * s);
+                        break;
+                    case "more":
+                        for (int i = 0; i < 3; i++) g.FillEllipse(b, ox + (5 + i * 7) * s - 1.6f * s, oy + 12 * s - 1.6f * s, 3.2f * s, 3.2f * s);
+                        break;
+                }
+            }
         }
     }
 
@@ -94,7 +241,7 @@ namespace SabaijaiMic
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; Theme.Smooth(g);
-            Color track = !Enabled ? Color.FromArgb(229, 231, 235) : on ? Theme.Green : Color.FromArgb(209, 213, 219);
+            Color track = !Enabled ? Theme.Gray : on ? Theme.Green : Theme.Border;
             using (var p = Theme.Round(new RectangleF(0, 0, Width - 1, Height - 1), (Height - 1) / 2f)) using (var b = new SolidBrush(track)) g.FillPath(b, p);
             float d = Height - 6; float x = on ? Width - d - 4 : 3;
             using (var b = new SolidBrush(Color.White)) g.FillEllipse(b, x, 3, d, d);
@@ -122,19 +269,19 @@ namespace SabaijaiMic
     /// <summary>แถบเสียงแบบแท่งเลื่อน (ประวัติ ~2 วินาที)</summary>
     public class Meter : Control
     {
-        readonly float[] hist = new float[48]; int pos; public bool Active; public Color Bar = Theme.Green;
+        readonly float[] hist = new float[56]; int pos; public bool Active; public Color Bar = Theme.Live, Rest = Color.FromArgb(70, 255, 255, 255);
         public Meter() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true); }
         public void Push(float v) { hist[pos] = Math.Max(0, Math.Min(1, v)); pos = (pos + 1) % hist.Length; Invalidate(); }
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; Theme.Smooth(g);
-            int n = hist.Length; float gap = 4, w = (Width - gap * (n - 1)) / n;
+            int n = hist.Length; float w = 3f, gap = (Width - w * n) / (n - 1);
             for (int i = 0; i < n; i++)
             {
                 float v = hist[(pos + i) % n];
-                float h = Math.Max(4, (float)Math.Sqrt(v) * Height * 1.1f); if (h > Height) h = Height;
+                float h = Math.Max(3, (float)Math.Sqrt(v) * Height * 1.15f); if (h > Height) h = Height;
                 float x = i * (w + gap), y = (Height - h) / 2f;
-                Color c = Active ? Color.FromArgb(90 + (int)(165 * Math.Min(1, v * 2 + 0.2)), Bar) : Color.FromArgb(214, 218, 226);
+                Color c = Active ? Color.FromArgb(110 + (int)(145 * Math.Min(1, v * 2 + 0.15)), Bar) : Rest;
                 using (var p = Theme.Round(new RectangleF(x, y, w, h), w / 2f)) using (var b = new SolidBrush(c)) g.FillPath(b, p);
             }
         }

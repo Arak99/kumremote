@@ -39,13 +39,14 @@ jobs:
           $ErrorActionPreference = "Continue"
           New-Item -ItemType Directory -Force out | Out-Null
           $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          $refs = "/r:System.Web.Extensions.dll", "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll", "/r:System.Net.Http.dll"
+          $refs = "/r:System.Web.Extensions.dll", "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll", "/r:System.Net.Http.dll", "/r:System.Core.dll"
           $src = Get-ChildItem mic/pc/src/*.cs | ForEach-Object { $_.FullName }
           $ver = (Select-String -Path mic/pc/src/Proto.cs -Pattern 'Version = "([^"]+)"').Matches[0].Groups[1].Value
           $exe = "out\PhoneMic_v$ver.exe"
           $log = "out\windows_build_log.txt"
           "== compile app v$ver ==" | Out-File $log -Encoding utf8
-          & $csc /nologo /codepage:65001 /optimize+ /platform:anycpu /target:winexe /win32icon:mic/pc/app.ico "/out:$exe" @refs @src 2>&1 | Out-File $log -Append -Encoding utf8
+          $res = "/resource:mic/pc/fonts/PlexThai-Regular.ttf,PlexReg", "/resource:mic/pc/fonts/PlexThai-Bold.ttf,PlexBold", "/resource:mic/CHANGELOG.md,Changelog"
+          & $csc /nologo /codepage:65001 /optimize+ /platform:anycpu /target:winexe /win32icon:mic/pc/app.ico "/out:$exe" @refs @res @src 2>&1 | Out-File $log -Append -Encoding utf8
           "exit=$LASTEXITCODE" | Out-File $log -Append -Encoding utf8
           $core = "mic\pc\src\Proto.cs", "mic\pc\src\Engine.cs"
           & $csc /nologo /codepage:65001 /target:exe /out:out\ProtoTest.exe /r:System.Web.Extensions.dll @core mic\pc\test\ProtoTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
@@ -86,7 +87,7 @@ jobs:
           & $csc /nologo /codepage:65001 /target:exe /out:out\AudioTest.exe /r:System.Web.Extensions.dll @core mic\pc\src\Audio.cs mic\pc\test\AudioTest.cs 2>&1 | Out-File $log -Append -Encoding utf8
           & out\AudioTest.exe 2>&1 | Out-File $log -Append -Encoding utf8
           "== ภาพหน้าต่างโปรแกรม ==" | Out-File $log -Append -Encoding utf8
-          & $csc /nologo /codepage:65001 /target:winexe /main:UiShot /out:out\UiShot.exe @refs @src mic\pc\test\UiShot.cs 2>&1 | Out-File $log -Append -Encoding utf8
+          & $csc /nologo /codepage:65001 /target:winexe /main:UiShot /out:out\UiShot.exe @refs @res @src mic\pc\test\UiShot.cs 2>&1 | Out-File $log -Append -Encoding utf8
           $us = Start-Process -FilePath out\UiShot.exe -ArgumentList "out", $exe -PassThru -Wait -RedirectStandardOutput out\uishot.txt
           Get-Content out\uishot.txt | Out-File $log -Append -Encoding utf8
           Remove-Item out\ProtoTest.exe, out\EngineTest.exe, out\AudioTest.exe, out\UiShot.exe, out\uishot.txt -ErrorAction SilentlyContinue
