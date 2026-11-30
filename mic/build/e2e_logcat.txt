@@ -1,19 +1,39 @@
 --------- beginning of main
-11-29 15:13:48.697  2314  2584 I SBJMIC_E2E: ask ok=true msg=null
-11-29 15:13:53.427  2314  2584 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
-11-29 15:14:05.427  2314  2584 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
-11-29 15:14:08.042  2314  2584 I SBJMIC_E2E: code=719805
-11-29 15:14:08.645  2314  2584 I SBJMIC_E2E: lookup p=FAKE-PC err=null
-11-29 15:14:11.986  2314  2584 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
-11-29 15:14:26.994  2314  2584 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
-11-29 15:14:33.315  2314  2584 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
-11-29 15:14:40.475  2314  2584 I SBJMIC_E2E: paused=true status=🎤 FAKE-PC ได้ยินแล้ว
-11-29 15:14:40.475  2314  2584 I SBJMIC_E2E: other read=1600
-11-29 15:14:42.813  2314  2584 I SBJMIC_E2E: resumed=true connected=true running=true
-11-29 15:14:53.921  2314  2584 I SBJMIC_E2E: waiting status=ยังต่อ OFF-PC ไม่ได้ — ลองใหม่เองอยู่ running=true connected=false recordings=0
-11-29 15:15:01.048  2314  2584 I SBJMIC_E2E: shot phone_1_first_open
-11-29 15:15:04.133  2314  2584 I SBJMIC_E2E: shot phone_2_first_open_scrolled
-11-29 15:15:09.545  2314  2584 I SBJMIC_E2E: shot phone_3_pc_added
-11-29 15:15:14.997  2314  2584 I SBJMIC_E2E: shot phone_4_mic_on
-11-29 15:15:17.207  2314  2584 I SBJMIC_E2E: shot phone_5_muted
-11-29 15:15:19.747  2314  2584 I SBJMIC_E2E: shot phone_6_notification
+11-30 09:56:37.582  2415  2620 I SBJMIC_E2E: ask ok=true msg=null
+11-30 09:56:42.188  2415  2620 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง Wi-Fi reason=null
+11-30 09:56:54.188  2415  2620 I SBJMIC_E2E: after 12s detail=ต่อทาง Wi-Fi
+11-30 09:56:56.438  2415  2620 I SBJMIC_E2E: code=664239
+11-30 09:56:56.992  2415  2620 I SBJMIC_E2E: lookup p=FAKE-PC err=null
+11-30 09:57:01.325  2415  2620 I SBJMIC_E2E: connected=true status=🎤 FAKE-PC ได้ยินแล้ว detail=ต่อทาง อินเทอร์เน็ต reason=null
+11-30 09:57:16.334  2415  2620 I SBJMIC_E2E: after 15s detail=ต่อทาง อินเทอร์เน็ต
+11-30 09:57:22.706  2415  2620 I SBJMIC_E2E: wrongkey running=false reason=คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)
+11-30 09:57:29.873  2415  2620 I SBJMIC_E2E: source=7 privacySensitive=false
+11-30 09:57:30.017  2415  2620 I SBJMIC_E2E: paused=true status=🎤 FAKE-PC ได้ยินแล้ว why=แอปอื่นในมือถือกำลังใช้ไมค์
+11-30 09:57:30.519  2415  2620 I SBJMIC_E2E: other read=1600 silenced=false
+11-30 09:57:33.062  2415  2620 I SBJMIC_E2E: 2.5s after other stopped paused=true
+11-30 09:57:35.974  2415  2620 I SBJMIC_E2E: resumed=true connected=true running=true
+11-30 09:57:47.202  2415  2620 I SBJMIC_E2E: waiting status=ยังต่อ OFF-PC ไม่ได้ — ลองใหม่เองอยู่ running=true connected=false recordings=0
+11-30 09:57:56.853  6299  6318 I OTHERMIC: [t1796032676109] START src=7 sec=5 call=true gap=0
+11-30 09:57:57.074  6299  6318 I OTHERMIC: [t1796032676109] mode=3
+11-30 09:58:02.226  6299  6318 I OTHERMIC: [t1796032676109] R1 RESULT ticks=51 silenced=0 errors=0
+11-30 09:58:02.226  6299  6318 I OTHERMIC: [t1796032676109] DONE
+11-30 09:58:03.007  2415  2620 I SBJMIC_E2E: othermic: : [t1796032676109] START src=7 sec=5 call=true gap=0 | : [t1796032676109] mode=3 | : [t1796032676109] R1 RESULT ticks=51 silenced=0 errors=0 | : [t1796032676109] DONE
+11-30 09:58:06.444  2415  2620 I SBJMIC_E2E: g1 resumed=true
+11-30 09:58:15.344  6299  6673 I OTHERMIC: [t1796032695230] START src=6 sec=3 call=false gap=2500
+11-30 09:58:18.430  6299  6673 I OTHERMIC: [t1796032695230] R1 RESULT ticks=31 silenced=0 errors=0
+11-30 09:58:18.431  6299  6673 I OTHERMIC: [t1796032695230] GAP 2500
+11-30 09:58:23.993  6299  6673 I OTHERMIC: [t1796032695230] R2 RESULT ticks=31 silenced=0 errors=0
+11-30 09:58:23.993  6299  6673 I OTHERMIC: [t1796032695230] DONE
+11-30 09:58:24.689  2415  2620 I SBJMIC_E2E: othermic: : [t1796032695230] START src=6 sec=3 call=false gap=2500 | : [t1796032695230] R1 RESULT ticks=31 silenced=0 errors=0 | : [t1796032695230] GAP 2500 | : [t1796032695230] R2 RESULT ticks=31 silenced=0 errors=0 | : [t1796032695230] DONE
+11-30 09:58:24.690  2415  2620 I SBJMIC_E2E: g2 resumedInGap=false
+11-30 09:58:36.954  6299  6912 I OTHERMIC: [t1796032716840] START src=1 sec=4 call=false gap=0
+11-30 09:58:41.257  6299  6912 I OTHERMIC: [t1796032716840] R1 RESULT ticks=41 silenced=0 errors=0
+11-30 09:58:41.257  6299  6912 I OTHERMIC: [t1796032716840] DONE
+11-30 09:58:42.039  2415  2620 I SBJMIC_E2E: othermic: : [t1796032716840] START src=1 sec=4 call=false gap=0 | : [t1796032716840] R1 RESULT ticks=41 silenced=0 errors=0 | : [t1796032716840] DONE
+11-30 09:58:51.710  2415  2620 I SBJMIC_E2E: shot phone_1_first_open
+11-30 09:58:54.711  2415  2620 I SBJMIC_E2E: shot phone_2_first_open_scrolled
+11-30 09:58:59.964  2415  2620 I SBJMIC_E2E: shot phone_3_pc_added
+11-30 09:59:05.144  2415  2620 I SBJMIC_E2E: shot phone_4_mic_on
+11-30 09:59:07.424  2415  2620 I SBJMIC_E2E: shot phone_5_muted
+11-30 09:59:10.375  2415  2620 I SBJMIC_E2E: shot phone_7_paused_other_app
+11-30 09:59:12.755  2415  2620 I SBJMIC_E2E: shot phone_6_notification
