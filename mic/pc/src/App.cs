@@ -312,7 +312,7 @@ namespace SabaijaiMic
         public Engine Eng { get { return eng; } }
         Card banner, hero, phCard, chkCard, pairCard; Label bannerText; FlatBtn bannerBtn;
         Panel ring; Label kicker, stTitle, stSub; Meter meter; Pill viaPill, netPill;
-        PictureBox qr; CodeBoxes codeBox; Label codeSub, nameText, micState, brState; FlatBtn micBtn, themeBtn, gearBtn;
+        FlatBtn langBtn; PictureBox qr; CodeBoxes codeBox; Label codeSub, nameText, micState, brState; FlatBtn micBtn, themeBtn, gearBtn;
         FlowLayoutPanel phoneList; Toggle autoT; Label verLbl;
         string lastQr, lastPhones, bannerMode, note; bool reallyClose, hiddenStart; Icon icoIdle, icoOn, icoPause;
         int stState = -1;
@@ -483,10 +483,14 @@ namespace SabaijaiMic
             updBtn.Glyph = "refresh"; updBtn.Name = "updBtn";
             themeBtn = Btn(this, Theme.Dark ? T("สว่าง", "Light") : T("มืด", "Dark"), BtnKind.Ghost, W - Pad - 66 - 84, 14, 78, 30, (s, e) => SetLook(Theme.Dark ? "light" : "dark", null));
             themeBtn.Glyph = Theme.Dark ? "sun" : "moon"; themeBtn.Font = Theme.F(8.5f, FontStyle.Bold); themeBtn.Name = "themeBtn";
+            // v2.4: ปุ่มเปลี่ยนภาษาอยู่ข้างนอก (Arak ขอ) — บอกภาษาที่จะเปลี่ยนไป กดครั้งเดียว
+            langBtn = Btn(this, L.En ? "ไทย" : "English", BtnKind.Ghost, themeBtn.Left - 6 - 76, 14, 76, 30, (s, e) => SetLook(null, L.En ? "th" : "en"));
+            langBtn.Font = Theme.F(8.5f, FontStyle.Bold); langBtn.Name = "langBtn";
             var tip = new ToolTip();
+            tip.SetToolTip(langBtn, L.En ? "เปลี่ยนเป็นภาษาไทย" : "Switch to English");
             tip.SetToolTip(updBtn, T("เช็กอัปเดต", "Check for updates")); tip.SetToolTip(gearBtn, T("ตั้งค่า", "Settings"));
             tip.SetToolTip(themeBtn, Theme.Dark ? T("เปลี่ยนเป็นโหมดสว่าง", "Switch to light mode") : T("เปลี่ยนเป็นโหมดมืด", "Switch to dark mode"));
-            updMsg = Lbl(this, "", Theme.F(8.5f, FontStyle.Bold), Theme.GreenDark, themeBtn.Left - 268, 18, 260, 22, ContentAlignment.MiddleRight);
+            updMsg = Lbl(this, "", Theme.F(8.5f, FontStyle.Bold), Theme.GreenDark, langBtn.Left - 248, 18, 240, 22, ContentAlignment.MiddleRight);
 
             // ---- แถบแจ้ง (ติดตั้ง/อัปเดต) ----
             banner = NewCard(this, Pad, Top0, W - Pad * 2, 44); banner.Fill = Theme.AmberSoft; banner.Line = Color.Empty; banner.Visible = false;
@@ -701,6 +705,8 @@ namespace SabaijaiMic
             // หัว: สถานะเน็ต
             if (eng.RelayOk) netPill.Set(T("ออนไลน์", "Online"), Theme.GreenSoft, Theme.GreenDark, Theme.Green);
             else netPill.Set(T("ไม่มีเน็ต — ต่อได้เฉพาะ Wi-Fi / สาย USB", "Offline — Wi-Fi / USB only"), Theme.AmberSoft, Theme.Amber, Color.FromArgb(245, 158, 11));
+            // ข้อความผลเช็กอัปเดตอยู่ระหว่างป้ายเน็ตกับปุ่มภาษา ไม่ทับกัน
+            int ux = netPill.Right + 8; if (updMsg.Left != ux) { updMsg.Left = ux; updMsg.Width = Math.Max(40, langBtn.Left - 8 - ux); }
 
             // สถานะ
             var a = eng.Active;

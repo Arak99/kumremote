@@ -41,6 +41,9 @@ class UiShot {
     f.SetLook("light", "en"); f.Eng.Active = s; Pump(2500, 0.5f); Shot("ui_10_english_receiving.png");
     f.SetLook("dark", "en"); f.Eng.Active = null; Pump(1500, -1); Shot("ui_11_dark_english_idle.png");
     Console.WriteLine((f.Controls.Find("themeBtn", false).Length == 1 ? "PASS" : "FAIL") + " rebuilt after theme change");
+    Click("langBtn"); Pump(800, -1);
+    Console.WriteLine((L.En == false ? "PASS" : "FAIL") + " language button outside switches language");
+    Shot("ui_12_after_lang_button.png");
     f.SetLook("auto", "th"); Pump(500, -1);
     Environment.Exit(0);
   }
