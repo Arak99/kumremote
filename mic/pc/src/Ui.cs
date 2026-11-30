@@ -208,11 +208,11 @@ namespace SabaijaiMic
                         for (int i = 0; i < 8; i++) { double a = i * Math.PI / 4; float cs = (float)Math.Cos(a), sn = (float)Math.Sin(a); g.DrawLine(pen, P(12 + cs * 7, 12 + sn * 7), P(12 + cs * 9.5f, 12 + sn * 9.5f)); }
                         break;
                     case "moon":
-                        using (var path = new GraphicsPath())
+                        using (var outer = new GraphicsPath()) using (var inner = new GraphicsPath())
                         {
-                            path.AddArc(ox + 3 * s, oy + 3 * s, 18 * s, 18 * s, 300, 270);
-                            path.AddArc(ox + 9 * s, oy + 2 * s, 12 * s, 12 * s, 120, -150);
-                            path.CloseFigure(); g.DrawPath(pen, path);
+                            outer.AddEllipse(ox + 4 * s, oy + 4 * s, 16 * s, 16 * s);
+                            inner.AddEllipse(ox + 9.5f * s, oy + 1.5f * s, 13 * s, 13 * s);
+                            using (var rg = new Region(outer)) { rg.Exclude(inner); g.FillRegion(b, rg); }
                         }
                         break;
                     case "refresh":

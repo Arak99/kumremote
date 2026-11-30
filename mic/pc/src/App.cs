@@ -454,7 +454,7 @@ namespace SabaijaiMic
         {
             var c = new Card { Location = new Point(x, y), Size = new Size(w, h), Radius = 12, Fill = Theme.Card, Line = Theme.Border }; c.BackColor = parent.BackColor; parent.Controls.Add(c); return c;
         }
-        static Panel Line(Control parent, int x, int y, int w) { var l = new Panel { Location = new Point(x, y), Size = new Size(w, 1), BackColor = Theme.Border }; parent.Controls.Add(l); return l; }
+        static Panel Line(Control parent, int x, int y, int w) { var l = new Panel { Location = new Point(x, y), Size = new Size(w, 1), BackColor = Theme.Border }; parent.Controls.Add(l); l.BringToFront(); return l; }
 
         void Build()
         {
@@ -505,15 +505,14 @@ namespace SabaijaiMic
             Lbl(chkCard, T("ไมค์หลักของคอม", "PC default mic"), Theme.F(9f), Theme.Soft, 16, 4, 200, 30);
             micState = Lbl(chkCard, "", Theme.F(9f, FontStyle.Bold), Theme.GreenDark, LW - 16 - 250, 4, 250, 30, ContentAlignment.MiddleRight);
             micBtn = Btn(chkCard, T("ตั้งเป็นไมค์หลัก", "Make it default"), BtnKind.Link, LW - 16 - 120, 6, 120, 26, (s, e) => { try { AudioDevices.MakeCableDefaultMic(); tick = 0; } catch { } });
-            Line(chkCard, 16, 36, LW - 32);
             Lbl(chkCard, "Chrome / Edge", Theme.F(9f), Theme.Soft, 16, 38, 200, 30);
             brState = Lbl(chkCard, "", Theme.F(9f, FontStyle.Bold), Theme.GreenDark, LW - 16 - 300, 38, 300, 30, ContentAlignment.MiddleRight);
             brBtn = Btn(chkCard, T("แก้ให้", "Fix it"), BtnKind.Link, LW - 16 - 64, 40, 64, 26, (s, e) => FixBrowsers());
-            Line(chkCard, 16, 70, LW - 32);
             Lbl(chkCard, T("เปิดเองตอนเปิดคอม", "Start with Windows"), Theme.F(9f), Theme.Soft, 16, 72, 250, 30);
             autoT = new Toggle { Location = new Point(LW - 16 - 36, 78), Size = new Size(36, 20), BackColor = Theme.Card };
             autoT.Changed += (s, e) => { try { Installer.AutoStart = autoT.Checked; autoOn = autoT.Checked; } catch { } };
             chkCard.Controls.Add(autoT);
+            Line(chkCard, 16, 36, LW - 32); Line(chkCard, 16, 70, LW - 32);
 
             // ---- ขวา: เพิ่มมือถือเครื่องใหม่ ----
             pairCard = NewCard(this, RX, Top0, RW, HBody);
@@ -523,7 +522,7 @@ namespace SabaijaiMic
             qr.Click += (s, e) => ZoomQr(); tip.SetToolTip(qr, T("คลิกเพื่อขยายเต็มจอ", "Click to show full screen"));
             pairCard.Controls.Add(qr);
             Lbl(pairCard, T("คลิกที่ QR เพื่อขยาย", "Click the QR to enlarge"), Theme.F(7.5f), Theme.Faint, 16, 201, RW - 32, 14, ContentAlignment.MiddleCenter);
-            Lbl(pairCard, T("หรือพิมพ์รหัสในแอป (คนละที่ก็ได้)", "Or type this code in the app (works from anywhere)"), Theme.F(8.5f), Theme.Soft, 16, 222, RW - 32, 16);
+            Lbl(pairCard, T("หรือพิมพ์รหัสในแอป (คนละที่ก็ได้)", "Or type this code in the app"), Theme.F(8.5f), Theme.Soft, 16, 222, RW - 32, 16);
             codeBox = new CodeBoxes { Location = new Point(16, 244), Size = new Size(RW - 32, 38), BackColor = Theme.Card, Font = Theme.F(14f, FontStyle.Bold) }; pairCard.Controls.Add(codeBox);
             codeSub = Lbl(pairCard, "", Theme.F(8f), Theme.Faint, 16, 288, RW - 112, 18);
             Btn(pairCard, T("รหัสใหม่", "New code"), BtnKind.Link, RW - 16 - 80, 285, 80, 24, (s, e) => { eng.Code = null; eng.NewCode(); });
@@ -713,7 +712,7 @@ namespace SabaijaiMic
             {
                 SetText(kicker, T("พร้อมใช้งาน", "Ready"), rc);
                 SetText(stTitle, T("รอมือถือ", "Waiting for a phone"), Color.White);
-                SetText(stSub, T("เปิดแอป PhoneMic ในมือถือ แล้วแตะปุ่มไมค์ · ต่อได้ทั้ง Wi-Fi, สาย USB, คนละที่", "Open PhoneMic on the phone and tap the mic · Wi-Fi, USB or from anywhere"), Color.FromArgb(190, 215, 215));
+                SetText(stSub, T("เปิดแอป PhoneMic ในมือถือ แล้วแตะปุ่มไมค์ · ต่อได้ทั้ง Wi-Fi, สาย USB, คนละที่", "Open PhoneMic on the phone and tap the mic"), Color.FromArgb(190, 215, 215));
                 viaPill.Visible = false;
                 tray.Icon = icoIdle; tray.Text = T("PhoneMic: รอมือถือ", "PhoneMic: waiting for a phone");
             }
