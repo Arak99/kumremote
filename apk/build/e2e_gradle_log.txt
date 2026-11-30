@@ -4,8 +4,8 @@ Daemon will be stopped at the end of the build
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors
-> Task :app:generateDebugResValues
 > Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
@@ -20,14 +20,14 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :app:desugarDebugFileDependencies
 > Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:processDebugManifestForPackage
+> Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugStartupProfile
 > Task :app:mergeDebugJniLibFolders
-> Task :app:checkDebugDuplicateClasses
-> Task :app:mergeDebugNativeLibs NO-SOURCE
-> Task :app:processDebugManifestForPackage
 > Task :app:mergeLibDexDebug
+> Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
@@ -36,13 +36,13 @@ Daemon will be stopped at the end of the build
 > Task :app:checkDebugAndroidTestAarMetadata
 > Task :app:generateDebugAndroidTestResValues
 > Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:processDebugResources
 > Task :app:generateDebugAndroidTestResources
 > Task :app:mergeDebugAndroidTestResources
 > Task :app:processDebugAndroidTestManifest
 > Task :app:javaPreCompileDebugAndroidTest
-> Task :app:processDebugResources
-> Task :app:mergeDebugAndroidTestShaders
 > Task :app:processDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestShaders
 > Task :app:compileDebugAndroidTestShaders NO-SOURCE
 > Task :app:generateDebugAndroidTestAssets UP-TO-DATE
 > Task :app:mergeDebugAndroidTestAssets
@@ -50,18 +50,18 @@ Daemon will be stopped at the end of the build
 > Task :app:desugarDebugAndroidTestFileDependencies
 > Task :app:checkDebugAndroidTestDuplicateClasses
 > Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:mergeLibDexDebugAndroidTest
 > Task :app:mergeExtDexDebugAndroidTest
 > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
-> Task :app:mergeLibDexDebugAndroidTest
 > Task :app:validateSigningDebugAndroidTest
 > Task :app:writeDebugAndroidTestSigningConfigVersions
 > Task :fakemusic:preBuild UP-TO-DATE
 > Task :fakemusic:preDebugBuild UP-TO-DATE
 > Task :fakemusic:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :fakemusic:checkKotlinGradlePluginConfigurationErrors
-> Task :fakemusic:checkDebugAarMetadata
 > Task :fakemusic:generateDebugResValues
+> Task :fakemusic:checkDebugAarMetadata
 > Task :fakemusic:mapDebugSourceSetPaths
 > Task :fakemusic:generateDebugResources
 > Task :fakemusic:mergeDebugResources
@@ -71,8 +71,8 @@ Daemon will be stopped at the end of the build
 > Task :fakemusic:extractDeepLinksDebug
 > Task :fakemusic:processDebugMainManifest
 > Task :fakemusic:processDebugManifest
-> Task :fakemusic:processDebugManifestForPackage
 > Task :fakemusic:javaPreCompileDebug
+> Task :fakemusic:processDebugManifestForPackage
 > Task :fakemusic:mergeDebugShaders
 > Task :fakemusic:compileDebugShaders NO-SOURCE
 > Task :fakemusic:generateDebugAssets UP-TO-DATE
@@ -80,11 +80,11 @@ Daemon will be stopped at the end of the build
 > Task :fakemusic:compressDebugAssets
 > Task :fakemusic:desugarDebugFileDependencies
 > Task :fakemusic:checkDebugDuplicateClasses
-> Task :fakemusic:processDebugResources
 > Task :fakemusic:mergeDebugStartupProfile
-> Task :app:mergeExtDexDebug
+> Task :fakemusic:processDebugResources
 > Task :fakemusic:mergeExtDexDebug
 > Task :fakemusic:mergeLibDexDebug
+> Task :app:mergeExtDexDebug
 > Task :fakemusic:mergeDebugJniLibFolders
 > Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
@@ -122,7 +122,7 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796054934029.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796055630946.json
 
-BUILD SUCCESSFUL in 34s
+BUILD SUCCESSFUL in 30s
 97 actionable tasks: 97 executed
