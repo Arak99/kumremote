@@ -3,9 +3,12 @@
   KumVoice.parse(ข้อความ)  → { cmd, value } หรือ null ถ้าไม่เข้าใจ
   KumVoice.listen({ onInterim, onFinal, onError, onEnd })  → เริ่มฟัง (ใช้ระบบฟังเสียงของเบราว์เซอร์ ต้องต่อเน็ต)
   KumVoice.say(ข้อความ)  → ให้มือถือพูดตอบ
-  cmd: wake, sleep, shutdown, restart, status, stay, bright (value 10-100), brighter, dimmer, dim (value true/false), help
+  cmd: wake, sleep, shutdown, restart, status, stay, bright (value 10-100), brighter, dimmer, dim (value true/false), help,
+       music (value {q, where:'phone'|'pc'|''}), mctl (value next|pause|up|down), pcscr (value off|on|?), shot
   เพิ่มคำใหม่ได้ที่ WORDS ด้านล่าง (คำที่ฟังไม่ออก KumCom จะจดไว้ใน logs\voice_unheard.txt ให้ Claude มาเพิ่ม)
   ประวัติ: 1.0 (26/11/2026) เวอร์ชันแรก
+          1.6 (30/11/2026) เพลง: "เปิดเพลง ... (ที่คอม)" · เพลงต่อไป / หยุดเพลง / เสียงดังขึ้น / เบาลง (เล่นที่คอมร้าน)
+                           จอคอม: "ปิดจอคอม" / "เปิดจอ" / "จอคอมดับอยู่ไหม" · "ดูหน้าจอคอม" = ขอภาพหน้าจอ
           1.5 (30/11/2026) คำสั่ง รีสตาร์ท (restart / รีบูต / เปิดใหม่) · "อย่ารีสตาร์ท" = ยกเลิกที่ค้าง
           1.4 (28/11/2026) ประโยคปฏิเสธที่ไหนก็ได้ ("ยังไม่ต้องปิดเครื่อง", "อย่าปิดคอม", "อย่าเพิ่งหลับ") = ยกเลิกที่ค้าง ไม่ใช่สั่งปิด/หลับ
                            "ฝันดี ไปนอนแล้ว" (ไม่มีคำว่าคอม) = คุยเล่น ไม่ใช่สั่งคอมหลับ · "ยกเลิก" = ยกเลิกที่ค้าง
@@ -70,9 +73,34 @@
   }
   function clamp10(v) { return Math.max(10, Math.min(100, Math.round(v / 10) * 10)); }
 
+  // v1.6 เพลง/จอคอม — เช็กก่อนคำสั่งเดิม ("ปิดจอ" ≠ ปิดคอม, "เปิดเพลงที่คอม" ≠ เปิดคอม)
+  var PC_WHERE = /(ที่|บน|ใน|ของ)?(คอม(พิวเตอร์)?(ร้าน)?|ร้าน|ลำโพง(ร้าน)?)/;
+  function musicQuery(raw) {
+    return (raw || '').replace(/^\s*(ช่วย|ขอ)?\s*(เปิด|เล่น|ฟัง|หา|ค้น)?\s*(เพลง|ยูทูป|ยูทูบ|youtube|มิวสิค|music)\s*(ใน|ทาง|จาก)?\s*(ยูทูป|ยูทูบ|youtube)?(\s*มิวสิค|\s*music)?/i, '')
+      .replace(/(ที่|บน|ใน|ของ)\s*(คอม(พิวเตอร์)?\s*(ร้าน)?|ร้าน|ลำโพง\s*(ร้าน)?|มือถือ)/g, '').replace(/ลำโพงร้าน/g, '')
+      .replace(/(ให้)?\s*(หน่อย|ที|ครับ|ค่ะ|คะ|นะ|จ้า|จ้ะ)\s*$/g, '').replace(/(ให้)?\s*(หน่อย|ที|ครับ|ค่ะ|คะ|นะ|จ้า|จ้ะ)\s*$/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function media(t, raw) {
+    if (/(ไม่|อย่า|ห้าม)(ต้อง)?(เพิ่ง)?(ให้)?(ปิด|ดับ)(หน้า)?จอ/.test(t)) return { cmd: 'none' };
+    if (/(ปิด|ดับ)(หน้า)?จอ|จอดับเลย|ให้จอดับ/.test(t) && !QUESTION.test(t)) return { cmd: 'pcscr', value: 'off' };
+    if (/(@|ปลุก)(หน้า)?จอ|ให้จอติด|จอติดที/.test(t) && !QUESTION.test(t)) return { cmd: 'pcscr', value: 'on' };
+    if (/จอ/.test(t) && QUESTION.test(t) && /(ดับ|@|ติด|หรี่)/.test(t) && !/(สว่าง|แสง)/.test(t)) return { cmd: 'pcscr', value: '?' };
+    if (/((ดู|ส่อง|แคป|ขอ|ถ่าย)(ภาพ|รูป)?(หน้า)?จอ|ภาพหน้าจอ|รูปหน้าจอ|หน้าจอคอม(ตอนนี้)?(เป็นไง|เป็นยังไง|ทำอะไร))/.test(t)) return { cmd: 'shot' };
+    if (/(เพลงต่อไป|เพลงถัดไป|ข้ามเพลง|เปลี่ยนเพลง|nextsong|^next$|^ข้าม$|^ต่อไป$)/.test(t)) return { cmd: 'mctl', value: 'next' };
+    if (/(หยุดเพลง|พักเพลง|ปิดเพลง|หยุดเล่น|pause|^หยุด$|^หยุดก่อน$|^เล่นต่อ$|^@เพลงต่อ$|^เพลงต่อ$)/.test(t)) return { cmd: 'mctl', value: 'pause' };
+    if (/(ดังขึ้น|ดังอีก|ดังหน่อย|เพิ่มเสียง|เร่งเสียง|เสียงดัง)/.test(t)) return { cmd: 'mctl', value: 'up' };
+    if (/(เบาลง|เบาหน่อย|เบาอีก|ลดเสียง|เสียงเบา|เบาเสียง|หรี่เสียง)/.test(t)) return { cmd: 'mctl', value: 'down' };
+    if (/^(ช่วย|ขอ)?(@|เล่น|ฟัง|หา|ค้น)?(เพลง|ยูทูป|ยูทูบ|youtube|มิวสิค|music)/.test(t)) {
+      var rest = t.replace(/^(ช่วย|ขอ)?(@|เล่น|ฟัง|หา|ค้น)?/, '');
+      return { cmd: 'music', value: { q: musicQuery(raw), where: PC_WHERE.test(rest) ? 'pc' : /มือถือ/.test(t) ? 'phone' : '' } };
+    }
+    return null;
+  }
+
   function parse(raw) {
     var t = norm(raw);
     if (!t) return null;
+    var md = media(t, raw); if (md) return md.cmd === 'none' ? null : md;
     if (/(ไม่|อย่า|ห้าม)(ต้อง)?(เพิ่ง)?(ให้)?(คอม)?(ปิด|สลีป|หลับ|นอน|ชัตดาวน์|รีสตา|รีบู|restart)/.test(t)) return { cmd: 'stay' };   // v1.4: ปฏิเสธ = ยกเลิกที่ค้าง (แอปจะบอกถ้าไม่มีอะไรค้าง)
     if (/(ไม่|อย่า)(ต้อง)?(เพิ่ง)?ปลุก/.test(t)) return null;
     if (/ยกเลิก/.test(t)) return { cmd: 'stay' };
@@ -157,5 +185,5 @@
     } catch (e) {}
   }
 
-  window.KumVoice = { parse: parse, listen: listen, stop: stop, say: say, supported: !!Rec };
+  window.KumVoice = { parse: parse, musicQuery: musicQuery, listen: listen, stop: stop, say: say, supported: !!Rec };
 })();
