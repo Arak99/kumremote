@@ -34,9 +34,12 @@ object Proto {
     )
     private val PLAY = Regex("^\\s*(?:ช่วย\\s*|ขอ\\s*)?(?:เปิด|เล่น|ฟัง|หา|ขอ|play|put on)\\s*(?:เพลง|songs?|music|ยูทูป|ยูทูบ|youtube)?\\s*(?:ของ|by)?\\s*(.+)$", RegexOption.IGNORE_CASE)
 
+    /** ตัดชื่อที่เรียกนำหน้า ("สบายใจ เปิดเพลง…" → "เปิดเพลง…") */
+    fun dropName(raw: String) = raw.trim().replace(Regex("^(เฮ้|hey|ok|โอเค)?\\s*(สบายใจ|sabaijai|sabai jai)[\\s,]*", RegexOption.IGNORE_CASE), "").trim()
+
     /** คำสั่งง่ายๆ ที่รู้ได้ทันทีในเครื่อง (เร็ว ไม่ต้องใช้เน็ต) — ไม่รู้ = null แล้วค่อยถามผู้ช่วย */
     fun local(raw: String): Cmd? {
-        var s = raw.trim().replace(Regex("^(เฮ้|hey|ok|โอเค)?\\s*(สบายใจ|sabaijai|sabai jai)[\\s,]*", RegexOption.IGNORE_CASE), "")   // เรียกชื่อนำหน้า
+        var s = dropName(raw)   // เรียกชื่อนำหน้า
         if (s.isEmpty()) return null
         val where = when { PC.containsMatchIn(s) -> "pc"; PHONE.containsMatchIn(s) -> "phone"; else -> "" }
         s = s.replace(PC, " ").replace(PHONE, " ")

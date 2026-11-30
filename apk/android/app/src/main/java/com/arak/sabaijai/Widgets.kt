@@ -113,3 +113,20 @@ class ThemeIcon(ctx: Context) : View(ctx) {
         }
     }
 }
+
+/** ไอคอนลำโพง + ลบ/บวก (ปุ่มเบาลง/ดังขึ้น) — วาดเอง สีเดียวกับปุ่มอื่น ไม่ใช่อีโมจิสี */
+class VolIcon(ctx: Context, private val up: Boolean) : View(ctx) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    override fun onDraw(c: Canvas) {
+        val d = resources.displayMetrics.density; val cx = width / 2f - 4 * d; val cy = height / 2f
+        p.color = Ui.ink; p.style = Paint.Style.FILL
+        val path = Path()
+        path.moveTo(cx - 8 * d, cy - 3.5f * d); path.lineTo(cx - 4 * d, cy - 3.5f * d); path.lineTo(cx + 1 * d, cy - 8 * d)
+        path.lineTo(cx + 1 * d, cy + 8 * d); path.lineTo(cx - 4 * d, cy + 3.5f * d); path.lineTo(cx - 8 * d, cy + 3.5f * d); path.close()
+        c.drawPath(path, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f * d; p.strokeCap = Paint.Cap.ROUND
+        val x = cx + 9 * d
+        c.drawLine(x - 4 * d, cy, x + 4 * d, cy, p)
+        if (up) c.drawLine(x, cy - 4 * d, x, cy + 4 * d, p)
+    }
+}

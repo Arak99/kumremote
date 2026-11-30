@@ -38,6 +38,7 @@ class ProtoTest {
         assertNull(c("วันนี้อากาศเป็นยังไง")); assertNull(c("ช่วยหาว่าเพลงนี้ชื่ออะไร")); assertNull(c("")); assertNull(c("เปิด"))
         assertNull(c("สวัสดี")); assertNull(c("สบายใจเปิดเพลงให้ฟังหน่อย"))
         eq("สบายใจ เปิดเพลงคิดถึง", "play", "คิดถึง"); eq("สบายใจ หยุดเพลง", "pause")
+        assertEquals("เปิดเพลงให้ฟังหน่อย", Proto.dropName("สบายใจเปิดเพลงให้ฟังหน่อย")); assertEquals("next song", Proto.dropName("Hey Sabaijai, next song"))
     }
     @Test fun ai() {
         val x = Proto.fromAi("""{"do":"play","q":"คิดถึง bodyslam","where":"pc","say":"ok"}""")!!

@@ -65,7 +65,7 @@ class MainActivity : Activity() {
     private var visible = false
 
     // สถานะที่โชว์บนการ์ดใหญ่ (เก็บไว้ ตอนสร้างหน้าจอใหม่จะได้โชว์เหมือนเดิม)
-    private var stTitle = ""; private var stDetail = ""; private var stErr = false
+    private var stTitle = ""; private var stDetail = ""; private var stErr = false; private var stIdle = true
     private var listening = false; private var busy = false
     private var rec: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null; private var ttsReady = false; private var sayLater: String? = null
@@ -123,6 +123,11 @@ class MainActivity : Activity() {
             setOnClickListener { if (key != cur) pick(key) }
         })
     }
+    private fun vol(up: Boolean, desc: String, click: () -> Unit) = VolIcon(this, up).apply {
+        background = rounded(Ui.soft, 12); contentDescription = desc; isClickable = true
+        layoutParams = LinearLayout.LayoutParams(0, dp(46), 1f).apply { leftMargin = dp(3); rightMargin = dp(3) }
+        setOnClickListener { click() }
+    }
     private fun ctl(sym: String, desc: String, click: () -> Unit) = tv(sym, 20f, Ui.ink, 500).apply {
         gravity = Gravity.CENTER; minHeight = dp(46); background = rounded(Ui.soft, 12); contentDescription = desc
         layoutParams = LinearLayout.LayoutParams(0, dp(46), 1f).apply { leftMargin = dp(3); rightMargin = dp(3) }
@@ -131,6 +136,7 @@ class MainActivity : Activity() {
 
     private fun build() {
         L.load(this); Ui.apply(this); builtWith = look()
+        if (stIdle) idleText()   // เปลี่ยนภาษาแล้วข้อความแนะนำเปลี่ยนตาม
         window.statusBarColor = Ui.bg; window.navigationBarColor = Ui.bg
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = if (Ui.dark) 0 else (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or (if (Build.VERSION.SDK_INT >= 26) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0))
@@ -188,8 +194,8 @@ class MainActivity : Activity() {
         ppBtn = ctl("⏯", t("หยุด / เล่นต่อ", "Pause / play")) { exec(Cmd(if (store.nowWhere != "pc" && Player.playing(this)) "pause" else "resume"), false) }
         ctlBox.addView(prevBtn); ctlBox.addView(ppBtn)
         ctlBox.addView(ctl("⏭", t("เพลงต่อไป", "Next song")) { exec(Cmd("next"), false) })
-        ctlBox.addView(ctl("🔉", t("เสียงเบาลง", "Volume down")) { exec(Cmd("quieter"), false) })
-        ctlBox.addView(ctl("🔊", t("เสียงดังขึ้น", "Volume up")) { exec(Cmd("louder"), false) })
+        ctlBox.addView(vol(false, t("เสียงเบาลง", "Volume down")) { exec(Cmd("quieter"), false) })
+        ctlBox.addView(vol(true, t("เสียงดังขึ้น", "Volume up")) { exec(Cmd("louder"), false) })
         now.addView(ctlBox)
         root.addView(now)
 
@@ -271,10 +277,11 @@ class MainActivity : Activity() {
     private fun put(v: TextView, s: String) { if (v.text.toString() != s) v.text = s }
 
     /** โชว์สถานะบนการ์ดใหญ่ */
-    private fun show(title: String, detail: String, err: Boolean = false) { stTitle = title; stDetail = detail; stErr = err; paint() }
+    private fun show(title: String, detail: String, err: Boolean = false) { stTitle = title; stDetail = detail; stErr = err; stIdle = false; paint() }
     private fun idleText() {
+        stIdle = true
         stTitle = t("แตะไมค์แล้วพูดได้เลย", "Tap the mic and speak")
-        stDetail = t("เช่น “เปิดเพลงคิดถึง bodyslam” · “ต่อไป” · “เบาลง” · “…ที่คอม”", "e.g. “play Kid Tueng by Bodyslam” · “next” · “quieter” · “…on the PC”")
+        stDetail = t("เช่น “เปิดเพลงคิดถึง bodyslam”\n“ต่อไป” · “เบาลง” · “…ที่คอม”", "e.g. “play Kid Tueng by Bodyslam”\n“next” · “quieter” · “…on the PC”")
         stErr = false
     }
     private fun paint() {
@@ -360,10 +367,10 @@ class MainActivity : Activity() {
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> t("ฟังไม่ได้ — ไม่มีเน็ต", "Can't listen — no internet") to t("เช็กเน็ตแล้วลองใหม่ หรือพิมพ์สั่งแทน", "Check the internet and try again, or type instead")
                     SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> t("ยังไม่ได้อนุญาตไมค์", "Microphone not allowed") to t("แตะไมค์อีกครั้งแล้วกด \"อนุญาต\"", "Tap the mic again and choose \"Allow\"")
                     SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> t("ตัวฟังเสียงไม่ว่าง", "Speech recognizer is busy") to t("รอ 2 วินาทีแล้วแตะไมค์อีกครั้ง", "Wait 2 seconds and tap the mic again")
-                    SpeechRecognizer.ERROR_CLIENT -> { idleText(); stTitle to stDetail }
+                    SpeechRecognizer.ERROR_CLIENT -> { idleText(); paint(); return }
                     else -> t("ฟังไม่สำเร็จ", "Listening failed") to t("แตะไมค์แล้วลองใหม่ (รหัส $e) หรือพิมพ์สั่งแทน", "Tap the mic to try again (code $e), or type instead")
                 }
-                show(a, b, e != SpeechRecognizer.ERROR_CLIENT)
+                show(a, b, true)
             }
             override fun onResults(b: Bundle?) {
                 listening = false
@@ -422,12 +429,15 @@ class MainActivity : Activity() {
         }
         setBusy(true)
         show(t("กำลังคิด…", "Thinking…"), "“$text”")
+        val ask = Proto.dropName(text).ifEmpty { text }
         bg {
-            val c = try { Net.ask(topic, text, en()) } catch (e: Exception) { null }
+            var err = ""
+            val c = try { Net.ask(topic, ask, en()) } catch (e: Exception) { err = e.message ?: ""; null }
             h.post {
                 setBusy(false)
-                if (c == null) exec(Cmd("play", q = text.trim()), spoken, text)   // ผู้ช่วยไม่ตอบ → ลองหาเป็นชื่อเพลง
-                else exec(c, spoken, text)
+                if (c != null) exec(c, spoken, text)
+                else show(if (err == "busy") t("ผู้ช่วยถูกใช้ถี่เกินไป", "Assistant is busy") else t("ผู้ช่วยตอบไม่ได้ตอนนี้", "The assistant can't answer right now"),
+                    t("ลองใหม่อีกครั้ง หรือพูดว่า “เปิดเพลง …ชื่อเพลง”", "Try again, or say “play …song name”"), true)
             }
         }
     }
