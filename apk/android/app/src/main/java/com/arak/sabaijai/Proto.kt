@@ -1,11 +1,11 @@
 // Sabaijai (สบายใจ) — ส่วนคิดล้วนๆ (ไม่แตะหน้าจอ/เน็ต) ทดสอบได้ด้วย ProtoTest
 package com.arak.sabaijai
 
-/** คำสั่งหนึ่งอย่าง: what = play | pause | resume | next | prev | louder | quieter | answer | none */
+/** คำสั่งหนึ่งอย่าง: what = play | pause | resume | next | prev | louder | quieter | whatsong | restart | answer | none */
 data class Cmd(val what: String, val q: String = "", val where: String = "", val say: String = "")
 
 object Proto {
-    const val VERSION = "2.46"
+    const val VERSION = "2.47"
     const val RELAY = "https://sabaijai.arak-tattoo.workers.dev"
     const val PAGE = "https://arak99.github.io/kumremote/apk/"
     const val YTM = "com.google.android.apps.youtube.music"
@@ -29,6 +29,8 @@ object Proto {
         "resume" to Regex("^(เล่นต่อ|เปิดต่อ|ต่อเพลง|เล่นเพลงต่อ|เปิดเพลงต่อ|เปิดเพลง|เล่นเพลง|resume|continue|play|playmusic|resumemusic)$"),
         "next" to Regex("^(เพลง)?(ต่อไป|ถัดไป|หน้า|ข้าม|เปลี่ยน)(เพลง)?$|^(next|skip|nextsong|skipsong|skipthis)$"),
         "prev" to Regex("^(เพลง)?(ก่อนหน้า|ที่แล้ว|ย้อน|ย้อนกลับ|เมื่อกี้)(เพลง)?$|^(previous|back|previoussong|goback)$"),
+        "whatsong" to Regex("^(เพลง)?(นี้|นี่)?(ชื่อ|คือ)?(เพลง)?(อะไร|ไร)$|^(whatsong|whatsongisthis|whatsthissong|whatisthissong)$"),
+        "restart" to Regex("^(เริ่มใหม่|เล่นใหม่|ฟังใหม่|ย้อนต้นเพลง|ย้อนไปต้นเพลง|เริ่มเพลงใหม่)$|^(restart|startover|fromthestart|restartsong)$"),
         "louder" to Regex("^(เสียง|เพลง)?(ดังขึ้น|ดังอีก|ดังๆ|เพิ่มเสียง|เร่งเสียง|ดัง)(อีก|หน่อย)?$|^(louder|volumeup|turnitup|turnup)$"),
         "quieter" to Regex("^(เสียง|เพลง)?(เบาลง|เบาอีก|เบาๆ|ลดเสียง|เบา)(อีก|หน่อย)?$|^(quieter|volumedown|turnitdown|turndown|softer)$"),
     )

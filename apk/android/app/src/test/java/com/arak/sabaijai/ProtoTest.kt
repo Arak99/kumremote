@@ -17,6 +17,7 @@ class ProtoTest {
         eq("ต่อไป", "next"); eq("เพลงต่อไป", "next"); eq("เพลงถัดไปครับ", "next"); eq("ข้าม", "next"); eq("เปลี่ยนเพลง", "next"); eq("next", "next"); eq("Next song", "next")
         eq("ก่อนหน้า", "prev"); eq("เพลงที่แล้ว", "prev"); eq("ย้อนกลับ", "prev")
         eq("ดังขึ้น", "louder"); eq("เสียงดังขึ้นหน่อย", "louder"); eq("เพิ่มเสียง", "louder"); eq("ดังๆ", "louder"); eq("volume up", "louder")
+        eq("เพลงนี้ชื่ออะไร", "whatsong"); eq("นี่เพลงอะไรครับ", "whatsong"); eq("เริ่มเพลงใหม่", "restart"); eq("ย้อนไปต้นเพลง", "restart")
         eq("เบาลง", "quieter"); eq("เสียงเบาลงหน่อยครับ", "quieter"); eq("ลดเสียง", "quieter")
     }
     @Test fun play() {

@@ -18,6 +18,8 @@ class Store(ctx: Context) {
     var nowTitle: String get() = s("nowTitle", ""); set(v) = put("nowTitle", v)
     var nowWhere: String get() = s("nowWhere", ""); set(v) = put("nowWhere", v)
     var nowApp: String get() = s("nowApp", ""); set(v) = put("nowApp", v)
+    /** เล่นเพลงในมือถือด้วย: app = สบายใจเล่นเอง (ไม่เด้ง, v2.47) · ytm = เปิดใน YouTube Music */
+    var playWith: String get() = s("playWith", "app"); set(v) = put("playWith", v)
     /** ขอสิทธิ์แจ้งเตือนไปแล้วหรือยัง (ถามครั้งเดียว) */
     var askedNotif: Boolean get() = sp.getBoolean("askedNotif", false); set(v) = sp.edit().putBoolean("askedNotif", v).apply()
 }

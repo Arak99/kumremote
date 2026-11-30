@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     companion object {
         /** ใช้ในชุดทดสอบเท่านั้น */
         @Volatile var current: MainActivity? = null
+        const val APP = "Sabaijai"
         private const val RQ_MIC = 11; private const val RQ_NOTIF = 12; private const val RQ_SPEECH = 13
     }
     // ---------- ใช้ในชุดทดสอบ ----------
@@ -58,6 +59,8 @@ class MainActivity : Activity() {
     private lateinit var statusT: TextView; private lateinit var detailT: TextView; private lateinit var linkT: TextView
     private lateinit var nowT: TextView; private lateinit var nowSub: TextView; private lateinit var ctlBox: LinearLayout
     private lateinit var ppBtn: TextView; private lateinit var prevBtn: TextView
+    private lateinit var artV: ImageView; private lateinit var seek: android.widget.SeekBar; private lateinit var posT: TextView; private lateinit var durT: TextView
+    private var artShown = ""; private var seeking = false
     private lateinit var input: EditText
     private lateinit var verT: TextView; private lateinit var pcRowT: TextView; private lateinit var updRowT: TextView
     private var scroller: ScrollView? = null
@@ -182,16 +185,39 @@ class MainActivity : Activity() {
         val now = card()
         now.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(10), dp(12), 0)
-            addView(tv("♪", 20f, Ui.accent, 600).apply { gravity = Gravity.CENTER; background = rounded(Ui.soft, 10); layoutParams = LinearLayout.LayoutParams(dp(42), dp(42)) })
+            addView(android.widget.FrameLayout(this@MainActivity).apply {
+                background = rounded(Ui.soft, 10); layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)); clipToOutline = true
+                outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+                addView(tv("♪", 20f, Ui.accent, 600).apply { gravity = Gravity.CENTER }, android.widget.FrameLayout.LayoutParams(-1, -1))
+                artV = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+                addView(artV, android.widget.FrameLayout.LayoutParams(-1, -1))
+            })
             addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, 0, 0)
                 nowT = one(tv("", 14.5f, Ui.ink, 500)); nowSub = one(tv("", 12f, Ui.sub))
                 addView(nowT); addView(nowSub)
             }, flex())
         })
-        ctlBox = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(9), dp(10), dp(9), dp(12)) }
+        // แถบเวลาเพลง (จองที่ไว้เสมอ — ไม่มีเพลง/เล่นใน YouTube Music = จาง แตะไม่ได้)
+        now.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(6), dp(4), dp(12), 0)
+            posT = tv("0:00", 11.5f, Ui.faint).apply { minWidth = dp(40); gravity = Gravity.END }
+            seek = android.widget.SeekBar(this@MainActivity).apply {
+                max = 1000; contentDescription = t("ตำแหน่งในเพลง", "Song position")
+                progressTintList = android.content.res.ColorStateList.valueOf(Ui.accent); thumbTintList = android.content.res.ColorStateList.valueOf(Ui.accent)
+                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Ui.line)
+                setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(b: android.widget.SeekBar?, v: Int, user: Boolean) { if (user) put(posT, fmt(Music.dur() * v / 1000)) }
+                    override fun onStartTrackingTouch(b: android.widget.SeekBar?) { seeking = true }
+                    override fun onStopTrackingTouch(b: android.widget.SeekBar?) { seeking = false; Music.ctl?.seekTo(Music.dur() * (b?.progress ?: 0) / 1000) }
+                })
+            }
+            durT = tv("0:00", 11.5f, Ui.faint).apply { minWidth = dp(36) }
+            addView(posT); addView(seek, flex()); addView(durT)
+        })
+        ctlBox = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(9), dp(4), dp(9), dp(12)) }
         prevBtn = ctl("⏮\uFE0E", t("เพลงก่อนหน้า", "Previous song")) { exec(Cmd("prev"), false) }
-        ppBtn = ctl("⏯\uFE0E", t("หยุด / เล่นต่อ", "Pause / play")) { exec(Cmd(if (store.nowWhere != "pc" && Player.playing(this)) "pause" else "resume"), false) }
+        ppBtn = ctl("⏯\uFE0E", t("หยุด / เล่นต่อ", "Pause / play")) { exec(Cmd(if (store.nowWhere != "pc" && (Music.playing() || (!inApp() && Player.playing(this)))) "pause" else "resume"), false) }
         ctlBox.addView(prevBtn); ctlBox.addView(ppBtn)
         ctlBox.addView(ctl("⏭\uFE0E", t("เพลงต่อไป", "Next song")) { exec(Cmd("next"), false) })
         ctlBox.addView(vol(false, t("เสียงเบาลง", "Volume down")) { exec(Cmd("quieter"), false) })
@@ -220,6 +246,12 @@ class MainActivity : Activity() {
             setOnClickListener { pcDialog() }
             addView(one(tv(t("คอมร้าน (สั่ง \"…ที่คอม\" + ผู้ช่วย)", "Shop PC (\"…on the PC\" + assistant)"), 14f)), flex())
             pcRowT = one(tv("", 13f, Ui.accent, 500)).apply { setPadding(dp(10), 0, 0, 0) }; addView(pcRowT)
+        })
+        set.addView(divider())
+        set.addView(row().apply {
+            minimumHeight = dp(54); setPadding(dp(14), 0, dp(8), 0)
+            addView(one(tv(t("เพลงในมือถือเล่นด้วย", "Play phone music in"), 14f)), flex())
+            addView(segmented(listOf("app" to t("สบายใจ", "Sabaijai"), "ytm" to "YouTube Music"), store.playWith) { store.playWith = it; rebuild() })
         })
         set.addView(divider())
         set.addView(row().apply {
@@ -311,23 +343,48 @@ class MainActivity : Activity() {
         verT.contentDescription = if (on) t("อัปเดตแอปเป็นเวอร์ชัน $nv", "Update the app to version $nv") else t("เวอร์ชัน ${Proto.VERSION}", "Version ${Proto.VERSION}")
         put(updRowT, if (on) t("มีเวอร์ชันใหม่ v$nv — แตะเพื่ออัปเดต", "New version v$nv — tap to update") else t("เช็กอัปเดต", "Check for updates"))
     }
-    /** การ์ดเพลง: ชื่อ + ที่ไหน + สถานะเล่น/หยุด (เปลี่ยนข้อความเฉพาะตอนต่างจริง) */
+    private fun inApp() = store.nowWhere == "phone" && store.nowApp == APP
+    private fun fmt(ms: Long): String { val t = ms / 1000; return "%d:%02d".format(t / 60, t % 60) }
+    /** การ์ดเพลง: ปก + ชื่อ + ที่ไหน + เวลา (เปลี่ยนเฉพาะตอนต่างจริง ไม่ยืดหด) */
     private fun refreshNow(force: Boolean = false) {
         if (!::nowT.isInitialized) return
-        val title = store.nowTitle; val pc = store.nowWhere == "pc"
-        val playing = !pc && Player.playing(this)
+        val mine = inApp() && Music.active()
+        val title = if (mine) Music.title().ifEmpty { store.nowTitle } else store.nowTitle
+        if (mine && title.isNotEmpty() && title != store.nowTitle) store.nowTitle = title
+        val pc = store.nowWhere == "pc"
+        val playing = if (mine) Music.playing() else !pc && Player.playing(this)
         put(nowT, title.ifEmpty { t("ยังไม่มีเพลง", "Nothing playing yet") })
         put(nowSub, when {
             title.isEmpty() -> t("พูดหรือพิมพ์ชื่อเพลง แล้วเพลงจะเล่นเอง", "Say or type a song — it starts by itself")
             pc -> t("🖥️ คอมร้าน", "🖥️ Shop PC")
+            mine -> listOf(Music.artist(), if (Music.buffering()) t("กำลังโหลด…", "loading…") else if (playing) t("กำลังเล่น", "playing") else t("หยุดอยู่", "paused")).filter { it.isNotEmpty() }.joinToString(" · ")
             else -> "📱 " + t("มือถือ", "Phone") + " · " + store.nowApp.ifEmpty { "YouTube Music" } + " · " + (if (playing) t("กำลังเล่น", "playing") else t("หยุดอยู่", "paused"))
         })
-        put(ppBtn, if (pc) "⏯\uFE0E" else if (playing) "❚❚" else "▶\uFE0E")   // \uFE0E = แบบตัวหนังสือ ไม่ใช่อีโมจิสี
+        put(ppBtn, if (pc) "⏯\uFE0E" else if (playing) "❚❚" else "▶\uFE0E")
         val a = if (title.isEmpty()) 0.45f else 1f
         if (force || ctlBox.alpha != a) ctlBox.alpha = a
         prevBtn.alpha = if (pc) 0.35f else 1f   // คอมร้านย้อนเพลงไม่ได้
+        // เวลา
+        val d = if (mine) Music.dur() else 0L; val p = if (mine) Music.pos() else 0L
+        seek.isEnabled = mine && d > 0
+        val sa = if (seek.isEnabled) 1f else 0.4f
+        if (seek.alpha != sa) { seek.alpha = sa; posT.alpha = sa; durT.alpha = sa }
+        if (!seeking) { val v = if (d > 0) (p * 1000 / d).toInt() else 0; if (seek.progress != v) seek.progress = v; put(posT, fmt(p)) }
+        put(durT, if (d > 0) fmt(d) else "0:00")
+        // ปก (โหลดเบื้องหลัง เก็บไว้ในหน่วยความจำ)
+        val art = if (mine) Music.art() else ""
+        if (art != artShown) {
+            artShown = art
+            if (art.isEmpty()) artV.setImageDrawable(null)
+            else { val cached = covers[art]; if (cached != null) artV.setImageBitmap(cached) else { artV.setImageDrawable(null); loadCover(art) } }
+        }
     }
-    private val nowLoop = object : Runnable { override fun run() { if (visible) { refreshNow(); h.postDelayed(this, 1000) } } }
+    private val covers = HashMap<String, android.graphics.Bitmap>()
+    private fun loadCover(url: String) = Thread {
+        val bm = try { java.net.URL(url).openStream().use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+        if (bm != null) h.post { covers[url] = bm; if (artShown == url) artV.setImageBitmap(bm) }
+    }.start()
+    private val nowLoop = object : Runnable { override fun run() { if (visible) { refreshNow(); h.postDelayed(this, 500) } } }
 
     override fun onResume() {
         super.onResume(); visible = true; current = this
@@ -460,6 +517,48 @@ class MainActivity : Activity() {
 
     private fun phonePlay(q: String, said: String) {
         if (q.isBlank()) { phoneCtl("resume", false, said); return }
+        if (store.playWith == "app") { appPlay(q, said); return }
+        ytmPlay(q, said, "")
+    }
+
+    /** v2.47: สบายใจเล่นเอง — ไม่เด้งไปแอปอื่น · เล่นไม่ได้ = เปิด YouTube Music ให้แทน และบอกบนจอ */
+    private fun appPlay(q: String, said: String) {
+        setBusy(true)
+        show(t("กำลังหาเพลง…", "Finding the song…"), said + q)
+        bg {
+            com.arak.sabaijai.yt.Yt.init(this)
+            var list = try { com.arak.sabaijai.yt.Yt.search(q) } catch (e: Exception) { emptyList() }
+            if (list.isEmpty()) {   // ตัวค้นของ NewPipe ใช้ไม่ได้ → ใช้ตัวค้นเดิม
+                val f = try { Net.search(q) } catch (e: Exception) { null }
+                if (f != null) list = listOf(com.arak.sabaijai.yt.Track(f.first, f.second, "", 0, "https://i.ytimg.com/vi/${f.first}/hqdefault.jpg"))
+            }
+            h.post {
+                if (list.isEmpty()) { setBusy(false); show(t("หาเพลงไม่เจอ", "Song not found"), said + t("ลองพูดชื่อเพลงกับชื่อศิลปินอีกครั้ง", "Try the song and artist name again"), true); return@post }
+                val first = list[0]
+                show(t("กำลังเปิดเพลง…", "Starting the song…"), first.title + if (first.artist.isNotEmpty()) " · " + first.artist else "")
+                PlayerService.lastError = null
+                Music.play(this, first, emptyList()) { ok ->
+                    if (!ok) { setBusy(false); ytmPlay(q, said, t("เครื่องเล่นของสบายใจไม่พร้อม เลยเปิด YouTube Music แทน", "Sabaijai's player isn't ready, so YouTube Music was opened")); return@play }
+                    store.nowTitle = first.title; store.nowWhere = "phone"; store.nowApp = APP; Player.cancel(this)
+                    refreshNow(true)
+                    waitStart(first, q, said, System.currentTimeMillis())
+                }
+            }
+        }
+    }
+    /** รอจนเสียงออกจริง (ไม่เกิน 20 วิ) — ไม่ออก = เปิดใน YouTube Music แทน */
+    private fun waitStart(tr: com.arak.sabaijai.yt.Track, q: String, said: String, t0: Long) {
+        when {
+            Music.playing() -> { setBusy(false); show(t("เปิดเพลงแล้ว", "Playing"), tr.title + (if (tr.artist.isNotEmpty()) " · " + tr.artist else "") + t(" · เล่นในสบายใจ", " · in Sabaijai")) }
+            PlayerService.lastError != null || System.currentTimeMillis() - t0 > 20000 -> {
+                setBusy(false); Music.ctl?.stop()
+                ytmPlay(q, said, t("เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน", "Couldn't play in Sabaijai (YouTube may have changed), so YouTube Music was opened"))
+            }
+            else -> h.postDelayed({ waitStart(tr, q, said, t0) }, 300)
+        }
+    }
+
+    private fun ytmPlay(q: String, said: String, why: String) {
         setBusy(true)
         show(t("กำลังหาเพลง…", "Finding the song…"), said + q)
         bg {
@@ -471,7 +570,8 @@ class MainActivity : Activity() {
                 val title = found?.second?.ifEmpty { q } ?: q
                 val appName = if (app == "browser") t("เบราว์เซอร์", "browser") else app
                 store.nowTitle = title; store.nowWhere = "phone"; store.nowApp = appName
-                show(t("เปิดเพลงแล้ว", "Playing"), "$title · $appName" + if (found == null) t(" (ให้แอปเพลงค้นเอง)", " (searched by the music app)") else "")
+                if (why.isNotEmpty()) show(t("เปิดใน YouTube Music แทน", "Opened in YouTube Music instead"), why, true)
+                else show(t("เปิดเพลงแล้ว", "Playing"), "$title · $appName" + if (found == null) t(" (ให้แอปเพลงค้นเอง)", " (searched by the music app)") else "")
                 refreshNow()
                 askNotifOnce(); Player.notify(this, title)
             }
@@ -481,6 +581,24 @@ class MainActivity : Activity() {
     private fun phoneCtl(what: String, spoken: Boolean, said: String) {
         // พูดเสร็จ ตัวฟังเพิ่งคืนเสียงให้แอปเพลง → รอนิดหนึ่งก่อนกดปุ่ม ไม่งั้นแอปเพลงอาจเล่นต่อเองทับคำสั่งหยุด
         h.postDelayed({
+            val c = Music.ctl
+            if (inApp() && c != null && Music.active()) {
+                val m: Pair<String, String> = when (what) {
+                    "pause" -> { c.pause(); t("หยุดเพลงแล้ว ⏸", "Paused ⏸") to t("พูด \"เล่นต่อ\" หรือแตะ ▶ เพื่อเล่นต่อ", "Say \"resume\" or tap ▶ to continue") }
+                    "resume" -> { c.play(); t("เล่นต่อแล้ว ▶", "Playing ▶") to Music.title() }
+                    "next" -> { c.seekToNextMediaItem(); c.play(); t("เพลงต่อไป ⏭", "Next song ⏭") to "" }
+                    "prev" -> { if (c.currentPosition > 4000 || !c.hasPreviousMediaItem()) c.seekTo(0) else c.seekToPreviousMediaItem(); c.play(); t("เพลงก่อนหน้า ⏮", "Previous song ⏮") to "" }
+                    "restart" -> { c.seekTo(0); c.play(); t("เริ่มเพลงใหม่ ⏮", "From the start ⏮") to Music.title() }
+                    "whatsong" -> { val n = Music.title() + (if (Music.artist().isNotEmpty()) " · " + Music.artist() else ""); speak(n); t("เพลงนี้คือ", "This song is") to n }
+                    "louder" -> { val v = Player.volume(this, true); t("เสียงดังขึ้น 🔊", "Louder 🔊") to t("ระดับเสียงเพลง $v%", "Music volume $v%") }
+                    "quieter" -> { val v = Player.volume(this, false); t("เสียงเบาลง 🔉", "Quieter 🔉") to t("ระดับเสียงเพลง $v%", "Music volume $v%") }
+                    else -> t("ไม่แน่ใจว่าให้ทำอะไร", "Not sure what you want") to said
+                }
+                show(m.first, said + m.second)
+                h.postDelayed({ refreshNow(); if (what == "next" || what == "prev") put(detailT, said + Music.title()) }, 900)
+                return@postDelayed
+            }
+            if (what == "whatsong" || what == "restart") { show(t("ทำได้เฉพาะเพลงที่สบายใจเล่นเอง", "Only for songs Sabaijai plays itself"), said + store.nowTitle, true); return@postDelayed }
             val msg: Pair<String, String> = when (what) {
                 "pause" -> { Player.key(this, KeyEvent.KEYCODE_MEDIA_PAUSE); t("หยุดเพลงแล้ว ⏸", "Paused ⏸") to t("พูด \"เล่นต่อ\" หรือแตะ ▶ เพื่อเล่นต่อ", "Say \"resume\" or tap ▶ to continue") }
                 "resume" -> { Player.key(this, KeyEvent.KEYCODE_MEDIA_PLAY); t("เล่นต่อแล้ว ▶", "Playing ▶") to store.nowTitle }
@@ -500,7 +618,7 @@ class MainActivity : Activity() {
         val topic = store.topic
         if (topic.isEmpty()) { show(t("ยังไม่ได้เชื่อมคอมร้าน", "Shop PC not linked"), t("ดูวิธีเชื่อมที่ ตั้งค่า › คอมร้าน", "See Settings › Shop PC to link it"), true); return }
         if (c.what == "prev") { show(t("คอมร้านย้อนเพลงไม่ได้", "The PC can't go back a song"), t("ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง", "On the PC you can: play, pause, next, louder, quieter"), true); return }
-        val msg = Proto.pcText(c) ?: return
+        val msg = Proto.pcText(c) ?: run { show(t("คอมร้านทำคำสั่งนี้ไม่ได้", "The PC can't do this"), t("ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง", "On the PC you can: play, pause, next, louder, quieter"), true); return }
         setBusy(true)
         val what = when (c.what) { "play" -> t("เปิด \"${c.q}\" ที่คอมร้าน", "Play \"${c.q}\" on the PC"); "next" -> t("เพลงต่อไปที่คอม", "Next song on the PC"); "pause", "resume" -> t("หยุด/เล่นต่อที่คอม", "Pause/play on the PC"); "louder" -> t("ดังขึ้นที่คอม", "Louder on the PC"); else -> t("เบาลงที่คอม", "Quieter on the PC") }
         show(t("ส่งไปคอมร้านแล้ว — รอคอมตอบ…", "Sent to the shop PC — waiting…"), said + what)
