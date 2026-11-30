@@ -1,0 +1,111 @@
+# แอป Android สบายใจ — สร้าง, ทดสอบในเครื่องจำลอง (YouTube จริง + Gemini จริง + YouTube Music ปลอม + คอมร้านปลอม), แล้วเอาไฟล์ใส่ apk/ ให้โหลดได้
+name: app-build
+on:
+  push:
+    branches: [main]
+    paths: ["apk/android/**", ".github/workflows/app.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: app-build, cancel-in-progress: false }
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: build
+        shell: bash
+        run: |
+          mkdir -p out
+          set -o pipefail
+          gradle -p apk/android --no-daemon :app:testReleaseUnitTest :app:assembleRelease 2>&1 | tee out/app_build_log.txt
+          V=$(grep -oP 'versionName = "\K[^"]+' apk/android/app/build.gradle.kts)
+          cp apk/android/app/build/outputs/apk/release/app-release.apk "out/Sabaijai_v$V.apk"
+          for f in apk/android/app/build/test-results/testReleaseUnitTest/*.xml; do cat "$f"; done > out/app_unit_tests.txt || true
+          echo "relay: $(curl -s https://sabaijai.arak-tattoo.workers.dev/health)" >> out/app_build_log.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: app, path: out/ }
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: build + fake pc
+        run: |
+          mkdir -p out
+          echo "TOPIC=sbje2e_${{ github.run_id }}x" >> $GITHUB_ENV
+          echo "DEAD=sbjdead_${{ github.run_id }}x" >> $GITHUB_ENV
+          R=https://sabaijai.arak-tattoo.workers.dev
+          curl -s -X POST --data-binary "e2e start" $R/t/sbje2e_${{ github.run_id }}x/pub; echo
+          curl -s -X POST --data-binary "e2e start" $R/t/sbjdead_${{ github.run_id }}x/pub; echo
+          curl -s $R/health | tee out/e2e_relay_health.txt; echo
+          nohup node apk/android/fake_pc.mjs sbje2e_${{ github.run_id }}x 1500 > out/e2e_fake_pc_log.txt 2>&1 &
+          gradle -p apk/android --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :fakemusic:assembleDebug > out/e2e_gradle_log.txt 2>&1 || (tail -60 out/e2e_gradle_log.txt; exit 1)
+      - name: emulator test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
+          profile: pixel_6
+          disable-animations: true
+          script: bash apk/android/e2e.sh
+      - if: always()
+        run: sleep 2; cat out/e2e_fake_pc_log.txt | tail -30
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: e2e, path: out/ }
+  publish:
+    needs: [android, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 50 }
+      - uses: actions/download-artifact@v4
+        with: { path: art }
+      - name: commit results
+        shell: bash
+        run: |
+          git config user.name "app-build"; git config user.email "actions@users.noreply.github.com"
+          put() {
+            mkdir -p apk/build
+            rm -f apk/build/*.txt apk/build/*.png
+            cp art/*/*.txt apk/build/ 2>/dev/null || true
+            cp art/*/*.png apk/build/ 2>/dev/null || true
+            echo "android=${{ needs.android.result }} e2e=${{ needs.e2e.result }} run=${{ github.run_id }} sha=${{ github.sha }}" > apk/build/result.txt
+            # ปล่อยให้โหลด/อัปเดตเฉพาะเมื่อสร้างผ่าน และทดสอบในเครื่องจำลองไม่มี FAIL
+            if [ "${{ needs.android.result }}" = "success" ] && grep -q "^OK (" art/e2e/e2e_instrument.txt 2>/dev/null; then
+              V=$(grep -oP 'versionName = "\K[^"]+' apk/android/app/build.gradle.kts)
+              rm -f apk/*.apk; cp art/app/*.apk apk/
+              cp apk/android/app/src/main/assets/CHANGELOG.md apk/CHANGELOG.md
+              echo "{\"android\":\"$V\"}" > apk/version.json
+              echo "released v$V" >> apk/build/result.txt
+            else
+              echo "NOT released (build or e2e failed)" >> apk/build/result.txt
+            fi
+            git add apk
+            git commit -q -m "แอป Android สบายใจ: ไฟล์ที่สร้างเสร็จ + ผลทดสอบ (${{ github.sha }})" || return 0
+          }
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main && git reset -q --hard origin/main && put && git push -q origin HEAD:main && { ok=1; break; }
+            sleep $((i * 4))
+          done
+          [ "$ok" = 1 ] || { echo "ส่งผลกลับเข้า repo ไม่สำเร็จ"; exit 1; }

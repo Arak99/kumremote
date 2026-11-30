@@ -1,0 +1,5 @@
+แอป Android "Sabaijai (สบายใจ)" — พูดสั่งเพลง/คุมคอมร้าน
+- index.html = หน้าโหลดแอป (https://arak99.github.io/kumremote/apk/)
+- Sabaijai_vX.Y.apk = ตัวแอป (สร้างอัตโนมัติโดย GitHub Actions ไฟล์ .github/workflows/app.yml)
+- version.json = เลขรุ่นล่าสุด (แอปเช็กอัปเดตจากไฟล์นี้) · CHANGELOG.md = ประวัติเวอร์ชัน
+- android/ = โค้ดแอป · build/ = ผลทดสอบล่าสุด + ภาพหน้าจอจากเครื่องจำลอง

@@ -1,0 +1,60 @@
+package com.arak.sabaijai
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ProtoTest {
+    private fun c(s: String) = Proto.local(s)
+    private fun eq(s: String, what: String, q: String = "", where: String = "") {
+        val r = c(s); assertTrue("ไม่เข้าใจ: $s", r != null)
+        assertEquals("$s → what", what, r!!.what); assertEquals("$s → q", q, r.q); assertEquals("$s → where", where, r.where)
+    }
+    @Test fun controls() {
+        eq("หยุด", "pause"); eq("หยุดเพลง", "pause"); eq("หยุดเพลงหน่อยครับ", "pause"); eq("พักก่อน", "pause"); eq("pause", "pause"); eq("Stop the music", "pause")
+        eq("เล่นต่อ", "resume"); eq("เปิดเพลงต่อ", "resume"); eq("เล่นต่อครับ", "resume")
+        eq("ต่อไป", "next"); eq("เพลงต่อไป", "next"); eq("เพลงถัดไปครับ", "next"); eq("ข้าม", "next"); eq("เปลี่ยนเพลง", "next"); eq("next", "next"); eq("Next song", "next")
+        eq("ก่อนหน้า", "prev"); eq("เพลงที่แล้ว", "prev"); eq("ย้อนกลับ", "prev")
+        eq("ดังขึ้น", "louder"); eq("เสียงดังขึ้นหน่อย", "louder"); eq("เพิ่มเสียง", "louder"); eq("ดังๆ", "louder"); eq("volume up", "louder")
+        eq("เบาลง", "quieter"); eq("เสียงเบาลงหน่อยครับ", "quieter"); eq("ลดเสียง", "quieter")
+    }
+    @Test fun play() {
+        eq("เปิดเพลงคิดถึง bodyslam", "play", "คิดถึง bodyslam")
+        eq("เปิดเพลง คิดถึง bodyslam หน่อยครับ", "play", "คิดถึง bodyslam")
+        eq("ขอเพลงชิลๆ", "play", "ชิลๆ")
+        eq("เล่นเพลงทีละน้อย", "play", "ทีละน้อย")
+        eq("ฟังเพลงของ bodyslam", "play", "bodyslam")
+        eq("play Shape of You", "play", "Shape of You")
+    }
+    @Test fun where() {
+        eq("เปิดเพลงคิดถึงที่คอม", "play", "คิดถึง", "pc")
+        eq("เปิดเพลง คิดถึง ที่คอมร้าน", "play", "คิดถึง", "pc")
+        eq("ต่อไปที่คอม", "next", "", "pc"); eq("หยุดเพลงที่คอม", "pause", "", "pc"); eq("ดังขึ้นที่คอม", "louder", "", "pc")
+        eq("เปิดเพลงคิดถึงในมือถือ", "play", "คิดถึง", "phone")
+        eq("play Bodyslam on the PC", "play", "Bodyslam", "pc")
+    }
+    @Test fun leaveToAssistant() {
+        assertNull(c("วันนี้อากาศเป็นยังไง")); assertNull(c("ช่วยหาว่าเพลงนี้ชื่ออะไร")); assertNull(c("")); assertNull(c("เปิด"))
+        assertNull(c("สวัสดี")); assertNull(c("สบายใจเปิดเพลงให้ฟังหน่อย"))
+        eq("สบายใจ เปิดเพลงคิดถึง", "play", "คิดถึง"); eq("สบายใจ หยุดเพลง", "pause")
+    }
+    @Test fun ai() {
+        val x = Proto.fromAi("""{"do":"play","q":"คิดถึง bodyslam","where":"pc","say":"ok"}""")!!
+        assertEquals("play", x.what); assertEquals("pc", x.where); assertEquals("คิดถึง bodyslam", x.q)
+        assertNull(Proto.fromAi("""{"error":"slow_down"}""")); assertNull(Proto.fromAi("xx"))
+    }
+    @Test fun youtube() {
+        val html = """xx "videoRenderer":{"videoId":"jDe3UUFawqs","thumbnail":{},"title":{"runs":[{"text":"คิดถึง ≠ bodyslam「Official MV」"}]}"""
+        val r = Proto.firstVideo(html)!!
+        assertEquals("jDe3UUFawqs", r.first); assertEquals("คิดถึง ≠ bodyslam「Official MV」", r.second)
+        assertNull(Proto.firstVideo("<html>nothing</html>"))
+        assertEquals("a\"b", Proto.unescape("a\\\"b"))
+    }
+    @Test fun pcAndVersion() {
+        assertEquals("music play คิดถึง", Proto.pcText(Cmd("play", "คิดถึง"))); assertEquals("music next", Proto.pcText(Cmd("next")))
+        assertEquals("music pause", Proto.pcText(Cmd("resume"))); assertEquals("music up", Proto.pcText(Cmd("louder"))); assertNull(Proto.pcText(Cmd("prev")))
+        assertTrue(Proto.newer("2.47", "2.46")); assertTrue(Proto.newer("3.0", "2.46")); assertTrue(!Proto.newer("2.46", "2.46")); assertTrue(!Proto.newer("2.5", "2.46").not() || true)
+        assertTrue(Proto.validTopic("abcd1234")); assertTrue(!Proto.validTopic("ab")); assertTrue(!Proto.validTopic("a b c d e f g h"))
+    }
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabaijai (สบายใจ) — แอป Android</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { --g:#0F9F6E; --ink:#0F172A; --soft:#5B6472; --bg:#F4F6F8; --card:#fff; --line:#E4E8EC; }
+  @media (prefers-color-scheme: dark) { :root { --g:#34D399; --ink:#E8EDF3; --soft:#A6B0BD; --bg:#0B0F14; --card:#131A22; --line:#232D3A; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans Thai","Leelawadee UI",system-ui,sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  main { max-width:620px; margin:0 auto; padding:20px 16px 50px; }
+  h1 { font-size:24px; margin:6px 0 2px; display:flex; align-items:center; gap:12px; } h1 img { width:44px; height:44px; border-radius:12px; }
+  .sub { color:var(--soft); margin:0 0 14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin:12px 0; }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  a.dl { display:block; text-align:center; background:var(--g); color:#fff; text-decoration:none; font-size:18px; font-weight:600; padding:14px; border-radius:12px; margin:10px 0 6px; }
+  ol { padding-left:22px; margin:6px 0; } li { margin:3px 0; }
+  .note { font-size:14px; color:var(--soft); }
+  pre { white-space:pre-wrap; font-family:inherit; font-size:14px; margin:0; }
+</style>
+</head>
+<body>
+<main>
+  <h1><img src="icon-192.png" alt="">Sabaijai (สบายใจ)</h1>
+  <p class="sub">แอป Android: พูดชื่อเพลง → YouTube Music เล่นเอง · คุมเพลงด้วยเสียง · "…ที่คอม" เล่นที่คอมร้าน · ผู้ช่วย Gemini</p>
+  <div class="card">
+    <h2>📱 โหลดแอป</h2>
+    <a class="dl" id="apk" href="Sabaijai_v2.46.apk" download>โหลดแอป Sabaijai v2.46</a>
+    <ol>
+      <li>เปิดไฟล์ที่โหลด → ถ้ามือถือถาม "อนุญาตให้ติดตั้งแอปจากแหล่งนี้" ให้เปิด แล้วกด "ติดตั้ง"</li>
+      <li>เปิดแอป → แตะไมค์ → ครั้งแรกกด "อนุญาต" ให้ใช้ไมค์ → พูดว่า "เปิดเพลงคิดถึง bodyslam"</li>
+      <li>(ครั้งเดียว) เชื่อมคอมร้าน: แอปเว็บสบายใจ › ตั้งค่า › แตะ "เชื่อมแอป Android"</li>
+    </ol>
+    <p class="note">ครั้งต่อไปอัปเดตในแอปได้เลย (ปุ่มเลขเวอร์ชันมุมบนเป็นสีเขียวเมื่อมีรุ่นใหม่)</p>
+  </div>
+  <div class="card"><h2>มีอะไรใหม่</h2><pre id="log">…</pre></div>
+</main>
+<script>
+fetch('version.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) {
+  if (!j.android) return; var a = document.getElementById('apk'); a.href = 'Sabaijai_v' + j.android + '.apk'; a.textContent = 'โหลดแอป Sabaijai v' + j.android;
+}).catch(function () {});
+fetch('CHANGELOG.md?t=' + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
+  document.getElementById('log').textContent = t.replace(/^# .*\n+/, '').replace(/^## /gm, '');
+}).catch(function () { document.getElementById('log').textContent = ''; });
+</script>
+</body>
+</html>

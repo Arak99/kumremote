@@ -109,7 +109,9 @@ const B64 = fs.readFileSync('/tmp/fake_shot.jpg').toString('base64'), half = Mat
     // v2.45 ข้อความจริงจากคอม
     await p.click('#bPc'); await p.waitForTimeout(200); await p.click('#bScr'); await p.waitForTimeout(150);
     await inject(p, '🔆 จอคอมติดกลับเอง — จอรุ่นนี้ปลุกตัวเองหลังดับ (แก้ได้ที่เมนูของจอ: ปิด "ค้นหาสัญญาณเอง / Auto Source")'); await p.waitForTimeout(150);
-    ok((await tx(p, '#pcScrSt')) === 'จอติดกลับเอง' && /Auto Source/.test(await tx(p, '#note')), 'screen bounced back → told honestly: [' + await tx(p, '#pcScrSt') + '] ' + JSON.stringify(await p.evaluate(() => [state, stateSince, pcScr, Date.now()/1000])) + ' ' + await tx(p, '#note'));
+    ok((await tx(p, '#pcScrSt')) === 'มีคนใช้คอมอยู่' && /น่าจะมีคนใช้คอมอยู่/.test(await tx(p, '#note')) && !/Auto Source/.test(await tx(p, '#note')), 'screen bounced back → told honestly: [' + await tx(p, '#pcScrSt') + '] ' + JSON.stringify(await p.evaluate(() => [state, stateSince, pcScr, Date.now()/1000])) + ' ' + await tx(p, '#note'));
+    await inject(p, '🔆 จอคอมติดกลับ — มีคนใช้คอมอยู่ จอเลยติด'); await p.waitForTimeout(150);
+    ok((await tx(p, '#pcScrSt')) === 'มีคนใช้คอมอยู่' && (await tx(p, '#note')) === 'มีคนใช้คอมอยู่ จอเลยติด', 'v2.46 new KumPad says someone is using the PC: ' + await tx(p, '#note'));
     await p.click('#bShot'); await p.waitForTimeout(150);
     await inject(p, '🖥️⚠ RUBY_PC ทำคำสั่งนี้ไม่ได้: ยังไม่มีใครล็อกอินคอม — ล็อกอินที่ร้านก่อน'); await p.waitForTimeout(150);
     ok(/ล็อกอินที่ร้านก่อน/.test(await tx(p, '#note')) && (await tx(p, '#shotAt')) === 'ทำไม่ได้' && !(await p.evaluate(() => document.getElementById('shotBox').classList.contains('busy'))), 'PC cannot do it → stop waiting + reason: ' + await tx(p, '#note'));

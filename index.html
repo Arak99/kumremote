@@ -33,6 +33,8 @@
     2.10 (27/11/2026) เลือก "ใช้ตาในรูป" ได้ (ตัวละครที่มีตาอยู่แล้ว ตาจะไม่ขยับ) · ติ๊กตอนครอบรูป หรือกดปุ่มสลับในหน้าวาด (ต้อง KumWake v2.6)
     2.11 (27/11/2026) ตาจากรูปที่ขยับได้: ลากกรอบครอบตาในรูป (🔲 กรอบตา) แล้วบอร์ดจะตัดตาไปกะพริบ/เลื่อนมองเอง · หน้าครอบรูปเลือกโหมดตาได้ 3 แบบ (ต้อง KumWake v2.8)
     2.12 (27/11/2026) ทำตัวละครจากรูปให้ดีขึ้น: หน้าครอบรูปจัดตัวละครเต็มกรอบให้เอง · สีแต่ละช่องคมขึ้น (ใช้สีที่พบมากสุด ไม่เลอะที่ขอบ) · ลบพื้นหลังได้ดีขึ้น
+    2.46 (30/11/2026) แอป Android สบายใจ (รุ่นทดลอง): ตั้งค่า → แอป → "📱 แอป Android" — ยังไม่มีแอป = ไปหน้าโหลด, มีแล้ว = เชื่อมคอมร้านให้แอปในแตะเดียว
+                     จอคอมติดกลับหลังสั่งดับ: บอก "มีคนใช้คอมอยู่ จอเลยติด" (คอมรุ่นใหม่บอกแน่ชัด · รุ่นเดิมบอกว่า "น่าจะมีคนใช้คอมอยู่") แทนเรื่อง Auto Source
     2.45 (30/11/2026) ใช้กับตัวบนคอมจริง (KumCom v2.15 + KumPad v1.5): ข้อความสถานะจอจากคอมไม่ขึ้นในรายการ/ไม่เปลี่ยนสถานะคอม,
                      "จอคอมติดกลับเอง" (จอร้านปลุกตัวเองหลังดับ) บอกตรงๆ, คอมทำคำสั่งไม่ได้ (🖥️⚠) = หยุดรอแล้วบอกเหตุผล
     2.44 (30/11/2026) ปุ่ม "คอมร้าน" บนหัวแอป (รูปจอคอม แทนรูปเมาส์ · มีในธีมซากุระด้วย) รวม: จอคอม ปิด/เปิด + สถานะจอ,
@@ -660,7 +662,7 @@ try { (function () { var t = localStorage.getItem('kumremote_theme'); if (['cybe
   var ch = localStorage.getItem('kumremote_char'); document.body.setAttribute('data-art', !ch || ch === 'devil' ? '1' : '0');   /* v2.41 ตัวการ์ตูนภาพวาดขึ้นทันที ไม่เห็นตัวพิกเซลแวบก่อน */
   var m = document.querySelector('meta[name=theme-color]'); if (m && t) m.content = { cyber: '#031426', radial: '#020a1d', sakura: '#3b1d6e' }[t] || m.content; })(); } catch (e) {}</script>
 <main>
-  <header><h1>สบายใจ <span class="ver">v2.45</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPc" aria-label="คอมร้าน: จอคอม ภาพหน้าจอ เพลง ทัชแพด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 20.5h8"/><path d="M12 16.5v4"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
+  <header><h1>สบายใจ <span class="ver">v2.46</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPc" aria-label="คอมร้าน: จอคอม ภาพหน้าจอ เพลง ทัชแพด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 20.5h8"/><path d="M12 16.5v4"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
 
   <section class="setup" id="setup">
     <h2>ตั้งค่าครั้งแรก</h2>
@@ -863,6 +865,7 @@ try { (function () { var t = localStorage.getItem('kumremote_theme'); if (['cybe
       <button data-theme="sakura" aria-pressed="false"><span class="tpv tp-sakura"></span>ซากุระ</button>
     </div>
     <button class="item" id="bPad2"><span>🖱️ ทัชแพด<br><small style="color:var(--dim)">ใช้มือถือแทนเมาส์ (มือถือต้องต่อ Wi-Fi ร้าน)</small></span><span style="color:var(--dim)">›</span></button>
+    <button class="item" id="bApk"><span>📱 แอป Android สบายใจ (ทดลอง)<br><small style="color:var(--dim)" id="bApkS">พูดชื่อเพลงแล้ว YouTube Music เล่นเอง · แตะ = เชื่อมคอมร้านให้แอป (ยังไม่มีแอป = ไปหน้าโหลด)</small></span><span style="color:var(--dim)">›</span></button>
     <button class="item" id="bHist2"><span>🕘 ประวัติทั้งหมด</span><span style="color:var(--dim)">›</span></button>
     <button class="item" id="swKeep" role="switch" aria-checked="false"><span>เปิดจอค้างไว้<br><small style="color:var(--dim)">จอมือถือไม่ดับเองตอนเปิดหน้านี้ (ควรเสียบชาร์จ)</small></span><span class="knob"></span></button>
     <button class="item" id="swSpeak" role="switch" aria-checked="true"><span>บอทพูดตอบ</span><span class="knob"></span></button>
@@ -1376,6 +1379,11 @@ function renderHist() {
 $('bHist').onclick = function () { renderHist(); $('histVeil').classList.add('show'); };
 $('bHist2').onclick = function () { closeSet(); $('bHist').onclick(); };   // v2.35 ประวัติอยู่ในตั้งค่าด้วย (ธีมซากุระไม่มีกล่องล่าสุด)
 $('bPad2').onclick = function () { closeSet(); openPad(); };   // v2.35
+$('bApk').onclick = function () {   // v2.46 แอป Android: มีแอป = เปิดแอปพร้อมชื่อช่อง (เชื่อมคอมร้าน) · ไม่มี = ไปหน้าโหลด
+  var page = 'https://arak99.github.io/kumremote/apk/';
+  if (!/Android/i.test(navigator.userAgent) || !topic) { location.href = page; return; }
+  location.href = 'intent://link?t=' + encodeURIComponent(topic) + '#Intent;scheme=sabaijai;package=com.arak.sabaijai;S.browser_fallback_url=' + encodeURIComponent(page) + ';end';
+};
 $('bPad3').onclick = function () { closePc(); openPad(); };   // v2.44
 
 /* ---------- v2.44 หน้า "คอมร้าน": จอคอม · ภาพหน้าจอ · เพลง ---------- */
@@ -1391,8 +1399,8 @@ var NOREPLY = 'คอมไม่ตอบ — ตัวบนคอมอาจ
 function pcHandle(bt, t, live) {
   var m = /^(🔆|🌑|🔅)\s*จอคอม/.exec(bt);
   if (m && t >= pcScr.at) {
-    pcScr = { st: m[1] === '🔆' ? 'on' : m[1] === '🌑' ? 'off' : 'dim', at: t, back: /ติดกลับเอง|ไม่ยอมดับ/.test(bt) };
-    if (live) { pcWaitDone('scr'); renderPc(); if (/ติดกลับเอง|ไม่ยอมดับ/.test(bt)) { $('pcScrSt').textContent = 'จอติดกลับเอง'; $('pcScrSt').className = 'warn'; note(/ติดกลับเอง/.test(bt) ? 'จอคอมติดกลับเองหลังดับ — แก้ที่เมนูของจอ: ปิด Auto Source' : 'สั่งปิดจอแล้ว แต่จอคอมยังเปิดอยู่', 'warn'); } }
+    pcScr = { st: m[1] === '🔆' ? 'on' : m[1] === '🌑' ? 'off' : 'dim', at: t, back: /ติดกลับ|ไม่ยอมดับ|มีคนใช้/.test(bt) };
+    if (live) { pcWaitDone('scr'); renderPc(); if (/ติดกลับ|ไม่ยอมดับ|มีคนใช้/.test(bt)) { $('pcScrSt').textContent = 'มีคนใช้คอมอยู่'; $('pcScrSt').className = 'warn'; note(/มีคนใช้/.test(bt) ? 'มีคนใช้คอมอยู่ จอเลยติด' : /ติดกลับเอง/.test(bt) ? 'จอคอมติดกลับหลังดับ — น่าจะมีคนใช้คอมอยู่ (ขยับเมาส์/กดคีย์)' : 'สั่งปิดจอแล้ว แต่จอคอมยังเปิดอยู่ — น่าจะมีคนใช้คอมอยู่', 'warn'); } }
   }
   if (/^🖥️?⚠/.test(bt) && live) {   // v2.45 คอมทำไม่ได้ → หยุดรอทุกช่อง บอกเหตุผล
     ['scr', 'shot', 'mus'].forEach(pcWaitDone); $('shotBox').classList.remove('busy');
@@ -1411,7 +1419,7 @@ function renderPc() {
   ['pcScrBox', 'pcShotBox'].forEach(function (id) { $(id).classList.toggle('dim', !!why); });
   $('mctl').parentNode.classList.toggle('dim', false); $('bMusPc').classList.toggle('dim', !!why);
   [].forEach.call(document.querySelectorAll('#mctl button'), function (b) { b.style.opacity = why ? '.42' : ''; });
-  if (!pcWait.scr) { stEl.textContent = why ? 'คอมไม่ได้เปิด' : v === 'on' && pcScr.back ? 'จอติดกลับเอง' : v === 'on' ? 'จอเปิดอยู่' : v === 'off' ? 'จอดับอยู่' : v === 'dim' ? 'จอหรี่อยู่ (ใกล้ดับ)' : 'ยังไม่รู้'; stEl.className = why ? 'off' : v === 'on' && pcScr.back ? 'warn' : v === 'on' ? 'on' : v ? 'off' : ''; }
+  if (!pcWait.scr) { stEl.textContent = why ? 'คอมไม่ได้เปิด' : v === 'on' && pcScr.back ? 'มีคนใช้คอมอยู่' : v === 'on' ? 'จอเปิดอยู่' : v === 'off' ? 'จอดับอยู่' : v === 'dim' ? 'จอหรี่อยู่ (ใกล้ดับ)' : 'ยังไม่รู้'; stEl.className = why ? 'off' : v === 'on' && pcScr.back ? 'warn' : v === 'on' ? 'on' : v ? 'off' : ''; }
   $('bScr').textContent = v === 'off' || v === 'dim' ? 'เปิดจอคอม' : 'ปิดจอคอม';
   $('bScr').className = 'pcbtn' + (v === 'off' || v === 'dim' ? '' : ' alt');
   var a = store(MUSAPP_KEY) === 'music' ? 'music' : 'yt';
