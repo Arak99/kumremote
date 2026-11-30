@@ -15,10 +15,10 @@ Daemon will be stopped at the end of the build
 > Task :app:parseReleaseLocalResources
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
-> Task :app:javaPreCompileRelease
-> Task :app:processReleaseManifestForPackage
 > Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileRelease
 > Task :app:javaPreCompileReleaseUnitTest
+> Task :app:processReleaseManifestForPackage
 > Task :othermic:buildKotlinToolingMetadata
 > Task :othermic:checkKotlinGradlePluginConfigurationErrors
 > Task :othermic:preBuild UP-TO-DATE
@@ -30,8 +30,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:mergeReleaseResources
 > Task :othermic:packageReleaseResources
 > Task :othermic:createReleaseCompatibleScreenManifests
-> Task :othermic:parseReleaseLocalResources
 > Task :othermic:extractDeepLinksRelease
+> Task :othermic:parseReleaseLocalResources
 > Task :othermic:processReleaseMainManifest
 > Task :othermic:processReleaseManifest
 > Task :othermic:processReleaseManifestForPackage
@@ -47,8 +47,8 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
-> Task :app:checkReleaseDuplicateClasses
 > Task :app:mergeReleaseArtProfile
+> Task :app:checkReleaseDuplicateClasses
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
@@ -59,8 +59,8 @@ Daemon will be stopped at the end of the build
 > Task :app:collectReleaseDependencies
 > Task :app:sdkReleaseDependencyData
 > Task :app:validateSigningRelease
-> Task :app:writeReleaseAppMetadata
 > Task :app:optimizeReleaseResources
+> Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
 > Task :othermic:mergeReleaseJniLibFolders
 > Task :othermic:mergeReleaseNativeLibs NO-SOURCE
@@ -71,13 +71,13 @@ Daemon will be stopped at the end of the build
 > Task :othermic:desugarReleaseFileDependencies
 > Task :othermic:mergeReleaseStartupProfile
 > Task :othermic:mergeReleaseArtProfile
-> Task :othermic:mergeExtDexRelease
 > Task :othermic:mergeReleaseShaders
 > Task :othermic:compileReleaseShaders NO-SOURCE
 > Task :othermic:generateReleaseAssets UP-TO-DATE
 > Task :othermic:mergeReleaseAssets
 > Task :othermic:compressReleaseAssets
 > Task :othermic:extractReleaseVersionControlInfo
+> Task :othermic:mergeExtDexRelease
 > Task :othermic:collectReleaseDependencies
 > Task :othermic:sdkReleaseDependencyData
 > Task :othermic:writeReleaseAppMetadata
@@ -85,8 +85,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:optimizeReleaseResources
 > Task :othermic:compileReleaseKotlin
 > Task :othermic:compileReleaseJavaWithJavac NO-SOURCE
-> Task :othermic:bundleReleaseClassesToRuntimeJar
 > Task :othermic:bundleReleaseClassesToCompileJar
+> Task :othermic:bundleReleaseClassesToRuntimeJar
 > Task :othermic:processReleaseJavaRes
 > Task :othermic:compileReleaseUnitTestKotlin NO-SOURCE
 > Task :othermic:compileReleaseUnitTestJavaWithJavac NO-SOURCE
@@ -103,21 +103,21 @@ Daemon will be stopped at the end of the build
 > Task :app:compileReleaseKotlin
 > Task :app:compileReleaseJavaWithJavac NO-SOURCE
 > Task :app:bundleReleaseClassesToRuntimeJar
-> Task :app:processReleaseJavaRes
 > Task :app:bundleReleaseClassesToCompileJar
-> Task :app:dexBuilderRelease
-> Task :app:mergeReleaseGlobalSynthetics
-> Task :app:mergeReleaseJavaResource
+> Task :app:processReleaseJavaRes
 > Task :app:compileReleaseUnitTestKotlin
+> Task :app:dexBuilderRelease
 > Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processReleaseUnitTestJavaRes
-> Task :app:mergeDexRelease
 > Task :app:testReleaseUnitTest
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeDexRelease
 > Task :app:compileReleaseArtProfile
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796037563062.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796038864769.json
 
-BUILD SUCCESSFUL in 31s
+BUILD SUCCESSFUL in 38s
 90 actionable tasks: 90 executed

@@ -43,13 +43,13 @@ Daemon will be stopped at the end of the build
 > Task :othermic:generateDebugResources
 > Task :othermic:mergeDebugResources
 > Task :othermic:packageDebugResources
-> Task :othermic:createDebugCompatibleScreenManifests
 > Task :othermic:parseDebugLocalResources
+> Task :othermic:createDebugCompatibleScreenManifests
 > Task :othermic:extractDeepLinksDebug
 > Task :othermic:processDebugMainManifest
 > Task :othermic:processDebugManifest
-> Task :othermic:processDebugManifestForPackage
 > Task :othermic:javaPreCompileDebug
+> Task :othermic:processDebugManifestForPackage
 > Task :othermic:mergeDebugShaders
 > Task :othermic:compileDebugShaders NO-SOURCE
 > Task :othermic:generateDebugAssets UP-TO-DATE
@@ -109,32 +109,32 @@ Daemon will be stopped at the end of the build
 > Task :othermic:mergeExtDexDebugAndroidTest
 > Task :othermic:mergeLibDexDebugAndroidTest
 > Task :othermic:mergeDebugAndroidTestJniLibFolders
-> Task :othermic:processDebugAndroidTestResources
 > Task :othermic:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :othermic:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :othermic:validateSigningDebugAndroidTest
 > Task :othermic:writeDebugAndroidTestSigningConfigVersions
+> Task :othermic:processDebugAndroidTestResources
 > Task :othermic:compileDebugKotlin
 > Task :othermic:compileDebugJavaWithJavac NO-SOURCE
 > Task :othermic:dexBuilderDebug
 > Task :othermic:mergeDebugGlobalSynthetics
 > Task :othermic:processDebugJavaRes
-> Task :othermic:mergeProjectDexDebug
 > Task :othermic:bundleDebugClassesToCompileJar
+> Task :othermic:mergeProjectDexDebug
 > Task :othermic:compileDebugAndroidTestKotlin NO-SOURCE
 > Task :othermic:compileDebugAndroidTestJavaWithJavac NO-SOURCE
 > Task :othermic:dexBuilderDebugAndroidTest
 > Task :othermic:mergeDebugAndroidTestGlobalSynthetics
 > Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
-> Task :othermic:mergeDebugAndroidTestJavaResource
 > Task :othermic:mergeProjectDexDebugAndroidTest
+> Task :othermic:mergeDebugAndroidTestJavaResource
 > Task :othermic:mergeDebugJavaResource
 > Task :othermic:packageDebugAndroidTest
-> Task :othermic:createDebugAndroidTestApkListingFileRedirect
-> Task :othermic:assembleDebugAndroidTest
 > Task :othermic:packageDebug
 > Task :othermic:createDebugApkListingFileRedirect
 > Task :othermic:assembleDebug
+> Task :othermic:createDebugAndroidTestApkListingFileRedirect
+> Task :othermic:assembleDebugAndroidTest
 > Task :app:compileDebugKotlin
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebug
@@ -156,7 +156,7 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796037566617.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796038871031.json
 
-BUILD SUCCESSFUL in 40s
+BUILD SUCCESSFUL in 46s
 122 actionable tasks: 122 executed
