@@ -198,6 +198,27 @@ class E2ETest {
         MicService.stop(ctx); Thread.sleep(1500)
     }
 
+    @Test fun e2_muteKeepsConnectionAndShowsFast() {
+        // v2.1: กดปิด/เปิดเสียง ต้องไม่ทำให้สายหลุด (เดิมส่งเน็ตจากเธรดหน้าจอ → หลุดแล้วต่อใหม่) และสถานะเปลี่ยนเร็ว
+        val s = Store(ctx); s.pcs = emptyList()
+        s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", listOf("10.0.2.2")))
+        front(); MicService.start(ctx)
+        assertTrue("ต่อไม่ได้", waitConnected(40)); Thread.sleep(1500)
+        var drops = 0; var worst = 0L
+        for (round in 0 until 4) {
+            val want = !MicState.muted; val t0 = System.currentTimeMillis()
+            MicService.toggleMute(ctx)
+            while (MicState.muted != want && System.currentTimeMillis() - t0 < 3000) Thread.sleep(5)
+            worst = maxOf(worst, System.currentTimeMillis() - t0)
+            val end = System.currentTimeMillis() + 1500
+            while (System.currentTimeMillis() < end) { if (!MicState.connected) { drops++; break }; Thread.sleep(20) }
+        }
+        log("mute drops=$drops worstMs=$worst")
+        assertEquals("กดปิด/เปิดเสียงแล้วสายหลุด", 0, drops)
+        assertTrue("สถานะปิดเสียงเปลี่ยนช้า ($worst ms)", worst < 500)
+        MicService.stop(ctx); Thread.sleep(1500)
+    }
+
     @Test fun f_noMicHeldWhileWaitingForPc() {
         // คอมปิด/รีสตาร์ท: ใส่คอมที่ไม่มีอยู่จริง → แอปต้องลองต่อเรื่อยๆ แต่ไม่จองไมค์
         val s = Store(ctx); s.pcs = emptyList()
