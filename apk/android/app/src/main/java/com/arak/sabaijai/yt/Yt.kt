@@ -18,6 +18,8 @@ data class Track(val id: String, val title: String, val artist: String, val durS
 
 object Yt {
     lateinit var ctx: Context
+    /** YouTube ขอให้ยืนยันว่าไม่ใช่บอท (เน็ต/ไอพีนี้ถูกจำกัดชั่วคราว) — ครั้งล่าสุดที่ขอลิงก์เสียง */
+    @Volatile var botBlocked = false
     @Volatile private var ready = false
     fun init(c: Context) {
         if (ready) return
@@ -52,7 +54,8 @@ object Yt {
     /** ลิงก์เสียงของเพลง (เก็บไว้ 4 ชม. — ลิงก์ของ YouTube หมดอายุราว 6 ชม.) */
     fun resolve(id: String, fresh: Boolean = false): Resolved {
         if (!fresh) cache[id]?.let { if (System.currentTimeMillis() - it.at < 4 * 3600_000L) return it }
-        val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id")
+        val info = try { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id").also { botBlocked = false } }
+            catch (e: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException) { botBlocked = true; throw e }
         val a = info.audioStreams.filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }
             .maxByOrNull { if (it.averageBitrate > 0) it.averageBitrate else it.bitrate }
             ?: throw Exception("no audio stream")

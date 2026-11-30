@@ -65,7 +65,8 @@ class E2ETest {
         log("extractor search → ${l.size} ${l.take(3)}")
         assertTrue("ค้นด้วยตัวดึงเพลงไม่เจอ", l.isNotEmpty())
         val r = try { com.arak.sabaijai.yt.Yt.resolve(l[0].id) } catch (e: Exception) { log("resolve error: " + android.util.Log.getStackTraceString(e).take(1500)); null }
-        log("resolve → url=${r?.url?.take(120)} related=${r?.related?.size}")
+        log("resolve → url=${r?.url?.take(120)} related=${r?.related?.size} botBlocked=${com.arak.sabaijai.yt.Yt.botBlocked}")
+        org.junit.Assume.assumeFalse("YouTube บล็อกไอพีของเครื่องทดสอบ (ขอให้ยืนยันว่าไม่ใช่บอท)", r == null && com.arak.sabaijai.yt.Yt.botBlocked)
         assertNotNull("หาลิงก์เสียงไม่ได้", r)
         val code = try { (java.net.URL(r!!.url).openConnection() as java.net.HttpURLConnection).run { setRequestProperty("Range", "bytes=0-1000"); responseCode } } catch (e: Exception) { -1 }
         log("stream http → $code")
@@ -106,7 +107,15 @@ class E2ETest {
         val a = front()
         val s = say(a, "เปิดเพลงคิดถึง bodyslam", 60)
         val ok = waitFor(30, "in-app playing") { onMain { Music.playing() } }
-        log("in-app: $s · title=${onMain { Music.title() }} · musicActive=${am.isMusicActive} · lastError=${PlayerService.lastError}")
+        log("in-app: $s · title=${onMain { Music.title() }} · musicActive=${am.isMusicActive} · lastError=${PlayerService.lastError} · botBlocked=${com.arak.sabaijai.yt.Yt.botBlocked}")
+        if (!ok && com.arak.sabaijai.yt.Yt.botBlocked) {
+            // เครื่องทดสอบบน GitHub อยู่ในศูนย์ข้อมูล YouTube มักขอให้ยืนยันว่าไม่ใช่บอท → ทดสอบได้แค่ว่าเปลี่ยนไปเปิด YouTube Music ให้เองและบอกตรงๆ
+            assertTrue("ต้องบอกเหตุผลบนจอ: $s", s.contains("ไม่ใช่บอท"))
+            assertTrue("ต้องเปิด YouTube Music แทน: ${Player.lastLaunch}", Player.lastLaunch.startsWith("com.arak.fakemusic"))
+            assertTrue("YouTube Music ต้องเล่นเอง", waitFor(12, "fallback playing") { am.isMusicActive })
+            shot("app_03_fallback_ytm"); front(); shot("app_03b_fallback_message")
+            org.junit.Assume.assumeTrue("YouTube บล็อกไอพีของเครื่องทดสอบ — เล่นในแอปทดสอบที่นี่ไม่ได้", false)
+        }
         assertTrue("สบายใจต้องเล่นเพลงเองได้: $s", ok)
         assertTrue("ต้องมีเสียงออกจริง", waitFor(5, "audio") { am.isMusicActive })
         assertTrue("หน้าจอต้องอยู่ที่สบายใจ ไม่เด้ง", ourAppOnTop())
@@ -122,6 +131,7 @@ class E2ETest {
     }
 
     @Test fun e_controlInApp() {
+        org.junit.Assume.assumeFalse("YouTube บล็อกไอพีของเครื่องทดสอบ", com.arak.sabaijai.yt.Yt.botBlocked)
         val a = front()
         assertTrue(waitFor(10, "still playing") { onMain { Music.playing() } })
         say(a, "หยุดเพลงหน่อยครับ"); assertTrue("หยุดแล้วต้องเงียบ", waitFor(5, "paused") { !onMain { Music.playing() } })
@@ -179,7 +189,8 @@ class E2ETest {
         Store(ctx).nowWhere = "phone"
         val s = say(a, "สบายใจเปิดเพลงให้ฟังหน่อย", 60)
         log("free → $s · ${onMain { Music.title() }}")
-        assertTrue("ผู้ช่วยต้องเลือกเพลงแล้วเปิดเอง: $s", s.contains("เปิดเพลงแล้ว") && waitFor(10, "free playing") { onMain { Music.playing() } })
+        if (com.arak.sabaijai.yt.Yt.botBlocked) assertTrue("ผู้ช่วยต้องเลือกเพลง (แล้วเปิดใน YouTube Music แทน): $s", s.contains("YouTube Music"))
+        else assertTrue("ผู้ช่วยต้องเลือกเพลงแล้วเปิดเอง: $s", s.contains("เปิดเพลงแล้ว") && waitFor(10, "free playing") { onMain { Music.playing() } })
         main { Music.ctl?.pause() }
         val ans = say(a, "หนึ่งบวกหนึ่งเท่ากับเท่าไหร่", 30)
         assertTrue(ans.contains("สบายใจตอบ")); shot("app_08_answer")
