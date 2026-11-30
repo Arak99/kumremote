@@ -1,4 +1,4 @@
-== compile app v1.9 ==
+== compile app v2.0 ==
 exit=0
 mic\pc\test\EngineTest.cs(83,5): warning CS0164: This label has not been referenced
 == ProtoTest (Windows) ==
@@ -59,7 +59,7 @@ PASS second run changes nothing
 passed=18 failed=0
 == EngineTest กับตัวกลางจริง ==
 PASS settings created with pc id + key
-PASS discovery reply {"t":"here","pc":"b0aada7911a24cbe","name":"runnervmop6rv","port":47921,"v":"1.9"}
+PASS discovery reply {"t":"here","pc":"a4f8ccef5adc50e0","name":"runnervmop6rv","port":47921,"v":"2.0"}
 PASS junk udp ignored
 PASS tcp hello with nonce
 PASS ask approved -> welcome with key
@@ -73,13 +73,13 @@ PASS auth with key ok (via usb)
 PASS wrong key rejected
 PASS ask denied
 PASS denied attempt did not disturb active phone
-PASS slow approval (12s) still pairs: {"t":"welcome","key":"49f9d26e682227c609
+PASS slow approval (12s) still pairs: {"t":"welcome","key":"76eb5668e07260fce7
 PASS pause flag from phone
 PASS idle connection dropped by watchdog
 PASS pinging phone kept alive
 PASS remove phone kicks + blocks
 PASS removed phone must be approved again
-PASS 6-digit code registered: 209588
+PASS 6-digit code registered: 397817
 PASS code lookup returns key
 PASS pc connected to relay
 PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.4"}
@@ -93,9 +93,9 @@ passed=31 failed=0
 == เปิดโปรแกรมจริง 10 วินาที ==
 PASS app still running after 10s
 PASS settings.json created
-30 09:54:13 เริ่ม v1.9 ชื่อคอม runnervmop6rv
-30 09:54:13 เบราว์เซอร์: cable= | Edge/Default=
-30 09:54:13 ต่อทางเน็ตได้
+30 10:43:07 เริ่ม v2.0 ชื่อคอม runnervmop6rv
+30 10:43:07 เบราว์เซอร์: cable= | Edge/Default=
+30 10:43:07 ต่อทางเน็ตได้
 == ติดตั้งไมค์เสมือนจริง (ส่วนของ Windows) ==
 
 Status   Name               DisplayName
@@ -109,17 +109,17 @@ install-admin exit=0
 
 Status Class         FriendlyName
 ------ -----         ------------
-OK     AudioEndpoint CABLE Output (VB-Audio Virtual Cable)
-OK     AudioEndpoint Speakers (VB-Audio Virtual Cable)
-OK     MEDIA         VB-Audio Virtual Cable
 OK     AudioEndpoint CABLE In 16 Ch (VB-Audio Virtual Cable)
+OK     AudioEndpoint Speakers (VB-Audio Virtual Cable)
+OK     AudioEndpoint CABLE Output (VB-Audio Virtual Cable)
+OK     MEDIA         VB-Audio Virtual Cable
 
 
 == AudioTest เสียงออกไมค์เสมือนจริง ==
 PASS virtual cable input found (waveOut)
 capture: CABLE Output (VB-Audio Virtual Cable)
-render: CABLE In 16ch (VB-Audio Virtual Cable)
 render: CABLE Input (VB-Audio Virtual Cable)
+render: CABLE In 16ch (VB-Audio Virtual Cable)
 PASS set CABLE Output as default mic
 wavein 0: CABLE Output (VB-Audio Virtual 
 PASS CABLE Output found (waveIn)
@@ -128,7 +128,7 @@ PASS open CABLE Output for recording rc=0
 recorded=96000 rms=8485 freq~1000Hz
 PASS sound comes out of CABLE Output (rms 8485)
 goertzel: strongest=1000Hz  share1k=100.0%  silentGaps(2ms+)=0
-samples: -10392 -11086 -11590 -11897 -12000 -11897 -11591 -11086 -10392 -9520 -8485 -7305 -6000 -4592 -3105 -1566 0 1565 3105 4592 5999 7306 8485 9520 10392 11086 11590 11897 11999 11897 11592 11086 10392 9521 8485 7305 6000 4592 3105 1566 0 -1566 -3105 -4592 -5998 -7306 -8485 -9521 
+samples: 11086 10392 9521 8485 7305 6000 4592 3105 1566 0 -1566 -3105 -4592 -5999 -7305 -8485 -9520 -10393 -11086 -11591 -11897 -11999 -11897 -11591 -11086 -10392 -9521 -8485 -7306 -6000 -4591 -3105 -1566 1 1566 3105 4592 5999 7305 8485 9520 10392 11086 11591 11898 11999 11897 11590 
 PASS strongest frequency is 1kHz (1000)
 PASS no dropouts (0)
 passed=8 failed=0
@@ -145,10 +145,10 @@ saved ui_6_check_update.png 986x765 font=Leelawadee UI
 == ทดสอบอัปเดตจากชื่อเดิม (ไมค์มือถือ v1.1 → PhoneMic) ==
 PASS key carried over (phone needs no re-pair)
 PASS phone list carried over
-PASS installed as PhoneMic_v1.9.exe
-PASS autostart points to new exe: "C:\Users\runneradmin\AppData\Local\PhoneMic\PhoneMic_v1.9.exe" /tray
+PASS installed as PhoneMic_v2.0.exe
+PASS autostart points to new exe: "C:\Users\runneradmin\AppData\Local\PhoneMic\PhoneMic_v2.0.exe" /tray
 PASS old autostart removed
 PASS old folder removed
-PASS exactly one PhoneMic running: PhoneMic_v1.9
-2026-11-30 09:55:14 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
-2026-11-30 09:55:15 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+PASS exactly one PhoneMic running: PhoneMic_v2.0
+2026-11-30 10:44:10 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+2026-11-30 10:44:10 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว

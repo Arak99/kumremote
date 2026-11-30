@@ -4,8 +4,8 @@ Daemon will be stopped at the end of the build
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors
-> Task :app:generateDebugResValues
 > Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
@@ -20,14 +20,14 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies
+> Task :app:compressDebugAssets
 > Task :app:mergeDebugStartupProfile
-> Task :app:processDebugManifestForPackage
-> Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugJniLibFolders
-> Task :app:mergeLibDexDebug
+> Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:processDebugManifestForPackage
+> Task :app:mergeLibDexDebug
 > Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:processDebugResources
 > Task :app:validateSigningDebug
@@ -37,40 +37,40 @@ Daemon will be stopped at the end of the build
 > Task :othermic:preDebugBuild UP-TO-DATE
 > Task :othermic:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :othermic:checkKotlinGradlePluginConfigurationErrors
-> Task :othermic:checkDebugAarMetadata
 > Task :othermic:generateDebugResValues
+> Task :othermic:checkDebugAarMetadata
 > Task :othermic:mapDebugSourceSetPaths
 > Task :othermic:generateDebugResources
 > Task :othermic:mergeDebugResources
 > Task :othermic:packageDebugResources
-> Task :othermic:createDebugCompatibleScreenManifests
 > Task :othermic:parseDebugLocalResources
+> Task :othermic:createDebugCompatibleScreenManifests
 > Task :othermic:extractDeepLinksDebug
 > Task :othermic:processDebugMainManifest
 > Task :othermic:processDebugManifest
-> Task :othermic:processDebugManifestForPackage
 > Task :othermic:javaPreCompileDebug
+> Task :othermic:processDebugManifestForPackage
 > Task :othermic:mergeDebugShaders
 > Task :othermic:compileDebugShaders NO-SOURCE
 > Task :othermic:generateDebugAssets UP-TO-DATE
 > Task :othermic:mergeDebugAssets
 > Task :othermic:compressDebugAssets
 > Task :othermic:desugarDebugFileDependencies
-> Task :othermic:processDebugResources
 > Task :othermic:checkDebugDuplicateClasses
+> Task :othermic:processDebugResources
 > Task :othermic:mergeDebugStartupProfile
 > Task :app:mergeExtDexDebug
 > Task :othermic:mergeExtDexDebug
-> Task :othermic:mergeLibDexDebug
 > Task :othermic:mergeDebugJniLibFolders
+> Task :othermic:mergeLibDexDebug
 > Task :othermic:mergeDebugNativeLibs NO-SOURCE
 > Task :othermic:stripDebugDebugSymbols NO-SOURCE
 > Task :othermic:validateSigningDebug
 > Task :othermic:writeDebugAppMetadata
 > Task :othermic:writeDebugSigningConfigVersions
 > Task :app:preDebugAndroidTestBuild SKIPPED
-> Task :app:generateDebugAndroidTestResValues
 > Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:generateDebugAndroidTestResValues
 > Task :app:mapDebugAndroidTestSourceSetPaths
 > Task :app:generateDebugAndroidTestResources
 > Task :app:mergeDebugAndroidTestResources
@@ -92,8 +92,8 @@ Daemon will be stopped at the end of the build
 > Task :app:validateSigningDebugAndroidTest
 > Task :app:writeDebugAndroidTestSigningConfigVersions
 > Task :othermic:preDebugAndroidTestBuild SKIPPED
-> Task :othermic:generateDebugAndroidTestResValues
 > Task :othermic:checkDebugAndroidTestAarMetadata
+> Task :othermic:generateDebugAndroidTestResValues
 > Task :othermic:mapDebugAndroidTestSourceSetPaths
 > Task :othermic:generateDebugAndroidTestResources
 > Task :othermic:mergeDebugAndroidTestResources
@@ -119,15 +119,15 @@ Daemon will be stopped at the end of the build
 > Task :othermic:dexBuilderDebug
 > Task :othermic:mergeDebugGlobalSynthetics
 > Task :othermic:processDebugJavaRes
-> Task :othermic:bundleDebugClassesToCompileJar
 > Task :othermic:mergeProjectDexDebug
+> Task :othermic:bundleDebugClassesToCompileJar
 > Task :othermic:compileDebugAndroidTestKotlin NO-SOURCE
 > Task :othermic:compileDebugAndroidTestJavaWithJavac NO-SOURCE
 > Task :othermic:dexBuilderDebugAndroidTest
-> Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
 > Task :othermic:mergeDebugAndroidTestGlobalSynthetics
-> Task :othermic:mergeDebugAndroidTestJavaResource
+> Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
 > Task :othermic:mergeProjectDexDebugAndroidTest
+> Task :othermic:mergeDebugAndroidTestJavaResource
 > Task :othermic:mergeDebugJavaResource
 > Task :othermic:packageDebugAndroidTest
 > Task :othermic:createDebugAndroidTestApkListingFileRedirect
@@ -135,11 +135,7 @@ Daemon will be stopped at the end of the build
 > Task :othermic:packageDebug
 > Task :othermic:createDebugApkListingFileRedirect
 > Task :othermic:assembleDebug
-
 > Task :app:compileDebugKotlin
-w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MainActivity.kt:57:59 'setter for systemUiVisibility: Int' is deprecated. Deprecated in Java
-w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MainActivity.kt:57:85 'SYSTEM_UI_FLAG_LIGHT_STATUS_BAR: Int' is deprecated. Deprecated in Java
-
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebug
 > Task :app:mergeDebugGlobalSynthetics
@@ -160,7 +156,7 @@ w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/co
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796032468206.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796035381205.json
 
-BUILD SUCCESSFUL in 32s
+BUILD SUCCESSFUL in 46s
 122 actionable tasks: 122 executed
