@@ -176,15 +176,21 @@ jobs:
       - name: commit results
         shell: bash
         run: |
-          mkdir -p mic/build
-          cp art/*/*.txt mic/build/ 2>/dev/null || true
-          rm -f mic/build/*.png; cp art/*/*.png mic/build/ 2>/dev/null || true
-          echo "android=${{ needs.android.result }} windows=${{ needs.windows.result }} e2e=${{ needs.android-e2e.result }} run=${{ github.run_id }} sha=${{ github.sha }}" > mic/build/result.txt
-          if [ "${{ needs.android.result }}" = "success" ]; then rm -f mic/*.apk; cp art/android/*.apk mic/; fi
-          if ls art/windows/*.exe >/dev/null 2>&1; then rm -f mic/*.exe; cp art/windows/*.exe mic/; fi
           git config user.name "mic-build"; git config user.email "actions@users.noreply.github.com"
-          git add mic
-          git commit -m "ไมค์มือถือ: ไฟล์ที่สร้างเสร็จ + ผลทดสอบ (${{ github.sha }})" || exit 0
+          put() {
+            mkdir -p mic/build
+            cp art/*/*.txt mic/build/ 2>/dev/null || true
+            rm -f mic/build/*.png; cp art/*/*.png mic/build/ 2>/dev/null || true
+            echo "android=${{ needs.android.result }} windows=${{ needs.windows.result }} e2e=${{ needs.android-e2e.result }} run=${{ github.run_id }} sha=${{ github.sha }}" > mic/build/result.txt
+            if [ "${{ needs.android.result }}" = "success" ]; then rm -f mic/*.apk; cp art/android/*.apk mic/; fi
+            if ls art/windows/*.exe >/dev/null 2>&1; then rm -f mic/*.exe; cp art/windows/*.exe mic/; fi
+            git add mic
+            git commit -q -m "ไมค์มือถือ: ไฟล์ที่สร้างเสร็จ + ผลทดสอบ (${{ github.sha }})" || return 0
+          }
+          # งานอื่น (เช่น สบายใจ) อาจ push เข้ามาพร้อมกัน → ดึงของล่าสุด วางผลทับ แล้วส่ง ทำซ้ำได้ ไม่มีการชนกัน
           ok=0
-          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push && { ok=1; break; }; git rebase --abort 2>/dev/null; sleep 5; done
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main && git reset -q --hard origin/main && put && git push -q origin HEAD:main && { ok=1; break; }
+            sleep $((i * 4))
+          done
           [ "$ok" = 1 ] || { echo "ส่งผลกลับเข้า repo ไม่สำเร็จ"; exit 1; }
