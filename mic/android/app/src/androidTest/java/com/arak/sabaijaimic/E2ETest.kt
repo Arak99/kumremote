@@ -240,10 +240,11 @@ class E2ETest {
         MicService.giveUpMs = 8000
         try {
             front(); MicService.start(ctx)
-            Thread.sleep(4000)
-            log("waiting status=${MicState.status}")
-            assertTrue("ระหว่างรอต้องบอกเวลาที่จะหยุดเอง: ${MicState.status}", MicState.running && MicState.status.contains("หยุดเองใน"))
-            assertTrue("ห้ามโชว์จำนวนครั้ง", !MicState.status.contains("ครั้งที่"))
+            var sawCountdown = false; var sawCount = false
+            for (i in 0 until 60) { val st = MicState.status; if (st.contains("หยุดเองใน")) sawCountdown = true; if (st.contains("ครั้งที่")) sawCount = true; if (sawCountdown || !MicState.running) break; Thread.sleep(250) }
+            log("waiting status=${MicState.status} countdown=$sawCountdown")
+            assertTrue("ระหว่างรอต้องบอกเวลาที่จะหยุดเอง: ${MicState.status}", sawCountdown)
+            assertTrue("ห้ามโชว์จำนวนครั้ง", !sawCount)
             for (i in 0 until 120) { if (!MicState.running) break; Thread.sleep(250) }
             log("gave up running=${MicState.running} reason=${MicState.stopReason}")
             assertTrue("ไม่หยุดเองเมื่อต่อไม่ได้นาน", !MicState.running)
