@@ -33,6 +33,8 @@
     2.10 (27/11/2026) เลือก "ใช้ตาในรูป" ได้ (ตัวละครที่มีตาอยู่แล้ว ตาจะไม่ขยับ) · ติ๊กตอนครอบรูป หรือกดปุ่มสลับในหน้าวาด (ต้อง KumWake v2.6)
     2.11 (27/11/2026) ตาจากรูปที่ขยับได้: ลากกรอบครอบตาในรูป (🔲 กรอบตา) แล้วบอร์ดจะตัดตาไปกะพริบ/เลื่อนมองเอง · หน้าครอบรูปเลือกโหมดตาได้ 3 แบบ (ต้อง KumWake v2.8)
     2.12 (27/11/2026) ทำตัวละครจากรูปให้ดีขึ้น: หน้าครอบรูปจัดตัวละครเต็มกรอบให้เอง · สีแต่ละช่องคมขึ้น (ใช้สีที่พบมากสุด ไม่เลอะที่ขอบ) · ลบพื้นหลังได้ดีขึ้น
+    2.41 (30/11/2026) หน้าหลักเป็นหน้าเดียวพอดีจอ ลากขึ้นลงไม่ได้แล้ว (ถ้าจอเล็กจนของไม่พอดี ถึงจะเลื่อนได้)
+                     แก้: รีเฟรชแล้วเห็นพื้นม่วงเปล่า/ตัวพิกเซลแวบก่อน → ภาพพื้นซากุระ ฟอนต์ และตัวการ์ตูนขึ้นทันที (เก็บไว้ในมือถือ ไม่โหลดใหม่ทุกครั้ง)
     2.40 (30/11/2026) แก้: หน้าหลักเลื่อน/เด้งขึ้นลงได้นิดหน่อยตอนลากนิ้ว (เอฟเฟกต์ยืดของ Android) → หน้าอยู่นิ่ง ไม่เด้ง
     2.39 (30/11/2026) ปุ่ม ⏻ ปิดคอม มีทางเลือก 🔄 รีสตาร์ทคอม (นับถอยหลัง 15 วิ แตะแถบแดงยกเลิกได้ เหมือนปิดคอม) · พูด/พิมพ์ "รีสตาร์ท" ได้ (ถามยืนยันก่อน) — คู่กับตัวบนคอม v2.14
                      ตั้งค่า → ตัวละคร: สวิตช์ "แสดงตัวการ์ตูนบนหน้าหลัก" (ปิดได้)
@@ -110,6 +112,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&amp;display=swap">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="image" href="sakura/bg_v1.jpg"><!-- v2.41 โหลดภาพพื้นซากุระก่อน -->
+<link rel="preload" as="font" type="font/woff2" href="sakura/prompt-thai-600.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="sakura/prompt-thai-700.woff2" crossorigin>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -119,7 +124,9 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
-  html,body{margin:0;height:100%;overscroll-behavior:none}   /* v2.40 กันหน้าเด้ง/ยืดขึ้นลงตอนลากนิ้ว (Android) และดึงรีเฟรชโดยไม่ตั้งใจ */
+  html,body{margin:0;height:100%;overscroll-behavior:none}
+  html.fit,html.fit body{height:100%;overflow:hidden}   /* v2.41 พอดีจอ = ล็อกเป็นหน้าเดียว เลื่อนไม่ได้ */
+  html.fit body[data-theme=sakura]{min-height:0}   /* v2.40 กันหน้าเด้ง/ยืดขึ้นลงตอนลากนิ้ว (Android) และดึงรีเฟรชโดยไม่ตั้งใจ */
   body{
     background:var(--bg);color:var(--text);
     font-family:system-ui,-apple-system,"Noto Sans Thai","Leelawadee UI",sans-serif;
@@ -495,7 +502,7 @@
   @font-face{font-family:Prompt;font-weight:700;src:url(sakura/prompt-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
   #charArt{display:none}
   body[data-theme=sakura]{--vh:100vh;--padT:calc(env(safe-area-inset-top) + 14px);--W:min(100vw,480px);--H:max(var(--vh),calc(var(--W) * 2.233));--D:calc(296px + env(safe-area-inset-bottom));--off:min(0px,calc(var(--vh) - var(--D) - var(--H) * .56));
-    background:#422b65 url(sakura/bg_v1.jpg) center var(--off)/auto var(--H) no-repeat;font-family:Prompt,system-ui,"Noto Sans Thai",sans-serif;min-height:var(--vh)}
+    background:url(sakura/bg_v1.jpg) center var(--off)/auto var(--H) no-repeat,url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCABIACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC3ZWqtZs+4LPt5B6DFRRafea7B5TSpHCpw0hGN3t/9arUEbpZRqjEHJYs3rxWtb3SW+nvIqh5IlBYe5PWu93SuddRtuyOYbQ5dAkku4ViuUX92x5+U9en0NWRKdQh2rG2yPBZnBJ468+v5Vs2lzHdWl6sigtIoYrz8x4B/DisxopLe3ZZf3cRz8qj7xoSvvuTC8XboatsbcWIZgAp457E1QuZHhmcp864XKleDx/8AqqvpF7cTwHaA5A+YHofpVmHWrTBaW6U5P3HUZHtWUqihq9SnNPWLILWeQSZwV2Jszj757f0rSUQCxaVhv2nAz3aqc2sWRG5LmFI+6hRk/wCFVNSu2itVbylQsA4x0FONRVNVoCmrKUilo0MkQ+aNmVumSeOKv3+g218RIGMU3AJ7Y/xrWtTataiMBQAM8dSRT4zIsxxwCFzuOe1aOCe6MlT7GHZaHaWMomZVmfGEVzlUPr71W1qOaSM7gxCjhVOB+FdFIBPKwKjDJuAX+H61DL9nhtSmwEkk89s0KCS0H7LTUyLe5VFURkA/nXRWqrc2BUON8igbgc8g9K4a1lCochhu6FjxWrYaq9mS8LblOMggYzXRKLktCVI6CNPItrouRlQFLDseCa568uTKhBZmOcdelSXury3MbfdVG5IA6nGM1gzyugOxiQeuM0kmldinO5nx3haPOOnOKRr4ZI+UYHG05BoorPnaMgW/YkAHGBnOfTmmtf74yHYjnPHeiik5tgf/2Q==) center var(--off)/auto var(--H) no-repeat,#422b65;   /* v2.41 ภาพเล็กเบลอรองไว้ระหว่างโหลด ไม่เห็นพื้นม่วงเปล่า */font-family:Prompt,system-ui,"Noto Sans Thai",sans-serif;min-height:var(--vh)}
   @supports (height:100dvh){body[data-theme=sakura]{--vh:100dvh}}
   body[data-theme=sakura] main{position:relative;gap:10px;min-height:calc(var(--vh) - var(--padT) - env(safe-area-inset-bottom) - 18px)}
   body[data-theme=sakura] header{align-items:center;justify-content:flex-start;gap:10px;padding:0}
@@ -569,9 +576,10 @@
 <script>/* v2.39 ใช้ธีมที่เลือกไว้ตั้งแต่ก่อนวาดจอ (เดิมกะพริบเป็นไซเบอร์ฟ้าแวบหนึ่ง) */
 try { (function () { var t = localStorage.getItem('kumremote_theme'); if (['cyber', 'radial', 'sakura'].indexOf(t) >= 0) document.body.setAttribute('data-theme', t);
   if (localStorage.getItem('kumremote_showchar') === '0') document.body.classList.add('nochar');
+  var ch = localStorage.getItem('kumremote_char'); document.body.setAttribute('data-art', !ch || ch === 'devil' ? '1' : '0');   /* v2.41 ตัวการ์ตูนภาพวาดขึ้นทันที ไม่เห็นตัวพิกเซลแวบก่อน */
   var m = document.querySelector('meta[name=theme-color]'); if (m && t) m.content = { cyber: '#031426', radial: '#020a1d', sakura: '#3b1d6e' }[t] || m.content; })(); } catch (e) {}</script>
 <main>
-  <header><h1>สบายใจ <span class="ver">v2.40</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPad" aria-label="ทัชแพด ใช้มือถือแทนเมาส์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 2.5v6.5"/><path d="M6 9h12"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
+  <header><h1>สบายใจ <span class="ver">v2.41</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPad" aria-label="ทัชแพด ใช้มือถือแทนเมาส์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 2.5v6.5"/><path d="M6 9h12"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
 
   <section class="setup" id="setup">
     <h2>ตั้งค่าครั้งแรก</h2>
@@ -1094,7 +1102,7 @@ function closeAsk() { dlgKind = null; $('veil').classList.remove('show'); askCb 
 
 /* ---------- เริ่มทำงาน ---------- */
 function start() {
-  document.body.classList.remove('needsetup');
+  document.body.classList.remove('needsetup'); if (window.fitSoon) fitSoon();
   loadHistory().then(function () { connect(); askStatus(); });
 }
 function init() {
@@ -1269,10 +1277,21 @@ function boardChrome(c, t) {
 /* v2.32 ธีมไซเบอร์ฟ้า: ตัวการ์ตูนตัวเล็กในวงแหวน (ไม่มีฉาก) — สถานะเป็นตัวหนังสือจริง */
 var THEME_KEY = 'kumremote_theme', THEMES = ['cyber', 'radial', 'sakura'];
 var THEME = THEMES.indexOf(store(THEME_KEY)) >= 0 ? store(THEME_KEY) : 'cyber';
+/* v2.41 พอดีจอ = ล็อกเป็นหน้าเดียว (เลื่อนไม่ได้) · ของล้นจอ (จอเล็ก/ธีมที่ยาว) = เลื่อนได้ตามปกติ */
+function fitScreen() {
+  var h = document.documentElement, b = document.body;
+  h.classList.add('fit');
+  if (b.classList.contains('needsetup') || b.scrollHeight > b.clientHeight + 2) h.classList.remove('fit');
+}
+var fitT = null; function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fitScreen, 60); }
+addEventListener('resize', fitSoon); addEventListener('load', fitSoon);
+if (window.ResizeObserver) new ResizeObserver(fitSoon).observe(document.querySelector('main'));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
 function setTheme(t) {   // v2.33 เปลี่ยนธีมทันที (การจัดวาง+สี อยู่ใน CSS ของแต่ละธีม)
   THEME = t; document.body.setAttribute('data-theme', t); store(THEME_KEY, t);
   var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { cyber: '#031426', radial: '#020a1d', sakura: '#3b1d6e' }[t];
   [].forEach.call(document.querySelectorAll('#themes button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-theme') === t ? 'true' : 'false'); });
+  fitSoon();
   if (window.SakuraFx) { if (t === 'sakura') SakuraFx.start(); else SakuraFx.stop(); }   // v2.37 กลีบซากุระ ประกาย แสงบนน้ำ หมอก
 }
 setTheme(THEME);

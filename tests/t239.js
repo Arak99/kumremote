@@ -48,5 +48,22 @@ let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL 
     const fps = await p.evaluate(() => new Promise(z => { let n = 0; const c = document.querySelector('canvas.fx'), ctx2 = c.getContext('2d'), o = ctx2.clearRect.bind(ctx2); ctx2.clearRect = function () { n++; return o.apply(null, arguments); }; setTimeout(() => z(n), 1000); }));
     ok(fps > 20 && fps < 75, 'one loop only (frames/s ' + fps + ')');
     ok(!errs.length, 'fx: no errors ' + errs.join('|')); await ctx.close(); }
+  // 4) v2.41 พอดีจอ = ล็อก / จอเล็ก = เลื่อนได้ · ตัวการ์ตูนภาพวาด+ภาพรองขึ้นตั้งแต่แรก
+  for (const [th, w, h] of [['sakura', 384, 854], ['sakura', 360, 740], ['sakura', 412, 915], ['sakura', 320, 480], ['cyber', 390, 844], ['radial', 390, 844], ['cyber', 320, 480]]) {
+    const { ctx, p, errs } = await mk({ kumremote_theme: th }); await p.setViewportSize({ width: w, height: h });
+    await p.goto('http://127.0.0.1:8765/index.html'); await p.waitForTimeout(1500);
+    const r = await p.evaluate(() => { const fit = document.documentElement.classList.contains('fit'); window.scrollTo(0, 400); document.body.scrollTop = 400;
+      const moved = Math.max(scrollY, document.body.scrollTop, document.documentElement.scrollTop); const g = document.getElementById('bOff').getBoundingClientRect();
+      return { fit, moved, offBottom: Math.round(g.bottom), ih: innerHeight }; });
+    if (r.fit) ok(r.moved === 0 && r.offBottom <= r.ih, th + ' ' + w + 'x' + h + ': fits → locked, buttons visible ' + JSON.stringify(r));
+    else ok(r.moved > 0, th + ' ' + w + 'x' + h + ': too tall → scrolls ' + JSON.stringify(r));
+    if (th === 'sakura' && w >= 360 && h >= 740) ok(r.fit, th + ' ' + w + 'x' + h + ': normal phone = locked');
+    ok(!errs.length, 'fit: no errors ' + errs.join('|')); await ctx.close();
+  }
+  { const { ctx, p } = await mk({ kumremote_theme: 'sakura' }, true);
+    await p.goto('http://127.0.0.1:8765/index.html', { waitUntil: 'commit' }); await p.waitForFunction(() => document.body, null, { timeout: 3000 }); await p.waitForTimeout(400);
+    const e = await p.evaluate(() => ({ art: document.body.getAttribute('data-art'), bg: getComputedStyle(document.body).backgroundImage.split('url(').length - 1, main: typeof setTheme }));
+    ok(e.art === '1' && e.bg === 2 && e.main === 'undefined', 'early: drawn character + blurred placeholder before scripts ' + JSON.stringify(e));
+    await ctx.close(); }
   console.log('----\npassed=' + pass + ' failed=' + fail); await b.close();
 })();
