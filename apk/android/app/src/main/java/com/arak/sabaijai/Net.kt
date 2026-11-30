@@ -44,6 +44,14 @@ object Net {
 
     /** ค้นเพลงบน YouTube → (videoId, ชื่อ) หรือ null */
     fun search(q: String): Pair<String, String>? {
+        for (i in 0 until 3) {   // บางครั้ง YouTube ส่งหน้าที่ไม่มีผลค้นหา → ลองใหม่สูงสุด 3 ครั้ง
+            val r = try { searchOnce(q) } catch (e: Exception) { if (i == 2) throw e; null }
+            if (r != null) return r
+            Thread.sleep(600)
+        }
+        return null
+    }
+    private fun searchOnce(q: String): Pair<String, String>? {
         val html = get("https://www.youtube.com/results?search_query=" + URLEncoder.encode(q, "UTF-8") + "&hl=th&gl=TH", 15000,
             mapOf("User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
                 "Accept-Language" to "th,en;q=0.8", "Cookie" to "CONSENT=YES+1; SOCS=CAI"))

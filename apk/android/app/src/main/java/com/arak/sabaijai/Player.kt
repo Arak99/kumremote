@@ -19,6 +19,8 @@ import android.view.KeyEvent
 object Player {
     /** ใช้ในชุดทดสอบ: แอปที่ถูกเปิดล่าสุด */
     @Volatile var lastLaunch = ""
+    /** แพ็กเกจ YouTube Music (ชุดทดสอบเปลี่ยนเป็นแอปปลอม เพราะเครื่องจำลองมี YouTube Music ตัวจริงติดมา) */
+    @Volatile var ytm = Proto.YTM
 
     fun installed(ctx: Context, pkg: String) = try { ctx.packageManager.getPackageInfo(pkg, 0); true } catch (e: Exception) { false }
 
@@ -26,9 +28,9 @@ object Player {
     fun play(ctx: Context, id: String?, q: String): String? {
         val tries = mutableListOf<Pair<String, Intent>>()
         if (id != null) {
-            tries += "YouTube Music" to Intent(Intent.ACTION_VIEW, Uri.parse("https://music.youtube.com/watch?v=$id")).setPackage(Proto.YTM)
+            tries += "YouTube Music" to Intent(Intent.ACTION_VIEW, Uri.parse("https://music.youtube.com/watch?v=$id")).setPackage(ytm)
         } else {
-            tries += "YouTube Music" to Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(Proto.YTM)
+            tries += "YouTube Music" to Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(ytm)
                 .putExtra(SearchManager.QUERY, q).putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
         }
         val web = if (id != null) "https://www.youtube.com/watch?v=$id" else "https://www.youtube.com/results?search_query=" + Uri.encode(q)

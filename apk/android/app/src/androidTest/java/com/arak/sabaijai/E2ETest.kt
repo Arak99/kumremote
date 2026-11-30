@@ -22,6 +22,7 @@ class E2ETest {
     private val deadTopic: String get() = InstrumentationRegistry.getArguments().getString("dead") ?: ""
     private fun log(s: String) = android.util.Log.i("SBJ_E2E", s)
     private val am get() = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    init { Player.ytm = "com.arak.fakemusic" }   // เครื่องจำลองมี YouTube Music ตัวจริงติดมา (เล่นไม่ได้ถ้าไม่ล็อกอิน) → ใช้ตัวปลอมแทน
 
     private fun sh(cmd: String): String {
         val pfd = ins.uiAutomation.executeShellCommand(cmd)
@@ -89,7 +90,7 @@ class E2ETest {
         val a = front()
         val s = say(a, "เปิดเพลงคิดถึง bodyslam")
         log("lastLaunch=${Player.lastLaunch}")
-        assertTrue("ต้องเปิด YouTube Music ด้วยลิงก์เพลง: ${Player.lastLaunch}", Player.lastLaunch.startsWith(Proto.YTM + " https://music.youtube.com/watch?v="))
+        assertTrue("ต้องเปิด YouTube Music ด้วยลิงก์เพลง: ${Player.lastLaunch}", Player.lastLaunch.startsWith("com.arak.fakemusic https://music.youtube.com/watch?v="))
         val ok = waitFor(12, "playing") { am.isMusicActive }
         log("fake log: " + fakeLog().takeLast(600)); log("top: " + sh("dumpsys activity activities").lines().filter { it.contains("topResumedActivity") || it.contains("ResumedActivity") }.take(3))
         assertTrue("เพลงต้องเล่นเองโดยไม่แตะ", ok)
