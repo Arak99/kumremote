@@ -93,7 +93,7 @@ class MicButton(ctx: Context) : View(ctx) {
     }
 }
 
-/** แถบเสียงแบบแท่งเล็กๆ (ประวัติ ~2 วิ) */
+/** แถบเสียง (ประวัติ ~2.4 วิ เลื่อนจากขวาไปซ้าย) — v2.1: มีเสียง = แท่งสูงสีสด, เงียบ = จุดเล็กจางๆ ต่างกันชัด */
 class MeterView(ctx: Context) : View(ctx) {
     private val hist = FloatArray(40); private var pos = 0
     var color = Ui.live
@@ -101,12 +101,14 @@ class MeterView(ctx: Context) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     fun push(v: Float) { hist[pos] = v.coerceIn(0f, 1f); pos = (pos + 1) % hist.size; invalidate() }
     override fun onDraw(c: Canvas) {
-        val n = hist.size; val w = resources.displayMetrics.density * 3f; val gap = (width - w * n) / (n - 1)
+        val d = resources.displayMetrics.density
+        val n = hist.size; val w = 4f * d; val gap = (width - w * n) / (n - 1); val minH = 4f * d
         for (i in 0 until n) {
-            val v = hist[(pos + i) % n]
-            var h = maxOf(w, sqrt(v) * height * 1.15f); if (h > height) h = height.toFloat()
+            val v = if (active) hist[(pos + i) % n] else 0f
+            val loud = v > 0.12f
+            val h = if (loud) maxOf(minH, v * height) else minH
             val x = i * (w + gap); val y = (height - h) / 2f
-            p.color = color; p.alpha = if (active) (110 + (145 * minOf(1f, v * 2 + 0.15f))).toInt() else 100
+            p.color = color; p.alpha = if (!active) 55 else if (loud) (150 + 105 * minOf(1f, v * 1.4f)).toInt() else 70
             c.drawRoundRect(RectF(x, y, x + w, y + h), w / 2, w / 2, p)
         }
     }

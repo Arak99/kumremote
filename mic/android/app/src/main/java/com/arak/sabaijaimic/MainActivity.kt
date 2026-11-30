@@ -128,14 +128,14 @@ class MainActivity : Activity() {
         }, lp())
         micBtn = MicButton(this).apply { layoutParams = LinearLayout.LayoutParams(dp(124), dp(124)).apply { topMargin = dp(2) }; setOnClickListener { onMain() }; isClickable = true }
         hero.addView(micBtn)
-        statusT = tv("", 18f, Color.WHITE, 600).apply { gravity = Gravity.CENTER }
-        detailT = tv("", 12.5f, Ui.withAlpha(Color.WHITE, 190)).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(2), dp(8), 0) }
+        statusT = tv("", 18f, Color.WHITE, 600).apply { gravity = Gravity.CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        detailT = tv("", 12.5f, Ui.withAlpha(Color.WHITE, 190)).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(2), dp(8), 0); minLines = 2; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         hero.addView(statusT, lp()); hero.addView(detailT, lp())
-        meter = MeterView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(200), dp(24)).apply { topMargin = dp(8) } }
+        meter = MeterView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(232), dp(34)).apply { topMargin = dp(6) } }
         hero.addView(meter)
         muteBtn = tv("", 14f, Color.WHITE, 500).apply {
             gravity = Gravity.CENTER; minHeight = dp(44); background = rounded(Ui.withAlpha(Color.WHITE, 22), 12, Ui.withAlpha(Color.WHITE, 46))
-            layoutParams = lp(10); setOnClickListener { MicService.toggleMute(this@MainActivity) }
+            layoutParams = lp(10); setOnClickListener { MicService.toggleMute(this@MainActivity); h.postDelayed({ tick(false) }, 30) }
         }
         hero.addView(muteBtn)
         root.addView(hero)
@@ -228,7 +228,7 @@ class MainActivity : Activity() {
             else -> { st = t("แตะเพื่อเปิดไมค์", "Tap to turn on the mic"); det = t("จะส่งเสียงไปที่ ${pc.name}", "Sends your voice to ${pc.name}"); fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
         }
         statusT.text = st; statusT.setTextColor(title)
-        detailT.text = det; detailT.visibility = if (det.isEmpty()) View.GONE else View.VISIBLE
+        detailT.text = det  // v2.1: สูง 2 บรรทัดเสมอ การ์ดไม่ยืดหด
         micBtn.fill = fill; micBtn.iconColor = icon
         micBtn.contentDescription = if (MicState.running) t("หยุดส่งเสียง", "Stop the mic") else t("เปิดไมค์ให้คอม", "Turn on the mic")
         toT.text = if (pc == null) t("ยังไม่มีคอม", "No computer yet") else t("ส่งเสียงไปที่ ", "Sending to ") + pc.name
@@ -242,8 +242,8 @@ class MainActivity : Activity() {
         micBtn.glow = live; micBtn.level = MicState.level
         meter.color = if (MicState.paused || MicState.muted) Ui.pause else if (live) Ui.live else Ui.idle
         meter.active = live; meter.push(if (live) MicState.level else 0f)
-        meter.visibility = if (MicState.running) View.VISIBLE else View.GONE
-        muteBtn.visibility = if (MicState.running && MicState.connected) View.VISIBLE else View.GONE
+        // v2.1: แถบเสียง + ปุ่มปิดเสียง จองที่ไว้เสมอ — กดเปิด/ปิดไมค์แล้วการ์ดไม่ยืดหด
+        muteBtn.visibility = if (MicState.running && MicState.connected) View.VISIBLE else View.INVISIBLE
         muteBtn.text = if (MicState.muted) t("เปิดเสียง", "Unmute") else t("ปิดเสียงชั่วคราว", "Mute for now")
         val known = store.pcs.map { it.pc }.toSet()
         val key = store.pcs.joinToString { it.pc + it.name } + "|" + store.selected + "|" + MicState.running + "|" + near.filter { it.pc !in known }.joinToString { it.pc + it.name }

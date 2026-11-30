@@ -19,7 +19,8 @@ class UiShot {
     f.Eng.S.phones.Add(new PhoneInfo { id = "p2", name = "Xiaomi Redmi Note 13", last = "2026-11-28 21:05" });
     Pump(1500, -1); Shot("ui_2_idle.png");
     var s = new Session(f.Eng, new DummyLink { L = true }) { PhoneId = "p1", PhoneName = "Samsung Galaxy S24 Ultra", Via = "wifi", Authed = true };
-    f.Eng.Active = s; Pump(3000, 0.5f); Shot("ui_3_receiving_wifi.png");
+    f.Eng.Active = s; Pump(3000, 0.02f); Shot("ui_3a_receiving_silent.png");
+    s.Via = "usb"; Pump(3000, 0.5f); Shot("ui_3_receiving_usb_voice.png"); s.Via = "wifi";
     var s2 = new Session(f.Eng, new DummyLink { L = false }) { PhoneId = "p2", PhoneName = "Xiaomi Redmi Note 13", Via = "net", Authed = true, Paused = true };
     f.Eng.Active = s2; Pump(2000, 0.5f); Shot("ui_4_paused_internet.png");
     // กด X → ต้องย่อลงไปซ่อน ไม่ปิดโปรแกรม

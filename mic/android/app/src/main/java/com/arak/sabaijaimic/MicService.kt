@@ -78,7 +78,9 @@ class MicService : Service() {
             ACT_STOP -> { shutdown(null); return START_NOT_STICKY }
             ACT_MUTE -> {
                 MicState.muted = !MicState.muted
-                try { link?.sendText(JSONObject().put("t", "mute").put("on", MicState.muted).toString()) } catch (_: Exception) {}
+                // v2.1: ห้ามส่งเน็ตจากเธรดหน้าจอ (Android โยน error → สายหลุดแล้วต่อใหม่ = หน้าจอเปลี่ยนช้า)
+                val l = link; val on = MicState.muted
+                Thread { try { l?.sendText(JSONObject().put("t", "mute").put("on", on).toString()) } catch (_: Exception) {} }.start()
                 notifyNow(); return START_NOT_STICKY
             }
         }
@@ -275,7 +277,7 @@ class MicService : Service() {
                         var x = (v * g).toInt(); if (x > 32767) x = 32767; if (x < -32768) x = -32768
                         out48[i] = x.toShort(); val ax = abs(x); if (ax > peak) peak = ax
                     }
-                    MicState.level = if (MicState.muted) 0f else maxOf(MicState.level * 0.8f, peak / 32768f)
+                    MicState.level = if (MicState.muted) 0f else maxOf(MicState.level * 0.8f, Proto.loud(peak))
                     val l = link
                     if (l == null || !l.alive || !MicState.connected || MicState.muted) { relayFill = 0; continue }
                     if (l.local) {

@@ -487,11 +487,11 @@ namespace SabaijaiMic
             ring = new Panel { Location = new Point(16, 16), Size = new Size(44, 44), BackColor = Theme.Hero };
             ring.Paint += (s, e) => PaintRing(e.Graphics);
             hero.Controls.Add(ring);
-            kicker = Lbl(hero, "", Theme.F(8f, FontStyle.Bold), Theme.Live, 72, 13, LW - 190, 16);
-            stTitle = Lbl(hero, "", Theme.F(12f, FontStyle.Bold), Color.White, 72, 30, LW - 100, 22);
+            kicker = Lbl(hero, "", Theme.F(8f, FontStyle.Bold), Theme.Live, 72, 13, LW - 72 - 150, 16);
+            stTitle = Lbl(hero, "", Theme.F(12f, FontStyle.Bold), Color.White, 72, 30, LW - 72 - 16, 22);
             stSub = Lbl(hero, "", Theme.F(8.5f), Color.FromArgb(190, 215, 215), 73, 53, LW - 90, 16);
-            viaPill = new Pill { BackColor = Theme.Hero, Height = 22, Font = Theme.F(8f, FontStyle.Bold) }; hero.Controls.Add(viaPill);
-            meter = new Meter { Location = new Point(16, 76), Size = new Size(LW - 32, 24), BackColor = Theme.Hero };
+            viaPill = new Pill { BackColor = Theme.Hero, Height = 22, Font = Theme.F(8f, FontStyle.Bold) }; hero.Controls.Add(viaPill); viaPill.BringToFront();
+            meter = new Meter { Location = new Point(16, 74), Size = new Size(LW - 32, 30), BackColor = Theme.Hero };
             hero.Controls.Add(meter);
 
             // ---- ซ้าย: มือถือของคุณ ----
@@ -705,7 +705,7 @@ namespace SabaijaiMic
                     : a.Paused ? T(a.PhoneName + " · แอปนั้นเลิกใช้แล้ว จะส่งต่อเอง", a.PhoneName + " · resumes when that app is done")
                     : a.Muted ? a.PhoneName : T("ทุกโปรแกรมในคอมได้ยินเสียงนี้ (Zoom, Discord, เว็บ, พิมพ์ด้วยเสียง)", "Every app on this PC hears it (Zoom, Discord, web, voice typing)"), Color.FromArgb(190, 215, 215));
                 viaPill.Set(via, Color.FromArgb(40, 70, 75), Color.FromArgb(220, 235, 235), Color.Empty);
-                viaPill.Visible = true; viaPill.Location = new Point(hero.Width - 16 - viaPill.Width, 14);
+                viaPill.Visible = true; viaPill.Location = new Point(hero.Width - 16 - viaPill.Width, 8); viaPill.BringToFront();
                 tray.Icon = state == 1 ? icoOn : icoPause; tray.Text = Trunc("PhoneMic: " + a.PhoneName, 60);
             }
             else

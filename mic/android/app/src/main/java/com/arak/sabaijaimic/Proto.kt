@@ -9,7 +9,13 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 object Proto {
-    const val VERSION = "2.0"
+    const val VERSION = "2.1"
+    /** ความดังสำหรับแถบเสียง 0..1 แบบเดซิเบล (-54 dB = 0, -6 dB = 1) — เสียงพูดเห็นชัด เงียบ/เสียงรบกวนเบาๆ เกือบศูนย์ */
+    fun loud(peak: Int): Float {
+        if (peak <= 0) return 0f
+        val db = 20.0 * Math.log10(peak / 32768.0)
+        return ((db + 54.0) / 48.0).coerceIn(0.0, 1.0).toFloat()
+    }
     const val DISCOVERY_PORT = 47820
     const val TCP_PORT = 47821
     const val DISCOVERY_ASK = "SBJMIC1?"

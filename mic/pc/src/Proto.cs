@@ -26,7 +26,9 @@ namespace SabaijaiMic
 
     public static class Proto
     {
-        public const string Version = "2.0";
+        public const string Version = "2.1";
+        /// <summary>ความดังสำหรับแถบเสียง 0..1 แบบเดซิเบล (-54 dB = 0, -6 dB = 1) — เหมือนแอปมือถือ</summary>
+        public static float Loud(int peak) { if (peak <= 0) return 0; double db = 20 * Math.Log10(peak / 32768.0); return (float)Math.Max(0, Math.Min(1, (db + 54) / 48)); }
         public const int DiscoveryPort = 47820;
         public const int TcpPort = 47821;
         public const string DiscoveryAsk = "SBJMIC1?";

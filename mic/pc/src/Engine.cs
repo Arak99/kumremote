@@ -306,7 +306,7 @@ namespace SabaijaiMic
             if (s != Active) return;
             short[] pcm = Proto.DecodeAudio(p);
             int peak = 0; foreach (short v in pcm) { int a = v < 0 ? -v : v; if (a > peak) peak = a; }
-            Level = Math.Max(Level * 0.85f, peak / 32768f);
+            Level = Math.Max(Level * 0.88f, Proto.Loud(peak));
             Jb.Push(pcm);
         }
         public void SessionClosed(Session s)

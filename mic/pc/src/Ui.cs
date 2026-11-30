@@ -266,7 +266,7 @@ namespace SabaijaiMic
         }
     }
 
-    /// <summary>แถบเสียงแบบแท่งเลื่อน (ประวัติ ~2 วินาที)</summary>
+    /// <summary>แถบเสียงแบบแท่งเลื่อน (ประวัติ ~2.8 วิ) — v2.1: มีเสียง = แท่งสูงสีสด, เงียบ = จุดเล็กจางๆ ต่างกันชัด</summary>
     public class Meter : Control
     {
         readonly float[] hist = new float[56]; int pos; public bool Active; public Color Bar = Theme.Live, Rest = Color.FromArgb(70, 255, 255, 255);
@@ -275,13 +275,14 @@ namespace SabaijaiMic
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; Theme.Smooth(g);
-            int n = hist.Length; float w = 3f, gap = (Width - w * n) / (n - 1);
+            int n = hist.Length; float w = 4f, gap = (Width - w * n) / (n - 1), minH = 4f;
             for (int i = 0; i < n; i++)
             {
-                float v = hist[(pos + i) % n];
-                float h = Math.Max(3, (float)Math.Sqrt(v) * Height * 1.15f); if (h > Height) h = Height;
+                float v = Active ? hist[(pos + i) % n] : 0;
+                bool loud = v > 0.12f;
+                float h = loud ? Math.Max(minH, v * Height) : minH;
                 float x = i * (w + gap), y = (Height - h) / 2f;
-                Color c = Active ? Color.FromArgb(110 + (int)(145 * Math.Min(1, v * 2 + 0.15)), Bar) : Rest;
+                Color c = !Active ? Rest : loud ? Color.FromArgb(150 + (int)(105 * Math.Min(1, v * 1.4f)), Bar) : Color.FromArgb(80, Bar);
                 using (var p = Theme.Round(new RectangleF(x, y, w, h), w / 2f)) using (var b = new SolidBrush(c)) g.FillPath(b, p);
             }
         }
