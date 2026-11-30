@@ -1,35 +1,377 @@
 --------- beginning of main
-11-30 17:35:12.401  2661  2793 I SBJ_E2E : SAY [เปิดเพลงคิดถึง bodyslam] → เปิดเพลงแล้ว | คิดถึง ≠ bodyslam「Official MV」 · YouTube Music
-11-30 17:35:14.916  3935  3935 I FAKEMUSIC: KEY pause
-11-30 17:35:14.918  3935  3935 I FAKEMUSIC: STATE paused
-11-30 17:35:16.210  2661  2793 I SBJ_E2E : SAY [หยุด] → หยุดเพลงแล้ว ⏸ | “หยุด” · พูด "เล่นต่อ" หรือแตะ ▶ เพื่อเล่นต่อ
-11-30 17:35:16.211  3935  3935 I FAKEMUSIC: KEY play
-11-30 17:35:16.214  3935  3935 I FAKEMUSIC: STATE playing
-11-30 17:35:17.510  2661  2793 I SBJ_E2E : SAY [เล่นต่อ] → เล่นต่อแล้ว ▶ | “เล่นต่อ” · คิดถึง ≠ bodyslam「Official MV」
-11-30 17:35:17.530  3935  3935 I FAKEMUSIC: KEY next
-11-30 17:35:18.829  2661  2793 I SBJ_E2E : SAY [ต่อไป] → เพลงต่อไป ⏭ | “ต่อไป” · ชื่อเพลงดูได้ในแอปเพลง
-11-30 17:35:18.844  3935  3935 I FAKEMUSIC: KEY pause
-11-30 17:35:18.844  3935  3935 I FAKEMUSIC: STATE paused
-11-30 17:35:20.143  2661  2793 I SBJ_E2E : SAY [หยุด] → หยุดเพลงแล้ว ⏸ | “หยุด” · พูด "เล่นต่อ" หรือแตะ ▶ เพื่อเล่นต่อ
-11-30 17:35:32.912  2661  2793 I SBJ_E2E : TIMEOUT still playing
-11-30 17:35:36.941  2661  2793 I SBJ_E2E : SAY [เปิดเพลงคิดถึงที่คอม] → คอมร้านทำแล้ว ✓ | RUBY_PC เปิดเพลง: คิดถึง (ทดสอบ)
-11-30 17:35:38.055  2661  2793 I SBJ_E2E : shot app_07_pc_done
-11-30 17:35:39.356  2661  2793 I SBJ_E2E : SAY [ต่อไป] → คอมร้านทำแล้ว ✓ | RUBY_PC เพลง: next ✓
-11-30 17:35:40.656  2661  2793 I SBJ_E2E : SAY [ก่อนหน้าที่คอม] → คอมร้านย้อนเพลงไม่ได้ | ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง
-11-30 17:35:47.001  3935  3935 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=07Vm9k5ffEI
-11-30 17:35:47.003  3935  3935 I FAKEMUSIC: STATE playing
-11-30 17:35:47.904  2661  2793 I SBJ_E2E : SAY [สบายใจเปิดเพลงให้ฟังหน่อย] → เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน
-11-30 17:35:47.905  2661  2793 I SBJ_E2E : free → เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน · วันที่อ่อนแอ
-11-30 17:36:11.730  2661  2793 I SBJ_E2E : SAY [ต่อไปที่คอม] → คอมร้านไม่ตอบ | คอมอาจหลับหรือปิดอยู่ — ปลุกคอมในแอปเว็บสบายใจก่อน
-11-30 17:36:12.846  2661  2793 I SBJ_E2E : shot app_09_pc_no_answer
-11-30 17:36:18.220  2661  2793 I SBJ_E2E : shot app_01_first_open
-11-30 17:36:22.664  2661  2793 I SBJ_E2E : shot app_10_dark
-11-30 17:36:24.125  2661  2793 I SBJ_E2E : shot app_11_dark_settings
-11-30 17:36:28.938  2661  2793 I SBJ_E2E : shot app_12_dark_english
-11-30 17:36:33.386  2661  2793 I SBJ_E2E : shot app_13_english
-11-30 17:36:35.306  2661  2793 I SBJ_E2E : shot app_14_english_bottom
-11-30 17:36:36.116  2661  2793 I SBJ_E2E : switch ภาษา→ไทย frames=2 scrolls=[590]
-11-30 17:36:36.927  2661  2793 I SBJ_E2E : switch หน้าตา→มืด frames=2 scrolls=[590]
-11-30 17:36:37.739  2661  2793 I SBJ_E2E : switch ภาษา→อังกฤษ frames=2 scrolls=[590]
-11-30 17:36:38.553  2661  2793 I SBJ_E2E : switch หน้าตา→สว่าง frames=2 scrolls=[590]
-11-30 17:36:40.372  2661  2793 I SBJ_E2E : shot app_15_thai_bottom_after_switch
+11-30 17:40:53.005  2537  2711 I SBJ_E2E : extractor search → 20 [Track(id=K_X1M8ZzXpo, title=คิดถึง, artist=bodyslam, durSec=294, thumb=https://yt3.googleusercontent.com/eyAl-ezRJG4rUGC_IdxV6AbxLFWIeNr8vDrSmFrk942i8-Znm-lxG3GkfpYVmpadES1T464twU2iMDGf=w120-h120-l90-rj), Track(id=zZA5ENktZIk, title=ท่านผู้ชม, artist=bodyslam, durSec=261, thumb=https://yt3.googleusercontent.com/awA0r8C3tDGORRwmMvaIZw0fabrz4SzKzALNxKIFHbaToUnrKQgA6zlHZcLxoBaYDn2JmkkzuIr8aW41Ag=w120-h120-l90-rj), Track(id=8SwqasxTJmY, title=คิดถึง, artist=The 90's, durSec=237, thumb=https://yt3.googleusercontent.com/a6hj7XpOFNojPQGyqMjSpsVwPciOKtkDzxJspwUt9oiKwmdBIU6I3sB4RlM9spcnhSK8VVFCJwBP37aP=w120-h120-l90-rj)]
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : resolve error: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at com.arak.sabaijai.E2ETest.a2_extractorReal(E2ETest.kt:67)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at java.lang.reflect.Method.invoke(Native Method)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : 	at org.junit.runn
+11-30 17:40:53.476  2537  2711 I SBJ_E2E : resolve → url=null related=null
+11-30 17:40:54.494  2537  2711 I SBJ_E2E : search → (jDe3UUFawqs, คิดถึง ≠ bodyslam「Official MV」)
+11-30 17:40:55.435  2537  2711 I SBJ_E2E : ai play → Cmd(what=play, q=เพลงเศร้า Bodyslam playlist, where=, say=เปิดเพลงเศร้าของ Bodyslam ให้ครับ)
+11-30 17:40:56.298  2537  2711 I SBJ_E2E : ai pc → Cmd(what=play, q=เพลงชิลล์ อะคูสติก playlist, where=pc, say=เปิดเพลงชิลๆ ที่คอมร้านให้แล้วครับ)
+11-30 17:40:57.023  2537  2711 I SBJ_E2E : ai answer → Cmd(what=answer, q=, where=, say=หนึ่งบวกหนึ่งได้สองครับ)
+11-30 17:40:57.282  2537  2711 I SBJ_E2E : ai unknown topic → ai 403 {"error":"unknown_topic"}
+11-30 17:41:01.620  2537  2711 I SBJ_E2E : shot app_02_linked
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:41:08.049  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:41:08.368  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:41:09.601  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:41:11.845  2537  4052 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal: Playback error
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Source error
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:712)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:201)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:288)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:   Caused by: java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$SyntheticClass:0)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.datasource.ResolvingDataSource.open(ResolvingDataSource.java:108)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:86)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1045)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:920)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:   Caused by: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:41:11.851  2537  4024 E ExoPlayerImplInternal:       ... 10 more
+11-30 17:41:11.859  2537  2537 W SBJ_PLAYER: error on K_X1M8ZzXpo: ERROR_CODE_IO_UNSPECIFIED java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:41:12.494  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:41:12.641  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:41:13.847  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:41:16.133  2537  4632 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal: Playback error
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Source error
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:712)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:201)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:288)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:   Caused by: java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$SyntheticClass:0)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.datasource.ResolvingDataSource.open(ResolvingDataSource.java:108)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:86)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1045)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:920)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:   Caused by: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:41:16.141  2537  4024 E ExoPlayerImplInternal:       ... 10 more
+11-30 17:41:16.144  2537  2537 W SBJ_PLAYER: error on K_X1M8ZzXpo: ERROR_CODE_IO_UNSPECIFIED java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:41:17.557  5230  5230 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=jDe3UUFawqs
+11-30 17:41:17.612  5230  5230 I FAKEMUSIC: STATE playing
+11-30 17:41:18.046  2537  2711 I SBJ_E2E : SAY [เปิดเพลงคิดถึง bodyslam] → เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน
+11-30 17:41:48.127  2537  2711 I SBJ_E2E : TIMEOUT in-app playing
+11-30 17:41:48.129  2537  2711 I SBJ_E2E : in-app: เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน · title=คิดถึง · musicActive=true · lastError=เล่นเพลงนี้ไม่ได้
+11-30 17:41:52.550  2537  2711 I SBJ_E2E : SAY [เปิดเพลงคิดถึง bodyslam] → เปิดเพลงแล้ว | คิดถึง ≠ bodyslam「Official MV」 · YouTube Music
+11-30 17:41:55.066  5230  5230 I FAKEMUSIC: KEY pause
+11-30 17:41:55.066  5230  5230 I FAKEMUSIC: STATE paused
+11-30 17:41:56.359  2537  2711 I SBJ_E2E : SAY [หยุด] → หยุดเพลงแล้ว ⏸ | “หยุด” · พูด "เล่นต่อ" หรือแตะ ▶ เพื่อเล่นต่อ
+11-30 17:41:56.361  5230  5230 I FAKEMUSIC: KEY play
+11-30 17:41:56.362  5230  5230 I FAKEMUSIC: STATE playing
+11-30 17:41:57.660  2537  2711 I SBJ_E2E : SAY [เล่นต่อ] → เล่นต่อแล้ว ▶ | “เล่นต่อ” · คิดถึง ≠ bodyslam「Official MV」
+11-30 17:41:57.695  5230  5230 I FAKEMUSIC: KEY next
+11-30 17:41:58.993  2537  2711 I SBJ_E2E : SAY [ต่อไป] → เพลงต่อไป ⏭ | “ต่อไป” · ชื่อเพลงดูได้ในแอปเพลง
+11-30 17:41:59.020  5230  5230 I FAKEMUSIC: KEY pause
+11-30 17:41:59.020  5230  5230 I FAKEMUSIC: STATE paused
+11-30 17:42:00.318  2537  2711 I SBJ_E2E : SAY [หยุด] → หยุดเพลงแล้ว ⏸ | “หยุด” · พูด "เล่นต่อ" หรือแตะ ▶ เพื่อเล่นต่อ
+11-30 17:42:13.070  2537  2711 I SBJ_E2E : TIMEOUT still playing
+11-30 17:42:17.104  2537  2711 I SBJ_E2E : SAY [เปิดเพลงคิดถึงที่คอม] → คอมร้านทำแล้ว ✓ | RUBY_PC เปิดเพลง: คิดถึง (ทดสอบ)
+11-30 17:42:18.193  2537  2711 I SBJ_E2E : shot app_07_pc_done
+11-30 17:42:19.494  2537  2711 I SBJ_E2E : SAY [ต่อไป] → คอมร้านทำแล้ว ✓ | RUBY_PC เพลง: next ✓
+11-30 17:42:20.794  2537  2711 I SBJ_E2E : SAY [ก่อนหน้าที่คอม] → คอมร้านย้อนเพลงไม่ได้ | ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: resolve tkuWG_lNfMA: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:42:25.295  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: resolve tkuWG_lNfMA: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:42:25.484  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: resolve tkuWG_lNfMA: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:42:26.656  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: resolve tkuWG_lNfMA: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:42:28.817  2537  6315 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal: Playback error
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Source error
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:712)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:201)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:288)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:   Caused by: java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$SyntheticClass:0)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.datasource.ResolvingDataSource.open(ResolvingDataSource.java:108)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:86)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1045)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:920)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:   Caused by: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:42:28.826  2537  4024 E ExoPlayerImplInternal:       ... 10 more
+11-30 17:42:28.828  2537  2537 W SBJ_PLAYER: error on tkuWG_lNfMA: ERROR_CODE_IO_UNSPECIFIED java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: resolve tkuWG_lNfMA: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:42:29.326  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: resolve tkuWG_lNfMA: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:42:29.462  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: resolve tkuWG_lNfMA: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:42:30.638  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: resolve tkuWG_lNfMA: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:42:32.916  2537  6322 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal: Playback error
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Source error
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:712)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:201)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:288)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:   Caused by: java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:52)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$SyntheticClass:0)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.datasource.ResolvingDataSource.open(ResolvingDataSource.java:108)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:86)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1045)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:920)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:   Caused by: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:55)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:53)
+11-30 17:42:32.919  2537  4024 E ExoPlayerImplInternal:       ... 10 more
+11-30 17:42:32.921  2537  2537 W SBJ_PLAYER: error on tkuWG_lNfMA: ERROR_CODE_IO_UNSPECIFIED java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+11-30 17:42:34.096  5230  5230 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=07Vm9k5ffEI
+11-30 17:42:34.096  5230  5230 I FAKEMUSIC: STATE playing
+11-30 17:42:35.043  2537  2711 I SBJ_E2E : SAY [สบายใจเปิดเพลงให้ฟังหน่อย] → เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน
+11-30 17:42:35.043  2537  2711 I SBJ_E2E : free → เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน · แก้บน
+11-30 17:42:59.065  2537  2711 I SBJ_E2E : SAY [ต่อไปที่คอม] → คอมร้านไม่ตอบ | คอมอาจหลับหรือปิดอยู่ — ปลุกคอมในแอปเว็บสบายใจก่อน
+11-30 17:43:00.147  2537  2711 I SBJ_E2E : shot app_09_pc_no_answer
+11-30 17:43:05.336  2537  2711 I SBJ_E2E : shot app_01_first_open
+11-30 17:43:09.750  2537  2711 I SBJ_E2E : shot app_10_dark
+11-30 17:43:11.198  2537  2711 I SBJ_E2E : shot app_11_dark_settings
+11-30 17:43:16.004  2537  2711 I SBJ_E2E : shot app_12_dark_english
+11-30 17:43:20.396  2537  2711 I SBJ_E2E : shot app_13_english
+11-30 17:43:22.194  2537  2711 I SBJ_E2E : shot app_14_english_bottom
+11-30 17:43:23.005  2537  2711 I SBJ_E2E : switch ภาษา→ไทย frames=2 scrolls=[590]
+11-30 17:43:23.813  2537  2711 I SBJ_E2E : switch หน้าตา→มืด frames=2 scrolls=[590]
+11-30 17:43:24.622  2537  2711 I SBJ_E2E : switch ภาษา→อังกฤษ frames=2 scrolls=[590]
+11-30 17:43:25.429  2537  2711 I SBJ_E2E : switch หน้าตา→สว่าง frames=2 scrolls=[590]
+11-30 17:43:27.219  2537  2711 I SBJ_E2E : shot app_15_thai_bottom_after_switch

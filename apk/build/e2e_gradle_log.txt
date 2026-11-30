@@ -15,21 +15,21 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
+> Task :app:processDebugManifestForPackage
 > Task :app:compressDebugAssets
 > Task :app:processDebugResources
 > Task :app:desugarDebugFileDependencies
 > Task :app:mergeDebugStartupProfile
-> Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugJniLibFolders
-> Task :app:mergeLibDexDebug
 > Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:checkDebugDuplicateClasses
 > Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:mergeLibDexDebug
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
@@ -67,8 +67,8 @@ Daemon will be stopped at the end of the build
 > Task :fakemusic:generateDebugResources
 > Task :fakemusic:mergeDebugResources
 > Task :fakemusic:packageDebugResources
-> Task :fakemusic:createDebugCompatibleScreenManifests
 > Task :fakemusic:parseDebugLocalResources
+> Task :fakemusic:createDebugCompatibleScreenManifests
 > Task :fakemusic:extractDeepLinksDebug
 > Task :fakemusic:processDebugMainManifest
 > Task :fakemusic:processDebugManifest
@@ -91,13 +91,13 @@ Daemon will be stopped at the end of the build
 > Task :fakemusic:validateSigningDebug
 > Task :fakemusic:writeDebugAppMetadata
 > Task :fakemusic:writeDebugSigningConfigVersions
+> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:compileDebugKotlin
 > Task :fakemusic:compileDebugJavaWithJavac NO-SOURCE
 > Task :fakemusic:dexBuilderDebug
 > Task :fakemusic:mergeDebugGlobalSynthetics
 > Task :fakemusic:processDebugJavaRes
 > Task :fakemusic:mergeProjectDexDebug
-> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:mergeDebugJavaResource
 > Task :fakemusic:packageDebug
 > Task :fakemusic:createDebugApkListingFileRedirect
@@ -127,7 +127,7 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796059896274.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796060314379.json
 
-BUILD SUCCESSFUL in 54s
+BUILD SUCCESSFUL in 38s
 99 actionable tasks: 99 executed
