@@ -22,15 +22,14 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDebugAssets
 > Task :app:desugarDebugFileDependencies
 > Task :app:compressDebugAssets
-> Task :app:mergeDebugStartupProfile
-> Task :app:mergeDebugJniLibFolders
 > Task :app:processDebugManifestForPackage
 > Task :app:checkDebugDuplicateClasses
-> Task :app:processDebugResources
-> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugStartupProfile
+> Task :app:mergeDebugJniLibFolders
 > Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebug
+> Task :app:mergeLibDexDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
 > Task :app:preDebugAndroidTestBuild SKIPPED
@@ -38,6 +37,7 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDebugAndroidTestResValues
 > Task :app:mapDebugAndroidTestSourceSetPaths
 > Task :app:generateDebugAndroidTestResources
+> Task :app:processDebugResources
 > Task :app:mergeDebugAndroidTestResources
 > Task :app:processDebugAndroidTestManifest
 > Task :app:javaPreCompileDebugAndroidTest
@@ -50,12 +50,11 @@ Daemon will be stopped at the end of the build
 > Task :app:desugarDebugAndroidTestFileDependencies
 > Task :app:checkDebugAndroidTestDuplicateClasses
 > Task :app:mergeDebugAndroidTestJniLibFolders
-> Task :app:mergeExtDexDebug
-> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:mergeExtDexDebugAndroidTest
 > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:mergeLibDexDebugAndroidTest
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebugAndroidTest
-> Task :app:mergeExtDexDebugAndroidTest
 > Task :app:writeDebugAndroidTestSigningConfigVersions
 > Task :fakemusic:preBuild UP-TO-DATE
 > Task :fakemusic:preDebugBuild UP-TO-DATE
@@ -67,12 +66,13 @@ Daemon will be stopped at the end of the build
 > Task :fakemusic:generateDebugResources
 > Task :fakemusic:mergeDebugResources
 > Task :fakemusic:packageDebugResources
-> Task :fakemusic:parseDebugLocalResources
 > Task :fakemusic:createDebugCompatibleScreenManifests
+> Task :fakemusic:parseDebugLocalResources
 > Task :fakemusic:extractDeepLinksDebug
 > Task :fakemusic:processDebugMainManifest
 > Task :fakemusic:processDebugManifest
 > Task :fakemusic:javaPreCompileDebug
+> Task :fakemusic:processDebugManifestForPackage
 > Task :fakemusic:mergeDebugShaders
 > Task :fakemusic:compileDebugShaders NO-SOURCE
 > Task :fakemusic:generateDebugAssets UP-TO-DATE
@@ -80,14 +80,14 @@ Daemon will be stopped at the end of the build
 > Task :fakemusic:compressDebugAssets
 > Task :fakemusic:desugarDebugFileDependencies
 > Task :fakemusic:checkDebugDuplicateClasses
-> Task :fakemusic:processDebugManifestForPackage
-> Task :fakemusic:mergeDebugStartupProfile
-> Task :fakemusic:mergeLibDexDebug
 > Task :fakemusic:processDebugResources
+> Task :fakemusic:mergeDebugStartupProfile
+> Task :app:mergeExtDexDebug
+> Task :fakemusic:mergeExtDexDebug
+> Task :fakemusic:mergeLibDexDebug
 > Task :fakemusic:mergeDebugJniLibFolders
 > Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
-> Task :fakemusic:mergeExtDexDebug
 > Task :fakemusic:validateSigningDebug
 > Task :fakemusic:writeDebugAppMetadata
 > Task :fakemusic:writeDebugSigningConfigVersions
@@ -122,7 +122,7 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796054062380.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796054531886.json
 
-BUILD SUCCESSFUL in 36s
+BUILD SUCCESSFUL in 29s
 97 actionable tasks: 97 executed

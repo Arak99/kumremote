@@ -1,25 +1,26 @@
 --------- beginning of main
-11-30 15:57:03.234  2226  2533 I SBJ_E2E : SAY [เปิดเพลงคิดถึง bodyslam] → เปิดเพลงแล้ว | คิดถึง ≠ bodyslam「Official MV」 · YouTube Music
-11-30 15:57:03.234  2226  2533 I SBJ_E2E : lastLaunch=com.google.android.apps.youtube.music https://music.youtube.com/watch?v=jDe3UUFawqs
-11-30 15:57:13.346  2226  2533 I SBJ_E2E : TIMEOUT playing
-11-30 15:57:20.976  2226  2533 I SBJ_E2E : TIMEOUT still playing
-11-30 15:57:25.369  2226  2533 I SBJ_E2E : SAY [เปิดเพลงคิดถึงที่คอม] → คอมร้านทำแล้ว ✓ | RUBY_PC เปิดเพลง: คิดถึง (ทดสอบ)
-11-30 15:57:26.496  2226  2533 I SBJ_E2E : shot app_07_pc_done
-11-30 15:57:27.797  2226  2533 I SBJ_E2E : SAY [ต่อไป] → คอมร้านทำแล้ว ✓ | RUBY_PC เพลง: next ✓
-11-30 15:57:29.098  2226  2533 I SBJ_E2E : SAY [ก่อนหน้าที่คอม] → คอมร้านย้อนเพลงไม่ได้ | ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง
-11-30 15:57:35.860  2226  2533 I SBJ_E2E : SAY [สบายใจเปิดเพลงให้ฟังหน่อย] → เปิดเพลงแล้ว | รวมเพลงสบายใจ ฟังได้ทั้งวัน [Longplay] · YouTube Music
-11-30 15:57:35.860  2226  2533 I SBJ_E2E : free → เปิดเพลงแล้ว | รวมเพลงสบายใจ ฟังได้ทั้งวัน [Longplay] · YouTube Music · com.google.android.apps.youtube.music https://music.youtube.com/watch?v=l1kCiPJqKSg
-11-30 15:58:04.884  2226  2533 I SBJ_E2E : SAY [หนึ่งบวกหนึ่งเท่ากับเท่าไหร่] → เปิดเพลงแล้ว | หนึ่งบวกหนึ่งเท่ากับเท่าไหร่ · YouTube Music (ให้แอปเพลงค้นเอง)
-11-30 15:58:29.313  2226  2533 I SBJ_E2E : SAY [ต่อไปที่คอม] → คอมร้านไม่ตอบ | คอมอาจหลับหรือปิดอยู่ — ปลุกคอมในแอปเว็บสบายใจก่อน
-11-30 15:58:30.397  2226  2533 I SBJ_E2E : shot app_09_pc_no_answer
-11-30 15:58:35.832  2226  2533 I SBJ_E2E : shot app_01_first_open
-11-30 15:58:40.246  2226  2533 I SBJ_E2E : shot app_10_dark
-11-30 15:58:41.661  2226  2533 I SBJ_E2E : shot app_11_dark_settings
-11-30 15:58:46.444  2226  2533 I SBJ_E2E : shot app_12_dark_english
-11-30 15:58:50.840  2226  2533 I SBJ_E2E : shot app_13_english
-11-30 15:58:52.620  2226  2533 I SBJ_E2E : shot app_14_english_bottom
-11-30 15:58:53.431  2226  2533 I SBJ_E2E : switch ภาษา→ไทย frames=2 scrolls=[390]
-11-30 15:58:54.238  2226  2533 I SBJ_E2E : switch หน้าตา→มืด frames=2 scrolls=[390]
-11-30 15:58:55.044  2226  2533 I SBJ_E2E : switch ภาษา→อังกฤษ frames=2 scrolls=[390]
-11-30 15:58:55.852  2226  2533 I SBJ_E2E : switch หน้าตา→สว่าง frames=2 scrolls=[390]
-11-30 15:58:57.643  2226  2533 I SBJ_E2E : shot app_15_thai_bottom_after_switch
+11-30 16:04:34.067  2463  2791 I SBJ_E2E : SAY [เปิดเพลงคิดถึง bodyslam] → เปิดเพลงแล้ว | คิดถึง ≠ bodyslam「Official MV」 · YouTube Music
+11-30 16:04:34.067  2463  2791 I SBJ_E2E : lastLaunch=com.google.android.apps.youtube.music https://music.youtube.com/watch?v=jDe3UUFawqs
+11-30 16:04:46.211  2463  2791 I SBJ_E2E : TIMEOUT playing
+11-30 16:04:46.234  2463  2791 I SBJ_E2E : fake log: 
+11-30 16:04:46.389  2463  2791 I SBJ_E2E : top: [    mResumedActivity: ActivityRecord{d9138e4 u0 com.google.android.apps.youtube.music/.activities.MusicActivity t16},   ResumedActivity: ActivityRecord{d9138e4 u0 com.google.android.apps.youtube.music/.activities.MusicActivity t16}]
+11-30 16:04:53.944  2463  2791 I SBJ_E2E : TIMEOUT still playing
+11-30 16:04:59.066  2463  2791 I SBJ_E2E : SAY [เปิดเพลงคิดถึงที่คอม] → คอมร้านทำแล้ว ✓ | RUBY_PC เปิดเพลง: คิดถึง (ทดสอบ)
+11-30 16:05:00.203  2463  2791 I SBJ_E2E : shot app_07_pc_done
+11-30 16:05:01.906  2463  2791 I SBJ_E2E : SAY [ต่อไป] → คอมร้านทำแล้ว ✓ | RUBY_PC เพลง: next ✓
+11-30 16:05:03.207  2463  2791 I SBJ_E2E : SAY [ก่อนหน้าที่คอม] → คอมร้านย้อนเพลงไม่ได้ | ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง
+11-30 16:05:11.625  2463  2791 I SBJ_E2E : SAY [สบายใจเปิดเพลงให้ฟังหน่อย] → ผู้ช่วยตอบไม่ได้ตอนนี้ | ลองใหม่อีกครั้ง หรือพูดว่า “เปิดเพลง …ชื่อเพลง”
+11-30 16:05:11.625  2463  2791 I SBJ_E2E : free → ผู้ช่วยตอบไม่ได้ตอนนี้ | ลองใหม่อีกครั้ง หรือพูดว่า “เปิดเพลง …ชื่อเพลง” · com.google.android.apps.youtube.music https://music.youtube.com/watch?v=jDe3UUFawqs
+11-30 16:05:36.472  2463  2791 I SBJ_E2E : SAY [ต่อไปที่คอม] → คอมร้านไม่ตอบ | คอมอาจหลับหรือปิดอยู่ — ปลุกคอมในแอปเว็บสบายใจก่อน
+11-30 16:05:37.577  2463  2791 I SBJ_E2E : shot app_09_pc_no_answer
+11-30 16:05:42.954  2463  2791 I SBJ_E2E : shot app_01_first_open
+11-30 16:05:47.438  2463  2791 I SBJ_E2E : shot app_10_dark
+11-30 16:05:48.954  2463  2791 I SBJ_E2E : shot app_11_dark_settings
+11-30 16:05:53.759  2463  2791 I SBJ_E2E : shot app_12_dark_english
+11-30 16:05:58.207  2463  2791 I SBJ_E2E : shot app_13_english
+11-30 16:06:00.004  2463  2791 I SBJ_E2E : shot app_14_english_bottom
+11-30 16:06:00.816  2463  2791 I SBJ_E2E : switch ภาษา→ไทย frames=2 scrolls=[390]
+11-30 16:06:01.628  2463  2791 I SBJ_E2E : switch หน้าตา→มืด frames=2 scrolls=[390]
+11-30 16:06:02.438  2463  2791 I SBJ_E2E : switch ภาษา→อังกฤษ frames=2 scrolls=[390]
+11-30 16:06:03.249  2463  2791 I SBJ_E2E : switch หน้าตา→สว่าง frames=2 scrolls=[390]
+11-30 16:06:05.063  2463  2791 I SBJ_E2E : shot app_15_thai_bottom_after_switch
