@@ -15,14 +15,14 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
+> Task :app:processDebugManifestForPackage
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :app:desugarDebugFileDependencies
 > Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
 > Task :app:mergeDebugStartupProfile
 > Task :app:mergeDebugJniLibFolders
 > Task :app:checkDebugDuplicateClasses
@@ -43,9 +43,9 @@ Daemon will be stopped at the end of the build
 > Task :othermic:generateDebugResources
 > Task :othermic:mergeDebugResources
 > Task :othermic:packageDebugResources
-> Task :othermic:parseDebugLocalResources
 > Task :othermic:createDebugCompatibleScreenManifests
 > Task :othermic:extractDeepLinksDebug
+> Task :othermic:parseDebugLocalResources
 > Task :othermic:processDebugMainManifest
 > Task :othermic:processDebugManifest
 > Task :othermic:javaPreCompileDebug
@@ -56,8 +56,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:mergeDebugAssets
 > Task :othermic:compressDebugAssets
 > Task :othermic:desugarDebugFileDependencies
-> Task :othermic:checkDebugDuplicateClasses
 > Task :othermic:processDebugResources
+> Task :othermic:checkDebugDuplicateClasses
 > Task :othermic:mergeDebugStartupProfile
 > Task :app:mergeExtDexDebug
 > Task :othermic:mergeExtDexDebug
@@ -156,7 +156,7 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796038871031.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796039353927.json
 
 BUILD SUCCESSFUL in 46s
 122 actionable tasks: 122 executed
