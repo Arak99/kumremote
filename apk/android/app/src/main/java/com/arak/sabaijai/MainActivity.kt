@@ -190,10 +190,10 @@ class MainActivity : Activity() {
             }, flex())
         })
         ctlBox = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(9), dp(10), dp(9), dp(12)) }
-        prevBtn = ctl("⏮", t("เพลงก่อนหน้า", "Previous song")) { exec(Cmd("prev"), false) }
-        ppBtn = ctl("⏯", t("หยุด / เล่นต่อ", "Pause / play")) { exec(Cmd(if (store.nowWhere != "pc" && Player.playing(this)) "pause" else "resume"), false) }
+        prevBtn = ctl("⏮\uFE0E", t("เพลงก่อนหน้า", "Previous song")) { exec(Cmd("prev"), false) }
+        ppBtn = ctl("⏯\uFE0E", t("หยุด / เล่นต่อ", "Pause / play")) { exec(Cmd(if (store.nowWhere != "pc" && Player.playing(this)) "pause" else "resume"), false) }
         ctlBox.addView(prevBtn); ctlBox.addView(ppBtn)
-        ctlBox.addView(ctl("⏭", t("เพลงต่อไป", "Next song")) { exec(Cmd("next"), false) })
+        ctlBox.addView(ctl("⏭\uFE0E", t("เพลงต่อไป", "Next song")) { exec(Cmd("next"), false) })
         ctlBox.addView(vol(false, t("เสียงเบาลง", "Volume down")) { exec(Cmd("quieter"), false) })
         ctlBox.addView(vol(true, t("เสียงดังขึ้น", "Volume up")) { exec(Cmd("louder"), false) })
         now.addView(ctlBox)
@@ -322,7 +322,7 @@ class MainActivity : Activity() {
             pc -> t("🖥️ คอมร้าน", "🖥️ Shop PC")
             else -> "📱 " + t("มือถือ", "Phone") + " · " + store.nowApp.ifEmpty { "YouTube Music" } + " · " + (if (playing) t("กำลังเล่น", "playing") else t("หยุดอยู่", "paused"))
         })
-        put(ppBtn, if (pc) "⏯" else if (playing) "⏸" else "▶")
+        put(ppBtn, if (pc) "⏯\uFE0E" else if (playing) "❚❚" else "▶\uFE0E")   // \uFE0E = แบบตัวหนังสือ ไม่ใช่อีโมจิสี
         val a = if (title.isEmpty()) 0.45f else 1f
         if (force || ctlBox.alpha != a) ctlBox.alpha = a
         prevBtn.alpha = if (pc) 0.35f else 1f   // คอมร้านย้อนเพลงไม่ได้
