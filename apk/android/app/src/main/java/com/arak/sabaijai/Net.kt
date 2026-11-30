@@ -36,7 +36,7 @@ object Net {
     /** ถามผู้ช่วย Gemini (ผ่านตัวกลาง สบายใจ v0.5) */
     fun ask(topic: String, text: String, en: Boolean): Cmd {
         val body = JSONObject().put("text", text).put("lang", if (en) "en" else "th").toString()
-        val (code, txt) = post("${Proto.RELAY}/t/$topic/ai", body, 25000)
+        val (code, txt) = post("${Proto.RELAY}/t/$topic/ai", body, 40000)
         if (code == 429) throw Fail("busy")
         if (code !in 200..299) throw Fail("ai $code ${txt.take(80)}")
         return Proto.fromAi(txt) ?: throw Fail("ai bad reply")
