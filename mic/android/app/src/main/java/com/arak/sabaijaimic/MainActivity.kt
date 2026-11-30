@@ -244,6 +244,8 @@ class MainActivity : Activity() {
         pcsShown = ""
     }
     private fun rebuild() { build(); tick(false) }
+    /** v2.3: เปลี่ยนข้อความเฉพาะตอนต่างจริง (เดิมตั้งทุก 0.06 วิ → จัดหน้าใหม่ตลอด จอสั่น/กระตุก) */
+    private fun put(v: TextView, s: String) { if (v.text.toString() != s) v.text = s }
     private fun openPage() { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://arak99.github.io/kumremote/mic/"))) } catch (_: Exception) {} }
 
     override fun onResume() {
@@ -267,24 +269,24 @@ class MainActivity : Activity() {
             pc == null -> { st = t("เพิ่มคอมก่อนเริ่มใช้", "Add a computer to start"); det = t("1. เปิดโปรแกรม PhoneMic บนคอม\n2. แตะปุ่มไมค์ หรือ \"+ เพิ่มคอม\"", "1. Open PhoneMic on the computer\n2. Tap the mic or \"+ Add computer\""); fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
             else -> { st = t("แตะเพื่อเปิดไมค์", "Tap to turn on the mic"); det = t("จะส่งเสียงไปที่ ${pc.name}", "Sends your voice to ${pc.name}"); fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
         }
-        statusT.text = st; statusT.setTextColor(title)
-        detailT.text = det  // v2.1: สูง 2 บรรทัดเสมอ การ์ดไม่ยืดหด
+        put(statusT, st); if (statusT.currentTextColor != title) statusT.setTextColor(title)
+        put(detailT, det)  // v2.1: สูง 2 บรรทัดเสมอ การ์ดไม่ยืดหด
         micBtn.fill = fill; micBtn.iconColor = icon
         micBtn.contentDescription = if (MicState.running) t("หยุดส่งเสียง", "Stop the mic") else t("เปิดไมค์ให้คอม", "Turn on the mic")
-        toT.text = if (pc == null) t("ยังไม่มีคอม", "No computer yet") else t("ส่งเสียงไปที่ ", "Sending to ") + pc.name
+        put(toT, if (pc == null) t("ยังไม่มีคอม", "No computer yet") else t("ส่งเสียงไปที่ ", "Sending to ") + pc.name)
         val live = MicState.running && MicState.connected && !MicState.muted && !MicState.paused
-        viaT.text = when {
+        put(viaT, when {
             MicState.running && MicState.connected -> MicState.via.ifEmpty { "—" }
             MicState.running -> t("กำลังต่อ…", "Connecting…")
             pc == null -> t("เริ่มต้น", "Setup")
             else -> t("พร้อม", "Ready")
-        }
+        })
         micBtn.glow = live; micBtn.level = MicState.level
         meter.color = if (MicState.paused || MicState.muted) Ui.pause else if (live) Ui.live else Ui.idle
         meter.active = live; meter.push(if (live) MicState.level else 0f)
         // v2.1: แถบเสียง + ปุ่มปิดเสียง จองที่ไว้เสมอ — กดเปิด/ปิดไมค์แล้วการ์ดไม่ยืดหด
         muteBtn.visibility = if (MicState.running && MicState.connected) View.VISIBLE else View.INVISIBLE
-        muteBtn.text = if (MicState.muted) t("เปิดเสียง", "Unmute") else t("ปิดเสียงชั่วคราว", "Mute for now")
+        put(muteBtn, if (MicState.muted) t("เปิดเสียง", "Unmute") else t("ปิดเสียงชั่วคราว", "Mute for now"))
         val known = store.pcs.map { it.pc }.toSet()
         val key = store.pcs.joinToString { it.pc + it.name } + "|" + store.selected + "|" + MicState.running + "|" + near.filter { it.pc !in known }.joinToString { it.pc + it.name }
         if (key != pcsShown) { pcsShown = key; fillPcs() }

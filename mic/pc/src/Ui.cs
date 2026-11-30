@@ -292,7 +292,7 @@ namespace SabaijaiMic
     public class CodeBoxes : Control
     {
         string code = "";
-        public string Code { get { return code; } set { code = value ?? ""; Invalidate(); } }
+        public string Code { get { return code; } set { string v = value ?? ""; if (v == code) return; code = v; Invalidate(); } }
         public CodeBoxes() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true); Font = Theme.F(20f, FontStyle.Bold); }
         protected override void OnPaint(PaintEventArgs e)
         {
