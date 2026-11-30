@@ -1,4 +1,4 @@
-// PhoneMic — หน้าจอแอป
+// PhoneMic — หน้าจอแอป (v2.0: หน้าตาใหม่แบบกะทัดรัด, สว่าง/มืด, ไทย/English)
 package com.arak.sabaijaimic
 
 import android.Manifest
@@ -6,8 +6,8 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
@@ -15,18 +15,17 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.Button
-import android.widget.CompoundButton
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
+import android.widget.PopupMenu
 import android.widget.ScrollView
 import android.widget.SeekBar
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -38,211 +37,296 @@ class MainActivity : Activity() {
     private lateinit var store: Store
     private val h = Handler(Looper.getMainLooper())
     private lateinit var micBtn: MicButton; private lateinit var meter: MeterView
-    private lateinit var statusT: TextView; private lateinit var detailT: TextView; private lateinit var hintT: TextView
-    private lateinit var muteBtn: Button
-    private lateinit var pcBox: LinearLayout; private lateinit var nearBox: LinearLayout
+    private lateinit var toT: TextView; private lateinit var viaT: TextView
+    private lateinit var statusT: TextView; private lateinit var detailT: TextView
+    private lateinit var muteBtn: TextView
+    private lateinit var pcBox: LinearLayout
     private lateinit var updBox: LinearLayout; private lateinit var updT: TextView
     private lateinit var usbHelp: TextView; private lateinit var updCheckT: TextView
     private var visible = false; private var pendingStart = false; private var lastUpdCheck = 0L
     @Volatile private var near: List<Net.Found> = emptyList()
-    private var nearShown = ""; private var pcsShown = ""
+    private var pcsShown = ""
+    private var builtWith = ""
 
+    private val t = L::t
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private fun rounded(color: Int, r: Int, stroke: Int = 0) = GradientDrawable().apply { cornerRadius = dp(r).toFloat(); setColor(color); if (stroke != 0) setStroke(dp(1), stroke) }
+    private fun dpf(v: Float) = v * resources.displayMetrics.density
+    private fun rounded(color: Int, r: Int, stroke: Int = 0) = GradientDrawable().apply { cornerRadius = dpf(r.toFloat()); setColor(color); if (stroke != 0) setStroke(dp(1), stroke) }
+    private fun look() = "${Ui.isDark(this)}|${store.lang}"
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         store = Store(this)
-        window.statusBarColor = Ui.bg
-        if (Build.VERSION.SDK_INT >= 23) window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         build()
     }
 
-    private fun tv(t: String, size: Float, color: Int = Ui.ink, bold: Boolean = false) = TextView(this).apply {
-        text = t; textSize = size; setTextColor(color); if (bold) typeface = Typeface.DEFAULT_BOLD; setLineSpacing(0f, 1.1f)
+    private fun tv(s: String, size: Float, color: Int = Ui.ink, weight: Int = 400) = TextView(this).apply {
+        text = s; setTextSize(TypedValue.COMPLEX_UNIT_SP, size); setTextColor(color); typeface = Ui.font(this@MainActivity, weight)
+        setLineSpacing(0f, 1.05f); includeFontPadding = true
     }
     private fun lp(top: Int = 0) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(top) }
-    private fun card(top: Int = 14) = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(16), dp(18), dp(16))
-        background = rounded(Ui.card, 22, Ui.line); layoutParams = lp(top); elevation = dp(1).toFloat()
+    private fun card() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = rounded(Ui.card, 14, Ui.line); layoutParams = lp() }
+    private fun divider(indent: Int = 0) = View(this).apply { setBackgroundColor(Ui.line); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { leftMargin = dp(indent) } }
+    private fun section(s: String) = tv(s, 12f, Ui.sub, 600).apply { setPadding(dp(8), dp(16), 0, dp(6)) }
+    /** แถวในการ์ด สูง 48dp ขึ้นไป (กดด้วยนิ้วง่าย) */
+    private fun row(padL: Int = 14, padR: Int = 14) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(48); setPadding(dp(padL), 0, dp(padR), 0)
     }
-    private fun btn(t: String, bg: Int, fg: Int, stroke: Int = 0, click: () -> Unit) = Button(this).apply {
-        text = t; isAllCaps = false; textSize = 16f; setTextColor(fg); typeface = Typeface.DEFAULT_BOLD
-        background = rounded(bg, 14, stroke); minHeight = dp(52); stateListAnimator = null
-        layoutParams = lp(10); setOnClickListener { click() }
+    private fun flex() = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+    private fun link(s: String, click: () -> Unit) = tv(s, 13f, Ui.accent, 500).apply { setPadding(dp(4), dp(10), dp(4), dp(10)); setOnClickListener { click() } }
+    /** ปุ่มแบบแบ่งช่อง (เลือก 1 จากหลายอย่าง) */
+    private fun segmented(opts: List<Pair<String, String>>, cur: String, pick: (String) -> Unit) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; setPadding(dp(3), dp(3), dp(3), dp(3)); background = rounded(Ui.soft, 10)
+        for ((key, label) in opts) addView(tv(label, 12.5f, if (key == cur) Ui.ink else Ui.sub, 500).apply {
+            gravity = Gravity.CENTER; minHeight = dp(34); setPadding(dp(11), 0, dp(11), 0)
+            if (key == cur) background = rounded(Ui.segOn, 8)
+            setOnClickListener { if (key != cur) pick(key) }
+        })
     }
-    private fun section(t: String) = tv(t, 13f, Ui.soft, true).apply { letterSpacing = 0.02f; setPadding(dp(4), dp(20), 0, dp(2)) }
 
     private fun build() {
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(14), dp(18), dp(40)); setBackgroundColor(Ui.bg) }
-        // หัว
+        L.load(this); Ui.apply(this); builtWith = look()
+        window.statusBarColor = Ui.bg; window.navigationBarColor = Ui.bg
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = if (Ui.dark) 0 else (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or (if (Build.VERSION.SDK_INT >= 26) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0))
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(10), dp(12), dp(28)); setBackgroundColor(Ui.bg) }
+
+        // หัว: โลโก้ + ชื่อ + เลขรุ่น + ปุ่มสลับสว่าง/มืด
         root.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, 0, 0)
-            addView(android.widget.ImageView(this@MainActivity).apply { setImageResource(R.drawable.logo); layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)) })
-            addView(tv("PhoneMic", 24f, Ui.ink, true).apply { setPadding(dp(10), 0, dp(8), 0) })
-            addView(tv("v" + Proto.VERSION, 13f, Ui.faint))
-        })
-        // แถบเวอร์ชันใหม่
-        updBox = card().apply { background = rounded(Ui.blueSoft, 18); visibility = View.GONE; elevation = 0f }
-        updT = tv("", 15f, Color.rgb(30, 64, 175), true); updBox.addView(updT)
-        updBox.addView(btn("โหลดเวอร์ชันใหม่", Ui.blue, Color.WHITE) { openPage() })
-        root.addView(updBox)
-
-        // การ์ดหลัก: ปุ่มไมค์วงกลม
-        val hero = card(14).apply { gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(18), dp(10), dp(18), dp(20)) }
-        micBtn = MicButton(this).apply { layoutParams = LinearLayout.LayoutParams(dp(210), dp(210)); setOnClickListener { onMain() }; isClickable = true }
-        hero.addView(micBtn)
-        statusT = tv("", 21f, Ui.ink, true).apply { gravity = Gravity.CENTER }
-        detailT = tv("", 14.5f, Ui.soft).apply { gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) }
-        hero.addView(statusT, lp()); hero.addView(detailT, lp())
-        meter = MeterView(this).apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { topMargin = dp(14) } }
-        hero.addView(meter)
-        muteBtn = btn("ปิดเสียงชั่วคราว", Ui.gray, Ui.ink) { MicService.toggleMute(this) }
-        hero.addView(muteBtn)
-        hintT = tv("", 13f, Ui.faint).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) }
-        hero.addView(hintT, lp())
-        root.addView(hero)
-
-        // คอมของฉัน
-        root.addView(section("ส่งเสียงไปที่คอม"))
-        pcBox = card(6); root.addView(pcBox)
-        nearBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(nearBox)
-        root.addView(btn("+  เพิ่มคอม", Ui.card, Ui.blue, Ui.line) { addPcDialog() }.apply { layoutParams = lp(12) })
-
-        // ตั้งค่า
-        root.addView(section("ตั้งค่า"))
-        val set = card(6)
-        set.addView(Switch(this).apply {
-            text = "ตัดเสียงรบกวน / เสียงก้อง"; textSize = 16f; setTextColor(Ui.ink); isChecked = store.cleanVoice
-            setOnCheckedChangeListener { _: CompoundButton, c: Boolean -> store.cleanVoice = c; MicService.restartRecorder = true }
-        })
-        set.addView(tv("แนะนำเปิดไว้ตอนคุยหรือสั่งงานด้วยเสียง", 13f, Ui.faint))
-        val gainT = tv("ความดังไมค์  ${store.gainPct}%", 16f, Ui.ink).apply { setPadding(0, dp(16), 0, 0) }
-        set.addView(gainT)
-        set.addView(SeekBar(this).apply {
-            max = 250; progress = store.gainPct - 50; setPadding(dp(4), dp(10), dp(4), dp(4))
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, p: Int, u: Boolean) { store.gainPct = p + 50; gainT.text = "ความดังไมค์  ${p + 50}%" }
-                override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) {}
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, 0, dp(8))
+            addView(ImageView(this@MainActivity).apply { setImageResource(R.drawable.logo); layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)) })
+            addView(tv("PhoneMic", 18f, Ui.ink, 600).apply { setPadding(dp(10), 0, dp(6), 0) })
+            addView(tv("v" + Proto.VERSION, 11f, Ui.faint), flex())
+            addView(ThemeIcon(this@MainActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)); isClickable = true
+                contentDescription = t(if (Ui.dark) "เปลี่ยนเป็นโหมดสว่าง" else "เปลี่ยนเป็นโหมดมืด", if (Ui.dark) "Switch to light mode" else "Switch to dark mode")
+                background = rounded(Color.TRANSPARENT, 12)
+                setOnClickListener { store.theme = if (Ui.dark) "light" else "dark"; rebuild() }
             })
         })
+
+        // แถบเวอร์ชันใหม่
+        updBox = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE
+            setPadding(dp(14), dp(6), dp(6), dp(6)); background = rounded(Ui.accentSoft, 14); layoutParams = lp().apply { bottomMargin = dp(10) }
+            setOnClickListener { openPage() }
+        }
+        updT = tv("", 13.5f, Ui.ink, 500); updBox.addView(updT, flex())
+        updBox.addView(tv(t("โหลดเลย", "Download"), 13.5f, Ui.accent, 600).apply { setPadding(dp(12), dp(10), dp(12), dp(10)) })
+        root.addView(updBox)
+
+        // การ์ดสถานะสีเขียวเข้ม + ปุ่มไมค์
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(16), dp(14), dp(16), dp(14)); background = rounded(Ui.hero, 20); layoutParams = lp()
+        }
+        hero.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            toT = tv("", 12f, Ui.withAlpha(Color.WHITE, 200)); addView(toT, flex())
+            viaT = tv("", 11.5f, Ui.withAlpha(Color.WHITE, 220)).apply { setPadding(dp(9), dp(2), dp(9), dp(2)); background = rounded(Ui.withAlpha(Color.WHITE, 26), 99) }
+            addView(viaT)
+        }, lp())
+        micBtn = MicButton(this).apply { layoutParams = LinearLayout.LayoutParams(dp(124), dp(124)).apply { topMargin = dp(2) }; setOnClickListener { onMain() }; isClickable = true }
+        hero.addView(micBtn)
+        statusT = tv("", 18f, Color.WHITE, 600).apply { gravity = Gravity.CENTER }
+        detailT = tv("", 12.5f, Ui.withAlpha(Color.WHITE, 190)).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(2), dp(8), 0) }
+        hero.addView(statusT, lp()); hero.addView(detailT, lp())
+        meter = MeterView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(200), dp(24)).apply { topMargin = dp(8) } }
+        hero.addView(meter)
+        muteBtn = tv("", 14f, Color.WHITE, 500).apply {
+            gravity = Gravity.CENTER; minHeight = dp(44); background = rounded(Ui.withAlpha(Color.WHITE, 22), 12, Ui.withAlpha(Color.WHITE, 46))
+            layoutParams = lp(10); setOnClickListener { MicService.toggleMute(this@MainActivity) }
+        }
+        hero.addView(muteBtn)
+        root.addView(hero)
+
+        // คอมของคุณ
+        root.addView(section(t("คอมของคุณ", "Your computers")))
+        pcBox = card(); root.addView(pcBox)
+
+        // ตั้งค่า
+        root.addView(section(t("ตั้งค่า", "Settings")))
+        val set = card()
+        set.addView(row().apply {
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(8))
+                addView(tv(t("ตัดเสียงรบกวน / เสียงก้อง", "Noise and echo reduction"), 14f))
+                addView(tv(t("แนะนำตอนคุยหรือสั่งงานด้วยเสียง", "Best for calls and voice typing"), 11.5f, Ui.faint))
+            }, flex())
+            addView(ToggleView(this@MainActivity).apply {
+                desc = t("ตัดเสียงรบกวน", "Noise reduction"); checked = store.cleanVoice
+                layoutParams = LinearLayout.LayoutParams(dp(56), dp(44)); onChange = { c -> store.cleanVoice = c; MicService.restartRecorder = true }
+            })
+        })
+        set.addView(divider(14))
+        val gainT = tv("${store.gainPct}%", 13f, Ui.ink, 500).apply { gravity = Gravity.END; minWidth = dp(44) }
+        set.addView(row().apply {
+            addView(tv(t("ความดัง", "Volume"), 14f))
+            addView(SeekBar(this@MainActivity).apply {
+                max = 250; progress = store.gainPct - 50
+                progressTintList = ColorStateList.valueOf(Ui.accent); thumbTintList = ColorStateList.valueOf(Ui.accent)
+                progressBackgroundTintList = ColorStateList.valueOf(Ui.line)
+                contentDescription = t("ความดังไมค์", "Mic volume")
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(s: SeekBar?, p: Int, u: Boolean) { store.gainPct = p + 50; gainT.text = "${p + 50}%" }
+                    override fun onStartTrackingTouch(s: SeekBar?) {}
+                    override fun onStopTrackingTouch(s: SeekBar?) {}
+                })
+            }, flex())
+            addView(gainT)
+        })
+        set.addView(divider(14))
+        set.addView(row(14, 8).apply {
+            addView(tv(t("หน้าตา", "Appearance"), 14f), flex())
+            addView(segmented(listOf("auto" to t("ตามมือถือ", "System"), "light" to t("สว่าง", "Light"), "dark" to t("มืด", "Dark")), store.theme) { store.theme = it; rebuild() })
+        }.apply { minimumHeight = dp(54) })
+        set.addView(divider(14))
+        set.addView(row(14, 8).apply {
+            addView(tv(t("ภาษา", "Language"), 14f), flex())
+            addView(segmented(listOf("th" to "ไทย", "en" to "English"), store.lang) { store.lang = it; rebuild() })
+        }.apply { minimumHeight = dp(54) })
         root.addView(set)
 
-        // ช่วยเหลือ
-        root.addView(section("ช่วยเหลือ"))
-        val help = card(6)
-        usbHelp = tv("1. เสียบสายมือถือกับคอม\n2. ตั้งค่ามือถือ → การเชื่อมต่อ → ฮอตสปอตและการปล่อยสัญญาณ → เปิด \"USB tethering\"\n3. แตะปุ่มไมค์ — ไม่ต้องมี Wi-Fi หรือเน็ต", 14f, Ui.soft).apply { visibility = View.GONE; setPadding(0, dp(6), 0, dp(6)) }
-        help.addView(tv("ใช้สาย USB (ไม่ต้องมี Wi-Fi)  ▾", 16f, Ui.ink).apply { setPadding(0, dp(6), 0, dp(6)); setOnClickListener { usbHelp.visibility = if (usbHelp.visibility == View.GONE) View.VISIBLE else View.GONE } })
-        help.addView(usbHelp)
-        help.addView(View(this).apply { setBackgroundColor(Ui.line); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { topMargin = dp(8); bottomMargin = dp(8) } })
-        help.addView(tv("โหลดโปรแกรม PhoneMic ฝั่งคอม (Windows)  ›", 16f, Ui.blue).apply { setPadding(0, dp(6), 0, dp(6)); setOnClickListener { openPage() } })
-        help.addView(View(this).apply { setBackgroundColor(Ui.line); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { topMargin = dp(8); bottomMargin = dp(8) } })
-        updCheckT = tv("เช็กอัปเดต (เครื่องนี้ v${Proto.VERSION})  ›", 16f, Ui.blue).apply { setPadding(0, dp(6), 0, dp(6)); setOnClickListener { checkUpdate(true) } }
-        help.addView(updCheckT)
-        root.addView(help)
-        setContentView(ScrollView(this).apply { addView(root); setBackgroundColor(Ui.bg) })
+        // ช่วยเหลือ: ลิงก์แถวเดียว
+        root.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), dp(8), dp(4), 0)
+            addView(link(t("ใช้สาย USB", "Use a USB cable")) { usbHelp.visibility = if (usbHelp.visibility == View.GONE) View.VISIBLE else View.GONE })
+            addView(link(t("โหลดโปรแกรมคอม", "Get the PC app")) { openPage() }.apply { setPadding(dp(14), dp(10), dp(4), dp(10)) }, flex())
+            updCheckT = link(t("เช็กอัปเดต", "Check for updates")) { checkUpdate(true) }; addView(updCheckT)
+        })
+        usbHelp = tv(t("1. เสียบสายมือถือกับคอม\n2. ตั้งค่ามือถือ → การเชื่อมต่อ → ฮอตสปอตและการปล่อยสัญญาณ → เปิด \"USB tethering\"\n3. แตะปุ่มไมค์ — ไม่ต้องมี Wi-Fi หรือเน็ต",
+            "1. Plug the phone into the computer\n2. Phone Settings → Connections → Mobile Hotspot and Tethering → turn on \"USB tethering\"\n3. Tap the mic button — no Wi-Fi or internet needed"), 13f, Ui.sub).apply {
+            visibility = View.GONE; setPadding(dp(14), dp(12), dp(14), dp(12)); background = rounded(Ui.card, 14, Ui.line); layoutParams = lp(4)
+        }
+        root.addView(usbHelp)
+        root.addView(tv(t("เครื่องนี้ v${Proto.VERSION}", "This phone: v${Proto.VERSION}"), 11f, Ui.faint).apply { setPadding(dp(8), dp(4), 0, 0) })
+        setContentView(ScrollView(this).apply { addView(root); setBackgroundColor(Ui.bg); isFillViewport = true })
+        pcsShown = ""
     }
+    private fun rebuild() { build(); tick(false) }
     private fun openPage() { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://arak99.github.io/kumremote/mic/"))) } catch (_: Exception) {} }
 
-    override fun onResume() { super.onResume(); visible = true; tick(); nearLoop(); checkUpdate() }
+    override fun onResume() {
+        super.onResume(); visible = true
+        if (look() != builtWith) build()   // เปลี่ยนโหมดมืดของมือถือ/ภาษา ระหว่างที่แอปอยู่เบื้องหลัง
+        tick(); nearLoop(); checkUpdate()
+    }
     override fun onPause() { super.onPause(); visible = false }
 
-    private fun tick() {
+    private fun tick(loop: Boolean = true) {
         if (!visible) return
         val pc = store.selectedPc()
-        val st: String; val det: String; val color: Int; val hint: String
+        val st: String; val det: String
+        var title = Color.WHITE; var fill: Int; var icon: Int
         when {
-            MicState.running && MicState.paused -> { st = "พักไว้ชั่วคราว"; det = "${MicState.pauseWhy.ifEmpty { "แอปอื่นในมือถือกำลังใช้ไมค์" }} — ให้แอปนั้นใช้ก่อน เลิกใช้แล้วจะส่งให้คอมต่อเอง"; color = Ui.amber; hint = "" }
-            MicState.running && MicState.muted -> { st = "ปิดเสียงอยู่"; det = "คอมไม่ได้ยิน — แตะ \"เปิดเสียง\" ด้านล่าง"; color = Ui.amber; hint = "แตะปุ่มไมค์เพื่อหยุด" }
-            MicState.running && MicState.connected -> { st = "${pc?.name ?: "คอม"} ได้ยินแล้ว"; det = MicState.detail; color = Ui.green; hint = "แตะปุ่มไมค์เพื่อหยุด · ปิดจอได้ ไมค์ยังทำงาน" }
-            MicState.running -> { st = MicState.status; det = MicState.detail; color = Ui.ink; hint = "แตะปุ่มไมค์เพื่อยกเลิก" }
-            MicState.stopReason != null -> { st = "ไมค์หยุดแล้ว"; det = MicState.stopReason!!; color = Ui.red; hint = "แตะปุ่มไมค์เพื่อลองใหม่" }
-            pc == null -> { st = "ยังไม่ได้เพิ่มคอม"; det = "1. เปิดโปรแกรม PhoneMic บนคอม\n2. แตะ \"+ เพิ่มคอม\" ด้านล่าง"; color = Ui.ink; hint = "" }
-            else -> { st = "แตะเพื่อเปิดไมค์ให้คอม"; det = "จะส่งเสียงไปที่ ${pc.name}"; color = Ui.ink; hint = "" }
+            MicState.running && MicState.paused -> { st = t("พักไว้ชั่วคราว", "Paused"); det = t("${MicState.pauseWhy.ifEmpty { "แอปอื่นในมือถือกำลังใช้ไมค์" }} — เลิกใช้แล้วจะส่งต่อเอง", "${MicState.pauseWhy.ifEmpty { "Another app is using the mic" }} — it resumes when that app is done"); fill = Ui.pause; icon = Ui.pauseInk; title = Ui.pauseTitle }
+            MicState.running && MicState.muted -> { st = t("ปิดเสียงอยู่", "Muted"); det = t("คอมไม่ได้ยิน — แตะ \"เปิดเสียง\"", "The computer can't hear you — tap \"Unmute\""); fill = Ui.pause; icon = Ui.pauseInk; title = Ui.pauseTitle }
+            MicState.running && MicState.connected -> { st = t("คอมได้ยินแล้ว", "Computer can hear you"); det = t("แตะปุ่มไมค์เพื่อหยุด · ปิดจอได้ ไมค์ยังทำงาน", "Tap the mic to stop · works with the screen off"); fill = Ui.live; icon = Ui.liveInk }
+            MicState.running -> { st = MicState.status; det = MicState.detail.ifEmpty { t("แตะปุ่มไมค์เพื่อยกเลิก", "Tap the mic to cancel") }; fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
+            MicState.stopReason != null -> { st = t("ไมค์หยุดแล้ว", "Mic stopped"); det = MicState.stopReason!! + t(" · แตะปุ่มไมค์เพื่อลองใหม่", " · Tap the mic to try again"); fill = Ui.withAlpha(Color.WHITE, 30); icon = Ui.err; title = Ui.errTitle }
+            pc == null -> { st = t("เพิ่มคอมก่อนเริ่มใช้", "Add a computer to start"); det = t("1. เปิดโปรแกรม PhoneMic บนคอม\n2. แตะปุ่มไมค์ หรือ \"+ เพิ่มคอม\"", "1. Open PhoneMic on the computer\n2. Tap the mic or \"+ Add computer\""); fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
+            else -> { st = t("แตะเพื่อเปิดไมค์", "Tap to turn on the mic"); det = t("จะส่งเสียงไปที่ ${pc.name}", "Sends your voice to ${pc.name}"); fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
         }
-        statusT.text = st; statusT.setTextColor(color)
+        statusT.text = st; statusT.setTextColor(title)
         detailT.text = det; detailT.visibility = if (det.isEmpty()) View.GONE else View.VISIBLE
-        hintT.text = hint; hintT.visibility = if (hint.isEmpty()) View.GONE else View.VISIBLE
-        micBtn.fill = when {
-            MicState.running && (MicState.paused || MicState.muted) -> Color.rgb(217, 119, 6)
-            MicState.running && MicState.connected -> Ui.red
-            MicState.running -> Color.rgb(148, 163, 184)
-            pc == null -> Color.rgb(203, 208, 216)
-            else -> Ui.green
-        }
+        micBtn.fill = fill; micBtn.iconColor = icon
+        micBtn.contentDescription = if (MicState.running) t("หยุดส่งเสียง", "Stop the mic") else t("เปิดไมค์ให้คอม", "Turn on the mic")
+        toT.text = if (pc == null) t("ยังไม่มีคอม", "No computer yet") else t("ส่งเสียงไปที่ ", "Sending to ") + pc.name
         val live = MicState.running && MicState.connected && !MicState.muted && !MicState.paused
+        viaT.text = when {
+            MicState.running && MicState.connected -> MicState.via.ifEmpty { "—" }
+            MicState.running -> t("กำลังต่อ…", "Connecting…")
+            pc == null -> t("เริ่มต้น", "Setup")
+            else -> t("พร้อม", "Ready")
+        }
         micBtn.glow = live; micBtn.level = MicState.level
+        meter.color = if (MicState.paused || MicState.muted) Ui.pause else if (live) Ui.live else Ui.idle
         meter.active = live; meter.push(if (live) MicState.level else 0f)
         meter.visibility = if (MicState.running) View.VISIBLE else View.GONE
         muteBtn.visibility = if (MicState.running && MicState.connected) View.VISIBLE else View.GONE
-        muteBtn.text = if (MicState.muted) "เปิดเสียง" else "ปิดเสียงชั่วคราว"
-        val key = store.pcs.joinToString { it.pc + it.name } + "|" + store.selected + "|" + MicState.running
+        muteBtn.text = if (MicState.muted) t("เปิดเสียง", "Unmute") else t("ปิดเสียงชั่วคราว", "Mute for now")
+        val known = store.pcs.map { it.pc }.toSet()
+        val key = store.pcs.joinToString { it.pc + it.name } + "|" + store.selected + "|" + MicState.running + "|" + near.filter { it.pc !in known }.joinToString { it.pc + it.name }
         if (key != pcsShown) { pcsShown = key; fillPcs() }
-        val nk = near.joinToString { it.pc + it.name } + "|" + store.pcs.joinToString { it.pc }
-        if (nk != nearShown) { nearShown = nk; fillNear() }
-        h.postDelayed({ tick() }, 60)
+        if (loop) h.postDelayed({ tick() }, 60)
     }
 
     private fun fillPcs() {
         pcBox.removeAllViews()
-        val pcs = store.pcs; val sel = store.selected
-        if (pcs.isEmpty()) { pcBox.addView(tv("ยังไม่มีคอม — แตะ \"+ เพิ่มคอม\"", 15f, Ui.faint).apply { setPadding(0, dp(4), 0, dp(4)) }); return }
+        val pcs = store.pcs; val sel = store.selectedPc()?.pc
         pcs.forEachIndexed { i, p ->
             val isSel = p.pc == sel
-            if (i > 0) pcBox.addView(View(this).apply { setBackgroundColor(Ui.line); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)) })
-            val r = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, dp(8))
+            if (i > 0) pcBox.addView(divider(36))
+            pcBox.addView(row(14, 2).apply {
                 setOnClickListener {
-                    if (MicState.running && !isSel) { Toast.makeText(this@MainActivity, "หยุดไมค์ก่อน แล้วค่อยเลือกคอมเครื่องอื่น", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+                    if (isSel) return@setOnClickListener
+                    if (MicState.running) { Toast.makeText(this@MainActivity, t("หยุดไมค์ก่อน แล้วค่อยเลือกคอมเครื่องอื่น", "Stop the mic first, then pick another computer"), Toast.LENGTH_SHORT).show(); return@setOnClickListener }
                     store.selected = p.pc; MicState.stopReason = null
                 }
-            }
-            r.addView(View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (isSel) Ui.green else Color.TRANSPARENT); setStroke(dp(2), if (isSel) Ui.green else Ui.faint) }; layoutParams = LinearLayout.LayoutParams(dp(20), dp(20)).apply { rightMargin = dp(14) } })
-            r.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                addView(tv(p.name, 17f, Ui.ink, isSel))
-                addView(tv(if (isSel) "ส่งเสียงไปเครื่องนี้" else "แตะเพื่อเลือก", 12.5f, if (isSel) Ui.greenDark else Ui.faint))
+                addView(View(this@MainActivity).apply {
+                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (isSel) Ui.accent else Color.TRANSPARENT); setStroke(dp(2), if (isSel) Ui.accent else Ui.line) }
+                    layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { rightMargin = dp(12) }
+                })
+                addView(tv(p.name, 14.5f, Ui.ink, 500).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END })
+                addView(tv(if (isSel) t("ส่งเสียงไปเครื่องนี้", "Selected") else t("แตะเพื่อเลือก", "Tap to select"), 12f, if (isSel) Ui.accent else Ui.faint).apply { setPadding(dp(8), 0, 0, 0) }, flex())
+                addView(tv("⋯", 20f, Ui.faint).apply {
+                    gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+                    contentDescription = t("ตัวเลือกของ ${p.name}", "Options for ${p.name}")
+                    setOnClickListener { v -> pcMenu(v, p, isSel) }
+                })
             })
-            r.addView(Button(this).apply {
-                text = "ลบ"; isAllCaps = false; textSize = 14f; setTextColor(Ui.red); background = rounded(Ui.card, 10, Color.rgb(252, 202, 202)); minHeight = dp(36); minimumHeight = dp(36); stateListAnimator = null
-                setPadding(dp(14), 0, dp(14), 0)
-                setOnClickListener {
-                    AlertDialog.Builder(this@MainActivity).setMessage("ลบ \"${p.name}\" ออกจากรายชื่อ?")
-                        .setPositiveButton("ลบ") { _, _ -> if (MicState.running && isSel) MicService.stop(this@MainActivity); store.remove(p.pc) }
-                        .setNegativeButton("ไม่ลบ", null).show()
-                }
-            })
-            pcBox.addView(r)
         }
-    }
-
-    /** คอมใกล้ๆ ที่ยังไม่ได้เพิ่ม → ขึ้นเป็นแถบให้แตะเพิ่มได้เลย */
-    private fun fillNear() {
-        nearBox.removeAllViews()
-        val known = store.pcs.map { it.pc }.toSet()
+        // คอมใกล้ๆ ที่ยังไม่ได้เพิ่ม
+        val known = pcs.map { it.pc }.toSet()
         for (f in near.filter { it.pc !in known }) {
-            nearBox.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), dp(12), dp(12), dp(12))
-                background = rounded(Ui.blueSoft, 16); layoutParams = lp(10)
-                addView(tv("เจอคอมใกล้ๆ: ${f.name}", 15f, Color.rgb(30, 64, 175), true).apply { layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) })
-                addView(Button(this@MainActivity).apply { text = "เพิ่ม"; isAllCaps = false; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD; background = rounded(Ui.blue, 10); minHeight = dp(38); minimumHeight = dp(38); stateListAnimator = null; setOnClickListener { pairNear(f) } })
+            if (pcBox.childCount > 0) pcBox.addView(divider(36))
+            pcBox.addView(row(14, 6).apply {
+                background = rounded(Ui.accentSoft, 0)
+                addView(View(this@MainActivity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.accent) }; layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { rightMargin = dp(12) } })
+                addView(tv(t("เจอคอมใกล้ๆ: ", "Found nearby: ") + f.name, 13.5f, Ui.ink, 500), flex())
+                addView(tv(t("เพิ่ม", "Add"), 13.5f, Ui.accent, 600).apply { setPadding(dp(14), dp(12), dp(10), dp(12)); setOnClickListener { pairNear(f) } })
             })
         }
+        if (pcBox.childCount > 0) pcBox.addView(divider())
+        pcBox.addView(row().apply {
+            setOnClickListener { addPcDialog() }
+            addView(tv("+", 18f, Ui.accent, 500).apply { setPadding(0, 0, dp(10), 0) })
+            addView(tv(t("เพิ่มคอม", "Add computer"), 14.5f, Ui.accent, 500))
+        })
     }
+    private fun pcMenu(anchor: View, p: PcInfo, isSel: Boolean) {
+        val m = PopupMenu(this, anchor)
+        if (!isSel) m.menu.add(0, 1, 0, t("ส่งเสียงไปเครื่องนี้", "Send to this computer"))
+        m.menu.add(0, 2, 1, t("ลบ ${p.name} ออกจากรายชื่อ", "Remove ${p.name}"))
+        m.setOnMenuItemClickListener { it ->
+            when (it.itemId) {
+                1 -> { if (MicState.running) Toast.makeText(this, t("หยุดไมค์ก่อน แล้วค่อยเลือกคอมเครื่องอื่น", "Stop the mic first, then pick another computer"), Toast.LENGTH_SHORT).show() else { store.selected = p.pc; MicState.stopReason = null } }
+                2 -> dialog().setMessage(t("ลบ \"${p.name}\" ออกจากรายชื่อ? (เพิ่มใหม่ได้ทีหลัง)", "Remove \"${p.name}\" from the list? (You can add it again later)"))
+                    .setPositiveButton(t("ลบ", "Remove")) { _, _ -> if (MicState.running && isSel) MicService.stop(this); store.remove(p.pc) }
+                    .setNegativeButton(t("ไม่ลบ", "Keep"), null).show()
+            }
+            true
+        }
+        m.show()
+    }
+    private fun dialog() = AlertDialog.Builder(this, if (Ui.dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
 
     private fun addPcDialog() {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(8), dp(22), dp(4)) }
-        box.addView(tv("เปิดโปรแกรม PhoneMic บนคอมก่อน แล้วเลือกวิธีไหนก็ได้", 14f, Ui.soft))
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(6), dp(22), dp(4)) }
+        box.addView(tv(t("เปิดโปรแกรม PhoneMic บนคอมก่อน แล้วเลือกวิธีไหนก็ได้", "Open PhoneMic on the computer first, then pick one way"), 13.5f, Ui.sub))
         lateinit var d: AlertDialog
-        box.addView(btn("สแกน QR บนจอคอม", Ui.blue, Color.WHITE) { d.dismiss(); scan() })
-        box.addView(btn("พิมพ์รหัส 6 หลัก", Ui.card, Ui.blue, Ui.line) { d.dismiss(); askCode() })
+        fun opt(s: String, primary: Boolean, click: () -> Unit) = tv(s, 15f, if (primary) Color.WHITE else Ui.accent, 600).apply {
+            gravity = Gravity.CENTER; minHeight = dp(50); layoutParams = lp(10)
+            background = if (primary) rounded(Ui.hero, 14) else rounded(Ui.card, 14, Ui.line)
+            setOnClickListener { d.dismiss(); click() }
+        }
+        box.addView(opt(t("สแกน QR บนจอคอม", "Scan the QR on the computer"), true) { scan() })
+        box.addView(opt(t("พิมพ์รหัส 6 หลัก", "Type the 6-digit code"), false) { askCode() })
         val known = store.pcs.map { it.pc }.toSet()
         val fresh = near.filter { it.pc !in known }
-        box.addView(tv(if (fresh.isEmpty()) "คอมที่อยู่ Wi-Fi / สาย USB เดียวกันจะขึ้นที่นี่ให้แตะเลือก (ยังไม่เจอ)" else "หรือแตะคอมที่อยู่ใกล้:", 13f, Ui.faint).apply { setPadding(0, dp(14), 0, 0) })
-        for (f in fresh) box.addView(btn(f.name, Ui.gray, Ui.ink) { d.dismiss(); pairNear(f) })
-        d = AlertDialog.Builder(this).setTitle("เพิ่มคอม").setView(box).setNegativeButton("ปิด", null).create()
+        box.addView(tv(if (fresh.isEmpty()) t("คอมที่อยู่ Wi-Fi / สาย USB เดียวกันจะขึ้นที่นี่ให้แตะเลือก (ยังไม่เจอ)", "Computers on the same Wi-Fi or USB cable show up here (none found yet)") else t("หรือแตะคอมที่อยู่ใกล้:", "Or tap a nearby computer:"), 12.5f, Ui.faint).apply { setPadding(0, dp(14), 0, 0) })
+        for (f in fresh) box.addView(opt(f.name, false) { pairNear(f) })
+        d = dialog().setTitle(t("เพิ่มคอม", "Add computer")).setView(box).setNegativeButton(t("ปิด", "Close"), null).create()
         d.show()
     }
 
@@ -250,7 +334,7 @@ class MainActivity : Activity() {
     private fun checkUpdate(manual: Boolean = false) {
         if (!manual && System.currentTimeMillis() - lastUpdCheck < 3600_000) return
         lastUpdCheck = System.currentTimeMillis()
-        if (manual) updCheckT.text = "กำลังเช็ก…"
+        if (manual) updCheckT.text = t("กำลังเช็ก…", "Checking…")
         Thread {
             var v: String? = null
             try {
@@ -260,10 +344,10 @@ class MainActivity : Activity() {
             } catch (_: Exception) {}
             h.post {
                 val nv = v
-                if (nv != null && newer(nv, Proto.VERSION)) { updT.text = "มีแอปเวอร์ชันใหม่ v$nv (เครื่องนี้ v${Proto.VERSION})"; updBox.visibility = View.VISIBLE }
+                if (nv != null && newer(nv, Proto.VERSION)) { updT.text = t("มีเวอร์ชันใหม่ v$nv (เครื่องนี้ v${Proto.VERSION})", "New version v$nv available (this phone: v${Proto.VERSION})"); updBox.visibility = View.VISIBLE }
                 if (manual) {
-                    updCheckT.text = "เช็กอัปเดต (เครื่องนี้ v${Proto.VERSION})  ›"
-                    Toast.makeText(this, when { nv == null -> "เช็กไม่ได้ — ไม่มีเน็ต"; newer(nv, Proto.VERSION) -> "มีรุ่นใหม่ v$nv — กดแถบสีฟ้าด้านบน"; else -> "✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})" }, Toast.LENGTH_LONG).show()
+                    updCheckT.text = t("เช็กอัปเดต", "Check for updates")
+                    Toast.makeText(this, when { nv == null -> t("เช็กไม่ได้ — ไม่มีเน็ต", "Couldn't check — no internet"); newer(nv, Proto.VERSION) -> t("มีรุ่นใหม่ v$nv — กดแถบสีเขียวด้านบน", "New version v$nv — tap the green bar at the top"); else -> t("✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})", "✓ You have the latest version (v${Proto.VERSION})") }, Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -294,14 +378,14 @@ class MainActivity : Activity() {
         if (rc == 7 && pendingStart) {
             pendingStart = false
             if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) MicService.start(this)
-            else Toast.makeText(this, "ต้องอนุญาตให้ใช้ไมค์ก่อน ถึงจะส่งเสียงให้คอมได้", Toast.LENGTH_LONG).show()
+            else Toast.makeText(this, t("ต้องอนุญาตให้ใช้ไมค์ก่อน ถึงจะส่งเสียงให้คอมได้", "Allow microphone access first so the computer can hear you"), Toast.LENGTH_LONG).show()
         }
     }
 
     // ---------- เพิ่มคอม ----------
     private fun added(p: PcInfo) {
         store.upsert(p); MicState.stopReason = null
-        Toast.makeText(this, "เพิ่ม ${p.name} แล้ว — แตะปุ่มไมค์ได้เลย", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, t("เพิ่ม ${p.name} แล้ว — แตะปุ่มไมค์ได้เลย", "${p.name} added — tap the mic to start"), Toast.LENGTH_LONG).show()
     }
 
     private fun scan() {
@@ -309,29 +393,29 @@ class MainActivity : Activity() {
         try {
             GmsBarcodeScanning.getClient(this, opts).startScan()
                 .addOnSuccessListener { code -> onScanned(code.rawValue) }
-                .addOnFailureListener { e -> Toast.makeText(this, "เปิดตัวสแกนไม่ได้ (${e.message}) — ใช้ \"พิมพ์รหัส\" แทนได้", Toast.LENGTH_LONG).show() }
+                .addOnFailureListener { e -> Toast.makeText(this, t("เปิดตัวสแกนไม่ได้ (${e.message}) — ใช้ \"พิมพ์รหัส\" แทนได้", "Couldn't open the scanner (${e.message}) — use \"Type the code\" instead"), Toast.LENGTH_LONG).show() }
         } catch (e: Exception) {
-            Toast.makeText(this, "มือถือนี้ไม่มีตัวสแกนของ Google — ใช้ \"พิมพ์รหัส\" แทนได้", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, t("มือถือนี้ไม่มีตัวสแกนของ Google — ใช้ \"พิมพ์รหัส\" แทนได้", "This phone has no Google scanner — use \"Type the code\" instead"), Toast.LENGTH_LONG).show()
         }
     }
     private fun onScanned(c: String?) {
         if (c == null) return
         val p = Proto.parseQr(c)
-        if (p == null) Toast.makeText(this, "QR นี้ไม่ใช่ของ PhoneMic", Toast.LENGTH_LONG).show() else added(p)
+        if (p == null) Toast.makeText(this, t("QR นี้ไม่ใช่ของ PhoneMic", "This QR isn't from PhoneMic"), Toast.LENGTH_LONG).show() else added(p)
     }
 
     private fun askCode() {
-        val e = EditText(this).apply { inputType = InputType.TYPE_CLASS_NUMBER; hint = "รหัส 6 หลักบนจอคอม"; textSize = 24f; gravity = Gravity.CENTER }
-        val d = AlertDialog.Builder(this).setTitle("พิมพ์รหัสจากจอคอม").setView(e)
-            .setPositiveButton("ต่อ", null).setNegativeButton("ยกเลิก", null).create()
+        val e = EditText(this).apply { inputType = InputType.TYPE_CLASS_NUMBER; hint = t("รหัส 6 หลักบนจอคอม", "6-digit code on the computer"); textSize = 24f; gravity = Gravity.CENTER; typeface = Ui.font(this@MainActivity, 500) }
+        val d = dialog().setTitle(t("พิมพ์รหัสจากจอคอม", "Type the code from the computer")).setView(e)
+            .setPositiveButton(t("ต่อ", "Connect"), null).setNegativeButton(t("ยกเลิก", "Cancel"), null).create()
         d.setOnShowListener {
             d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val code = e.text.toString().filter { it.isDigit() }
-                if (code.length != 6) { e.error = "ต้องเป็นตัวเลข 6 หลัก"; return@setOnClickListener }
-                it.isEnabled = false; d.setTitle("กำลังหา…")
+                if (code.length != 6) { e.error = t("ต้องเป็นตัวเลข 6 หลัก", "Enter 6 digits"); return@setOnClickListener }
+                it.isEnabled = false; d.setTitle(t("กำลังหา…", "Looking…"))
                 Thread {
                     val (p, err) = Net.lookupCode(code)
-                    h.post { if (p != null) { d.dismiss(); added(p) } else { it.isEnabled = true; d.setTitle("พิมพ์รหัสจากจอคอม"); e.error = err } }
+                    h.post { if (p != null) { d.dismiss(); added(p) } else { it.isEnabled = true; d.setTitle(t("พิมพ์รหัสจากจอคอม", "Type the code from the computer")); e.error = err } }
                 }.start()
             }
         }
@@ -340,14 +424,14 @@ class MainActivity : Activity() {
     }
 
     private fun pairNear(f: Net.Found) {
-        val d = AlertDialog.Builder(this).setTitle("ขอต่อ ${f.name}").setMessage("ที่คอมจะมีหน้าต่างถามว่าอนุญาตไหม — กด \"อนุญาต\" ที่คอม").setNegativeButton("ยกเลิก", null).show()
+        val d = dialog().setTitle(t("ขอต่อ ${f.name}", "Asking ${f.name}")).setMessage(t("ที่คอมจะมีหน้าต่างถามว่าอนุญาตไหม — กด \"อนุญาต\" ที่คอม", "The computer will ask for permission — click \"Allow\" on the computer")).setNegativeButton(t("ยกเลิก", "Cancel"), null).show()
         Thread {
             var msg: String? = null; var p: PcInfo? = null
             try {
                 val l = TcpLink(this, f.ip, f.port, 2000)
                 val r = Handshake.run(l, store, null, true); l.close()
-                if (r.ok && r.welcome != null) p = r.welcome.also { if (it.ips.isEmpty()) it.ips = listOf(f.ip) } else msg = r.msg ?: "ต่อไม่ได้"
-            } catch (e: Exception) { msg = "ต่อ ${f.name} ไม่ได้" }
+                if (r.ok && r.welcome != null) p = r.welcome.also { if (it.ips.isEmpty()) it.ips = listOf(f.ip) } else msg = r.msg ?: t("ต่อไม่ได้", "Couldn't connect")
+            } catch (e: Exception) { msg = t("ต่อ ${f.name} ไม่ได้", "Couldn't connect to ${f.name}") }
             h.post { if (d.isShowing) d.dismiss(); if (p != null) added(p) else Toast.makeText(this, msg, Toast.LENGTH_LONG).show() }
         }.start()
     }

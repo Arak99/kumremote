@@ -9,7 +9,7 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 object Proto {
-    const val VERSION = "1.9"
+    const val VERSION = "2.0"
     const val DISCOVERY_PORT = 47820
     const val TCP_PORT = 47821
     const val DISCOVERY_ASK = "SBJMIC1?"

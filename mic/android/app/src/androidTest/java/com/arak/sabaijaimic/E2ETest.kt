@@ -239,5 +239,15 @@ class E2ETest {
         shot("phone_7_paused_other_app"); other.stop(); other.release()
         sh("cmd statusbar expand-notifications"); shot("phone_6_notification"); sh("cmd statusbar collapse")
         MicService.stop(ctx); Thread.sleep(1500)
+        // v2.0: โหมดมืด + ภาษาอังกฤษ
+        val home = { sh("input keyevent KEYCODE_HOME"); Thread.sleep(800) }
+        home(); s.theme = "dark"; front(); shot("phone_8_dark_ready")
+        MicService.start(ctx); waitConnected(40); Thread.sleep(2500); shot("phone_9_dark_mic_on")
+        sh("input swipe 540 1700 540 200 300"); shot("phone_10_dark_settings"); sh("input swipe 540 500 540 1700 300")
+        MicService.stop(ctx); Thread.sleep(1500)
+        home(); s.lang = "en"; front(); shot("phone_11_dark_english")
+        home(); s.theme = "light"; front(); MicService.start(ctx); waitConnected(40); Thread.sleep(2500); shot("phone_12_english_mic_on")
+        MicService.stop(ctx); Thread.sleep(1500)
+        s.theme = "auto"; s.lang = "th"
     }
 }

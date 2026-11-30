@@ -54,6 +54,14 @@ class Store(ctx: Context) {
     var cleanVoice: Boolean
         get() = sp.getBoolean("clean", true)
         set(v) { sp.edit().putBoolean("clean", v).apply() }
+    /** หน้าตา: "auto" = ตามมือถือ, "light", "dark" (v2.0) */
+    var theme: String
+        get() = sp.getString("theme", "auto") ?: "auto"
+        set(v) { sp.edit().putString("theme", v).apply() }
+    /** ภาษา: "th" หรือ "en" (v2.0) */
+    var lang: String
+        get() = sp.getString("lang", "th") ?: "th"
+        set(v) { sp.edit().putString("lang", v).apply() }
     var gainPct: Int
         get() = sp.getInt("gain", 100)
         set(v) { sp.edit().putInt("gain", v).apply() }
