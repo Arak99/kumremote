@@ -162,25 +162,61 @@ namespace SabaijaiMic
         }
     }
 
-    /// <summary>ไอคอนวงกลมไมค์ (ใช้ทั้งหัวโปรแกรมและไอคอนมุมขวาล่าง)</summary>
+    /// <summary>โลโก้ PhoneMic (v1.9): มือถือสีขาวมีไมค์ + คลื่นเสียง บนพื้นสี่เหลี่ยมมนไล่สี — สีพื้นบอกสถานะ
+    /// แบบเดียวกับ mic/logo/PhoneMic_logo.svg (พิกัดในกรอบ 100×100)</summary>
     public static class MicGlyph
     {
-        public static void Draw(Graphics g, RectangleF r, Color circle)
+        /// <summary>สีตามสถานะ: เขียว = ส่งเสียงอยู่, ส้ม = พัก/ปิดเสียง, เทา = รอมือถือ</summary>
+        public static Color[] Pair(Color state)
+        {
+            if (state.R > 200 && state.G < 160) return new[] { Color.FromArgb(251, 191, 36), Color.FromArgb(194, 65, 12) };
+            if (Math.Abs(state.R - state.G) < 25 && Math.Abs(state.G - state.B) < 25) return new[] { Color.FromArgb(180, 186, 196), Color.FromArgb(91, 99, 114) };
+            return new[] { Color.FromArgb(34, 197, 94), Color.FromArgb(14, 116, 144) };
+        }
+        static GraphicsPath RR(float x, float y, float w, float h, float r)
+        {
+            var p = new GraphicsPath(); float d = r * 2;
+            p.AddArc(x, y, d, d, 180, 90); p.AddArc(x + w - d, y, d, d, 270, 90);
+            p.AddArc(x + w - d, y + h - d, d, d, 0, 90); p.AddArc(x, y + h - d, d, d, 90, 90); p.CloseFigure(); return p;
+        }
+        public static void Draw(Graphics g, RectangleF r, Color state)
         {
             Theme.Smooth(g);
-            using (var b = new SolidBrush(circle)) g.FillEllipse(b, r);
-            float s = r.Width / 32f; float ox = r.X, oy = r.Y;
-            using (var w = new SolidBrush(Color.White)) using (var pen = new Pen(Color.White, 2.4f * s) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            var c = Pair(state); Color c1 = c[0], c2 = c[1];
+            var st = g.Save();
+            g.TranslateTransform(r.X, r.Y); g.ScaleTransform(r.Width / 100f, r.Height / 100f);
+            bool big = r.Width >= 40;
+            using (var bg = RR(0, 0, 100, 100, 24))
             {
-                using (var p = Theme.Round(new RectangleF(ox + 12 * s, oy + 5 * s, 8 * s, 14 * s), 4 * s)) g.FillPath(w, p);
-                g.DrawArc(pen, ox + 8.5f * s, oy + 9 * s, 15 * s, 14 * s, 0, 180);
-                g.DrawLine(pen, ox + 16 * s, oy + 23 * s, ox + 16 * s, oy + 27 * s);
+                using (var lb = new LinearGradientBrush(new PointF(0, 0), new PointF(100, 100), c1, c2)) g.FillPath(lb, bg);
+                using (var gl = new LinearGradientBrush(new PointF(0, -1), new PointF(0, 101), Color.White, Color.White))
+                {
+                    gl.InterpolationColors = new ColorBlend { Colors = new[] { Color.FromArgb(56, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), Color.FromArgb(0, 255, 255, 255) }, Positions = new[] { 0f, 0.56f, 1f } };
+                    g.FillPath(gl, bg);
+                }
             }
+            if (big) using (var p = RR(25.5f, 15, 40, 76, 11)) using (var b = new SolidBrush(Color.FromArgb(32, 0, 0, 0))) g.FillPath(b, p);
+            using (var p = RR(24, 12, 40, 76, 11)) g.FillPath(Brushes.White, p);
+            using (var b = new SolidBrush(c2)) using (var p = RR(37.5f, 27, 13, 25, 6.5f)) g.FillPath(b, p);
+            using (var pen = new Pen(c2, 4.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            {
+                g.DrawArc(pen, 34, 34, 20, 20, 0, 180);
+                g.DrawLine(pen, 44, 54, 44, 61);
+            }
+            if (big) using (var b = new SolidBrush(Color.FromArgb(115, c2))) using (var p = RR(38, 77, 12, 3.5f, 1.75f)) g.FillPath(b, p);
+            using (var w1 = new Pen(Color.White, 5.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            using (var w2 = new Pen(Color.FromArgb(179, 255, 255, 255), 5.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            {
+                g.DrawArc(w1, 63 - 15, 50 - 15, 30, 30, -53.13f, 106.26f);
+                g.DrawArc(w2, 63.39f - 26, 50 - 26, 52, 52, -50.29f, 100.58f);
+            }
+            g.Restore(st);
         }
-        public static Icon MakeIcon(Color c)
+        /// <summary>ไอคอนขนาดจริงของจอ (มุมขวาล่าง 16/20/24 จุดตามการขยายจอ) — วาดตรงขนาด ไม่ย่อจากรูปใหญ่ จะได้คม</summary>
+        public static Icon MakeIcon(Color c, int size = 32)
         {
-            var b = new Bitmap(32, 32);
-            using (var g = Graphics.FromImage(b)) Draw(g, new RectangleF(0, 0, 32, 32), c);
+            var b = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using (var g = Graphics.FromImage(b)) { g.Clear(Color.Transparent); Draw(g, new RectangleF(0, 0, size, size), c); }
             return Icon.FromHandle(b.GetHicon());
         }
     }

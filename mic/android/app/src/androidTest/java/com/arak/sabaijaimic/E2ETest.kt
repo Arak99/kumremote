@@ -82,28 +82,119 @@ class E2ETest {
 
     @android.annotation.SuppressLint("MissingPermission")
     @Test fun e_otherAppTakesMicThenGivesBack() {
-        val s = Store(ctx); s.pcs = emptyList()
+        val s = Store(ctx); s.pcs = emptyList(); s.cleanVoice = true // ค่าเริ่มต้นของแอป = ตัวที่เคยแย่งไมค์
         s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", listOf("10.0.2.2")))
         front(); MicService.start(ctx)
         assertTrue("ต่อไม่ได้", waitConnected(40))
         Thread.sleep(2000)
-        // แอปอื่น (จำลอง) เริ่มใช้ไมค์
+        log("source=${MicState.source} privacySensitive=${MicState.privacySensitive}")
+        assertTrue("ไมค์ของเราต้องไม่ใช่แบบ 'ส่วนตัว' (ที่ได้สิทธิ์ก่อนแอปอื่น)", !MicState.privacySensitive)
+        // แอปอื่น (จำลองในเครื่องเดียวกัน) เริ่มใช้ไมค์
         val other = android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, 16000)
         other.startRecording()
         var paused = false
         for (i in 0 until 40) { if (MicState.paused) { paused = true; break }; Thread.sleep(100) }
-        log("paused=$paused status=${MicState.status}")
+        log("paused=$paused status=${MicState.status} why=${MicState.pauseWhy}")
         assertTrue("ไม่พักเมื่อแอปอื่นใช้ไมค์", paused)
-        // แอปอื่นได้เสียงจริง (ไม่โดนตัดเป็นเงียบ) — อ่านได้ไม่ error
+        Thread.sleep(500)
         val buf = ShortArray(1600); val n = other.read(buf, 0, buf.size)
-        log("other read=$n")
-        assertTrue(n > 0)
+        val sil = other.activeRecordingConfiguration?.isClientSilenced
+        log("other read=$n silenced=$sil")
+        assertTrue(n > 0); assertTrue("แอปอื่นโดนตัดเป็นความเงียบ", sil != true)
         other.stop(); other.release()
+        // ต้องไม่รีบแย่งคืน (แอปคุยเสียงมักหยุดฟังแป๊บเดียวแล้วฟังต่อ)
+        Thread.sleep(2500)
+        log("2.5s after other stopped paused=${MicState.paused}")
+        assertTrue("กลับมาแย่งไมค์เร็วเกินไป", MicState.paused)
         var resumed = false
-        for (i in 0 until 60) { if (!MicState.paused) { resumed = true; break }; Thread.sleep(100) }
+        for (i in 0 until 100) { if (!MicState.paused) { resumed = true; break }; Thread.sleep(100) }
         Thread.sleep(1500)
         log("resumed=$resumed connected=${MicState.connected} running=${MicState.running}")
         assertTrue("ไม่กลับมาส่งต่อเอง", resumed && MicState.connected && MicState.running)
+        MicService.stop(ctx); Thread.sleep(1500)
+    }
+
+    // ---- แอปอื่นจริง (คนละแอป: com.arak.othermic) เปิดไมค์ทีหลัง แบบโหมดคุยเสียงของแอป Claude ----
+    private fun shOut(cmd: String): String {
+        val pfd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(cmd)
+        return android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().readText()
+    }
+    private var runTag = ""
+    /** บรรทัด log ของแอปอื่น เฉพาะรอบนี้ (ไม่ล้าง logcat — ชุดทดสอบเก็บ log ไว้ดูทีหลัง) */
+    private fun otherLog() = shOut("logcat -d -s OTHERMIC:I").lines().filter { it.contains("[$runTag]") }.joinToString("\n")
+    private fun otherApp(args: String, maxSec: Int, watch: (() -> Unit)? = null): String {
+        runTag = "t" + System.currentTimeMillis()
+        shOut("am start -W -n com.arak.othermic/.MainActivity --es tag $runTag $args")
+        var out = ""
+        for (i in 0 until maxSec * 5) {
+            watch?.invoke()
+            out = otherLog()
+            if (out.contains("DONE")) break
+            Thread.sleep(200)
+        }
+        log("othermic: " + out.lines().filter { it.contains("OTHERMIC") }.joinToString(" | ") { it.substringAfter("OTHERMIC") })
+        return out
+    }
+    private fun checkOther(out: String, rounds: Int) {
+        assertTrue("แอปอื่นไม่ได้ทำงาน (ไม่ได้ติดตั้ง?)", out.contains("DONE"))
+        assertTrue("แอปอื่นเปิดไมค์ไม่ได้: $out", !out.contains("FAIL"))
+        val res = Regex("R(\\d) RESULT ticks=(\\d+) silenced=(\\d+) errors=(\\d+)").findAll(out).toList()
+        assertEquals("จำนวนรอบที่แอปอื่นอัด", rounds, res.size)
+        for (m in res) {
+            val (r, t, si, er) = m.destructured
+            assertTrue("รอบ $r แอปอื่นอัดไม่ได้จริง", t.toInt() > 5)
+            assertEquals("รอบ $r แอปอื่นโดนตัดเป็นความเงียบ (= บั๊กแย่งไมค์)", 0, si.toInt())
+            assertEquals("รอบ $r แอปอื่นอ่านไมค์ error", 0, er.toInt())
+        }
+    }
+    private fun startMicForOtherAppTest() {
+        val s = Store(ctx); s.pcs = emptyList(); s.cleanVoice = true
+        s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", listOf("10.0.2.2")))
+        front(); MicService.start(ctx)
+        assertTrue("ต่อไม่ได้", waitConnected(40))
+        Thread.sleep(2500)
+        assertTrue("ก่อนทดสอบ ไมค์ต้องส่งอยู่", MicState.connected && !MicState.paused && MicState.source >= 0)
+    }
+    private fun waitResume(sec: Int): Boolean {
+        for (i in 0 until sec * 10) { if (!MicState.paused && MicState.connected) return true; Thread.sleep(100) }
+        return false
+    }
+
+    @Test fun g1_otherAppVoiceChatGetsRealSound() {
+        // แบบโหมดคุยเสียง: ตั้งโหมดคุยเสียง แล้วเปิดไมค์ VOICE_COMMUNICATION (7)
+        startMicForOtherAppTest()
+        var everPaused = false
+        val out = otherApp("--ei src 7 --ei sec 5 --ez call true", 25) { if (MicState.paused) everPaused = true }
+        checkOther(out, 1)
+        assertTrue("PhoneMic ไม่ได้หลบให้แอปอื่น", everPaused)
+        front()
+        val back = waitResume(20); log("g1 resumed=$back")
+        assertTrue("PhoneMic ไม่กลับมาส่งต่อเองหลังแอปอื่นเลิก", back)
+        MicService.stop(ctx); Thread.sleep(1500)
+    }
+
+    @Test fun g2_otherAppStopsAndListensAgain() {
+        // แบบผู้ช่วยเสียง: ฟัง 3 วิ → หยุด 2.5 วิ (ตอนตอบ) → ฟังอีก 3 วิ — ทั้งสองรอบต้องได้เสียงจริง และ PhoneMic ต้องไม่แย่งคืนระหว่างพัก
+        startMicForOtherAppTest()
+        var resumedInGap = false
+        val out = otherApp("--ei src 6 --ei sec 3 --ei gap 2500", 30) {
+            val l = otherLog()
+            if (l.contains("GAP") && !l.contains("DONE") && !MicState.paused) resumedInGap = true
+        }
+        checkOther(out, 2)
+        log("g2 resumedInGap=$resumedInGap")
+        assertTrue("PhoneMic แย่งไมค์คืนระหว่างที่แอปอื่นหยุดฟังชั่วคราว", !resumedInGap)
+        front()
+        assertTrue("PhoneMic ไม่กลับมาส่งต่อเอง", waitResume(25))
+        MicService.stop(ctx); Thread.sleep(1500)
+    }
+
+    @Test fun g3_otherAppPlainMic() {
+        // แอปอัดเสียงธรรมดา (MIC) ก็ต้องได้เสียงจริงเหมือนกัน
+        startMicForOtherAppTest()
+        checkOther(otherApp("--ei src 1 --ei sec 4", 20), 1)
+        front()
+        assertTrue("PhoneMic ไม่กลับมาส่งต่อเอง", waitResume(25))
         MicService.stop(ctx); Thread.sleep(1500)
     }
 
@@ -142,6 +233,10 @@ class E2ETest {
         front(); shot("phone_3_pc_added")
         MicService.start(ctx); waitConnected(40); Thread.sleep(2500); shot("phone_4_mic_on")
         MicService.toggleMute(ctx); Thread.sleep(800); shot("phone_5_muted"); MicService.toggleMute(ctx)
+        @android.annotation.SuppressLint("MissingPermission")
+        val other = android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, 16000)
+        other.startRecording(); for (i in 0 until 30) { if (MicState.paused) break; Thread.sleep(100) }
+        shot("phone_7_paused_other_app"); other.stop(); other.release()
         sh("cmd statusbar expand-notifications"); shot("phone_6_notification"); sh("cmd statusbar collapse")
         MicService.stop(ctx); Thread.sleep(1500)
     }

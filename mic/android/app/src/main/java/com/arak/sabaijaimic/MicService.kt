@@ -34,6 +34,11 @@ object MicState {
     @Volatile var stopReason: String? = null
     /** แอปอื่นในมือถือกำลังใช้ไมค์ → พักส่งให้คอมชั่วคราว */
     @Volatile var paused = false
+    /** แหล่งเสียงที่เปิดอยู่ + ระบบนับเป็นไมค์ส่วนตัวไหม (ไว้ให้ชุดทดสอบตรวจ) */
+    @Volatile var source = -1
+    /** เหตุที่พัก (โชว์บนหน้าจอ) */
+    @Volatile var pauseWhy = ""
+    @Volatile var privacySensitive = false
 }
 
 class MicService : Service() {
@@ -79,7 +84,7 @@ class MicService : Service() {
         store = Store(this)
         val pc = store.selectedPc()
         if (pc == null) { MicState.status = "ยังไม่มีคอม — เพิ่มคอมก่อน"; stopSelf(); return START_NOT_STICKY }
-        MicState.running = true; MicState.connected = false; MicState.muted = false; MicState.stopReason = null; MicState.paused = false
+        MicState.running = true; MicState.connected = false; MicState.muted = false; MicState.stopReason = null; MicState.paused = false; MicState.pauseWhy = ""
         MicState.status = "กำลังหา ${pc.name}…"; MicState.detail = ""
         stopping = false
         startFg()
@@ -108,8 +113,8 @@ class MicService : Service() {
             else PendingIntent.getService(this, rc, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH) else @Suppress("DEPRECATION") Notification.Builder(this)
-        val title = if (MicState.paused) "⏸️ พักไว้ — แอปอื่นในมือถือใช้ไมค์อยู่" else if (MicState.muted) "🔇 ไมค์ปิดเสียงอยู่" else if (MicState.connected) "🎤 ไมค์ส่งเสียงให้คอมอยู่" else "🎤 PhoneMic: กำลังต่อ…"
-        return b.setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle(title).setContentText(MicState.status)
+        val title = if (MicState.paused) "⏸️ พักไว้ — ${MicState.pauseWhy.ifEmpty { "แอปอื่นในมือถือใช้ไมค์อยู่" }}" else if (MicState.muted) "🔇 ไมค์ปิดเสียงอยู่" else if (MicState.connected) "🎤 ไมค์ส่งเสียงให้คอมอยู่" else "🎤 PhoneMic: กำลังต่อ…"
+        return b.setSmallIcon(R.drawable.ic_stat_mic).setContentTitle(title).setContentText(MicState.status)
             .setOngoing(true).setContentIntent(pi(null, 0))
             .addAction(Notification.Action.Builder(null, if (MicState.muted) "เปิดเสียง" else "ปิดเสียงชั่วคราว", pi(ACT_MUTE, 1)).build())
             .addAction(Notification.Action.Builder(null, "หยุดไมค์", pi(ACT_STOP, 2)).build())
@@ -146,23 +151,76 @@ class MicService : Service() {
         }
         val silenced = Build.VERSION.SDK_INT >= 29 && cs.any { it.clientAudioSessionId == mySession && it.isClientSilenced }
         otherAppMic = others || silenced
+        if (otherAppMic) lastConflict = System.currentTimeMillis()
+    }
+
+    // v1.9: มีสายโทร/แอปคุยเสียง (LINE, Messenger, โหมดคุยเสียงของแอป Claude ฯลฯ) → ระบบเปลี่ยนโหมดเสียงก่อนแอปนั้นเปิดไมค์
+    // เราดูโหมดนี้ แล้วหลบ "ก่อน" แอปนั้นจะเปิดไมค์ ไม่ใช่ไปแย่งแล้วค่อยถอย
+    @Volatile private var callMode = false
+    private var modeCb: Any? = null
+    private fun inCallMode(): Boolean {
+        val m = try { getSystemService(AudioManager::class.java)?.mode ?: 0 } catch (_: Exception) { 0 }
+        return m != AudioManager.MODE_NORMAL && m != AudioManager.MODE_INVALID && m != AudioManager.MODE_CURRENT
+    }
+    private fun watchCallMode() {
+        callMode = inCallMode()
+        if (Build.VERSION.SDK_INT >= 31) {
+            val am = getSystemService(AudioManager::class.java) ?: return
+            val l = AudioManager.OnModeChangedListener { m ->
+                callMode = m != AudioManager.MODE_NORMAL
+                if (callMode) lastConflict = System.currentTimeMillis()
+            }
+            am.addOnModeChangedListener(mainExecutor, l); modeCb = l
+        }
+    }
+
+    /** เวลาล่าสุดที่เห็นแอปอื่นต้องการไมค์ */
+    @Volatile private var lastConflict = 0L
+    /** ชนกันถี่ → รอนานขึ้นเรื่อยๆ (4 → 8 → 15 วิ) ไม่สลับไปมาจนแอปอื่นใช้ไม่ได้ */
+    private var conflictStreak = 0
+    private var lastPauseAt = 0L
+    private fun holdMs() = when { conflictStreak <= 1 -> 4000L; conflictStreak == 2 -> 8000L; else -> 15000L }
+    private fun someoneElseWantsMic(): Boolean {
+        callMode = inCallMode()
+        val c = otherAppMic || callMode
+        if (c) { lastConflict = System.currentTimeMillis(); MicState.pauseWhy = if (callMode) "มีสายโทร หรือแอปคุยเสียงเปิดอยู่" else "แอปอื่นในมือถือกำลังใช้ไมค์" }
+        return c
+    }
+    private fun enterPause() {
+        val now = System.currentTimeMillis()
+        if (!MicState.paused) { conflictStreak = if (now - lastPauseAt < 60000) conflictStreak + 1 else 1; lastPauseAt = now }
+        lastConflict = now
+        if (MicState.pauseWhy.isEmpty()) MicState.pauseWhy = if (callMode) "มีสายโทร หรือแอปคุยเสียงเปิดอยู่" else "แอปอื่นในมือถือกำลังใช้ไมค์"
+        setPaused(true)
     }
     private fun setPaused(p: Boolean) {
         if (MicState.paused == p) return
-        MicState.paused = p; if (p) MicState.level = 0f
+        MicState.paused = p; if (p) MicState.level = 0f else MicState.pauseWhy = ""
         try { link?.sendText(JSONObject().put("t", "pause").put("on", p).toString()) } catch (_: Exception) {}
         notifyNow()
     }
 
     @SuppressLint("MissingPermission")
     private fun openRecorder(): Pair<AudioRecord, Int>? {
-        val src = if (store.cleanVoice) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.MIC
+        // v1.9 ต้นเหตุบั๊กแย่งไมค์: VOICE_COMMUNICATION แบบเดิม Android นับเป็น "ไมค์ส่วนตัว" ได้สิทธิ์ก่อนทุกแอป
+        // → แอปอื่น (เช่น คุยเสียงกับ Claude) ได้แต่ความเงียบ. ตอนนี้บอกระบบว่า "ไม่ใช่ส่วนตัว" (Android 11+) ให้แอปอื่นได้ก่อนเสมอ
+        // Android 10 ลงไปทำแบบนั้นไม่ได้ → ใช้ MIC ธรรมดา (ยอมเสียตัวตัดเสียงรบกวน ดีกว่าแย่งไมค์แอปอื่น)
+        val clean = store.cleanVoice
+        val canShare = Build.VERSION.SDK_INT >= 30
+        val src = if (clean && canShare) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.MIC
         for (r in intArrayOf(48000, 44100)) {
             try {
                 val min = AudioRecord.getMinBufferSize(r, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
                 if (min <= 0) continue
-                val a = AudioRecord(src, r, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, r / 5 * 2))
-                if (a.state == AudioRecord.STATE_INITIALIZED) return Pair(a, r) else a.release()
+                val size = maxOf(min, r / 5 * 2)
+                val a = if (canShare) AudioRecord.Builder().setAudioSource(src)
+                        .setAudioFormat(AudioFormat.Builder().setSampleRate(r).setChannelMask(AudioFormat.CHANNEL_IN_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
+                        .setBufferSizeInBytes(size).setPrivacySensitive(false).build()
+                    else AudioRecord(src, r, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size)
+                if (a.state == AudioRecord.STATE_INITIALIZED) {
+                    MicState.source = src; MicState.privacySensitive = if (canShare) a.isPrivacySensitive else false
+                    return Pair(a, r)
+                } else a.release()
             } catch (_: Exception) {}
         }
         return null
@@ -170,28 +228,38 @@ class MicService : Service() {
 
     private fun recordLoop() {
         try { watchOtherApps() } catch (_: Exception) {}
+        try { watchCallMode() } catch (_: Exception) {}
         val out48 = ShortArray(960); val relayBuf = ShortArray(960); var relayFill = 0
         val st = Proto.AdpcmState(); var seq = 0; var openFails = 0
         while (!stopping) {
             // ใช้ไมค์เฉพาะตอนต่อคอมติดแล้ว — ระหว่างรอต่อ/คอมรีสตาร์ท ไมค์ว่างให้แอปอื่นใช้ (v1.2)
             if (!MicState.connected) { MicState.level = 0f; Thread.sleep(150); continue }
-            if (otherAppMic) { setPaused(true); Thread.sleep(200); continue }
-            if (MicState.paused) { Thread.sleep(600); if (otherAppMic) continue; setPaused(false) }
+            // v1.9: แอปอื่นต้องการไมค์ → พัก และคืนไมค์จนกว่าแอปนั้นเลิกใช้จริง + รอเผื่ออีก 4–15 วิ
+            // (แอปคุยเสียงมักปิด-เปิดไมค์เป็นช่วงๆ ถ้ากลับเร็วไปจะไปแย่งตอนที่แอปนั้นจะฟังต่อ)
+            if (someoneElseWantsMic()) { enterPause(); Thread.sleep(200); continue }
+            if (MicState.paused) {
+                if (System.currentTimeMillis() - lastConflict < holdMs()) { Thread.sleep(200); continue }
+                setPaused(false)
+            }
             val opened = openRecorder()
             if (opened == null) {
                 openFails++
                 if (openFails >= 6) { shutdown("เปิดไมค์ของมือถือไม่ได้ (ไม่ได้ให้สิทธิ์ไมค์ หรือแอปอื่นยึดไว้)"); return }
-                Thread.sleep(1000); continue
+                enterPause(); continue // เปิดไม่ได้ = มีแอปอื่นยึดอยู่ → พักแบบเดียวกัน ไม่รีบเปิดซ้ำ
             }
             openFails = 0
             val (rec, rate) = opened
             MicService.restartRecorder = false
             val chunk = rate / 50 // 20ms
             val buf = ShortArray(chunk)
+            var n20 = 0
             try {
                 mySession = rec.audioSessionId
                 rec.startRecording()
-                while (!stopping && !otherAppMic && !MicService.restartRecorder && MicState.connected) {
+                if (rec.recordingState != AudioRecord.RECORDSTATE_RECORDING) throw IllegalStateException("start")
+                while (!stopping && !MicService.restartRecorder && MicState.connected) {
+                    // เช็กทุก 20ms ว่ามีแอปอื่นมาขอไมค์ไหม (โหมดสายโทร เช็กทุก 200ms)
+                    if (otherAppMic || callMode || (++n20 % 10 == 0 && inCallMode())) { enterPause(); break }
                     var got = 0
                     while (got < chunk && !stopping) { val n = rec.read(buf, got, chunk - got); if (n < 0) throw IllegalStateException("read $n"); got += n }
                     if (stopping) break
@@ -217,8 +285,9 @@ class MicService : Service() {
                     }
                 }
             } catch (e: Exception) {
-                if (!stopping) Thread.sleep(300) // อ่านไม่ได้ (เช่น แอปอื่นแย่ง) → เปิดใหม่รอบหน้า
-            } finally { try { rec.stop() } catch (_: Exception) {}; rec.release(); relayFill = 0 }
+                // อ่านไม่ได้/เริ่มไม่ได้ = ระบบตัดไมค์เราให้แอปอื่น → พักรอ (เดิมรอแค่ 0.3 วิแล้วแย่งคืน ทำให้แอปอื่นพัง)
+                if (!stopping) enterPause()
+            } finally { try { rec.stop() } catch (_: Exception) {}; rec.release(); relayFill = 0; MicState.source = -1 }
         }
     }
 
@@ -317,6 +386,7 @@ class MicService : Service() {
         MicState.status = reason ?: "ไมค์ปิดอยู่"; MicState.detail = ""
         try { link?.close() } catch (_: Exception) {}
         try { if (Build.VERSION.SDK_INT >= 24) (recCb as? AudioManager.AudioRecordingCallback)?.let { getSystemService(AudioManager::class.java)?.unregisterAudioRecordingCallback(it) } } catch (_: Exception) {}
+        try { if (Build.VERSION.SDK_INT >= 31) (modeCb as? AudioManager.OnModeChangedListener)?.let { getSystemService(AudioManager::class.java)?.removeOnModeChangedListener(it) } } catch (_: Exception) {}
         MicState.paused = false
         try { wake?.release() } catch (_: Exception) {}
         try { wifiLock?.release() } catch (_: Exception) {}

@@ -78,7 +78,7 @@ class MainActivity : Activity() {
         // หัว
         root.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, 0, 0)
-            addView(android.widget.ImageView(this@MainActivity).apply { setImageResource(R.mipmap.ic_launcher); layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)) })
+            addView(android.widget.ImageView(this@MainActivity).apply { setImageResource(R.drawable.logo); layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)) })
             addView(tv("PhoneMic", 24f, Ui.ink, true).apply { setPadding(dp(10), 0, dp(8), 0) })
             addView(tv("v" + Proto.VERSION, 13f, Ui.faint))
         })
@@ -154,7 +154,7 @@ class MainActivity : Activity() {
         val pc = store.selectedPc()
         val st: String; val det: String; val color: Int; val hint: String
         when {
-            MicState.running && MicState.paused -> { st = "พักไว้ชั่วคราว"; det = "แอปอื่นในมือถือกำลังใช้ไมค์ — เลิกใช้แล้วจะส่งให้คอมต่อเอง"; color = Ui.amber; hint = "" }
+            MicState.running && MicState.paused -> { st = "พักไว้ชั่วคราว"; det = "${MicState.pauseWhy.ifEmpty { "แอปอื่นในมือถือกำลังใช้ไมค์" }} — ให้แอปนั้นใช้ก่อน เลิกใช้แล้วจะส่งให้คอมต่อเอง"; color = Ui.amber; hint = "" }
             MicState.running && MicState.muted -> { st = "ปิดเสียงอยู่"; det = "คอมไม่ได้ยิน — แตะ \"เปิดเสียง\" ด้านล่าง"; color = Ui.amber; hint = "แตะปุ่มไมค์เพื่อหยุด" }
             MicState.running && MicState.connected -> { st = "${pc?.name ?: "คอม"} ได้ยินแล้ว"; det = MicState.detail; color = Ui.green; hint = "แตะปุ่มไมค์เพื่อหยุด · ปิดจอได้ ไมค์ยังทำงาน" }
             MicState.running -> { st = MicState.status; det = MicState.detail; color = Ui.ink; hint = "แตะปุ่มไมค์เพื่อยกเลิก" }

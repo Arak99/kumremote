@@ -1,6 +1,7 @@
 โฟลเดอร์ "PhoneMic" / ไมค์มือถือ (Arak Lab Tools #05) — ใช้มือถือ Android เป็นไมค์ของคอม Windows
 index.html = หน้าโหลด (https://arak99.github.io/kumremote/mic/)
 PhoneMic_vX.Y.apk = แอปมือถือ · PhoneMic_vX.Y.exe = โปรแกรมคอม (ไมค์มือถือ_vX.Y.exe = สำเนาชื่อเดิม ให้ตัวอัปเดตของ v1.1–1.2) (สร้างเองโดย GitHub Actions จาก android/ และ pc/)
+logo/ = โลโก้ v1.9 (PhoneMic_logo.svg ต้นแบบ + make_icons.py สร้างไอคอนทุกขนาดใหม่)
 android/ = โค้ดแอป · pc/ = โค้ดโปรแกรมคอม (+ test/) · build/ = บันทึกการสร้าง/ทดสอบล่าสุด
 ตัวกลางตอนอยู่คนละที่: repo Arak99/sabaijai (v0.4 ขึ้นไป /mic/...)
 version.json = เวอร์ชันล่าสุดที่หน้าโหลด/แอป/โปรแกรมคอมใช้เช็กอัปเดต (แก้ทุกครั้งที่ออกรุ่นใหม่)

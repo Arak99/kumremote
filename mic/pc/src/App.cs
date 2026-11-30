@@ -325,8 +325,9 @@ namespace SabaijaiMic
             Text = Program.AppName; Font = Theme.F(10f); BackColor = Theme.Bg;
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Dpi; DoubleBuffered = true;
-            icoIdle = MicGlyph.MakeIcon(Color.FromArgb(120, 125, 135)); icoOn = MicGlyph.MakeIcon(Theme.Green); icoPause = MicGlyph.MakeIcon(Color.FromArgb(217, 119, 6));
-            Icon = icoOn;
+            int ts = Math.Max(16, SystemInformation.SmallIconSize.Width); // ขนาดไอคอนมุมขวาล่างจริงของจอนี้
+            icoIdle = MicGlyph.MakeIcon(Color.FromArgb(120, 125, 135), ts); icoOn = MicGlyph.MakeIcon(Theme.Green, ts); icoPause = MicGlyph.MakeIcon(Color.FromArgb(217, 119, 6), ts);
+            Icon = MicGlyph.MakeIcon(Theme.Green, 32);
 
             eng = new Engine(Program.Dir);
             player = new WaveOutPlayer(eng.Jb);
