@@ -41,6 +41,10 @@ class MainActivity : Activity() {
     /** ใช้ในชุดทดสอบ: ตำแหน่งเลื่อน และสั่งเปลี่ยนภาษาแบบเดียวกับกดปุ่ม */
     fun scrollYForTest() = scroller?.scrollY ?: -1
     fun setLangForTest(l: String) { store.lang = l; rebuild() }
+    fun setThemeForTest(t: String) { store.theme = t; rebuild() }
+    /** ใช้ในชุดทดสอบ: ตำแหน่งเลื่อนของทุกภาพที่วาดขึ้นจอ (ตรวจว่าไม่มีภาพไหนเด้งไปบนสุด) */
+    @Volatile var logDraws = false
+    val drawLog: MutableList<Int> = java.util.Collections.synchronizedList(mutableListOf())
     private lateinit var store: Store
     private val h = Handler(Looper.getMainLooper())
     private lateinit var micBtn: MicButton; private lateinit var meter: MeterView
@@ -222,12 +226,21 @@ class MainActivity : Activity() {
         updCheckT = upd.getChildAt(0) as TextView
         help.addView(upd)
         root.addView(help)
+        // v2.3: ใช้กรอบเลื่อนเดิม เปลี่ยนแค่ข้างใน + เลื่อนกลับก่อนวาดภาพแรก → ไม่กระพริบ ไม่เห็นหน้าจอว่าง/ด้านบนแวบ
         val keepY = scroller?.scrollY ?: 0
-        val sv = ScrollView(this).apply { addView(root); setBackgroundColor(Ui.bg); isFillViewport = true }
-        scroller = sv
-        setContentView(sv)
-        // v2.2: สลับภาษา/หน้าตาแล้วอยู่ที่เดิม ไม่เด้งกลับขึ้นบนสุด
-        if (keepY > 0) sv.post { sv.scrollTo(0, keepY) }
+        val sv = scroller ?: ScrollView(this).also { v ->
+            scroller = v; setContentView(v)
+            v.viewTreeObserver.addOnDrawListener { if (logDraws) drawLog.add(v.scrollY) }
+        }
+        sv.setBackgroundColor(Ui.bg); sv.isFillViewport = true
+        sv.removeAllViews(); sv.addView(root)
+        if (keepY > 0) sv.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                sv.viewTreeObserver.removeOnPreDrawListener(this)
+                sv.scrollTo(0, keepY)
+                return sv.scrollY == keepY // ยังไม่ถึงที่ = ข้ามภาพนี้ไป วาดใหม่ตอนอยู่ที่เดิมแล้ว
+            }
+        })
         pcsShown = ""
     }
     private fun rebuild() { build(); tick(false) }

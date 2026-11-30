@@ -364,6 +364,9 @@ namespace SabaijaiMic
         {
             L.En = eng.S.lang == "en";
             Theme.Apply(WantDark());
+            // v2.3: หยุดวาดจอระหว่างสร้างหน้าต่างใหม่ แล้ววาดทีเดียวตอนเสร็จ → ไม่กระพริบ/ไม่เห็นหน้าต่างว่างแวบ
+            bool freeze = rebuild && IsHandleCreated;
+            if (freeze) SendMessage(Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
             SuspendLayout();
             if (rebuild) { var old = new List<Control>(); foreach (Control c in Controls) old.Add(c); Controls.Clear(); foreach (var c in old) c.Dispose(); }
             BackColor = Theme.Bg; ForeColor = Theme.Ink; Font = Theme.F(9.5f);
@@ -373,7 +376,15 @@ namespace SabaijaiMic
             ResumeLayout();
             if (IsHandleCreated) Theme.TitleBar(Handle);
             if (rebuild) Refresh2();
+            if (freeze)
+            {
+                SendMessage(Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
+                RedrawWindow(Handle, IntPtr.Zero, IntPtr.Zero, 0x0001 | 0x0004 | 0x0080 | 0x0100 | 0x0400); // INVALIDATE|ERASE|ALLCHILDREN|UPDATENOW|FRAME
+            }
         }
+        const int WM_SETREDRAW = 0x000B;
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr h, IntPtr rc, IntPtr rgn, uint flags);
         protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Theme.TitleBar(Handle); }
 
         void BuildTrayMenu()

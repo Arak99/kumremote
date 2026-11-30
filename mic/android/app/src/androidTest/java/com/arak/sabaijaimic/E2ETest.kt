@@ -272,14 +272,21 @@ class E2ETest {
         sh("input swipe 540 1700 540 200 300"); sh("input swipe 540 1700 540 200 300"); shot("phone_13_english_help")
         // v2.2: เปลี่ยนภาษาแล้วต้องอยู่ที่เดิม ไม่เด้งขึ้นบนสุด
         val a = MainActivity.current!!
+        val ins = InstrumentationRegistry.getInstrumentation()
         val y1 = a.scrollYForTest()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { a.setLangForTest("th") }
-        Thread.sleep(1500)
-        val y2 = a.scrollYForTest()
-        log("scroll before=$y1 after=$y2")
-        shot("phone_14_after_lang_switch")
         assertTrue("ยังไม่ได้เลื่อนลงก่อนทดสอบ", y1 > 200)
-        assertTrue("เปลี่ยนภาษาแล้วเด้งกลับขึ้นบน (ก่อน $y1 หลัง $y2)", y2 > y1 / 2)
+        // v2.3: ทุกภาพที่ขึ้นจอระหว่างกดเปลี่ยนภาษา/หน้าตา ต้องอยู่ที่เดิม (ไม่กระพริบไปบนสุด)
+        for ((what, act) in listOf<Pair<String, () -> Unit>>("ภาษา→ไทย" to { a.setLangForTest("th") }, "หน้าตา→มืด" to { a.setThemeForTest("dark") }, "ภาษา→อังกฤษ" to { a.setLangForTest("en") }, "หน้าตา→สว่าง" to { a.setThemeForTest("light") })) {
+            a.drawLog.clear(); a.logDraws = true
+            ins.runOnMainSync { act() }
+            Thread.sleep(800); a.logDraws = false
+            val frames = synchronized(a.drawLog) { a.drawLog.toList() }
+            log("switch $what frames=${frames.size} scrolls=${frames.distinct()}")
+            assertTrue("$what: ไม่มีภาพวาดใหม่", frames.isNotEmpty())
+            assertTrue("$what: มีภาพที่เด้งไปที่อื่น/กระพริบ ${frames.distinct()} (ควรเป็น $y1)", frames.all { it == y1 })
+        }
+        ins.runOnMainSync { a.setLangForTest("th") }; Thread.sleep(800)
+        shot("phone_14_after_lang_switch")
         s.theme = "auto"; s.lang = "th"
     }
 }
