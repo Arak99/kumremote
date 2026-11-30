@@ -9,6 +9,8 @@ jobs:
           R=https://sabaijai.arak-tattoo.workers.dev; T=aichk_${{ github.run_id }}x
           curl -s $R/health; echo
           curl -s -X POST --data-binary hi $R/t/$T/pub; echo
+          (for i in 1 2 3 4; do curl -s -m 40 "$R/t/$T/sub?since=-1" >/dev/null; curl -s -m 40 "$R/t/$T/sub?since=999999&wait=25" >/dev/null; done) &
+          sleep 2
           for q in "เปิดเพลงคิดถึง ของบอดี้สแลม ที่คอม" "หนึ่งบวกหนึ่งเท่ากับเท่าไหร่" "เปิดเพลงให้ฟังหน่อย"; do
-            curl -s -m 90 -w "\n  time=%{time_total}s code=%{http_code}\n" -X POST $R/t/$T/ai --data-binary "{\"text\":\"$q\"}"
+            curl -s -m 90 -w "\n  time=%{time_total}s code=%{http_code}\n" -X POST $R/t/$T/ai --data-binary "{\"text\":\"$q\",\"lang\":\"th\"}"
           done
