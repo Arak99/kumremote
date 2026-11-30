@@ -25,8 +25,8 @@ let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL 
   const WORK = ['🤖 Claude กำลังทำงานบนคอม: จัดไฟล์ Drive', 30];
 
   await run('layout', [ON], async (p) => {
-    const L = await p.evaluate(() => ({ wake: document.getElementById('bWake').innerText.trim(), sleep: document.getElementById('bSleep').innerText.trim(), off: document.getElementById('bOff').innerText.trim(), stay: !!document.getElementById('bStay'), tabs: [...document.querySelectorAll('#setVeil [role=tab]')].map(x => x.innerText) }));
-    ok(L.wake.startsWith('ปลุกคอม') && L.sleep.startsWith('สลีป') && L.off.startsWith('ปิดคอม'), 'layout: 3 buttons with new names ' + JSON.stringify(L));
+    const L = await p.evaluate(() => ({ wake: document.getElementById('bWake').innerText.trim(), sleep: document.getElementById('bSleep').innerText.trim(), re: document.getElementById('bRe').innerText.trim(), off: document.getElementById('bOff').innerText.trim(), stay: !!document.getElementById('bStay'), tabs: [...document.querySelectorAll('#setVeil [role=tab]')].map(x => x.innerText) }));
+    ok(L.wake.startsWith('ปลุกคอม') && L.sleep.startsWith('สลีป') && L.re.startsWith('รีสตาร์ท') && L.off.startsWith('ปิดคอม'), 'layout: 4 buttons ปลุก/สลีป/รีสตาร์ท/ปิด ' + JSON.stringify(L));
     ok(!L.stay, 'layout: no "อยู่ต่อ" button');
     ok(!(await p.evaluate(() => !!document.getElementById('bCheck') || !!document.querySelector('footer'))), 'layout: no เช็คสถานะ button, no bottom bar');
     await p.click('#bGear'); await p.waitForTimeout(400);
@@ -154,9 +154,9 @@ let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL 
     const st = await p.evaluate(() => [document.body.dataset.theme, localStorage.getItem('kumremote_theme'), document.querySelector('#themes [data-theme=radial]').getAttribute('aria-pressed')]);
     ok(JSON.stringify(st) === '["radial","radial","true"]', 'tap วงล้อ → theme changes now and is remembered ' + JSON.stringify(st));
     await p.evaluate(() => document.getElementById('setX').click()); await p.waitForTimeout(300);
-    const hit = await p.evaluate(() => { const g = document.querySelector('.grid').getBoundingClientRect(); const at = (x, y) => { const e = document.elementFromPoint(g.left + x, g.top + y); const b = e && e.closest('button'); return b ? b.id : '-'; }; return [at(140, 40), at(60, 200), at(220, 200), at(140, 140)]; });
-    ok(JSON.stringify(hit) === '["bWake","bSleep","bOff","-"]', 'wheel: each slice hits only its own button, centre hits none ' + JSON.stringify(hit));
-    const n = posts.length; await p.mouse.click(...await p.evaluate(() => { const g = document.querySelector('.grid').getBoundingClientRect(); return [g.left + 60, g.top + 200]; })); await p.waitForTimeout(300);
+    const hit = await p.evaluate(() => { const g = document.querySelector('.grid').getBoundingClientRect(); const at = (x, y) => { const e = document.elementFromPoint(g.left + x, g.top + y); const b = e && e.closest('button'); return b ? b.id : '-'; }; return [at(140, 40), at(40, 140), at(240, 140), at(140, 240), at(140, 140)]; });
+    ok(JSON.stringify(hit) === '["bWake","bSleep","bRe","bOff","-"]', 'wheel: 4 slices, each slice hits only its own button, centre hits none ' + JSON.stringify(hit));
+    const n = posts.length; await p.mouse.click(...await p.evaluate(() => { const g = document.querySelector('.grid').getBoundingClientRect(); return [g.left + 40, g.top + 140]; })); await p.waitForTimeout(300);
     ok((await dlg(p)).title === 'สลีป', 'wheel: tapping สลีป slice opens the สลีป dialog');
     await p.click('#askCol button.no'); await p.waitForTimeout(200);
     await p.click('#bGear'); await p.waitForTimeout(300); await p.click('#themes [data-theme=sakura]'); await p.waitForTimeout(200);
@@ -175,7 +175,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL 
   });
   await run('off-dialog', [ON], async (p, posts) => {
     await p.click('#bOff'); await p.waitForTimeout(300); const d = await dlg(p);
-    ok(d.open && d.title === 'ปิดคอม / รีสตาร์ท' && d.btns.some(x => /รีสตาร์ทคอม/.test(x)) && /ปิดคอมเลยตอนนี้/.test(d.btns[0]) && d.btns.some(x => /ปิดคอมเมื่อทำงานเสร็จ/.test(x)) && /บูต/.test(d.text), 'off: dialog has both choices + boot warning ' + d.btns.join(' | '));
+    ok(d.open && d.title === 'ปิดคอม' && !d.btns.some(x => /รีสตาร์ท/.test(x)) && /ปิดคอมเลยตอนนี้/.test(d.btns[0]) && d.btns.some(x => /ปิดคอมเมื่อทำงานเสร็จ/.test(x)) && /บูต/.test(d.text), 'off: dialog has both choices + boot warning ' + d.btns.join(' | '));
     await p.screenshot({ path: '/tmp/s_off.png' });
     const n = posts.length; await p.click('#askCol button:has-text("ปิดคอมเลยตอนนี้")'); await p.waitForTimeout(400); ok(sent(posts, n).includes('shutdown'), 'off: ปิดเลย sends shutdown');
   });
@@ -204,7 +204,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL 
   await run('resumed', [ON, ["🌙 ตั้งแล้ว: จะ Sleep เมื่อคอมทำงานเสร็จ แล้วว่างต่อเนื่อง 5 นาที (x)", 400], ['⏳ RUBY_PC จะ Sleep ใน 60 วินาที', 50], ['🌙 คอมกลับมาทำงานอีก (CPU ทำงาน 60%) — ยังไม่หลับ รอให้ว่างก่อน', 20]], async (p) => {
     const pb = await pends(p); ok(pb.length === 1 && !/warn/.test(pb[0].cls) && /คอมทำงานเสร็จ/.test(pb[0].text), 'PC busy again after warning → back to waiting (not orange) ' + JSON.stringify(pb));
   });
-  const dims = p => p.evaluate(() => ['bWake', 'bSleep', 'bOff'].filter(id => document.getElementById(id).classList.contains('dim')));
+  const dims = p => p.evaluate(() => ['bWake', 'bSleep', 'bRe', 'bOff'].filter(id => document.getElementById(id).classList.contains('dim')));
   await run('btn-on', [['🟢 RUBY_PC เปิดอยู่', 60]], async (p, posts) => {
     ok(JSON.stringify(await dims(p)) === '["bWake"]', 'PC on: only ปลุกคอม is dim ' + JSON.stringify(await dims(p)));
     const n = posts.length; await p.click('#bWake'); await p.waitForTimeout(300);
@@ -213,7 +213,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL 
     await p.screenshot({ path: '/tmp/s_on.png' });
   });
   await run('btn-off', [['⚫ RUBY_PC ปิด/หลับอยู่', 60]], async (p, posts) => {
-    ok(JSON.stringify(await dims(p)) === '["bSleep","bOff"]', 'PC off: คอมหลับ + ปิดคอม dim ' + JSON.stringify(await dims(p)));
+    ok(JSON.stringify(await dims(p)) === '["bSleep","bRe","bOff"]', 'PC off: สลีป + รีสตาร์ท + ปิดคอม dim ' + JSON.stringify(await dims(p)));
     await p.click('#bSleep'); await p.waitForTimeout(300); ok(!(await dlg(p)).open, 'PC off: tap dim คอมหลับ → no dialog');
     await p.click('#bOff'); await p.waitForTimeout(300); ok(!(await dlg(p)).open, 'PC off: tap dim ปิดคอม → no dialog');
     const n = posts.length; await p.click('#bWake'); await p.waitForTimeout(400); ok(sent(posts, n).includes('wake'), 'PC off: ปลุกคอม works');
@@ -221,12 +221,13 @@ let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL 
   });
   await run('btn-stale', [['🟢 RUBY_PC เปิดอยู่', 1200]], async (p) => { ok((await dims(p)).length === 0, 'status older than 15 min → all buttons usable'); });
   await run('btn-shut', [ON, ['⏻ RUBY_PC กำลังปิดเครื่อง (อีก 15 วินาที)', 2]], async (p) => {
-    ok(JSON.stringify(await dims(p)) === '["bOff"]', 'shutdown counting: only ปิดคอม dim (ปลุก = ยกเลิกปิด, หลับ = หลับแทน) ' + JSON.stringify(await dims(p)));
+    ok(JSON.stringify(await dims(p)) === '["bRe","bOff"]', 'shutdown counting: only ปิดคอม dim (ปลุก = ยกเลิกปิด, หลับ = หลับแทน) ' + JSON.stringify(await dims(p)));
   });
   // v2.39 รีสตาร์ท: ปุ่ม / พิมพ์ / เสียง ได้ผลเหมือนกัน · แถบแดง · ยกเลิก · ปลุก=ถามยกเลิก
   await run('restart-btn', [ON], async (p, posts) => {
-    await p.click('#bOff'); await p.waitForTimeout(300);
-    const n = posts.length; await p.click('#askCol button:has-text("รีสตาร์ทคอม")'); await p.waitForTimeout(400);
+    await p.click('#bRe'); await p.waitForTimeout(300); const d = await dlg(p);
+    ok(d.open && d.title === 'รีสตาร์ทคอม' && d.btns.some(x => /รีสตาร์ทคอมเลย/.test(x)), 'restart button → own confirm dialog ' + d.btns.join(' | '));
+    const n = posts.length; await p.click('#askYes'); await p.waitForTimeout(400);
     ok(JSON.stringify(sent(posts, n).filter(x => x !== 'busy')) === '["restart"]', 'restart: button choice sends restart ' + JSON.stringify(sent(posts, n)));
     ok(/สั่งรีสตาร์ทแล้ว/.test(await p.textContent('#note')), 'restart: note says สั่งรีสตาร์ทแล้ว');
   });

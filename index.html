@@ -33,6 +33,11 @@
     2.10 (27/11/2026) เลือก "ใช้ตาในรูป" ได้ (ตัวละครที่มีตาอยู่แล้ว ตาจะไม่ขยับ) · ติ๊กตอนครอบรูป หรือกดปุ่มสลับในหน้าวาด (ต้อง KumWake v2.6)
     2.11 (27/11/2026) ตาจากรูปที่ขยับได้: ลากกรอบครอบตาในรูป (🔲 กรอบตา) แล้วบอร์ดจะตัดตาไปกะพริบ/เลื่อนมองเอง · หน้าครอบรูปเลือกโหมดตาได้ 3 แบบ (ต้อง KumWake v2.8)
     2.12 (27/11/2026) ทำตัวละครจากรูปให้ดีขึ้น: หน้าครอบรูปจัดตัวละครเต็มกรอบให้เอง · สีแต่ละช่องคมขึ้น (ใช้สีที่พบมากสุด ไม่เลอะที่ขอบ) · ลบพื้นหลังได้ดีขึ้น
+    2.42 (30/11/2026) ปุ่มหน้าหลัก 4 ปุ่ม: ปลุกคอม · สลีป · 🔄 รีสตาร์ท · ปิดคอม (รีสตาร์ทแยกออกจากปิดคอม ครบ 3 ธีม · วงล้อแบ่ง 4 ช่อง)
+                     สถานะไม่ค้าง: ตัวปลุกไม่ตอบ → ถามคอมแทน (คอมตอบ = เปิดอยู่ ปุ่มจางถูกต้อง) และถามตัวปลุกใหม่เองทุก 30 วินาที
+                     แถบเตือน "ตัวปลุกออฟไลน์" + บอกในหน้าต่างสลีป/ปิด/รีสตาร์ทว่าปลุกกลับจากมือถือไม่ได้ตอนนี้
+                     ดึงลงเพื่อรีเฟรชได้แล้ว (ทั้งในเบราว์เซอร์และแอปที่ติดตั้ง) · ข้อความแจ้งลอยเหนือช่องพิมพ์ ไม่ดันวงไมค์ไปทับป้าย
+                     ตัวการ์ตูนเดินเล่นไปมาบนเกาะ (หยุดพัก หันหน้าตามทาง) · แก้กระโดดแล้วหัวหาย
     2.41 (30/11/2026) หน้าหลักเป็นหน้าเดียวพอดีจอ ลากขึ้นลงไม่ได้แล้ว (ถ้าจอเล็กจนของไม่พอดี ถึงจะเลื่อนได้)
                      แก้: รีเฟรชแล้วเห็นพื้นม่วงเปล่า/ตัวพิกเซลแวบก่อน → ภาพพื้นซากุระ ฟอนต์ และตัวการ์ตูนขึ้นทันที (เก็บไว้ในมือถือ ไม่โหลดใหม่ทุกครั้ง)
     2.40 (30/11/2026) แก้: หน้าหลักเลื่อน/เด้งขึ้นลงได้นิดหน่อยตอนลากนิ้ว (เอฟเฟกต์ยืดของ Android) → หน้าอยู่นิ่ง ไม่เด้ง
@@ -125,7 +130,9 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
   html,body{margin:0;height:100%;overscroll-behavior:none}
-  html.fit,html.fit body{height:100%;overflow:hidden}   /* v2.41 พอดีจอ = ล็อกเป็นหน้าเดียว เลื่อนไม่ได้ */
+  html.fit,html.fit body{height:100%;overflow:hidden}
+  .pend.mini{padding:4px 12px;min-height:0} .pend.mini small{display:none} .pend.mini b{font-size:14px;white-space:nowrap} .pend.mini .ic{font-size:15px}
+  #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);z-index:50;transform:translate(-50%,-80px);transition:transform .15s;padding:6px 14px;border-radius:16px;background:rgba(30,12,70,.82);color:#fff;font-size:14px;pointer-events:none;white-space:nowrap}   /* v2.42 ดึงลงเพื่อรีเฟรช */   /* v2.41 พอดีจอ = ล็อกเป็นหน้าเดียว เลื่อนไม่ได้ */
   html.fit body[data-theme=sakura]{min-height:0}   /* v2.40 กันหน้าเด้ง/ยืดขึ้นลงตอนลากนิ้ว (Android) และดึงรีเฟรชโดยไม่ตั้งใจ */
   body{
     background:var(--bg);color:var(--text);
@@ -360,7 +367,8 @@
   [data-theme=cyber] .txt2 button{flex:none;width:40px;height:40px;padding:0;border-radius:50%;background:linear-gradient(135deg,#24c8ed,#0794cf);color:#003451;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(0,197,255,.45)}
   [data-theme=cyber] .txt2 button svg{width:24px;height:24px}
   [data-theme=cyber] .control-strip{width:100%;aspect-ratio:350/64;pointer-events:none} [data-theme=cyber] .control-strip svg{width:100%;height:100%;overflow:visible}
-  [data-theme=cyber] .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  [data-theme=cyber] .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}   /* v2.42 4 ปุ่ม */
+  [data-theme=cyber] .act,[data-theme=cyber] .act.wake{font-size:17px!important} [data-theme=cyber] #bRe{color:#ffb36b;border-color:rgba(255,160,80,.55)}
   .action{min-width:0;display:flex;flex-direction:column;align-items:center}
   [data-theme=cyber] .action small{margin-top:7px;font-size:11.5px;color:#b6d1df;white-space:nowrap;font-weight:300;text-align:center}
   [data-theme=cyber] .act,[data-theme=cyber] .act.wake{grid-column:auto;width:100%;min-height:56px;height:56px;padding:0;border-radius:12px;border:1px solid rgba(39,194,229,.58);
@@ -413,16 +421,17 @@
   [data-theme=radial] .grid{order:4;display:block;position:relative;width:280px;height:280px;margin:0 auto}
   [data-theme=radial] .wheel-svg{display:block;position:absolute;inset:0;width:280px;height:280px;pointer-events:none;z-index:2}
   [data-theme=radial] .wheel-svg path{fill:none;stroke-width:2;filter:url(#wglow)}
-  [data-theme=radial] .w-wake{stroke:#e5a2ff} [data-theme=radial] .w-sleep{stroke:#42caff} [data-theme=radial] .w-off{stroke:#ff849b}
+  [data-theme=radial] .w-wake{stroke:#e5a2ff} [data-theme=radial] .w-sleep{stroke:#42caff} [data-theme=radial] .w-off{stroke:#ff849b} [data-theme=radial] .w-re{stroke:#ffc38a}
   [data-theme=radial] .action{position:absolute;inset:0;pointer-events:none}
   [data-theme=radial] .action > small{display:none}
   [data-theme=radial] .act,[data-theme=radial] .act.wake{position:absolute;left:0;top:0;width:280px;height:280px;min-height:0;padding:0;border:0;border-radius:0;pointer-events:auto;display:block;color:#fff;font-size:18px;font-weight:700;box-shadow:none}
-  [data-theme=radial] #bWake{clip-path:path("M109.5 120.9 L26.4 69.0 A134 134 0 0 1 253.6 69.0 L170.5 120.9 A36 36 0 0 0 109.5 120.9 Z");background:linear-gradient(135deg,#d255ff,#5b00ff)}
-  [data-theme=radial] #bOff{clip-path:path("M171.8 123.1 L258.3 77.1 A134 134 0 0 1 144.7 273.9 L141.3 176.0 A36 36 0 0 0 171.8 123.1 Z");background:linear-gradient(225deg,#ff234b,#9d001f)}
-  [data-theme=radial] #bSleep{clip-path:path("M138.7 176.0 L135.3 273.9 A134 134 0 0 1 21.7 77.1 L108.2 123.1 A36 36 0 0 0 138.7 176.0 Z");background:linear-gradient(135deg,#007cff,#0034ae)}
+  [data-theme=radial] #bWake{clip-path:path("M117.5 111.9 L48.1 42.5 A134 134 0 0 1 231.9 42.5 L162.5 111.9 A36 36 0 0 0 117.5 111.9 Z");background:linear-gradient(135deg,#d255ff,#5b00ff)}
+  [data-theme=radial] #bRe{clip-path:path("M168.1 117.5 L237.5 48.1 A134 134 0 0 1 237.5 231.9 L168.1 162.5 A36 36 0 0 0 168.1 117.5 Z");background:linear-gradient(225deg,#ff9a3c,#b84300)}   /* v2.42 */
+  [data-theme=radial] #bOff{clip-path:path("M162.5 168.1 L231.9 237.5 A134 134 0 0 1 48.1 237.5 L117.5 168.1 A36 36 0 0 0 162.5 168.1 Z");background:linear-gradient(225deg,#ff234b,#9d001f)}
+  [data-theme=radial] #bSleep{clip-path:path("M111.9 162.5 L42.5 231.9 A134 134 0 0 1 42.5 48.1 L111.9 117.5 A36 36 0 0 0 111.9 162.5 Z");background:linear-gradient(135deg,#007cff,#0034ae)}
   [data-theme=radial] .act:active{filter:brightness(1.35);transform:none}
   [data-theme=radial] .act .face{display:flex;flex-direction:column;align-items:center;position:absolute;transform:translate(-50%,-50%);text-align:center;line-height:1.25;width:110px}
-  [data-theme=radial] #bWake .face{left:140px;top:60px} [data-theme=radial] #bSleep .face{left:74px;top:182px} [data-theme=radial] #bOff .face{left:206px;top:182px}
+  [data-theme=radial] #bWake .face{left:140px;top:56px} [data-theme=radial] #bSleep .face{left:58px;top:140px;width:80px} [data-theme=radial] #bRe .face{left:222px;top:140px;width:80px} [data-theme=radial] #bOff .face{left:140px;top:224px}   /* v2.42 4 ช่อง */
   [data-theme=radial] .act .ic{display:block;width:34px;height:34px;margin-bottom:4px;filter:drop-shadow(0 0 6px rgba(255,255,255,.6))}
   [data-theme=radial] .act .in{display:block;font-size:12px;font-weight:600;opacity:.95}
   [data-theme=radial] .act.dim{opacity:.45;filter:grayscale(.4)}
@@ -485,6 +494,7 @@
   [data-theme=sakura] .act .ic{display:block;width:36px;height:36px;margin-bottom:4px}
   [data-theme=sakura] #bWake .ic{color:#4b2ad1} [data-theme=sakura] #bSleep .ic{color:#4b2ad1} [data-theme=sakura] #bOff .ic{color:#e11d48}
   [data-theme=sakura] #bOff{background:rgba(255,228,236,.75)} [data-theme=sakura] #bOff .lb{color:#c8102e}
+  [data-theme=sakura] #bRe .ic{color:#d9480f} [data-theme=sakura] #bRe{background:rgba(255,236,214,.6)} [data-theme=sakura] #bRe .lb{color:#b33d0a}   /* v2.42 รีสตาร์ท สีส้ม */
   [data-theme=sakura] .act .in{display:block;font-size:11.5px;font-weight:500;color:#4a3a78;line-height:1.3}
   [data-theme=sakura] .act:active{transform:scale(.97)}
   [data-theme=sakura] .act.dim{opacity:.5}
@@ -518,13 +528,17 @@
   body[data-theme=sakura] #char{position:absolute;left:50%;top:calc(var(--H) * .405 + var(--off) - var(--padT));transform:translate(-50%,-100%);width:auto;height:auto;margin:0;z-index:2;filter:none}
   body[data-theme=sakura] #bot{width:150px;height:110px;filter:drop-shadow(0 6px 6px rgba(40,20,80,.45))}
   body[data-theme=sakura][data-art="1"] #bot{display:none}
-  body[data-theme=sakura][data-art="1"] #charArt{display:block;height:min(16vh,130px);width:auto;image-rendering:pixelated;cursor:pointer;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 6px 4px rgba(40,60,20,.45));transform-origin:50% 100%;animation:sakFloat 3.2s ease-in-out infinite}
-  body[data-theme=sakura][data-mood=sleep] #charArt{filter:grayscale(.55) brightness(.8) drop-shadow(0 6px 4px rgba(40,60,20,.45));animation:sakBreath 4.5s ease-in-out infinite}
+  body[data-theme=sakura][data-art="1"] #charArt{display:block;height:min(16vh,130px);width:auto;image-rendering:pixelated;cursor:pointer;user-select:none;-webkit-user-select:none;will-change:transform;transform-origin:50% 100%;animation:sakFloat 3.2s ease-in-out infinite}
+  body[data-theme=sakura][data-mood=sleep] #charArt{filter:grayscale(.55) brightness(.8);animation:sakBreath 4.5s ease-in-out infinite}
   body[data-theme=sakura][data-mood=listen] #charArt{animation:sakBounce .55s ease-in-out infinite}
   body[data-theme=sakura][data-mood=work] #charArt{animation:sakWiggle .9s ease-in-out infinite}
   body[data-theme=sakura][data-mood=bad] #charArt{animation:sakShake .5s linear infinite}
   body[data-theme=sakura][data-mood=waking] #charArt{animation:sakBounce 1.2s ease-in-out infinite}
-  body[data-theme=sakura] #charArt.hop{animation:sakHop .6s ease-out}
+  body[data-theme=sakura][data-art="1"] #charArt.hop.hop{animation:sakHop .6s ease-out}   /* v2.42 ชนะท่าเดิน/ท่าอื่น */
+  body[data-theme=sakura][data-art="1"] #charArt.walking{animation:sakStep .45s ease-in-out infinite}
+  @keyframes sakStep{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-3px) rotate(-2deg)}75%{transform:translateY(-3px) rotate(2deg)}}
+  /* v2.42 เดินเล่นบนเกาะ: เลื่อนกรอบ #char (translate) + หันหน้า (scale) แยกจากท่าของรูป · เงาอยู่ที่กรอบ ไม่ให้หัวโดนตัดตอนกระโดด */
+  body[data-theme=sakura][data-art="1"] #char{transform:none;translate:calc(-50% + var(--wx,0px)) -100%;scale:var(--face,1) 1;transition:translate var(--wt,0s) linear;filter:drop-shadow(0 6px 4px rgba(40,60,20,.45))}
   @keyframes sakFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   @keyframes sakBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.96)}}
   @keyframes sakBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
@@ -542,6 +556,7 @@
   body[data-theme=sakura] #micT{padding:1px 14px;border-radius:12px;background:rgba(70,30,150,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-shadow:0 1px 3px rgba(40,10,90,.9)}
   body[data-theme=sakura] .note{order:5;min-height:0;align-self:center;width:auto;padding:3px 14px;border-radius:12px;background:rgba(50,20,100,.55);color:#fff;text-shadow:none}
   body[data-theme=sakura] .note:empty{display:none}
+  body[data-theme=sakura] .note{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--noteB,190px);width:max-content;max-width:calc(100vw - 32px);z-index:6;pointer-events:none;box-shadow:0 4px 14px rgba(40,10,90,.35)}   /* v2.42 ลอยเหนือช่องพิมพ์ ไม่ดันวงไมค์ */
   body[data-theme=sakura] .txt2{order:6;height:50px;border-radius:25px}
   body[data-theme=sakura] .chips{order:7}
   body[data-theme=sakura] .grid{order:8}
@@ -550,6 +565,9 @@
   body[data-theme=sakura] .act .ic{width:32px;height:32px}
   body[data-theme=sakura] .act .in{font-size:10.5px}
   body[data-theme=sakura] .act .in br{display:none}
+  [data-theme=sakura] .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}   /* v2.42 4 ปุ่ม */
+  body[data-theme=sakura] .act,body[data-theme=sakura] .act.wake{font-size:15.5px;padding:8px 2px}
+  body[data-theme=sakura] .act .in{font-size:10px;white-space:nowrap}
   body[data-theme=sakura] .log{display:none}
   @media (max-height:700px){body[data-theme=sakura]{--D:calc(262px + env(safe-area-inset-bottom))} body[data-theme=sakura] .micbtn{width:84px;height:84px} body[data-theme=sakura] .micbtn::after{inset:-18px} body[data-theme=sakura] .mic{gap:24px} body[data-theme=sakura] .act,body[data-theme=sakura] .act.wake{min-height:80px}}
   /* v2.36 หน้าต่างตั้งค่า/ถาม ในธีมซากุระ: พื้นม่วงเข้ม ตัวหนังสือสว่าง อ่านง่าย (เดิมตัวหนังสือม่วงเข้มบนพื้นกรมท่า อ่านไม่ออก) */
@@ -579,7 +597,7 @@ try { (function () { var t = localStorage.getItem('kumremote_theme'); if (['cybe
   var ch = localStorage.getItem('kumremote_char'); document.body.setAttribute('data-art', !ch || ch === 'devil' ? '1' : '0');   /* v2.41 ตัวการ์ตูนภาพวาดขึ้นทันที ไม่เห็นตัวพิกเซลแวบก่อน */
   var m = document.querySelector('meta[name=theme-color]'); if (m && t) m.content = { cyber: '#031426', radial: '#020a1d', sakura: '#3b1d6e' }[t] || m.content; })(); } catch (e) {}</script>
 <main>
-  <header><h1>สบายใจ <span class="ver">v2.41</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPad" aria-label="ทัชแพด ใช้มือถือแทนเมาส์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 2.5v6.5"/><path d="M6 9h12"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
+  <header><h1>สบายใจ <span class="ver">v2.42</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPad" aria-label="ทัชแพด ใช้มือถือแทนเมาส์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 2.5v6.5"/><path d="M6 9h12"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
 
   <section class="setup" id="setup">
     <h2>ตั้งค่าครั้งแรก</h2>
@@ -690,15 +708,18 @@ try { (function () { var t = localStorage.getItem('kumremote_theme'); if (['cybe
     <section class="grid actions">
       <svg class="wheel-svg" viewBox="0 0 280 280" aria-hidden="true"><defs><filter id="wglow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
         <circle cx="140" cy="140" r="138" fill="none" stroke="#0096ff" stroke-opacity=".6" stroke-width="2" filter="url(#wglow)"/>
-        <path class="w-wake" d="M109.5 120.9 L26.4 69.0 A134 134 0 0 1 253.6 69.0 L170.5 120.9 A36 36 0 0 0 109.5 120.9 Z"/>
-        <path class="w-off" d="M171.8 123.1 L258.3 77.1 A134 134 0 0 1 144.7 273.9 L141.3 176.0 A36 36 0 0 0 171.8 123.1 Z"/>
-        <path class="w-sleep" d="M138.7 176.0 L135.3 273.9 A134 134 0 0 1 21.7 77.1 L108.2 123.1 A36 36 0 0 0 138.7 176.0 Z"/>
+        <path class="w-wake" d="M117.5 111.9 L48.1 42.5 A134 134 0 0 1 231.9 42.5 L162.5 111.9 A36 36 0 0 0 117.5 111.9 Z"/>
+        <path class="w-re" d="M168.1 117.5 L237.5 48.1 A134 134 0 0 1 237.5 231.9 L168.1 162.5 A36 36 0 0 0 168.1 117.5 Z"/>
+        <path class="w-off" d="M162.5 168.1 L231.9 237.5 A134 134 0 0 1 48.1 237.5 L117.5 168.1 A36 36 0 0 0 162.5 168.1 Z"/>
+        <path class="w-sleep" d="M111.9 162.5 L42.5 231.9 A134 134 0 0 1 42.5 48.1 L111.9 117.5 A36 36 0 0 0 111.9 162.5 Z"/>
         <circle cx="140" cy="140" r="30" fill="#020a1d" stroke="#0074ff" stroke-opacity=".6" stroke-width="2" filter="url(#wglow)"/></svg>
       <div class="action"><button class="act wake" id="bWake"><span class="face"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"/><path d="M6.2 5.8a9 9 0 1 0 11.6 0"/></svg><span class="lb">ปลุกคอม</span></span></button><small>&nbsp;</small></div>
-      <div class="action"><button class="act sleep" id="bSleep"><span class="face"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.8 15.2A9 9 0 0 1 8.8 3.2 9.5 9.5 0 1 0 20.8 15.2Z"/><path d="M17 2l.7 2.1L20 5l-2.3.9L17 8l-.7-2.1L14 5l2.3-.9L17 2Z"/></svg><span class="lb">สลีป</span><small class="in">พักเครื่อง<br> งานยังอยู่</small></span></button><small>พักเครื่อง งานยังอยู่</small></div>
-      <div class="action"><button class="act off" id="bOff"><span class="face"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"/><path d="M6.2 5.8a9 9 0 1 0 11.6 0"/></svg><span class="lb">ปิดคอม</span><small class="in">ปิด / รีสตาร์ท</small></span></button><small>ปิดทุกโปรแกรม</small></div>
+      <div class="action"><button class="act sleep" id="bSleep"><span class="face"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.8 15.2A9 9 0 0 1 8.8 3.2 9.5 9.5 0 1 0 20.8 15.2Z"/><path d="M17 2l.7 2.1L20 5l-2.3.9L17 8l-.7-2.1L14 5l2.3-.9L17 2Z"/></svg><span class="lb">สลีป</span><small class="in">งานยังอยู่</small></span></button><small>งานยังอยู่</small></div>
+      <div class="action"><button class="act re" id="bRe"><span class="face"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg><span class="lb">รีสตาร์ท</span><small class="in">เปิดใหม่เอง</small></span></button><small>เปิดใหม่เอง</small></div>
+      <div class="action"><button class="act off" id="bOff"><span class="face"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"/><path d="M6.2 5.8a9 9 0 1 0 11.6 0"/></svg><span class="lb">ปิดคอม</span><small class="in">ปิดทุกโปรแกรม</small></span></button><small>ปิดทุกโปรแกรม</small></div>
     </section>
     <div class="note" id="note"></div>
+    <div id="ptr" aria-hidden="true"></div>
     <section class="log">
       <h2 style="display:flex;justify-content:space-between;align-items:center">ล่าสุด <button class="more" id="bHist">ดูทั้งหมด ›</button></h2>
       <ul id="log"><li class="empty">ยังไม่มีเหตุการณ์</li></ul>
@@ -774,6 +795,7 @@ var NTFY = 'https://ntfy.sh/';
 var SBJ = window.KUM_RELAY || 'https://sabaijai.arak-tattoo.workers.dev';   // ตัวกลาง "สบายใจ" (หลัก) — ntfy เป็นตัวสำรอง
 var sbWs = null, sbLast = -1, sbOk = false, ntOk = false, sbFails = 0, sbTimer = null, sbPing = null, sbAt = 0;
 var KEY = 'kumremote_topic', PAD_KEY = 'kumremote_pad', PAD_AT = 'kumremote_pad_at';
+var boardDown = false, boardDownAt = 0;   // v2.42 ตัวปลุกไม่ตอบ (เช่น เน็ตร้านล่ม) — แยกจากสถานะคอม
 var topic = null, es = null, seen = {}, msgs = [], state = 'unknown', stateAt = 0, stateSince = 0, pending = null, lastStatusAsk = 0;
 var scr = null, scrAt = 0, sliding = false;
 var want = { bri: null, dim: null, t: 0 }, briTimer = null, holdTimer = null, HOLD = 12000;   // ค่าที่ผู้ใช้เพิ่งเลือก (ยึดไว้จนบอร์ดตอบตรงกัน)   // ค่าจอตัวปลุกล่าสุดที่บอร์ดบอกมา {bri, dim}
@@ -874,11 +896,19 @@ function pendBtn(cls, ic, big, small, onTap) {
   bb.textContent = big; sm.textContent = small; tx.appendChild(bb); tx.appendChild(sm); b.appendChild(i); b.appendChild(tx);
   b.onclick = onTap; return b;
 }
-function renderPend() {
+function placeInfo() {   // v2.42 ซากุระ: แถบของค้างอยู่ใต้เท้าตัวการ์ตูน แต่ถ้ายาวจนถึงวงไมค์ ให้ยกขึ้น (ไม่ทับวงไมค์)
+  var info = document.querySelector('.info'), mb = document.querySelector('#bMic .micbtn') || $('bMic'); if (!info || !mb) return;
+  info.style.top = ''; if (THEME !== 'sakura') return;
+  var r = info.getBoundingClientRect(), lim = mb.getBoundingClientRect().top - 26;
+  if (r.height && r.bottom > lim) info.style.top = Math.round(lim - r.height - info.offsetParent.getBoundingClientRect().top) + 'px';
+}
+function renderPend() { renderPend0(); placeInfo(); }
+function renderPend0() {
   var box = $('pends'); if (!box) return; box.textContent = '';
   var p = pendNow();
+  if (boardDown) { var bd = pendBtn('warn mini', '📡', 'ตัวปลุกออฟไลน์ · ปลุกจากมือถือไม่ได้', '', function () { lastStatusAsk = 0; askStatus(); note('กำลังเช็คตัวปลุกอีกครั้ง… (ถ้ายังออฟไลน์ เช็กเน็ต/WiFi ร้าน)'); }); bd.title = 'แตะเพื่อเช็กอีกครั้ง — แอปถามใหม่เองทุก 30 วินาที'; box.appendChild(bd); }   // v2.42 แถบเล็กบรรทัดเดียว
   if (!p.shut && !p.sd) {   // v2.25: บอกให้ชัดว่าไม่มีอะไรค้าง (ขึ้นหลังโหลดประวัติเสร็จเท่านั้น จะได้ไม่บอกผิด)
-    if (histReady) { var d = document.createElement('div'); d.className = 'nopend'; d.id = 'noPend'; d.textContent = '✓ ไม่มีคำสั่งค้าง'; box.appendChild(d); }
+    if (histReady && !boardDown) { var d = document.createElement('div'); d.className = 'nopend'; d.id = 'noPend'; d.textContent = '✓ ไม่มีคำสั่งค้าง'; box.appendChild(d); }
     return;
   }
   if (p.shut) {
@@ -907,10 +937,11 @@ function btnWhy(id) {   // คืนเหตุผลถ้าปุ่มน�
   var shut = pendNow().shut;
   if (id === 'bWake') { if (shut) return null; if (state === 'on') return 'คอมเปิดอยู่แล้ว ไม่ต้องปลุก'; if (state === 'waking') return 'กำลังปลุกอยู่ รอสักครู่'; return null; }
   if (id === 'bSleep') { if (state === 'off' || state === 'sleeping') return 'คอมสลีปหรือปิดอยู่แล้ว'; if (state === 'waking') return 'คอมกำลังตื่น รอให้ตื่นก่อน'; if (state === 'shuttingdown' && !shut) return 'คอมกำลังปิด'; return null; }
+  if (id === 'bRe') { if (shut) return 'คอมกำลังจะ' + (shut.re ? 'รีสตาร์ท' : 'ปิด') + 'อยู่แล้ว — แตะแถบสีแดงถ้าจะยกเลิก'; if (state === 'off' || state === 'sleeping') return 'คอมสลีปหรือปิดอยู่ — รีสตาร์ทไม่ได้ (ปลุกก่อน)'; if (state === 'waking') return 'คอมกำลังตื่น รอให้ตื่นก่อน'; return null; }   // v2.42
   if (id === 'bOff') { if (shut) return 'คอมกำลังจะ' + (shut.re ? 'รีสตาร์ท' : 'ปิด') + 'อยู่แล้ว — แตะแถบสีแดงถ้าจะยกเลิก'; if (state === 'off' || state === 'sleeping') return 'คอมสลีปหรือปิดอยู่แล้ว'; if (state === 'waking') return 'คอมกำลังตื่น รอให้ตื่นก่อน'; return null; }
   return null;
 }
-function renderBtns() { ['bWake', 'bSleep', 'bOff'].forEach(function (id) { $(id).classList.toggle('dim', !!btnWhy(id)); }); }
+function renderBtns() { ['bWake', 'bSleep', 'bRe', 'bOff'].forEach(function (id) { $(id).classList.toggle('dim', !!btnWhy(id)); }); }
 function render() {
   var v = VIEW[state] || VIEW.unknown;
   $('status').setAttribute('data-s', v[0]);
@@ -946,7 +977,8 @@ function renderScr() {
   if (!sliding) { $('bri').value = b; $('briVal').textContent = b + '%'; }
   $('dimSw').setAttribute('aria-checked', d ? 'true' : 'false');
 }
-function note(text, cls) { var n = $('note'); n.textContent = text || ''; n.className = 'note' + (cls ? ' ' + cls : ''); }
+function note(text, cls) { var n = $('note'); n.textContent = text || ''; n.className = 'note' + (cls ? ' ' + cls : ''); placeNote(); }
+function placeNote() { var f = $('txtF'); if (f) document.body.style.setProperty('--noteB', Math.round(innerHeight - f.getBoundingClientRect().top + 10) + 'px'); }   // v2.42
 
 /* ---------- รับข้อความ ---------- */
 function handle(m, live) {
@@ -955,6 +987,10 @@ function handle(m, live) {
   var c = classify(m.message);
   msgs.push({ t: m.time, text: m.message, c: c });
   var bt = (m.message || '').trim();
+  if (/^(📡|🔌|⚡|💡)/.test(bt) && m.time >= boardDownAt) boardDown = false;   // v2.42 ตัวปลุกตอบแล้ว
+  if (bt.indexOf('🔎') === 0 && m.time >= stateAt && Date.now() / 1000 - m.time < 180 && (state === 'noboard' || state === 'unknown' || state === 'wakefail')) {   // v2.42 คอมตอบ = คอมเปิดอยู่ (แม้ตัวปลุกเงียบ)
+    state = 'on'; stateAt = m.time; if (!stateSince) stateSince = m.time; if (live) note('');
+  }
   if (bt.indexOf('🔎') === 0 && (!busyInfo || m.time >= busyInfo.at)) { var bm = /กำลังทำงาน:\s*(.+)$/.exec(firstLine(bt)); busyInfo = { at: m.time, busy: !!bm, text: bm ? bm[1] : '' }; if (live && dlgKind && $('veil').classList.contains('show')) refreshDlg(); }
   var pm = /^🖱️?\s*\S+\s+ทัชแพดพร้อม\s+(http:\/\/[\d.]+:\d+\/\?k=[0-9a-f]+)/.exec(bt);   // v2.34
   if (pm && m.time >= (+store(PAD_AT) || 0)) { store(PAD_KEY, pm[1]); store(PAD_AT, String(m.time)); }
@@ -1072,7 +1108,7 @@ function send(cmd, quiet, body) {
     setNet(true);
     pending = { cmd: cmd, timer: setTimeout(function () {
       var c = pending && pending.cmd; pending = null;
-      if (c === 'status' || c === 'wake') { state = 'noboard'; render(); }
+      if (c === 'status' || c === 'wake') { boardDown = true; boardDownAt = Date.now() / 1000; state = 'noboard'; pub('busy').catch(function () {}); render(); renderPend(); }   // v2.42 ถามคอมแทน (คอมตอบ 🔎 = เปิดอยู่)
       if (c === 'screen') { renderScr(); }
       note(WAIT_MSG[cmd][1], 'warn');
     }, cmd === 'wake' ? 20000 : 14000) };
@@ -1130,7 +1166,7 @@ function sleepDialog() {   // v2.26: มีทั้ง 2 ทางเลือ�
   var p = pendNow(), b = busyNow(), extra = pendText(p);
   var now = { label: '😴 สลีปเลยตอนนี้' + (b.busy ? '\n(งานที่คอมทำอยู่จะหยุด)' : ''), cls: b.busy ? 'alt' : 'yes', cb: function () { send('sleep'); } };
   var later = { label: '🌙 สลีปเมื่อทำงานเสร็จ\nรอจนคอมว่างต่อเนื่อง แล้วค่อยสลีป (ทุกโปรเจกต์)', cls: b.busy ? 'yes' : 'alt', cb: function () { pickIdle('sleep'); } };
-  choose('สลีป', b.line + extra, b.busy ? [later, now] : [now, later]);
+  choose('สลีป', bdWarn('สลีป') + b.line + extra, b.busy ? [later, now] : [now, later]);
   dlgKind = 'sleep';
 }
 $('bOff').onclick = function () {
@@ -1142,13 +1178,19 @@ function offDialog() {   // v2.27: 2 ทางเลือกเหมือน�
   var t = b.line + pendText(p) + '\n\nปิดคอม = โปรแกรมที่เปิดอยู่ถูกปิดหมด งานที่ไม่ได้เซฟจะหาย\n⚠️ เปิดเครื่องครั้งหน้าอาจค้างตอนบูต (เรื่อง RAM) — ถ้าแค่ไม่อยู่ร้าน ใช้ 😴 สลีป ดีกว่า';
   var now = { label: '⏻ ปิดคอมเลยตอนนี้' + (b.busy ? '\n(งานที่คอมทำอยู่จะหยุด)' : '') + '\nมีเวลา 15 วินาทีให้กดยกเลิก', cls: b.busy ? 'alt' : 'yes danger', cb: function () { send('shutdown'); render(); } };
   var later = { label: '🌙 ปิดคอมเมื่อทำงานเสร็จ\nรอจนคอมว่างต่อเนื่อง แล้วค่อยปิด (ทุกโปรเจกต์)', cls: b.busy ? 'yes' : 'alt', cb: function () { pickIdle('off'); } };
-  var re = { label: '🔄 รีสตาร์ทคอม' + (b.busy ? '\n(งานที่คอมทำอยู่จะหยุด)' : '') + '\nปิดแล้วเปิดใหม่เอง มีเวลา 15 วินาทีให้กดยกเลิก', cls: 'alt', cb: function () { send('restart'); render(); } };   // v2.39
-  choose('ปิดคอม / รีสตาร์ท', t, b.busy ? [later, now, re] : [now, later, re]);
+  choose('ปิดคอม', bdWarn('ปิด') + t, b.busy ? [later, now] : [now, later]);   // v2.42 รีสตาร์ทย้ายไปปุ่มของตัวเอง
   dlgKind = 'off';
 }
-function restartDialog() {   // v2.39 สั่งรีสตาร์ทด้วยเสียง/พิมพ์ → ถามยืนยันก่อนเสมอ (ปุ่มใช้หน้าต่างปิดคอม)
+$('bRe').onclick = function () {   // v2.42 ปุ่มรีสตาร์ทของตัวเอง
+  var why = btnWhy('bRe'); if (why) { note(why, 'ok'); speak(why); return; }
+  askBusy(); restartDialog();
+};
+function bdWarn(what) {   // v2.42 ตัวปลุกออฟไลน์ → บอกก่อนสั่ง
+  return boardDown ? '⚠️ ตัวปลุกออฟไลน์อยู่ — ถ้าคอม' + what + 'ตอนนี้ จะปลุกกลับจากมือถือไม่ได้ จนกว่าตัวปลุกจะกลับมา\n\n' : '';
+}
+function restartDialog() {   // ปุ่ม / พูด / พิมพ์ "รีสตาร์ท" → ถามยืนยันก่อนเสมอ
   var b = busyNow();
-  ask('รีสตาร์ทคอม', b.line + pendText(pendNow()) + '\n\nรีสตาร์ท = ปิดโปรแกรมทั้งหมดแล้วเปิดเครื่องใหม่เอง งานที่ไม่ได้เซฟจะหาย\nมีเวลา 15 วินาทีให้กดยกเลิก', 'รีสตาร์ท', true, function () { send('restart'); render(); });
+  ask('รีสตาร์ทคอม', (boardDown ? '⚠️ ตัวปลุกออฟไลน์อยู่ — ถ้ารีสตาร์ทแล้วคอมค้างหรือเน็ตไม่กลับมา จะสั่งอะไรจากมือถือไม่ได้\n\n' : '') + b.line + pendText(pendNow()) + '\n\nรีสตาร์ท = ปิดโปรแกรมทั้งหมด แล้วเปิดเครื่องใหม่เอง งานที่ไม่ได้เซฟจะหาย' + (b.busy ? '\nงานที่คอมทำอยู่จะหยุด' : '') + '\nมีเวลา 15 วินาทีให้กดยกเลิก', '🔄 รีสตาร์ทคอมเลย', true, function () { send('restart'); render(); });
   dlgKind = 'restart';
 }
 /* ---------- v2.26: ถามคอมว่าทำอะไรอยู่ (ทุกโปรเจกต์) ---------- */
@@ -1284,14 +1326,38 @@ function fitScreen() {
   if (b.classList.contains('needsetup') || b.scrollHeight > b.clientHeight + 2) h.classList.remove('fit');
 }
 var fitT = null; function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fitScreen, 60); }
-addEventListener('resize', fitSoon); addEventListener('load', fitSoon);
+addEventListener('resize', fitSoon); addEventListener('resize', function () { placeNote(); if (window.placeInfo) placeInfo(); }); addEventListener('load', fitSoon);
 if (window.ResizeObserver) new ResizeObserver(fitSoon).observe(document.querySelector('main'));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
+/* v2.42 ดึงลงเพื่อรีเฟรช — ทำเอง เพราะหน้าล็อกพอดีจอ และแอปที่ติดตั้งบนมือถือไม่มีให้ */
+(function () {
+  var y0 = null, x0 = 0, d = 0, PULL = 90, ptr = document.getElementById('ptr');
+  function show(t, dy) { ptr.textContent = t; ptr.style.transform = 'translate(-50%,' + Math.min(dy * 0.5, 50) + 'px)'; }
+  function hide() { ptr.style.transform = 'translate(-50%,-80px)'; }
+  document.addEventListener('touchstart', function (e) {
+    y0 = null;
+    if (e.touches.length !== 1 || (document.scrollingElement && document.scrollingElement.scrollTop > 0)) return;
+    if (document.documentElement.classList.contains('locked') || document.querySelector('.veil.show') || (window.anySheetOpen && anySheetOpen())) return;
+    if (e.target.closest && e.target.closest('input,textarea,#bMic,.mic')) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (y0 === null) return;
+    var dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    if (dy < 0 || dx > dy) { if (d) hide(); y0 = null; return; }
+    d = dy; if (dy > 20) show(dy >= PULL ? '↻ ปล่อยนิ้วเพื่อรีเฟรช' : '↓ ดึงลงอีกนิดเพื่อรีเฟรช', dy);
+  }, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (y0 !== null && d >= PULL) { show('↻ กำลังรีเฟรช…', PULL); setTimeout(function () { location.reload(); }, 150); }
+    else hide();
+    y0 = null; d = 0;
+  }, { passive: true });
+})();
 function setTheme(t) {   // v2.33 เปลี่ยนธีมทันที (การจัดวาง+สี อยู่ใน CSS ของแต่ละธีม)
   THEME = t; document.body.setAttribute('data-theme', t); store(THEME_KEY, t);
   var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { cyber: '#031426', radial: '#020a1d', sakura: '#3b1d6e' }[t];
   [].forEach.call(document.querySelectorAll('#themes button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-theme') === t ? 'true' : 'false'); });
-  fitSoon();
+  fitSoon(); setTimeout(placeInfo, 0);
   if (window.SakuraFx) { if (t === 'sakura') SakuraFx.start(); else SakuraFx.stop(); }   // v2.37 กลีบซากุระ ประกาย แสงบนน้ำ หมอก
 }
 setTheme(THEME);
@@ -1318,7 +1384,8 @@ function updateBot() {
 }
 function holdMood(m, ms) { moodHold = { mood: m, until: Date.now() + ms }; updateBot(); setTimeout(updateBot, ms + 50); }
 setInterval(function () { if (claude.mode) render(); }, 5000);
-setInterval(function () { if (topic && !document.hidden && stale()) askStatus(); }, 60000);   // v2.25: ไม่มีปุ่มเช็คสถานะแล้ว — ข้อมูลเก่าเกิน 15 นาทีแอปเช็คเอง
+setInterval(function () { if (topic && !document.hidden && stale()) askStatus(); }, 60000);
+setInterval(function () { if (topic && !document.hidden && boardDown) askStatus(); }, 30000);   // v2.42 ตัวปลุกไม่ตอบ → ถามใหม่เองเรื่อยๆ   // v2.25: ไม่มีปุ่มเช็คสถานะแล้ว — ข้อมูลเก่าเกิน 15 นาทีแอปเช็คเอง
 $('bot').onclick = function (e) {
   if (THEME !== 'classic') { if (bot) bot.poke(); return; }   // v2.31 จอ HUD ไม่มีปุ่มในจอ (ตั้งค่า = ⚙ บนหัวแอป)
   var r = this.getBoundingClientRect(), y = (e.clientY - r.top) * 240 / r.height, x = (e.clientX - r.left) * 320 / r.width;
@@ -1327,7 +1394,22 @@ $('bot').onclick = function (e) {
   if (bot) bot.poke();   // v2.28: แตะจอ = เล่นกับตัวการ์ตูนอย่างเดียว ไม่เช็คสถานะ (แอปเช็คเอง)
 };
 
-$('charArt').onclick = function () { var a = this; a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop'); if (bot) bot.poke(); };   // v2.35 แตะตัวการ์ตูน = กระโดด
+/* v2.42 ตัวการ์ตูนเดินเล่นบนเกาะ (ธีมซากุระ ตัวภาพวาด) — เดินเฉพาะตอนคอมเปิดอยู่/ว่าง หยุดพักเป็นระยะ */
+var walkX = 0, walkT = null;
+function walkNext() {
+  clearTimeout(walkT);
+  var b = document.body, art = $('charArt'), ok = THEME === 'sakura' && b.getAttribute('data-art') === '1' && !b.classList.contains('nochar') && !document.hidden && ['on', 'done'].indexOf(b.getAttribute('data-mood')) >= 0;
+  if (!ok) { art.classList.remove('walking'); walkT = setTimeout(walkNext, 3000); return; }
+  var R = Math.max(14, Math.min(innerWidth, 480) * 0.2 - 48), to = Math.round((Math.random() * 2 - 1) * R);
+  if (Math.abs(to - walkX) < 10) to = walkX > 0 ? -Math.round(R * 0.7) : Math.round(R * 0.7);
+  var dur = Math.abs(to - walkX) / 14;
+  b.style.setProperty('--face', to < walkX ? '-1' : '1'); b.style.setProperty('--wt', dur.toFixed(2) + 's'); b.style.setProperty('--wx', to + 'px');
+  art.classList.add('walking'); walkX = to;
+  walkT = setTimeout(function () { art.classList.remove('walking'); walkT = setTimeout(walkNext, 2500 + Math.random() * 4500); }, dur * 1000);
+}
+walkT = setTimeout(walkNext, 2500);
+$('charArt').onclick = function () { var a = this; a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop'); if (bot) bot.poke(); };
+$('charArt').addEventListener('animationend', function (e) { if (e.animationName === 'sakHop') this.classList.remove('hop'); });   // v2.42 จบกระโดดแล้วกลับไปท่าเดิม/เดินต่อ   // v2.35 แตะตัวการ์ตูน = กระโดด
 
 /* ---------- สั่งด้วยเสียง ---------- */
 var SPEAK_KEY = 'kumremote_speak';
@@ -1342,7 +1424,7 @@ function doCmd(cmd, value) {
   if (cmd === 'wake') { var w1 = btnWhy('bWake') || pendNow().shut; $('bWake').onclick(); if (!w1) speak(SAY.wake); }
   else if (cmd === 'sleep') { if (!btnWhy('bSleep')) speak('จะให้คอมสลีปใช่ไหม'); $('bSleep').onclick(); }
   else if (cmd === 'shutdown') { if (!btnWhy('bOff')) speak('จะปิดคอมใช่ไหม'); $('bOff').onclick(); }
-  else if (cmd === 'restart') { var wr = btnWhy('bOff'); if (wr) { note(wr, 'ok'); speak(wr); } else { speak('จะรีสตาร์ทคอมใช่ไหม'); askBusy(); restartDialog(); } }   // v2.39
+  else if (cmd === 'restart') { if (!btnWhy('bRe')) speak('จะรีสตาร์ทคอมใช่ไหม'); $('bRe').onclick(); }   // v2.42 เหมือนกดปุ่ม
   else if (cmd === 'status') { lastStatusAsk = Date.now(); send('status'); speak(SAY.status); }
   else if (cmd === 'stay' || cmd === 'cancel') {
     var pp = pendNow();
