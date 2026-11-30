@@ -15,6 +15,7 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
@@ -22,14 +23,14 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDebugAssets
 > Task :app:desugarDebugFileDependencies
 > Task :app:compressDebugAssets
-> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugStartupProfile
-> Task :app:mergeDebugJniLibFolders
 > Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugJniLibFolders
+> Task :app:processDebugResources
+> Task :app:mergeLibDexDebug
 > Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:processDebugResources
 > Task :app:stripDebugDebugSymbols NO-SOURCE
-> Task :app:mergeLibDexDebug
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
@@ -60,8 +61,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:processDebugResources
 > Task :othermic:mergeDebugStartupProfile
 > Task :app:mergeExtDexDebug
-> Task :othermic:mergeExtDexDebug
 > Task :othermic:mergeLibDexDebug
+> Task :othermic:mergeExtDexDebug
 > Task :othermic:mergeDebugJniLibFolders
 > Task :othermic:mergeDebugNativeLibs NO-SOURCE
 > Task :othermic:stripDebugDebugSymbols NO-SOURCE
@@ -156,7 +157,7 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796042135595.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796042548511.json
 
-BUILD SUCCESSFUL in 33s
+BUILD SUCCESSFUL in 39s
 122 actionable tasks: 122 executed
