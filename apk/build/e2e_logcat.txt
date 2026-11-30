@@ -1,0 +1,35 @@
+--------- beginning of main
+11-30 17:35:12.401  2661  2793 I SBJ_E2E : SAY [เปิดเพลงคิดถึง bodyslam] → เปิดเพลงแล้ว | คิดถึง ≠ bodyslam「Official MV」 · YouTube Music
+11-30 17:35:14.916  3935  3935 I FAKEMUSIC: KEY pause
+11-30 17:35:14.918  3935  3935 I FAKEMUSIC: STATE paused
+11-30 17:35:16.210  2661  2793 I SBJ_E2E : SAY [หยุด] → หยุดเพลงแล้ว ⏸ | “หยุด” · พูด "เล่นต่อ" หรือแตะ ▶ เพื่อเล่นต่อ
+11-30 17:35:16.211  3935  3935 I FAKEMUSIC: KEY play
+11-30 17:35:16.214  3935  3935 I FAKEMUSIC: STATE playing
+11-30 17:35:17.510  2661  2793 I SBJ_E2E : SAY [เล่นต่อ] → เล่นต่อแล้ว ▶ | “เล่นต่อ” · คิดถึง ≠ bodyslam「Official MV」
+11-30 17:35:17.530  3935  3935 I FAKEMUSIC: KEY next
+11-30 17:35:18.829  2661  2793 I SBJ_E2E : SAY [ต่อไป] → เพลงต่อไป ⏭ | “ต่อไป” · ชื่อเพลงดูได้ในแอปเพลง
+11-30 17:35:18.844  3935  3935 I FAKEMUSIC: KEY pause
+11-30 17:35:18.844  3935  3935 I FAKEMUSIC: STATE paused
+11-30 17:35:20.143  2661  2793 I SBJ_E2E : SAY [หยุด] → หยุดเพลงแล้ว ⏸ | “หยุด” · พูด "เล่นต่อ" หรือแตะ ▶ เพื่อเล่นต่อ
+11-30 17:35:32.912  2661  2793 I SBJ_E2E : TIMEOUT still playing
+11-30 17:35:36.941  2661  2793 I SBJ_E2E : SAY [เปิดเพลงคิดถึงที่คอม] → คอมร้านทำแล้ว ✓ | RUBY_PC เปิดเพลง: คิดถึง (ทดสอบ)
+11-30 17:35:38.055  2661  2793 I SBJ_E2E : shot app_07_pc_done
+11-30 17:35:39.356  2661  2793 I SBJ_E2E : SAY [ต่อไป] → คอมร้านทำแล้ว ✓ | RUBY_PC เพลง: next ✓
+11-30 17:35:40.656  2661  2793 I SBJ_E2E : SAY [ก่อนหน้าที่คอม] → คอมร้านย้อนเพลงไม่ได้ | ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง
+11-30 17:35:47.001  3935  3935 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=07Vm9k5ffEI
+11-30 17:35:47.003  3935  3935 I FAKEMUSIC: STATE playing
+11-30 17:35:47.904  2661  2793 I SBJ_E2E : SAY [สบายใจเปิดเพลงให้ฟังหน่อย] → เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน
+11-30 17:35:47.905  2661  2793 I SBJ_E2E : free → เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน · วันที่อ่อนแอ
+11-30 17:36:11.730  2661  2793 I SBJ_E2E : SAY [ต่อไปที่คอม] → คอมร้านไม่ตอบ | คอมอาจหลับหรือปิดอยู่ — ปลุกคอมในแอปเว็บสบายใจก่อน
+11-30 17:36:12.846  2661  2793 I SBJ_E2E : shot app_09_pc_no_answer
+11-30 17:36:18.220  2661  2793 I SBJ_E2E : shot app_01_first_open
+11-30 17:36:22.664  2661  2793 I SBJ_E2E : shot app_10_dark
+11-30 17:36:24.125  2661  2793 I SBJ_E2E : shot app_11_dark_settings
+11-30 17:36:28.938  2661  2793 I SBJ_E2E : shot app_12_dark_english
+11-30 17:36:33.386  2661  2793 I SBJ_E2E : shot app_13_english
+11-30 17:36:35.306  2661  2793 I SBJ_E2E : shot app_14_english_bottom
+11-30 17:36:36.116  2661  2793 I SBJ_E2E : switch ภาษา→ไทย frames=2 scrolls=[590]
+11-30 17:36:36.927  2661  2793 I SBJ_E2E : switch หน้าตา→มืด frames=2 scrolls=[590]
+11-30 17:36:37.739  2661  2793 I SBJ_E2E : switch ภาษา→อังกฤษ frames=2 scrolls=[590]
+11-30 17:36:38.553  2661  2793 I SBJ_E2E : switch หน้าตา→สว่าง frames=2 scrolls=[590]
+11-30 17:36:40.372  2661  2793 I SBJ_E2E : shot app_15_thai_bottom_after_switch

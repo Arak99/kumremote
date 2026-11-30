@@ -1,2 +1,2 @@
-android=failure e2e=failure run=46473491938 sha=a81dc341fead046d764b3c7151fdbff388c482c7
+android=success e2e=success run=46474178326 sha=ee36d2c91af299c1a8e6edaa24ba2aa815901328
 NOT released (build or e2e failed)
