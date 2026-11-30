@@ -32,6 +32,7 @@ const B64 = fs.readFileSync('/tmp/fake_shot.jpg').toString('base64'), half = Mat
     ok(/จอดับอยู่/.test(await tx(p, '#pcScrSt')) && (await tx(p, '#bScr')) === 'เปิดจอคอม', theme + ': screen off → status + button "เปิดจอคอม"');
     ok(/เปิดอยู่ · จอดับ/.test(await tx(p, '#big')), theme + ': main shows "เปิดอยู่ · จอดับ": ' + await tx(p, '#big'));
     if (theme === 'cyber') await p.screenshot({ path: '/home/claude/shots/pc_sheet_' + theme + '.png' });
+    ok(!/จอคอม/.test(await tx(p, '#log')), theme + ': screen reports not in recent list');
     n = posts.length; await p.click('#bScr'); await p.waitForTimeout(250);
     ok(posts.slice(n).includes('pcscreen on') && /กำลังเปิดจอ/.test(await tx(p, '#pcScrSt')), theme + ': tap → sends "pcscreen on", shows waiting');
     await inject(p, '🔆 จอคอมเปิดแล้ว'); await p.waitForTimeout(150);
@@ -105,6 +106,15 @@ const B64 = fs.readFileSync('/tmp/fake_shot.jpg').toString('base64'), half = Mat
     // คอมไม่ตอบ
     await say('ปิดจอคอม'); await p.waitForTimeout(15600);
     ok(/ตัวบนคอมอาจยังไม่ใช่รุ่นใหม่/.test(await tx(p, '#note')), 'PC silent 15s → says honestly the PC side needs update: ' + await tx(p, '#note'));
+    // v2.45 ข้อความจริงจากคอม
+    await p.click('#bPc'); await p.waitForTimeout(200); await p.click('#bScr'); await p.waitForTimeout(150);
+    await inject(p, '🔆 จอคอมติดกลับเอง — จอรุ่นนี้ปลุกตัวเองหลังดับ (แก้ได้ที่เมนูของจอ: ปิด "ค้นหาสัญญาณเอง / Auto Source")'); await p.waitForTimeout(150);
+    ok((await tx(p, '#pcScrSt')) === 'จอติดกลับเอง' && /Auto Source/.test(await tx(p, '#note')), 'screen bounced back → told honestly: [' + await tx(p, '#pcScrSt') + '] ' + JSON.stringify(await p.evaluate(() => [state, stateSince, pcScr, Date.now()/1000])) + ' ' + await tx(p, '#note'));
+    await p.click('#bShot'); await p.waitForTimeout(150);
+    await inject(p, '🖥️⚠ RUBY_PC ทำคำสั่งนี้ไม่ได้: ยังไม่มีใครล็อกอินคอม — ล็อกอินที่ร้านก่อน'); await p.waitForTimeout(150);
+    ok(/ล็อกอินที่ร้านก่อน/.test(await tx(p, '#note')) && (await tx(p, '#shotAt')) === 'ทำไม่ได้' && !(await p.evaluate(() => document.getElementById('shotBox').classList.contains('busy'))), 'PC cannot do it → stop waiting + reason: ' + await tx(p, '#note'));
+    await inject(p, '🌑 จอคอมดับอยู่'); await p.evaluate(() => { state = 'off'; render(); }); await p.waitForTimeout(100);
+    ok(await p.evaluate(() => state) === 'off', 'screen report does not mark the PC as on');
     ok(!errs.length, 'voice: no errors ' + errs.join('|')); await ctx.close(); }
   await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })();
