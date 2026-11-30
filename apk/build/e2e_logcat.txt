@@ -1,46 +1,50 @@
 --------- beginning of main
-11-30 16:23:39.299  5794  5794 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=DWyajy8sJcU
-11-30 16:23:39.399  5794  5794 I FAKEMUSIC: STATE playing
-11-30 16:23:39.922  2405  2609 I SBJ_E2E : SAY [เปิดเพลงคิดถึง bodyslam] → เปิดเพลงแล้ว | bodyslam - คิดถึง【OFFICIAL L.M.】 · YouTube Music
-11-30 16:23:39.922  2405  2609 I SBJ_E2E : lastLaunch=com.arak.fakemusic https://music.youtube.com/watch?v=DWyajy8sJcU
-11-30 16:23:39.932  2405  2609 I SBJ_E2E : fake log: --------- beginning of main
-11-30 16:23:39.932  2405  2609 I SBJ_E2E : 11-30 16:23:39.299  5794  5794 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=DWyajy8sJcU
-11-30 16:23:39.932  2405  2609 I SBJ_E2E : 11-30 16:23:39.399  5794  5794 I FAKEMUSIC: STATE playing
-11-30 16:23:39.968  2405  2609 I SBJ_E2E : top: [    mResumedActivity: ActivityRecord{a811c58 u0 com.arak.fakemusic/.MainActivity t15},   ResumedActivity: ActivityRecord{a811c58 u0 com.arak.fakemusic/.MainActivity t15}]
-11-30 16:23:41.084  2405  2609 I SBJ_E2E : shot app_03_fake_ytmusic_playing
-11-30 16:23:42.224  2405  2609 I SBJ_E2E : shot app_04_notification
-11-30 16:23:45.851  2405  2609 I SBJ_E2E : shot app_05_playing_phone
-11-30 16:23:48.525  5794  5794 I FAKEMUSIC: KEY pause
-11-30 16:23:48.526  5794  5794 I FAKEMUSIC: STATE paused
-11-30 16:23:49.821  2405  2609 I SBJ_E2E : SAY [หยุดเพลงหน่อยครับ] → หยุดเพลงแล้ว ⏸ | “หยุดเพลงหน่อยครับ” · พูด "เล่นต่อ" หรือแตะ ▶ เพื่อเล่นต่อ
-11-30 16:23:50.938  2405  2609 I SBJ_E2E : shot app_06_paused
-11-30 16:23:50.939  5794  5794 I FAKEMUSIC: KEY play
-11-30 16:23:50.940  5794  5794 I FAKEMUSIC: STATE playing
-11-30 16:23:52.239  2405  2609 I SBJ_E2E : SAY [เล่นต่อ] → เล่นต่อแล้ว ▶ | “เล่นต่อ” · bodyslam - คิดถึง【OFFICIAL L.M.】
-11-30 16:23:52.253  5794  5794 I FAKEMUSIC: KEY next
-11-30 16:23:53.552  2405  2609 I SBJ_E2E : SAY [เพลงต่อไป] → เพลงต่อไป ⏭ | “เพลงต่อไป” · ชื่อเพลงดูได้ในแอปเพลง
-11-30 16:23:53.560  5794  5794 I FAKEMUSIC: KEY prev
-11-30 16:23:54.859  2405  2609 I SBJ_E2E : SAY [ก่อนหน้า] → เพลงก่อนหน้า ⏮ | “ก่อนหน้า” · ชื่อเพลงดูได้ในแอปเพลง
-11-30 16:23:56.169  2405  2609 I SBJ_E2E : SAY [ดังขึ้น] → เสียงดังขึ้น 🔊 | “ดังขึ้น” · ระดับเสียงเพลง 46%
-11-30 16:23:57.469  2405  2609 I SBJ_E2E : SAY [เบาลง] → เสียงเบาลง 🔉 | “เบาลง” · ระดับเสียงเพลง 33%
-11-30 16:23:58.770  2405  2609 I SBJ_E2E : SAY [เบาลง] → เสียงเบาลง 🔉 | “เบาลง” · ระดับเสียงเพลง 20%
-11-30 16:23:58.770  2405  2609 I SBJ_E2E : volume 5 → 7 → 3
-11-30 16:24:02.873  2405  2609 I SBJ_E2E : SAY [เปิดเพลงคิดถึงที่คอม] → คอมร้านทำแล้ว ✓ | RUBY_PC เปิดเพลง: คิดถึง (ทดสอบ)
-11-30 16:24:03.987  2405  2609 I SBJ_E2E : shot app_07_pc_done
-11-30 16:24:05.287  2405  2609 I SBJ_E2E : SAY [ต่อไป] → คอมร้านทำแล้ว ✓ | RUBY_PC เพลง: next ✓
-11-30 16:24:06.587  2405  2609 I SBJ_E2E : SAY [ก่อนหน้าที่คอม] → คอมร้านย้อนเพลงไม่ได้ | ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง
-11-30 16:24:50.249  2405  2609 I SBJ_E2E : SAY [สบายใจเปิดเพลงให้ฟังหน่อย] → ผู้ช่วยตอบไม่ได้ตอนนี้ | ลองใหม่อีกครั้ง หรือพูดว่า “เปิดเพลง …ชื่อเพลง”
-11-30 16:24:50.249  2405  2609 I SBJ_E2E : free → ผู้ช่วยตอบไม่ได้ตอนนี้ | ลองใหม่อีกครั้ง หรือพูดว่า “เปิดเพลง …ชื่อเพลง” · com.arak.fakemusic https://music.youtube.com/watch?v=DWyajy8sJcU
-11-30 16:25:14.533  2405  2609 I SBJ_E2E : SAY [ต่อไปที่คอม] → คอมร้านไม่ตอบ | คอมอาจหลับหรือปิดอยู่ — ปลุกคอมในแอปเว็บสบายใจก่อน
-11-30 16:25:15.647  2405  2609 I SBJ_E2E : shot app_09_pc_no_answer
-11-30 16:25:20.866  2405  2609 I SBJ_E2E : shot app_01_first_open
-11-30 16:25:25.293  2405  2609 I SBJ_E2E : shot app_10_dark
-11-30 16:25:26.745  2405  2609 I SBJ_E2E : shot app_11_dark_settings
-11-30 16:25:31.527  2405  2609 I SBJ_E2E : shot app_12_dark_english
-11-30 16:25:35.954  2405  2609 I SBJ_E2E : shot app_13_english
-11-30 16:25:37.832  2405  2609 I SBJ_E2E : shot app_14_english_bottom
-11-30 16:25:38.643  2405  2609 I SBJ_E2E : switch ภาษา→ไทย frames=2 scrolls=[390]
-11-30 16:25:39.451  2405  2609 I SBJ_E2E : switch หน้าตา→มืด frames=2 scrolls=[390]
-11-30 16:25:40.259  2405  2609 I SBJ_E2E : switch ภาษา→อังกฤษ frames=2 scrolls=[390]
-11-30 16:25:41.067  2405  2609 I SBJ_E2E : switch หน้าตา→สว่าง frames=2 scrolls=[390]
-11-30 16:25:42.889  2405  2609 I SBJ_E2E : shot app_15_thai_bottom_after_switch
+11-30 16:29:58.168  2621  2712 I SBJ_E2E : SAY [เปิดเพลงคิดถึง bodyslam] → เปิดเพลงแล้ว | คิดถึง ≠ bodyslam「Official MV」 · YouTube Music
+11-30 16:29:58.168  2621  2712 I SBJ_E2E : lastLaunch=com.arak.fakemusic https://music.youtube.com/watch?v=jDe3UUFawqs
+11-30 16:29:58.173  3516  3516 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=jDe3UUFawqs
+11-30 16:29:58.352  3516  3516 I FAKEMUSIC: STATE playing
+11-30 16:29:59.143  2621  2712 I SBJ_E2E : fake log: --------- beginning of main
+11-30 16:29:59.143  2621  2712 I SBJ_E2E : 11-30 16:29:58.173  3516  3516 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=jDe3UUFawqs
+11-30 16:29:59.143  2621  2712 I SBJ_E2E : 11-30 16:29:58.352  3516  3516 I FAKEMUSIC: STATE playing
+11-30 16:29:59.699  2621  2712 I SBJ_E2E : top: [    mResumedActivity: ActivityRecord{7efb65a u0 com.arak.fakemusic/.MainActivity t15},   ResumedActivity: ActivityRecord{7efb65a u0 com.arak.fakemusic/.MainActivity t15}]
+11-30 16:30:01.707  2621  2712 I SBJ_E2E : shot app_03_fake_ytmusic_playing
+11-30 16:30:03.633  2621  2712 I SBJ_E2E : shot app_04_notification
+11-30 16:30:07.361  2621  2712 I SBJ_E2E : shot app_05_playing_phone
+11-30 16:30:10.372  3516  3516 I FAKEMUSIC: KEY pause
+11-30 16:30:10.387  3516  3516 I FAKEMUSIC: STATE paused
+11-30 16:30:11.630  2621  2712 I SBJ_E2E : SAY [หยุดเพลงหน่อยครับ] → หยุดเพลงแล้ว ⏸ | “หยุดเพลงหน่อยครับ” · พูด "เล่นต่อ" หรือแตะ ▶ เพื่อเล่นต่อ
+11-30 16:30:12.813  2621  2712 I SBJ_E2E : shot app_06_paused
+11-30 16:30:12.815  3516  3516 I FAKEMUSIC: KEY play
+11-30 16:30:12.817  3516  3516 I FAKEMUSIC: STATE playing
+11-30 16:30:14.114  2621  2712 I SBJ_E2E : SAY [เล่นต่อ] → เล่นต่อแล้ว ▶ | “เล่นต่อ” · คิดถึง ≠ bodyslam「Official MV」
+11-30 16:30:14.139  3516  3516 I FAKEMUSIC: KEY next
+11-30 16:30:15.438  2621  2712 I SBJ_E2E : SAY [เพลงต่อไป] → เพลงต่อไป ⏭ | “เพลงต่อไป” · ชื่อเพลงดูได้ในแอปเพลง
+11-30 16:30:15.501  3516  3516 I FAKEMUSIC: KEY prev
+11-30 16:30:16.800  2621  2712 I SBJ_E2E : SAY [ก่อนหน้า] → เพลงก่อนหน้า ⏮ | “ก่อนหน้า” · ชื่อเพลงดูได้ในแอปเพลง
+11-30 16:30:18.237  2621  2712 I SBJ_E2E : SAY [ดังขึ้น] → เสียงดังขึ้น 🔊 | “ดังขึ้น” · ระดับเสียงเพลง 46%
+11-30 16:30:19.540  2621  2712 I SBJ_E2E : SAY [เบาลง] → เสียงเบาลง 🔉 | “เบาลง” · ระดับเสียงเพลง 33%
+11-30 16:30:20.840  2621  2712 I SBJ_E2E : SAY [เบาลง] → เสียงเบาลง 🔉 | “เบาลง” · ระดับเสียงเพลง 20%
+11-30 16:30:20.841  2621  2712 I SBJ_E2E : volume 5 → 7 → 3
+11-30 16:30:25.342  2621  2712 I SBJ_E2E : SAY [เปิดเพลงคิดถึงที่คอม] → คอมร้านทำแล้ว ✓ | RUBY_PC เปิดเพลง: คิดถึง (ทดสอบ)
+11-30 16:30:26.658  2621  2712 I SBJ_E2E : shot app_07_pc_done
+11-30 16:30:28.163  2621  2712 I SBJ_E2E : SAY [ต่อไป] → คอมร้านทำแล้ว ✓ | RUBY_PC เพลง: next ✓
+11-30 16:30:29.463  2621  2712 I SBJ_E2E : SAY [ก่อนหน้าที่คอม] → คอมร้านย้อนเพลงไม่ได้ | ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง
+11-30 16:30:34.112  3516  3516 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=07Vm9k5ffEI
+11-30 16:30:34.113  3516  3516 I FAKEMUSIC: STATE playing
+11-30 16:30:34.872  2621  2712 I SBJ_E2E : SAY [สบายใจเปิดเพลงให้ฟังหน่อย] → เปิดเพลงแล้ว | รวมเพลงไทยสบายๆ ฟังเพลินตอนขับรถหน้าฝน ฟังไปร้องไปตลอดทาง Vol.1 | Rainy Road Trip [LONGPLAY] · YouTube Music
+11-30 16:30:34.872  2621  2712 I SBJ_E2E : free → เปิดเพลงแล้ว | รวมเพลงไทยสบายๆ ฟังเพลินตอนขับรถหน้าฝน ฟังไปร้องไปตลอดทาง Vol.1 | Rainy Road Trip [LONGPLAY] · YouTube Music · com.arak.fakemusic https://music.youtube.com/watch?v=07Vm9k5ffEI
+11-30 16:30:39.086  2621  2712 I SBJ_E2E : SAY [หนึ่งบวกหนึ่งเท่ากับเท่าไหร่] → สบายใจตอบ | หนึ่งบวกหนึ่งได้สองครับ
+11-30 16:30:40.365  2621  2712 I SBJ_E2E : shot app_08_answer
+11-30 16:31:05.004  2621  2712 I SBJ_E2E : SAY [ต่อไปที่คอม] → คอมร้านไม่ตอบ | คอมอาจหลับหรือปิดอยู่ — ปลุกคอมในแอปเว็บสบายใจก่อน
+11-30 16:31:06.155  2621  2712 I SBJ_E2E : shot app_09_pc_no_answer
+11-30 16:31:11.735  2621  2712 I SBJ_E2E : shot app_01_first_open
+11-30 16:31:16.258  2621  2712 I SBJ_E2E : shot app_10_dark
+11-30 16:31:17.798  2621  2712 I SBJ_E2E : shot app_11_dark_settings
+11-30 16:31:22.645  2621  2712 I SBJ_E2E : shot app_12_dark_english
+11-30 16:31:27.122  2621  2712 I SBJ_E2E : shot app_13_english
+11-30 16:31:29.145  2621  2712 I SBJ_E2E : shot app_14_english_bottom
+11-30 16:31:29.962  2621  2712 I SBJ_E2E : switch ภาษา→ไทย frames=2 scrolls=[390]
+11-30 16:31:30.780  2621  2712 I SBJ_E2E : switch หน้าตา→มืด frames=2 scrolls=[390]
+11-30 16:31:31.596  2621  2712 I SBJ_E2E : switch ภาษา→อังกฤษ frames=2 scrolls=[390]
+11-30 16:31:32.407  2621  2712 I SBJ_E2E : switch หน้าตา→สว่าง frames=2 scrolls=[390]
+11-30 16:31:34.411  2621  2712 I SBJ_E2E : shot app_15_thai_bottom_after_switch
