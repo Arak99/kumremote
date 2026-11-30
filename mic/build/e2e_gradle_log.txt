@@ -4,8 +4,8 @@ Daemon will be stopped at the end of the build
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors
-> Task :app:checkDebugAarMetadata
 > Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
@@ -19,17 +19,17 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies
+> Task :app:compressDebugAssets
 > Task :app:mergeDebugStartupProfile
 > Task :app:mergeDebugJniLibFolders
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugNativeLibs NO-SOURCE
-> Task :app:processDebugResources
+> Task :app:processDebugManifestForPackage
 > Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:mergeLibDexDebug
+> Task :app:processDebugResources
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
@@ -48,8 +48,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:extractDeepLinksDebug
 > Task :othermic:processDebugMainManifest
 > Task :othermic:processDebugManifest
-> Task :othermic:javaPreCompileDebug
 > Task :othermic:processDebugManifestForPackage
+> Task :othermic:javaPreCompileDebug
 > Task :othermic:mergeDebugShaders
 > Task :othermic:compileDebugShaders NO-SOURCE
 > Task :othermic:generateDebugAssets UP-TO-DATE
@@ -69,8 +69,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:writeDebugAppMetadata
 > Task :othermic:writeDebugSigningConfigVersions
 > Task :app:preDebugAndroidTestBuild SKIPPED
-> Task :app:checkDebugAndroidTestAarMetadata
 > Task :app:generateDebugAndroidTestResValues
+> Task :app:checkDebugAndroidTestAarMetadata
 > Task :app:mapDebugAndroidTestSourceSetPaths
 > Task :app:generateDebugAndroidTestResources
 > Task :app:mergeDebugAndroidTestResources
@@ -119,15 +119,15 @@ Daemon will be stopped at the end of the build
 > Task :othermic:dexBuilderDebug
 > Task :othermic:mergeDebugGlobalSynthetics
 > Task :othermic:processDebugJavaRes
-> Task :othermic:bundleDebugClassesToCompileJar
 > Task :othermic:mergeProjectDexDebug
+> Task :othermic:bundleDebugClassesToCompileJar
 > Task :othermic:compileDebugAndroidTestKotlin NO-SOURCE
 > Task :othermic:compileDebugAndroidTestJavaWithJavac NO-SOURCE
 > Task :othermic:dexBuilderDebugAndroidTest
 > Task :othermic:mergeDebugAndroidTestGlobalSynthetics
 > Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
-> Task :othermic:mergeProjectDexDebugAndroidTest
 > Task :othermic:mergeDebugAndroidTestJavaResource
+> Task :othermic:mergeProjectDexDebugAndroidTest
 > Task :othermic:mergeDebugJavaResource
 > Task :othermic:packageDebugAndroidTest
 > Task :othermic:createDebugAndroidTestApkListingFileRedirect
@@ -138,8 +138,8 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDebugKotlin
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebug
-> Task :app:mergeDebugGlobalSynthetics
 > Task :app:processDebugJavaRes
+> Task :app:mergeDebugGlobalSynthetics
 > Task :app:bundleDebugClassesToCompileJar
 > Task :app:mergeProjectDexDebug
 > Task :app:mergeDebugJavaResource
@@ -156,7 +156,7 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796057533913.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796058003855.json
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 40s
 122 actionable tasks: 122 executed
