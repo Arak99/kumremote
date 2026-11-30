@@ -1,4 +1,6 @@
-/* สบายใจ — เอฟเฟกต์บรรยากาศธีมซากุระ v1.0 (แอป v2.37) — เล่นเฉพาะธีมซากุระ เรียก SakuraFx.start()/stop()
+/* สบายใจ — เอฟเฟกต์บรรยากาศธีมซากุระ v1.1 (แอป v2.39)
+   1.1 (30/11/2026) แก้: บางทีหยุดนิ่ง (กลับมาจากแอปอื่น/จอดับ/วาดพลาดครั้งเดียว) → มีตัวเฝ้าดู ถ้าหยุดเกิน 1.5 วิ เดินต่อเอง · ไม่วิ่งซ้อน 2 รอบ
+   1.0 (29/11/2026) เวอร์ชันแรก (แอป v2.37) — เล่นเฉพาะธีมซากุระ เรียก SakuraFx.start()/stop()
    กลีบซากุระปลิว · ประกายลอย · แสงระยิบบนน้ำ · หมอกลอย · พระจันทร์เรือง
    วาดบน canvas เดียว เบา ๆ หยุดเองเมื่อสลับไปแอปอื่น · ถ้าเครื่องตั้ง "ลดการเคลื่อนไหว" จะไม่เล่น */
 (function () {
@@ -19,10 +21,16 @@
       rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 2.4, hue: Math.random() };
   }
   function mote() { return { x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 1.8, vy: -(3 + Math.random() * 8), ph: Math.random() * 6.28, sp: 0.8 + Math.random() * 1.6 }; }
-  var last = performance.now(), running = false, on = false, made = false;
+  var last = performance.now(), running = false, on = false, made = false, loop = 0, beat = 0;
   addEventListener('resize', function () { if (on) size(); });
-  function frame(now) {
-    if (!running || !on) { running = false; return; }
+  function frame(now, id) {
+    if (!running || !on || id !== loop) return;   // v1.1 รอบเก่าที่ค้างอยู่ → เลิก (ไม่วิ่งซ้อน)
+    beat = performance.now();
+    try { draw(now); } catch (e) { size(); }      // v1.1 วาดพลาดครั้งเดียวไม่ทำให้หยุดถาวร
+    requestAnimationFrame(function (n) { frame(n, id); });
+  }
+  function draw(now) {
+    if (W < 2 || H < 2) { size(); if (W < 2 || H < 2) return; }
     var dt = Math.min(0.05, (now - last) / 1000), t = (now - t0) / 1000; last = now;
     c.clearRect(0, 0, W, H);
     // พระจันทร์เรือง (ตรงกับตำแหน่งในภาพ)
@@ -61,12 +69,18 @@
       c.fillStyle = 'rgba(255,140,190,.5)'; c.beginPath(); c.arc(0, p.r * 0.5, p.r * 0.25, 0, 6.29); c.fill();
       c.restore();
     });
-    requestAnimationFrame(frame);
   }
-  function go() { if (on && !document.hidden && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) running = false; else go(); });
+  function go(force) {
+    if (!on || document.hidden || (running && !force)) return;
+    running = true; last = performance.now(); beat = last; var id = ++loop;
+    requestAnimationFrame(function (n) { frame(n, id); });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) running = false; else { size(); go(true); } });
+  addEventListener('pageshow', function () { if (on) { size(); go(true); } });
+  addEventListener('focus', function () { if (on) go(); });
+  setInterval(function () { if (on && !document.hidden && performance.now() - beat > 1500) { size(); go(true); } }, 1500);   // v1.1 ตัวเฝ้าดู
   window.SakuraFx = {
-    start: function () { if (on) return; on = true; cv.style.display = 'block'; size();
+    start: function () { if (on) { go(true); return; } on = true; cv.style.display = 'block'; size();
       if (!made) { made = true; for (var i = 0; i < 26; i++) petals.push(petal(false)); for (i = 0; i < 28; i++) motes.push(mote()); } go(); },
     stop: function () { on = false; running = false; cv.style.display = 'none'; c.clearRect(0, 0, W, H); }
   };

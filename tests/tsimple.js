@@ -142,7 +142,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL 
     });
     ok(r.w === r.w0 && Math.abs(r.a - Math.min(3, r.dpr)) < 1e-9 && r.lit > 0, 'board picture redraws full size after canvas reset ' + JSON.stringify(r));
     const chips = await p.evaluate(() => [...document.querySelectorAll('#chips button')].map(b => b.innerText));
-    ok(JSON.stringify(chips) === '["ปลุกคอม","สลีป","ปิดคอม","ไม่ใช่ทั้งหมด"]', 'unclear-voice chips use main button names ' + chips.join(','));
+    ok(JSON.stringify(chips) === '["ปลุกคอม","สลีป","ปิดคอม","รีสตาร์ท","ไม่ใช่ทั้งหมด"]', 'unclear-voice chips use main button names ' + chips.join(','));
   });
   await run('themes', [ON], async (p, posts) => {
     ok(await p.evaluate(() => document.body.dataset.theme) === 'cyber', 'default theme = cyber');
@@ -175,7 +175,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL 
   });
   await run('off-dialog', [ON], async (p, posts) => {
     await p.click('#bOff'); await p.waitForTimeout(300); const d = await dlg(p);
-    ok(d.open && d.title === 'ปิดคอม' && /ปิดคอมเลยตอนนี้/.test(d.btns[0]) && d.btns.some(x => /ปิดคอมเมื่อทำงานเสร็จ/.test(x)) && /บูต/.test(d.text), 'off: dialog has both choices + boot warning ' + d.btns.join(' | '));
+    ok(d.open && d.title === 'ปิดคอม / รีสตาร์ท' && d.btns.some(x => /รีสตาร์ทคอม/.test(x)) && /ปิดคอมเลยตอนนี้/.test(d.btns[0]) && d.btns.some(x => /ปิดคอมเมื่อทำงานเสร็จ/.test(x)) && /บูต/.test(d.text), 'off: dialog has both choices + boot warning ' + d.btns.join(' | '));
     await p.screenshot({ path: '/tmp/s_off.png' });
     const n = posts.length; await p.click('#askCol button:has-text("ปิดคอมเลยตอนนี้")'); await p.waitForTimeout(400); ok(sent(posts, n).includes('shutdown'), 'off: ปิดเลย sends shutdown');
   });
@@ -222,6 +222,33 @@ let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL 
   await run('btn-stale', [['🟢 RUBY_PC เปิดอยู่', 1200]], async (p) => { ok((await dims(p)).length === 0, 'status older than 15 min → all buttons usable'); });
   await run('btn-shut', [ON, ['⏻ RUBY_PC กำลังปิดเครื่อง (อีก 15 วินาที)', 2]], async (p) => {
     ok(JSON.stringify(await dims(p)) === '["bOff"]', 'shutdown counting: only ปิดคอม dim (ปลุก = ยกเลิกปิด, หลับ = หลับแทน) ' + JSON.stringify(await dims(p)));
+  });
+  // v2.39 รีสตาร์ท: ปุ่ม / พิมพ์ / เสียง ได้ผลเหมือนกัน · แถบแดง · ยกเลิก · ปลุก=ถามยกเลิก
+  await run('restart-btn', [ON], async (p, posts) => {
+    await p.click('#bOff'); await p.waitForTimeout(300);
+    const n = posts.length; await p.click('#askCol button:has-text("รีสตาร์ทคอม")'); await p.waitForTimeout(400);
+    ok(JSON.stringify(sent(posts, n).filter(x => x !== 'busy')) === '["restart"]', 'restart: button choice sends restart ' + JSON.stringify(sent(posts, n)));
+    ok(/สั่งรีสตาร์ทแล้ว/.test(await p.textContent('#note')), 'restart: note says สั่งรีสตาร์ทแล้ว');
+  });
+  for (const way of ['type', 'voice']) await run('restart-' + way, [ON], async (p, posts) => {
+    const n = posts.length;
+    if (way === 'type') await typeCmd(p, 'รีสตาร์ท'); else { await p.evaluate(() => handleHeard('รีสตาร์ทคอมหน่อย', KumVoice.parse('รีสตาร์ทคอมหน่อย'))); await p.waitForTimeout(400); }
+    const d = await dlg(p); ok(d.open && d.title === 'รีสตาร์ทคอม' && !sent(posts, n).includes('restart'), 'restart ' + way + ': asks first, nothing sent ' + d.title);
+    await p.click('#askYes'); await p.waitForTimeout(400); ok(sent(posts, n).includes('restart'), 'restart ' + way + ': yes sends restart');
+  });
+  await run('restart-counting', [ON, ['restart', 4], ['⏻ RUBY_PC กำลังรีสตาร์ท (อีก 15 วินาที) - แตะแถบในแอปเพื่อยกเลิก', 2]], async (p, posts) => {
+    const pb = await pends(p); ok(pb.length === 1 && /คอมจะรีสตาร์ทในอีก 1[0-9] วินาที/.test(pb[0].text) && /ยกเลิกการรีสตาร์ท/.test(pb[0].text), 'restart counting bar ' + JSON.stringify(pb));
+    ok(/กำลังจะรีสตาร์ท/.test(await p.textContent('#big')), 'HUD says กำลังจะรีสตาร์ท');
+    await p.click('#bWake'); await p.waitForTimeout(300); ok(/ยกเลิกการรีสตาร์ท/.test((await dlg(p)).btns.join()), 'wake during restart → ask cancel restart');
+    await p.click('#askNo'); await p.waitForTimeout(200);
+    const n = posts.length; await p.click('#pends .pend'); await p.waitForTimeout(400); ok(sent(posts, n).includes('cancel'), 'tap bar → cancel sent');
+  });
+  await run('restart-voice-no', [ON, ['⏻ RUBY_PC กำลังรีสตาร์ท (อีก 15 วินาที)', 2]], async (p, posts) => {
+    const n = posts.length; await p.evaluate(() => handleHeard('อย่ารีสตาร์ท', KumVoice.parse('อย่ารีสตาร์ท'))); await p.waitForTimeout(400);
+    ok(sent(posts, n).includes('cancel') && !sent(posts, n).includes('restart'), '"อย่ารีสตาร์ท" = cancel ' + JSON.stringify(sent(posts, n)));
+  });
+  await run('restart-when-off', [['⚫ RUBY_PC ปิด/หลับอยู่', 60]], async (p, posts) => {
+    const n = posts.length; await typeCmd(p, 'รีสตาร์ท'); ok(!(await dlg(p)).open && !sent(posts, n).includes('restart'), 'PC off: รีสตาร์ท → explains, no send');
   });
   console.log('----\npassed=' + pass + ' failed=' + fail); await b.close();
 })();

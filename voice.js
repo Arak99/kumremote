@@ -3,9 +3,10 @@
   KumVoice.parse(ข้อความ)  → { cmd, value } หรือ null ถ้าไม่เข้าใจ
   KumVoice.listen({ onInterim, onFinal, onError, onEnd })  → เริ่มฟัง (ใช้ระบบฟังเสียงของเบราว์เซอร์ ต้องต่อเน็ต)
   KumVoice.say(ข้อความ)  → ให้มือถือพูดตอบ
-  cmd: wake, sleep, shutdown, status, stay, bright (value 10-100), brighter, dimmer, dim (value true/false), help
+  cmd: wake, sleep, shutdown, restart, status, stay, bright (value 10-100), brighter, dimmer, dim (value true/false), help
   เพิ่มคำใหม่ได้ที่ WORDS ด้านล่าง (คำที่ฟังไม่ออก KumCom จะจดไว้ใน logs\voice_unheard.txt ให้ Claude มาเพิ่ม)
   ประวัติ: 1.0 (26/11/2026) เวอร์ชันแรก
+          1.5 (30/11/2026) คำสั่ง รีสตาร์ท (restart / รีบูต / เปิดใหม่) · "อย่ารีสตาร์ท" = ยกเลิกที่ค้าง
           1.4 (28/11/2026) ประโยคปฏิเสธที่ไหนก็ได้ ("ยังไม่ต้องปิดเครื่อง", "อย่าปิดคอม", "อย่าเพิ่งหลับ") = ยกเลิกที่ค้าง ไม่ใช่สั่งปิด/หลับ
                            "ฝันดี ไปนอนแล้ว" (ไม่มีคำว่าคอม) = คุยเล่น ไม่ใช่สั่งคอมหลับ · "ยกเลิก" = ยกเลิกที่ค้าง
           1.3 (26/11/2026) เพิ่มคำคุยจากที่ Arak พูดจริง (voice_unheard): ทดสอบ, วัดดี (= หวัดดี ที่ระบบฟังเพี้ยน), ดีขึ้นแล้ว ฯลฯ
@@ -16,6 +17,7 @@
   'use strict';
   var WORDS = {
     stay: ['อยู่ต่อ', 'ไม่ต้องหลับ', 'อย่าเพิ่งหลับ', 'ไม่ต้องนอน', 'ยังไม่ต้องหลับ', 'อย่าหลับ', 'ไม่ต้องsleep', 'stay'],
+    restart: ['รีสตาร์ท', 'รีสตาร์ต', 'รีสตาท', 'restart', 'reboot', 'รีบูต', 'รีบูท', 'เปิดใหม่'],
     shutdown: ['ปิดเครื่อง', 'ปิดคอม', 'ชัตดาวน์', 'shutdown', 'shutdown', 'ดับเครื่อง', 'ปิดไปเลย', 'ปิดคอมพิวเตอร์'],
     sleep: ['สลีป', 'sleep', 'หลับ', 'นอน', 'พักเครื่อง', 'พักคอม', 'สลีฟ', 'สรีป'],
     wake: ['ปลุก', 'ตื่น', 'เปิดคอม', 'เปิดเครื่อง', 'wake', 'เปิดหน่อย', 'เปิดคอมพิวเตอร์', 'เปิดที'],
@@ -71,7 +73,7 @@
   function parse(raw) {
     var t = norm(raw);
     if (!t) return null;
-    if (/(ไม่|อย่า|ห้าม)(ต้อง)?(เพิ่ง)?(ให้)?(คอม)?(ปิด|สลีป|หลับ|นอน|ชัตดาวน์)/.test(t)) return { cmd: 'stay' };   // v1.4: ปฏิเสธ = ยกเลิกที่ค้าง (แอปจะบอกถ้าไม่มีอะไรค้าง)
+    if (/(ไม่|อย่า|ห้าม)(ต้อง)?(เพิ่ง)?(ให้)?(คอม)?(ปิด|สลีป|หลับ|นอน|ชัตดาวน์|รีสตา|รีบู|restart)/.test(t)) return { cmd: 'stay' };   // v1.4: ปฏิเสธ = ยกเลิกที่ค้าง (แอปจะบอกถ้าไม่มีอะไรค้าง)
     if (/(ไม่|อย่า)(ต้อง)?(เพิ่ง)?ปลุก/.test(t)) return null;
     if (/ยกเลิก/.test(t)) return { cmd: 'stay' };
     if (/(ฝันดี|ราตรีสวัสดิ์|บ๊ายบาย|ไปนอน|นอนแล้ว)/.test(t) && !/คอม/.test(t)) return chat(t);   // v1.4: บอกลาบอท ≠ สั่งคอมหลับ                 // ประโยคปฏิเสธ = ไม่ทำอะไร
@@ -82,6 +84,7 @@
     if (has(t, WORDS.dimmer)) return { cmd: 'dimmer' };
     if (has(t, WORDS.stay)) return { cmd: 'stay' };
     if (has(t, WORDS.help)) return { cmd: 'help' };
+    if (has(t, WORDS.restart)) return { cmd: 'restart' };   // v1.5 (ก่อน ปลุก/ปิด: "ปิดแล้วเปิดใหม่")
     if (t.indexOf('ปลุก') >= 0) return { cmd: 'wake' };
     if (QUESTION.test(t) && /(@|ตื่น|อยู่|หลับ|ทำงาน)/.test(t)) return { cmd: 'status' };   // "คอมเปิดอยู่ไหม" = ถามสถานะ
     if (has(t, WORDS.shutdown)) return { cmd: 'shutdown' };

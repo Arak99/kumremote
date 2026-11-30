@@ -33,6 +33,10 @@
     2.10 (27/11/2026) เลือก "ใช้ตาในรูป" ได้ (ตัวละครที่มีตาอยู่แล้ว ตาจะไม่ขยับ) · ติ๊กตอนครอบรูป หรือกดปุ่มสลับในหน้าวาด (ต้อง KumWake v2.6)
     2.11 (27/11/2026) ตาจากรูปที่ขยับได้: ลากกรอบครอบตาในรูป (🔲 กรอบตา) แล้วบอร์ดจะตัดตาไปกะพริบ/เลื่อนมองเอง · หน้าครอบรูปเลือกโหมดตาได้ 3 แบบ (ต้อง KumWake v2.8)
     2.12 (27/11/2026) ทำตัวละครจากรูปให้ดีขึ้น: หน้าครอบรูปจัดตัวละครเต็มกรอบให้เอง · สีแต่ละช่องคมขึ้น (ใช้สีที่พบมากสุด ไม่เลอะที่ขอบ) · ลบพื้นหลังได้ดีขึ้น
+    2.39 (30/11/2026) ปุ่ม ⏻ ปิดคอม มีทางเลือก 🔄 รีสตาร์ทคอม (นับถอยหลัง 15 วิ แตะแถบแดงยกเลิกได้ เหมือนปิดคอม) · พูด/พิมพ์ "รีสตาร์ท" ได้ (ถามยืนยันก่อน) — คู่กับตัวบนคอม v2.14
+                     ตั้งค่า → ตัวละคร: สวิตช์ "แสดงตัวการ์ตูนบนหน้าหลัก" (ปิดได้)
+                     แก้: เปิดแอปแล้วจอกะพริบเป็นธีมไซเบอร์ฟ้าแวบหนึ่งก่อนเป็นธีมที่เลือก → ใช้ธีมที่เลือกตั้งแต่แรก
+                     แก้: กลีบซากุระ/ประกายบางทีหยุดนิ่ง (เช่น กลับมาจากแอปอื่น) → เดินต่อเอง
     2.38 (29/11/2026) "เปิดอยู่/สลีป ตั้งแต่…" = เวลาที่คอมเปลี่ยนสถานะครั้งแรกจริง (เดิมขึ้นเวลารายงานล่าสุด ทำให้เวลาเลื่อนไปเรื่อยๆ) · ถ้าข้ามวันบอกวันด้วย เช่น "เมื่อวาน 22:10"
     2.37 (28/11/2026) ธีมซากุระมีชีวิต: กลีบซากุระปลิว ประกายลอย แสงระยิบบนน้ำ หมอกลอยรอบเกาะ พระจันทร์เรือง (วาดเองในแอป ไฟล์เล็ก หยุดเองเมื่อสลับแอป · ธีมอื่นไม่เล่น)
     2.36 (28/11/2026) ธีมซากุระ: หน้าตั้งค่า/หน้าต่างถาม เปลี่ยนเป็นพื้นม่วงเข้ม ตัวหนังสือสว่าง (เดิมตัวหนังสือสีเข้มบนพื้นเข้ม อ่านไม่ออก)
@@ -306,6 +310,7 @@
   .frame{position:relative;width:100%}
   .act .lb{display:block} .act small{display:none}
   /* ---------- v2.32 ธีม "ไซเบอร์ฟ้า" — ลวดลายจาก ChatGPT (ตามภาพต้นแบบที่ Arak เลือก) ---------- */
+  body.nochar #char{visibility:hidden}   /* v2.39 ปิดตัวการ์ตูน */
   body[data-theme=cyber]{--bg:#031426;--card:#082641;--line:rgba(30,208,247,.35);--text:#e5faff;--dim:#83afc3;--accent:#16dcf8;--hud:#16dcf8;
     font-family:'Kanit',system-ui,"Noto Sans Thai",sans-serif;
     background:radial-gradient(ellipse at 50% 20%,rgba(0,117,188,.23),transparent 45%),radial-gradient(ellipse at 50% 85%,rgba(0,126,177,.12),transparent 45%),linear-gradient(160deg,#08294d 0%,#03172b 48%,#031324 100%) fixed,#031426}
@@ -551,7 +556,7 @@
   body[data-theme=sakura] .sheet .yes{background:linear-gradient(160deg,#a47bff,#6a35e6);color:#fff}
   body[data-theme=sakura] .scr{background:#24143f;border-color:rgba(205,175,255,.3)}
   .tp-sakura{background:url(sakura/bg_v1.jpg) center 30%/cover,#6b4bb0}
-  /* v2.37 เอฟเฟกต์บรรยากาศซากุระ (sakura/fx_v1.0.js) */
+  /* v2.37 เอฟเฟกต์บรรยากาศซากุระ (sakura/fx_v1.1.js) */
   canvas.fx{display:none;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
   .fxprobe{display:none}
   body[data-theme=sakura] .fxprobe{display:block;position:fixed;left:0;width:1px;top:var(--off);height:var(--H);visibility:hidden;pointer-events:none}
@@ -560,8 +565,12 @@
 </style>
 </head>
 <body data-theme="cyber">
+<script>/* v2.39 ใช้ธีมที่เลือกไว้ตั้งแต่ก่อนวาดจอ (เดิมกะพริบเป็นไซเบอร์ฟ้าแวบหนึ่ง) */
+try { (function () { var t = localStorage.getItem('kumremote_theme'); if (['cyber', 'radial', 'sakura'].indexOf(t) >= 0) document.body.setAttribute('data-theme', t);
+  if (localStorage.getItem('kumremote_showchar') === '0') document.body.classList.add('nochar');
+  var m = document.querySelector('meta[name=theme-color]'); if (m && t) m.content = { cyber: '#031426', radial: '#020a1d', sakura: '#3b1d6e' }[t] || m.content; })(); } catch (e) {}</script>
 <main>
-  <header><h1>สบายใจ <span class="ver">v2.38</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPad" aria-label="ทัชแพด ใช้มือถือแทนเมาส์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 2.5v6.5"/><path d="M6 9h12"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
+  <header><h1>สบายใจ <span class="ver">v2.39</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPad" aria-label="ทัชแพด ใช้มือถือแทนเมาส์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 2.5v6.5"/><path d="M6 9h12"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
 
   <section class="setup" id="setup">
     <h2>ตั้งค่าครั้งแรก</h2>
@@ -667,7 +676,7 @@
 <path d="M175 5 V9 M175 55 V59 M148 32 H152 M198 32 H202" stroke="#22C4E5" stroke-width="1.3"/>
 </svg></div>
     <div class="chips" id="chips" hidden>
-      <button data-c="wake">ปลุกคอม</button><button data-c="sleep">สลีป</button><button data-c="shutdown">ปิดคอม</button><button data-c="cancel">ไม่ใช่ทั้งหมด</button>
+      <button data-c="wake">ปลุกคอม</button><button data-c="sleep">สลีป</button><button data-c="shutdown">ปิดคอม</button><button data-c="restart">รีสตาร์ท</button><button data-c="cancel">ไม่ใช่ทั้งหมด</button>
     </div>
     <section class="grid actions">
       <svg class="wheel-svg" viewBox="0 0 280 280" aria-hidden="true"><defs><filter id="wglow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -678,7 +687,7 @@
         <circle cx="140" cy="140" r="30" fill="#020a1d" stroke="#0074ff" stroke-opacity=".6" stroke-width="2" filter="url(#wglow)"/></svg>
       <div class="action"><button class="act wake" id="bWake"><span class="face"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"/><path d="M6.2 5.8a9 9 0 1 0 11.6 0"/></svg><span class="lb">ปลุกคอม</span></span></button><small>&nbsp;</small></div>
       <div class="action"><button class="act sleep" id="bSleep"><span class="face"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.8 15.2A9 9 0 0 1 8.8 3.2 9.5 9.5 0 1 0 20.8 15.2Z"/><path d="M17 2l.7 2.1L20 5l-2.3.9L17 8l-.7-2.1L14 5l2.3-.9L17 2Z"/></svg><span class="lb">สลีป</span><small class="in">พักเครื่อง<br> งานยังอยู่</small></span></button><small>พักเครื่อง งานยังอยู่</small></div>
-      <div class="action"><button class="act off" id="bOff"><span class="face"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"/><path d="M6.2 5.8a9 9 0 1 0 11.6 0"/></svg><span class="lb">ปิดคอม</span><small class="in">ปิดทุกโปรแกรม</small></span></button><small>ปิดทุกโปรแกรม</small></div>
+      <div class="action"><button class="act off" id="bOff"><span class="face"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"/><path d="M6.2 5.8a9 9 0 1 0 11.6 0"/></svg><span class="lb">ปิดคอม</span><small class="in">ปิด / รีสตาร์ท</small></span></button><small>ปิดทุกโปรแกรม</small></div>
     </section>
     <div class="note" id="note"></div>
     <section class="log">
@@ -712,6 +721,7 @@
     </div>
   </div>
   <div class="tab on" data-tab="char">
+    <button class="item" id="swChar" role="switch" aria-checked="true"><span>แสดงตัวการ์ตูนบนหน้าหลัก<br><small style="color:var(--dim)">ปิดได้ถ้าไม่อยากเห็น (ตัวบนบอร์ดไม่เปลี่ยน)</small></span><span class="knob"></span></button>
     <p class="lead">แตะเพื่อเลือก — ตัวบนบอร์ดเปลี่ยนตามทันที</p>
     <div class="chars" id="chars"></div>
     <div class="delbar"><button id="bDelMode">🗑️ ลบตัวละคร</button><span id="delHint"></span></div>
@@ -746,9 +756,9 @@
 <script src="characters.js?v=2.33"></script>
 <script src="draw.js?v=2.33"></script>
 <script src="bot.js?v=2.33"></script>
-<script src="voice.js?v=2.33"></script>
+<script src="voice.js?v=2.39"></script>
 <script src="show.js?v=2.33"></script>
-<script src="sakura/fx_v1.0.js"></script>
+<script src="sakura/fx_v1.1.js"></script>
 <script>
 'use strict';
 var NTFY = 'https://ntfy.sh/';
@@ -770,8 +780,8 @@ function pickTopic(s) {
 function hhmm(t) { var d = new Date(t * 1000); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 
 /* ---------- แปลข้อความจากบอร์ด / คอม ---------- */
-var CMDS = { wake: ['wake', 'ปลุก', 'ปลุกคอม', '/wake'], sleep: ['sleep', 'สลีป', 'หลับ'], shutdown: ['shutdown', 'ปิดเครื่อง', 'ปิดคอม'], status: ['status', 'สถานะ', '/status'], stay: ['stay', 'อยู่ต่อ'], cancel: ['cancel', 'ยกเลิก', 'ยกเลิกปิด', 'ยกเลิกหลับ', 'ไม่ต้องหลับ', 'อย่าเพิ่งหลับ', 'ไม่ต้องปิด', 'อย่าปิด'] };
-var CMD_LABEL = { wake: 'สั่งปลุกคอม', sleep: 'สั่งสลีป', shutdown: 'สั่งปิดคอม', status: 'ขอสถานะ', screen: 'ตั้งค่าจอ', stay: 'สั่งอยู่ต่อ', cancel: 'สั่งยกเลิกที่ค้างอยู่' };
+var CMDS = { wake: ['wake', 'ปลุก', 'ปลุกคอม', '/wake'], sleep: ['sleep', 'สลีป', 'หลับ'], shutdown: ['shutdown', 'ปิดเครื่อง', 'ปิดคอม'], restart: ['restart', 'reboot', 'รีสตาร์ท', 'รีสตาร์ทคอม', 'เปิดใหม่'], status: ['status', 'สถานะ', '/status'], stay: ['stay', 'อยู่ต่อ'], cancel: ['cancel', 'ยกเลิก', 'ยกเลิกปิด', 'ยกเลิกหลับ', 'ไม่ต้องหลับ', 'อย่าเพิ่งหลับ', 'ไม่ต้องปิด', 'อย่าปิด'] };
+var CMD_LABEL = { wake: 'สั่งปลุกคอม', sleep: 'สั่งสลีป', shutdown: 'สั่งปิดคอม', restart: 'สั่งรีสตาร์ท', status: 'ขอสถานะ', screen: 'ตั้งค่าจอ', stay: 'สั่งอยู่ต่อ', cancel: 'สั่งยกเลิกที่ค้างอยู่' };
 function classify(text) {
   var t = (text || '').trim(), low = t.toLowerCase(), k;
   for (k in CMDS) if (CMDS[k].indexOf(low) >= 0) return { kind: 'cmd', cmd: k };
@@ -825,11 +835,11 @@ function pendNow() {
     if (!gotShut && t.indexOf('⏻') === 0) {
       gotShut = true; gotSd = true;   // ปิดเครื่องล้าง "หลับเมื่อเสร็จ" ไปแล้ว
       var d = (m = /อีก (\d+) วินาที/.exec(t)) ? +m[1] : 15, left = Math.round(a[i].t + d - now);
-      if (left > -20) out.shut = { left: Math.max(0, left) };
+      if (left > -20) out.shut = { left: Math.max(0, left), re: t.indexOf('รีสตาร์ท') >= 0 };   // v2.39 re = รีสตาร์ท
       continue;
     }
     if (c.kind === 'cmd' && (c.cmd === 'cancel' || c.cmd === 'stay')) { if (now - a[i].t < 60) break; continue; }
-    if (!gotShut && c.kind === 'cmd' && c.cmd === 'shutdown') { if (now - a[i].t < 25) { gotShut = true; gotSd = true; out.shut = { left: null }; } continue; }
+    if (!gotShut && c.kind === 'cmd' && (c.cmd === 'shutdown' || c.cmd === 'restart')) { if (now - a[i].t < 25) { gotShut = true; gotSd = true; out.shut = { left: null, re: c.cmd === 'restart' }; } continue; }
     if (gotSd) continue;
     if (c.kind === 'cmd' && c.cmd === 'sleepdone') {   // ส่งแล้ว คอมยังไม่ตอบ
       if (now - a[i].t > 180) continue;
@@ -863,7 +873,8 @@ function renderPend() {
     return;
   }
   if (p.shut) {
-    box.appendChild(pendBtn('red', '⏻', p.shut.left === null ? 'สั่งปิดคอมแล้ว รอคอมตอบรับ…' : p.shut.left > 0 ? 'คอมจะปิดในอีก ' + p.shut.left + ' วินาที' : 'คอมกำลังปิด…', 'แตะตรงนี้เพื่อยกเลิกการปิด', function () { cancelPending('ยกเลิกการปิดคอมแล้ว'); }));
+    var vr = p.shut.re ? 'รีสตาร์ท' : 'ปิด';   // v2.39
+    box.appendChild(pendBtn('red', p.shut.re ? '🔄' : '⏻', p.shut.left === null ? 'สั่ง' + vr + 'คอมแล้ว รอคอมตอบรับ…' : p.shut.left > 0 ? 'คอมจะ' + vr + 'ในอีก ' + p.shut.left + ' วินาที' : 'คอมกำลัง' + vr + '…', 'แตะตรงนี้เพื่อยกเลิกการ' + vr, function () { cancelPending('ยกเลิกการ' + vr + 'คอมแล้ว'); }));
     if (!shutTick) shutTick = setInterval(function () { if (!pendNow().shut) { clearInterval(shutTick); shutTick = null; } renderPend(); }, 1000);
   }
   if (p.sd) {
@@ -877,7 +888,7 @@ function renderPend() {
 function cancelPending(okMsg) { send('cancel', true, 'cancel'); note(okMsg + ' (รอคอมยืนยัน)', 'ok'); speak('ยกเลิกแล้ว'); }
 function pendText(p) {   // บอกว่ามีอะไรค้างและจะถูกยกเลิก
   var l = [];
-  if (p.shut) l.push('⏻ คอมกำลังจะปิด → จะยกเลิกการปิด');
+  if (p.shut) l.push(p.shut.re ? '🔄 คอมกำลังจะรีสตาร์ท → จะยกเลิกการรีสตาร์ท' : '⏻ คอมกำลังจะปิด → จะยกเลิกการปิด');
   if (p.sd) l.push('🌙 ตั้งไว้ให้คอม' + (p.sd.off ? 'ปิด' : 'สลีป') + 'เมื่อ' + (p.sd.warn ? 'ทำงานเสร็จ' : p.sd.text) + ' → จะยกเลิกอันนี้');
   return l.length ? '\n\nตอนนี้มีที่ค้างอยู่:\n• ' + l.join('\n• ') : '';
 }
@@ -887,7 +898,7 @@ function btnWhy(id) {   // คืนเหตุผลถ้าปุ่มน�
   var shut = pendNow().shut;
   if (id === 'bWake') { if (shut) return null; if (state === 'on') return 'คอมเปิดอยู่แล้ว ไม่ต้องปลุก'; if (state === 'waking') return 'กำลังปลุกอยู่ รอสักครู่'; return null; }
   if (id === 'bSleep') { if (state === 'off' || state === 'sleeping') return 'คอมสลีปหรือปิดอยู่แล้ว'; if (state === 'waking') return 'คอมกำลังตื่น รอให้ตื่นก่อน'; if (state === 'shuttingdown' && !shut) return 'คอมกำลังปิด'; return null; }
-  if (id === 'bOff') { if (shut) return 'คอมกำลังจะปิดอยู่แล้ว — แตะแถบสีแดงถ้าจะยกเลิก'; if (state === 'off' || state === 'sleeping') return 'คอมสลีปหรือปิดอยู่แล้ว'; if (state === 'waking') return 'คอมกำลังตื่น รอให้ตื่นก่อน'; return null; }
+  if (id === 'bOff') { if (shut) return 'คอมกำลังจะ' + (shut.re ? 'รีสตาร์ท' : 'ปิด') + 'อยู่แล้ว — แตะแถบสีแดงถ้าจะยกเลิก'; if (state === 'off' || state === 'sleeping') return 'คอมสลีปหรือปิดอยู่แล้ว'; if (state === 'waking') return 'คอมกำลังตื่น รอให้ตื่นก่อน'; return null; }
   return null;
 }
 function renderBtns() { ['bWake', 'bSleep', 'bOff'].forEach(function (id) { $(id).classList.toggle('dim', !!btnWhy(id)); }); }
@@ -895,7 +906,7 @@ function render() {
   var v = VIEW[state] || VIEW.unknown;
   $('status').setAttribute('data-s', v[0]);
   var shutP0 = pendNow().shut;   // v2.32 ข้อความบนจอ HUD
-  $('big').textContent = shutP0 ? 'กำลังจะปิด…' : state === 'on' ? 'เปิดอยู่' : (state === 'off' || state === 'sleeping' || state === 'shuttingdown') ? 'สลีป / ปิดอยู่' : state === 'waking' ? 'กำลังปลุก…' : state === 'wakefail' ? 'ปลุกไม่ขึ้น' : state === 'noboard' ? 'ตัวปลุกไม่ตอบ' : 'กำลังเช็ค…';
+  $('big').textContent = shutP0 ? (shutP0.re ? 'กำลังจะรีสตาร์ท…' : 'กำลังจะปิด…') : state === 'on' ? 'เปิดอยู่' : (state === 'off' || state === 'sleeping' || state === 'shuttingdown') ? 'สลีป / ปิดอยู่' : state === 'waking' ? 'กำลังปลุก…' : state === 'wakefail' ? 'ปลุกไม่ขึ้น' : state === 'noboard' ? 'ตัวปลุกไม่ตอบ' : 'กำลังเช็ค…';
   $('since').textContent = (state === 'on' || state === 'off') && stateSince && !shutP0 ? 'ตั้งแต่ ' + sinceTxt(stateSince) : '';
   var small = stateAt ? 'ข้อมูลเมื่อ ' + hhmm(stateAt) + (stale() ? ' (นานแล้ว กำลังเช็คใหม่…)' : '') : ' ';
   if (state === 'wakefail') small = 'เช็คว่าคอมเสียบสายแลนและมีไฟเข้า แล้วลองอีกครั้ง';
@@ -1038,6 +1049,7 @@ var WAIT_MSG = {
   wake: ['ส่งคำสั่งปลุกแล้ว รอสักครู่…', 'ส่งคำสั่งปลุกไปแล้ว แต่ตัวปลุกยังไม่ตอบกลับ — คอมอาจกำลังตื่นอยู่ รอสัก 1 นาทีแล้วกดเช็คสถานะ'],
   sleep: ['สั่งสลีปแล้ว…', 'คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว'],
   shutdown: ['สั่งปิดคอมแล้ว — แตะแถบสีแดงถ้าจะยกเลิก', 'คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว'],
+  restart: ['สั่งรีสตาร์ทแล้ว — แตะแถบสีแดงถ้าจะยกเลิก', 'คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว (ตัวบนคอมต้องเป็น v2.14 ขึ้นไป)'],
   status: ['กำลังเช็คสถานะ…', 'ตัวปลุกไม่ตอบกลับ — แต่สั่งปลุกได้ตามปกติ กดปุ่ม "ปลุกคอม" ได้เลย'],
   stay: ['บอกคอมว่าอยู่ต่อ…', 'คอมไม่ตอบ — คอมอาจหลับอยู่ (ปลุกก่อน)'],
   cancel: ['กำลังยกเลิก…', 'คอมไม่ตอบ — คอมอาจหลับหรือปิดไปแล้ว'],
@@ -1098,7 +1110,7 @@ $('setupBtn').onclick = function () {
 };
 $('bWake').onclick = function () {
   var why = btnWhy('bWake'); if (why) { note(why, 'ok'); speak(why); return; }   // v2.25
-  if (pendNow().shut) { ask('คอมกำลังจะปิดอยู่', 'จะยกเลิกการปิดคอมไหม? (คอมจะเปิดอยู่ต่อ)', 'ยกเลิกการปิด', false, function () { cancelPending('ยกเลิกการปิดคอมแล้ว'); }); return; }
+  var ps = pendNow().shut; if (ps) { var vr = ps.re ? 'รีสตาร์ท' : 'ปิด'; ask('คอมกำลังจะ' + vr + 'อยู่', 'จะยกเลิกการ' + vr + 'คอมไหม? (คอมจะเปิดอยู่ต่อ)', 'ยกเลิกการ' + vr, false, function () { cancelPending('ยกเลิกการ' + vr + 'คอมแล้ว'); }); return; }
   state = state === 'on' ? 'on' : 'waking'; render(); send('wake');
 };
 $('bSleep').onclick = function () {
@@ -1121,8 +1133,14 @@ function offDialog() {   // v2.27: 2 ทางเลือกเหมือน�
   var t = b.line + pendText(p) + '\n\nปิดคอม = โปรแกรมที่เปิดอยู่ถูกปิดหมด งานที่ไม่ได้เซฟจะหาย\n⚠️ เปิดเครื่องครั้งหน้าอาจค้างตอนบูต (เรื่อง RAM) — ถ้าแค่ไม่อยู่ร้าน ใช้ 😴 สลีป ดีกว่า';
   var now = { label: '⏻ ปิดคอมเลยตอนนี้' + (b.busy ? '\n(งานที่คอมทำอยู่จะหยุด)' : '') + '\nมีเวลา 15 วินาทีให้กดยกเลิก', cls: b.busy ? 'alt' : 'yes danger', cb: function () { send('shutdown'); render(); } };
   var later = { label: '🌙 ปิดคอมเมื่อทำงานเสร็จ\nรอจนคอมว่างต่อเนื่อง แล้วค่อยปิด (ทุกโปรเจกต์)', cls: b.busy ? 'yes' : 'alt', cb: function () { pickIdle('off'); } };
-  choose('ปิดคอม', t, b.busy ? [later, now] : [now, later]);
+  var re = { label: '🔄 รีสตาร์ทคอม' + (b.busy ? '\n(งานที่คอมทำอยู่จะหยุด)' : '') + '\nปิดแล้วเปิดใหม่เอง มีเวลา 15 วินาทีให้กดยกเลิก', cls: 'alt', cb: function () { send('restart'); render(); } };   // v2.39
+  choose('ปิดคอม / รีสตาร์ท', t, b.busy ? [later, now, re] : [now, later, re]);
   dlgKind = 'off';
+}
+function restartDialog() {   // v2.39 สั่งรีสตาร์ทด้วยเสียง/พิมพ์ → ถามยืนยันก่อนเสมอ (ปุ่มใช้หน้าต่างปิดคอม)
+  var b = busyNow();
+  ask('รีสตาร์ทคอม', b.line + pendText(pendNow()) + '\n\nรีสตาร์ท = ปิดโปรแกรมทั้งหมดแล้วเปิดเครื่องใหม่เอง งานที่ไม่ได้เซฟจะหาย\nมีเวลา 15 วินาทีให้กดยกเลิก', 'รีสตาร์ท', true, function () { send('restart'); render(); });
+  dlgKind = 'restart';
 }
 /* ---------- v2.26: ถามคอมว่าทำอะไรอยู่ (ทุกโปรเจกต์) ---------- */
 var busyInfo = null, busyAsked = 0, dlgKind = null;
@@ -1151,7 +1169,7 @@ function pickIdle(act) {   // v2.27: แตะนาทีเพื่อเล�
   col.appendChild(chips); col.appendChild(ok); col.appendChild(no); paint();
   askCb = null; dlgKind = null; $('veil').classList.add('show');
 }
-function refreshDlg() { if (dlgKind === 'sleep') sleepDialog(); else if (dlgKind === 'off') offDialog(); }
+function refreshDlg() { if (dlgKind === 'sleep') sleepDialog(); else if (dlgKind === 'off') offDialog(); else if (dlgKind === 'restart') restartDialog(); }
 $('bri').oninput = function () { sliding = true; $('briVal').textContent = this.value + '%'; };
 function holdNow() { want.t = Date.now(); clearTimeout(holdTimer); holdTimer = setTimeout(renderScr, HOLD + 300); }
 $('bri').onchange = function () {
@@ -1235,7 +1253,7 @@ function boardChrome(c, t) {
   var ok = $('net').className.indexOf('ok') >= 0;
   for (var i = 0; i < 4; i++) { c.fillStyle = ok ? '#F1F5F9' : '#475569'; c.fillRect(288 + i * 6, 24 - (4 + i * 4), 4, 4 + i * 4); }
   var shutP = pendNow().shut;   // v2.24: กำลังนับถอยหลังปิด = คอมยังเปิดอยู่
-  var st = shutP ? 'กำลังจะปิด…' : state === 'on' ? 'เปิดอยู่' : (state === 'off' || state === 'sleeping' || state === 'shuttingdown') ? 'ปิด / หลับอยู่' : state === 'waking' ? 'กำลังปลุก...' : 'กำลังเช็ค...';
+  var st = shutP ? (shutP.re ? 'กำลังจะรีสตาร์ท…' : 'กำลังจะปิด…') : state === 'on' ? 'เปิดอยู่' : (state === 'off' || state === 'sleeping' || state === 'shuttingdown') ? 'ปิด / หลับอยู่' : state === 'waking' ? 'กำลังปลุก...' : 'กำลังเช็ค...';
   c.textAlign = 'left'; c.fillStyle = '#F1F5F9'; c.font = '700 26px ' + F; c.fillText(st, 8, 60);
   if ((state === 'on' || state === 'off') && stateAt) { var w = c.measureText(st).width; c.fillStyle = '#94A3B8'; c.font = '15px ' + F; c.fillText('ตั้งแต่ ' + sinceTxt(stateSince), 8 + w + 10, 62); }
   c.fillStyle = ok ? '#16A34A' : '#D97706'; c.beginPath(); c.arc(306, 46, 5, 0, 7); c.fill();
@@ -1304,6 +1322,7 @@ function doCmd(cmd, value) {
   if (cmd === 'wake') { var w1 = btnWhy('bWake') || pendNow().shut; $('bWake').onclick(); if (!w1) speak(SAY.wake); }
   else if (cmd === 'sleep') { if (!btnWhy('bSleep')) speak('จะให้คอมสลีปใช่ไหม'); $('bSleep').onclick(); }
   else if (cmd === 'shutdown') { if (!btnWhy('bOff')) speak('จะปิดคอมใช่ไหม'); $('bOff').onclick(); }
+  else if (cmd === 'restart') { var wr = btnWhy('bOff'); if (wr) { note(wr, 'ok'); speak(wr); } else { speak('จะรีสตาร์ทคอมใช่ไหม'); askBusy(); restartDialog(); } }   // v2.39
   else if (cmd === 'status') { lastStatusAsk = Date.now(); send('status'); speak(SAY.status); }
   else if (cmd === 'stay' || cmd === 'cancel') {
     var pp = pendNow();
@@ -1316,11 +1335,11 @@ function doCmd(cmd, value) {
   else if (cmd === 'dim') { $('dimSw').setAttribute('aria-checked', value ? 'false' : 'true'); $('dimSw').onclick(); speak(value ? 'เปิดหรี่เองแล้ว' : 'ปิดหรี่เองแล้ว'); }
   else if (cmd === 'chat') { heard('🗨️ <b>' + esc(value.reply) + '</b>'); speak(value.reply); holdMood(value.mood || 'on', 4000); if (bot) bot.poke(); }
   else if (cmd === 'help') {
-    heard('ลองพูดว่า: <b>ปลุกคอม</b> · <b>สลีป</b> · <b>คอมเปิดอยู่ไหม</b> · <b>ยกเลิก</b> · <b>ความสว่างห้าสิบ</b> · <b>หรี่จอ</b> · <b>ปิดเครื่อง</b>');
+    heard('ลองพูดว่า: <b>ปลุกคอม</b> · <b>สลีป</b> · <b>คอมเปิดอยู่ไหม</b> · <b>ยกเลิก</b> · <b>ความสว่างห้าสิบ</b> · <b>หรี่จอ</b> · <b>ปิดเครื่อง</b> · <b>รีสตาร์ท</b>');
     speak('ลองพูดว่า ปลุกคอม สลีป หรือ คอมเปิดอยู่ไหม');
   }
 }
-var LABEL_TH = { chat: 'คุยเล่น', wake: 'ปลุกคอม', sleep: 'สลีป', shutdown: 'ปิดคอม', status: 'เช็คสถานะ', stay: 'ยกเลิกที่ค้างอยู่', cancel: 'ยกเลิกที่ค้างอยู่', bright: 'ปรับความสว่าง', brighter: 'จอสว่างขึ้น', dimmer: 'หรี่จอ', dim: 'หรี่เอง', help: 'ดูคำสั่ง' };
+var LABEL_TH = { chat: 'คุยเล่น', wake: 'ปลุกคอม', sleep: 'สลีป', shutdown: 'ปิดคอม', restart: 'รีสตาร์ท', status: 'เช็คสถานะ', stay: 'ยกเลิกที่ค้างอยู่', cancel: 'ยกเลิกที่ค้างอยู่', bright: 'ปรับความสว่าง', brighter: 'จอสว่างขึ้น', dimmer: 'หรี่จอ', dim: 'หรี่เอง', help: 'ดูคำสั่ง' };
 var MIC_IDLE = 'กดค้างแล้วพูด', micDown = 0, tapMode = false, tapTimer = null;
 function handleHeard(t, intent) {
   if (!t) { heard('ไม่ได้ยินเสียง — กดค้างแล้วพูด ปล่อยนิ้วเมื่อพูดจบ'); return; }
@@ -1431,7 +1450,7 @@ function setTab(t) {
   store(TAB_KEY, t); document.querySelector('#setVeil .sheet').scrollTop = 0; pvLoop();
 }
 (function () { var tabs = document.querySelectorAll('#setVeil [role=tab]'); for (var i = 0; i < tabs.length; i++) tabs[i].onclick = function () { setTab(this.getAttribute('data-tab')); }; })();
-$('bSet').onclick = function () { sw('swKeep', store(KEEP_KEY) === '1'); sw('swSpeak', store(SPEAK_KEY) !== '0'); delMode = false; buildChars(); setDelMode(false); buildShowSet(); $('setVeil').classList.add('show'); setTab(store(TAB_KEY) || 'char'); renderScr(); };
+$('bSet').onclick = function () { sw('swChar', store(CHARSHOW_KEY) !== '0'); sw('swKeep', store(KEEP_KEY) === '1'); sw('swSpeak', store(SPEAK_KEY) !== '0'); delMode = false; buildChars(); setDelMode(false); buildShowSet(); $('setVeil').classList.add('show'); setTab(store(TAB_KEY) || 'char'); renderScr(); };
 function closeSet() { $('setVeil').classList.remove('show'); minis.forEach(function (m) { m.destroy(); }); minis = []; pvStop(); }
 /* ---------- จอตัวอย่างโหมดโชว์ (v2.15) ---------- */
 var pv = { raf: 0, idx: 0, since: 0, page: null };
@@ -1457,6 +1476,8 @@ function pvLoop() {
 $('setClose').onclick = closeSet; $('setX').onclick = closeSet;
 $('setVeil').onclick = function (e) { if (e.target === $('setVeil')) closeSet(); };
 $('swKeep').onclick = function () { var on = store(KEEP_KEY) !== '1'; store(KEEP_KEY, on ? '1' : '0'); sw('swKeep', on); keepOn(on); };
+var CHARSHOW_KEY = 'kumremote_showchar';   // v2.39 แสดง/ซ่อนตัวการ์ตูน
+$('swChar').onclick = function () { var on = store(CHARSHOW_KEY) === '0'; store(CHARSHOW_KEY, on ? '1' : '0'); sw('swChar', on); document.body.classList.toggle('nochar', !on); };
 $('swSpeak').onclick = function () { var on = store(SPEAK_KEY) === '0'; store(SPEAK_KEY, on ? '1' : '0'); sw('swSpeak', on); if (on) speak('บอทพูดตอบแล้ว'); };
 document.addEventListener('visibilitychange', function () { if (!document.hidden && store(KEEP_KEY) === '1') keepOn(true); });
 if (store(KEEP_KEY) === '1') keepOn(true);
