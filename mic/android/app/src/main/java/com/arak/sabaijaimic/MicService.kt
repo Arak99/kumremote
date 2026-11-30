@@ -54,6 +54,8 @@ class MicService : Service() {
         fun stop(ctx: Context) { ctx.startService(Intent(ctx, MicService::class.java).setAction(ACT_STOP)) }
         /** ใช้ในชุดทดสอบเท่านั้น: บังคับไปทางเน็ต */
         @Volatile var testForceRelay = false
+        /** ต่อไม่ได้ติดกันนานเท่านี้ → หยุดไมค์เอง (ชุดทดสอบปรับให้สั้นได้) */
+        @Volatile var giveUpMs = 120_000L
         /** เปลี่ยนตัวเลือกเสียงระหว่างใช้งาน → เปิดไมค์ใหม่ทันที */
         @Volatile var restartRecorder = false
         fun toggleMute(ctx: Context) { ctx.startService(Intent(ctx, MicService::class.java).setAction(ACT_MUTE)) }
@@ -88,6 +90,7 @@ class MicService : Service() {
         store = Store(this); L.load(this)
         val pc = store.selectedPc()
         if (pc == null) { MicState.status = L.t("ยังไม่มีคอม — เพิ่มคอมก่อน", "No computer yet — add one first"); stopSelf(); return START_NOT_STICKY }
+        try { getSystemService(NotificationManager::class.java).cancel(2) } catch (_: Exception) {}
         MicState.running = true; MicState.connected = false; MicState.muted = false; MicState.stopReason = null; MicState.paused = false; MicState.pauseWhy = ""
         MicState.status = L.t("กำลังหา ${pc.name}…", "Looking for ${pc.name}…"); MicState.detail = ""
         stopping = false
@@ -327,15 +330,24 @@ class MicService : Service() {
 
     private fun connectLoop() {
         var fails = 0
+        // v2.5: ต่อไม่ได้ติดกันนานเกิน 2 นาที (เช่น คอมหลับ/ปิด, ออกจากร้าน) → หยุดไมค์เอง บอกเหตุผล ไม่พยายามไปตลอด (เดิมนับไปถึงครั้งที่ 200+ และเปลืองแบต)
+        var since = System.currentTimeMillis()
         while (!stopping) {
             val pc = store.selectedPc() ?: break
-            setStatus(if (fails == 0) L.t("กำลังต่อ ${pc.name}…", "Connecting to ${pc.name}…") else L.t("กำลังต่อ ${pc.name} ใหม่… (ครั้งที่ ${fails + 1})", "Reconnecting to ${pc.name}… (try ${fails + 1})"), MicState.detail, false)
+            val left = ((giveUpMs - (System.currentTimeMillis() - since)) / 1000).coerceAtLeast(0)
+            val leftTxt = L.t("หยุดเองใน ${left / 60}:${(left % 60).toString().padStart(2, '0')}", "stops in ${left / 60}:${(left % 60).toString().padStart(2, '0')}")
+            setStatus(if (fails == 0) L.t("กำลังต่อ ${pc.name}…", "Connecting to ${pc.name}…") else L.t("กำลังต่อ ${pc.name} ใหม่… ($leftTxt)", "Reconnecting to ${pc.name}… ($leftTxt)"), MicState.detail, false)
             var l = tryLocal(pc, false)
             if (l == null && !stopping) l = tryRelay(pc)
             if (stopping) { l?.close(); break }
             if (l == null) {
                 fails++
-                setStatus(L.t("ยังต่อ ${pc.name} ไม่ได้ — ลองใหม่เองอยู่", "Can't reach ${pc.name} yet — still trying"), if (MicState.detail.isBlank()) L.t("เช็กว่าคอมเปิดโปรแกรม PhoneMic อยู่ และมีเน็ต หรืออยู่ Wi-Fi/สาย USB เดียวกัน", "Check that PhoneMic is open on the computer and it has internet, or that both are on the same Wi-Fi or USB cable") else MicState.detail, false)
+                if (System.currentTimeMillis() - since >= giveUpMs) {
+                    shutdown(L.t("ต่อ ${pc.name} ไม่ได้ 2 นาที — คอมอาจหลับ/ปิด หรือไม่มีเน็ต",
+                                 "Couldn't reach ${pc.name} for 2 minutes — it may be asleep, off or offline"))
+                    break
+                }
+                setStatus(L.t("ยังต่อ ${pc.name} ไม่ได้ — ลองใหม่เองอยู่ ($leftTxt)", "Can't reach ${pc.name} yet — still trying ($leftTxt)"), if (MicState.detail.isBlank()) L.t("เช็กว่าคอมเปิดโปรแกรม PhoneMic อยู่ และมีเน็ต หรืออยู่ Wi-Fi/สาย USB เดียวกัน", "Check that PhoneMic is open on the computer and it has internet, or that both are on the same Wi-Fi or USB cable") else MicState.detail, false)
                 sleepMs(if (fails < 3) 1500 else 4000); continue
             }
             fails = 0
@@ -376,7 +388,7 @@ class MicService : Service() {
                     }
                 }
             }
-            link = null; l?.close()
+            link = null; l?.close(); since = System.currentTimeMillis()
             if (!stopping) setStatus(L.t("สายหลุด — กำลังต่อใหม่เอง…", "Connection lost — reconnecting…"), "", false)
         }
     }
@@ -395,6 +407,15 @@ class MicService : Service() {
         try { wake?.release() } catch (_: Exception) {}
         try { wifiLock?.release() } catch (_: Exception) {}
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
+        // v2.5: หยุดเองเพราะมีเหตุ → แจ้งเตือนธรรมดา 1 อัน ให้รู้ว่าหยุดแล้วเพราะอะไร (แตะ = เปิดแอป)
+        if (reason != null) try {
+            val nm = getSystemService(NotificationManager::class.java)
+            val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH) else @Suppress("DEPRECATION") Notification.Builder(this)
+            nm.notify(2, b.setSmallIcon(R.drawable.ic_stat_mic).setColor(android.graphics.Color.rgb(15, 159, 110))
+                .setContentTitle(L.t("PhoneMic หยุดไมค์แล้ว", "PhoneMic stopped the mic")).setContentText(reason)
+                .setStyle(Notification.BigTextStyle().bigText(reason)).setAutoCancel(true)
+                .setContentIntent(PendingIntent.getActivity(this, 3, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
+        } catch (_: Exception) {}
         stopSelf()
     }
 

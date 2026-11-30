@@ -233,6 +233,25 @@ class E2ETest {
         MicService.stop(ctx); Thread.sleep(1500)
     }
 
+    @Test fun f2_givesUpWhenPcUnreachable() {
+        // v2.5: คอมหลับ/ปิด → ไม่พยายามต่อไปตลอด หยุดเองพร้อมบอกเหตุผล (ทดสอบด้วยเวลาสั้น 8 วิ แทน 2 นาที)
+        val s = Store(ctx); s.pcs = emptyList()
+        s.upsert(PcInfo("0f0f0f0f0f0f0f0f", "z".repeat(32), "OFF-PC", listOf("10.0.2.99")))
+        MicService.giveUpMs = 8000
+        try {
+            front(); MicService.start(ctx)
+            Thread.sleep(4000)
+            log("waiting status=${MicState.status}")
+            assertTrue("ระหว่างรอต้องบอกเวลาที่จะหยุดเอง: ${MicState.status}", MicState.running && MicState.status.contains("หยุดเองใน"))
+            assertTrue("ห้ามโชว์จำนวนครั้ง", !MicState.status.contains("ครั้งที่"))
+            for (i in 0 until 120) { if (!MicState.running) break; Thread.sleep(250) }
+            log("gave up running=${MicState.running} reason=${MicState.stopReason}")
+            assertTrue("ไม่หยุดเองเมื่อต่อไม่ได้นาน", !MicState.running)
+            assertTrue("ต้องบอกเหตุผล", MicState.stopReason?.contains("OFF-PC") == true)
+            Thread.sleep(800); shot("phone_15_gave_up")
+        } finally { MicService.giveUpMs = 120_000 }
+    }
+
     // ภาพหน้าจอจริงของแอป (ไว้ตรวจหน้าตา) → /sdcard/Android/data/<pkg>/files/shots/
     private fun shot(name: String) {
         val ua = InstrumentationRegistry.getInstrumentation().uiAutomation
