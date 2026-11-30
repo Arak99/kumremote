@@ -1,0 +1,128 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors
+> Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:javaPreCompileDebug
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:compressDebugAssets
+> Task :app:mergeDebugStartupProfile
+> Task :app:mergeDebugJniLibFolders
+> Task :app:processDebugManifestForPackage
+> Task :app:checkDebugDuplicateClasses
+> Task :app:processDebugResources
+> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:generateDebugAndroidTestResValues
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:generateDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:processDebugAndroidTestManifest
+> Task :app:javaPreCompileDebugAndroidTest
+> Task :app:processDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestShaders
+> Task :app:compileDebugAndroidTestShaders NO-SOURCE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets
+> Task :app:desugarDebugAndroidTestFileDependencies
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :fakemusic:preBuild UP-TO-DATE
+> Task :fakemusic:preDebugBuild UP-TO-DATE
+> Task :fakemusic:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :fakemusic:checkKotlinGradlePluginConfigurationErrors
+> Task :fakemusic:checkDebugAarMetadata
+> Task :fakemusic:generateDebugResValues
+> Task :fakemusic:mapDebugSourceSetPaths
+> Task :fakemusic:generateDebugResources
+> Task :fakemusic:mergeDebugResources
+> Task :fakemusic:packageDebugResources
+> Task :fakemusic:parseDebugLocalResources
+> Task :fakemusic:createDebugCompatibleScreenManifests
+> Task :fakemusic:extractDeepLinksDebug
+> Task :fakemusic:processDebugMainManifest
+> Task :fakemusic:processDebugManifest
+> Task :fakemusic:javaPreCompileDebug
+> Task :fakemusic:mergeDebugShaders
+> Task :fakemusic:compileDebugShaders NO-SOURCE
+> Task :fakemusic:generateDebugAssets UP-TO-DATE
+> Task :fakemusic:mergeDebugAssets
+> Task :fakemusic:compressDebugAssets
+> Task :fakemusic:desugarDebugFileDependencies
+> Task :fakemusic:checkDebugDuplicateClasses
+> Task :fakemusic:processDebugManifestForPackage
+> Task :fakemusic:mergeDebugStartupProfile
+> Task :fakemusic:mergeLibDexDebug
+> Task :fakemusic:processDebugResources
+> Task :fakemusic:mergeDebugJniLibFolders
+> Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
+> Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
+> Task :fakemusic:mergeExtDexDebug
+> Task :fakemusic:validateSigningDebug
+> Task :fakemusic:writeDebugAppMetadata
+> Task :fakemusic:writeDebugSigningConfigVersions
+> Task :fakemusic:compileDebugKotlin
+> Task :fakemusic:compileDebugJavaWithJavac NO-SOURCE
+> Task :fakemusic:dexBuilderDebug
+> Task :fakemusic:mergeDebugGlobalSynthetics
+> Task :fakemusic:processDebugJavaRes
+> Task :fakemusic:mergeProjectDexDebug
+> Task :fakemusic:mergeDebugJavaResource
+> Task :fakemusic:packageDebug
+> Task :fakemusic:createDebugApkListingFileRedirect
+> Task :fakemusic:assembleDebug
+> Task :app:compileDebugKotlin
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeDebugAndroidTestGlobalSynthetics
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:assembleDebugAndroidTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796054062380.json
+
+BUILD SUCCESSFUL in 36s
+97 actionable tasks: 97 executed

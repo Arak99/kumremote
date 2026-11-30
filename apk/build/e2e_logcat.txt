@@ -1,0 +1,25 @@
+--------- beginning of main
+11-30 15:57:03.234  2226  2533 I SBJ_E2E : SAY [เปิดเพลงคิดถึง bodyslam] → เปิดเพลงแล้ว | คิดถึง ≠ bodyslam「Official MV」 · YouTube Music
+11-30 15:57:03.234  2226  2533 I SBJ_E2E : lastLaunch=com.google.android.apps.youtube.music https://music.youtube.com/watch?v=jDe3UUFawqs
+11-30 15:57:13.346  2226  2533 I SBJ_E2E : TIMEOUT playing
+11-30 15:57:20.976  2226  2533 I SBJ_E2E : TIMEOUT still playing
+11-30 15:57:25.369  2226  2533 I SBJ_E2E : SAY [เปิดเพลงคิดถึงที่คอม] → คอมร้านทำแล้ว ✓ | RUBY_PC เปิดเพลง: คิดถึง (ทดสอบ)
+11-30 15:57:26.496  2226  2533 I SBJ_E2E : shot app_07_pc_done
+11-30 15:57:27.797  2226  2533 I SBJ_E2E : SAY [ต่อไป] → คอมร้านทำแล้ว ✓ | RUBY_PC เพลง: next ✓
+11-30 15:57:29.098  2226  2533 I SBJ_E2E : SAY [ก่อนหน้าที่คอม] → คอมร้านย้อนเพลงไม่ได้ | ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง
+11-30 15:57:35.860  2226  2533 I SBJ_E2E : SAY [สบายใจเปิดเพลงให้ฟังหน่อย] → เปิดเพลงแล้ว | รวมเพลงสบายใจ ฟังได้ทั้งวัน [Longplay] · YouTube Music
+11-30 15:57:35.860  2226  2533 I SBJ_E2E : free → เปิดเพลงแล้ว | รวมเพลงสบายใจ ฟังได้ทั้งวัน [Longplay] · YouTube Music · com.google.android.apps.youtube.music https://music.youtube.com/watch?v=l1kCiPJqKSg
+11-30 15:58:04.884  2226  2533 I SBJ_E2E : SAY [หนึ่งบวกหนึ่งเท่ากับเท่าไหร่] → เปิดเพลงแล้ว | หนึ่งบวกหนึ่งเท่ากับเท่าไหร่ · YouTube Music (ให้แอปเพลงค้นเอง)
+11-30 15:58:29.313  2226  2533 I SBJ_E2E : SAY [ต่อไปที่คอม] → คอมร้านไม่ตอบ | คอมอาจหลับหรือปิดอยู่ — ปลุกคอมในแอปเว็บสบายใจก่อน
+11-30 15:58:30.397  2226  2533 I SBJ_E2E : shot app_09_pc_no_answer
+11-30 15:58:35.832  2226  2533 I SBJ_E2E : shot app_01_first_open
+11-30 15:58:40.246  2226  2533 I SBJ_E2E : shot app_10_dark
+11-30 15:58:41.661  2226  2533 I SBJ_E2E : shot app_11_dark_settings
+11-30 15:58:46.444  2226  2533 I SBJ_E2E : shot app_12_dark_english
+11-30 15:58:50.840  2226  2533 I SBJ_E2E : shot app_13_english
+11-30 15:58:52.620  2226  2533 I SBJ_E2E : shot app_14_english_bottom
+11-30 15:58:53.431  2226  2533 I SBJ_E2E : switch ภาษา→ไทย frames=2 scrolls=[390]
+11-30 15:58:54.238  2226  2533 I SBJ_E2E : switch หน้าตา→มืด frames=2 scrolls=[390]
+11-30 15:58:55.044  2226  2533 I SBJ_E2E : switch ภาษา→อังกฤษ frames=2 scrolls=[390]
+11-30 15:58:55.852  2226  2533 I SBJ_E2E : switch หน้าตา→สว่าง frames=2 scrolls=[390]
+11-30 15:58:57.643  2226  2533 I SBJ_E2E : shot app_15_thai_bottom_after_switch

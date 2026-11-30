@@ -1,0 +1,3 @@
+fake pc listening sbje2e_46455590523x since 1
+got music play คิดถึง → 🎵 RUBY_PC เปิดเพลง: คิดถึง (ทดสอบ)
+got music next → 🎵 RUBY_PC เพลง: next ✓
