@@ -59,6 +59,18 @@ class E2ETest {
         assertNotNull("ค้น YouTube ไม่เจอ", r); assertEquals(11, r!!.first.length); assertTrue(r.second.isNotEmpty())
     }
 
+    @Test fun a2_extractorReal() {
+        com.arak.sabaijai.yt.Yt.init(ctx)
+        val l = try { com.arak.sabaijai.yt.Yt.search("คิดถึง bodyslam") } catch (e: Exception) { log("search error: $e"); emptyList() }
+        log("extractor search → ${l.size} ${l.take(3)}")
+        assertTrue("ค้นด้วยตัวดึงเพลงไม่เจอ", l.isNotEmpty())
+        val r = try { com.arak.sabaijai.yt.Yt.resolve(l[0].id) } catch (e: Exception) { log("resolve error: " + android.util.Log.getStackTraceString(e).take(1500)); null }
+        log("resolve → url=${r?.url?.take(120)} related=${r?.related?.size}")
+        assertNotNull("หาลิงก์เสียงไม่ได้", r)
+        val code = try { (java.net.URL(r!!.url).openConnection() as java.net.HttpURLConnection).run { setRequestProperty("Range", "bytes=0-1000"); responseCode } } catch (e: Exception) { -1 }
+        log("stream http → $code")
+    }
+
     @Test fun b_geminiReal() {
         assertTrue("ไม่มี topic ทดสอบ", topic.isNotEmpty())
         val p = Net.ask(topic, "ขอเพลงเศร้าๆ ของบอดี้สแลมหน่อย", false); log("ai play → $p")
@@ -137,7 +149,6 @@ class E2ETest {
     // ทางเดิม: เปิดใน YouTube Music (ใช้ตัวปลอม)
     @Test fun e2_youtubeMusicPath() {
         Store(ctx).playWith = "ytm"
-        sh("logcat -c")
         val a = front()
         val s = say(a, "เปิดเพลงคิดถึง bodyslam")
         assertTrue("ต้องเปิด YouTube Music ด้วยลิงก์เพลง: ${Player.lastLaunch}", Player.lastLaunch.startsWith("com.arak.fakemusic https://music.youtube.com/watch?v="))

@@ -49,7 +49,8 @@ class PlayerService : MediaSessionService() {
         val resolving = ResolvingDataSource.Factory(http) { spec: DataSpec ->
             if (spec.uri.scheme == "yt") {
                 val id = spec.uri.schemeSpecificPart
-                spec.withUri(Uri.parse(Yt.resolve(id).url))
+                val u = try { Yt.resolve(id).url } catch (e: Exception) { android.util.Log.w("SBJ_PLAYER", "resolve $id: " + android.util.Log.getStackTraceString(e).take(1200)); throw java.io.IOException(e) }
+                spec.withUri(Uri.parse(u))
             } else spec
         }
         val p = ExoPlayer.Builder(this)
