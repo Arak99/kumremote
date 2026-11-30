@@ -34,6 +34,13 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import org.json.JSONObject
 
 class MainActivity : Activity() {
+    companion object {
+        /** ใช้ในชุดทดสอบเท่านั้น: หน้าจอที่เปิดอยู่ */
+        @Volatile var current: MainActivity? = null
+    }
+    /** ใช้ในชุดทดสอบ: ตำแหน่งเลื่อน และสั่งเปลี่ยนภาษาแบบเดียวกับกดปุ่ม */
+    fun scrollYForTest() = scroller?.scrollY ?: -1
+    fun setLangForTest(l: String) { store.lang = l; rebuild() }
     private lateinit var store: Store
     private val h = Handler(Looper.getMainLooper())
     private lateinit var micBtn: MicButton; private lateinit var meter: MeterView
@@ -47,6 +54,8 @@ class MainActivity : Activity() {
     @Volatile private var near: List<Net.Found> = emptyList()
     private var pcsShown = ""
     private var builtWith = ""
+    private var scroller: ScrollView? = null
+    private var usbOpen = false
 
     private val t = L::t
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -122,7 +131,7 @@ class MainActivity : Activity() {
         }
         hero.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            toT = tv("", 12f, Ui.withAlpha(Color.WHITE, 200)); addView(toT, flex())
+            toT = tv("", 12f, Ui.withAlpha(Color.WHITE, 200)).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END }; addView(toT, flex())
             viaT = tv("", 11.5f, Ui.withAlpha(Color.WHITE, 220)).apply { setPadding(dp(9), dp(2), dp(9), dp(2)); background = rounded(Ui.withAlpha(Color.WHITE, 26), 99) }
             addView(viaT)
         }, lp())
@@ -150,7 +159,7 @@ class MainActivity : Activity() {
         set.addView(row().apply {
             addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(8))
-                addView(tv(t("ตัดเสียงรบกวน / เสียงก้อง", "Noise and echo reduction"), 14f))
+                addView(tv(t("ตัดเสียงรบกวน / เสียงก้อง", "Noise and echo reduction"), 14f).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END })
                 addView(tv(t("แนะนำตอนคุยหรือสั่งงานด้วยเสียง", "Best for calls and voice typing"), 11.5f, Ui.faint))
             }, flex())
             addView(ToggleView(this@MainActivity).apply {
@@ -177,37 +186,55 @@ class MainActivity : Activity() {
         })
         set.addView(divider(14))
         set.addView(row(14, 8).apply {
-            addView(tv(t("หน้าตา", "Appearance"), 14f), flex())
+            addView(tv(t("หน้าตา", "Appearance"), 14f).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END }, flex())
             addView(segmented(listOf("auto" to t("ตามมือถือ", "System"), "light" to t("สว่าง", "Light"), "dark" to t("มืด", "Dark")), store.theme) { store.theme = it; rebuild() })
         }.apply { minimumHeight = dp(54) })
         set.addView(divider(14))
         set.addView(row(14, 8).apply {
-            addView(tv(t("ภาษา", "Language"), 14f), flex())
+            addView(tv(t("ภาษา", "Language"), 14f).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END }, flex())
             addView(segmented(listOf("th" to "ไทย", "en" to "English"), store.lang) { store.lang = it; rebuild() })
         }.apply { minimumHeight = dp(54) })
         root.addView(set)
 
-        // ช่วยเหลือ: ลิงก์แถวเดียว
-        root.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), dp(8), dp(4), 0)
-            addView(link(t("ใช้สาย USB", "Use a USB cable")) { usbHelp.visibility = if (usbHelp.visibility == View.GONE) View.VISIBLE else View.GONE })
-            addView(link(t("โหลดโปรแกรมคอม", "Get the PC app")) { openPage() }.apply { setPadding(dp(14), dp(10), dp(4), dp(10)) }, flex())
-            updCheckT = link(t("เช็กอัปเดต", "Check for updates")) { checkUpdate(true) }; addView(updCheckT)
-        })
+        // ช่วยเหลือ (v2.2: เป็นแถวในการ์ด แทนลิงก์เรียงแถวเดียวที่ชนกันตอนภาษาอังกฤษ/ตัวหนังสือใหญ่)
+        root.addView(section(t("ช่วยเหลือ", "Help")))
+        val help = card()
+        fun helpRow(label: String, trail: String, click: () -> Unit) = row().apply {
+            setOnClickListener { click() }
+            addView(tv(label, 14f).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END }, flex())
+            addView(tv(trail, 13f, Ui.accent, 500).apply { setPadding(dp(10), 0, 0, 0) })
+        }
+        val usbRow = helpRow(t("ใช้สาย USB (ไม่ต้องมี Wi-Fi)", "Use a USB cable (no Wi-Fi needed)"), if (usbOpen) "▴" else "▾") {}
+        help.addView(usbRow)
         usbHelp = tv(t("1. เสียบสายมือถือกับคอม\n2. ตั้งค่ามือถือ → การเชื่อมต่อ → ฮอตสปอตและการปล่อยสัญญาณ → เปิด \"USB tethering\"\n3. แตะปุ่มไมค์ — ไม่ต้องมี Wi-Fi หรือเน็ต",
             "1. Plug the phone into the computer\n2. Phone Settings → Connections → Mobile Hotspot and Tethering → turn on \"USB tethering\"\n3. Tap the mic button — no Wi-Fi or internet needed"), 13f, Ui.sub).apply {
-            visibility = View.GONE; setPadding(dp(14), dp(12), dp(14), dp(12)); background = rounded(Ui.card, 14, Ui.line); layoutParams = lp(4)
+            visibility = if (usbOpen) View.VISIBLE else View.GONE; setPadding(dp(14), 0, dp(14), dp(12))
         }
-        root.addView(usbHelp)
-        root.addView(tv(t("เครื่องนี้ v${Proto.VERSION}", "This phone: v${Proto.VERSION}"), 11f, Ui.faint).apply { setPadding(dp(8), dp(4), 0, 0) })
-        setContentView(ScrollView(this).apply { addView(root); setBackgroundColor(Ui.bg); isFillViewport = true })
+        help.addView(usbHelp)
+        usbRow.setOnClickListener {
+            usbOpen = !usbOpen; usbHelp.visibility = if (usbOpen) View.VISIBLE else View.GONE
+            ((usbRow.getChildAt(1)) as TextView).text = if (usbOpen) "▴" else "▾"
+        }
+        help.addView(divider(14))
+        help.addView(helpRow(t("โหลดโปรแกรม PhoneMic ฝั่งคอม (Windows)", "Get PhoneMic for the PC (Windows)"), "›") { openPage() })
+        help.addView(divider(14))
+        val upd = helpRow(t("เช็กอัปเดต", "Check for updates"), "v${Proto.VERSION}  ›") { checkUpdate(true) }
+        updCheckT = upd.getChildAt(0) as TextView
+        help.addView(upd)
+        root.addView(help)
+        val keepY = scroller?.scrollY ?: 0
+        val sv = ScrollView(this).apply { addView(root); setBackgroundColor(Ui.bg); isFillViewport = true }
+        scroller = sv
+        setContentView(sv)
+        // v2.2: สลับภาษา/หน้าตาแล้วอยู่ที่เดิม ไม่เด้งกลับขึ้นบนสุด
+        if (keepY > 0) sv.post { sv.scrollTo(0, keepY) }
         pcsShown = ""
     }
     private fun rebuild() { build(); tick(false) }
     private fun openPage() { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://arak99.github.io/kumremote/mic/"))) } catch (_: Exception) {} }
 
     override fun onResume() {
-        super.onResume(); visible = true
+        super.onResume(); visible = true; current = this
         if (look() != builtWith) build()   // เปลี่ยนโหมดมืดของมือถือ/ภาษา ระหว่างที่แอปอยู่เบื้องหลัง
         tick(); nearLoop(); checkUpdate()
     }
@@ -268,7 +295,7 @@ class MainActivity : Activity() {
                     layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { rightMargin = dp(12) }
                 })
                 addView(tv(p.name, 14.5f, Ui.ink, 500).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END })
-                addView(tv(if (isSel) t("ส่งเสียงไปเครื่องนี้", "Selected") else t("แตะเพื่อเลือก", "Tap to select"), 12f, if (isSel) Ui.accent else Ui.faint).apply { setPadding(dp(8), 0, 0, 0) }, flex())
+                addView(tv(if (isSel) t("ส่งเสียงไปเครื่องนี้", "Selected") else t("แตะเพื่อเลือก", "Tap to select"), 12f, if (isSel) Ui.accent else Ui.faint).apply { setPadding(dp(8), 0, 0, 0); setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END }, flex())
                 addView(tv("⋯", 20f, Ui.faint).apply {
                     gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
                     contentDescription = t("ตัวเลือกของ ${p.name}", "Options for ${p.name}")
@@ -283,7 +310,7 @@ class MainActivity : Activity() {
             pcBox.addView(row(14, 6).apply {
                 background = rounded(Ui.accentSoft, 0)
                 addView(View(this@MainActivity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.accent) }; layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { rightMargin = dp(12) } })
-                addView(tv(t("เจอคอมใกล้ๆ: ", "Found nearby: ") + f.name, 13.5f, Ui.ink, 500), flex())
+                addView(tv(t("เจอคอมใกล้ๆ: ", "Found nearby: ") + f.name, 13.5f, Ui.ink, 500).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END }, flex())
                 addView(tv(t("เพิ่ม", "Add"), 13.5f, Ui.accent, 600).apply { setPadding(dp(14), dp(12), dp(10), dp(12)); setOnClickListener { pairNear(f) } })
             })
         }

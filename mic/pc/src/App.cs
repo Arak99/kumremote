@@ -749,6 +749,7 @@ namespace SabaijaiMic
 
         void FillPhones()
         {
+            int keepY = -phoneList.AutoScrollPosition.Y; // v2.2: สร้างรายชื่อใหม่แล้วอยู่ที่เดิม ไม่เด้งขึ้นบน
             phoneList.SuspendLayout();
             foreach (Control old in phoneList.Controls.Cast<Control>().ToArray()) old.Dispose();
             phoneList.Controls.Clear();
@@ -782,6 +783,7 @@ namespace SabaijaiMic
                 phoneList.Controls.Add(row);
             }
             phoneList.ResumeLayout();
+            if (keepY > 0) phoneList.AutoScrollPosition = new Point(0, keepY);
         }
 
         static Bitmap QrBitmap(string text, int s)

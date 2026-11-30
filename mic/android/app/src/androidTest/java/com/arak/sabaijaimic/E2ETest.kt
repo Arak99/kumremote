@@ -269,6 +269,17 @@ class E2ETest {
         home(); s.lang = "en"; front(); shot("phone_11_dark_english")
         home(); s.theme = "light"; front(); MicService.start(ctx); waitConnected(40); Thread.sleep(2500); shot("phone_12_english_mic_on")
         MicService.stop(ctx); Thread.sleep(1500)
+        sh("input swipe 540 1700 540 200 300"); sh("input swipe 540 1700 540 200 300"); shot("phone_13_english_help")
+        // v2.2: เปลี่ยนภาษาแล้วต้องอยู่ที่เดิม ไม่เด้งขึ้นบนสุด
+        val a = MainActivity.current!!
+        val y1 = a.scrollYForTest()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { a.setLangForTest("th") }
+        Thread.sleep(1500)
+        val y2 = a.scrollYForTest()
+        log("scroll before=$y1 after=$y2")
+        shot("phone_14_after_lang_switch")
+        assertTrue("ยังไม่ได้เลื่อนลงก่อนทดสอบ", y1 > 200)
+        assertTrue("เปลี่ยนภาษาแล้วเด้งกลับขึ้นบน (ก่อน $y1 หลัง $y2)", y2 > y1 / 2)
         s.theme = "auto"; s.lang = "th"
     }
 }
