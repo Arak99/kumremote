@@ -262,7 +262,7 @@ class MainActivity : Activity() {
         var title = Color.WHITE; var fill: Int; var icon: Int
         when {
             MicState.running && MicState.paused -> { st = t("พักไว้ชั่วคราว", "Paused"); det = t("${MicState.pauseWhy.ifEmpty { "แอปอื่นในมือถือกำลังใช้ไมค์" }} — เลิกใช้แล้วจะส่งต่อเอง", "${MicState.pauseWhy.ifEmpty { "Another app is using the mic" }} — it resumes when that app is done"); fill = Ui.pause; icon = Ui.pauseInk; title = Ui.pauseTitle }
-            MicState.running && MicState.muted -> { st = t("ปิดเสียงอยู่", "Muted"); det = t("คอมไม่ได้ยิน — แตะ \"เปิดเสียง\"", "The computer can't hear you — tap \"Unmute\""); fill = Ui.pause; icon = Ui.pauseInk; title = Ui.pauseTitle }
+            MicState.running && MicState.muted -> { st = t("ปิดเสียงอยู่", "Muted"); det = t("คอมไม่ได้ยิน · คืนไมค์ให้แอปอื่นในมือถือแล้ว — แตะ \"เปิดเสียง\"", "The computer can't hear you · other apps can use the mic — tap \"Unmute\""); fill = Ui.pause; icon = Ui.pauseInk; title = Ui.pauseTitle }
             MicState.running && MicState.connected -> { st = t("คอมได้ยินแล้ว", "Computer can hear you"); det = t("แตะปุ่มไมค์เพื่อหยุด · ปิดจอได้ ไมค์ยังทำงาน", "Tap the mic to stop · works with the screen off"); fill = Ui.live; icon = Ui.liveInk }
             MicState.running -> { st = MicState.status; det = MicState.detail.ifEmpty { t("แตะปุ่มไมค์เพื่อยกเลิก", "Tap the mic to cancel") }; fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
             MicState.stopReason != null -> { st = t("ไมค์หยุดแล้ว", "Mic stopped"); det = MicState.stopReason!! + t(" · แตะปุ่มไมค์เพื่อลองใหม่", " · Tap the mic to try again"); fill = Ui.withAlpha(Color.WHITE, 30); icon = Ui.err; title = Ui.errTitle }

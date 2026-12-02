@@ -160,6 +160,30 @@ class E2ETest {
         return false
     }
 
+    @Test fun g4_muteAndStopGiveMicBack() {
+        // v2.6: ปิดเสียง/หยุด = ปล่อยไมค์คืนให้มือถือทันที แอปอื่นต้องได้เสียงจริง และสายกับคอมต้องไม่หลุด
+        startMicForOtherAppTest()
+        MicService.toggleMute(ctx)
+        var released = false
+        for (i in 0 until 20) { if (MicState.source == -1) { released = true; break }; Thread.sleep(50) }
+        log("g4 muted released=$released connected=${MicState.connected}")
+        assertTrue("ปิดเสียงแล้วยังจับไมค์ไว้", released)
+        var sawPause = false
+        checkOther(otherApp("--ei src 7 --ei sec 3", 20) { if (MicState.paused) sawPause = true }, 1)
+        assertTrue("สายหลุดระหว่างปิดเสียง", MicState.connected && MicState.running)
+        MicService.toggleMute(ctx)
+        var back = false
+        for (i in 0 until 160) { if (MicState.source >= 0 && !MicState.muted) { back = true; break }; Thread.sleep(50) }
+        log("g4 unmuted back=$back pausedDuringMute=$sawPause")
+        assertTrue("เปิดเสียงแล้วไม่กลับมาใช้ไมค์", back)
+        val t0 = System.currentTimeMillis(); MicService.stop(ctx)
+        while (MicState.source != -1 && System.currentTimeMillis() - t0 < 2000) Thread.sleep(10)
+        val ms = System.currentTimeMillis() - t0
+        log("g4 stop released in ${ms}ms")
+        assertTrue("กดหยุดแล้วยังไม่คืนไมค์ (${ms} ms)", MicState.source == -1 && ms < 500)
+        Thread.sleep(1000)
+    }
+
     @Test fun g1_otherAppVoiceChatGetsRealSound() {
         // แบบโหมดคุยเสียง: ตั้งโหมดคุยเสียง แล้วเปิดไมค์ VOICE_COMMUNICATION (7)
         startMicForOtherAppTest()

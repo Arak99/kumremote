@@ -63,6 +63,8 @@ class MicService : Service() {
 
     private lateinit var store: Store
     @Volatile private var stopping = false
+    /** ไมค์ที่เปิดอยู่ตอนนี้ — กดหยุดแล้วปิดทันที ไม่รอรอบถัดไป */
+    @Volatile private var curRec: AudioRecord? = null
     @Volatile private var link: Link? = null
     @Volatile private var probeResult: Link? = null
     private var worker: Thread? = null
@@ -241,6 +243,8 @@ class MicService : Service() {
         while (!stopping) {
             // ใช้ไมค์เฉพาะตอนต่อคอมติดแล้ว — ระหว่างรอต่อ/คอมรีสตาร์ท ไมค์ว่างให้แอปอื่นใช้ (v1.2)
             if (!MicState.connected) { MicState.level = 0f; Thread.sleep(150); continue }
+            // v2.6: ปิดเสียงชั่วคราว = ปล่อยไมค์คืนให้มือถือจริงๆ (เดิมยังจับไมค์ไว้ แค่ไม่ส่งเสียง → แอปอื่นเช่น Claude ใช้ไมค์ไม่ได้)
+            if (MicState.muted) { MicState.level = 0f; Thread.sleep(100); continue }
             // v1.9: แอปอื่นต้องการไมค์ → พัก และคืนไมค์จนกว่าแอปนั้นเลิกใช้จริง + รอเผื่ออีก 4–15 วิ
             // (แอปคุยเสียงมักปิด-เปิดไมค์เป็นช่วงๆ ถ้ากลับเร็วไปจะไปแย่งตอนที่แอปนั้นจะฟังต่อ)
             if (someoneElseWantsMic()) { enterPause(); Thread.sleep(200); continue }
@@ -264,7 +268,8 @@ class MicService : Service() {
                 mySession = rec.audioSessionId
                 rec.startRecording()
                 if (rec.recordingState != AudioRecord.RECORDSTATE_RECORDING) throw IllegalStateException("start")
-                while (!stopping && !MicService.restartRecorder && MicState.connected) {
+                curRec = rec
+                while (!stopping && !MicService.restartRecorder && MicState.connected && !MicState.muted) {
                     // เช็กทุก 20ms ว่ามีแอปอื่นมาขอไมค์ไหม (โหมดสายโทร เช็กทุก 200ms)
                     if (otherAppMic || callMode || (++n20 % 10 == 0 && inCallMode())) { enterPause(); break }
                     var got = 0
@@ -294,7 +299,7 @@ class MicService : Service() {
             } catch (e: Exception) {
                 // อ่านไม่ได้/เริ่มไม่ได้ = ระบบตัดไมค์เราให้แอปอื่น → พักรอ (เดิมรอแค่ 0.3 วิแล้วแย่งคืน ทำให้แอปอื่นพัง)
                 if (!stopping) enterPause()
-            } finally { try { rec.stop() } catch (_: Exception) {}; rec.release(); relayFill = 0; MicState.source = -1 }
+            } finally { curRec = null; try { rec.stop() } catch (_: Exception) {}; rec.release(); relayFill = 0; MicState.source = -1 }
         }
     }
 
@@ -399,6 +404,7 @@ class MicService : Service() {
         stopping = true
         MicState.stopReason = reason
         MicState.running = false; MicState.connected = false; MicState.level = 0f
+        try { curRec?.stop() } catch (_: Exception) {} // v2.6: คืนไมค์ให้มือถือทันทีที่กดหยุด
         MicState.status = reason ?: L.t("ไมค์ปิดอยู่", "Mic is off"); MicState.detail = ""
         try { link?.close() } catch (_: Exception) {}
         try { if (Build.VERSION.SDK_INT >= 24) (recCb as? AudioManager.AudioRecordingCallback)?.let { getSystemService(AudioManager::class.java)?.unregisterAudioRecordingCallback(it) } } catch (_: Exception) {}
