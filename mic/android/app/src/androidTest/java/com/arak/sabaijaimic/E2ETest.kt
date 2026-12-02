@@ -264,6 +264,7 @@ class E2ETest {
         MicService.giveUpMs = 8000
         try {
             front(); MicService.start(ctx)
+            for (i in 0 until 40) { if (MicState.running) break; Thread.sleep(100) } // รอไมค์เริ่มจริงก่อน (เดิมเช็กเร็วไป เจอสถานะของรอบก่อน)
             var sawCountdown = false; var sawCount = false
             for (i in 0 until 60) { val st = MicState.status; if (st.contains("หยุดเองใน")) sawCountdown = true; if (st.contains("ครั้งที่")) sawCount = true; if (sawCountdown || !MicState.running) break; Thread.sleep(250) }
             log("waiting status=${MicState.status} countdown=$sawCountdown")
