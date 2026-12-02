@@ -4,20 +4,20 @@ Daemon will be stopped at the end of the build
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors
-> Task :app:checkDebugAarMetadata
 > Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
-> Task :app:mergeDebugResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:parseDebugLocalResources
+> Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug
-> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugShaders
+> Task :app:processDebugManifestForPackage
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
@@ -37,8 +37,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:preDebugBuild UP-TO-DATE
 > Task :othermic:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :othermic:checkKotlinGradlePluginConfigurationErrors
-> Task :othermic:generateDebugResValues
 > Task :othermic:checkDebugAarMetadata
+> Task :othermic:generateDebugResValues
 > Task :othermic:mapDebugSourceSetPaths
 > Task :othermic:generateDebugResources
 > Task :othermic:mergeDebugResources
@@ -50,7 +50,6 @@ Daemon will be stopped at the end of the build
 > Task :othermic:processDebugManifest
 > Task :othermic:processDebugManifestForPackage
 > Task :othermic:javaPreCompileDebug
-> Task :othermic:processDebugResources
 > Task :othermic:mergeDebugShaders
 > Task :othermic:compileDebugShaders NO-SOURCE
 > Task :othermic:generateDebugAssets UP-TO-DATE
@@ -58,10 +57,11 @@ Daemon will be stopped at the end of the build
 > Task :othermic:compressDebugAssets
 > Task :othermic:desugarDebugFileDependencies
 > Task :othermic:checkDebugDuplicateClasses
+> Task :othermic:processDebugResources
 > Task :othermic:mergeDebugStartupProfile
 > Task :app:mergeExtDexDebug
-> Task :othermic:mergeLibDexDebug
 > Task :othermic:mergeExtDexDebug
+> Task :othermic:mergeLibDexDebug
 > Task :othermic:mergeDebugJniLibFolders
 > Task :othermic:mergeDebugNativeLibs NO-SOURCE
 > Task :othermic:stripDebugDebugSymbols NO-SOURCE
@@ -119,22 +119,22 @@ Daemon will be stopped at the end of the build
 > Task :othermic:dexBuilderDebug
 > Task :othermic:mergeDebugGlobalSynthetics
 > Task :othermic:processDebugJavaRes
-> Task :othermic:bundleDebugClassesToCompileJar
 > Task :othermic:mergeProjectDexDebug
+> Task :othermic:bundleDebugClassesToCompileJar
 > Task :othermic:compileDebugAndroidTestKotlin NO-SOURCE
 > Task :othermic:compileDebugAndroidTestJavaWithJavac NO-SOURCE
 > Task :othermic:dexBuilderDebugAndroidTest
-> Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
 > Task :othermic:mergeDebugAndroidTestGlobalSynthetics
-> Task :othermic:mergeDebugAndroidTestJavaResource
+> Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
 > Task :othermic:mergeProjectDexDebugAndroidTest
+> Task :othermic:mergeDebugAndroidTestJavaResource
 > Task :othermic:mergeDebugJavaResource
-> Task :othermic:packageDebug
-> Task :othermic:createDebugApkListingFileRedirect
-> Task :othermic:assembleDebug
 > Task :othermic:packageDebugAndroidTest
 > Task :othermic:createDebugAndroidTestApkListingFileRedirect
 > Task :othermic:assembleDebugAndroidTest
+> Task :othermic:packageDebug
+> Task :othermic:createDebugApkListingFileRedirect
+> Task :othermic:assembleDebug
 > Task :app:compileDebugKotlin
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebug
@@ -156,7 +156,7 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796205110430.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796206057696.json
 
-BUILD SUCCESSFUL in 38s
+BUILD SUCCESSFUL in 29s
 122 actionable tasks: 122 executed

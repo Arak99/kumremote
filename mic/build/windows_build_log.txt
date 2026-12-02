@@ -59,7 +59,7 @@ PASS second run changes nothing
 passed=18 failed=0
 == EngineTest กับตัวกลางจริง ==
 PASS settings created with pc id + key
-PASS discovery reply {"t":"here","pc":"aac43380656ba45b","name":"runnervmop6rv","port":47921,"v":"2.6"}
+PASS discovery reply {"t":"here","pc":"e7900424ae5c1681","name":"runnervmop6rv","port":47921,"v":"2.6"}
 PASS junk udp ignored
 PASS tcp hello with nonce
 PASS ask approved -> welcome with key
@@ -73,13 +73,13 @@ PASS auth with key ok (via usb)
 PASS wrong key rejected
 PASS ask denied
 PASS denied attempt did not disturb active phone
-PASS slow approval (12s) still pairs: {"t":"welcome","key":"8999d923f8c619e730
+PASS slow approval (12s) still pairs: {"t":"welcome","key":"40dd4eb9caa6bc3499
 PASS pause flag from phone
 PASS idle connection dropped by watchdog
 PASS pinging phone kept alive
 PASS remove phone kicks + blocks
 PASS removed phone must be approved again
-PASS 6-digit code registered: 278482
+PASS 6-digit code registered: 213148
 PASS code lookup returns key
 PASS pc connected to relay
 PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.5"}
@@ -93,9 +93,9 @@ passed=31 failed=0
 == เปิดโปรแกรมจริง 10 วินาที ==
 PASS app still running after 10s
 PASS settings.json created
-02 09:51:37 เริ่ม v2.6 ชื่อคอม runnervmop6rv
-02 09:51:37 เบราว์เซอร์: cable= | Edge/Default=
-02 09:51:37 ต่อทางเน็ตได้
+02 10:07:50 เริ่ม v2.6 ชื่อคอม runnervmop6rv
+02 10:07:50 เบราว์เซอร์: cable= | Edge/Default=
+02 10:07:50 ต่อทางเน็ตได้
 == ติดตั้งไมค์เสมือนจริง (ส่วนของ Windows) ==
 
 Status   Name               DisplayName
@@ -110,8 +110,8 @@ install-admin exit=0
 Status Class         FriendlyName
 ------ -----         ------------
 OK     AudioEndpoint CABLE Output (VB-Audio Virtual Cable)
-OK     AudioEndpoint CABLE In 16 Ch (VB-Audio Virtual Cable)
 OK     AudioEndpoint Speakers (VB-Audio Virtual Cable)
+OK     AudioEndpoint CABLE In 16 Ch (VB-Audio Virtual Cable)
 OK     MEDIA         VB-Audio Virtual Cable
 
 
@@ -128,7 +128,7 @@ PASS open CABLE Output for recording rc=0
 recorded=96000 rms=8485 freq~1000Hz
 PASS sound comes out of CABLE Output (rms 8485)
 goertzel: strongest=1000Hz  share1k=100.0%  silentGaps(2ms+)=0
-samples: -3105 -1566 1 1566 3105 4592 5999 7305 8485 9520 10392 11086 11591 11897 12000 11897 11591 11085 10392 9520 8485 7306 6000 4592 3105 1566 -1 -1566 -3106 -4592 -5998 -7305 -8485 -9519 -10392 -11086 -11591 -11897 -12000 -11897 -11591 -11086 -10392 -9520 -8484 -7306 -6000 -4593 
+samples: 10392 9520 8486 7305 6000 4592 3105 1566 0 -1566 -3105 -4592 -5999 -7305 -8485 -9520 -10392 -11087 -11591 -11897 -12000 -11896 -11591 -11086 -10392 -9520 -8486 -7305 -6001 -4592 -3104 -1566 0 1567 3105 4592 5999 7305 8485 9520 10392 11086 11591 11897 12001 11896 11591 11085 
 PASS strongest frequency is 1kHz (1000)
 PASS no dropouts (0)
 passed=8 failed=0
@@ -142,6 +142,9 @@ PASS close button hides to tray (disposed=False visible=False)
 PASS minimize hides to tray
 PASS can show again
 saved ui_5_after_reopen.png 826x483 font=IBM Plex Sans Thai
+PASS tray click / second launch shows window after minimize (visible=True state=Normal)
+PASS tray click / second launch shows window after X (visible=True state=Normal)
+PASS show right after minimize is not hidden again by the old timer (visible=True)
 saved ui_6_check_update.png 826x483 font=IBM Plex Sans Thai
 saved ui_7_dark_receiving.png 826x483 font=IBM Plex Sans Thai
 saved ui_8_dark_paused.png 826x483 font=IBM Plex Sans Thai
@@ -159,5 +162,5 @@ PASS autostart points to new exe: "C:\Users\runneradmin\AppData\Local\PhoneMic\P
 PASS old autostart removed
 PASS old folder removed
 PASS exactly one PhoneMic running: PhoneMic_v2.6
-2026-12-02 09:52:54 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
-2026-12-02 09:52:54 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+2026-12-02 10:09:16 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+2026-12-02 10:09:17 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว

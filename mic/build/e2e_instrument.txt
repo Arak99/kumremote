@@ -1,10 +1,23 @@
 
-com.arak.sabaijaimic.E2ETest:......s_glBindAttribLocation: bind attrib 0 name position
+com.arak.sabaijaimic.E2ETest:......
+Error in f2_givesUpWhenPcUnreachable(com.arak.sabaijaimic.E2ETest):
+java.lang.AssertionError: ระหว่างรอต้องบอกเวลาที่จะหยุดเอง: ไมค์ปิดอยู่
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijaimic.E2ETest.f2_givesUpWhenPcUnreachable(E2ETest.kt:270)
+.....s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-.......
+.
 
-Time: 238.013
+Time: 229.074
+There was 1 failure:
+1) f2_givesUpWhenPcUnreachable(com.arak.sabaijaimic.E2ETest)
+java.lang.AssertionError: ระหว่างรอต้องบอกเวลาที่จะหยุดเอง: ไมค์ปิดอยู่
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijaimic.E2ETest.f2_givesUpWhenPcUnreachable(E2ETest.kt:270)
 
-OK (13 tests)
+FAILURES!!!
+Tests run: 13,  Failures: 1
 
 
