@@ -405,7 +405,23 @@ namespace SabaijaiMic
             if (hiddenStart && !IsHandleCreated) { CreateHandle(); value = false; hiddenStart = false; }
             base.SetVisibleCore(value);
         }
-        void ShowMe() { Show(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; WindowState = FormWindowState.Normal; Activate(); BringToFront(); eng.CheckUpdateSoon(); }
+        // v2.6: เปิดหน้าต่างกลับให้แน่นอน — ตั้งเป็นปกติก่อนแสดง (ไม่ให้ Windows ส่ง "ย่ออยู่" มาจนโปรแกรมซ่อนตัวเองซ้ำ) + ยกเลิกตัวจับเวลาซ่อนที่ค้าง
+        bool showing;
+        void ShowMe()
+        {
+            showing = true;
+            try
+            {
+                if (hideTimer != null) hideTimer.Stop();
+                if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+                Show(); WindowState = FormWindowState.Normal;
+                if (Visible == false) Visible = true;
+                Activate(); BringToFront();
+                TopMost = true; TopMost = false; // ขึ้นหน้าสุดแม้ Windows กันไม่ให้โปรแกรมเบื้องหลังแย่งหน้าจอ
+            }
+            finally { showing = false; }
+            eng.CheckUpdateSoon();
+        }
         protected override void OnActivated(EventArgs e) { base.OnActivated(e); if (eng != null) eng.CheckUpdateSoon(); }
         protected override void OnKeyDown(KeyEventArgs e)
         {
@@ -415,12 +431,15 @@ namespace SabaijaiMic
         }
 
         // กด X หรือ ย่อ (_) = ย่อหน้าต่างลงไปซ่อนที่ไอคอนมุมขวาล่าง (โปรแกรมยังทำงาน) · ปิดจริงได้ที่คลิกขวาไอคอน
-        bool toldHidden;
+        bool toldHidden; System.Windows.Forms.Timer hideTimer;
         void HideToTray()
         {
+            if (showing) return;
             if (WindowState != FormWindowState.Minimized) WindowState = FormWindowState.Minimized; // ให้เห็นหน้าต่างหดลง
+            if (hideTimer != null) hideTimer.Stop();
             var t = new System.Windows.Forms.Timer { Interval = 300 };
-            t.Tick += (s, e) => { t.Stop(); t.Dispose(); Hide(); };
+            hideTimer = t;
+            t.Tick += (s, e) => { t.Stop(); t.Dispose(); if (hideTimer == t) hideTimer = null; if (WindowState == FormWindowState.Minimized) Hide(); }; // ถ้าระหว่างนั้นเปิดกลับแล้ว ไม่ซ่อน
             t.Start();
             if (!toldHidden) { toldHidden = true; tray.ShowBalloonTip(4000, Program.AppName, T("ซ่อนไว้ที่ไอคอนไมค์มุมขวาล่าง — ยังทำงานอยู่ มือถือต่อได้ตามปกติ", "Hidden in the corner of the taskbar — still running, phones can connect"), ToolTipIcon.Info); }
         }
@@ -433,7 +452,7 @@ namespace SabaijaiMic
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
-            if (WindowState == FormWindowState.Minimized && Visible && tray != null) HideToTray();
+            if (WindowState == FormWindowState.Minimized && Visible && tray != null && !showing) HideToTray();
         }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {

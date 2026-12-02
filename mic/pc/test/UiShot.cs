@@ -33,6 +33,16 @@ class UiShot {
     f.Show(); f.WindowState = FormWindowState.Normal; Pump(800, -1);
     Console.WriteLine((f.Visible && f.WindowState == FormWindowState.Normal ? "PASS" : "FAIL") + " can show again");
     Shot("ui_5_after_reopen.png");
+    // v2.6: เปิดกลับด้วยทางจริง (คลิกไอคอนมุมขวาล่าง / เปิดโปรแกรมซ้ำ = ShowMe) หลังซ่อนด้วยปุ่มย่อ และหลังกด X
+    var showMe = typeof(MainForm).GetMethod("ShowMe", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+    SendMessage(f.Handle, 0x0112, (IntPtr)0xF020, IntPtr.Zero); Pump(1500, -1);
+    showMe.Invoke(f, null); Pump(2000, -1);
+    Console.WriteLine((f.Visible && f.WindowState == FormWindowState.Normal ? "PASS" : "FAIL") + " tray click / second launch shows window after minimize (visible=" + f.Visible + " state=" + f.WindowState + ")");
+    f.Close(); Pump(1500, -1);
+    showMe.Invoke(f, null); Pump(2000, -1);
+    Console.WriteLine((f.Visible && f.WindowState == FormWindowState.Normal ? "PASS" : "FAIL") + " tray click / second launch shows window after X (visible=" + f.Visible + " state=" + f.WindowState + ")");
+    SendMessage(f.Handle, 0x0112, (IntPtr)0xF020, IntPtr.Zero); Pump(100, -1); showMe.Invoke(f, null); Pump(2000, -1);
+    Console.WriteLine((f.Visible && f.WindowState == FormWindowState.Normal ? "PASS" : "FAIL") + " show right after minimize is not hidden again by the old timer (visible=" + f.Visible + ")");
     Click("updBtn"); Pump(1500, -1); Shot("ui_6_check_update.png");
     // v2.0: โหมดมืด + ภาษาอังกฤษ
     f.SetLook("dark", "th"); f.Eng.Active = s; Pump(2500, 0.5f); Shot("ui_7_dark_receiving.png");
