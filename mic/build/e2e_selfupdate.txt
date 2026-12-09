@@ -1,5 +1,5 @@
 before: versionName=2.8
 SELFUPDATE-SILENT PASS
 mic service before: 3
-mic service after: 3
-RESUME-AFTER-UPDATE started-by-itself
+mic service after: 0
+RESUME-AFTER-UPDATE PASS (notification)

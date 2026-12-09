@@ -30,12 +30,12 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:processDebugManifestForPackage
 > Task :app:writeDebugAppMetadata UP-TO-DATE
 > Task :app:writeDebugSigningConfigVersions UP-TO-DATE
 > Task :othermic:preBuild UP-TO-DATE
 > Task :othermic:preDebugBuild UP-TO-DATE
 > Task :othermic:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:processDebugManifestForPackage
 > Task :othermic:checkKotlinGradlePluginConfigurationErrors
 > Task :othermic:checkDebugAarMetadata UP-TO-DATE
 > Task :othermic:generateDebugResValues UP-TO-DATE
@@ -78,13 +78,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:createDebugApkListingFileRedirect UP-TO-DATE
 > Task :othermic:assembleDebug UP-TO-DATE
 > Task :app:preDebugAndroidTestBuild SKIPPED
-> Task :app:checkDebugAndroidTestAarMetadata
-> Task :app:generateDebugAndroidTestResValues
-> Task :app:mapDebugAndroidTestSourceSetPaths
-> Task :app:generateDebugAndroidTestResources
-> Task :app:mergeDebugAndroidTestResources
 > Task :app:processDebugResources
-> Task :app:processDebugAndroidTestManifest
+> Task :app:checkDebugAndroidTestAarMetadata
 > Task :app:compileDebugKotlin UP-TO-DATE
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebug UP-TO-DATE
@@ -92,7 +87,12 @@ Daemon will be stopped at the end of the build
 > Task :app:processDebugJavaRes UP-TO-DATE
 > Task :app:mergeDebugJavaResource UP-TO-DATE
 > Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :app:generateDebugAndroidTestResValues
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:generateDebugAndroidTestResources
 > Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:processDebugAndroidTestManifest
 > Task :app:javaPreCompileDebugAndroidTest
 > Task :app:mergeDebugAndroidTestShaders
 > Task :app:compileDebugAndroidTestShaders NO-SOURCE
@@ -100,14 +100,14 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDebugAndroidTestAssets
 > Task :app:compressDebugAndroidTestAssets
 > Task :app:desugarDebugAndroidTestFileDependencies
-> Task :app:mergeDebugAndroidTestJniLibFolders
 > Task :app:checkDebugAndroidTestDuplicateClasses
-> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:mergeDebugAndroidTestJniLibFolders
 > Task :app:processDebugAndroidTestResources
 > Task :app:mergeLibDexDebugAndroidTest
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebugAndroidTest
 > Task :app:writeDebugAndroidTestSigningConfigVersions
@@ -131,16 +131,16 @@ Daemon will be stopped at the end of the build
 > Task :othermic:desugarDebugAndroidTestFileDependencies
 > Task :app:mergeExtDexDebugAndroidTest
 > Task :othermic:dexBuilderDebugAndroidTest
-> Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
 > Task :othermic:mergeDebugAndroidTestGlobalSynthetics
+> Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
 > Task :othermic:checkDebugAndroidTestDuplicateClasses
 > Task :othermic:mergeDebugAndroidTestJniLibFolders
 > Task :othermic:mergeExtDexDebugAndroidTest
 > Task :othermic:mergeLibDexDebugAndroidTest
 > Task :othermic:mergeDebugAndroidTestNativeLibs NO-SOURCE
-> Task :othermic:mergeProjectDexDebugAndroidTest
 > Task :othermic:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :othermic:mergeDebugAndroidTestJavaResource
+> Task :othermic:mergeProjectDexDebugAndroidTest
 > Task :othermic:validateSigningDebugAndroidTest
 > Task :othermic:writeDebugAndroidTestSigningConfigVersions
 > Task :othermic:packageDebugAndroidTest
@@ -156,7 +156,7 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796813597774.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796814624470.json
 
-BUILD SUCCESSFUL in 22s
+BUILD SUCCESSFUL in 14s
 122 actionable tasks: 61 executed, 61 up-to-date
