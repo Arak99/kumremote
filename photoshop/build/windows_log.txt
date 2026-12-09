@@ -31,24 +31,30 @@ PASS temp file removed when not dropped on Photoshop
 PASS update from URL → installer exit 0: {"id":23,"exit":0,"ok":true}
 PASS update refuses other websites
 --- fake Photoshop log ---
-13:01:30.589 START pid=6500
-13:02:02.969 ARG:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big.jpg
-13:02:03.096 ARG:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big (2).jpg
+13:07:55.095 START pid=9984
+13:08:23.363 ARG:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big.jpg
+13:08:23.467 ARG:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big (2).jpg
 
 
 15 pass, 5 fail
 == host log ==
-2026-12-09 13:01:34.422  install v2.0
-2026-12-09 13:02:02.804  host start v2.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
-2026-12-09 13:02:02.940  saveOpen C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big.jpg
-2026-12-09 13:02:03.059  saveOpen C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big (2).jpg
-2026-12-09 13:02:03.069  open ERR System.ArgumentException: not an image file
+2026-12-09 13:07:58.936  install v2.0
+2026-12-09 13:08:23.193  host start v2.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
+2026-12-09 13:08:23.339  saveOpen C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big.jpg
+2026-12-09 13:08:23.439  saveOpen C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big (2).jpg
+2026-12-09 13:08:23.447  open ERR System.ArgumentException: not an image file
    at OpenInPs.Host.CheckImage(String path)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 13:02:33.940  install v2.0 (update)
-2026-12-09 13:02:33.947  update to 2.0 exit 0
-2026-12-09 13:02:33.950  update ERR System.ArgumentException: bad update url
+2026-12-09 13:08:23.991  dragStart scope=all source=WindowsTerminal (CASCADIA_HOSTING_WINDOW_CLASS)
+2026-12-09 13:08:24.026  dragEnd effect=none under=WindowsTerminal (CASCADIA_HOSTING_WINDOW_CLASS) source=WindowsTerminal → skip
+2026-12-09 13:08:44.193  dragStart scope=all source=WindowsTerminal (CASCADIA_HOSTING_WINDOW_CLASS)
+2026-12-09 13:08:44.201  dragEnd effect=none under=WindowsTerminal (CASCADIA_HOSTING_WINDOW_CLASS) source=WindowsTerminal → skip
+2026-12-09 13:08:54.322  dragStart scope=ps source=WindowsTerminal (CASCADIA_HOSTING_WINDOW_CLASS)
+2026-12-09 13:08:54.334  dragEnd effect=none under=WindowsTerminal (CASCADIA_HOSTING_WINDOW_CLASS) source=WindowsTerminal → skip
+2026-12-09 13:08:54.416  install v2.0 (update)
+2026-12-09 13:08:54.422  update to 2.0 exit 0
+2026-12-09 13:08:54.423  update ERR System.ArgumentException: bad update url
    at OpenInPs.Host.Update(String url, String ver, Dictionary`2 r)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
@@ -58,79 +64,104 @@ PASS extension talks to installed helper: {"id":2,"version":"2.0","ps":{"found":
 drag #a from 178,207 → 830,340
 PASS baseline: Chrome's own drag is rejected (virtual file) — DragContext|DragImageBits|chromium/x-renderer-taint|FileGroupDescriptorW|FileContents|text/x-moz-url|UniformResourceLocatorW|UniformResourceLocator|System.Strin
 drag #a from 178,207 → 830,340
-PASS REAL DRAG: Chrome → fake Photoshop got the original big.jpg as a real file: C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130249_big.jpg
+PASS REAL DRAG: Chrome → fake Photoshop got the original big.jpg as a real file: C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130908_big.jpg
 drag #b from 178,417 → 830,340
-PASS REAL DRAG webp → PNG file: C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130253_only.png
+PASS REAL DRAG webp → PNG file: C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130913_only.png
 PASS drag inside the page still works and sends nothing to Photoshop
-ps=393682 chrome=590356
+ps=655398 chrome=131676
 
 PASS Photoshop under Chrome: dropping on the page still goes to the page
-PASS Photoshop partly covered: dropping on its visible part works: C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130304_big.jpg
+PASS Photoshop partly covered: dropping on its visible part works: C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130923_big.jpg
 drag #a from 178,207 → 830,340
-PASS drag to a folder (Explorer) → original big.jpg in the folder: web_130313_big.jpg
+PASS drag to a folder (Explorer) → original big.jpg in the folder: web_130931_big.jpg
 PASS no duplicate copy kept in Downloads after dropping into a folder
 drag #a from 178,207 → 830,340
 PASS scope "Photoshop only": folder gets Chrome's own file (not ours): small.webp
 drag #a from 178,207 → 830,340
-FAIL text-only program gets the link to the largest image: null
+PASS text-only program gets the link to the largest image: http://127.0.0.1:8933/big.jpg
 FAIL drop into another site's upload box (files only, cross-origin frame) → original file: null
+DBG source page: ["dragstart types=text/uri-list,text/html,application/x-dragoriginal,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragover types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragover types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragover types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragover types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragend types=text/uri-list,text/html,application/x-dragoriginal,Files prevented=false trusted=true effect=none"]
+DBG upload frame: []
+DBG host log:
+2026-12-09 13:09:47.895  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130945_big.jpg → Notes (Notes)
+2026-12-09 13:09:47.911  drop: press at {X=831,Y=340}
+2026-12-09 13:09:48.067  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130945_big.jpg effect=None
+2026-12-09 13:09:48.095  drop: press at {X=831,Y=340}
+2026-12-09 13:09:48.242  dropped text effect=Copy
+2026-12-09 13:09:49.535  dragStart scope=all source=chrome (Chrome_WidgetWin_1)
+2026-12-09 13:09:51.890  dragEnd effect=none under=chrome (Chrome_WidgetWin_1) source=chrome → skip
+
+FAIL drop into an upload box in another Chrome window (like GitHub) → original file: null
+DBG source page: ["dragstart types=text/uri-list,text/html,application/x-dragoriginal,Files prevented=false trusted=true","dragstart types=text/uri-list,text/html,application/x-dragoriginal,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragover types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragover types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragover types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragenter types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragover types=text/plain,text/uri-list,text/html,application/x-dragoriginal,chromium/x-drag-id,Files prevented=false trusted=true","dragend types=text/uri-list,text/html,application/x-dragoriginal,Files prevented=false trusted=true effect=copy","dragend types=text/uri-list,text/html,application/x-dragoriginal,Files prevented=false trusted=true effect=copy"]
+DBG other window: []
+DBG host log:
+2026-12-09 13:10:04.724  dragStart scope=all source=chrome (Chrome_WidgetWin_1)
+2026-12-09 13:10:07.004  drop on sheet at {X=831,Y=340} ready=True
+2026-12-09 13:10:07.111  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_131004_big.jpg → WindowsTerminal (Windows Terminal Host)
+2026-12-09 13:10:07.141  drop: press at {X=831,Y=340}
+2026-12-09 13:10:07.300  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_131004_big.jpg effect=None
+2026-12-09 13:10:07.343  drop: press at {X=831,Y=340}
+2026-12-09 13:10:07.503  dropped text effect=None
+
 PASS recent list has the dragged images
 --- fake Photoshop log ---
-13:01:30.589 START pid=6500
-13:02:02.969 ARG:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big.jpg
-13:02:03.096 ARG:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big (2).jpg
-13:02:41.878 ENTER-REJECT DragContext|DragImageBits|chromium/x-renderer-taint|FileGroupDescriptorW|FileContents|text/x-moz-url|UniformResourceLocatorW|UniformResourceLocator|System.String|UnicodeText|Text|HTML Format|text/html|Chromium Web Custom MIME Data Format
-13:02:49.407 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
-13:02:49.411 HDROP:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130249_big.jpg at 831,340
-13:02:53.808 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
-13:02:53.913 HDROP:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130253_only.png at 831,340
-13:03:07.334 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
-13:03:07.455 HDROP:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130304_big.jpg at 721,400
-13:03:30.067 ARG:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130327_big.jpg
+13:07:55.095 START pid=9984
+13:08:23.363 ARG:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big.jpg
+13:08:23.467 ARG:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big (2).jpg
+13:09:01.603 ENTER-REJECT DragContext|DragImageBits|chromium/x-renderer-taint|FileGroupDescriptorW|FileContents|text/x-moz-url|UniformResourceLocatorW|UniformResourceLocator|System.String|UnicodeText|Text|HTML Format|text/html|Chromium Web Custom MIME Data Format
+13:09:08.945 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+13:09:08.947 HDROP:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130908_big.jpg at 831,340
+13:09:13.245 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+13:09:13.351 HDROP:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130913_only.png at 831,340
+13:09:26.220 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+13:09:26.328 HDROP:C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130923_big.jpg at 721,400
 
 
-12 pass, 2 fail
+13 pass, 2 fail
 == host log ==
-2026-12-09 13:01:34.422  install v2.0
-2026-12-09 13:02:02.804  host start v2.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
-2026-12-09 13:02:02.940  saveOpen C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big.jpg
-2026-12-09 13:02:03.059  saveOpen C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_120000_big (2).jpg
-2026-12-09 13:02:03.069  open ERR System.ArgumentException: not an image file
-   at OpenInPs.Host.CheckImage(String path)
-   at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
-   at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 13:02:33.940  install v2.0 (update)
-2026-12-09 13:02:33.947  update to 2.0 exit 0
-2026-12-09 13:02:33.950  update ERR System.ArgumentException: bad update url
-   at OpenInPs.Host.Update(String url, String ver, Dictionary`2 r)
-   at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
-   at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 13:02:37.655  host start v2.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/ --parent-window=0
-2026-12-09 13:02:48.908  drop on sheet at {X=831,Y=340} ready=False
-2026-12-09 13:02:49.175  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130249_big.jpg → Photoshop (Adobe Photoshop 2027)
-2026-12-09 13:02:49.220  drop: press at {X=831,Y=340}
-2026-12-09 13:02:49.432  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130249_big.jpg effect=Copy
-2026-12-09 13:02:53.469  drop on sheet at {X=831,Y=340} ready=False
-2026-12-09 13:02:53.748  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130253_only.png → Photoshop (Adobe Photoshop 2027)
-2026-12-09 13:02:53.774  drop: press at {X=831,Y=340}
-2026-12-09 13:02:53.921  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130253_only.png effect=Copy
-2026-12-09 13:03:07.185  drop on sheet at {X=721,Y=400} ready=True
-2026-12-09 13:03:07.280  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130304_big.jpg → Photoshop (Adobe Photoshop 2027)
-2026-12-09 13:03:07.306  drop: press at {X=721,Y=400}
-2026-12-09 13:03:07.463  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130304_big.jpg effect=Copy
-2026-12-09 13:03:15.298  drop on sheet at {X=831,Y=340} ready=True
-2026-12-09 13:03:15.411  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130313_big.jpg → explorer (droptest) folder=C:\droptest
-2026-12-09 13:03:15.428  drop: press at {X=831,Y=340}
-2026-12-09 13:03:15.861  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130313_big.jpg effect=Copy
-2026-12-09 13:03:17.365  removed duplicate C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130313_big.jpg (now at C:\droptest\web_130313_big.jpg)
-2026-12-09 13:03:29.738  drop on sheet at {X=831,Y=340} ready=True
-2026-12-09 13:03:29.837  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130327_big.jpg → Photoshop (Adobe Photoshop 2027)
-2026-12-09 13:03:29.876  drop: press at {X=831,Y=340}
-2026-12-09 13:03:30.026  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130327_big.jpg effect=None
-2026-12-09 13:03:54.422  host exit
+2026-12-09 13:09:08.962  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130908_big.jpg effect=Copy
+2026-12-09 13:09:10.550  dragStart scope=all source=chrome (Chrome_WidgetWin_1)
+2026-12-09 13:09:12.959  drop on sheet at {X=831,Y=340} ready=False
+2026-12-09 13:09:13.200  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130913_only.png → Photoshop (Adobe Photoshop 2027)
+2026-12-09 13:09:13.207  drop: press at {X=831,Y=340}
+2026-12-09 13:09:13.356  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130913_only.png effect=Copy
+2026-12-09 13:09:13.960  dragStart scope=all source=chrome (Chrome_WidgetWin_1)
+2026-12-09 13:09:16.276  dragEnd effect=copy under=chrome (Chrome_WidgetWin_1) source=chrome → skip
+2026-12-09 13:09:19.255  dragStart scope=all source=chrome (Chrome_WidgetWin_1)
+2026-12-09 13:09:21.527  dragEnd effect=copy under=chrome (Chrome_WidgetWin_1) source=chrome → skip
+2026-12-09 13:09:23.833  dragStart scope=all source=chrome (Chrome_WidgetWin_1)
+2026-12-09 13:09:26.036  drop on sheet at {X=721,Y=400} ready=True
+2026-12-09 13:09:26.145  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130923_big.jpg → Photoshop (Adobe Photoshop 2027)
+2026-12-09 13:09:26.173  drop: press at {X=721,Y=400}
+2026-12-09 13:09:26.332  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130923_big.jpg effect=Copy
+2026-12-09 13:09:31.082  dragStart scope=all source=chrome (Chrome_WidgetWin_1)
+2026-12-09 13:09:33.333  drop on sheet at {X=831,Y=340} ready=True
+2026-12-09 13:09:33.449  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130931_big.jpg → explorer (droptest) folder=C:\droptest
+2026-12-09 13:09:33.458  drop: press at {X=831,Y=340}
+2026-12-09 13:09:33.815  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130931_big.jpg effect=Copy
+2026-12-09 13:09:35.330  removed duplicate C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130931_big.jpg (now at C:\droptest\web_130931_big.jpg)
+2026-12-09 13:09:38.990  dragStart scope=ps source=chrome (Chrome_WidgetWin_1)
+2026-12-09 13:09:41.323  dragEnd effect=link under=explorer (CabinetWClass) source=chrome → skip
+2026-12-09 13:09:45.476  dragStart scope=all source=chrome (Chrome_WidgetWin_1)
+2026-12-09 13:09:47.786  drop on sheet at {X=831,Y=340} ready=True
+2026-12-09 13:09:47.895  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130945_big.jpg → Notes (Notes)
+2026-12-09 13:09:47.911  drop: press at {X=831,Y=340}
+2026-12-09 13:09:48.067  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_130945_big.jpg effect=None
+2026-12-09 13:09:48.095  drop: press at {X=831,Y=340}
+2026-12-09 13:09:48.242  dropped text effect=Copy
+2026-12-09 13:09:49.535  dragStart scope=all source=chrome (Chrome_WidgetWin_1)
+2026-12-09 13:09:51.890  dragEnd effect=none under=chrome (Chrome_WidgetWin_1) source=chrome → skip
+2026-12-09 13:10:04.724  dragStart scope=all source=chrome (Chrome_WidgetWin_1)
+2026-12-09 13:10:07.004  drop on sheet at {X=831,Y=340} ready=True
+2026-12-09 13:10:07.111  deliver C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_131004_big.jpg → WindowsTerminal (Windows Terminal Host)
+2026-12-09 13:10:07.141  drop: press at {X=831,Y=340}
+2026-12-09 13:10:07.300  dropped C:\Users\runneradmin\Downloads\รูปต้นฉบับจากเว็บ\2026-12-09\web_131004_big.jpg effect=None
+2026-12-09 13:10:07.343  drop: press at {X=831,Y=340}
+2026-12-09 13:10:07.503  dropped text effect=None
+2026-12-09 13:10:17.608  host exit
 == uninstall ==
 PASS registry removed
 PASS Installed apps entry removed
 PASS install folder removed
 PASS saved images kept after uninstall
-TOTAL: 36 pass, 7 fail
+TOTAL: 37 pass, 7 fail
