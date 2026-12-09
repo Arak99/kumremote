@@ -38,6 +38,7 @@ class MainActivity : Activity() {
         /** ใช้ในชุดทดสอบเท่านั้น: หน้าจอที่เปิดอยู่ */
         @Volatile var current: MainActivity? = null
     }
+    fun isVisibleNow() = visible
     /** ใช้ในชุดทดสอบ: ตำแหน่งเลื่อน และสั่งเปลี่ยนภาษาแบบเดียวกับกดปุ่ม */
     fun scrollYForTest() = scroller?.scrollY ?: -1
     fun setLangForTest(l: String) { store.lang = l; rebuild() }
@@ -52,7 +53,8 @@ class MainActivity : Activity() {
     private lateinit var statusT: TextView; private lateinit var detailT: TextView
     private lateinit var muteBtn: TextView
     private lateinit var pcBox: LinearLayout
-    private lateinit var updBox: LinearLayout; private lateinit var updT: TextView
+    private lateinit var updBox: LinearLayout; private lateinit var updT: TextView; private lateinit var updBtnT: TextView
+    private var askedInstallPerm = false
     private lateinit var usbHelp: TextView; private lateinit var updCheckT: TextView
     private var visible = false; private var pendingStart = false; private var lastUpdCheck = 0L
     @Volatile private var near: List<Net.Found> = emptyList()
@@ -71,6 +73,13 @@ class MainActivity : Activity() {
         super.onCreate(b)
         store = Store(this)
         build()
+        Updater.schedule(this)
+        handleIntent(intent)
+    }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); handleIntent(i) }
+    /** v2.8: แตะแจ้งเตือน "เปิดไมค์ต่อ" หลังอัปเดต */
+    private fun handleIntent(i: Intent?) {
+        if (i?.getBooleanExtra("startMic", false) == true) { i.removeExtra("startMic"); if (!MicState.running) onMain() }
     }
 
     private fun tv(s: String, size: Float, color: Int = Ui.ink, weight: Int = 400) = TextView(this).apply {
@@ -122,10 +131,11 @@ class MainActivity : Activity() {
         updBox = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE
             setPadding(dp(14), dp(6), dp(6), dp(6)); background = rounded(Ui.accentSoft, 14); layoutParams = lp().apply { bottomMargin = dp(10) }
-            setOnClickListener { openPage() }
+            setOnClickListener { updateNow() }
         }
         updT = tv("", 13.5f, Ui.ink, 500); updBox.addView(updT, flex())
-        updBox.addView(tv(t("โหลดเลย", "Download"), 13.5f, Ui.accent, 600).apply { setPadding(dp(12), dp(10), dp(12), dp(10)) })
+        updBtnT = tv(t("อัปเดตเลย", "Update now"), 13.5f, Ui.accent, 600).apply { setPadding(dp(12), dp(10), dp(12), dp(10)) }
+        updBox.addView(updBtnT)
         root.addView(updBox)
 
         // การ์ดสถานะสีเขียวเข้ม + ปุ่มไมค์
@@ -251,6 +261,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume(); visible = true; current = this
         if (look() != builtWith) build()   // เปลี่ยนโหมดมืดของมือถือ/ภาษา ระหว่างที่แอปอยู่เบื้องหลัง
+        // v2.8: กลับมาจากหน้า "อนุญาตให้ติดตั้งแอป" → ได้สิทธิ์แล้ว อัปเดตต่อเลย
+        if (askedInstallPerm) { askedInstallPerm = false; if (Updater.canInstall(this)) { Toast.makeText(this, t("✓ ตั้งแล้ว ต่อไปแอปอัปเดตตัวเอง — กำลังอัปเดต…", "✓ Done — the app now updates itself. Updating…"), Toast.LENGTH_LONG).show(); runUpdate(now = true) } }
         tick(); nearLoop(); checkUpdate()
     }
     override fun onPause() { super.onPause(); visible = false }
@@ -270,6 +282,7 @@ class MainActivity : Activity() {
             pc == null -> { st = t("เพิ่มคอมก่อนเริ่มใช้", "Add a computer to start"); det = t("1. เปิดโปรแกรม PhoneMic บนคอม\n2. แตะปุ่มไมค์ หรือ \"+ เพิ่มคอม\"", "1. Open PhoneMic on the computer\n2. Tap the mic or \"+ Add computer\""); fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
             else -> { st = t("แตะเพื่อเปิดไมค์", "Tap to turn on the mic"); det = t("จะส่งเสียงไปที่ ${pc.name}", "Sends your voice to ${pc.name}"); fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
         }
+        tickUpdate()
         put(statusT, st); if (statusT.currentTextColor != title) statusT.setTextColor(title)
         put(detailT, det)  // v2.1: สูง 2 บรรทัดเสมอ การ์ดไม่ยืดหด
         micBtn.fill = fill; micBtn.iconColor = icon
@@ -375,32 +388,63 @@ class MainActivity : Activity() {
     }
 
     /** ถามหน้าเว็บว่ามีเวอร์ชันใหม่ไหม (ไม่เกินชั่วโมงละครั้ง) */
+    // ---------- อัปเดตแอป (v2.8: โหลด + ติดตั้งเอง) ----------
     private fun checkUpdate(manual: Boolean = false) {
         if (!manual && System.currentTimeMillis() - lastUpdCheck < 3600_000) return
         lastUpdCheck = System.currentTimeMillis()
         if (manual) updCheckT.text = t("กำลังเช็ก…", "Checking…")
         Thread {
-            var v: String? = null
-            try {
-                Net.http.newCall(okhttp3.Request.Builder().url("https://arak99.github.io/kumremote/mic/version.json?t=" + System.currentTimeMillis()).build()).execute().use { r ->
-                    v = JSONObject(r.body?.string() ?: "{}").optString("android")
-                }
-            } catch (_: Exception) {}
+            val r = Updater.run(this, now = false, fromUi = true)
             h.post {
-                val nv = v
-                if (nv != null && newer(nv, Proto.VERSION)) { updT.text = t("มีเวอร์ชันใหม่ v$nv (เครื่องนี้ v${Proto.VERSION})", "New version v$nv available (this phone: v${Proto.VERSION})"); updBox.visibility = View.VISIBLE }
+                tickUpdate()
                 if (manual) {
                     updCheckT.text = t("เช็กอัปเดต", "Check for updates")
-                    Toast.makeText(this, when { nv == null -> t("เช็กไม่ได้ — ไม่มีเน็ต", "Couldn't check — no internet"); newer(nv, Proto.VERSION) -> t("มีรุ่นใหม่ v$nv — กดแถบสีเขียวด้านบน", "New version v$nv — tap the green bar at the top"); else -> t("✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})", "✓ You have the latest version (v${Proto.VERSION})") }, Toast.LENGTH_LONG).show()
+                    val nv = Updater.newVer
+                    Toast.makeText(this, when (r) {
+                        Updater.R.NO_NET -> t("เช็กไม่ได้ — ไม่มีเน็ต", "Couldn't check — no internet")
+                        Updater.R.LATEST -> t("✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})", "✓ You have the latest version (v${Proto.VERSION})")
+                        Updater.R.WAIT_MIC -> t("มีรุ่นใหม่ v$nv — จะอัปเดตเองตอนหยุดไมค์ หรือกดแถบด้านบน", "New version v$nv — updates when the mic stops, or tap the bar at the top")
+                        Updater.R.NEED_PERMISSION -> t("มีรุ่นใหม่ v$nv — กดแถบด้านบนเพื่ออัปเดต", "New version v$nv — tap the bar at the top")
+                        Updater.R.INSTALLING, Updater.R.BUSY -> t("กำลังอัปเดตเป็น v$nv…", "Updating to v$nv…")
+                        Updater.R.FAILED -> Updater.state
+                    }, Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
     }
-    private fun newer(a: String, b: String): Boolean {
-        val x = a.split(".").map { it.toIntOrNull() ?: 0 }; val y = b.split(".").map { it.toIntOrNull() ?: 0 }
-        for (i in 0 until maxOf(x.size, y.size)) { val p = x.getOrElse(i) { 0 }; val q = y.getOrElse(i) { 0 }; if (p != q) return p > q }
-        return false
+    /** แถบอัปเดตด้านบน: บอกสถานะจริง (มีรุ่นใหม่ / กำลังโหลด xx% / กำลังติดตั้ง / รอหยุดไมค์ / ไม่สำเร็จ) */
+    private fun tickUpdate() {
+        val nv = Updater.newVer
+        updBox.visibility = if (nv != null) View.VISIBLE else View.GONE
+        if (nv == null) return
+        put(updT, Updater.state.ifEmpty { t("มีเวอร์ชันใหม่ v$nv (เครื่องนี้ v${Proto.VERSION})", "New version v$nv (this phone: v${Proto.VERSION})") })
+        updBtnT.visibility = if (Updater.busy) View.GONE else View.VISIBLE
     }
+    private fun updateNow() {
+        if (Updater.busy) return
+        if (!Updater.canInstall(this)) {
+            AlertDialog.Builder(this).setTitle(t("ให้ PhoneMic อัปเดตตัวเอง", "Let PhoneMic update itself"))
+                .setMessage(t("ทำครั้งเดียว: หน้าถัดไปให้เปิดสวิตช์ \"อนุญาตจากแหล่งนี้\" แล้วกดย้อนกลับ\n\nจากนั้นแอปจะอัปเดตเองเงียบๆ ทุกครั้งที่มีรุ่นใหม่ (ไม่อัปเดตระหว่างที่ไมค์กำลังส่งเสียง)",
+                              "Once only: on the next screen turn on \"Allow from this source\", then go back.\n\nAfter that the app updates itself quietly whenever there's a new version (never while the mic is sending)."))
+                .setPositiveButton(t("ไปเปิดสวิตช์", "Open the setting")) { _, _ ->
+                    askedInstallPerm = true
+                    try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
+                    catch (_: Exception) { askedInstallPerm = false; openPage() }
+                }
+                .setNeutralButton(t("โหลดจากเว็บแทน", "Download from the website")) { _, _ -> openPage() }
+                .setNegativeButton(t("ไว้ก่อน", "Not now"), null).show()
+            return
+        }
+        if (MicState.running) {
+            AlertDialog.Builder(this).setTitle(t("อัปเดตตอนนี้?", "Update now?"))
+                .setMessage(t("ไมค์จะเงียบประมาณ 10–20 วิ ระหว่างติดตั้ง แล้วเปิดต่อให้เอง\n(ถ้าไม่รีบ ปล่อยไว้ได้ — หยุดไมค์เมื่อไหร่ แอปอัปเดตเอง)", "The mic goes quiet for about 10–20 s while installing, then comes back by itself.\n(No rush? Leave it — the app updates itself when you stop the mic.)"))
+                .setPositiveButton(t("อัปเดตเลย", "Update now")) { _, _ -> runUpdate(now = true) }
+                .setNegativeButton(t("ไว้ตอนหยุดไมค์", "When the mic stops"), null).show()
+            return
+        }
+        runUpdate(now = true)
+    }
+    private fun runUpdate(now: Boolean) { Thread { Updater.run(this, now = now, fromUi = true); h.post { tickUpdate() } }.start(); h.postDelayed({ tickUpdate() }, 300) }
     private fun nearLoop() {
         if (!visible) return
         Thread { val r = Net.discover(800); near = r; h.postDelayed({ nearLoop() }, 3000) }.start()

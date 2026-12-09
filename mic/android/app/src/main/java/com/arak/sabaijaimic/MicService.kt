@@ -447,6 +447,7 @@ class MicService : Service() {
                 .setContentIntent(PendingIntent.getActivity(this, 3, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
         } catch (_: Exception) {}
         stopSelf()
+        Updater.afterMicStop(applicationContext) // v2.8: มีรุ่นใหม่ค้างอยู่ → อัปเดตตอนนี้ (ไมค์ไม่ได้ใช้แล้ว)
     }
 
     override fun onDestroy() { if (!stopping) shutdown(null); super.onDestroy() }

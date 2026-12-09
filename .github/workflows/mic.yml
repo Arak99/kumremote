@@ -148,6 +148,14 @@ jobs:
           nohup mono fakepc.exe /tmp/fakepc 900 > out/e2e_fakepc_log.txt 2>&1 &
           nohup node mic/pc/test/fake_pc_relay.mjs kkkkkkkkkkkkkkkk0123456789abcdef 900 > out/e2e_fakepc_relay_log.txt 2>&1 &
           for i in $(seq 1 30); do [ -s /tmp/fakepc/code.txt ] && break; sleep 1; done; echo "code=$(cat /tmp/fakepc/code.txt)"
+          # v2.8 ทดสอบอัปเดตตัวเอง: สร้างรุ่น "ใหม่กว่า" 2 ตัว แล้วตั้งเว็บจำลองบนเครื่องนี้ (มือถือจำลองเห็นเป็น 10.0.2.2)
+          gradle -p mic/android --no-daemon assembleDebug -Pvc=99 -Pvn=9.9 > out/e2e_gradle_next_log.txt 2>&1
+          mkdir -p /tmp/upd1 /tmp/upd2; cp mic/android/app/build/outputs/apk/debug/app-debug.apk /tmp/upd1/PhoneMic_v9.9.apk; echo '{"android":"9.9","pc":"9.9"}' > /tmp/upd1/version.json
+          gradle -p mic/android --no-daemon assembleDebug -Pvc=100 -Pvn=9.10 >> out/e2e_gradle_next_log.txt 2>&1
+          cp mic/android/app/build/outputs/apk/debug/app-debug.apk /tmp/upd2/PhoneMic_v9.10.apk; echo '{"android":"9.10","pc":"9.10"}' > /tmp/upd2/version.json
+          ls -la /tmp/upd1 /tmp/upd2
+          nohup python3 -m http.server 8765 -d /tmp/upd1 > out/e2e_updsrv1_log.txt 2>&1 &
+          nohup python3 -m http.server 8766 -d /tmp/upd2 > out/e2e_updsrv2_log.txt 2>&1 &
           gradle -p mic/android --no-daemon assembleDebug assembleDebugAndroidTest > out/e2e_gradle_log.txt 2>&1
       - name: emulator test
         uses: reactivecircus/android-emulator-runner@v2

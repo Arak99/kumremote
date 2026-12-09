@@ -65,4 +65,14 @@ class Store(ctx: Context) {
     var gainPct: Int
         get() = sp.getInt("gain", 100)
         set(v) { sp.edit().putInt("gain", v).apply() }
+    /** v2.8 อัปเดตตัวเอง: กำลังติดตั้งรุ่นไหน / อัปเดตเสร็จแล้วเปิดไมค์ต่อไหม / ขอสิทธิ์รุ่นไหนไปแล้ว (เขียนทันที เพราะแอปจะถูกปิดตอนติดตั้ง) */
+    var updatingTo: String?
+        get() = sp.getString("updTo", null)
+        set(v) { sp.edit().putString("updTo", v).commit() }
+    var resumeMic: Boolean
+        get() = sp.getBoolean("resumeMic", false)
+        set(v) { sp.edit().putBoolean("resumeMic", v).commit() }
+    var askedPermFor: String?
+        get() = sp.getString("askedPerm", null)
+        set(v) { sp.edit().putString("askedPerm", v).apply() }
 }
