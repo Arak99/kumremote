@@ -10,6 +10,8 @@ export const STR = {
     t_dropped: 'วางไฟล์ต้นฉบับแล้ว',
     t_droppedTo: 'วางไฟล์ต้นฉบับลง {app} แล้ว',
     t_droppedWeb: 'ส่งไฟล์ต้นฉบับเข้าหน้าเว็บแล้ว',
+    t_webIgnored: 'หน้าเว็บนี้ไม่รับไฟล์ตรงจุดที่ปล่อย',
+    t_webIgnoredD: 'ลองปล่อยลงในช่องอัปโหลด/ช่องแนบไฟล์ของหน้านั้น',
     t_droppedText: '{app} ไม่รับไฟล์รูป — ส่งเป็นลิงก์รูปแทน',
     t_droppedTextD: 'โปรแกรมนี้รับได้แค่ตัวหนังสือ จึงได้ลิงก์ของรูปตัวใหญ่สุดไปแทน',
     t_refused: '{app} ไม่รับรูปที่ลากมา',
@@ -99,6 +101,8 @@ export const STR = {
     t_dropped: 'Original file dropped',
     t_droppedTo: 'Original file dropped into {app}',
     t_droppedWeb: 'Original file sent to the web page',
+    t_webIgnored: 'This page did not take the file where you dropped it',
+    t_webIgnoredD: 'Drop it on the page’s upload or attach-file area',
     t_droppedText: '{app} does not take image files — sent the image link instead',
     t_droppedTextD: 'This program only accepts text, so it got the link to the largest image instead',
     t_refused: '{app} did not accept the picture',
@@ -192,14 +196,16 @@ export const CHANGELOG = [
       'เปลี่ยนชื่อเป็น DragOriginal (เดิม Open in Photoshop) — ลากรูปจากเว็บไปปล่อยที่ไหนก็ได้ ได้ไฟล์ต้นฉบับตัวใหญ่สุด ไม่ต้องคลิกขวา "บันทึกรูปเป็น" อีก',
       'ปล่อยบนเดสก์ท็อป/ในโฟลเดอร์ = ได้ไฟล์ต้นฉบับ (เดิม Chrome ให้แค่ขนาดที่โชว์บนเว็บ) · ไม่เก็บสำเนาซ้ำ',
       'ปล่อยในโปรแกรมไหนก็ได้ (Photoshop, LINE, Paint ฯลฯ) ได้ไฟล์จริง · โปรแกรมที่รับแค่ตัวหนังสือ ได้ลิงก์รูปตัวใหญ่สุดแทน',
-      'ปล่อยลงช่องอัปโหลดของเว็บอื่น (หน้า/กรอบอื่น เช่น GitHub) = ส่งเป็นไฟล์ต้นฉบับ · ลากในหน้าเดียวกันทำงานเหมือนเดิม',
+      'ปล่อยลงช่องอัปโหลดของเว็บในแท็บ/หน้าต่าง Chrome อื่น (เช่น GitHub) = ส่งเป็นไฟล์ต้นฉบับ · หน้าเว็บไม่รับ = บอกตรงๆ · ลากในหน้าเดียวกันทำงานเหมือนเดิม',
+      'ชี้ปุ่มบนแถบงานให้โปรแกรม/โฟลเดอร์เด้งขึ้นมาบัง Chrome แล้วปล่อย ก็ได้ไฟล์ต้นฉบับ',
       'ป้ายบอกว่าวางลงโปรแกรมไหน · ตั้งค่า "ใช้กับ: ทุกที่ / เฉพาะ Photoshop" · อัปเดตจาก v1.0 กดปุ่มเดียว'
     ],
     en: [
       'Renamed DragOriginal (was Open in Photoshop) — drag web pictures anywhere and get the original, largest file; no more right-click "Save image as"',
       'Desktop/folders = the original file (Chrome alone gives the size shown on the page) · no duplicate copy kept',
       'Any program (Photoshop, LINE, Paint…) gets a real file · text-only programs get the link to the largest image',
-      'Dropping on another page’s upload box (other page/frame, e.g. GitHub) sends the original file · dragging within the same page works as before',
+      'Dropping on an upload box in another Chrome tab/window (e.g. GitHub) sends the original file · says so if the page does not take it · dragging within the same page works as before',
+      'Hover a taskbar button to bring a program/folder over Chrome, then drop — still the original file',
       'Toast says which program it went to · setting "Use with: Everywhere / Photoshop only" · one-click update from v1.0'
     ]
   },

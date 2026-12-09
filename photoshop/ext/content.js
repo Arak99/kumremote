@@ -1,4 +1,4 @@
-// Open in Photoshop — ส่วนที่อยู่ในหน้าเว็บ: หาตัวรูปใต้เมาส์ + จับตอนเริ่มลาก + ป้ายบอกสถานะ
+// DragOriginal (เดิม Open in Photoshop) — ส่วนที่อยู่ในหน้าเว็บ: หาตัวรูปใต้เมาส์ + จับตอนเริ่มลาก + ป้ายบอกสถานะ
 (function () {
   'use strict';
   if (window.__oipLoaded) return;
@@ -164,7 +164,8 @@
   function ours(e) {
     if (!dragOn || scope !== 'all' || dragToken) return false; // dragToken = เริ่มลากจากหน้านี้เอง
     const types = e.dataTransfer ? Array.from(e.dataTransfer.types || []) : [];
-    return types.includes(MARK) && !types.includes('Files');
+    // (บน Windows Chrome แนบ "ไฟล์รูปตัวที่เห็นบนจอ" มาด้วย (Files) → ยังต้องเปลี่ยนเป็นไฟล์ต้นฉบับตัวใหญ่สุด)
+    return types.includes(MARK);
   }
   function accept(e) {
     if (!ours(e)) return;
@@ -192,8 +193,11 @@
       for (const k of Object.keys(keep)) { try { nd.setData(k, keep[k]); } catch (er) {} }
       const opt = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, screenX: sx, screenY: sy, dataTransfer: nd };
       const el = target && target.isConnected ? target : document.elementFromPoint(x, y) || document.body;
-      for (const type of ['dragenter', 'dragover', 'drop']) el.dispatchEvent(new DragEvent(type, opt));
-      chrome.runtime.sendMessage({ type: 'webDropped', token: tok, name: f.name, page: location.href });
+      el.dispatchEvent(new DragEvent('dragenter', opt));
+      el.dispatchEvent(new DragEvent('dragover', opt));
+      // หน้าเว็บรับไฟล์ไหม (เรียก preventDefault ตอน drop = รับ) → บอกตามจริง
+      const handled = !el.dispatchEvent(new DragEvent('drop', opt));
+      chrome.runtime.sendMessage({ type: 'webDropped', token: tok, name: f.name, page: location.href, handled });
     }).catch((er) => { try { chrome.runtime.sendMessage({ type: 'webDropFailed', token: tok, message: String(er.message || er) }); } catch (e2) {} });
   }, true);
 

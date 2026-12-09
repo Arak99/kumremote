@@ -365,6 +365,11 @@ async function webDropped(m, tabId) {
   const st = drags.get(m.token);
   const lang = (await settings()).lang;
   if (!st || !st.prep) return;
+  if (m.handled === false) {
+    toast(tabId, { state: 'warn', title: t(lang, 't_webIgnored'), detail: t(lang, 't_webIgnoredD') });
+    drags.delete(m.token);
+    return;
+  }
   await addRecent(Object.assign(recentItem(st.prep, '', 'drag', st.page), { name: st.prep.name, target: 'web' }));
   toast(tabId, { state: 'ok', title: t(lang, 't_droppedWeb'), detail: detailOf(lang, st.prep) });
   drags.delete(m.token);

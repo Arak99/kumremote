@@ -72,6 +72,8 @@ let got = await waitFor(() => { const m = pslog().slice(before).match(/HDROP:(.+
 ok(got && ev && got === ev.path && md5(fs.readFileSync(got)) === md5(fs.readFileSync(path.join(FIX, 'big2.jpg'))), 'INSTANT FILE DROP works: fake Photoshop received real file ' + got);
 
 // ปล่อยก่อนไฟล์มาถึง → รอ แล้วส่งเมื่อไฟล์มา
+execFileSync(MOUSE, ['click', '170', '150']);   // หลังส่งไฟล์ Photoshop ถูกยกขึ้นมา → ให้ Notes เป็นต้นทางอีกครั้ง
+execFileSync(MOUSE, ['move', '830', '340']);
 const b2 = pslog().length;
 await call('dragStart', { token: 't2' });
 const e2 = await call('dragEnd', { token: 't2', dropEffect: 'none' });
