@@ -2,10 +2,25 @@
 com.arak.sabaijai.E2ETest:
 com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-...........
+......
+Error in e4d_tapToSend(com.arak.sabaijai.E2ETest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.arak.sabaijai.E2ETest.e4d_tapToSend(E2ETest.kt:267)
+......
 
-Time: 286.979
+Time: 296.325
+There was 1 failure:
+1) e4d_tapToSend(com.arak.sabaijai.E2ETest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.arak.sabaijai.E2ETest.e4d_tapToSend(E2ETest.kt:267)
 
-OK (16 tests)
+FAILURES!!!
+Tests run: 18,  Failures: 1
 
 
