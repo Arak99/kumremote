@@ -212,7 +212,7 @@ class MicButton(ctx: Context) : View(ctx) {
         p.color = iconColor; p.strokeCap = Paint.Cap.ROUND
         val bw = r * 0.04f; val hs = floatArrayOf(0.10f, 0.18f, 0.26f, 0.16f, 0.09f)
         for (i in 0..4) {
-            val k = if (glow) (0.45f + 0.9f * lvS * noise[(i * 7 + (now / 90).toInt()) % noise.size]) else (0.75f + 0.25f * sin(now / 400.0 + i).toFloat())
+            val k = if (glow) (0.45f + 0.9f * lvS * noise[((i * 7 + now / 90) % noise.size).toInt()]) else (0.75f + 0.25f * sin(now / 400.0 + i).toFloat())
             val h = r * hs[i] * k; val x = cx + (i - 2) * bw * 2.2f; val yc = cy + r * 0.05f
             c.drawRoundRect(RectF(x - bw / 2, yc - h / 2, x + bw / 2, yc + h / 2), bw / 2, bw / 2, p)
         }
