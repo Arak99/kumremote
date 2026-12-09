@@ -86,7 +86,8 @@ if (good) {
   // 2b) v2.49: ส่งเสียงที่อัดเอง (WAV) ให้ผู้ช่วย /ai → ต้องได้ยินครบ (รวมคำก่อนช่วงเงียบ)
   const wav = (pcm) => { const h = Buffer.alloc(44); h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVE', 8); h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(16000, 24); h.writeUInt32LE(32000, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40); return Buffer.concat([h, pcm]); };
   result.audioAi = [];
-  for (const [name, pcm] of [['play', p1], ['pause', p2]]) {
+  const p2short = Buffer.concat([down(a2), Buffer.alloc(32000 * 0.3), down(a3)]);   // แบบที่แอป v2.49 ส่ง (ย่อช่วงเงียบเหลือ 0.3 วิ)
+  for (const [name, pcm] of [['play', p1], ['pause', p2], ['pause_short', p2short]]) {
     const t0 = Date.now();
     const r = await fetch(R + '/t/' + T + '/ai', { method: 'POST', body: JSON.stringify({ audio: wav(pcm).toString('base64'), lang: 'th' }) });
     const j = await r.text(); result.audioAi.push({ name, ms: Date.now() - t0, reply: j });

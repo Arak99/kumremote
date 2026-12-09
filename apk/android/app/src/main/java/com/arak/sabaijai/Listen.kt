@@ -2,6 +2,7 @@
 //   • ยังไม่พูด: รอได้ 10 วินาที · พูดแล้วเงียบ ~1.8 วินาที = จบ (เว้นจังหวะคิดกลางประโยคได้) · ยาวสุด 30 วินาที
 //   • วัดเสียงพื้นหลังเองตอนเริ่ม (ในร้าน/ในรถ/เพลงเบาๆ) แล้วปรับเกณฑ์ตาม
 //   • แตะไมค์อีกครั้ง = ส่งที่พูดไปแล้วทันที (ไม่ต้องรอเงียบ)
+//   • ช่วงเงียบกลางประโยคย่อเหลือ ~0.3 วิก่อนส่ง (ตรวจจริง: ผู้ช่วยตัดคำหลังช่วงเงียบยาวทิ้ง)
 package com.arak.sabaijai
 
 import android.content.Context
@@ -73,9 +74,10 @@ class Listen(private val ctx: Context, private val cb: Cb) {
             if (loud >= 3) { speech = true; speechAt = el; pre.forEach { buf.write(it) }; pre.clear(); h.post { if (!done) cb.onSpeech() } }
             else if (el > WAIT_MS) { h.post { end("nospeech") }; return }
         } else {
-            buf.write(bytes)
             peak = maxOf(peak, r)
             if (r < keepTh) silentMs += FRAME_MS else silentMs = 0
+            // ช่วงเงียบกลางประโยคเก็บไว้แค่ ~0.3 วิ (ผู้ช่วยจะได้ฟังเป็นประโยคเดียว ไม่ตัดคำหลังช่วงเงียบทิ้ง + ส่งเร็วขึ้น)
+            if (silentMs <= 320) buf.write(bytes)
             if (silentMs >= END_SILENCE_MS) { h.post { end("silence") }; return }
             if (el > MAX_MS) { h.post { end("max") }; return }
         }
@@ -85,8 +87,7 @@ class Listen(private val ctx: Context, private val cb: Cb) {
     private fun end(why: String) {
         if (done) return
         done = true; Mic.stop()
-        var pcm = if (speech) buf.toByteArray() else ByteArray(0)
-        if (why == "silence") { val cut = ((silentMs - 300) * 32).toInt().coerceAtLeast(0); if (cut in 1 until pcm.size) pcm = pcm.copyOf(pcm.size - cut) }   // ตัดความเงียบท้ายออก (ส่งเร็วขึ้น)
+        val pcm = if (speech) buf.toByteArray() else ByteArray(0)
         val stats = "why=$why wait=${speechAt}ms len=${pcm.size / 32}ms floor=${floor.toInt()} peak=${peak.toInt()} total=${System.currentTimeMillis() - t0}ms"
         android.util.Log.i("SBJ_LISTEN", stats)
         cb.onDone(pcm, why, stats)
