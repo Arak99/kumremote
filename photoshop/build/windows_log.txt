@@ -21,3 +21,75 @@ PASS open non-image refused
 PASS exists
 PASS cursor over fake Photoshop → underCursor true (Photoshop)
 PASS cursor elsewhere → false (explorer)
+PASS dragEnd over Photoshop → photoshop true
+FAIL dropped event: null
+FAIL INSTANT FILE DROP works: fake Photoshop received real file null
+TIMEOUT dragStart
+TIMEOUT dragEnd
+FAIL drop before file ready → dropWait
+TIMEOUT chunk
+TIMEOUT dragFile
+FAIL late file still dropped at the original point: null
+TIMEOUT dragStart
+TIMEOUT chunk
+TIMEOUT dragFile
+TIMEOUT dragEnd
+FAIL drop elsewhere → photoshop false
+PASS temp file removed when not dropped on Photoshop
+TIMEOUT update
+FAIL update from URL → installer exit 0: {"ok":false,"error":"timeout"}
+TIMEOUT update
+PASS update refuses other websites
+--- fake Photoshop log ---
+11:39:22.026 START pid=9020
+11:39:47.504 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+11:39:47.597 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+
+
+14 pass, 6 fail
+== host log ==
+2026-12-09 11:39:25.961  install v1.0
+2026-12-09 11:39:47.367  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
+2026-12-09 11:39:47.480  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+2026-12-09 11:39:47.567  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+2026-12-09 11:39:47.575  open ERR System.ArgumentException: not an image file
+   at OpenInPs.Host.CheckImage(String path)
+   at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
+   at OpenInPs.Host.Handle(Dictionary`2 m)
+2026-12-09 11:39:47.747  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+== real drag test ==
+PASS extension loaded: chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/bg.js
+PASS extension talks to installed helper: {"id":2,"version":"1.0","ps":{"found":true,"path":"C:\\Program Files\\Adobe\\Adobe Photoshop 2027\\Photoshop.exe","name":"Adobe Photoshop 2027","running":true},"folder":"C:\\Users\\runneradmin\\Downlo
+drag #a from 178,207 → 830,340
+FAIL baseline: Chrome's own drag is rejected (virtual file) — 
+drag #a from 178,207 → 830,340
+FAIL REAL DRAG: Chrome → fake Photoshop got the original big.jpg as a real file: null
+drag #b from 178,417 → 830,340
+FAIL REAL DRAG webp → PNG file: null
+FAIL drag inside the page still works and sends nothing to Photoshop
+FAIL recent list has the dragged images
+--- fake Photoshop log ---
+11:39:22.026 START pid=9020
+11:39:47.504 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+11:39:47.597 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+
+
+2 pass, 5 fail
+== host log ==
+2026-12-09 11:39:25.961  install v1.0
+2026-12-09 11:39:47.367  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
+2026-12-09 11:39:47.480  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+2026-12-09 11:39:47.567  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+2026-12-09 11:39:47.575  open ERR System.ArgumentException: not an image file
+   at OpenInPs.Host.CheckImage(String path)
+   at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
+   at OpenInPs.Host.Handle(Dictionary`2 m)
+2026-12-09 11:39:47.747  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 11:45:59.718  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/ --parent-window=0
+2026-12-09 11:46:49.661  host exit
+== uninstall ==
+PASS registry removed
+PASS Installed apps entry removed
+PASS install folder removed
+PASS saved images kept after uninstall
+TOTAL: 25 pass, 11 fail
