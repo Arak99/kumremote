@@ -1,4 +1,23 @@
 == build v1.0 (extension v1.0) ==
 compile exit=0
-error CS1504: Source file 'd:\a\kumremote\kumremote\FakePs.cs' could not be opened ('The system cannot find the file specified. ')
-error CS1504: Source file 'd:\a\kumremote\kumremote\MouseTool.cs' could not be opened ('The system cannot find the file specified. ')
+== install (quiet) ==
+PASS install exit 0
+PASS exe installed
+PASS extension files extracted
+PASS Chrome registry → C:\Users\runneradmin\AppData\Local\OpenInPhotoshop\com.araklab.openinphotoshop.json
+PASS Installed apps entry: Open in Photoshop (Chrome) 1.0
+{"name":"com.araklab.openinphotoshop","description":"Open in Photoshop helper (Arak Lab Tools)","path":"C:\\Users\\runneradmin\\AppData\\Local\\OpenInPhotoshop\\OpenInPhotoshop.exe","type":"stdio","allowed_origins":["chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/"]}
+== setup window screenshots ==
+== helper protocol + instant file drop ==
+PASS hello → version 1.0
+PASS finds Photoshop: {"found":true,"path":"C:\\Program Files\\Adobe\\Adobe Photoshop 2027\\Photoshop.exe","name":"Adobe Photoshop 2027","running":true}
+default folder: C:\Users\runneradmin\Downloads\เปิดใน Photoshop
+PASS saveOpen saved original bytes: C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg how=sent
+PASS saved in Downloads\เปิดใน Photoshop\date\
+PASS Photoshop got the file path as argument
+PASS same name → numbered copy: C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+PASS open missing file → error missing
+PASS open non-image refused
+PASS exists
+PASS cursor over fake Photoshop → underCursor true (Photoshop)
+PASS cursor elsewhere → false (explorer)
