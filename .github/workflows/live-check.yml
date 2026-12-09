@@ -1,0 +1,19 @@
+# ตรวจทางคุยสดของสบายใจ (Gemini Live ผ่านตัวกลาง v0.6) ด้วยของจริง — กดเองได้ทุกเมื่อ หรือรันเมื่อแก้ไฟล์ตรวจ
+name: live-check
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["tools/live/**", ".github/workflows/live-check.yml"]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: cd tools/live && npm init -y >/dev/null && npm i ws@8 >/dev/null && node live_check.mjs
+        env: { OUT: "${{ github.workspace }}/out" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: live, path: out/ }
