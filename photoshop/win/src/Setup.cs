@@ -1,4 +1,4 @@
-// Open in Photoshop — ติดตั้ง / ถอนการติดตั้ง / หน้าต่างสถานะ
+// DragOriginal — ติดตั้ง / ถอนการติดตั้ง / หน้าต่างสถานะ
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -20,14 +20,16 @@ namespace OpenInPs
         public static string Lang = "th";
         static readonly Dictionary<string, string[]> Tx = new Dictionary<string, string[]>
         {
-            { "tag", new[] { "ลากรูปจาก Chrome ไปปล่อยใน Photoshop ได้ตรงๆ", "Drag pictures from Chrome straight into Photoshop" } },
+            { "tag", new[] { "ลากรูปจากเว็บไปที่ไหนก็ได้ ได้ไฟล์ต้นฉบับตัวใหญ่สุด", "Drag web pictures anywhere, get the original file" } },
+            { "desktop", new[] { "เดสก์ท็อป", "the desktop" } },
+            { "folder", new[] { "โฟลเดอร์", "a folder" } },
             { "langBtn", new[] { "English", "ไทย" } },
             { "themeBtn", new[] { "สว่าง/มืด", "Light/Dark" } },
             { "s1ok", new[] { "ติดตั้งตัวช่วยบนคอมแล้ว (v{0})", "PC helper installed (v{0})" } },
             { "s1bad", new[] { "ติดตั้งตัวช่วยไม่สำเร็จ", "PC helper install failed" } },
             { "s2ok", new[] { "เจอ {0}", "Found {0}" } },
-            { "s2bad", new[] { "ไม่เจอ Photoshop ในคอมนี้", "Photoshop not found on this PC" } },
-            { "s2badD", new[] { "ติดตั้ง Photoshop ก่อน แล้วเปิดหน้าต่างนี้ใหม่", "Install Photoshop first, then open this window again" } },
+            { "s2bad", new[] { "ไม่เจอ Photoshop ในคอมนี้ (ลากไปที่อื่นยังใช้ได้)", "Photoshop not found (other places still work)" } },
+            { "s2badD", new[] { "คลิกขวา › เปิดใน Photoshop ใช้ได้เมื่อมี Photoshop", "Right-click › Open in Photoshop needs Photoshop" } },
             { "s3wait", new[] { "ใส่ส่วนเสริมใน Chrome — ทำครั้งเดียว", "Add the extension to Chrome — once only" } },
             { "s3ok", new[] { "ส่วนเสริมใน Chrome เชื่อมต่อแล้ว (v{0})", "Chrome extension connected (v{0})" } },
             { "s3steps", new[] {
@@ -42,18 +44,18 @@ namespace OpenInPs
                 "③  In the \"Folder\" box at the bottom of the window that opens, press Ctrl+V, then \"Select Folder\"\n" +
                 "     (the folder address is already copied for you)" } },
             { "s3ready", new[] {
-                "พร้อมใช้แล้ว:\n• ลากรูปจากเว็บไปปล่อยใน Photoshop — มีเอกสารเปิดอยู่ = ใส่ลงเอกสาร · ไม่มีเอกสาร = เปิดเป็นไฟล์ใหม่\n• หรือคลิกขวาที่รูป › \"เปิดใน Photoshop\"\n• ได้รูปตัวใหญ่สุดที่เว็บมี และเก็บสำเนาไว้ใน Downloads\\เปิดใน Photoshop\n• ตั้งค่า/รูปล่าสุด/อัปเดต: กดไอคอนส่วนเสริมใน Chrome",
-                "Ready:\n• Drag a picture from a website into Photoshop — onto a document = placed in it · no document = new file\n• Or right-click a picture › \"Open in Photoshop\"\n• Gets the largest version the site has, and keeps a copy in Downloads\\เปิดใน Photoshop\n• Settings / recent images / updates: click the extension icon in Chrome" } },
+                "พร้อมใช้แล้ว:\n• ลากรูปจากเว็บไปปล่อยที่ไหนก็ได้ — เดสก์ท็อป โฟลเดอร์ Photoshop โปรแกรมอื่น ช่องอัปโหลดของเว็บอื่น ได้ไฟล์ต้นฉบับตัวใหญ่สุด\n• Photoshop: มีเอกสาร = ใส่ลงเอกสาร · ไม่มีเอกสาร = เปิดเป็นไฟล์ใหม่ · หรือคลิกขวาที่รูป › \"เปิดใน Photoshop\"\n• รูปที่ส่งเข้าโปรแกรมเก็บสำเนาไว้ใน Downloads\\รูปต้นฉบับจากเว็บ\n• ตั้งค่า/รูปล่าสุด/อัปเดต: กดไอคอนส่วนเสริมใน Chrome",
+                "Ready:\n• Drag a web picture anywhere — desktop, folders, Photoshop, other programs, other sites\u2019 upload boxes — and get the original, largest file\n• Photoshop: onto a document = placed in it · no document = new file · or right-click › \"Open in Photoshop\"\n• Images sent to programs are also kept in Downloads\\รูปต้นฉบับจากเว็บ\n• Settings / recent images / updates: click the extension icon in Chrome" } },
             { "openExt", new[] { "เปิดหน้าส่วนขยายใน Chrome", "Open Chrome's Extensions page" } },
             { "copyPath", new[] { "คัดลอกที่อยู่โฟลเดอร์อีกครั้ง", "Copy the folder address again" } },
             { "copied", new[] { "คัดลอกแล้ว ✓", "Copied ✓" } },
             { "uninstall", new[] { "ถอนการติดตั้ง", "Uninstall" } },
             { "help", new[] { "วิธีใช้ / ประวัติเวอร์ชัน", "Help / version history" } },
             { "close", new[] { "ปิดหน้าต่างนี้", "Close this window" } },
-            { "unQ", new[] { "ถอน Open in Photoshop ออกจากคอมนี้?\n\nรูปที่เก็บไว้ใน Downloads\\เปิดใน Photoshop จะไม่ถูกลบ", "Remove Open in Photoshop from this PC?\n\nImages kept in Downloads\\เปิดใน Photoshop are not deleted." } },
-            { "unDone", new[] { "ลบตัวช่วยบนคอมแล้ว\n\nเหลืออีกขั้นเดียว: ในหน้าส่วนขยายของ Chrome กด \"นำออก\" ที่ Open in Photoshop", "The PC helper was removed.\n\nOne last step: on Chrome's Extensions page, click \"Remove\" on Open in Photoshop." } },
+            { "unQ", new[] { "ถอน DragOriginal ออกจากคอมนี้?\n\nรูปที่เก็บไว้จะไม่ถูกลบ", "Remove DragOriginal from this PC?\n\nSaved images are not deleted." } },
+            { "unDone", new[] { "ลบตัวช่วยบนคอมแล้ว\n\nเหลืออีกขั้นเดียว: ในหน้าส่วนขยายของ Chrome กด \"นำออก\" ที่ DragOriginal", "The PC helper was removed.\n\nOne last step: on Chrome's Extensions page, click \"Remove\" on DragOriginal." } },
             { "noChrome", new[] { "เปิด Chrome ไม่ได้ — เปิด Chrome แล้วพิมพ์ chrome://extensions ในช่องที่อยู่", "Could not start Chrome — open Chrome and type chrome://extensions in the address bar" } },
-            { "tipDrop", new[] { "ปล่อยเพื่อส่งรูปตัวใหญ่สุดเข้า Photoshop", "Release to send the largest version to Photoshop" } },
+            { "tipDrop", new[] { "ปล่อยเพื่อวางไฟล์ต้นฉบับตัวใหญ่สุด", "Release to drop the original, largest file" } },
             { "tipLoading", new[] { "กำลังโหลดรูปตัวใหญ่สุด…", "Downloading the largest version…" } },
         };
         public static string T(string k, params object[] a)
@@ -103,7 +105,7 @@ namespace OpenInPs
                 // 3) บอก Chrome ว่าตัวช่วยอยู่ไหน
                 var man = new Dictionary<string, object>
                 {
-                    { "name", App.HostName }, { "description", "Open in Photoshop helper (Arak Lab Tools)" },
+                    { "name", App.HostName }, { "description", "DragOriginal helper (Arak Lab Tools)" },
                     { "path", App.InstalledExe }, { "type", "stdio" },
                     { "allowed_origins", new[] { "chrome-extension://" + App.ExtId + "/" } }
                 };
@@ -113,7 +115,7 @@ namespace OpenInPs
                 // 4) รายการใน "แอปที่ติดตั้ง" ของ Windows
                 using (var k = Registry.CurrentUser.CreateSubKey(UninstKey))
                 {
-                    k.SetValue("DisplayName", "Open in Photoshop (Chrome)");
+                    k.SetValue("DisplayName", "DragOriginal (Chrome)");
                     k.SetValue("DisplayVersion", App.Version);
                     k.SetValue("Publisher", "Arak Lab Tools");
                     k.SetValue("DisplayIcon", App.InstalledExe);
@@ -127,10 +129,10 @@ namespace OpenInPs
                 }
                 File.WriteAllText(Path.Combine(dir, "version.txt"), App.Version);
                 File.WriteAllText(Path.Combine(dir, "นี่คืออะไร.txt"),
-                    "Open in Photoshop v" + App.Version + " — Arak Lab Tools\r\n" +
-                    "ตัวช่วยของส่วนเสริม Chrome: ลากรูปจาก Chrome ไปปล่อยใน Photoshop ได้ตรงๆ\r\n" +
+                    "DragOriginal v" + App.Version + " (เดิมชื่อ Open in Photoshop) — Arak Lab Tools\r\n" +
+                    "ตัวช่วยของส่วนเสริม Chrome: ลากรูปจากเว็บไปที่ไหนก็ได้ ได้ไฟล์ต้นฉบับตัวใหญ่สุด\r\n" +
                     "extension\\ = ไฟล์ส่วนเสริม (Chrome โหลดจากโฟลเดอร์นี้) · OpenInPhotoshop.exe = ตัวช่วย/ตัวติดตั้ง\r\n" +
-                    "ถอนการติดตั้ง: การตั้งค่า Windows › แอป › แอปที่ติดตั้ง › Open in Photoshop\r\n" + App.Site + "\r\n", Encoding.UTF8);
+                    "ถอนการติดตั้ง: การตั้งค่า Windows › แอป › แอปที่ติดตั้ง › DragOriginal\r\n" + App.Site + "\r\n", Encoding.UTF8);
                 r.Ok = true;
                 App.Log("install v" + App.Version + (r.Updated ? " (update)" : ""));
             }

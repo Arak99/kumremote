@@ -1,4 +1,4 @@
-// Open in Photoshop — หา / เปิด / ดึง Photoshop ขึ้นมา
+// DragOriginal — หา / เปิด / ดึง Photoshop ขึ้นมา
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

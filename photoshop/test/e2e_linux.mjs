@@ -89,6 +89,24 @@ await page.evaluate(() => { const d = document.getElementById('drop'); d.addEven
 await page.dragAndDrop('#c', '#drop');
 await page.waitForTimeout(1500);
 ok(!logs().slice(n).some((x) => x.cmd === 'DROPPED') && fs.readdirSync(FAKE + '/saved').length === before, 'drag dropped inside the web page → nothing sent, no file kept');
+// 8b) ลากรูปไปปล่อยในช่องอัปโหลดของเว็บอื่น (iframe คนละเว็บ) ที่รับเฉพาะไฟล์ → ต้องได้ไฟล์ต้นฉบับ
+{
+  // (Playwright ลากเข้ากรอบคนละเว็บไม่ได้ → บน Linux ใช้กรอบเว็บเดียวกันแต่คนละหน้า · กรอบคนละเว็บทดสอบด้วยเมาส์จริงบน Windows)
+  await page.evaluate(() => { document.getElementById('up').src = '/upload.html'; });
+  await page.waitForTimeout(1200);
+  const up = page.frames().find((f) => f.url().includes('upload.html'));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  const ib = await (await page.$('#up')).boundingBox();
+  const ab = await (await page.$('#a')).boundingBox();
+  await page.mouse.move(ab.x + ab.width / 2, ab.y + ab.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(ab.x + ab.width / 2 + 20, ab.y + ab.height / 2 + 10, { steps: 5 });
+  await page.mouse.move(ib.x + ib.width / 2, ib.y + ib.height / 2, { steps: 15 });
+  await page.mouse.up();
+  const got = await waitFor(() => null, 1).then(async () => { for (let i = 0; i < 40; i++) { const g = await up.evaluate(() => window.got); if (g) return g; await new Promise((r) => setTimeout(r, 200)); } return null; });
+  ok(got && got.size === fs.statSync(FIX + '/big.jpg').size && got.type === 'image/jpeg', 'drop into another site\'s files-only upload box → original big.jpg as a file: ' + JSON.stringify(got));
+}
 // 9) ปิดตั้งค่า "ลากไปปล่อย" → ไม่ยุ่งกับการลาก
 await sw.evaluate(() => chrome.storage.local.set({ drag: false }));
 await page.waitForTimeout(200);

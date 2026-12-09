@@ -12,7 +12,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function waitFor(fn, ms = 15000) { const t = Date.now(); while (Date.now() - t < ms) { const v = fn(); if (v) return v; await sleep(200); } return null; }
 const srv = http.createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]); const f = path.join(FIX, u === '/' ? 'index.html' : u); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); } fs.createReadStream(f).pipe(s); }).listen(8933);
 
-const ctx = await chromium.launchPersistentContext(path.join(process.env.TEMP, 'oip-ud'), { headless: false, args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--window-position=0,0', '--window-size=620,740'], viewport: null });
+const ctx = await chromium.launchPersistentContext(path.join(process.env.TEMP, 'oip-ud'), { headless: false, env: { ...process.env, OIP_CLEAN_MS: '1500' }, args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--window-position=0,0', '--window-size=620,740'], viewport: null });
 let [sw] = ctx.serviceWorkers(); if (!sw) sw = await ctx.waitForEvent('serviceworker');
 ok(sw.url().includes(ID), 'extension loaded: ' + sw.url());
 const page = ctx.pages()[0] || await ctx.newPage();
@@ -80,6 +80,62 @@ b0 = pslog().length;
 execFileSync(MOUSE, ['drag', String(ax), String(ay), '720', '400', path.join(OUT, 'drag_to_visible_part.png')]);
 got = await waitFor(() => { const m = pslog().slice(b0).match(/HDROP:(.+?) at/); return m && m[1]; });
 ok(!!got, 'Photoshop partly covered: dropping on its visible part works: ' + got);
+execFileSync(MOUSE, ['movewin', '640', '80']);
+
+// ---------- v2.0: ลากไปที่อื่นนอกจาก Photoshop ----------
+const BIG = md5(fs.readFileSync(path.join(FIX, 'big.jpg')));
+const DT = 'C:\\droptest';
+fs.mkdirSync(DT, { recursive: true });
+execFileSync(MOUSE, ['movewin', '1500', '80']);              // ย้าย Photoshop ปลอมออกไปพ้นจอ
+async function openFolderWin() {
+  execFileSync('explorer.exe', [DT]); await sleep(2500);
+  try { execFileSync(MOUSE, ['place', 'droptest', '640', '80', '380', '520']); } catch (e) { console.log('place explorer failed: ' + e.message); }
+  await sleep(800);
+}
+// ช) ลากไปปล่อยในโฟลเดอร์ (Explorer) → ได้ไฟล์ต้นฉบับในโฟลเดอร์ + ไม่มีสำเนาซ้ำใน Downloads
+await openFolderWin();
+execFileSync(MOUSE, ['shot', path.join(OUT, 'explorer_before.png')]);
+let before = new Set(fs.readdirSync(DT));
+await dragTo('#a', path.join(OUT, 'drag_to_folder.png'));
+let newFile = await waitFor(() => fs.readdirSync(DT).find((f) => !before.has(f)), 10000);
+ok(newFile && md5(fs.readFileSync(path.join(DT, newFile))) === BIG, 'drag to a folder (Explorer) → original big.jpg in the folder: ' + newFile);
+await sleep(4000);
+const savedDir = path.join(process.env.USERPROFILE, 'Downloads', 'รูปต้นฉบับจากเว็บ');
+const dup = newFile && fs.existsSync(savedDir) && fs.readdirSync(savedDir, { recursive: true }).some((f) => String(f).endsWith(newFile));
+ok(newFile && !dup, 'no duplicate copy kept in Downloads after dropping into a folder');
+execFileSync(MOUSE, ['shot', path.join(OUT, 'after_folder_drop.png')]);
+// ซ) "เฉพาะ Photoshop" → ลากไปโฟลเดอร์ = แบบเดิมของ Chrome (ไม่ใช่ไฟล์ตัวใหญ่)
+await sw.evaluate(() => chrome.storage.local.set({ scope: 'ps' }));
+await sleep(400);
+before = new Set(fs.readdirSync(DT));
+await dragTo('#a', path.join(OUT, 'drag_to_folder_ps_only.png'));
+newFile = await waitFor(() => fs.readdirSync(DT).find((f) => !before.has(f)), 8000);
+ok(newFile && md5(fs.readFileSync(path.join(DT, newFile))) !== BIG, 'scope "Photoshop only": folder gets Chrome\'s own file (not ours): ' + newFile);
+await sw.evaluate(() => chrome.storage.local.set({ scope: 'all' }));
+try { execFileSync(MOUSE, ['close', 'droptest']); } catch (e) {}
+await sleep(800);
+// ฌ) โปรแกรมที่รับแค่ตัวหนังสือ → ได้ลิงก์รูปตัวใหญ่สุด
+const NOTES = 'C:\\fakeps\\notes.txt';
+const { spawn } = await import('node:child_process');
+spawn('C:\\Program Files\\Adobe\\Adobe Photoshop 2027\\Photoshop.exe', ['--text'], { detached: true, stdio: 'ignore' }).unref();
+await sleep(2500);
+try { execFileSync(MOUSE, ['place', 'Fake Notes', '640', '80', '380', '520']); } catch (e) {}
+const n0 = fs.existsSync(NOTES) ? fs.readFileSync(NOTES, 'utf8').length : 0;
+await dragTo('#a', path.join(OUT, 'drag_to_text_app.png'));
+const txt = await waitFor(() => { const t = fs.existsSync(NOTES) ? fs.readFileSync(NOTES, 'utf8').slice(n0) : ''; const m = t.match(/TEXT:(\S+)/); return m && m[1]; }, 10000);
+ok(txt && /big\.jpg/.test(txt), 'text-only program gets the link to the largest image: ' + txt);
+try { execFileSync(MOUSE, ['close', 'Fake Notes']); } catch (e) {}
+// ญ) ลากไปช่องอัปโหลดของเว็บอื่น (กรอบคนละเว็บ ที่รับเฉพาะไฟล์ เหมือน GitHub)
+await page.bringToFront(); await page.evaluate(() => window.scrollTo(0, 0)); await sleep(500);
+const upf = page.frames().find((f) => f.url().includes('upload.html'));
+{
+  const [ux, uy] = await screenPos('#up');
+  const [sx, sy] = await screenPos('#a');
+  execFileSync(MOUSE, ['drag', String(sx), String(sy), String(ux), String(uy), path.join(OUT, 'drag_to_upload_box.png')]);
+}
+const g = await waitFor(() => null, 1).then(async () => { for (let i = 0; i < 40; i++) { const v = upf && await upf.evaluate(() => window.got); if (v) return v; await sleep(250); } return null; });
+ok(g && g.size === fs.statSync(path.join(FIX, 'big.jpg')).size, 'drop into another site\'s upload box (files only, cross-origin frame) → original file: ' + JSON.stringify(g));
+await page.screenshot({ path: path.join(OUT, 'page_after_upload.png') });
 execFileSync(MOUSE, ['movewin', '640', '80']);
 
 const ss = await sw.evaluate(() => chrome.storage.local.get('recent'));

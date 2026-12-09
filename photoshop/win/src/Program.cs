@@ -1,4 +1,5 @@
-// Open in Photoshop — โปรแกรมเดียวทำทุกอย่าง: ตัวติดตั้ง + ตัวช่วยของส่วนเสริม Chrome + ตัวถอนการติดตั้ง
+// DragOriginal (เดิม Open in Photoshop) — โปรแกรมเดียวทำทุกอย่าง
+//   ชื่อภายใน (โฟลเดอร์ OpenInPhotoshop, host com.araklab.openinphotoshop, OpenInPhotoshop.exe) คงไว้ ให้อัปเดตจาก v1.0 ได้โดยไม่ต้องติดตั้งส่วนเสริมใหม่: ตัวติดตั้ง + ตัวช่วยของส่วนเสริม Chrome + ตัวถอนการติดตั้ง
 //   (ไม่ใส่อะไร)                 หน้าต่างติดตั้ง / สถานะ
 //   /install [/quiet] [/update]  ติดตั้ง (หรืออัปเดต) เงียบๆ
 //   /uninstall [/quiet]          ถอนการติดตั้ง
@@ -16,12 +17,12 @@ namespace OpenInPs
 {
     static class App
     {
-        public const string Version = "1.0";
-        public const string Name = "Open in Photoshop";
+        public const string Version = "2.0";
+        public const string Name = "DragOriginal";
         public const string HostName = "com.araklab.openinphotoshop";
         public const string ExtId = "mckehnjkokfamgikmfnpcahnofolfcip";
         public const string Site = "https://arak99.github.io/kumremote/photoshop/";
-        public const string FolderName = "เปิดใน Photoshop";
+        public const string FolderName = "รูปต้นฉบับจากเว็บ";
 
         public static string InstallDir { get { return Environment.GetEnvironmentVariable("OIP_INSTALL_DIR") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenInPhotoshop"); } }
         public static string InstalledExe { get { return Path.Combine(InstallDir, "OpenInPhotoshop.exe"); } }

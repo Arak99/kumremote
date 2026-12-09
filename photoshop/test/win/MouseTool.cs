@@ -10,6 +10,7 @@ static class MouseTool {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string title);
   [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f);
   delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, System.Text.StringBuilder sb, int n);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
@@ -28,6 +29,15 @@ static class MouseTool {
       SetWindowPos(chrome, IntPtr.Zero, 0, 0, 0, 0, 0x1 | 0x2 | 0x10); // Chrome ขึ้นบนสุด (ไม่แย่งโฟกัส)
       SetWindowPos(ps, chrome, int.Parse(a[1]), int.Parse(a[2]), 0, 0, 0x1 | 0x10);
       Console.WriteLine("ps=" + ps + " chrome=" + chrome); return chrome == IntPtr.Zero ? 1 : 0;
+    }
+    // place <ชื่อบางส่วน> x y w h · close <ชื่อบางส่วน>
+    if (a[0] == "place" || a[0] == "close") {
+      IntPtr w = IntPtr.Zero;
+      EnumWindows((h, l) => { var sb = new System.Text.StringBuilder(256); GetWindowText(h, sb, 256); if (sb.ToString().Contains(a[1]) && IsWindowVisible(h)) { w = h; return false; } return true; }, IntPtr.Zero);
+      if (w == IntPtr.Zero) { Console.WriteLine("window not found: " + a[1]); return 1; }
+      if (a[0] == "close") { PostMessage(w, 0x10, IntPtr.Zero, IntPtr.Zero); return 0; }
+      SetWindowPos(w, IntPtr.Zero, int.Parse(a[2]), int.Parse(a[3]), int.Parse(a[4]), int.Parse(a[5]), 0x10 | 0x40);
+      return 0;
     }
     if (a[0] == "movewin") { var h = FindWindow(null, "Adobe Photoshop 2027 (fake)"); bool bottom = a.Length > 3; SetWindowPos(h, bottom ? new IntPtr(1) : IntPtr.Zero, int.Parse(a[1]), int.Parse(a[2]), 0, 0, 0x1 | 0x10 | (bottom ? 0u : 0x4u)); return h == IntPtr.Zero ? 1 : 0; }
     if (a[0] == "drag") {

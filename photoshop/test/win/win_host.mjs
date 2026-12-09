@@ -20,8 +20,8 @@ let seq = 0;
 function call(cmd, args = {}, ms = 20000) { return new Promise((res) => { const id = ++seq; const tm = setTimeout(() => { waiters.delete(id); console.log('TIMEOUT ' + cmd); res({ ok: false, error: 'timeout' }); }, ms); waiters.set(id, (m) => { clearTimeout(tm); res(m); }); const b = Buffer.from(JSON.stringify({ id, cmd, ...args })); const l = Buffer.alloc(4); l.writeUInt32LE(b.length); h.stdin.write(Buffer.concat([l, b])); }); }
 async function sendFile(file) { const tid = 'f' + Date.now(); const b = fs.readFileSync(file); const CH = 3 * 1024 * 1024; for (let i = 0, s = 0; i < b.length; i += CH, s++) await call('chunk', { tid, seq: s, data: b.subarray(i, i + CH).toString('base64') }); return tid; }
 
-const hello = await call('hello', { ext: '1.0' });
-ok(hello.ok && hello.version === '1.0', 'hello → version ' + hello.version);
+const hello = await call('hello', { ext: '2.0' });
+ok(hello.ok && hello.version === '2.0', 'hello → version ' + hello.version);
 ok(hello.ps && hello.ps.found && /Photoshop\.exe$/i.test(hello.ps.path), 'finds Photoshop: ' + JSON.stringify(hello.ps));
 console.log('default folder: ' + hello.defaultFolder);
 
@@ -29,7 +29,7 @@ console.log('default folder: ' + hello.defaultFolder);
 let tid = await sendFile(path.join(FIX, 'big.jpg'));
 let r = await call('saveOpen', { tid, name: 'web_120000_big.jpg', byDate: true });
 ok(r.ok && fs.existsSync(r.path) && md5(fs.readFileSync(r.path)) === md5(fs.readFileSync(path.join(FIX, 'big.jpg'))), 'saveOpen saved original bytes: ' + r.path + ' how=' + r.how);
-ok(/เปิดใน Photoshop\\\d{4}-\d\d-\d\d\\web_120000_big\.jpg$/.test(r.path || ''), 'saved in Downloads\\เปิดใน Photoshop\\date\\');
+ok(/รูปต้นฉบับจากเว็บ\\\d{4}-\d\d-\d\d\\web_120000_big\.jpg$/.test(r.path || ''), 'saved in Downloads\\รูปต้นฉบับจากเว็บ\\date\\');
 ok(await waitFor(() => pslog().includes('ARG:' + r.path)), 'Photoshop got the file path as argument');
 tid = await sendFile(path.join(FIX, 'big.jpg'));
 const r2 = await call('saveOpen', { tid, name: 'web_120000_big.jpg', byDate: true });
@@ -75,7 +75,7 @@ ok(got && /mid\.jpg$/.test(got), 'late file still dropped at the original point:
 
 // ปล่อยที่อื่น → ไม่ส่ง และลบไฟล์ชั่วคราว
 execFileSync(MOUSE, ['move', '200', '700']);
-await call('dragStart', { token: 't3' });
+await call('dragStart', { token: 't3', scope: 'ps' });
 tid = await sendFile(path.join(FIX, 'mid.jpg'));
 await call('dragFile', { token: 't3', tid, name: 'web_120003_mid.jpg', byDate: true });
 const e3 = await call('dragEnd', { token: 't3', dropEffect: 'none' });
@@ -84,7 +84,7 @@ const tmpLeft = fs.existsSync(path.join(process.env.TEMP, 'OpenInPhotoshop', tid
 ok(!tmpLeft, 'temp file removed when not dropped on Photoshop');
 // อัปเดตปุ่มเดียว: ตัวช่วยโหลดตัวติดตั้งแล้วติดตั้งทับเงียบๆ
 if (process.argv[5]) {
-  const up = await call('update', { url: process.argv[5], version: '1.0' }, 150000);
+  const up = await call('update', { url: process.argv[5], version: '2.0' }, 150000);
   ok(up.ok && up.exit === 0, 'update from URL → installer exit 0: ' + JSON.stringify(up));
   const bad = await call('update', { url: 'https://evil.example.com/x.exe', version: '9' });
   ok(!bad.ok, 'update refuses other websites');

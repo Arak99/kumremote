@@ -6,7 +6,7 @@ const VERSION = chrome.runtime.getManifest().version;
 const HOST = 'com.araklab.openinphotoshop';
 const SITE = 'https://arak99.github.io/kumremote/photoshop/';
 const UPDATE_URL = SITE + 'version.json';
-const DEF = { lang: '', theme: 'auto', drag: true, byDate: true, folder: '' };
+const DEF = { lang: '', theme: 'auto', drag: true, scope: 'all', byDate: true, folder: '' };
 const MAX_BYTES = 300 * 1024 * 1024;
 
 // ---------- ตั้งค่า ----------
@@ -297,7 +297,7 @@ async function saveWithoutHost(tabId, lang, prep, name) {
   const d = new Date(), p = (n) => String(n).padStart(2, '0');
   const sub = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   const url = 'data:application/octet-stream;base64,' + b64(prep.bytes);
-  chrome.downloads.download({ url, filename: `เปิดใน Photoshop/${sub}/${name}`, saveAs: false, conflictAction: 'uniquify' }).catch(() => {});
+  chrome.downloads.download({ url, filename: `รูปต้นฉบับจากเว็บ/${sub}/${name}`, saveAs: false, conflictAction: 'uniquify' }).catch(() => {});
   toast(tabId, { state: 'warn', title: t(lang, 't_noHost'), detail: t(lang, 't_noHostD'), actions: [{ id: 'setup', label: t(lang, 'a_setup') }] });
 }
 
@@ -312,14 +312,21 @@ async function onDragStart(m, tabId) {
   const st = { tabId, abort: new AbortController(), page: m.page, googleThumb: m.googleThumb, t: Date.now() };
   drags.set(m.token, st);
   for (const [k, v] of drags) if (Date.now() - v.t > 600000) drags.delete(k);
-  call('dragStart', { token: m.token }, 8000).catch((e) => { st.hostErr = hostErrKind(e); });
-  try {
+  call('dragStart', { token: m.token, scope: s.scope }, 8000).catch((e) => { st.hostErr = hostErrKind(e); });
+  st.prepPromise = (async () => {
     const got = await fetchBest(m.cands, m.page, st.abort.signal);
     const prep = await prepare(got);
+    prep.name = fileName(prep, m.page);
     st.prep = prep;
+    return prep;
+  })();
+  st.prepPromise.catch(() => {});
+  try {
+    const prep = await st.prepPromise;
     if (st.ended && !st.wanted) return; // ลากไปที่อื่น ไม่ต้องส่ง
+    if (st.web) return;                 // ปล่อยลงหน้าเว็บอื่น → ส่งเป็นไฟล์ในหน้าเว็บเอง
     const tid = await sendFile(prep.bytes);
-    await call('dragFile', { token: m.token, tid, name: fileName(prep, m.page), folder: s.folder, byDate: s.byDate }, 30000);
+    await call('dragFile', { token: m.token, tid, name: prep.name, folder: s.folder, byDate: s.byDate, url: prep.url }, 30000);
   } catch (e) {
     st.failed = e;
     if (st.abort.signal.aborted) return;
@@ -338,10 +345,29 @@ async function onDragEnd(m) {
   if (!st) return;
   st.ended = true;
   let r = null;
-  try { r = await call('dragEnd', { token: m.token, dropEffect: m.dropEffect }, 5000); } catch (e) {}
-  // ตัวช่วยบอกว่าปล่อยใน Photoshop → รอผลจากเหตุการณ์ 'dropped'; ไม่ใช่ → ยกเลิกการโหลด
-  if (r && r.photoshop) { st.wanted = true; if (st.failed) failToast(st, st.failed); }
-  else if (!st.wanted) { st.abort.abort(); setTimeout(() => drags.delete(m.token), 1000); }
+  if (!st.web) { try { r = await call('dragEnd', { token: m.token, dropEffect: m.dropEffect }, 5000); } catch (e) {} }
+  // ตัวช่วยบอกว่าปล่อยในโปรแกรมอื่น → รอผล 'dropped' · ปล่อยในหน้าเว็บอื่น → หน้านั้นจัดการ · ไม่ใช่ทั้งคู่ → ยกเลิกการโหลด
+  if (r && r.photoshop) { st.wanted = true; if (st.failed) failToast(st, st.failed); return; }
+  setTimeout(() => {
+    if (st.wanted || st.web) return;
+    st.abort.abort(); drags.delete(m.token);
+  }, 400);
+}
+const MIME = { jpg: 'image/jpeg', png: 'image/png', gif: 'image/gif', bmp: 'image/bmp', tif: 'image/tiff', psd: 'image/vnd.adobe.photoshop' };
+async function getDragFile(m) {
+  const st = drags.get(m.token);
+  if (!st || !st.prepPromise) return { ok: false, message: 'not found' };
+  st.web = true; st.wanted = true;
+  const prep = await st.prepPromise;
+  return { ok: true, name: prep.name, mime: MIME[prep.ext] || 'application/octet-stream', b64: b64(prep.bytes) };
+}
+async function webDropped(m, tabId) {
+  const st = drags.get(m.token);
+  const lang = (await settings()).lang;
+  if (!st || !st.prep) return;
+  await addRecent(Object.assign(recentItem(st.prep, '', 'drag', st.page), { name: st.prep.name, target: 'web' }));
+  toast(tabId, { state: 'ok', title: t(lang, 't_droppedWeb'), detail: detailOf(lang, st.prep) });
+  drags.delete(m.token);
 }
 
 // เหตุการณ์จากตัวช่วย
@@ -359,9 +385,18 @@ async function onHostMsg(m) {
     st.wanted = true;
     const prep = st.prep;
     if (prep) {
-      await addRecent(recentItem(prep, m.path, 'drag', st.page));
-      toast(st.tabId, { state: st.googleThumb ? 'warn' : 'ok', title: st.googleThumb ? t(lang, 't_gthumb') : m.effect === 'open' ? t(lang, 't_opened') : t(lang, 't_dropped'), detail: detailOf(lang, prep) + (st.googleThumb ? '\n' + t(lang, 't_gthumbD') : ''), actions: [{ id: 'show', arg: m.path, label: t(lang, 'a_show') }] });
+      const where = m.where || m.path;
+      await addRecent(Object.assign(recentItem(prep, where, 'drag', st.page), { target: m.target || '' }));
+      const title = st.googleThumb ? t(lang, 't_gthumb')
+        : m.effect === 'open' ? t(lang, 't_opened')
+        : m.effect === 'text' ? t(lang, 't_droppedText', { app: m.target || '?' })
+        : t(lang, 't_droppedTo', { app: m.target || '?' });
+      toast(st.tabId, { state: st.googleThumb || m.effect === 'text' ? 'warn' : 'ok', title, detail: m.effect === 'text' ? t(lang, 't_droppedTextD') : detailOf(lang, prep) + (st.googleThumb ? '\n' + t(lang, 't_gthumbD') : ''), actions: where && m.effect !== 'text' ? [{ id: 'show', arg: where, label: t(lang, 'a_show') }] : [] });
     }
+    drags.delete(m.token);
+  }
+  if (m.event === 'dropRefused' && st) {
+    toast(st.tabId, { state: 'warn', title: t(lang, 't_refused', { app: m.target || '?' }), detail: t(lang, 't_refusedD'), actions: m.path ? [{ id: 'show', arg: m.path, label: t(lang, 'a_show') }] : [] });
     drags.delete(m.token);
   }
   if (m.event === 'dropError' && st) {
@@ -404,6 +439,10 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   switch (m.type) {
     case 'dragStart': onDragStart(m, tabId); return false;
     case 'dragEnd': onDragEnd(m); return false;
+    case 'claimDrop': { const st = drags.get(m.token); if (st) { st.web = true; st.wanted = true; call('dragFail', { token: m.token }, 3000).catch(() => {}); } return false; }
+    case 'getDragFile': return run(getDragFile(m));
+    case 'webDropped': webDropped(m, tabId); return false;
+    case 'webDropFailed': { const st = drags.get(m.token); if (st) failToast(Object.assign({}, st, { tabId }), st.failed || new Error(m.message)); return false; }
     case 'action':
       if (m.action === 'show') call('reveal', { path: m.arg }).catch(() => {});
       if (m.action === 'setup') chrome.tabs.create({ url: SITE });

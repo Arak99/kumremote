@@ -1,4 +1,4 @@
-# Open in Photoshop (08 Lab) — สร้าง OpenInPhotoshop_vX.Y.exe + ทดสอบบน Windows จริง (ลากจาก Chrome ไป Photoshop ปลอม) แล้วเอาผลใส่ photoshop/
+# DragOriginal (08 Lab, เดิม Open in Photoshop) — สร้าง DragOriginal_vX.Y.exe + ทดสอบบน Windows จริง (ลากจาก Chrome ไป Photoshop ปลอม) แล้วเอาผลใส่ photoshop/
 name: photoshop-build
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
           Compress-Archive -Path photoshop/ext/* -DestinationPath out\ext.zip -Force
           $refs = "/r:System.Web.Extensions.dll", "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll", "/r:System.Core.dll"
           $src = Get-ChildItem photoshop/win/src/*.cs | ForEach-Object { $_.FullName }
-          & $csc /nologo /codepage:65001 /optimize+ /platform:anycpu /target:winexe /win32icon:photoshop/win/app.ico "/resource:out\ext.zip,ext.zip" "/out:out\OpenInPhotoshop_v$ver.exe" @refs @src 2>&1 | Out-File $log -Append -Encoding utf8
+          & $csc /nologo /codepage:65001 /optimize+ /platform:anycpu /target:winexe /win32icon:photoshop/win/app.ico "/resource:out\ext.zip,ext.zip" "/out:out\DragOriginal_v$ver.exe" @refs @src 2>&1 | Out-File $log -Append -Encoding utf8
           "compile exit=$LASTEXITCODE" | Out-File $log -Append -Encoding utf8
           $psdir = "C:\Program Files\Adobe\Adobe Photoshop 2027"; New-Item -ItemType Directory -Force $psdir | Out-Null
           & $csc /nologo /codepage:65001 /target:winexe "/out:$psdir\Photoshop.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll photoshop\test\win\FakePs.cs 2>&1 | Out-File $log -Append -Encoding utf8
@@ -45,7 +45,7 @@ jobs:
           $ok = { param($c, $n) if ($c) { "PASS $n" } else { "FAIL $n" } }
           Start-Process "C:\Program Files\Adobe\Adobe Photoshop 2027\Photoshop.exe"; Start-Sleep 3
           "== install (quiet) ==" | Out-File $log -Append -Encoding utf8
-          $p = Start-Process "out\OpenInPhotoshop_v$ver.exe" -ArgumentList "/install","/quiet" -PassThru -Wait
+          $p = Start-Process "out\DragOriginal_v$ver.exe" -ArgumentList "/install","/quiet" -PassThru -Wait
           (& $ok ($p.ExitCode -eq 0) "install exit 0") | Out-File $log -Append -Encoding utf8
           $d = Join-Path $env:LOCALAPPDATA "OpenInPhotoshop"
           (& $ok (Test-Path "$d\OpenInPhotoshop.exe") "exe installed") | Out-File $log -Append -Encoding utf8
@@ -62,10 +62,10 @@ jobs:
           }
           "== helper protocol + instant file drop ==" | Out-File $log -Append -Encoding utf8
           Push-Location photoshop/test/win; npm init -y | Out-Null; npm i playwright@1.63.0 --silent 2>&1 | Out-Null; npx playwright install chromium 2>&1 | Out-Null; Pop-Location
-          New-Item -ItemType Directory -Force out\srv | Out-Null; Copy-Item "out\OpenInPhotoshop_v$ver.exe" out\srv\
+          New-Item -ItemType Directory -Force out\srv | Out-Null; Copy-Item "out\DragOriginal_v$ver.exe" out\srv\
           $srv = Start-Process node -ArgumentList "photoshop/test/win/serve.mjs", "out/srv", "8944" -PassThru
           Start-Sleep 2
-          node photoshop/test/win/win_host.mjs "$d\OpenInPhotoshop.exe" "out\MouseTool.exe" "photoshop\test\fixtures" "http://127.0.0.1:8944/OpenInPhotoshop_v$ver.exe" 2>&1 | Out-File $log -Append -Encoding utf8
+          node photoshop/test/win/win_host.mjs "$d\OpenInPhotoshop.exe" "out\MouseTool.exe" "photoshop\test\fixtures" "http://127.0.0.1:8944/DragOriginal_v$ver.exe" 2>&1 | Out-File $log -Append -Encoding utf8
           Stop-Process -Id $srv.Id -ErrorAction SilentlyContinue
           "== host log ==" | Out-File $log -Append -Encoding utf8
           Get-Content "$d\log.txt" -ErrorAction SilentlyContinue | Out-File $log -Append -Encoding utf8
@@ -101,7 +101,7 @@ jobs:
           (& $ok (-not (Test-Path "HKCU:\Software\Google\Chrome\NativeMessagingHosts\com.araklab.openinphotoshop")) "registry removed") | Out-File $log -Append -Encoding utf8
           (& $ok (-not (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenInPhotoshop")) "Installed apps entry removed") | Out-File $log -Append -Encoding utf8
           (& $ok (-not (Test-Path $d)) "install folder removed") | Out-File $log -Append -Encoding utf8
-          $saved = Join-Path ([Environment]::GetFolderPath("UserProfile")) "Downloads\เปิดใน Photoshop"
+          $saved = Join-Path ([Environment]::GetFolderPath("UserProfile")) "Downloads\รูปต้นฉบับจากเว็บ"
           (& $ok (Test-Path $saved) "saved images kept after uninstall") | Out-File $log -Append -Encoding utf8
           $fails = (Select-String -Path $log -Pattern "^FAIL" | Measure-Object).Count
           $passes = (Select-String -Path $log -Pattern "^PASS" | Measure-Object).Count
@@ -131,8 +131,8 @@ jobs:
             cp art/windows/*.png photoshop/build/ 2>/dev/null || true
             echo "windows=${{ needs.windows.result }} failed=$( [ -f art/windows/failed.txt ] && echo yes || echo no ) run=${{ github.run_id }} sha=${{ github.sha }}" > photoshop/build/result.txt
             # ปล่อยไฟล์ให้โหลดเฉพาะเมื่อผ่านทุกข้อ
-            if [ "${{ needs.windows.result }}" = "success" ] && [ ! -f art/windows/failed.txt ] && ls art/windows/OpenInPhotoshop_v*.exe >/dev/null 2>&1; then
-              rm -f photoshop/OpenInPhotoshop_v*.exe; cp art/windows/OpenInPhotoshop_v*.exe photoshop/
+            if [ "${{ needs.windows.result }}" = "success" ] && [ ! -f art/windows/failed.txt ] && ls art/windows/DragOriginal_v*.exe >/dev/null 2>&1; then
+              rm -f photoshop/OpenInPhotoshop_v*.exe photoshop/DragOriginal_v*.exe; cp art/windows/DragOriginal_v*.exe photoshop/
             fi
             git add photoshop
             git commit -q -m "Open in Photoshop: ผลทดสอบ Windows (${{ github.sha }})" || return 0

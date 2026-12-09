@@ -5,13 +5,15 @@
   window.__oipLoaded = true;
   const R = globalThis.OIPRules;
   let lastCtx = null;      // จุดที่คลิกขวาล่าสุด
-  let dragOn = true;       // ตั้งค่า "ลากไปปล่อยใน Photoshop"
+  let dragOn = true;       // ตั้งค่า "ลากรูปแล้วได้ไฟล์ต้นฉบับ"
+  let scope = 'all';       // 'all' = ทุกที่ · 'ps' = เฉพาะ Photoshop
+  const MARK = 'application/x-dragoriginal';
   let dragToken = null;
   let lastDown = null;     // จุดที่กดเมาส์ล่าสุด (จุดเริ่มลาก)
 
   try {
-    chrome.storage.local.get({ drag: true }, (s) => { dragOn = s.drag !== false; });
-    chrome.storage.onChanged.addListener((c) => { if (c.drag) dragOn = c.drag.newValue !== false; });
+    chrome.storage.local.get({ drag: true, scope: 'all' }, (s) => { dragOn = s.drag !== false; scope = s.scope || 'all'; });
+    chrome.storage.onChanged.addListener((c) => { if (c.drag) dragOn = c.drag.newValue !== false; if (c.scope) scope = c.scope.newValue || 'all'; });
   } catch (e) {}
 
   // ---------- หารูปใต้จุด ----------
@@ -123,18 +125,25 @@
   }, true);
 
   // ---------- ลากรูป ----------
+  // ลากตัวหนังสือ/ลิงก์ตัวหนังสือ → ไม่ยุ่ง · ลากรูป → ส่งรูปตัวใหญ่สุดแทน (ปล่อยที่ไหนก็ได้)
+  function isTextLink(t, el) {
+    const a = t && t.closest && t.closest('a[href]');
+    if (!a || !el) return false;
+    return el.tagName !== 'IMG' && !a.contains(el) && (a.textContent || '').trim().length > 0;
+  }
   addEventListener('dragstart', (e) => {
     if (!dragOn) return;
     const t = e.target;
-    // ลากตัวหนังสือที่เลือกไว้ → ไม่ยุ่ง
     if (t && t.nodeType === 3) return;
     // ตัวที่ถูกลาก = รูปตรงที่กดเมาส์ไว้ตอนแรก
     const el = (lastDown && lastDown.el && lastDown.el.isConnected && Date.now() - lastDown.t < 10000 ? lastDown.el : null) || imageAt(e.clientX, e.clientY, t && t.nodeType === 1 ? t : null);
-    if (!el) return;
+    if (!el || isTextLink(t, el)) return;
     const res = candidatesFor(el, null);
     if (!res.cands.length) return;
     dragToken = Math.random().toString(36).slice(2) + Date.now().toString(36);
     const tok = dragToken;
+    // ติดป้ายไว้ในการลาก ให้หน้าเว็บอื่น (แท็บอื่น/กรอบอื่น) รู้ว่าเป็นรูปของเรา
+    try { e.dataTransfer.setData(MARK, tok); } catch (er) {}
     // blob: ต้องอ่านในหน้า (แบบไม่รอ)
     const blobs = res.cands.filter((c) => /^blob:/.test(c.url));
     Promise.all(blobs.map(async (c) => { try { c.data = await inlineData(c.url); } catch (er) {} })).finally(() => {
@@ -148,6 +157,44 @@
     let eff = 'none';
     try { eff = e.dataTransfer ? e.dataTransfer.dropEffect : 'none'; } catch (er) {}
     try { chrome.runtime.sendMessage({ type: 'dragEnd', token: tok, dropEffect: eff, sx: e.screenX, sy: e.screenY }); } catch (er) {}
+  }, true);
+
+  // ---------- ปล่อยรูปของเราลงหน้าเว็บอื่น (เช่น ช่องอัปโหลดของ GitHub) → ส่งเป็นไฟล์ต้นฉบับ ----------
+  // ลากภายในหน้าเดียวกันกับต้นทาง → ไม่ยุ่ง (หน้าเว็บทำงานเหมือนเดิม)
+  function ours(e) {
+    if (!dragOn || scope !== 'all' || dragToken) return false; // dragToken = เริ่มลากจากหน้านี้เอง
+    const types = e.dataTransfer ? Array.from(e.dataTransfer.types || []) : [];
+    return types.includes(MARK) && !types.includes('Files');
+  }
+  function accept(e) {
+    if (!ours(e)) return;
+    e.preventDefault();
+    try { e.dataTransfer.dropEffect = 'copy'; } catch (er) {}
+  }
+  addEventListener('dragenter', accept, true);
+  addEventListener('dragover', accept, true);
+  addEventListener('drop', (e) => {
+    if (!ours(e)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const dt = e.dataTransfer;
+    const tok = dt.getData(MARK);
+    const keep = {};
+    for (const k of ['text/uri-list', 'text/plain', 'text/html']) { try { const v = dt.getData(k); if (v) keep[k] = v; } catch (er) {} }
+    const target = e.target, x = e.clientX, y = e.clientY, sx = e.screenX, sy = e.screenY;
+    try { chrome.runtime.sendMessage({ type: 'claimDrop', token: tok }); } catch (er) {}
+    chrome.runtime.sendMessage({ type: 'getDragFile', token: tok }).then((f) => {
+      if (!f || !f.ok) throw new Error((f && f.message) || 'no file');
+      const bin = atob(f.b64), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const file = new File([u8], f.name, { type: f.mime, lastModified: Date.now() });
+      const nd = new DataTransfer();
+      nd.items.add(file);
+      for (const k of Object.keys(keep)) { try { nd.setData(k, keep[k]); } catch (er) {} }
+      const opt = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, screenX: sx, screenY: sy, dataTransfer: nd };
+      const el = target && target.isConnected ? target : document.elementFromPoint(x, y) || document.body;
+      for (const type of ['dragenter', 'dragover', 'drop']) el.dispatchEvent(new DragEvent(type, opt));
+      chrome.runtime.sendMessage({ type: 'webDropped', token: tok, name: f.name, page: location.href });
+    }).catch((er) => { try { chrome.runtime.sendMessage({ type: 'webDropFailed', token: tok, message: String(er.message || er) }); } catch (e2) {} });
   }, true);
 
   // ---------- ป้ายสถานะมุมขวาล่าง ----------

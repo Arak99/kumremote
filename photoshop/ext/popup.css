@@ -63,3 +63,4 @@ footer .row{min-height:26px}
 .log b{display:block;margin-top:4px}.log ul{margin:2px 0 4px;padding-left:16px}.log li{font-size:12px}
 .confirm{margin-top:6px;color:var(--ink)}
 .dangerbtn{background:var(--bad);color:#fff;font-weight:600}
+.scope{margin:0 0 6px 44px}.scope .lbl{margin:0;white-space:nowrap}

@@ -1,4 +1,4 @@
-// Open in Photoshop — เรียกใช้ Windows โดยตรง
+// DragOriginal — เรียกใช้ Windows โดยตรง
 using System;
 using System.Runtime.InteropServices;
 using System.Text;

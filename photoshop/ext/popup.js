@@ -4,7 +4,7 @@ import { t, CHANGELOG } from './i18n.js';
 const $ = (id) => document.getElementById(id);
 const VERSION = chrome.runtime.getManifest().version;
 const SITE = 'https://arak99.github.io/kumremote/photoshop/';
-let S = { lang: 'th', theme: 'auto', drag: true, byDate: true, folder: '' };
+let S = { lang: 'th', theme: 'auto', drag: true, scope: 'all', byDate: true, folder: '' };
 let host = null, defaultFolder = '', recent = [], exists = {}, updateAvail = null;
 const send = (m) => chrome.runtime.sendMessage(m);
 const L = (k, v) => t(S.lang, k, v);
@@ -15,7 +15,7 @@ const ICON = {
 };
 
 async function load() {
-  const st = await chrome.storage.local.get({ lang: '', theme: 'auto', drag: true, byDate: true, folder: '', recent: [], updateAvail: null });
+  const st = await chrome.storage.local.get({ lang: '', theme: 'auto', drag: true, scope: 'all', byDate: true, folder: '', recent: [], updateAvail: null });
   if (!st.lang) st.lang = (chrome.i18n.getUILanguage() || '').toLowerCase().startsWith('th') ? 'th' : 'en';
   S = st; recent = st.recent || []; updateAvail = st.updateAvail;
 }
@@ -42,9 +42,10 @@ function texts2() {
   $('fVer').textContent = L('p_version', { v: VERSION }) + (host && host.ok ? ' · ' + L('p_hostVer', { v: host.version }) : '');
   for (const b of $('sTheme').children) b.classList.toggle('on', b.dataset.v === S.theme);
   for (const b of $('sLang').children) b.classList.toggle('on', b.dataset.v === S.lang);
+  for (const b of $('sScope').children) { b.classList.toggle('on', b.dataset.v === S.scope); b.disabled = S.drag === false; }
   $('sDrag').checked = S.drag !== false;
   $('sByDate').checked = S.byDate !== false;
-  const f = S.folder || defaultFolder || (S.lang === 'en' ? 'Downloads\\เปิดใน Photoshop' : 'Downloads\\เปิดใน Photoshop');
+  const f = S.folder || defaultFolder || 'Downloads\\รูปต้นฉบับจากเว็บ';
   $('sFolder').textContent = f; $('sFolder').title = f;
   $('bReset').classList.toggle('hide', !S.folder);
   $('recentHint').textContent = recent.length ? (S.lang === 'en' ? 'double-click = open in Photoshop' : 'ดับเบิลคลิก = เปิดใน Photoshop') : '';
@@ -113,14 +114,16 @@ function renderRecent() {
   if (!recent.length) { box.innerHTML = `<div class="empty">${esc(L('p_recentEmpty'))}</div>`; return; }
   const top = box.scrollTop;
   box.innerHTML = recent.map((r, i) => {
-    const name = (r.path || '').split(/[\\/]/).pop();
-    const gone = exists[r.path] === false;
-    const meta = gone ? L('p_missing') : [r.w ? `${r.w}×${r.h}` : '', r.size ? human(r.size) : '', r.how === 'drag' ? L('how_drag') : L('how_menu'), ago(r.time)].filter(Boolean).join(' · ');
+    const name = r.name || (r.path || '').split(/[\\/]/).pop();
+    const gone = !!r.path && exists[r.path] === false;
+    const noFile = !r.path;
+    const how = r.target === 'web' ? '→ ' + L('to_web') : r.target ? '→ ' + r.target : (r.how === 'drag' ? L('how_drag') : L('how_menu'));
+    const meta = gone ? L('p_missing') : [r.w ? `${r.w}×${r.h}` : '', r.size ? human(r.size) : '', how, ago(r.time)].filter(Boolean).join(' · ');
     return `<div class="it${gone ? ' gone' : ''}${i === 0 && Date.now() - r.time < 120000 ? ' new' : ''}" data-i="${i}" title="${esc(r.path)}">
       ${r.thumb ? `<img src="${esc(r.thumb)}" alt="">` : '<span class="ph"></span>'}
       <div class="m"><div class="n">${esc(name)}</div><div class="s">${esc(meta)}</div></div>
-      <button class="ib" data-a="open" title="${esc(L('p_openAgain'))}" ${gone ? 'disabled' : ''}>${ICON.open}</button>
-      <button class="ib" data-a="show" title="${esc(L('p_showFile'))}" ${gone ? 'disabled' : ''}>${ICON.folder}</button>
+      <button class="ib" data-a="open" title="${esc(L('p_openAgain'))}" ${gone || noFile ? 'disabled' : ''}>${ICON.open}</button>
+      <button class="ib" data-a="show" title="${esc(L('p_showFile'))}" ${gone || noFile ? 'disabled' : ''}>${ICON.folder}</button>
     </div>`;
   }).join('');
   box.scrollTop = top;
@@ -133,13 +136,13 @@ $('recent').addEventListener('click', (e) => {
 });
 $('recent').addEventListener('dblclick', (e) => {
   const it = e.target.closest('.it'); if (!it || e.target.closest('button')) return;
-  const r = recent[+it.dataset.i]; if (r) send({ type: 'openAgain', path: r.path }).then(afterOpen);
+  const r = recent[+it.dataset.i]; if (r && r.path) send({ type: 'openAgain', path: r.path }).then(afterOpen);
 });
 function afterOpen(r) { if (r && r.error === 'missing') refreshExists(); }
 
 async function refreshExists() {
   if (!recent.length || !(host && host.ok)) return;
-  const r = await send({ type: 'exists', paths: recent.map((x) => x.path) });
+  const r = await send({ type: 'exists', paths: recent.map((x) => x.path).filter(Boolean) });
   if (r && r.exists) { exists = r.exists; renderRecent(); }
 }
 
@@ -153,7 +156,8 @@ async function set(k, v) { S[k] = v; await chrome.storage.local.set({ [k]: v });
 $('bLang').onclick = async () => { await set('lang', S.lang === 'en' ? 'th' : 'en'); texts(); };
 for (const b of $('sLang').children) b.onclick = async () => { await set('lang', b.dataset.v); texts(); };
 for (const b of $('sTheme').children) b.onclick = async () => { await set('theme', b.dataset.v); applyTheme(); texts(); };
-$('sDrag').onchange = (e) => set('drag', e.target.checked);
+$('sDrag').onchange = async (e) => { await set('drag', e.target.checked); texts(); };
+for (const b of $('sScope').children) b.onclick = async () => { await set('scope', b.dataset.v); texts(); };
 $('sByDate').onchange = (e) => set('byDate', e.target.checked);
 $('bPick').onclick = async () => { const r = await send({ type: 'pickFolder' }); if (r && r.ok && r.path) { S.folder = r.path; texts(); } };
 $('bOpenF').onclick = () => send({ type: 'openFolder' });

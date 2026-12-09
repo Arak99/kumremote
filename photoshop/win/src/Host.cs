@@ -1,4 +1,4 @@
-// Open in Photoshop — ตัวช่วยที่ Chrome เรียก (native messaging): รับไฟล์ เก็บ เปิด และรับรูปที่ลากมา
+// DragOriginal — ตัวช่วยที่ Chrome เรียก (native messaging): รับไฟล์ เก็บ เปิด และรับรูปที่ลากมา
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -153,6 +153,7 @@ namespace OpenInPs
                 case "hello":
                     {
                         var ps = Ps.Find();
+                        if (S(m, "lang") == "en" || S(m, "lang") == "th") Setup.Lang = S(m, "lang");
                         r["version"] = App.Version;
                         r["ps"] = new Dictionary<string, object> { { "found", ps.Found }, { "path", ps.Path }, { "name", ps.Name }, { "running", ps.Running } };
                         r["folder"] = string.IsNullOrWhiteSpace(S(m, "folder")) ? App.DefaultFolder : S(m, "folder");
@@ -224,8 +225,8 @@ namespace OpenInPs
                         }
                         break;
                     }
-                case "dragStart": Drag.Start(S(m, "token")); break;
-                case "dragFile": Drag.FileReady(S(m, "token"), S(m, "tid"), S(m, "name"), S(m, "folder"), B(m, "byDate", true)); break;
+                case "dragStart": Drag.Start(S(m, "token"), S(m, "scope")); break;
+                case "dragFile": Drag.FileReady(S(m, "token"), S(m, "tid"), S(m, "name"), S(m, "folder"), B(m, "byDate", true), S(m, "url")); break;
                 case "dragFail": Drag.Fail(S(m, "token")); break;
                 case "dragEnd": r["photoshop"] = Drag.End(S(m, "token"), S(m, "dropEffect")); break;
                 case "underCursor": { string p; r["photoshop"] = Ps.UnderCursor(out p); r["proc"] = p; break; }

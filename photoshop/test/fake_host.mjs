@@ -23,7 +23,7 @@ function handle(m) {
   log({ cmd: m.cmd, keys: Object.keys(m).filter((k) => k !== 'data') });
   const r = { id: m.id, ok: true };
   switch (m.cmd) {
-    case 'hello': Object.assign(r, { version: process.env.OIP_FAKE_VER || '1.0', ps: { found: true, name: 'Adobe Photoshop 2027 (fake)', path: 'C:\\fake\\Photoshop.exe' }, defaultFolder: OUT + '/saved', folder: OUT + '/saved' }); break;
+    case 'hello': Object.assign(r, { version: process.env.OIP_FAKE_VER || JSON.parse(fs.readFileSync(new URL('../ext/manifest.json', import.meta.url))).version, ps: { found: true, name: 'Adobe Photoshop 2027 (fake)', path: 'C:\\fake\\Photoshop.exe' }, defaultFolder: OUT + '/saved', folder: OUT + '/saved' }); break;
     case 'chunk': fs[m.seq === 0 ? 'writeFileSync' : 'appendFileSync'](path.join(OUT, 'tmp', m.tid), Buffer.from(m.data, 'base64')); break;
     case 'saveOpen': { const p = place(m.tid, m.name); log({ cmd: 'OPENED', path: p }); r.path = p; r.how = 'sent'; break; }
     case 'dragStart': drags[m.token] = { token: m.token }; break;
