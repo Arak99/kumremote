@@ -32,7 +32,11 @@ class E2ETest {
     private fun front(): MainActivity {
         ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
         Thread.sleep(2500)
-        for (i in 0 until 40) { MainActivity.current?.let { return it }; Thread.sleep(250) }   // บางครั้งหน้าจอสร้างใหม่ช้า (หลังเปิดแอปเพลงอื่น)
+        for (k in 0 until 3) {   // บางครั้งหน้าจอสร้างใหม่ช้า/ไม่ขึ้น (หลังเปิดแอปเพลงอื่น) → กลับหน้าหลักแล้วเปิดใหม่
+            for (i in 0 until 20) { MainActivity.current?.let { return it }; Thread.sleep(250) }
+            log("front retry $k"); sh("input keyevent KEYCODE_HOME"); Thread.sleep(800)
+            ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)); Thread.sleep(2500)
+        }
         return MainActivity.current!!
     }
     private fun waitFor(sec: Int, what: String, cond: () -> Boolean): Boolean {

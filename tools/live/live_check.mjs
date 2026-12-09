@@ -83,6 +83,16 @@ if (good) {
   const a2 = await say('ขอเพลง'); const a3 = await say('แนวชิลๆ ฟังสบายๆ ตอนขับรถ');
   const p2 = Buffer.concat([down(a2), Buffer.alloc(32000 * 0.9), down(a3)]); fs.writeFileSync(OUT + '/say_pause_16k.pcm', p2); log('tts2 with 0.9s pause', p2.length);
   if (process.env.ONLY_TTS) { log('ONLY_TTS done'); process.exit(0); }
+  // 2b) v2.49: ส่งเสียงที่อัดเอง (WAV) ให้ผู้ช่วย /ai → ต้องได้ยินครบ (รวมคำก่อนช่วงเงียบ)
+  const wav = (pcm) => { const h = Buffer.alloc(44); h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVE', 8); h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(16000, 24); h.writeUInt32LE(32000, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40); return Buffer.concat([h, pcm]); };
+  result.audioAi = [];
+  for (const [name, pcm] of [['play', p1], ['pause', p2]]) {
+    const t0 = Date.now();
+    const r = await fetch(R + '/t/' + T + '/ai', { method: 'POST', body: JSON.stringify({ audio: wav(pcm).toString('base64'), lang: 'th' }) });
+    const j = await r.text(); result.audioAi.push({ name, ms: Date.now() - t0, reply: j });
+    log('audio ai', name, (Date.now() - t0) + 'ms', j);
+  }
+  if (process.env.ONLY_AUDIO) { fs.writeFileSync(OUT + '/live_check.json', JSON.stringify(result, null, 1)); process.exit(0); }
   // 3) ส่งเสียงเหมือนพูดใส่ไมค์
   const SYS = 'You are Sabaijai, a Thai in-car voice assistant. Speak Thai, short. When the user asks for a song, call play_songs with real songs.';
   let st = await open(good, SYS); await streamAudio(st, p1); await wait(st, 20000);
