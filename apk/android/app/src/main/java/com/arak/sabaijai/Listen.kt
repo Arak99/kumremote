@@ -44,6 +44,7 @@ class Listen(private val ctx: Context, private val cb: Cb) {
     private var floor = 0.0; private var calib = mutableListOf<Double>()
     private var speech = false; private var loud = 0; private var silentMs = 0L; private var speechAt = 0L
     private var peak = 0.0; private var lastUi = 0L; private var voice = 0.0
+    private val waitBuf = ByteArrayOutputStream(); private var waitMax = 0.0   // เสียงช่วงรอทั้งหมด (สำรอง ถ้าพูดเบาจนไม่ถึงเกณฑ์)
 
     /** เริ่มฟัง → false = เปิดไมค์ไม่ได้ */
     fun start(): Boolean {
@@ -69,13 +70,18 @@ class Listen(private val ctx: Context, private val cb: Cb) {
         // v2.50 (จากบันทึก Samsung A73 จริง: เสียงพูด ~1,100–1,600 พื้นหลัง 130–490):
         //  • เกณฑ์ "เริ่มพูด" เทียบกับพื้นหลัง ไม่ใช้ค่าตายตัวสูงๆ · พื้นหลังลดลงเร็ว ขึ้นช้ามาก (เสียงพูดไม่ดันเกณฑ์ขึ้นจนจับไม่ได้)
         //  • "เงียบ" เทียบกับความดังของเสียงพูดเองด้วย (มีเพลง/ทีวีคลอ ก็ยังรู้ว่าพูดจบ)
-        val startTh = maxOf(floor * 2.2, floor + 180.0, 220.0)
+        val startTh = maxOf(floor * 1.8, floor + 150.0, 200.0)
         val keepTh = maxOf(floor * 1.5, floor + 90.0, voice * 0.28, 140.0)
         if (!speech) {
             pre.addLast(bytes); while (pre.size > 13) pre.removeFirst()
+            waitBuf.write(bytes); waitMax = maxOf(waitMax, r)
             if (r > startTh) loud++ else { loud = 0; floor = if (r < floor) floor * 0.8 + r * 0.2 else floor * 0.997 + r * 0.003 }
             if (loud >= 3) { speech = true; speechAt = el; voice = r; pre.forEach { buf.write(it) }; pre.clear(); h.post { if (!done) cb.onSpeech() } }
-            else if (el > WAIT_MS) { h.post { end("nospeech") }; return }
+            else if (el > WAIT_MS) {
+                // ไม่เคยดังถึงเกณฑ์ แต่มีเสียงอะไรบ้าง (เช่น พูดเบา) → ส่งให้ผู้ช่วยฟังเองดีกว่าบอกว่าไม่ได้ยิน
+                if (waitMax > floor * 1.3 + 60) { speech = true; speechAt = -1; h.post { end("quiet") } } else h.post { end("nospeech") }
+                return
+            }
         } else {
             peak = maxOf(peak, r)
             if (r > startTh) voice = voice * 0.9 + r * 0.1   // ความดังเสียงพูดโดยเฉลี่ย
@@ -91,8 +97,8 @@ class Listen(private val ctx: Context, private val cb: Cb) {
     private fun end(why: String) {
         if (done) return
         done = true; Mic.stop()
-        val pcm = if (speech) buf.toByteArray() else ByteArray(0)
-        val stats = "why=$why voice=${voice.toInt()} wait=${speechAt}ms len=${pcm.size / 32}ms floor=${floor.toInt()} peak=${peak.toInt()} total=${System.currentTimeMillis() - t0}ms"
+        val pcm = if (why == "quiet") waitBuf.toByteArray() else if (speech) buf.toByteArray() else ByteArray(0)
+        val stats = "why=$why voice=${voice.toInt()} wait=${speechAt}ms len=${pcm.size / 32}ms floor=${floor.toInt()} peak=${peak.toInt()} waitMax=${waitMax.toInt()} total=${System.currentTimeMillis() - t0}ms"
         android.util.Log.i("SBJ_LISTEN", stats)
         cb.onDone(pcm, why, stats)
     }
