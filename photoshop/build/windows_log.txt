@@ -1,0 +1,4 @@
+== build v1.0 (extension v1.0) ==
+compile exit=0
+error CS1504: Source file 'd:\a\kumremote\kumremote\FakePs.cs' could not be opened ('The system cannot find the file specified. ')
+error CS1504: Source file 'd:\a\kumremote\kumremote\MouseTool.cs' could not be opened ('The system cannot find the file specified. ')
