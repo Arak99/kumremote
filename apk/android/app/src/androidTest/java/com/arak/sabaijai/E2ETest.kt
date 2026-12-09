@@ -32,6 +32,7 @@ class E2ETest {
     private fun front(): MainActivity {
         ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
         Thread.sleep(2500)
+        for (i in 0 until 40) { MainActivity.current?.let { return it }; Thread.sleep(250) }   // บางครั้งหน้าจอสร้างใหม่ช้า (หลังเปิดแอปเพลงอื่น)
         return MainActivity.current!!
     }
     private fun waitFor(sec: Int, what: String, cond: () -> Boolean): Boolean {
