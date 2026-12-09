@@ -481,10 +481,12 @@ class MainActivity : Activity() {
         val on = CallMic.on(this)
         put(callSubT, when {
             !store.inCall -> t("ปิดอยู่: มีสายเข้า PhoneMic หลบให้สาย", "Off: PhoneMic steps aside for calls")
-            on -> t("✓ พร้อม: เปิดลำโพงคุย แล้วอัดเสียงในคอมได้", "✓ Ready: use speakerphone, record on the PC")
+            on && store.callWorks == -1 -> t("ลองแล้ว: เครื่องนี้ Android ไม่ยอมให้ใช้ไมค์ระหว่างสาย", "Tried: this phone's Android blocks the mic during calls")
+            on && store.callWorks == 1 -> t("✓ ใช้ได้กับเครื่องนี้ (ลองแล้ว) — เปิดลำโพงคุย แล้วอัดในคอม", "✓ Works on this phone — use speakerphone, record on the PC")
+            on -> t("✓ พร้อม (ยังไม่ได้ลองกับสายจริง) — เปิดลำโพงคุย แล้วอัดในคอม", "✓ Ready (not tried on a real call yet) — use speakerphone, record on the PC")
             else -> t("ยังไม่ได้เปิดสวิตช์ — แตะตรงนี้", "Switch not on yet — tap here")
         })
-        callSubT.setTextColor(if (store.inCall && !on) Ui.err else Ui.faint)
+        callSubT.setTextColor(if (store.inCall && (!on || store.callWorks == -1)) Ui.err else Ui.faint)
         autoUpdT?.let { put(it, if (Updater.canInstall(this)) t("เปิดอยู่ ✓", "On ✓") else t("ยังไม่เปิด ›", "Off ›")) }
     }
     private fun runUpdate(now: Boolean) { Thread { Updater.run(this, now = now, fromUi = true); h.post { tickUpdate() } }.start(); h.postDelayed({ tickUpdate() }, 300) }

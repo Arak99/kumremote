@@ -88,6 +88,8 @@ class MicService : Service() {
     /** v2.9 ส่งเสียงต่อระหว่างสาย (เช็กทุก 1 วิ) */
     private var kcAt = 0L; private var kc = false
     private fun keepCall(): Boolean { val now = System.currentTimeMillis(); if (now - kcAt > 1000) { kcAt = now; kc = CallMic.active(this) }; return kc }
+    /** v2.9 จำผลจริงของเครื่องนี้: ระหว่างสาย Android ยอมให้ใช้ไมค์ไหม (โชว์ในหน้าตั้งค่า) */
+    private fun callResult(ok: Boolean) { if (!ok) CallMicA11y.badge(false); try { store.callWorks = if (ok) 1 else -1 } catch (_: Exception) {} }
     /** ไมค์ที่เปิดอยู่เปิดแบบ "ระหว่างสาย" (ไม่ตัดเสียงลำโพง เพื่อให้ได้เสียงคนโทรมาด้วย) */
     @Volatile private var recCall = false
     @Volatile private var mySession = -1
@@ -302,7 +304,7 @@ class MicService : Service() {
                     n20++
                     val cm = callMode || (n20 % 10 == 0 && inCallMode())
                     if (cm) callMode = true
-                    if (cm && keepCall()) { MicState.inCall = true; if (!recCall) { android.util.Log.i("SBJMIC_CALL", "call started -> reopen raw mic"); break }; if (selfSilenced) { android.util.Log.i("SBJMIC_CALL", "silenced in call"); enterPause(); break } }
+                    if (cm && keepCall()) { MicState.inCall = true; if (!recCall) { android.util.Log.i("SBJMIC_CALL", "call started -> reopen raw mic"); break }; if (selfSilenced) { android.util.Log.i("SBJMIC_CALL", "silenced in call"); callResult(false); MicState.pauseWhy = L.t("Android ไม่ให้ใช้ไมค์ระหว่างสาย", "Android blocks the mic during calls"); enterPause(); break } else if (n20 == 100) callResult(true) }
                     else if (otherAppMic || cm) { enterPause(); break }
                     if (recCall && !cm && n20 % 10 == 0 && !inCallMode()) { callMode = false; MicState.inCall = false; CallMicA11y.badge(false); break } // วางสายแล้ว → เปิดไมค์แบบปกติใหม่
                     var got = 0

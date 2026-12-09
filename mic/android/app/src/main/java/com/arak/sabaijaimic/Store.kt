@@ -79,4 +79,8 @@ class Store(ctx: Context) {
     var inCall: Boolean
         get() = sp.getBoolean("inCall", false)
         set(v) { sp.edit().putBoolean("inCall", v).apply() }
+    /** v2.9 ผลจริงล่าสุด: 1 = ระหว่างสายใช้ไมค์ได้, -1 = Android ตัดเสียง, 0 = ยังไม่เคยลอง */
+    var callWorks: Int
+        get() = sp.getInt("callWorks", 0)
+        set(v) { sp.edit().putInt("callWorks", v).apply() }
 }
