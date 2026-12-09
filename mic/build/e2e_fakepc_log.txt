@@ -1,395 +1,395 @@
-12:29:38 ACTIVE none
-12:29:38 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:48:09 ACTIVE none
+12:48:09 pulled10ms=0 relay=False code= relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:29:43 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:48:14 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:29:48 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:48:19 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:29:53 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:48:24 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:29:59 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:48:30 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:30:04 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:48:35 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:30:09 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:48:40 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:30:14 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:48:45 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:30:19 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:48:50 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:30:24 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:48:55 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:30:29 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:49:01 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:30:34 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:49:06 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:30:39 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:49:11 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:30:44 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:49:16 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:30:49 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:49:21 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:30:55 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:49:26 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:31:00 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:49:32 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:31:05 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:49:39 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:31:11 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:49:46 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:31:18 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:49:53 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:31:25 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:49:59 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:31:32 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:50:04 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:31:39 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:50:09 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:31:44 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:50:14 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:31:49 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:50:19 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:31:54 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:50:24 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:31:59 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:50:29 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:32:04 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:50:35 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:32:09 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:50:40 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:32:14 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
-  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:32:19 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
-  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:32:25 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
-  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:32:30 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
-  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:32:35 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
-  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:32:40 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
-  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:32:45 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
-  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:32:50 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:50:45 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
 ASK Google sdk_gphone64_x86_64
-12:32:55 pulled10ms=0 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:50:50 pulled10ms=0 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:32:55 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:33:00 pulled10ms=186 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:50:51 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+12:50:55 pulled10ms=116 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:33:05 pulled10ms=402 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:00 pulled10ms=378 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:33:08 ACTIVE none
-12:33:10 pulled10ms=508 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:03 ACTIVE none
+12:51:05 pulled10ms=460 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:33:15 pulled10ms=508 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:11 pulled10ms=460 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:33:20 pulled10ms=508 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:16 pulled10ms=460 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:33:25 pulled10ms=508 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:21 pulled10ms=460 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:33:30 pulled10ms=508 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:26 pulled10ms=460 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:33:35 pulled10ms=508 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:31 pulled10ms=460 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:33:40 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:33:40 pulled10ms=528 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:35 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+12:51:36 pulled10ms=460 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:33:46 pulled10ms=634 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:41 pulled10ms=578 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:33:48 ACTIVE none
-12:33:51 pulled10ms=686 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:43 ACTIVE none
+12:51:46 pulled10ms=618 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:33:54 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:33:56 pulled10ms=734 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:50 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+12:51:51 pulled10ms=672 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:01 pulled10ms=772 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:56 pulled10ms=728 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:03 ACTIVE none
-12:34:06 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:51:58 ACTIVE none
+12:52:01 pulled10ms=780 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:11 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:06 pulled10ms=780 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:16 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:11 pulled10ms=780 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:21 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:16 pulled10ms=780 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:26 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:21 pulled10ms=780 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:28 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:34:28 ACTIVE none
-12:34:31 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:23 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+12:52:24 ACTIVE none
+12:52:26 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:36 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:31 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:39 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:34:39 ACTIVE none
-12:34:41 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:35 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+12:52:35 ACTIVE none
+12:52:36 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:46 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:41 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:51 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:46 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:34:56 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:51 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:01 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:35:01 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:56 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:02 ACTIVE none
-12:35:06 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:52:57 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+12:52:57 ACTIVE none
+12:53:01 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:12 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:53:06 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:17 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:53:11 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:22 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:53:17 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:27 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:53:22 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:32 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:53:27 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:37 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:53:32 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:42 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:53:37 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:47 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:53:42 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:52 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:53:47 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:35:57 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:53:52 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:02 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:53:57 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:07 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:02 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:12 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:07 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:17 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:12 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:22 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:17 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:27 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:22 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:32 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:27 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:37 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:32 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:42 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:37 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:47 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:42 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:52 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:47 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:36:57 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:52 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:02 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:54:57 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:07 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:02 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:12 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:07 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:17 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:12 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:22 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:17 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:27 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:22 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:32 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:27 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:37 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:32 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:42 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:37 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:47 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:42 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:52 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:47 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:37:57 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:52 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:02 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:55:57 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:07 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:02 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:12 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:07 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:17 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:12 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:22 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:17 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:27 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:22 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:32 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:27 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:37 pulled10ms=856 relay=False code=320560 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:32 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:42 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:37 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:47 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:42 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:52 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:47 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:38:57 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:52 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:02 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:56:57 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:07 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:02 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:13 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:07 pulled10ms=786 relay=False code=351382 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:18 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:12 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:23 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:17 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:28 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:22 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:33 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:27 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:38 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:32 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:43 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:37 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:48 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:42 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:53 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:47 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:39:58 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:52 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:03 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:57:57 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:08 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:02 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:13 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:07 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:18 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:12 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:23 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:17 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:28 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:22 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:33 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:27 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:38 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:33 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:43 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:38 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:48 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:43 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:53 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:48 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:40:58 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:53 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:03 pulled10ms=856 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:58:58 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:07 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:41:07 ACTIVE none
-12:41:08 pulled10ms=868 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:03 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:13 pulled10ms=868 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:08 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:18 pulled10ms=868 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:13 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:23 pulled10ms=868 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:18 pulled10ms=786 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:25 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:41:28 pulled10ms=1042 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:19 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+12:59:23 pulled10ms=978 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:33 pulled10ms=1042 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:28 pulled10ms=978 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:37 ACTIVE none
-12:41:38 pulled10ms=1042 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:32 ACTIVE none
+12:59:33 pulled10ms=978 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:43 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:41:43 pulled10ms=1048 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:38 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+12:59:38 pulled10ms=978 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:48 pulled10ms=1194 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:43 pulled10ms=1116 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:53 pulled10ms=1194 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:48 pulled10ms=1116 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:58 pulled10ms=1194 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:53 pulled10ms=1116 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:41:59 ACTIVE none
-12:42:03 pulled10ms=1194 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:53 ACTIVE none
+12:59:58 pulled10ms=1116 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:42:05 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:42:08 pulled10ms=119931 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+12:59:59 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+13:00:03 pulled10ms=1262 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:42:14 pulled10ms=119931 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:00:08 pulled10ms=1262 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:42:17 ACTIVE none
-12:42:19 pulled10ms=119933 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:00:10 ACTIVE none
+13:00:13 pulled10ms=1262 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:42:23 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:42:24 pulled10ms=119967 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:00:16 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+13:00:18 pulled10ms=1324 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:42:29 pulled10ms=120055 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:00:23 pulled10ms=1386 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:42:29 ACTIVE none
-12:42:34 pulled10ms=120055 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:00:23 ACTIVE none
+13:00:28 pulled10ms=1386 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:42:35 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:42:39 pulled10ms=120085 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:00:28 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+13:00:33 pulled10ms=1436 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:42:43 ACTIVE none
-12:42:44 pulled10ms=120085 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:00:37 ACTIVE none
+13:00:38 pulled10ms=1436 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:42:49 pulled10ms=120085 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:00:43 pulled10ms=1436 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:42:54 pulled10ms=120085 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:00:43 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+13:00:48 pulled10ms=1454 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:42:59 pulled10ms=120085 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:00:53 pulled10ms=1456 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:04 pulled10ms=120085 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:00:55 ACTIVE none
+13:00:58 pulled10ms=1456 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:09 pulled10ms=120085 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:03 pulled10ms=1456 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:10 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:43:14 pulled10ms=120261 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:08 pulled10ms=1456 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:19 pulled10ms=120281 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:11 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+13:01:13 pulled10ms=1556 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:21 ACTIVE none
-12:43:24 pulled10ms=120281 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:18 pulled10ms=1648 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:29 pulled10ms=120281 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:22 ACTIVE none
+13:01:23 pulled10ms=1648 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:30 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:43:34 pulled10ms=156569 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:28 pulled10ms=1648 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:37 ACTIVE none
-12:43:39 pulled10ms=156687 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:31 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+13:01:33 pulled10ms=1762 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:44 pulled10ms=156687 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:38 ACTIVE none
+13:01:38 pulled10ms=1986 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:49 pulled10ms=156687 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:43 pulled10ms=1986 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:50 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:43:54 ACTIVE none
-12:43:54 pulled10ms=156873 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:48 pulled10ms=1986 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:43:59 pulled10ms=156873 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:51 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+13:01:53 pulled10ms=2128 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:44:04 pulled10ms=156873 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:01:55 ACTIVE none
+13:01:58 pulled10ms=2186 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:44:09 pulled10ms=156873 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:02:03 pulled10ms=2186 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:44:14 pulled10ms=156873 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:02:08 pulled10ms=2186 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:44:19 pulled10ms=156873 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:02:13 pulled10ms=2186 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:44:24 pulled10ms=156873 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:02:18 pulled10ms=2186 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:44:29 pulled10ms=156873 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:02:23 pulled10ms=2186 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:44:34 pulled10ms=156873 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:02:28 pulled10ms=2186 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:44:36 ACTIVE Google sdk_gphone64_x86_64|wifi|local
-12:44:39 pulled10ms=157043 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:02:33 pulled10ms=2186 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:44:44 pulled10ms=157301 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:02:38 pulled10ms=2186 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:44:49 pulled10ms=157563 relay=False code=546280 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+13:02:43 pulled10ms=2186 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
   at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
-12:44:50 ACTIVE none
-TOTAL pulled10ms=157589
+13:02:44 ACTIVE Google sdk_gphone64_x86_64|wifi|local
+13:02:48 pulled10ms=2414 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
+13:02:53 pulled10ms=2652 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
+13:02:57 ACTIVE none
+13:02:58 pulled10ms=2848 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
+13:03:03 pulled10ms=2848 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
+13:03:08 pulled10ms=2848 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
+13:03:14 pulled10ms=2848 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
+13:03:19 pulled10ms=2848 relay=False code=161621 relayErr=ต่อเน็ตไม่ได้ (Ssl error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+  at ./external/boringssl/ssl/handshake_client.c:1132) codeErr=
+TOTAL pulled10ms=2848
