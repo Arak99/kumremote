@@ -241,6 +241,7 @@ class MicService : Service() {
         val canShare = Build.VERSION.SDK_INT >= 30
         // v2.9: ระหว่างสาย ใช้ไมค์ดิบ (ตัวตัดเสียงก้องจะลบเสียงคนโทรมาที่ออกลำโพงทิ้ง)
         recCall = callMode && keepCall()
+        CallMicA11y.badge(recCall); if (recCall) Thread.sleep(400) // ป้ายต้องขึ้นจอก่อน Android ถึงยอมให้ใช้ไมค์
         val src = if (clean && canShare && !recCall) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.MIC
         for (r in intArrayOf(48000, 44100)) {
             try {
@@ -303,7 +304,7 @@ class MicService : Service() {
                     if (cm) callMode = true
                     if (cm && keepCall()) { MicState.inCall = true; if (!recCall) { android.util.Log.i("SBJMIC_CALL", "call started -> reopen raw mic"); break }; if (selfSilenced) { android.util.Log.i("SBJMIC_CALL", "silenced in call"); enterPause(); break } }
                     else if (otherAppMic || cm) { enterPause(); break }
-                    if (recCall && !cm && n20 % 10 == 0 && !inCallMode()) { callMode = false; MicState.inCall = false; break } // วางสายแล้ว → เปิดไมค์แบบปกติใหม่
+                    if (recCall && !cm && n20 % 10 == 0 && !inCallMode()) { callMode = false; MicState.inCall = false; CallMicA11y.badge(false); break } // วางสายแล้ว → เปิดไมค์แบบปกติใหม่
                     var got = 0
                     while (got < chunk && !stopping) { val n = rec.read(buf, got, chunk - got); if (n < 0) throw IllegalStateException("read $n"); got += n }
                     if (stopping) break
@@ -457,7 +458,7 @@ class MicService : Service() {
         try { link?.close() } catch (_: Exception) {}
         try { if (Build.VERSION.SDK_INT >= 24) (recCb as? AudioManager.AudioRecordingCallback)?.let { getSystemService(AudioManager::class.java)?.unregisterAudioRecordingCallback(it) } } catch (_: Exception) {}
         try { if (Build.VERSION.SDK_INT >= 31) (modeCb as? AudioManager.OnModeChangedListener)?.let { getSystemService(AudioManager::class.java)?.removeOnModeChangedListener(it) } } catch (_: Exception) {}
-        MicState.paused = false; MicState.waiting = false; MicState.inCall = false
+        MicState.paused = false; MicState.waiting = false; MicState.inCall = false; CallMicA11y.badge(false)
         try { wake?.release() } catch (_: Exception) {}
         try { wifiLock?.release() } catch (_: Exception) {}
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)

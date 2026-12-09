@@ -375,7 +375,7 @@ class E2ETest {
             Thread.sleep(6000)
             val sil = silenced(); val cfgs = ctx.getSystemService(android.media.AudioManager::class.java).activeRecordingConfigurations.size
             log("call a11y: mode=${mode()} connected=${MicState.connected} paused=${MicState.paused} inCall=${MicState.inCall} src=${MicState.source} recs=$cfgs silenced=$sil why=${MicState.pauseWhy}")
-            front(); shot("phone_19_during_call")
+            shot("phone_19_call_screen_badge"); front(); shot("phone_20_app_during_call")
             assertTrue("ระหว่างสายต้องยังต่อคอม", MicState.connected)
             assertTrue("ระหว่างสายห้ามพัก: ${MicState.pauseWhy}", !MicState.paused)
             assertTrue("ต้องรู้ว่าอยู่ในสาย", MicState.inCall)
