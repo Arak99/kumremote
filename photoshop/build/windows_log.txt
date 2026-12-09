@@ -20,7 +20,7 @@ PASS open missing file → error missing
 PASS open non-image refused
 PASS exists
 PASS cursor over fake Photoshop → underCursor true (Photoshop)
-PASS cursor elsewhere → false (explorer)
+PASS cursor elsewhere → false (WindowsTerminal)
 PASS dragEnd over Photoshop → photoshop true
 FAIL dropped event: null
 FAIL INSTANT FILE DROP works: fake Photoshop received real file null
@@ -28,43 +28,37 @@ PASS drop before file ready → dropWait
 FAIL late file still dropped at the original point: null
 PASS drop elsewhere → photoshop false
 PASS temp file removed when not dropped on Photoshop
-FAIL update from URL → installer exit 0: {"id":23,"ok":false,"error":"exception","message":"Unable to connect to the remote server"}
+PASS update from URL → installer exit 0: {"id":23,"exit":0,"ok":true}
 PASS update refuses other websites
 --- fake Photoshop log ---
-11:49:35.738 START pid=2124
-11:50:11.416 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-11:50:11.548 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+11:54:09.296 START pid=9752
+11:54:40.506 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+11:54:40.620 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
 
 
-16 pass, 4 fail
+17 pass, 3 fail
 == host log ==
-2026-12-09 11:49:39.498  install v1.0
-2026-12-09 11:50:11.222  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
-2026-12-09 11:50:11.384  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-2026-12-09 11:50:11.509  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
-2026-12-09 11:50:11.519  open ERR System.ArgumentException: not an image file
+2026-12-09 11:54:13.324  install v1.0
+2026-12-09 11:54:40.353  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
+2026-12-09 11:54:40.474  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+2026-12-09 11:54:40.590  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+2026-12-09 11:54:40.598  open ERR System.ArgumentException: not an image file
    at OpenInPs.Host.CheckImage(String path)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 11:50:11.713  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 11:50:11.873  drop: foreground=True at {X=830,Y=340}
-2026-12-09 11:50:17.492  deliver ERR System.TimeoutException: Windows did not finish the drop
+2026-12-09 11:54:40.797  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 11:54:40.958  drop: foreground=True at {X=830,Y=340}
+2026-12-09 11:54:46.456  deliver ERR System.TimeoutException: Windows did not finish the drop
    at OpenInPs.Drag.DropFile(String path, Point pt)
    at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:50:31.963  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 11:50:32.185  drop: foreground=True at {X=830,Y=340}
-2026-12-09 11:50:37.695  deliver ERR System.TimeoutException: Windows did not finish the drop
+2026-12-09 11:55:01.023  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 11:55:01.257  drop: foreground=True at {X=830,Y=340}
+2026-12-09 11:55:06.811  deliver ERR System.TimeoutException: Windows did not finish the drop
    at OpenInPs.Drag.DropFile(String path, Point pt)
    at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:50:44.295  update ERR System.Net.WebException: Unable to connect to the remote server ---> System.Net.Sockets.SocketException: No connection could be made because the target machine actively refused it 127.0.0.1:8944
-   at System.Net.Sockets.Socket.DoConnect(EndPoint endPointSnapshot, SocketAddress socketAddress)
-   at System.Net.ServicePoint.ConnectSocketInternal(Boolean connectFailure, Socket s4, Socket s6, Socket& socket, IPAddress& address, ConnectSocketState state, IAsyncResult asyncResult, Exception& exception)
-   --- End of inner exception stack trace ---
-   at System.Net.WebClient.DownloadFile(Uri address, String fileName)
-   at OpenInPs.Host.Update(String url, String ver, Dictionary`2 r)
-   at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
-   at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 11:50:44.297  update ERR System.ArgumentException: bad update url
+2026-12-09 11:55:11.387  install v1.0 (update)
+2026-12-09 11:55:11.395  update to 1.0 exit 0
+2026-12-09 11:55:11.395  update ERR System.ArgumentException: bad update url
    at OpenInPs.Host.Update(String url, String ver, Dictionary`2 r)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
@@ -80,57 +74,53 @@ FAIL REAL DRAG webp → PNG file: null
 FAIL drag inside the page still works and sends nothing to Photoshop
 FAIL recent list has the dragged images
 --- fake Photoshop log ---
-11:49:35.738 START pid=2124
-11:50:11.416 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-11:50:11.548 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
-11:50:51.800 ENTER-REJECT DragContext|DragImageBits|chromium/x-renderer-taint|FileGroupDescriptorW|FileContents|text/x-moz-url|UniformResourceLocatorW|UniformResourceLocator|System.String|UnicodeText|Text|HTML Format|text/html|Chromium Web Custom MIME Data Format
+11:54:09.296 START pid=9752
+11:54:40.506 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+11:54:40.620 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+11:55:19.009 ENTER-REJECT DragContext|DragImageBits|chromium/x-renderer-taint|FileGroupDescriptorW|FileContents|text/x-moz-url|UniformResourceLocatorW|UniformResourceLocator|System.String|UnicodeText|Text|HTML Format|text/html|Chromium Web Custom MIME Data Format
 
 
 3 pass, 4 fail
 == host log ==
-2026-12-09 11:50:11.384  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-2026-12-09 11:50:11.509  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
-2026-12-09 11:50:11.519  open ERR System.ArgumentException: not an image file
+2026-12-09 11:54:13.324  install v1.0
+2026-12-09 11:54:40.353  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
+2026-12-09 11:54:40.474  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+2026-12-09 11:54:40.590  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+2026-12-09 11:54:40.598  open ERR System.ArgumentException: not an image file
    at OpenInPs.Host.CheckImage(String path)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 11:50:11.713  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 11:50:11.873  drop: foreground=True at {X=830,Y=340}
-2026-12-09 11:50:17.492  deliver ERR System.TimeoutException: Windows did not finish the drop
+2026-12-09 11:54:40.797  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 11:54:40.958  drop: foreground=True at {X=830,Y=340}
+2026-12-09 11:54:46.456  deliver ERR System.TimeoutException: Windows did not finish the drop
    at OpenInPs.Drag.DropFile(String path, Point pt)
    at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:50:31.963  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 11:50:32.185  drop: foreground=True at {X=830,Y=340}
-2026-12-09 11:50:37.695  deliver ERR System.TimeoutException: Windows did not finish the drop
+2026-12-09 11:55:01.023  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 11:55:01.257  drop: foreground=True at {X=830,Y=340}
+2026-12-09 11:55:06.811  deliver ERR System.TimeoutException: Windows did not finish the drop
    at OpenInPs.Drag.DropFile(String path, Point pt)
    at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:50:44.295  update ERR System.Net.WebException: Unable to connect to the remote server ---> System.Net.Sockets.SocketException: No connection could be made because the target machine actively refused it 127.0.0.1:8944
-   at System.Net.Sockets.Socket.DoConnect(EndPoint endPointSnapshot, SocketAddress socketAddress)
-   at System.Net.ServicePoint.ConnectSocketInternal(Boolean connectFailure, Socket s4, Socket s6, Socket& socket, IPAddress& address, ConnectSocketState state, IAsyncResult asyncResult, Exception& exception)
-   --- End of inner exception stack trace ---
-   at System.Net.WebClient.DownloadFile(Uri address, String fileName)
+2026-12-09 11:55:11.387  install v1.0 (update)
+2026-12-09 11:55:11.395  update to 1.0 exit 0
+2026-12-09 11:55:11.395  update ERR System.ArgumentException: bad update url
    at OpenInPs.Host.Update(String url, String ver, Dictionary`2 r)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 11:50:44.297  update ERR System.ArgumentException: bad update url
-   at OpenInPs.Host.Update(String url, String ver, Dictionary`2 r)
-   at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
-   at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 11:50:47.680  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/ --parent-window=0
-2026-12-09 11:50:58.953  drop on sheet at {X=831,Y=340} ready=False
-2026-12-09 11:50:59.239  drop: foreground=True at {X=831,Y=340}
-2026-12-09 11:51:04.358  deliver ERR System.TimeoutException: Windows did not finish the drop
+2026-12-09 11:55:14.791  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/ --parent-window=0
+2026-12-09 11:55:26.074  drop on sheet at {X=831,Y=340} ready=False
+2026-12-09 11:55:26.371  drop: foreground=True at {X=831,Y=340}
+2026-12-09 11:55:31.539  deliver ERR System.TimeoutException: Windows did not finish the drop
    at OpenInPs.Drag.DropFile(String path, Point pt)
    at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:51:18.086  drop on sheet at {X=831,Y=340} ready=False
-2026-12-09 11:51:18.351  drop: foreground=True at {X=831,Y=340}
-2026-12-09 11:51:23.455  deliver ERR System.TimeoutException: Windows did not finish the drop
+2026-12-09 11:55:45.278  drop on sheet at {X=831,Y=340} ready=False
+2026-12-09 11:55:45.534  drop: foreground=True at {X=831,Y=340}
+2026-12-09 11:55:50.702  deliver ERR System.TimeoutException: Windows did not finish the drop
    at OpenInPs.Drag.DropFile(String path, Point pt)
    at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:51:37.998  host exit
+2026-12-09 11:56:05.440  host exit
 == uninstall ==
 PASS registry removed
 PASS Installed apps entry removed
 PASS install folder removed
 PASS saved images kept after uninstall
-TOTAL: 28 pass, 8 fail
+TOTAL: 29 pass, 7 fail
