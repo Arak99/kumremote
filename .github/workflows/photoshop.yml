@@ -32,8 +32,8 @@ jobs:
           & $csc /nologo /codepage:65001 /optimize+ /platform:anycpu /target:winexe /win32icon:photoshop/win/app.ico "/resource:out\ext.zip,ext.zip" "/out:out\OpenInPhotoshop_v$ver.exe" @refs @src 2>&1 | Out-File $log -Append -Encoding utf8
           "compile exit=$LASTEXITCODE" | Out-File $log -Append -Encoding utf8
           $psdir = "C:\Program Files\Adobe\Adobe Photoshop 2027"; New-Item -ItemType Directory -Force $psdir | Out-Null
-          & $csc /nologo /codepage:65001 /target:winexe "/out:$psdir\Photoshop.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll photoshop/test/win/FakePs.cs 2>&1 | Out-File $log -Append -Encoding utf8
-          & $csc /nologo /codepage:65001 /target:exe "/out:out\MouseTool.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll photoshop/test/win/MouseTool.cs 2>&1 | Out-File $log -Append -Encoding utf8
+          & $csc /nologo /codepage:65001 /target:winexe "/out:$psdir\Photoshop.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll photoshop\test\win\FakePs.cs 2>&1 | Out-File $log -Append -Encoding utf8
+          & $csc /nologo /codepage:65001 /target:exe "/out:out\MouseTool.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll photoshop\test\win\MouseTool.cs 2>&1 | Out-File $log -Append -Encoding utf8
           "ver=$ver" | Out-File out\ver.txt -Encoding ascii
           Get-Content $log
       - name: install + helper tests
