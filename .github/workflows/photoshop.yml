@@ -37,6 +37,7 @@ jobs:
           "ver=$ver" | Out-File out\ver.txt -Encoding ascii
           Get-Content $log
       - name: install + helper tests
+        timeout-minutes: 10
         shell: pwsh
         run: |
           $ErrorActionPreference = "Continue"
@@ -70,6 +71,8 @@ jobs:
           Get-Content "$d\log.txt" -ErrorAction SilentlyContinue | Out-File $log -Append -Encoding utf8
           Get-Content $log
       - name: real drag from Chromium to fake Photoshop
+        if: always()
+        timeout-minutes: 8
         shell: pwsh
         run: |
           $ErrorActionPreference = "Continue"
@@ -84,6 +87,8 @@ jobs:
           Get-Content "$d\log.txt" -ErrorAction SilentlyContinue | Select-Object -Last 40 | Out-File $log -Append -Encoding utf8
           Get-Content $log
       - name: uninstall
+        if: always()
+        timeout-minutes: 3
         shell: pwsh
         run: |
           $ErrorActionPreference = "Continue"

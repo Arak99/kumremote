@@ -88,8 +88,12 @@ namespace OpenInPs
             HideSheets(); tick.Stop();
             App.Log("drop on sheet at " + pt + " ready=" + st.Ready);
             // ต้องรอให้การลากของ Chrome จบก่อน แล้วค่อยลากไฟล์จริงของเราลงไป
-            var t = new Timer { Interval = 80 };
-            t.Tick += (s, e) => { t.Stop(); t.Dispose(); Deliver(st); };
+            Later(80, () => Deliver(st));
+        }
+        static void Later(int ms, Action a)
+        {
+            var t = new Timer { Interval = ms };
+            t.Tick += (s, e) => { t.Stop(); t.Dispose(); a(); };
             t.Start();
         }
 
@@ -98,7 +102,7 @@ namespace OpenInPs
             State st;
             if (!states.TryGetValue(token ?? "", out st)) { try { File.Delete(Host.TempOf(tid)); } catch { } return; }
             st.Tid = tid; st.Name = name; st.Folder = folder; st.ByDate = byDate; st.Ready = true;
-            if (st.DropAt != null) Deliver(st);
+            if (st.DropAt != null) Later(10, () => Deliver(st));
         }
 
         public static void Fail(string token)
@@ -122,7 +126,7 @@ namespace OpenInPs
             {
                 st.DropAt = Cursor.Position;
                 App.Log("drop fallback (dragend over Photoshop) at " + st.DropAt);
-                Deliver(st);
+                Later(80, () => Deliver(st)); // ตอบส่วนเสริมก่อน แล้วค่อยส่งไฟล์
                 return true;
             }
             Forget(st);
@@ -165,15 +169,27 @@ namespace OpenInPs
             var back = Cursor.Position;
             bool move = Math.Abs(back.X - pt.X) > 2 || Math.Abs(back.Y - pt.Y) > 2;
             if (move) W.SetCursorPos(pt.X, pt.Y);
+            // Windows ทำงานการลากเมื่อเมาส์ขยับ → ขยับ 1 จุดแล้วกลับที่เดิม ให้มันวางทันที (ผู้ใช้ไม่รู้สึก)
+            bool running = true;
+            var nudge = new System.Threading.Thread(() =>
+            {
+                for (int i = 0; i < 60 && running; i++)
+                {
+                    System.Threading.Thread.Sleep(40);
+                    if (!running) break;
+                    W.SetCursorPos(pt.X + 1, pt.Y); W.SetCursorPos(pt.X, pt.Y);
+                }
+            }) { IsBackground = true };
             try
             {
+                nudge.Start();
                 var data = new DataObject();
                 var files = new StringCollection(); files.Add(path);
                 data.SetFileDropList(files);
                 data.SetData("Preferred DropEffect", new MemoryStream(BitConverter.GetBytes((int)DragDropEffects.Copy)));
                 return Host.Ui.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Link);
             }
-            finally { if (move) W.SetCursorPos(back.X, back.Y); }
+            finally { running = false; if (move) W.SetCursorPos(back.X, back.Y); }
         }
 
         // ---------- แผ่นใสทับ Photoshop ----------
