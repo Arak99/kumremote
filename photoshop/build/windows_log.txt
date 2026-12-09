@@ -22,43 +22,43 @@ PASS exists
 PASS cursor over fake Photoshop → underCursor true (Photoshop)
 PASS cursor elsewhere → false (WindowsTerminal)
 PASS dragEnd over Photoshop → photoshop true
-FAIL dropped event: null
-FAIL INSTANT FILE DROP works: fake Photoshop received real file null
+PASS dropped event: {"token":"t1","path":"C:\\Users\\runneradmin\\Downloads\\เปิดใน Photoshop\\2026-12-09\\web_120001_big2.jpg","effect":"Copy","event":"dropped"}
+PASS INSTANT FILE DROP works: fake Photoshop received real file C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg
 PASS drop before file ready → dropWait
-FAIL late file still dropped at the original point: null
+PASS late file still dropped at the original point: C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg
 PASS drop elsewhere → photoshop false
 PASS temp file removed when not dropped on Photoshop
 PASS update from URL → installer exit 0: {"id":23,"exit":0,"ok":true}
 PASS update refuses other websites
 --- fake Photoshop log ---
-11:54:09.296 START pid=9752
-11:54:40.506 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-11:54:40.620 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+11:58:50.930 START pid=4884
+11:59:15.630 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+11:59:15.727 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+11:59:16.279 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+11:59:16.282 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg at 830,340
+11:59:16.628 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+11:59:16.736 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg at 830,340
 
 
-17 pass, 3 fail
+20 pass, 0 fail
 == host log ==
-2026-12-09 11:54:13.324  install v1.0
-2026-12-09 11:54:40.353  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
-2026-12-09 11:54:40.474  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-2026-12-09 11:54:40.590  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
-2026-12-09 11:54:40.598  open ERR System.ArgumentException: not an image file
+2026-12-09 11:58:54.560  install v1.0
+2026-12-09 11:59:15.499  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
+2026-12-09 11:59:15.606  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+2026-12-09 11:59:15.697  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+2026-12-09 11:59:15.707  open ERR System.ArgumentException: not an image file
    at OpenInPs.Host.CheckImage(String path)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 11:54:40.797  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 11:54:40.958  drop: foreground=True at {X=830,Y=340}
-2026-12-09 11:54:46.456  deliver ERR System.TimeoutException: Windows did not finish the drop
-   at OpenInPs.Drag.DropFile(String path, Point pt)
-   at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:55:01.023  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 11:55:01.257  drop: foreground=True at {X=830,Y=340}
-2026-12-09 11:55:06.811  deliver ERR System.TimeoutException: Windows did not finish the drop
-   at OpenInPs.Drag.DropFile(String path, Point pt)
-   at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:55:11.387  install v1.0 (update)
-2026-12-09 11:55:11.395  update to 1.0 exit 0
-2026-12-09 11:55:11.395  update ERR System.ArgumentException: bad update url
+2026-12-09 11:59:15.884  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 11:59:16.080  drop: press at {X=830,Y=340}
+2026-12-09 11:59:16.294  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg effect=Copy
+2026-12-09 11:59:16.369  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 11:59:16.594  drop: press at {X=830,Y=340}
+2026-12-09 11:59:16.740  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg effect=Copy
+2026-12-09 11:59:16.989  install v1.0 (update)
+2026-12-09 11:59:16.995  update to 1.0 exit 0
+2026-12-09 11:59:16.997  update ERR System.ArgumentException: bad update url
    at OpenInPs.Host.Update(String url, String ver, Dictionary`2 r)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
@@ -68,59 +68,59 @@ PASS extension talks to installed helper: {"id":2,"version":"1.0","ps":{"found":
 drag #a from 178,207 → 830,340
 PASS baseline: Chrome's own drag is rejected (virtual file) — DragContext|DragImageBits|chromium/x-renderer-taint|FileGroupDescriptorW|FileContents|text/x-moz-url|UniformResourceLocatorW|UniformResourceLocator|System.Strin
 drag #a from 178,207 → 830,340
-FAIL REAL DRAG: Chrome → fake Photoshop got the original big.jpg as a real file: null
+PASS REAL DRAG: Chrome → fake Photoshop got the original big.jpg as a real file: C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_115931_big.jpg
 drag #b from 178,417 → 830,340
-FAIL REAL DRAG webp → PNG file: null
+PASS REAL DRAG webp → PNG file: C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_115936_only.png
 FAIL drag inside the page still works and sends nothing to Photoshop
-FAIL recent list has the dragged images
+PASS recent list has the dragged images
 --- fake Photoshop log ---
-11:54:09.296 START pid=9752
-11:54:40.506 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-11:54:40.620 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
-11:55:19.009 ENTER-REJECT DragContext|DragImageBits|chromium/x-renderer-taint|FileGroupDescriptorW|FileContents|text/x-moz-url|UniformResourceLocatorW|UniformResourceLocator|System.String|UnicodeText|Text|HTML Format|text/html|Chromium Web Custom MIME Data Format
+11:58:50.930 START pid=4884
+11:59:15.630 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+11:59:15.727 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+11:59:16.279 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+11:59:16.282 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg at 830,340
+11:59:16.628 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+11:59:16.736 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg at 830,340
+11:59:24.627 ENTER-REJECT DragContext|DragImageBits|chromium/x-renderer-taint|FileGroupDescriptorW|FileContents|text/x-moz-url|UniformResourceLocatorW|UniformResourceLocator|System.String|UnicodeText|Text|HTML Format|text/html|Chromium Web Custom MIME Data Format
+11:59:31.927 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+11:59:32.030 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_115931_big.jpg at 831,340
+11:59:36.338 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+11:59:36.445 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_115936_only.png at 831,340
 
 
-3 pass, 4 fail
+6 pass, 1 fail
 == host log ==
-2026-12-09 11:54:13.324  install v1.0
-2026-12-09 11:54:40.353  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
-2026-12-09 11:54:40.474  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-2026-12-09 11:54:40.590  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
-2026-12-09 11:54:40.598  open ERR System.ArgumentException: not an image file
+2026-12-09 11:58:54.560  install v1.0
+2026-12-09 11:59:15.499  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
+2026-12-09 11:59:15.606  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+2026-12-09 11:59:15.697  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+2026-12-09 11:59:15.707  open ERR System.ArgumentException: not an image file
    at OpenInPs.Host.CheckImage(String path)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 11:54:40.797  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 11:54:40.958  drop: foreground=True at {X=830,Y=340}
-2026-12-09 11:54:46.456  deliver ERR System.TimeoutException: Windows did not finish the drop
-   at OpenInPs.Drag.DropFile(String path, Point pt)
-   at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:55:01.023  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 11:55:01.257  drop: foreground=True at {X=830,Y=340}
-2026-12-09 11:55:06.811  deliver ERR System.TimeoutException: Windows did not finish the drop
-   at OpenInPs.Drag.DropFile(String path, Point pt)
-   at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:55:11.387  install v1.0 (update)
-2026-12-09 11:55:11.395  update to 1.0 exit 0
-2026-12-09 11:55:11.395  update ERR System.ArgumentException: bad update url
+2026-12-09 11:59:15.884  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 11:59:16.080  drop: press at {X=830,Y=340}
+2026-12-09 11:59:16.294  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg effect=Copy
+2026-12-09 11:59:16.369  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 11:59:16.594  drop: press at {X=830,Y=340}
+2026-12-09 11:59:16.740  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg effect=Copy
+2026-12-09 11:59:16.989  install v1.0 (update)
+2026-12-09 11:59:16.995  update to 1.0 exit 0
+2026-12-09 11:59:16.997  update ERR System.ArgumentException: bad update url
    at OpenInPs.Host.Update(String url, String ver, Dictionary`2 r)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 11:55:14.791  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/ --parent-window=0
-2026-12-09 11:55:26.074  drop on sheet at {X=831,Y=340} ready=False
-2026-12-09 11:55:26.371  drop: foreground=True at {X=831,Y=340}
-2026-12-09 11:55:31.539  deliver ERR System.TimeoutException: Windows did not finish the drop
-   at OpenInPs.Drag.DropFile(String path, Point pt)
-   at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:55:45.278  drop on sheet at {X=831,Y=340} ready=False
-2026-12-09 11:55:45.534  drop: foreground=True at {X=831,Y=340}
-2026-12-09 11:55:50.702  deliver ERR System.TimeoutException: Windows did not finish the drop
-   at OpenInPs.Drag.DropFile(String path, Point pt)
-   at OpenInPs.Drag.Deliver(State st)
-2026-12-09 11:56:05.440  host exit
+2026-12-09 11:59:20.385  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/ --parent-window=0
+2026-12-09 11:59:31.623  drop on sheet at {X=831,Y=340} ready=False
+2026-12-09 11:59:31.889  drop: press at {X=831,Y=340}
+2026-12-09 11:59:32.039  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_115931_big.jpg effect=Copy
+2026-12-09 11:59:36.011  drop on sheet at {X=831,Y=340} ready=False
+2026-12-09 11:59:36.303  drop: press at {X=831,Y=340}
+2026-12-09 11:59:36.451  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_115936_only.png effect=Copy
+2026-12-09 11:59:41.491  host exit
 == uninstall ==
 PASS registry removed
 PASS Installed apps entry removed
 PASS install folder removed
 PASS saved images kept after uninstall
-TOTAL: 29 pass, 7 fail
+TOTAL: 35 pass, 1 fail
