@@ -15,12 +15,12 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
+> Task :app:processDebugManifestForPackage
 > Task :app:compressDebugAssets
 > Task :app:processDebugResources
 > Task :app:desugarDebugFileDependencies
@@ -29,11 +29,11 @@ Daemon will be stopped at the end of the build
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugNativeLibs
 > Task :app:mergeLibDexDebug
+> Task :app:mergeExtDexDebug
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libpv_porcupine.so.
 
-> Task :app:mergeExtDexDebug
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
@@ -51,11 +51,11 @@ Unable to strip the following libraries, packaging them as they are: libpv_porcu
 > Task :app:mergeDebugAndroidTestAssets
 > Task :app:compressDebugAndroidTestAssets
 > Task :app:desugarDebugAndroidTestFileDependencies
-> Task :app:checkDebugAndroidTestDuplicateClasses
 > Task :app:processDebugAndroidTestResources
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:mergeDebugAndroidTestJniLibFolders
 > Task :app:mergeExtDexDebugAndroidTest
 > Task :app:mergeLibDexDebugAndroidTest
-> Task :app:mergeDebugAndroidTestJniLibFolders
 > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebugAndroidTest
@@ -91,10 +91,10 @@ Unable to strip the following libraries, packaging them as they are: libpv_porcu
 > Task :fakemusic:mergeDebugJniLibFolders
 > Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
+> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:validateSigningDebug
 > Task :fakemusic:writeDebugAppMetadata
 > Task :fakemusic:writeDebugSigningConfigVersions
-> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:compileDebugKotlin
 > Task :fakemusic:compileDebugJavaWithJavac NO-SOURCE
 > Task :fakemusic:dexBuilderDebug
@@ -154,7 +154,7 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796845037758.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796845831507.json
 
-BUILD SUCCESSFUL in 1m 5s
+BUILD SUCCESSFUL in 54s
 101 actionable tasks: 101 executed

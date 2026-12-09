@@ -1,24 +1,77 @@
 
 com.arak.sabaijai.E2ETest:
-com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
+com.arak.sabaijai.E2ETest:.
+Error in b_geminiReal(com.arak.sabaijai.E2ETest):
+com.arak.sabaijai.Net$Fail: ai 502 {"error":"ai_failed","detail":"no model: gemini-flash-lite-latest 429 thinkingLe
+	at com.arak.sabaijai.Net.ask(Net.kt:41)
+	at com.arak.sabaijai.E2ETest.b_geminiReal(E2ETest.kt:82)
+s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-.......
+..
+Error in e3_micWaitsThenHearsRealSpeech(com.arak.sabaijai.E2ETest):
+java.lang.AssertionError: ต้องได้ยินชื่อเพลง: 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.e3_micWaitsThenHearsRealSpeech(E2ETest.kt:207)
+
+Error in e4_pauseInSentenceNotCut(com.arak.sabaijai.E2ETest):
+java.lang.AssertionError: ต้องได้ยินทั้งประโยค: 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.e4_pauseInSentenceNotCut(E2ETest.kt:218)
+
+Error in e4b_noisyRoom(com.arak.sabaijai.E2ETest):
+java.lang.AssertionError: ต้องได้ยินชื่อเพลง: 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.e4b_noisyRoom(E2ETest.kt:229)
+..
 Error in e4e_quietSamsungLikeMic(com.arak.sabaijai.E2ETest):
 java.lang.AssertionError: ต้องได้ยินชื่อเพลง: 
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
 	at com.arak.sabaijai.E2ETest.e4e_quietSamsungLikeMic(E2ETest.kt:242)
-..............
+..
+Error in g_assistantFreeSpeech(com.arak.sabaijai.E2ETest):
+java.lang.AssertionError: ผู้ช่วยต้องเลือกเพลง (แล้วเปิดใน YouTube Music แทน): ผู้ช่วยตอบไม่ได้ตอนนี้ | ลองใหม่อีกครั้ง หรือพูดว่า “เปิดเพลง …ชื่อเพลง”
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.g_assistantFreeSpeech(E2ETest.kt:403)
+...........
 
-Time: 473.94
-There was 1 failure:
-1) e4e_quietSamsungLikeMic(com.arak.sabaijai.E2ETest)
+Time: 404.831
+There were 6 failures:
+1) b_geminiReal(com.arak.sabaijai.E2ETest)
+com.arak.sabaijai.Net$Fail: ai 502 {"error":"ai_failed","detail":"no model: gemini-flash-lite-latest 429 thinkingLe
+	at com.arak.sabaijai.Net.ask(Net.kt:41)
+	at com.arak.sabaijai.E2ETest.b_geminiReal(E2ETest.kt:82)
+2) e3_micWaitsThenHearsRealSpeech(com.arak.sabaijai.E2ETest)
+java.lang.AssertionError: ต้องได้ยินชื่อเพลง: 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.e3_micWaitsThenHearsRealSpeech(E2ETest.kt:207)
+3) e4_pauseInSentenceNotCut(com.arak.sabaijai.E2ETest)
+java.lang.AssertionError: ต้องได้ยินทั้งประโยค: 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.e4_pauseInSentenceNotCut(E2ETest.kt:218)
+4) e4b_noisyRoom(com.arak.sabaijai.E2ETest)
+java.lang.AssertionError: ต้องได้ยินชื่อเพลง: 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.e4b_noisyRoom(E2ETest.kt:229)
+5) e4e_quietSamsungLikeMic(com.arak.sabaijai.E2ETest)
 java.lang.AssertionError: ต้องได้ยินชื่อเพลง: 
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
 	at com.arak.sabaijai.E2ETest.e4e_quietSamsungLikeMic(E2ETest.kt:242)
+6) g_assistantFreeSpeech(com.arak.sabaijai.E2ETest)
+java.lang.AssertionError: ผู้ช่วยต้องเลือกเพลง (แล้วเปิดใน YouTube Music แทน): ผู้ช่วยตอบไม่ได้ตอนนี้ | ลองใหม่อีกครั้ง หรือพูดว่า “เปิดเพลง …ชื่อเพลง”
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.g_assistantFreeSpeech(E2ETest.kt:403)
 
 FAILURES!!!
-Tests run: 27,  Failures: 1
+Tests run: 27,  Failures: 6
 
 
