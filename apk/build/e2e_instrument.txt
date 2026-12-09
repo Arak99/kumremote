@@ -1,35 +1,11 @@
 
 com.arak.sabaijai.E2ETest:
-com.arak.sabaijai.E2ETest:.
-Error in b_geminiReal(com.arak.sabaijai.E2ETest):
-com.arak.sabaijai.Net$Fail: ai 502 {"error":"ai_failed","detail":"no model: gemini-flash-lite-latest 503 thinkingLe
-	at com.arak.sabaijai.Net.ask(Net.kt:41)
-	at com.arak.sabaijai.E2ETest.b_geminiReal(E2ETest.kt:86)
-s_glBindAttribLocation: bind attrib 0 name position
+com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-.........
-Error in e_controlInApp(com.arak.sabaijai.E2ETest):
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.sabaijai.E2ETest.e_controlInApp(E2ETest.kt:141)
-........
+.................
 
-Time: 458.864
-There were 2 failures:
-1) b_geminiReal(com.arak.sabaijai.E2ETest)
-com.arak.sabaijai.Net$Fail: ai 502 {"error":"ai_failed","detail":"no model: gemini-flash-lite-latest 503 thinkingLe
-	at com.arak.sabaijai.Net.ask(Net.kt:41)
-	at com.arak.sabaijai.E2ETest.b_geminiReal(E2ETest.kt:86)
-2) e_controlInApp(com.arak.sabaijai.E2ETest)
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.sabaijai.E2ETest.e_controlInApp(E2ETest.kt:141)
+Time: 425.878
 
-FAILURES!!!
-Tests run: 22,  Failures: 2
+OK (22 tests)
 
 
