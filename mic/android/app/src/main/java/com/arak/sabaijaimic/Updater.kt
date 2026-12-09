@@ -31,6 +31,8 @@ object Updater {
     @Volatile var state = ""
     @Volatile var busy = false
     @Volatile var failed = false
+    /** เพิ่งส่งไฟล์ให้ Android ติดตั้ง → อย่าส่งซ้ำ (เดิมกดอัปเดต + หยุดไมค์ ส่งซ้อน 2 รอบ) */
+    @Volatile var committedAt = 0L
     private var lastRun = 0L
     private const val CH = "upd"
 
@@ -51,7 +53,7 @@ object Updater {
      *  @param fromUi เรียกจากหน้าแอป (ไม่ต้องเด้งแจ้งเตือนขอสิทธิ์ เพราะหน้าจอบอกเอง) */
     fun run(ctx0: Context, now: Boolean = false, fromUi: Boolean = false): Res {
         val ctx = ctx0.applicationContext
-        if (busy) return Res.BUSY
+        if (busy || System.currentTimeMillis() - committedAt < 90_000L) return Res.BUSY
         if (!now && System.currentTimeMillis() - lastRun < 10 * 60_000L && newVer == null) return Res.LATEST
         lastRun = System.currentTimeMillis()
         busy = true
@@ -109,6 +111,7 @@ object Updater {
                 val cb = PendingIntent.getBroadcast(ctx, 41, Intent(ctx, InstallResult::class.java).putExtra("v", v), flags)
                 Store(ctx).updatingTo = v
                 log("commit $v")
+                committedAt = System.currentTimeMillis()
                 s.commit(cb.intentSender)
             }
             return Res.INSTALLING
@@ -186,11 +189,11 @@ class InstallResult : BroadcastReceiver() {
                 if (a != null && a.isVisibleNow()) a.startActivity(confirm)
                 else Updater.note(ctx, 4, L.t("แตะเพื่อติดตั้ง PhoneMic v$v", "Tap to install PhoneMic v$v"), L.t("โหลดเสร็จแล้ว แตะแล้วกด \"ติดตั้ง\"", "Downloaded — tap, then tap \"Install\""),
                     PendingIntent.getActivity(ctx, 8, confirm, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-                Updater.state = L.t("รอกด \"ติดตั้ง\" v$v", "Waiting for you to tap \"Install\" v$v")
+                Updater.state = L.t("รอกด \"ติดตั้ง\" v$v", "Waiting for you to tap \"Install\" v$v"); Updater.committedAt = 0L
             }
             PackageInstaller.STATUS_SUCCESS -> {}
             else -> {
-                Updater.failed = true
+                Updater.committedAt = 0L; Updater.failed = true
                 Updater.state = L.t("ติดตั้ง v$v ไม่สำเร็จ — แตะเพื่อลองใหม่", "Couldn't install v$v — tap to try again")
                 if (Store(ctx).resumeMic) Updater.resumeMic(ctx)
             }
