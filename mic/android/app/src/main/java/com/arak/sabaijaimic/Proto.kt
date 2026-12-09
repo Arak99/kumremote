@@ -9,7 +9,7 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 object Proto {
-    const val VERSION = "2.9"
+    const val VERSION = "2.10"
     /** ความดังสำหรับแถบเสียง 0..1 แบบเดซิเบล (-54 dB = 0, -6 dB = 1) — เสียงพูดเห็นชัด เงียบ/เสียงรบกวนเบาๆ เกือบศูนย์ */
     fun loud(peak: Int): Float {
         if (peak <= 0) return 0f

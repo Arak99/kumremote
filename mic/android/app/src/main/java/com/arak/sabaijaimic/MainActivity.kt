@@ -55,7 +55,19 @@ class MainActivity : Activity() {
     private lateinit var pcBox: LinearLayout
     private lateinit var updBox: LinearLayout; private lateinit var updT: TextView; private lateinit var updBtnT: TextView
     private var askedInstallPerm = false
-    private lateinit var callSubT: TextView; private var autoUpdT: TextView? = null
+    private lateinit var callSubT: TextView; private var autoUpdT: TextView? = null; private var callToggle: ToggleView? = null
+    private fun addTile() {
+        if (Build.VERSION.SDK_INT < 33) return
+        try {
+            val sbm = getSystemService(android.app.StatusBarManager::class.java)
+            sbm.requestAddTileService(android.content.ComponentName(this, CallTile::class.java), t("PhoneMic คุยสาย", "PhoneMic calls"),
+                android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_stat_mic), mainExecutor) { r ->
+                Toast.makeText(this, if (r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED || r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED)
+                    t("✓ มีปุ่มในแผงด่วนแล้ว — รูดจอลงเพื่อเปิด/ปิด", "✓ The button is in Quick Settings — swipe down to use it")
+                    else t("ยังไม่ได้เพิ่ม — รูดจอลง แตะ ✎ แล้วลาก \"PhoneMic คุยสาย\" ขึ้นมาเองได้", "Not added — swipe down, tap ✎ and drag \"PhoneMic calls\" in"), Toast.LENGTH_LONG).show()
+            }
+        } catch (_: Exception) { Toast.makeText(this, t("รูดจอลง แตะ ✎ แล้วลาก \"PhoneMic คุยสาย\" ขึ้นมา", "Swipe down, tap ✎ and drag \"PhoneMic calls\" in"), Toast.LENGTH_LONG).show() }
+    }
     private lateinit var usbHelp: TextView; private lateinit var updCheckT: TextView
     private var visible = false; private var pendingStart = false; private var lastUpdCheck = 0L
     @Volatile private var near: List<Net.Found> = emptyList()
@@ -186,17 +198,28 @@ class MainActivity : Activity() {
         // v2.9: ส่งเสียงต่อตอนคุยโทรศัพท์ (เปิดลำโพงคุย แล้วอัดเสียงในคอม)
         callSubT = tv("", 11.5f, Ui.faint)
         set.addView(row().apply {
-            setOnClickListener { if (store.inCall && !CallMic.on(this@MainActivity)) callGuide() }
+            setOnClickListener { if (!CallMic.on(this@MainActivity)) callGuide() }
             addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(8))
                 addView(tv(t("ส่งเสียงตอนคุยโทรศัพท์", "Keep sending during phone calls"), 14f).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END })
                 addView(callSubT)
             }, flex())
             addView(ToggleView(this@MainActivity).apply {
-                desc = t("ส่งเสียงตอนคุยโทรศัพท์", "Keep sending during calls"); checked = store.inCall
+                desc = t("ส่งเสียงตอนคุยโทรศัพท์", "Keep sending during calls"); checked = CallMic.on(this@MainActivity)
                 layoutParams = LinearLayout.LayoutParams(dp(56), dp(44))
-                onChange = { c -> store.inCall = c; tickCall(); if (c && !CallMic.on(this@MainActivity)) callGuide() }
+                callToggle = this
+                // v2.10: ปิด = ปิดสวิตช์ช่วยเหลือพิเศษจริงทันที (แอปการเงินเปิดได้) · เปิด = พาไปหน้าสวิตช์
+                onChange = { c -> if (c) { store.inCall = true; callGuide() } else { CallMic.turnOff(this@MainActivity); h.postDelayed({ tickCall() }, 700) }; tickCall() }
             })
+        })
+        // v2.10: เพิ่มปุ่ม "PhoneMic คุยสาย" ในแผงด่วน (รูดจอลง) — เปิด/ปิดได้ทันทีไม่ต้องเข้าเมนู
+        if (Build.VERSION.SDK_INT >= 33) set.addView(row().apply {
+            setOnClickListener { addTile() }
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(0, dp(4), 0, dp(8))
+                addView(tv(t("เพิ่มปุ่มเปิด/ปิดในแผงด่วน", "Add an on/off button to Quick Settings"), 13f, Ui.accent, 600))
+                addView(tv(t("รูดจอลงแล้วแตะ \"PhoneMic คุยสาย\" — ปิดไว้ตอนใช้แอปการเงิน", "Swipe down, tap \"PhoneMic calls\" — turn it off for banking apps"), 11.5f, Ui.faint))
+            }, flex())
         })
         tickCall()
         set.addView(divider(14))
@@ -470,23 +493,24 @@ class MainActivity : Activity() {
     }
     /** v2.9: พาไปเปิดสวิตช์ "ส่งเสียงตอนคุยสาย" ในการช่วยเหลือพิเศษ */
     private fun callGuide() {
-        AlertDialog.Builder(this).setTitle(t("เปิดสวิตช์ครั้งเดียว", "One switch, once"))
-            .setMessage(t("Android ปกติให้ไมค์กับสายโทรอย่างเดียว ต้องเปิดสวิตช์นี้ PhoneMic ถึงส่งเสียงให้คอมต่อได้ระหว่างคุยสาย\n\n1. แตะ \"ไปเปิดสวิตช์\"\n2. แตะ \"แอปที่ติดตั้ง\" (หรือ \"บริการที่ติดตั้ง\") → PhoneMic — ส่งเสียงตอนคุยสาย\n3. เปิดสวิตช์ → อนุญาต\n\nถ้าสวิตช์เป็นสีเทากดไม่ได้: ไปที่ การตั้งค่า → แอปพลิเคชัน → PhoneMic → ⋮ มุมขวาบน → \"อนุญาตการตั้งค่าที่ถูกจำกัด\" แล้วกลับมาเปิดอีกครั้ง\n\nสวิตช์นี้ไม่อ่านหน้าจอ ไม่กดอะไรแทน",
-                          "Android normally gives the mic only to the phone call. Turn on this switch so PhoneMic can keep sending to the computer during calls.\n\n1. Tap \"Open settings\"\n2. Tap \"Installed apps\" (or \"Installed services\") → PhoneMic — send during calls\n3. Turn it on → Allow\n\nIf the switch is grey: Settings → Apps → PhoneMic → ⋮ top right → \"Allow restricted settings\", then try again.\n\nIt doesn't read your screen or tap anything."))
-            .setPositiveButton(t("ไปเปิดสวิตช์", "Open settings")) { _, _ -> try { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {} }
-            .setNegativeButton(t("ไว้ก่อน", "Not now"), null).show()
+        AlertDialog.Builder(this).setTitle(t("เปิด \"ส่งเสียงตอนคุยสาย\"", "Turn on \"send during calls\""))
+            .setMessage(t("หน้าถัดไปแตะสวิตช์ → อนุญาต แล้วกดย้อนกลับ\n\n⚠ ตอนสวิตช์นี้เปิดอยู่ แอปธนาคาร/แอปการเงินบางตัวจะไม่ยอมเปิด (กันมิจฉาชีพ) — ใช้แอปการเงินเมื่อไหร่ ให้ปิดก่อน: แตะสวิตช์นี้ในแอป หรือปุ่ม \"PhoneMic คุยสาย\" ในแผงด่วน (รูดจอลง)\n\nสวิตช์นี้ไม่อ่านหน้าจอ ไม่กดอะไรแทน",
+                          "On the next screen tap the switch → Allow, then go back.\n\n⚠ While it's on, some banking apps refuse to open (anti-fraud). Before using them, turn it off: this switch in the app, or the \"PhoneMic calls\" button in Quick Settings.\n\nIt doesn't read your screen or tap anything."))
+            .setPositiveButton(t("ไปเปิดสวิตช์", "Open the switch")) { _, _ -> try { startActivity(CallMic.settingsIntent(this)) } catch (_: Exception) {} }
+            .setNegativeButton(t("ไว้ก่อน", "Not now")) { _, _ -> tickCall() }
+            .setOnCancelListener { tickCall() }.show()
     }
     private fun tickCall() {
         if (!::callSubT.isInitialized) return
         val on = CallMic.on(this)
+        callToggle?.let { if (it.checked != on) it.checked = on }
         put(callSubT, when {
-            !store.inCall -> t("ปิดอยู่: มีสายเข้า PhoneMic หลบให้สาย", "Off: PhoneMic steps aside for calls")
-            on && store.callWorks == -1 -> t("ลองแล้ว: เครื่องนี้ Android ไม่ยอมให้ใช้ไมค์ระหว่างสาย", "Tried: this phone's Android blocks the mic during calls")
-            on && store.callWorks == 1 -> t("✓ ใช้ได้กับเครื่องนี้ (ลองแล้ว) — เปิดลำโพงคุย แล้วอัดในคอม", "✓ Works on this phone — use speakerphone, record on the PC")
-            on -> t("✓ พร้อม (ยังไม่ได้ลองกับสายจริง) — เปิดลำโพงคุย แล้วอัดในคอม", "✓ Ready (not tried on a real call yet) — use speakerphone, record on the PC")
-            else -> t("ยังไม่ได้เปิดสวิตช์ — แตะตรงนี้", "Switch not on yet — tap here")
+            !on -> t("ปิดอยู่: มีสายเข้า PhoneMic หลบให้สาย · แอปการเงินเปิดได้ปกติ", "Off: PhoneMic steps aside for calls · banking apps work")
+            store.callWorks == -1 -> t("เปิดอยู่ แต่ลองแล้ว Android เครื่องนี้ไม่ยอม · ⚠ แอปการเงินจะไม่เปิด", "On, but this phone blocks it · ⚠ banking apps won't open")
+            store.callWorks == 1 -> t("✓ เปิดอยู่ ใช้ได้กับเครื่องนี้ · ⚠ ปิดก่อนใช้แอปการเงิน", "✓ On, works on this phone · ⚠ turn off for banking apps")
+            else -> t("✓ เปิดอยู่ (ยังไม่ได้ลองกับสายจริง) · ⚠ ปิดก่อนใช้แอปการเงิน", "✓ On (not tried on a real call) · ⚠ turn off for banking apps")
         })
-        callSubT.setTextColor(if (store.inCall && (!on || store.callWorks == -1)) Ui.err else Ui.faint)
+        callSubT.setTextColor(if (on && store.callWorks == -1) Ui.err else Ui.faint)
         autoUpdT?.let { put(it, if (Updater.canInstall(this)) t("เปิดอยู่ ✓", "On ✓") else t("ยังไม่เปิด ›", "Off ›")) }
     }
     private fun runUpdate(now: Boolean) { Thread { Updater.run(this, now = now, fromUi = true); h.post { tickUpdate() } }.start(); h.postDelayed({ tickUpdate() }, 300) }

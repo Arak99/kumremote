@@ -37,6 +37,10 @@
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/callmic_a11y" />
         </service>
+        <service android:name=".CallTile" android:exported="true" android:label="PhoneMic คุยสาย"
+            android:icon="@drawable/ic_stat_mic" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
         <service android:name=".UpdateJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver android:name=".InstallResult" android:exported="false" />
         <receiver android:name=".Replaced" android:exported="true">

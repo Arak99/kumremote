@@ -47,6 +47,8 @@ class CallMicA11y : AccessibilityService() {
         private val main = android.os.Handler(android.os.Looper.getMainLooper())
         /** เรียกได้จากทุกเธรด */
         fun badge(on: Boolean) { val s = me ?: return; main.post { s.setBadge(on) } }
+        /** v2.10 ปิดสวิตช์ตัวเอง (แอปการเงินจะเปิดได้) — เปิดกลับต้องให้คนกดในหน้าตั้งค่า (Android บังคับ) */
+        fun off() { val s = me ?: return; main.post { try { s.setBadge(false); s.disableSelf() } catch (_: Exception) {} } }
     }
 }
 
@@ -57,6 +59,42 @@ object CallMic {
         am.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
             .any { it.resolveInfo?.serviceInfo?.packageName == ctx.packageName }
     } catch (_: Exception) { false }
-    /** ใช้ต่อระหว่างสายได้ = เปิดในแอป + เปิดสวิตช์แล้ว */
-    fun active(ctx: Context) = Store(ctx).inCall && on(ctx)
+    /** v2.10: สวิตช์ในการช่วยเหลือพิเศษคือตัวเปิด/ปิดตัวเดียว (ไม่มีค่าในแอปแยกให้สับสน) */
+    fun active(ctx: Context) = on(ctx)
+    fun turnOff(ctx: Context) { CallMicA11y.off(); Store(ctx).inCall = false }
+    /** พาไปหน้าสวิตช์ของ PhoneMic ตรงๆ (ไม่ได้ก็ไปหน้ารวม) */
+    fun settingsIntent(ctx: Context): android.content.Intent {
+        val cn = android.content.ComponentName(ctx, CallMicA11y::class.java).flattenToString()
+        val direct = android.content.Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS").putExtra(android.content.Intent.EXTRA_COMPONENT_NAME, cn)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        return if (direct.resolveActivity(ctx.packageManager) != null) direct
+               else android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+}
+
+/** v2.10 ปุ่มในแผงด่วน "PhoneMic คุยสาย": แตะปิด = ปิดทันที (แอปการเงินเปิดได้) · แตะเปิด = พาไปหน้าสวิตช์ (กด 2 ครั้ง) */
+class CallTile : android.service.quicksettings.TileService() {
+    private val h = android.os.Handler(android.os.Looper.getMainLooper())
+    override fun onStartListening() { update() }
+    override fun onClick() {
+        if (CallMic.on(this)) { CallMic.turnOff(this); h.postDelayed({ update() }, 600); h.postDelayed({ update() }, 1500) }
+        else {
+            Store(this).inCall = true
+            val i = CallMic.settingsIntent(this)
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 34)
+                    startActivityAndCollapse(android.app.PendingIntent.getActivity(this, 9, i, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT))
+                else @Suppress("DEPRECATION") startActivityAndCollapse(i)
+            } catch (_: Exception) {}
+        }
+    }
+    private fun update() {
+        val t = qsTile ?: return
+        L.load(this)
+        val on = CallMic.on(this)
+        t.state = if (on) android.service.quicksettings.Tile.STATE_ACTIVE else android.service.quicksettings.Tile.STATE_INACTIVE
+        t.label = L.t("PhoneMic คุยสาย", "PhoneMic calls")
+        if (android.os.Build.VERSION.SDK_INT >= 29) t.subtitle = if (on) L.t("เปิด · แตะเพื่อปิด", "On · tap to turn off") else L.t("ปิด", "Off")
+        t.updateTile()
+    }
 }

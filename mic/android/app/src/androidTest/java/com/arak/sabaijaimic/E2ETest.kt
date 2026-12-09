@@ -353,7 +353,6 @@ class E2ETest {
         val svc = "${ctx.packageName}/${CallMicA11y::class.java.name}"
         try {
             // ก) ยังไม่เปิดสวิตช์ → ทำแบบเดิม (หลบให้สาย)
-            s.inCall = true
             front(); MicService.start(ctx); assertTrue("ต่อไม่ได้", waitConnected(40))
             for (i in 0 until 20) { if (MicState.source != -1) break; Thread.sleep(250) }
             shellOut("am start -a android.intent.action.CALL -d tel:5551234")
@@ -390,6 +389,11 @@ class E2ETest {
             log("after call: inCall=${MicState.inCall} src=${MicState.source} paused=${MicState.paused}")
             assertTrue("วางสายแล้วยังค้างโหมดสาย", !MicState.inCall)
             assertEquals("วางสายแล้วต้องกลับเป็นไมค์ตัดเสียงรบกวน", android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION, MicState.source)
+            // v2.10: ปิดจากแอป/ปุ่มแผงด่วน ต้องปิดสวิตช์ช่วยเหลือพิเศษจริง (แอปการเงินจะเปิดได้)
+            CallMic.turnOff(ctx)
+            for (i in 0 until 40) { if (!CallMic.on(ctx)) break; Thread.sleep(250) }
+            log("turnOff: on=${CallMic.on(ctx)} setting=${shellOut("settings get secure enabled_accessibility_services").trim()}")
+            assertTrue("ปิดสวิตช์จากแอปไม่ได้", !CallMic.on(ctx))
         } finally {
             // ปุ่มวางสายตอนไม่มีสาย = ปิดจอ → กดเฉพาะตอนยังอยู่ในสาย แล้วปลุกจอกลับให้ทดสอบถัดไป
             if (mode() != android.media.AudioManager.MODE_NORMAL) shellOut("input keyevent KEYCODE_ENDCALL")
