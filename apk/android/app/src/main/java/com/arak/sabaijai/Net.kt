@@ -42,6 +42,26 @@ object Net {
         return Proto.fromAi(txt) ?: throw Fail("ai bad reply")
     }
 
+    /** v2.49 ส่งเสียงที่อัดเอง (WAV) ให้ผู้ช่วย → (คำสั่ง, คำที่ได้ยิน) */
+    fun askAudio(topic: String, wav: ByteArray, en: Boolean): Pair<Cmd, String> {
+        val body = JSONObject().put("audio", android.util.Base64.encodeToString(wav, android.util.Base64.NO_WRAP)).put("lang", if (en) "en" else "th").toString()
+        val (code, txt) = post("${Proto.RELAY}/t/$topic/ai", body, 45000)
+        if (code == 429) throw Fail("busy")
+        if (code !in 200..299) throw Fail("ai $code ${txt.take(80)}")
+        val c = Proto.fromAi(txt) ?: throw Fail("ai bad reply")
+        return c to (try { JSONObject(txt).optString("heard") } catch (e: Exception) { "" })
+    }
+    /** ช่องของแอปเอง (ครั้งแรก: สร้างชื่อสุ่มแล้วประกาศข้อความแรก ตัวกลางถึงจะรับ) — เรียกจากเธรดเบื้องหลัง */
+    fun ensureAppTopic(st: Store): String {
+        if (st.topic.isNotEmpty()) return st.topic
+        if (st.appTopic.isNotEmpty()) return st.appTopic
+        val abc = "abcdefghijklmnopqrstuvwxyz0123456789"; val r = java.security.SecureRandom()
+        val t = "sbjp_" + (1..24).map { abc[r.nextInt(abc.length)] }.joinToString("")
+        val (code, _) = post("${Proto.RELAY}/t/$t/pub", "📱 แอปสบายใจ v${Proto.VERSION} (${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}) เริ่มใช้")
+        if (code !in 200..299) throw Fail("pub $code")
+        st.appTopic = t; return t
+    }
+
     /** ค้นเพลงบน YouTube → (videoId, ชื่อ) หรือ null */
     fun search(q: String): Pair<String, String>? {
         for (i in 0 until 3) {   // บางครั้ง YouTube ส่งหน้าที่ไม่มีผลค้นหา → ลองใหม่สูงสุด 3 ครั้ง

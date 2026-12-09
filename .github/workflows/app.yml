@@ -2,12 +2,12 @@
 name: app-build
 on:
   push:
-    branches: [main]
+    branches: [main, sbj-dev, sbj-mic]
     paths: ["apk/android/**", ".github/workflows/app.yml"]
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: { group: app-build, cancel-in-progress: false }
+concurrency: { group: "app-build-${{ github.ref }}", cancel-in-progress: false }
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -54,6 +54,9 @@ jobs:
           curl -s -X POST --data-binary "e2e start" $R/t/sbje2e_${{ github.run_id }}x/pub; echo
           curl -s -X POST --data-binary "e2e start" $R/t/sbjdead_${{ github.run_id }}x/pub; echo
           curl -s $R/health | tee out/e2e_relay_health.txt; echo
+          # v2.49 เสียงพูดไทยสำหรับทดสอบคุยสด (ให้ผู้ช่วยอ่านประโยคทดสอบ) → ใส่แทนไมค์ในเครื่องจำลอง
+          (cd tools/live && npm init -y >/dev/null && npm i ws@8 >/dev/null && ONLY_TTS=1 OUT=$GITHUB_WORKSPACE/out node live_check.mjs > $GITHUB_WORKSPACE/out/e2e_tts_log.txt 2>&1) || true
+          ls -la out/*.pcm || true
           nohup node apk/android/fake_pc.mjs sbje2e_${{ github.run_id }}x 1500 > out/e2e_fake_pc_log.txt 2>&1 &
           gradle -p apk/android --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :fakemusic:assembleDebug > out/e2e_gradle_log.txt 2>&1 || (tail -60 out/e2e_gradle_log.txt; exit 1)
       - name: emulator test
@@ -67,13 +70,31 @@ jobs:
           disable-animations: true
           script: bash apk/android/e2e.sh
       - if: always()
-        run: sleep 2; cat out/e2e_fake_pc_log.txt | tail -30
+        run: |
+          sleep 2; cat out/e2e_fake_pc_log.txt | tail -30
+          echo "---- ผู้ช่วยคุยสด (log) ----"; grep -a "SBJ_E2E\|SBJ_LISTEN\|SBJ_DIAG\|AndroidRuntime" out/e2e_logcat.txt | tail -250 || true
+          echo "---- เสียงทดสอบ ----"; tail -5 out/e2e_tts_log.txt || true
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: e2e, path: out/ }
+  # สาขาทดลอง (sbj-dev): ไม่ปล่อย — เก็บแค่ผลทดสอบ+ภาพไว้ที่สาขา sbj-dev-results ให้ตรวจ
+  dev-results:
+    needs: [android, e2e]
+    if: always() && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: art }
+      - shell: bash
+        run: |
+          mkdir r && cd r && git init -q && git config user.name "app-build" && git config user.email "actions@users.noreply.github.com"
+          cp ../art/*/*.txt ../art/*/*.png . 2>/dev/null || true
+          echo "android=${{ needs.android.result }} e2e=${{ needs.e2e.result }} run=${{ github.run_id }} sha=${{ github.sha }}" > result.txt
+          git add -A && git commit -qm "ผลทดสอบสาขาทดลอง ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:sbj-dev-results
   publish:
     needs: [android, e2e]
-    if: always()
+    if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
