@@ -9,6 +9,10 @@ static class MouseTool {
   [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string title);
   [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f);
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, System.Text.StringBuilder sb, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   static void Btn(int flag) { var i = new IN { type = 0, mi = new MI { flags = flag } }; if (SendInput(1, new[] { i }, Marshal.SizeOf(typeof(IN))) != 1) Console.WriteLine("SendInput failed size=" + Marshal.SizeOf(typeof(IN)) + " err=" + Marshal.GetLastWin32Error()); }
   static void Move(int x, int y) { SetCursorPos(x, y); var i = new IN { type = 0, mi = new MI { flags = 1 } }; SendInput(1, new[] { i }, Marshal.SizeOf(typeof(IN))); }
   static void Shot(string p) { var b = Screen.PrimaryScreen.Bounds; using (var bmp = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(bmp)) g.CopyFromScreen(0, 0, 0, 0, b.Size); bmp.Save(p); } }
@@ -17,6 +21,14 @@ static class MouseTool {
     if (a[0] == "move") { SetCursorPos(int.Parse(a[1]), int.Parse(a[2])); return 0; }
     if (a[0] == "shot") { Shot(a[1]); return 0; }
     // movewin x y [bottom] : ย้าย Photoshop ปลอม (และส่งไปอยู่ใต้หน้าต่างอื่น)
+    // under x y : ย้าย Photoshop ปลอมไปไว้ใต้หน้าต่าง Chrome พอดี (Chrome บังบางส่วน)
+    if (a[0] == "under") {
+      var ps = FindWindow(null, "Adobe Photoshop 2027 (fake)"); IntPtr chrome = IntPtr.Zero;
+      EnumWindows((h, l) => { var sb = new System.Text.StringBuilder(256); GetWindowText(h, sb, 256); if (sb.ToString().Contains("OIP test page") && IsWindowVisible(h)) { chrome = h; return false; } return true; }, IntPtr.Zero);
+      SetWindowPos(chrome, IntPtr.Zero, 0, 0, 0, 0, 0x1 | 0x2 | 0x10); // Chrome ขึ้นบนสุด (ไม่แย่งโฟกัส)
+      SetWindowPos(ps, chrome, int.Parse(a[1]), int.Parse(a[2]), 0, 0, 0x1 | 0x10);
+      Console.WriteLine("ps=" + ps + " chrome=" + chrome); return chrome == IntPtr.Zero ? 1 : 0;
+    }
     if (a[0] == "movewin") { var h = FindWindow(null, "Adobe Photoshop 2027 (fake)"); bool bottom = a.Length > 3; SetWindowPos(h, bottom ? new IntPtr(1) : IntPtr.Zero, int.Parse(a[1]), int.Parse(a[2]), 0, 0, 0x1 | 0x10 | (bottom ? 0u : 0x4u)); return h == IntPtr.Zero ? 1 : 0; }
     if (a[0] == "drag") {
       int x1 = int.Parse(a[1]), y1 = int.Parse(a[2]), x2 = int.Parse(a[3]), y2 = int.Parse(a[4]);

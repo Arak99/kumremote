@@ -68,8 +68,8 @@ await sleep(1500);
 ok(!!(await page.evaluate(() => window.__got)) && !/HDROP/.test(pslog().slice(b0)), 'drag inside the page still works and sends nothing to Photoshop');
 
 // จ) Photoshop อยู่ "ใต้" Chrome (บังกันบางส่วน): ลากในหน้าเว็บตรงที่ Photoshop อยู่ข้างใต้ → ต้องลงหน้าเว็บ ไม่ใช่ Photoshop
-execFileSync(MOUSE, ['movewin', '420', '80', 'bottom']);
-await page.bringToFront(); await sleep(600);
+console.log(execFileSync(MOUSE, ['under', '420', '80']).toString()); await sleep(600);
+execFileSync(MOUSE, ['shot', path.join(OUT, 'ps_under_chrome.png')]);
 await page.evaluate(() => { window.__got = ''; });
 b0 = pslog().length;
 execFileSync(MOUSE, ['drag', String(ax), String(ay), String(dx), String(dy), path.join(OUT, 'drag_in_page_ps_below.png')]);
