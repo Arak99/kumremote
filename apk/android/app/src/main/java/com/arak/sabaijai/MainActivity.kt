@@ -582,7 +582,7 @@ class MainActivity : Activity() {
     private fun setClaude(on: Boolean) {
         if (on && !ClaudeUsage.loggedIn()) { startActivity(Intent(this, ClaudeLogin::class.java)); return }
         store.claudeOn = on; ClaudeUsage.schedule(this); rebuild()
-        if (on) claudeNow()
+        if (on) claudeNow() else bg { ClaudeUsage.clearBoard(this) }   // v2.52 ปิด = ล้างตัวเลขบนบอร์ด
     }
     private fun claudeNow() {
         if (!ClaudeUsage.loggedIn()) { startActivity(Intent(this, ClaudeLogin::class.java)); return }
@@ -592,7 +592,7 @@ class MainActivity : Activity() {
     private fun claudeLogoutAsk() {
         dialog().setTitle(t("ออกจาก claude.ai ในแอปนี้?", "Sign out of claude.ai in this app?"))
             .setMessage(t("แอปจะหยุดอ่านตัวเลข Claude และหยุดส่งไปบอร์ด (ไม่กระทบแอป Claude)", "The app stops reading Claude usage and stops sending it to the board (the Claude app isn't affected)"))
-            .setPositiveButton(t("ออก", "Sign out")) { _, _ -> ClaudeUsage.logout(); store.claudeOn = false; store.claudeOrg = ""; ClaudeUsage.schedule(this); rebuild() }
+            .setPositiveButton(t("ออก", "Sign out")) { _, _ -> ClaudeUsage.logout(); store.claudeOn = false; bg { ClaudeUsage.clearBoard(this) }; store.claudeOrg = ""; ClaudeUsage.schedule(this); rebuild() }
             .setNegativeButton(t("ยกเลิก", "Cancel"), null).show()
     }
     /** บรรทัดสถานะ: ตัวเลขล่าสุด + เวลาส่ง หรือปัญหาเป็นภาษาคน */

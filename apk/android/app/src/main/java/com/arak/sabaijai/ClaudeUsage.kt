@@ -92,6 +92,13 @@ object ClaudeUsage {
         return "sbjc_" + h.joinToString("") { "%02x".format(it) }.take(24)
     }
 
+    /** v2.52 ปิดสวิตช์/ออกจากระบบ → บอกบอร์ดให้ล้างตัวเลข ({"none":true}) ไม่ให้ค้างตัวเลขเก่า (เรียกจากเธรดเบื้องหลัง) */
+    fun clearBoard(ctx: Context) {
+        val st = Store(ctx)
+        if (st.topic.isEmpty()) return
+        try { Net.post("${Proto.RELAY}/t/${boardCh(st.topic, "claude")}/pub", "{\"v\":1,\"none\":true}") } catch (e: Exception) { log("clear: $e") }
+    }
+
     /** อ่าน + เก็บ + ส่งไปบอร์ด (เรียกจากเธรดเบื้องหลัง) */
     fun update(ctx: Context): R {
         val st = Store(ctx)
