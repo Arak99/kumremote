@@ -1,4 +1,4 @@
 before: versionName=2.8
-SELFUPDATE-SILENT FAIL (versionName=2.8)
+SELFUPDATE-SILENT PASS
 mic service before: 3
-UPDATE-WHILE-MIC FAIL (versionName=2.8)
+UPDATE-WHILE-MIC FAIL (versionName=9.9)
