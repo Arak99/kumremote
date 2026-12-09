@@ -288,6 +288,12 @@ class MainActivity : Activity() {
             addView(segmented(listOf("on" to t("ส่ง", "On"), "off" to t("ไม่ส่ง", "Off")), if (store.claudeOn) "on" else "off") { setClaude(it == "on") })
         })
         cu.addView(divider())
+        cu.addView(row().apply {   // v2.52 เลือกสีหน้าจอบนบอร์ด (บอร์ด v2.15+)
+            setOnClickListener { clThemeDialog() }
+            addView(one(tv(t("สีบนบอร์ด", "Board colors"), 14f)), flex())
+            addView(one(tv(clThemeNames()[(store.clTheme - 1).coerceIn(0, 3)] + " ›", 13f, Ui.accent, 500)).apply { setPadding(dp(10), 0, 0, 0) })
+        })
+        cu.addView(divider())
         claudeT = tv("", 13f, Ui.sub).apply { setPadding(dp(14), dp(10), dp(14), dp(10)); minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
         cu.addView(row().apply { setPadding(0, 0, 0, 0); setOnClickListener { claudeNow() }; addView(claudeT, flex()) })
         root.addView(cu)
@@ -588,6 +594,20 @@ class MainActivity : Activity() {
         if (!ClaudeUsage.loggedIn()) { startActivity(Intent(this, ClaudeLogin::class.java)); return }
         claudeT.text = t("กำลังอ่านตัวเลข…", "Reading…")
         bg { ClaudeUsage.update(this); h.post { paintClaude() } }
+    }
+    private fun clThemeNames() = arrayOf(t("ดำทอง", "Black & gold"), t("นีออน", "Neon"), t("ซากุระ", "Sakura"), t("สีตามค่า (เขียว→แดง)", "By value (green→red)"))
+    /** v2.52 เลือกสีหน้าจอใช้ Claude → ส่ง "cltheme N" ไปบอร์ด (ช่องคอมร้าน) แล้วรอบอร์ดตอบ 🎨 */
+    private fun clThemeDialog() {
+        if (store.topic.isEmpty()) { Toast.makeText(this, t("เชื่อมคอมร้านก่อน (ตั้งค่า › คอมร้าน)", "Link the shop PC first"), Toast.LENGTH_LONG).show(); return }
+        dialog().setTitle(t("สีหน้าจอใช้ Claude บนบอร์ด", "Board Claude-screen colors"))
+            .setSingleChoiceItems(clThemeNames(), (store.clTheme - 1).coerceIn(0, 3)) { d, w ->
+                d.dismiss(); store.clTheme = w + 1; rebuild()
+                val topic = store.topic
+                Thread {
+                    val ok = try { Net.toPc(topic, "cltheme ${w + 1}", 10) { it.startsWith("🎨 สีหน้าจอใช้ Claude") } != null } catch (e: Exception) { false }
+                    h.post { Toast.makeText(this, if (ok) t("เปลี่ยนสีบนบอร์ดแล้ว ✓", "Board colors changed ✓") else t("บอร์ดไม่ตอบ — ต้องเป็นบอร์ด v2.15 ขึ้นไป และต่อเน็ตอยู่", "The board didn't answer — needs board v2.15+ and online"), Toast.LENGTH_LONG).show() }
+                }.start()
+            }.setNegativeButton(t("ปิด", "Close"), null).show()
     }
     private fun claudeLogoutAsk() {
         dialog().setTitle(t("ออกจาก claude.ai ในแอปนี้?", "Sign out of claude.ai in this app?"))

@@ -29,6 +29,7 @@ class Store(ctx: Context) {
 
     /** v2.50 จอใช้ Claude: ส่งตัวเลขไปบอร์ด เปิด/ปิด · องค์กรใน claude.ai · ผลล่าสุด (JSON) · ปัญหาล่าสุด · เวลาลอง/ส่งล่าสุด */
     var claudeOn: Boolean get() = sp.getBoolean("claudeOn", false); set(v) = sp.edit().putBoolean("claudeOn", v).apply()
+    var clTheme: Int get() = sp.getInt("clTheme", 4); set(v) = sp.edit().putInt("clTheme", v).apply()   // v2.52 สีหน้าจอใช้ Claude บนบอร์ด 1-4
     var claudeOrg: String get() = s("claudeOrg", ""); set(v) = put("claudeOrg", v)
     var claudeLast: String get() = s("claudeLast", ""); set(v) = put("claudeLast", v)
     var claudeErr: String get() = s("claudeErr", ""); set(v) = put("claudeErr", v)
