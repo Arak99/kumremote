@@ -1,1 +1,1 @@
-{"ok":true,"version":"0.5","ai":true}
+{"ok":true,"version":"0.6","ai":true,"live":true}

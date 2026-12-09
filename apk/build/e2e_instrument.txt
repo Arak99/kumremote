@@ -16,7 +16,7 @@ java.lang.AssertionError: ได้ยินแค่ชื่อ ต้อง�
 	at com.arak.sabaijai.E2ETest.e4_micKeepsListeningWhenUnfinished(E2ETest.kt:208)
 ....
 
-Time: 165.498
+Time: 166.594
 There were 2 failures:
 1) e3_micWaitsUpTo10s(com.arak.sabaijai.E2ETest)
 java.lang.AssertionError: ผ่านไป 4.5 วิ (ตัวฟังปิดไปแล้ว 2 ครั้ง) ต้องยังฟังอยู่: ยังไม่ได้อนุญาตไมค์ | แตะไมค์อีกครั้งแล้วกด "อนุญาต"
