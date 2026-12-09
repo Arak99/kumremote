@@ -280,6 +280,7 @@ class MicService : Service() {
             }
             val opened = openRecorder()
             if (opened == null) {
+                android.util.Log.i("SBJMIC_CALL", "open failed callMode=$callMode keep=${keepCall()}")
                 openFails++
                 if (openFails >= 6) { shutdown(L.t("เปิดไมค์ของมือถือไม่ได้ (ไม่ได้ให้สิทธิ์ไมค์ หรือแอปอื่นยึดไว้)", "Couldn't open the phone mic (no permission, or another app holds it)")); return }
                 enterPause(); continue // เปิดไม่ได้ = มีแอปอื่นยึดอยู่ → พักแบบเดียวกัน ไม่รีบเปิดซ้ำ
@@ -300,7 +301,7 @@ class MicService : Service() {
                     n20++
                     val cm = callMode || (n20 % 10 == 0 && inCallMode())
                     if (cm) callMode = true
-                    if (cm && keepCall()) { MicState.inCall = true; if (!recCall) break; if (selfSilenced) { enterPause(); break } }
+                    if (cm && keepCall()) { MicState.inCall = true; if (!recCall) { android.util.Log.i("SBJMIC_CALL", "call started -> reopen raw mic"); break }; if (selfSilenced) { android.util.Log.i("SBJMIC_CALL", "silenced in call"); enterPause(); break } }
                     else if (otherAppMic || cm) { enterPause(); break }
                     if (recCall && !cm && n20 % 10 == 0 && !inCallMode()) { callMode = false; MicState.inCall = false; break } // วางสายแล้ว → เปิดไมค์แบบปกติใหม่
                     var got = 0
@@ -328,6 +329,7 @@ class MicService : Service() {
                     }
                 }
             } catch (e: Exception) {
+                android.util.Log.i("SBJMIC_CALL", "rec error ${e.message} callMode=$callMode keep=${keepCall()}")
                 // อ่านไม่ได้/เริ่มไม่ได้ = ระบบตัดไมค์เราให้แอปอื่น → พักรอ (เดิมรอแค่ 0.3 วิแล้วแย่งคืน ทำให้แอปอื่นพัง)
                 if (!stopping) enterPause()
             } finally { curRec = null; try { rec.stop() } catch (_: Exception) {}; rec.release(); relayFill = 0; MicState.source = -1 }
