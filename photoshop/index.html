@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Open in Photoshop — Arak Lab Tools</title>
+<title>DragOriginal — Arak Lab Tools</title>
 <link rel="icon" href="ext/icons/icon48.png">
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--bd:#e2e7ed;--ink:#0f172a;--soft:#5b6472;--acc:#1f78e8}
@@ -17,12 +17,12 @@ h2{font-size:17px;margin:0 0 6px}ol,ul{margin:4px 0;padding-left:22px}small{colo
 </style></head>
 <body><main>
 <button class="lang" onclick="document.body.classList.toggle('en')"><span data-l="th">English</span><span data-l="en">ไทย</span></button>
-<header><img src="ext/icons/icon128.png" alt=""><div><h1>Open in Photoshop</h1>
-<div class="sub" data-l="th">ลากรูปจาก Chrome ไปปล่อยใน Photoshop ได้ตรงๆ — ได้รูปตัวใหญ่สุดเสมอ</div>
-<div class="sub" data-l="en">Drag pictures from Chrome straight into Photoshop — always the largest version</div></div></header>
+<header><img src="ext/icons/icon128.png" alt=""><div><h1>DragOriginal</h1>
+<div class="sub" data-l="th">ลากรูปจากเว็บไปปล่อยที่ไหนก็ได้ — ได้ไฟล์ต้นฉบับตัวใหญ่สุดเสมอ (เดิมชื่อ Open in Photoshop)</div>
+<div class="sub" data-l="en">Drag web pictures anywhere — always the original, largest file (was Open in Photoshop)</div></div></header>
 
 <div class="card">
-<a class="dl" id="dl" href="OpenInPhotoshop_v1.0.exe"><span data-l="th">ดาวน์โหลด v1.0</span><span data-l="en">Download v1.0</span></a>
+<a class="dl" id="dl" href="DragOriginal_v2.0.exe"><span data-l="th">ดาวน์โหลด v2.0</span><span data-l="en">Download v2.0</span></a>
 <small id="ver" data-l="th">Windows 10/11 · ไฟล์เดียว ติดตั้งเองได้ ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ</small>
 <small data-l="en">Windows 10/11 · one file · no administrator rights needed</small>
 </div>
@@ -32,6 +32,8 @@ h2{font-size:17px;margin:0 0 6px}ol,ul{margin:4px 0;padding-left:22px}small{colo
 <li>ในหน้านั้น เปิดสวิตช์ <b>โหมดนักพัฒนาซอฟต์แวร์</b> (มุมขวาบน)</li>
 <li>กด <b>โหลดส่วนขยายที่คลายการแพคแล้ว</b> (Load unpacked) → ที่ช่องโฟลเดอร์ กด Ctrl+V (คัดลอกไว้ให้แล้ว) → เลือกโฟลเดอร์</li>
 <li>หน้าต่างตัวติดตั้งขึ้น ✓ "เชื่อมต่อแล้ว" = ใช้ได้เลย · อัปเดตครั้งต่อไปกดปุ่มเดียวในส่วนเสริม ไม่ต้องทำขั้นนี้อีก</li></ol>
+<small data-l="th">มี v1.0 (Open in Photoshop) อยู่แล้ว: ไม่ต้องโหลดใหม่ — กดไอคอนส่วนเสริม › "อัปเดตเป็น v2.0 เลย"</small>
+<small data-l="en">Already have v1.0 (Open in Photoshop): no need to download — click the extension icon › "Update to v2.0 now"</small>
 <ol data-l="en"><li>Open the downloaded file → it installs itself and opens Chrome's Extensions page</li>
 <li>Turn on <b>Developer mode</b> (top right)</li><li>Click <b>Load unpacked</b> → in the Folder box press Ctrl+V (already copied) → Select Folder</li>
 <li>The installer window shows ✓ "connected" = ready · later updates are one click inside the extension</li></ol>
@@ -40,15 +42,19 @@ h2{font-size:17px;margin:0 0 6px}ol,ul{margin:4px 0;padding-left:22px}small{colo
 </div>
 
 <div class="card"><h2 data-l="th">ใช้งาน</h2><h2 data-l="en">Use</h2>
-<ul data-l="th"><li><b>ลากรูปจากเว็บไปปล่อยใน Photoshop</b> — มีเอกสารเปิดอยู่ = ใส่ลงเอกสาร · ไม่มีเอกสาร = เปิดเป็นไฟล์ใหม่</li>
-<li>หรือ <b>คลิกขวาที่รูป › เปิดใน Photoshop</b></li><li>ได้ไฟล์ต้นฉบับตัวใหญ่สุด (WebP/AVIF แปลงเป็น PNG ไม่ลดคุณภาพ) เก็บสำเนาไว้ใน Downloads\เปิดใน Photoshop</li></ul>
-<ul data-l="en"><li><b>Drag a picture into Photoshop</b> — onto a document = placed in it · no document = new file</li>
-<li>Or <b>right-click › Open in Photoshop</b></li><li>Gets the largest original (WebP/AVIF → lossless PNG), keeps a copy in Downloads\เปิดใน Photoshop</li></ul>
+<ul data-l="th"><li><b>ลากรูปจากเว็บไปปล่อยที่ไหนก็ได้</b> — เดสก์ท็อป · โฟลเดอร์ · Photoshop · LINE · โปรแกรมอื่นๆ · ช่องอัปโหลดของเว็บในแท็บ/หน้าต่างอื่น (เช่น GitHub) → ได้ไฟล์ต้นฉบับตัวใหญ่สุด</li>
+<li>ชี้ปุ่มบนแถบงานให้โปรแกรมเด้งขึ้นมาแล้วปล่อย ก็ได้ · ลากในหน้าเว็บเดียวกันทำงานเหมือนเดิม · โปรแกรมที่รับแค่ตัวหนังสือ ได้ลิงก์รูปแทน</li>
+<li>หรือ <b>คลิกขวาที่รูป › เปิดใน Photoshop</b></li><li>WebP/AVIF แปลงเป็น PNG ไม่ลดคุณภาพ · เก็บสำเนาไว้ใน Downloads\รูปต้นฉบับจากเว็บ (ปล่อยลงเดสก์ท็อป/โฟลเดอร์ ไม่เก็บซ้ำ)</li>
+<li>อยากให้ทำงานเฉพาะกับ Photoshop: ไอคอนส่วนเสริม › ตั้งค่า › ใช้กับ: เฉพาะ Photoshop</li></ul>
+<ul data-l="en"><li><b>Drag a web picture anywhere</b> — desktop · folders · Photoshop · LINE · other programs · upload boxes in another tab/window (e.g. GitHub) → the original, largest file</li>
+<li>Hovering a taskbar button to bring a program up works too · dragging within the same page works as before · text-only programs get the image link</li>
+<li>Or <b>right-click › Open in Photoshop</b></li><li>WebP/AVIF → lossless PNG · keeps a copy in Downloads\รูปต้นฉบับจากเว็บ (not for desktop/folder drops, no duplicates)</li>
+<li>Only want it for Photoshop: extension icon › Settings › Use with: Photoshop only</li></ul>
 </div>
 
 <div class="card"><h2 data-l="th">ถอนการติดตั้ง</h2><h2 data-l="en">Uninstall</h2>
-<div data-l="th">กดไอคอนส่วนเสริม › ถอนการติดตั้ง — หรือ การตั้งค่า Windows › แอป › แอปที่ติดตั้ง › Open in Photoshop</div>
-<div data-l="en">Extension icon › Uninstall — or Windows Settings › Apps › Installed apps › Open in Photoshop</div></div>
+<div data-l="th">กดไอคอนส่วนเสริม › ถอนการติดตั้ง — หรือ การตั้งค่า Windows › แอป › แอปที่ติดตั้ง › DragOriginal</div>
+<div data-l="en">Extension icon › Uninstall — or Windows Settings › Apps › Installed apps › DragOriginal</div></div>
 
 <div class="card"><h2 data-l="th">ประวัติเวอร์ชัน</h2><h2 data-l="en">Version history</h2><div id="log"><a href="CHANGELOG.md">CHANGELOG.md</a></div></div>
 <small>Arak Lab Tools · 08 Lab เปิดใน Photoshop</small>

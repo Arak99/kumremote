@@ -1,1 +1,1 @@
-{"version":"1.0","exe":"OpenInPhotoshop_v1.0.exe","date":"2026-12-09","notes":{"th":"เวอร์ชันแรก: ลากรูปจาก Chrome ไปปล่อยใน Photoshop ได้ตรงๆ","en":"First version: drag pictures from Chrome straight into Photoshop"}}
+{"version":"2.0","exe":"DragOriginal_v2.0.exe","date":"2026-12-09","notes":{"th":"DragOriginal: ลากรูปจากเว็บไปปล่อยที่ไหนก็ได้ (เดสก์ท็อป โฟลเดอร์ ทุกโปรแกรม ช่องอัปโหลดเว็บอื่น) ได้ไฟล์ต้นฉบับตัวใหญ่สุด","en":"DragOriginal: drag web pictures anywhere (desktop, folders, any program, other sites' upload boxes) and get the original, largest file"}}
