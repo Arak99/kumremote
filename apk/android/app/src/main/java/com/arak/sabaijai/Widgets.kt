@@ -1,4 +1,4 @@
-// Sabaijai — ชุดสี (สว่าง/มืด), ฟอนต์, ภาษา (ไทย/English) และชิ้นส่วนหน้าตาที่วาดเอง (มาจาก PhoneMic v2.4)
+// Sabaijai — ชุดสี (v2.54 ธีมซากุระ), ฟอนต์, ภาษา (ไทย/English) และชิ้นส่วนหน้าตาที่วาดเอง (มาจาก PhoneMic v2.4)
 package com.arak.sabaijai
 
 import android.content.Context
@@ -20,34 +20,28 @@ object L {
     fun load(ctx: Context) { en = Store(ctx).lang == "en" }
 }
 
-/** สีทั้งแอป — เรียก Ui.apply() ก่อนสร้างหน้าจอ */
+/** สีทั้งแอป — v2.54 ธีมซากุระอย่างเดียว (พื้นปราสาทซากุระ + การ์ดกระจกใส ชมพู–ม่วง) — เรียก Ui.apply() ก่อนสร้างหน้าจอ */
 object Ui {
-    var dark = false; private set
-    var bg = 0; var card = 0; var line = 0; var ink = 0; var sub = 0; var faint = 0; var soft = 0; var segOn = 0
-    var accent = 0; var accentSoft = 0
-    // การ์ดสถานะสีเขียวเข้ม (เหมือนกันทั้งสองโหมด)
-    val hero = Color.rgb(12, 59, 64)
-    val live = Color.rgb(52, 211, 153); val liveInk = Color.rgb(6, 48, 42)
-    val pause = Color.rgb(251, 191, 36); val pauseInk = Color.rgb(74, 42, 2); val pauseTitle = Color.rgb(253, 230, 138)
-    val idle = Color.rgb(148, 163, 184)
-    val err = Color.rgb(248, 113, 113); val errTitle = Color.rgb(254, 202, 202)
-    val danger get() = if (dark) Color.rgb(248, 113, 113) else Color.rgb(220, 38, 38)
+    var dark = true; private set
+    var bg = 0; var card = 0; var line = 0; var ink = 0; var sub = 0; var faint = 0; var soft = 0; var segOn = 0; var segInk = 0
+    var accent = 0; var accentSoft = 0; var nav = 0
+    val hero = Color.TRANSPARENT
+    val live = Color.rgb(255, 111, 181); val liveInk = Color.WHITE
+    val pause = Color.rgb(255, 200, 110); val pauseInk = Color.rgb(74, 42, 2); val pauseTitle = Color.rgb(255, 222, 160)
+    val idle = Color.rgb(190, 178, 220)
+    val err = Color.rgb(255, 120, 140); val errTitle = Color.rgb(255, 205, 214)
+    val mint = Color.rgb(94, 240, 176); val mint2 = Color.rgb(34, 185, 138)
+    val coral = Color.rgb(255, 154, 168); val coral2 = Color.rgb(255, 79, 109)
+    val pink = Color.rgb(255, 143, 200); val violet = Color.rgb(192, 92, 240)
+    val danger get() = Color.rgb(255, 107, 129)
 
-    fun isDark(ctx: Context): Boolean = when (Store(ctx).theme) {
-        "dark" -> true; "light" -> false
-        else -> (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-    }
+    fun isDark(ctx: Context): Boolean = true
     fun apply(ctx: Context) {
-        dark = isDark(ctx)
-        if (dark) {
-            bg = Color.rgb(11, 15, 20); card = Color.rgb(19, 26, 34); line = Color.rgb(35, 45, 58); ink = Color.rgb(232, 237, 243)
-            sub = Color.rgb(166, 176, 189); faint = Color.rgb(124, 135, 150); soft = Color.rgb(27, 36, 48); segOn = Color.rgb(42, 52, 65)
-            accent = Color.rgb(52, 211, 153); accentSoft = Color.argb(36, 16, 185, 129)
-        } else {
-            bg = Color.rgb(244, 246, 248); card = Color.WHITE; line = Color.rgb(228, 232, 236); ink = Color.rgb(15, 23, 42)
-            sub = Color.rgb(91, 100, 114); faint = Color.rgb(107, 116, 128); soft = Color.rgb(238, 241, 244); segOn = Color.WHITE
-            accent = Color.rgb(15, 159, 110); accentSoft = Color.rgb(231, 248, 240)
-        }
+        dark = true
+        bg = Color.rgb(26, 11, 56); card = Color.argb(118, 40, 16, 72); line = Color.argb(78, 255, 255, 255)
+        ink = Color.WHITE; sub = Color.argb(222, 255, 244, 252); faint = Color.argb(170, 240, 226, 255)
+        soft = Color.argb(40, 255, 255, 255); segOn = Color.argb(238, 255, 255, 255); segInk = Color.rgb(92, 42, 122)
+        accent = Color.rgb(255, 160, 210); accentSoft = Color.argb(70, 255, 143, 200); nav = Color.argb(225, 24, 10, 52)
     }
     fun withAlpha(c: Int, a: Int) = Color.argb(a, Color.red(c), Color.green(c), Color.blue(c))
 
@@ -82,7 +76,12 @@ class MicButton(ctx: Context) : View(ctx) {
             p.alpha = (50 + 60 * lv).toInt(); c.drawCircle(cx, cy, r * (1.02f + 0.10f * lv), p)
             p.alpha = 255; postInvalidateOnAnimation()
         }
-        p.style = Paint.Style.FILL; p.color = fill; c.drawCircle(cx, cy, r, p)
+        // v2.54 ซากุระ: วงแสงชมพูรอบปุ่ม + ไส้ไล่สี ชมพูอ่อน → ชมพู → ม่วง
+        p.style = Paint.Style.FILL; p.shader = null
+        p.color = Color.argb(34, 255, 143, 208); c.drawCircle(cx, cy, r * 1.24f, p)
+        p.color = Color.argb(60, 255, 143, 208); c.drawCircle(cx, cy, r * 1.11f, p)
+        p.shader = android.graphics.RadialGradient(cx - r * 0.3f, cy - r * 0.4f, r * 1.5f, intArrayOf(Color.rgb(255, 214, 236), Color.rgb(255, 111, 181), Color.rgb(180, 75, 224)), floatArrayOf(0f, 0.5f, 1f), android.graphics.Shader.TileMode.CLAMP)
+        c.drawCircle(cx, cy, r, p); p.shader = null
         val u = r / 15f
         p.color = iconColor
         c.drawRoundRect(RectF(cx - 2.9f * u, cy - 8f * u, cx + 2.9f * u, cy + 2.2f * u), 2.9f * u, 2.9f * u, p)
@@ -129,4 +128,29 @@ class VolIcon(ctx: Context, private val up: Boolean) : View(ctx) {
         c.drawLine(x - 4 * d, cy, x + 4 * d, cy, p)
         if (up) c.drawLine(x, cy - 4 * d, x, cy + 4 * d, p)
     }
+}
+
+/** v2.54 พื้นหลังทั้งแอป: ภาพปราสาทซากุระ (ครอบให้เต็มจอ ไม่ยืด) + ไล่เงาม่วงเข้มด้านล่างให้ตัวหนังสืออ่านง่าย — อยู่กับที่ ไม่เลื่อนตามหน้า */
+class SakuraBg(ctx: Context) : android.graphics.drawable.Drawable() {
+    private val bmp = android.graphics.BitmapFactory.decodeResource(ctx.resources, R.drawable.sakura_bg)
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val shade = Paint()
+    override fun onBoundsChange(b: android.graphics.Rect) {
+        shade.shader = android.graphics.LinearGradient(0f, 0f, 0f, b.height().toFloat(),
+            intArrayOf(Color.argb(70, 26, 11, 58), Color.argb(10, 26, 11, 58), Color.argb(120, 26, 11, 58), Color.argb(215, 20, 8, 46), Color.argb(245, 20, 8, 46)),
+            floatArrayOf(0f, 0.22f, 0.5f, 0.78f, 1f), android.graphics.Shader.TileMode.CLAMP)
+    }
+    override fun draw(c: Canvas) {
+        val b = bounds; c.drawColor(Ui.bg)
+        if (bmp != null) {
+            val sc = maxOf(b.width().toFloat() / bmp.width, b.height().toFloat() / bmp.height)
+            val w = bmp.width * sc; val h = bmp.height * sc
+            val l = (b.width() - w) / 2f; val t = (b.height() - h) * 0.08f
+            c.drawBitmap(bmp, null, RectF(l, t, l + w, t + h), p)
+        }
+        c.drawRect(b, shade)
+    }
+    override fun setAlpha(a: Int) {}
+    override fun setColorFilter(f: android.graphics.ColorFilter?) {}
+    @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.OPAQUE
 }

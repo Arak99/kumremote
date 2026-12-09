@@ -294,8 +294,8 @@ class E2ETest {
         // เวลารีเซ็ต ~2:14 ชม.
         val sr = org.json.JSONObject(st.claudeLast).optLong("sr") - System.currentTimeMillis() / 1000
         assertTrue("เวลารีเซ็ตรอบนี้ต้องราว 2 ชม. 14 นาที: $sr", sr in 7600..8100)
-        front()
-        sh("input swipe 500 1800 500 300 300"); Thread.sleep(500); sh("input swipe 500 1800 500 300 300"); Thread.sleep(800); shot("app_31_claude_settings")
+        val fb = front(); main { fb.setTabForTest("board") }; Thread.sleep(800)
+        sh("input swipe 500 1800 500 400 300"); Thread.sleep(800); shot("app_31_claude_settings"); main { fb.setTabForTest("home") }
         // ออกจาก claude.ai → ปิดส่ง
         main { ClaudeUsage.logout() }; st.claudeOn = false; ClaudeUsage.schedule(ctx)
         ClaudeUsage.base = "https://claude.ai"
@@ -459,13 +459,14 @@ class E2ETest {
     @Test fun p4_pcPageScreenShotMusic() {
         val a = front()
         PcHub.askStatus(true); assertTrue(waitFor(25, "on") { PcHub.state == "on" })
-        main { a.pcForTest.openPcPage() }
+        main { a.pcForTest.openPcPage() }; Thread.sleep(1000)
         assertTrue("เปิดหน้าคอมร้าน = ถามสถานะจอ (คอมปลอมตอบ 🔆): ${onMain { a.pcForTest.pageTextForTest() }}", waitFor(25, "scr") { PcHub.pcScrNow() == "on" })
         main { PcHub.pcShot() }
         assertTrue("ต้องได้ภาพหน้าจอครบ: ${PcHub.shotState}", waitFor(40, "shot") { PcHub.shot != null })
         main { PcHub.pcMusic("next") }
         assertTrue("เพลงที่คอม: คอมตอบ 🎵", waitFor(25, "mus") { PcHub.musSt.contains("เพลง") })
         Thread.sleep(1200); log("page: ${onMain { a.pcForTest.pageTextForTest() }}"); shot("app_45_pc_page")
+        sh("input swipe 500 1800 500 400 300"); Thread.sleep(800); shot("app_45b_pc_page_bottom")
         main { a.pcForTest.pageClose() }
         main { a.pcForTest.openHistory() }; Thread.sleep(1200); shot("app_46_history"); sh("input keyevent KEYCODE_BACK")
     }
@@ -473,9 +474,7 @@ class E2ETest {
         val a = front()
         PcHub.send("screen", true, "bright 60")
         assertTrue("บอร์ดปลอมตอบ 💡 60%", waitFor(25, "bri") { PcHub.scrBri == 60 })
-        main { a.rebuildSoon() }; Thread.sleep(800)
-        for (i in 0 until 3) { sh("input swipe 500 1800 500 500 300"); Thread.sleep(400) }
-        Thread.sleep(800); shot("app_47_board_settings")
+        main { a.setTabForTest("board") }; Thread.sleep(1200); shot("app_47_board_settings"); main { a.setTabForTest("home") }
         ctx.startActivity(Intent(ctx, WebPanel::class.java).putExtra("open", "char").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         Thread.sleep(9000); shot("app_48_webpanel_char"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(800)
     }
@@ -490,6 +489,7 @@ class E2ETest {
         sh("input swipe 540 1700 540 300 300"); shot("app_11_dark_settings"); sh("input swipe 540 400 540 1700 300")
         home(); s.lang = "en"; front(); shot("app_12_dark_english")
         home(); s.theme = "light"; val a = front(); shot("app_13_english")
+        ins.runOnMainSync { a.setTabForTest("set") }; Thread.sleep(800)
         sh("input swipe 540 1700 540 300 300"); sh("input swipe 540 1700 540 300 300"); shot("app_14_english_bottom")
         // เปลี่ยนภาษา/หน้าตาแล้วต้องอยู่ที่เดิม และทุกภาพที่ขึ้นจอระหว่างนั้นต้องไม่เด้ง (ไม่กระพริบ)
         val y1 = a.scrollYForTest(); assertTrue("ยังไม่ได้เลื่อนลง", y1 > 100)
@@ -503,6 +503,6 @@ class E2ETest {
             assertTrue("$what: มีภาพที่เด้ง/กระพริบ ${frames.distinct()} (ควรเป็น $y1)", frames.all { it == y1 })
         }
         ins.runOnMainSync { a.setLangForTest("th") }; Thread.sleep(700); shot("app_15_thai_bottom_after_switch")
-        s.theme = "auto"; s.lang = "th"
+        s.theme = "auto"; s.lang = "th"; s.tab = "home"
     }
 }
