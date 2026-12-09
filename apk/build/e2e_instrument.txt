@@ -2,10 +2,23 @@
 com.arak.sabaijai.E2ETest:
 com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-......................
+.......
+Error in e4e_quietSamsungLikeMic(com.arak.sabaijai.E2ETest):
+java.lang.AssertionError: ต้องได้ยินชื่อเพลง: 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.e4e_quietSamsungLikeMic(E2ETest.kt:242)
+..............
 
-Time: 462.68
+Time: 473.94
+There was 1 failure:
+1) e4e_quietSamsungLikeMic(com.arak.sabaijai.E2ETest)
+java.lang.AssertionError: ต้องได้ยินชื่อเพลง: 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.e4e_quietSamsungLikeMic(E2ETest.kt:242)
 
-OK (27 tests)
+FAILURES!!!
+Tests run: 27,  Failures: 1
 
 
