@@ -257,25 +257,84 @@ class E2ETest {
         MicService.stop(ctx); Thread.sleep(1500)
     }
 
-    @Test fun f2_givesUpWhenPcUnreachable() {
-        // v2.5: คอมหลับ/ปิด → ไม่พยายามต่อไปตลอด หยุดเองพร้อมบอกเหตุผล (ทดสอบด้วยเวลาสั้น 8 วิ แทน 2 นาที)
+    private fun recCount() = ctx.getSystemService(android.media.AudioManager::class.java).activeRecordingConfigurations.size
+    private fun waitFor(sec: Int, cond: () -> Boolean): Boolean { for (i in 0 until sec * 4) { if (cond()) return true; Thread.sleep(250) }; return cond() }
+
+    @Test fun f2_waitsForPcThenReconnectsByItself() {
+        // v2.7 (Arak เจอ 9/12): คอมรีสตาร์ท/บูตค้างหลายนาที → มือถือต้องรอเอง และต่อเองเมื่อคอมกลับมา ไม่ต้องแตะ
+        // เวลาย่อ: ลองถี่ 4 วิ → รอ (เช็กทุก 3 วิ)
         val s = Store(ctx); s.pcs = emptyList()
-        s.upsert(PcInfo("0f0f0f0f0f0f0f0f", "z".repeat(32), "OFF-PC", listOf("10.0.2.99")))
-        MicService.giveUpMs = 8000
+        s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", listOf("10.0.2.2")))
+        MicService.fastMs = 4000; MicService.waitPollMs = 3000; MicService.testPcOff = true
         try {
             front(); MicService.start(ctx)
-            for (i in 0 until 40) { if (MicState.running) break; Thread.sleep(100) } // รอไมค์เริ่มจริงก่อน (เดิมเช็กเร็วไป เจอสถานะของรอบก่อน)
-            var sawCountdown = false; var sawCount = false
-            for (i in 0 until 60) { val st = MicState.status; if (st.contains("หยุดเองใน")) sawCountdown = true; if (st.contains("ครั้งที่")) sawCount = true; if (sawCountdown || !MicState.running) break; Thread.sleep(250) }
-            log("waiting status=${MicState.status} countdown=$sawCountdown")
-            assertTrue("ระหว่างรอต้องบอกเวลาที่จะหยุดเอง: ${MicState.status}", sawCountdown)
+            assertTrue("ไม่เข้าโหมดรอคอม: ${MicState.status}", waitFor(20) { MicState.waiting })
+            var sawCount = false; var maxRec = 0
+            for (i in 0 until 20) { if (MicState.status.contains("ครั้งที่")) sawCount = true; maxRec = maxOf(maxRec, recCount()); Thread.sleep(500) }
+            log("waiting status=${MicState.status} detail=${MicState.detail} running=${MicState.running} rec=$maxRec")
+            assertTrue("ระหว่างรอต้องยังทำงาน ไม่หยุดเอง", MicState.running && !MicState.connected)
+            assertTrue("ต้องบอกว่ารอคอม: ${MicState.status}", MicState.status.contains("FAKE-PC") && MicState.status.contains("รอ"))
             assertTrue("ห้ามโชว์จำนวนครั้ง", !sawCount)
-            for (i in 0 until 120) { if (!MicState.running) break; Thread.sleep(250) }
-            log("gave up running=${MicState.running} reason=${MicState.stopReason}")
-            assertTrue("ไม่หยุดเองเมื่อต่อไม่ได้นาน", !MicState.running)
-            assertTrue("ต้องบอกเหตุผล", MicState.stopReason?.contains("OFF-PC") == true)
-            Thread.sleep(800); shot("phone_15_gave_up")
-        } finally { MicService.giveUpMs = 120_000 }
+            assertEquals("ระหว่างรอคอม ต้องไม่จองไมค์", 0, maxRec)
+            shot("phone_15_waiting_for_pc")
+            // คอมกลับมา
+            val back = System.currentTimeMillis(); MicService.testPcOff = false
+            assertTrue("คอมกลับมาแล้วไม่ต่อเอง: ${MicState.status}", waitConnected(20))
+            log("reconnected after ${System.currentTimeMillis() - back} ms")
+            assertTrue("ต่อแล้วต้องออกจากโหมดรอ", !MicState.waiting)
+            assertTrue("ต่อแล้วต้องเปิดไมค์ส่งเสียง", waitFor(5) { MicState.source != -1 })
+            // ใช้อยู่แล้วคอมหายไปอีกรอบ (เช่น รีสตาร์ทกลางคัน) → ปล่อยไมค์ → รอ → ต่อเอง
+            MicService.testPcOff = true
+            assertTrue("คอมหายแล้วไม่รู้ตัว", waitFor(15) { !MicState.connected })
+            assertTrue("ต้องปล่อยไมค์ทันทีที่สายหลุด", waitFor(3) { recCount() == 0 })
+            assertTrue("รอบสองไม่เข้าโหมดรอ", waitFor(20) { MicState.waiting })
+            MicService.testPcOff = false
+            assertTrue("รอบสองไม่ต่อเอง", waitConnected(20))
+            MicService.stop(ctx); Thread.sleep(1500)
+            assertTrue(!MicState.running && !MicState.waiting)
+        } finally { MicService.testPcOff = false; MicService.fastMs = 120_000; MicService.waitPollMs = 15_000; MicService.stop(ctx); Thread.sleep(800) }
+    }
+
+    @Test fun f3_stopsAfterWaitingTooLong() {
+        // รอนานเกินกำหนด (จริง 1 ชม. — ทดสอบ 6 วิ) → หยุดเองพร้อมบอกเหตุผล + แตะลองใหม่ได้
+        val s = Store(ctx); s.pcs = emptyList()
+        s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", listOf("10.0.2.2")))
+        MicService.fastMs = 2000; MicService.waitPollMs = 2000; MicService.waitMaxMs = 6000; MicService.testPcOff = true
+        try {
+            front(); MicService.start(ctx)
+            assertTrue(waitFor(10) { MicState.running })
+            assertTrue("ไม่หยุดเองเมื่อรอนานเกิน", waitFor(30) { !MicState.running })
+            log("gave up reason=${MicState.stopReason}")
+            assertTrue("ต้องบอกเหตุผล", MicState.stopReason?.contains("FAKE-PC") == true)
+            Thread.sleep(800); shot("phone_16_stopped_waiting")
+        } finally { MicService.testPcOff = false; MicService.fastMs = 120_000; MicService.waitPollMs = 15_000; MicService.waitMaxMs = 60 * 60_000L }
+    }
+
+    @Test fun f4_pcGoneSixMinutesRealTiming() {
+        // เวลาจริงทุกอย่าง (ลองถี่ 2 นาที + เช็กทุก 15 วิ): คอมหายไป 6 นาทีแล้วกลับมา → ต่อเองภายใน ~20 วิ ไม่จองไมค์ตลอดที่รอ
+        val s = Store(ctx); s.pcs = emptyList()
+        s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", listOf("10.0.2.2")))
+        try {
+            front(); MicService.start(ctx)
+            assertTrue("ต่อครั้งแรกไม่ได้", waitConnected(40))
+            val off = System.currentTimeMillis(); MicService.testPcOff = true
+            var maxRec = 0; var sawWaitAt = -1L
+            while (System.currentTimeMillis() - off < 6 * 60_000L) {
+                if (MicState.waiting) maxRec = maxOf(maxRec, recCount())
+                if (sawWaitAt < 0 && MicState.waiting) sawWaitAt = System.currentTimeMillis() - off
+                assertTrue("หยุดเองระหว่างรอ: ${MicState.stopReason}", MicState.running)
+                Thread.sleep(5000)
+            }
+            log("6min off: waitingFrom=${sawWaitAt}ms maxRec=$maxRec status=${MicState.status}")
+            assertTrue("ไม่เข้าโหมดรอหลัง 2 นาที", sawWaitAt in 100_000L..140_000L)
+            assertEquals("ระหว่างคอมหาย ต้องไม่จองไมค์", 0, maxRec)
+            val back = System.currentTimeMillis(); MicService.testPcOff = false
+            assertTrue("คอมกลับมาแล้วไม่ต่อเอง", waitConnected(30))
+            val ms = System.currentTimeMillis() - back
+            log("6min off: reconnected after $ms ms")
+            assertTrue("ต่อกลับช้าไป ($ms ms)", ms < 22_000)
+            assertTrue("ต่อแล้วต้องเปิดไมค์", waitFor(5) { MicState.source != -1 })
+        } finally { MicService.testPcOff = false; MicService.stop(ctx); Thread.sleep(1500) }
     }
 
     // ภาพหน้าจอจริงของแอป (ไว้ตรวจหน้าตา) → /sdcard/Android/data/<pkg>/files/shots/

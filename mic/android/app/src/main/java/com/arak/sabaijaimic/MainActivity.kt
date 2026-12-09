@@ -264,6 +264,7 @@ class MainActivity : Activity() {
             MicState.running && MicState.paused -> { st = t("พักไว้ชั่วคราว", "Paused"); det = t("${MicState.pauseWhy.ifEmpty { "แอปอื่นในมือถือกำลังใช้ไมค์" }} — เลิกใช้แล้วจะส่งต่อเอง", "${MicState.pauseWhy.ifEmpty { "Another app is using the mic" }} — it resumes when that app is done"); fill = Ui.pause; icon = Ui.pauseInk; title = Ui.pauseTitle }
             MicState.running && MicState.muted -> { st = t("ปิดเสียงอยู่", "Muted"); det = t("คอมไม่ได้ยิน · คืนไมค์ให้แอปอื่นในมือถือแล้ว — แตะ \"เปิดเสียง\"", "The computer can't hear you · other apps can use the mic — tap \"Unmute\""); fill = Ui.pause; icon = Ui.pauseInk; title = Ui.pauseTitle }
             MicState.running && MicState.connected -> { st = t("คอมได้ยินแล้ว", "Computer can hear you"); det = t("แตะปุ่มไมค์เพื่อหยุด · ปิดจอได้ ไมค์ยังทำงาน", "Tap the mic to stop · works with the screen off"); fill = Ui.live; icon = Ui.liveInk }
+            MicState.running && MicState.waiting -> { st = MicState.status; det = MicState.detail; fill = Ui.withAlpha(Color.WHITE, 30); icon = Ui.pause; title = Ui.pauseTitle }
             MicState.running -> { st = MicState.status; det = MicState.detail.ifEmpty { t("แตะปุ่มไมค์เพื่อยกเลิก", "Tap the mic to cancel") }; fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
             MicState.stopReason != null -> { st = t("ไมค์หยุดแล้ว", "Mic stopped"); det = MicState.stopReason!! + t(" · แตะปุ่มไมค์เพื่อลองใหม่", " · Tap the mic to try again"); fill = Ui.withAlpha(Color.WHITE, 30); icon = Ui.err; title = Ui.errTitle }
             pc == null -> { st = t("เพิ่มคอมก่อนเริ่มใช้", "Add a computer to start"); det = t("1. เปิดโปรแกรม PhoneMic บนคอม\n2. แตะปุ่มไมค์ หรือ \"+ เพิ่มคอม\"", "1. Open PhoneMic on the computer\n2. Tap the mic or \"+ Add computer\""); fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
@@ -272,11 +273,12 @@ class MainActivity : Activity() {
         put(statusT, st); if (statusT.currentTextColor != title) statusT.setTextColor(title)
         put(detailT, det)  // v2.1: สูง 2 บรรทัดเสมอ การ์ดไม่ยืดหด
         micBtn.fill = fill; micBtn.iconColor = icon
-        micBtn.contentDescription = if (MicState.running) t("หยุดส่งเสียง", "Stop the mic") else t("เปิดไมค์ให้คอม", "Turn on the mic")
+        micBtn.contentDescription = if (MicState.running && MicState.waiting) t("หยุดรอคอม", "Stop waiting for the computer") else if (MicState.running) t("หยุดส่งเสียง", "Stop the mic") else t("เปิดไมค์ให้คอม", "Turn on the mic")
         put(toT, if (pc == null) t("ยังไม่มีคอม", "No computer yet") else t("ส่งเสียงไปที่ ", "Sending to ") + pc.name)
         val live = MicState.running && MicState.connected && !MicState.muted && !MicState.paused
         put(viaT, when {
             MicState.running && MicState.connected -> MicState.via.ifEmpty { "—" }
+            MicState.running && MicState.waiting -> t("รอคอม…", "Waiting…")
             MicState.running -> t("กำลังต่อ…", "Connecting…")
             pc == null -> t("เริ่มต้น", "Setup")
             else -> t("พร้อม", "Ready")
