@@ -68,12 +68,12 @@ Daemon will be stopped at the end of the build
 > Task :fakemusic:mergeDebugResources
 > Task :fakemusic:packageDebugResources
 > Task :fakemusic:createDebugCompatibleScreenManifests
-> Task :fakemusic:parseDebugLocalResources
 > Task :fakemusic:extractDeepLinksDebug
+> Task :fakemusic:parseDebugLocalResources
 > Task :fakemusic:processDebugMainManifest
 > Task :fakemusic:processDebugManifest
-> Task :fakemusic:processDebugManifestForPackage
 > Task :fakemusic:javaPreCompileDebug
+> Task :fakemusic:processDebugManifestForPackage
 > Task :fakemusic:mergeDebugShaders
 > Task :fakemusic:compileDebugShaders NO-SOURCE
 > Task :fakemusic:generateDebugAssets UP-TO-DATE
@@ -127,7 +127,7 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796060751024.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796803969139.json
 
 BUILD SUCCESSFUL in 46s
 99 actionable tasks: 99 executed
