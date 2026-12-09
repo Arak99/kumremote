@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.arak.sabaijaimic.ProtoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:10:12" hostname="runnervm5g69j" time="0.057">
+<testsuite name="com.arak.sabaijaimic.ProtoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T12:30:11" hostname="runnervm5g69j" time="0.07">
   <properties/>
-  <testcase name="macAndRoom" classname="com.arak.sabaijaimic.ProtoTest" time="0.037"/>
-  <testcase name="frames" classname="com.arak.sabaijaimic.ProtoTest" time="0.0"/>
+  <testcase name="macAndRoom" classname="com.arak.sabaijaimic.ProtoTest" time="0.04"/>
+  <testcase name="frames" classname="com.arak.sabaijaimic.ProtoTest" time="0.001"/>
   <testcase name="packet" classname="com.arak.sabaijaimic.ProtoTest" time="0.0"/>
-  <testcase name="qr" classname="com.arak.sabaijaimic.ProtoTest" time="0.016"/>
-  <testcase name="adpcmMatchesPc" classname="com.arak.sabaijaimic.ProtoTest" time="0.003"/>
+  <testcase name="qr" classname="com.arak.sabaijaimic.ProtoTest" time="0.021"/>
+  <testcase name="adpcmMatchesPc" classname="com.arak.sabaijaimic.ProtoTest" time="0.008"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

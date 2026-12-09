@@ -1,10 +1,34 @@
 
 com.arak.sabaijaimic.E2ETest:......s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-.........
+........
+Error in h1_keepsSendingDuringPhoneCall(com.arak.sabaijaimic.E2ETest):
+java.lang.AssertionError: เปิดสวิตช์แล้วแอปไม่รู้
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijaimic.E2ETest.h1_keepsSendingDuringPhoneCall(E2ETest.kt:368)
 
-Time: 643.388
+Error in z_screens(com.arak.sabaijaimic.E2ETest):
+java.lang.AssertionError: ยังไม่ได้เลื่อนลงก่อนทดสอบ
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijaimic.E2ETest.z_screens(E2ETest.kt:436)
 
-OK (15 tests)
+
+Time: 667.673
+There were 2 failures:
+1) h1_keepsSendingDuringPhoneCall(com.arak.sabaijaimic.E2ETest)
+java.lang.AssertionError: เปิดสวิตช์แล้วแอปไม่รู้
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijaimic.E2ETest.h1_keepsSendingDuringPhoneCall(E2ETest.kt:368)
+2) z_screens(com.arak.sabaijaimic.E2ETest)
+java.lang.AssertionError: ยังไม่ได้เลื่อนลงก่อนทดสอบ
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijaimic.E2ETest.z_screens(E2ETest.kt:436)
+
+FAILURES!!!
+Tests run: 16,  Failures: 2
 
 
