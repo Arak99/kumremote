@@ -16,6 +16,8 @@ class E2ETest {
     private val key = "kkkkkkkkkkkkkkkk0123456789abcdef"
     private var lastDetail = ""
     private fun log(s: String) = android.util.Log.i("SBJMIC_E2E", s)
+    /** v2.9: ตัวคุมทดสอบปกติจะปิดบริการช่วยเหลือพิเศษอื่นทั้งหมด → ขอแบบไม่ปิด (ทดสอบโหมดส่งเสียงตอนคุยสายได้) */
+    private fun ua() = InstrumentationRegistry.getInstrumentation().getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
 
     private fun waitConnected(sec: Int): Boolean {
         for (i in 0 until sec * 4) { if (MicState.connected) return true; Thread.sleep(250) }
@@ -116,7 +118,7 @@ class E2ETest {
 
     // ---- แอปอื่นจริง (คนละแอป: com.arak.othermic) เปิดไมค์ทีหลัง แบบโหมดคุยเสียงของแอป Claude ----
     private fun shOut(cmd: String): String {
-        val pfd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(cmd)
+        val pfd = ua().executeShellCommand(cmd)
         return android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().readText()
     }
     private var runTag = ""
@@ -338,7 +340,7 @@ class E2ETest {
     }
 
     private fun shellOut(cmd: String): String {
-        val pfd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(cmd)
+        val pfd = ua().executeShellCommand(cmd)
         return android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().readText()
     }
     private fun mode() = ctx.getSystemService(android.media.AudioManager::class.java).mode
@@ -386,7 +388,9 @@ class E2ETest {
             assertTrue("วางสายแล้วยังค้างโหมดสาย", !MicState.inCall)
             assertEquals("วางสายแล้วต้องกลับเป็นไมค์ตัดเสียงรบกวน", android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION, MicState.source)
         } finally {
-            shellOut("input keyevent KEYCODE_ENDCALL")
+            // ปุ่มวางสายตอนไม่มีสาย = ปิดจอ → กดเฉพาะตอนยังอยู่ในสาย แล้วปลุกจอกลับให้ทดสอบถัดไป
+            if (mode() != android.media.AudioManager.MODE_NORMAL) shellOut("input keyevent KEYCODE_ENDCALL")
+            shellOut("input keyevent KEYCODE_WAKEUP"); shellOut("wm dismiss-keyguard")
             shellOut("settings put secure enabled_accessibility_services ''"); s.inCall = false
             MicService.stop(ctx); Thread.sleep(1500)
         }
@@ -394,14 +398,14 @@ class E2ETest {
 
     // ภาพหน้าจอจริงของแอป (ไว้ตรวจหน้าตา) → /sdcard/Android/data/<pkg>/files/shots/
     private fun shot(name: String) {
-        val ua = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val ua = ua()
         Thread.sleep(1200)
         val b = ua.takeScreenshot() ?: return
         val dir = java.io.File(ctx.getExternalFilesDir(null), "shots"); dir.mkdirs()
         java.io.FileOutputStream(java.io.File(dir, "$name.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         log("shot $name")
     }
-    private fun sh(cmd: String) { InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(cmd).close(); Thread.sleep(800) }
+    private fun sh(cmd: String) { ua().executeShellCommand(cmd).close(); Thread.sleep(800) }
 
     @Test fun z_screens() {
         val s = Store(ctx)
