@@ -41,6 +41,12 @@ class ProtoTest {
         eq("สบายใจ เปิดเพลงคิดถึง", "play", "คิดถึง"); eq("สบายใจ หยุดเพลง", "pause")
         assertEquals("เปิดเพลงให้ฟังหน่อย", Proto.dropName("สบายใจเปิดเพลงให้ฟังหน่อย")); assertEquals("next song", Proto.dropName("Hey Sabaijai, next song"))
     }
+    @Test fun unfinished() {
+        for (s in listOf("เปิดเพลง", "สบายใจ", "สบายใจ เปิดเพลง", "ขอเพลงของ", "เปิดเพลงแนว", "เปิดเพลงของ bodyslam ที่", "เปิด", "play", "ช่วยเปิดเพลงหน่อย", ""))
+            assertTrue("ต้องฟังต่อ: '$s'", Proto.unfinished(s))
+        for (s in listOf("เปิดเพลงคิดถึง", "หยุด", "ต่อไป", "เปิดเพลงคิดถึง bodyslam", "ขอเพลงชิลๆ", "เพลงนี้ชื่ออะไร", "เบาลง", "play Shape of You"))
+            assertTrue("ต้องไม่ฟังต่อ: '$s'", !Proto.unfinished(s))
+    }
     @Test fun ai() {
         val x = Proto.fromAi("""{"do":"play","q":"คิดถึง bodyslam","where":"pc","say":"ok"}""")!!
         assertEquals("play", x.what); assertEquals("pc", x.where); assertEquals("คิดถึง bodyslam", x.q)

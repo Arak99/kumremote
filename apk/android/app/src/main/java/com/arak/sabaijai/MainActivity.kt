@@ -49,6 +49,10 @@ class MainActivity : Activity() {
     fun setLangForTest(l: String) { store.lang = l; rebuild() }
     fun setThemeForTest(t: String) { store.theme = t; rebuild() }
     @Volatile var busyForTest = false
+    /** ชุดทดสอบใช้ตัวฟังเสียงปลอม (ตัดไมค์ทุก 2 วิแบบของ Google) */
+    var recService: android.content.ComponentName? = null; var fakeScript = ""; private var fakeRound = 0
+    fun listenForTest() = h.post { startListening() }
+    fun stopForTest() = stopListening()
     @Volatile var logDraws = false
     val drawLog: MutableList<Int> = java.util.Collections.synchronizedList(mutableListOf())
 
@@ -70,6 +74,10 @@ class MainActivity : Activity() {
     // สถานะที่โชว์บนการ์ดใหญ่ (เก็บไว้ ตอนสร้างหน้าจอใหม่จะได้โชว์เหมือนเดิม)
     private var stTitle = ""; private var stDetail = ""; private var stErr = false; private var stIdle = true
     private var listening = false; private var busy = false
+    // v2.48: ตัวฟังของ Google ปิดเองถ้าไม่ได้ยินเสียงใน ~2 วิ → เปิดฟังต่อเองจนครบ 10 วิ (wantListen = ผู้ใช้ยังอยากให้ฟังอยู่)
+    private var wantListen = false; private var heardAny = false; private var lsnStart = 0L
+    private val LISTEN_MS = 10_000L; private val MORE_MS = 4_000L
+    private var soFar = ""; private var firstStart = 0L   // ฟังต่อท้ายเมื่อประโยคยังไม่จบ ("เปิดเพลง…")
     private var rec: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null; private var ttsReady = false; private var sayLater: String? = null
     private var pendingListen = false
@@ -173,7 +181,7 @@ class MainActivity : Activity() {
         hero.addView(linkT, lp())
         micBtn = MicButton(this).apply {
             layoutParams = LinearLayout.LayoutParams(dp(112), dp(112)).apply { topMargin = dp(4) }; isClickable = true
-            setOnClickListener { if (listening) stopListening() else startListening() }
+            setOnClickListener { if (wantListen) stopListening() else startListening() }
         }
         hero.addView(micBtn)
         statusT = one(tv("", 18f, Color.WHITE, 600)).apply { gravity = Gravity.CENTER }
@@ -393,7 +401,7 @@ class MainActivity : Activity() {
         checkUpdate()
         if (waitInstallPerm) { waitInstallPerm = false; apkReady?.let { install(it) } }
     }
-    override fun onPause() { super.onPause(); visible = false; if (listening) stopListening() }
+    override fun onPause() { super.onPause(); visible = false; if (wantListen) stopListening() }
     override fun onDestroy() { super.onDestroy(); rec?.destroy(); rec = null; tts?.shutdown(); tts = null; if (current === this) current = null }
 
     // ================= ฟังเสียง =================
@@ -402,7 +410,7 @@ class MainActivity : Activity() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             pendingListen = true; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), RQ_MIC); return
         }
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+        if (recService == null && !SpeechRecognizer.isRecognitionAvailable(this)) {
             // ไม่มีตัวฟังในแอป → ใช้หน้าต่างฟังของมือถือแทน
             try { startActivityForResult(speechIntent(), RQ_SPEECH) } catch (e: Exception) {
                 show(t("มือถือนี้ไม่มีตัวฟังเสียง", "No speech recognizer on this phone"), t("ติดตั้ง/เปิดแอป Google แล้วลองใหม่ — หรือพิมพ์สั่งในช่องด้านล่างแทน", "Install or enable the Google app and try again — or type below"), true)
@@ -410,15 +418,25 @@ class MainActivity : Activity() {
             return
         }
         stopSpeaking()
-        val r = rec ?: SpeechRecognizer.createSpeechRecognizer(this).also { rec = it }
+        val r = rec ?: (recService?.let { SpeechRecognizer.createSpeechRecognizer(this, it) } ?: SpeechRecognizer.createSpeechRecognizer(this)).also { rec = it }
+        wantListen = true; heardAny = false; lsnStart = System.currentTimeMillis(); soFar = ""; fakeRound = 0
         r.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(p: Bundle?) { show(t("กำลังฟัง… พูดได้เลย", "Listening… go ahead"), t("แตะไมค์อีกครั้งเพื่อยกเลิก", "Tap the mic again to cancel")) }
-            override fun onBeginningOfSpeech() {}
+            override fun onReadyForSpeech(p: Bundle?) {
+                listening = true
+                if (soFar.isEmpty()) show(t("กำลังฟัง… พูดได้เลย", "Listening… go ahead"), t("รอฟังได้ถึง 10 วินาที · แตะไมค์อีกครั้งเพื่อหยุด", "Waits up to 10 seconds · tap the mic again to stop"))
+                else show(t("ฟังต่อ… พูดต่อได้เลย", "Still listening… go on"), "“$soFar …”")
+            }
+            override fun onBeginningOfSpeech() { heardAny = true }
             override fun onRmsChanged(v: Float) { micBtn.level = ((v + 2f) / 12f).coerceIn(0f, 1f) }
             override fun onBufferReceived(b: ByteArray?) {}
-            override fun onEndOfSpeech() { listening = false; show(t("กำลังฟังให้จบ…", "Finishing…"), stDetail) }
+            override fun onEndOfSpeech() { show(t("กำลังฟังให้จบ…", "Finishing…"), stDetail) }
             override fun onError(e: Int) {
-                listening = false
+                if (!wantListen) return   // ผู้ใช้กดหยุดเองแล้ว
+                val quiet = e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
+                // ยังไม่ได้ยินคำใหม่ และยังไม่ครบเวลารอ (ครั้งแรก 10 วิ · ฟังต่อท้าย 4 วิ) → ฟังต่อเงียบๆ
+                if (quiet && !heardAny && System.currentTimeMillis() - lsnStart < waitMs()) { relisten(if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) 400L else 120L); return }
+                wantListen = false; listening = false
+                if (soFar.isNotEmpty() && quiet) { run(soFar, true); return }   // พูดมาแล้วบางส่วน เงียบไป = ทำตามที่ได้ยิน
                 val (a, b) = when (e) {
                     SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> t("ไม่ได้ยินคำสั่ง", "Didn't catch that") to t("แตะไมค์แล้วพูดอีกครั้ง ใกล้ๆ มือถือ", "Tap the mic and try again, closer to the phone")
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> t("ฟังไม่ได้ — ไม่มีเน็ต", "Can't listen — no internet") to t("เช็กเน็ตแล้วลองใหม่ หรือพิมพ์สั่งแทน", "Check the internet and try again, or type instead")
@@ -430,28 +448,40 @@ class MainActivity : Activity() {
                 show(a, b, true)
             }
             override fun onResults(b: Bundle?) {
-                listening = false
+                if (!wantListen) return
                 val s = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
-                if (s.isEmpty()) show(t("ไม่ได้ยินคำสั่ง", "Didn't catch that"), t("แตะไมค์แล้วพูดอีกครั้ง", "Tap the mic and try again"), true) else run(s, true)
+                val all = (soFar + " " + s).trim()
+                // พูดยังไม่จบ ("เปิดเพลง…" แล้วหยุดคิดชื่อ) → ฟังต่ออีก 4 วิ แล้วต่อท้ายให้ (รวมไม่เกิน 25 วิ)
+                if (all.isNotEmpty() && Proto.unfinished(all) && System.currentTimeMillis() - firstStart < 25_000L) {
+                    soFar = all; heardAny = false; lsnStart = System.currentTimeMillis(); stDetail = "“$all …”"; paint(); relisten(150L); return
+                }
+                wantListen = false; listening = false
+                if (all.isEmpty()) show(t("ไม่ได้ยินคำสั่ง", "Didn't catch that"), t("แตะไมค์แล้วพูดอีกครั้ง", "Tap the mic and try again"), true) else run(all, true)
             }
             override fun onPartialResults(b: Bundle?) {
                 val s = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
-                if (s.isNotEmpty()) { stDetail = "“$s”"; paint() }
+                if (s.isNotEmpty()) { heardAny = true; stDetail = "“" + (soFar + " " + s).trim() + "”"; paint() }
             }
             override fun onEvent(type: Int, p: Bundle?) {}
         })
-        listening = true; micBtn.level = 0f
-        show(t("กำลังเปิดไมค์…", "Starting the mic…"), t("แตะไมค์อีกครั้งเพื่อยกเลิก", "Tap the mic again to cancel"))
+        firstStart = lsnStart; listening = true; micBtn.level = 0f
+        show(t("กำลังเปิดไมค์…", "Starting the mic…"), t("แตะไมค์อีกครั้งเพื่อหยุด", "Tap the mic again to stop"))
         r.startListening(speechIntent())
     }
+    private fun waitMs() = if (soFar.isEmpty()) LISTEN_MS else MORE_MS
+    private fun relisten(delay: Long) { h.postDelayed({ if (wantListen) try { rec?.startListening(speechIntent()) } catch (_: Exception) {} }, delay) }
     private fun speechIntent() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (en()) "en-US" else "th-TH")
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        // ขอให้รอช่วงเงียบกลางประโยคนานขึ้น (ตัวฟังบางรุ่นใช้ค่านี้ บางรุ่นไม่ใช้)
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
         putExtra(RecognizerIntent.EXTRA_PROMPT, t("พูดคำสั่ง เช่น เปิดเพลงคิดถึง", "Say a command, e.g. play a song"))
+        if (recService != null) { putExtra("fake_script", fakeScript); putExtra("fake_round", fakeRound++) }   // ชุดทดสอบเท่านั้น
     }
-    private fun stopListening() { listening = false; try { rec?.cancel() } catch (_: Exception) {}; idleText(); paint() }
+    private fun stopListening() { wantListen = false; listening = false; soFar = ""; try { rec?.cancel() } catch (_: Exception) {}; idleText(); paint() }
 
     override fun onActivityResult(rq: Int, rs: Int, data: Intent?) {
         super.onActivityResult(rq, rs, data)
@@ -551,7 +581,7 @@ class MainActivity : Activity() {
         when {
             Music.playing() -> { setBusy(false); show(t("เปิดเพลงแล้ว", "Playing"), tr.title + (if (tr.artist.isNotEmpty()) " · " + tr.artist else "") + t(" · เล่นในสบายใจ", " · in Sabaijai")) }
             PlayerService.lastError != null || System.currentTimeMillis() - t0 > 20000 -> {
-                setBusy(false); Music.ctl?.stop()
+                setBusy(false); Music.ctl?.run { stop(); clearMediaItems() }   // ไม่ให้ชื่อเพลงที่เล่นไม่ได้ค้างบนการ์ด
                 ytmPlay(q, said, if (com.arak.sabaijai.yt.Yt.botBlocked) t("YouTube ขอให้ยืนยันว่าไม่ใช่บอท (เน็ตนี้ถูกจำกัดชั่วคราว) เลยเปิด YouTube Music แทน", "YouTube asked to confirm you're not a bot (this network is limited for now), so YouTube Music was opened")
                     else t("เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน", "Couldn't play in Sabaijai (YouTube may have changed), so YouTube Music was opened"))
             }

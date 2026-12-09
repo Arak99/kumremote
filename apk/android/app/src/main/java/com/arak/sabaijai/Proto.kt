@@ -5,7 +5,7 @@ package com.arak.sabaijai
 data class Cmd(val what: String, val q: String = "", val where: String = "", val say: String = "")
 
 object Proto {
-    const val VERSION = "2.47"
+    const val VERSION = "2.48"
     const val RELAY = "https://sabaijai.arak-tattoo.workers.dev"
     const val PAGE = "https://arak99.github.io/kumremote/apk/"
     const val YTM = "com.google.android.apps.youtube.music"
@@ -38,6 +38,13 @@ object Proto {
 
     /** ตัดชื่อที่เรียกนำหน้า ("สบายใจ เปิดเพลง…" → "เปิดเพลง…") */
     fun dropName(raw: String) = raw.trim().replace(Regex("^(เฮ้|hey|ok|โอเค)?\\s*(สบายใจ|sabaijai|sabai jai)[\\s,]*", RegexOption.IGNORE_CASE), "").trim()
+
+    /** v2.48: ประโยคดูเหมือนยังพูดไม่จบ ("เปิดเพลง…", "ขอเพลงของ…", เรียกแค่ชื่อ) → ไมค์ฟังต่ออีกหน่อยแล้วต่อท้ายให้ */
+    private val UNFINISHED = Regex("^((ช่วย|ขอ)?\\s*(เปิด|เล่น|ฟัง|หา|ขอ)?\\s*(เพลง|ยูทูป|ยูทูบ)?)?\\s*$|(\\s|^|เพลง)(ของ|แนว|ชื่อ|ที่|กับ|และ|แล้วก็|แบบ|play|by|the)$", RegexOption.IGNORE_CASE)
+    fun unfinished(raw: String): Boolean {
+        val s = dropName(raw).replace(POLITE_END, "").trim()
+        return UNFINISHED.containsMatchIn(s)
+    }
 
     /** คำสั่งง่ายๆ ที่รู้ได้ทันทีในเครื่อง (เร็ว ไม่ต้องใช้เน็ต) — ไม่รู้ = null แล้วค่อยถามผู้ช่วย */
     fun local(raw: String): Cmd? {

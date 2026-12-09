@@ -7,7 +7,7 @@ adb install -r -g $D/fakemusic/build/outputs/apk/debug/fakemusic-debug.apk   # Y
 adb shell settings put system screen_off_timeout 1800000
 adb logcat -c; adb logcat -G 4M || true
 adb shell am instrument -w -e topic "$TOPIC" -e dead "$DEAD" com.arak.sabaijai.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
-adb logcat -d -s SBJ_E2E:* FAKEMUSIC:* SBJ_PLAYER:* SBJ_YT:* ExoPlayerImplInternal:* PoTokenWebView:* PoTokenProviderImpl:* AndroidRuntime:E > out/e2e_logcat.txt 2>&1
+adb logcat -d -s SBJ_E2E:* FAKEMUSIC:* FAKEREC:* SBJ_PLAYER:* SBJ_YT:* ExoPlayerImplInternal:* PoTokenWebView:* PoTokenProviderImpl:* AndroidRuntime:E > out/e2e_logcat.txt 2>&1
 adb pull /sdcard/Android/data/com.arak.sabaijai/files/shots out/ >/dev/null 2>&1 && mv out/shots/*.png out/ 2>/dev/null
 cat out/e2e_instrument.txt
 exit 0
