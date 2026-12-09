@@ -21,8 +21,8 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets UP-TO-DATE
 > Task :app:compressDebugAssets UP-TO-DATE
-> Task :app:processDebugManifestForPackage
 > Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:processDebugManifestForPackage
 > Task :app:checkDebugDuplicateClasses UP-TO-DATE
 > Task :app:mergeDebugStartupProfile UP-TO-DATE
 > Task :app:mergeExtDexDebug UP-TO-DATE
@@ -86,9 +86,9 @@ Daemon will be stopped at the end of the build
 > Task :othermic:createDebugApkListingFileRedirect UP-TO-DATE
 > Task :othermic:assembleDebug UP-TO-DATE
 > Task :app:preDebugAndroidTestBuild SKIPPED
-> Task :app:generateDebugAndroidTestResValues
-> Task :app:checkDebugAndroidTestAarMetadata
 > Task :app:bundleDebugClassesToCompileJar
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:generateDebugAndroidTestResValues
 > Task :app:mapDebugAndroidTestSourceSetPaths
 > Task :app:generateDebugAndroidTestResources
 > Task :app:mergeDebugAndroidTestResources
@@ -98,17 +98,17 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDebugAndroidTestShaders NO-SOURCE
 > Task :app:generateDebugAndroidTestAssets UP-TO-DATE
 > Task :app:mergeDebugAndroidTestAssets
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
 > Task :app:compressDebugAndroidTestAssets
 > Task :app:desugarDebugAndroidTestFileDependencies
 > Task :app:mergeDebugAndroidTestJniLibFolders
 > Task :app:checkDebugAndroidTestDuplicateClasses
 > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
-> Task :app:packageDebug
-> Task :app:createDebugApkListingFileRedirect
-> Task :app:assembleDebug
+> Task :app:processDebugAndroidTestResources
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :app:mergeLibDexDebugAndroidTest
-> Task :app:processDebugAndroidTestResources
 > Task :app:validateSigningDebugAndroidTest
 > Task :app:writeDebugAndroidTestSigningConfigVersions
 > Task :othermic:preDebugAndroidTestBuild SKIPPED
@@ -129,20 +129,20 @@ Daemon will be stopped at the end of the build
 > Task :othermic:mergeDebugAndroidTestAssets
 > Task :othermic:compressDebugAndroidTestAssets
 > Task :othermic:desugarDebugAndroidTestFileDependencies
-> Task :othermic:dexBuilderDebugAndroidTest
-> Task :othermic:mergeDebugAndroidTestGlobalSynthetics
-> Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
-> Task :othermic:checkDebugAndroidTestDuplicateClasses
 > Task :app:mergeExtDexDebugAndroidTest
+> Task :othermic:dexBuilderDebugAndroidTest
+> Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :othermic:mergeDebugAndroidTestGlobalSynthetics
+> Task :othermic:checkDebugAndroidTestDuplicateClasses
+> Task :othermic:mergeDebugAndroidTestJniLibFolders
 > Task :othermic:mergeExtDexDebugAndroidTest
 > Task :othermic:mergeDebugAndroidTestJavaResource
-> Task :othermic:mergeDebugAndroidTestJniLibFolders
-> Task :othermic:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :othermic:mergeLibDexDebugAndroidTest
-> Task :othermic:mergeProjectDexDebugAndroidTest
+> Task :othermic:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :othermic:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :othermic:validateSigningDebugAndroidTest
 > Task :othermic:writeDebugAndroidTestSigningConfigVersions
+> Task :othermic:mergeProjectDexDebugAndroidTest
 > Task :othermic:packageDebugAndroidTest
 > Task :othermic:createDebugAndroidTestApkListingFileRedirect
 > Task :othermic:assembleDebugAndroidTest
@@ -156,7 +156,7 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796811096044.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796811361652.json
 
-BUILD SUCCESSFUL in 17s
+BUILD SUCCESSFUL in 15s
 122 actionable tasks: 61 executed, 61 up-to-date

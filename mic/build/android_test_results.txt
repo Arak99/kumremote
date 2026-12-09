@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.arak.sabaijaimic.ProtoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T09:34:57" hostname="runnervm5g69j" time="0.043">
+<testsuite name="com.arak.sabaijaimic.ProtoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T10:15:46" hostname="runnervm5g69j" time="0.096">
   <properties/>
-  <testcase name="macAndRoom" classname="com.arak.sabaijaimic.ProtoTest" time="0.028"/>
-  <testcase name="frames" classname="com.arak.sabaijaimic.ProtoTest" time="0.001"/>
-  <testcase name="packet" classname="com.arak.sabaijaimic.ProtoTest" time="0.0"/>
-  <testcase name="qr" classname="com.arak.sabaijaimic.ProtoTest" time="0.012"/>
-  <testcase name="adpcmMatchesPc" classname="com.arak.sabaijaimic.ProtoTest" time="0.001"/>
+  <testcase name="macAndRoom" classname="com.arak.sabaijaimic.ProtoTest" time="0.057"/>
+  <testcase name="frames" classname="com.arak.sabaijaimic.ProtoTest" time="0.002"/>
+  <testcase name="packet" classname="com.arak.sabaijaimic.ProtoTest" time="0.001"/>
+  <testcase name="qr" classname="com.arak.sabaijaimic.ProtoTest" time="0.027"/>
+  <testcase name="adpcmMatchesPc" classname="com.arak.sabaijaimic.ProtoTest" time="0.005"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
