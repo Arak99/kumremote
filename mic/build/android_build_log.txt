@@ -18,25 +18,25 @@ Daemon will be stopped at the end of the build
 > Task :app:preReleaseUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileRelease
 > Task :app:javaPreCompileReleaseUnitTest
-> Task :app:processReleaseManifestForPackage
 > Task :othermic:buildKotlinToolingMetadata
 > Task :othermic:checkKotlinGradlePluginConfigurationErrors
 > Task :othermic:preBuild UP-TO-DATE
 > Task :othermic:preReleaseBuild UP-TO-DATE
+> Task :othermic:checkReleaseAarMetadata
+> Task :app:processReleaseManifestForPackage
 > Task :othermic:generateReleaseResValues
 > Task :othermic:mapReleaseSourceSetPaths
-> Task :othermic:checkReleaseAarMetadata
 > Task :othermic:generateReleaseResources
 > Task :othermic:mergeReleaseResources
 > Task :othermic:packageReleaseResources
 > Task :othermic:createReleaseCompatibleScreenManifests
-> Task :othermic:extractDeepLinksRelease
 > Task :othermic:parseReleaseLocalResources
+> Task :othermic:extractDeepLinksRelease
 > Task :othermic:processReleaseMainManifest
 > Task :othermic:processReleaseManifest
+> Task :othermic:processReleaseManifestForPackage
 > Task :othermic:preReleaseUnitTestBuild UP-TO-DATE
 > Task :othermic:javaPreCompileRelease
-> Task :othermic:processReleaseManifestForPackage
 > Task :othermic:javaPreCompileReleaseUnitTest
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:mergeReleaseNativeLibs NO-SOURCE
@@ -58,10 +58,10 @@ Daemon will be stopped at the end of the build
 > Task :app:extractReleaseVersionControlInfo
 > Task :app:collectReleaseDependencies
 > Task :app:sdkReleaseDependencyData
+> Task :app:optimizeReleaseResources
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
-> Task :app:optimizeReleaseResources
 > Task :othermic:mergeReleaseJniLibFolders
 > Task :othermic:mergeReleaseNativeLibs NO-SOURCE
 > Task :othermic:stripReleaseDebugSymbols NO-SOURCE
@@ -71,8 +71,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:desugarReleaseFileDependencies
 > Task :othermic:mergeReleaseStartupProfile
 > Task :othermic:mergeReleaseArtProfile
-> Task :othermic:mergeReleaseShaders
 > Task :othermic:mergeExtDexRelease
+> Task :othermic:mergeReleaseShaders
 > Task :othermic:compileReleaseShaders NO-SOURCE
 > Task :othermic:generateReleaseAssets UP-TO-DATE
 > Task :othermic:mergeReleaseAssets
@@ -81,12 +81,12 @@ Daemon will be stopped at the end of the build
 > Task :othermic:collectReleaseDependencies
 > Task :othermic:sdkReleaseDependencyData
 > Task :othermic:writeReleaseAppMetadata
-> Task :othermic:writeReleaseSigningConfigVersions
 > Task :othermic:optimizeReleaseResources
+> Task :othermic:writeReleaseSigningConfigVersions
 > Task :othermic:compileReleaseKotlin
 > Task :othermic:compileReleaseJavaWithJavac NO-SOURCE
-> Task :othermic:bundleReleaseClassesToCompileJar
 > Task :othermic:bundleReleaseClassesToRuntimeJar
+> Task :othermic:bundleReleaseClassesToCompileJar
 > Task :othermic:processReleaseJavaRes
 > Task :othermic:compileReleaseUnitTestKotlin NO-SOURCE
 > Task :othermic:compileReleaseUnitTestJavaWithJavac NO-SOURCE
@@ -102,12 +102,12 @@ Daemon will be stopped at the end of the build
 > Task :othermic:assembleRelease
 
 > Task :app:compileReleaseKotlin
-w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MicService.kt:403:13 The value '0' assigned to 'var fails: Int defined in com.arak.sabaijaimic.MicService.connectLoop' is never used
+w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MicService.kt:405:13 The value '0' assigned to 'var fails: Int defined in com.arak.sabaijaimic.MicService.connectLoop' is never used
 
 > Task :app:compileReleaseJavaWithJavac NO-SOURCE
 > Task :app:processReleaseJavaRes
-> Task :app:bundleReleaseClassesToRuntimeJar
 > Task :app:bundleReleaseClassesToCompileJar
+> Task :app:bundleReleaseClassesToRuntimeJar
 > Task :app:dexBuilderRelease
 > Task :app:mergeReleaseGlobalSynthetics
 > Task :app:mergeReleaseJavaResource
@@ -120,7 +120,7 @@ w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/co
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796820480852.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796821518996.json
 
-BUILD SUCCESSFUL in 43s
+BUILD SUCCESSFUL in 45s
 90 actionable tasks: 90 executed
