@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Open in Photoshop",
+  "short_name": "Open in PS",
+  "version": "1.0",
+  "description": "ลากรูปจาก Chrome ไปปล่อยใน Photoshop ได้ตรงๆ (ได้รูปตัวใหญ่สุด) · Drag pictures from Chrome straight into Photoshop — Arak Lab Tools",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2LXkUnGtm68LJim81IMYrjPA0sS+IqVI/SsCNYBG2IwkMvKQDefn5wCGqfhrhf3mdNTMzwnKQLueBfYIpWNR2MwvfYt7jd2Z2s9VMf639wh7PhuDz0EcyxA98EdGp1bLWLU3gSUPluH04XMzC9KZyQ8OUUbeGR6ZlSXxxTVFutQXMc19ULMLHla2MI6GRunpnGvC1ikJPhpKRRS2sryridAbIeB0SFnW+Tze81ig/Q9IfQ4N8nuaKRlojqz3NLR6QEfJkajBLxOzC20dBQ/XeDFB5UHY9FrRjYC7/0ciynh3pfXiDxRXXvi5JoelbJOWzF6mcKjouweWnqDsZC58vwIDAQAB",
+  "permissions": ["contextMenus", "nativeMessaging", "storage", "scripting", "downloads", "alarms", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "bg.js", "type": "module" },
+  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["rules.js", "content.js"], "all_frames": true, "run_at": "document_start" }],
+  "action": { "default_popup": "popup.html", "default_title": "Open in Photoshop", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" } },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="icons/icon48.png" alt="" class="logo">
+  <div class="ttl"><b>Open in Photoshop</b><small id="ver"></small></div>
+  <button id="bLang" class="chip"></button>
+</header>
+
+<section id="status" class="card st">
+  <span class="dot"></span>
+  <div class="grow"><div class="h" id="stH"></div><div class="d" id="stD"></div></div>
+  <button id="stBtn" class="btn primary hide"></button>
+</section>
+
+<section id="upd" class="card upd hide">
+  <div class="grow"><div class="h" id="updH"></div><div class="d" id="updD"></div></div>
+  <button id="updBtn" class="btn primary"></button>
+</section>
+
+<section class="card how">
+  <div class="sec" data-i="p_how"></div>
+  <ol><li data-i="p_how1"></li><li data-i="p_how2"></li><li data-i="p_how3"></li></ol>
+</section>
+
+<section class="card">
+  <div class="sec row"><span data-i="p_recent"></span><span class="hint" id="recentHint"></span></div>
+  <div id="recent"></div>
+</section>
+
+<section class="card set">
+  <div class="sec" data-i="p_settings"></div>
+  <label class="tg"><input type="checkbox" id="sDrag"><span class="sw"></span><span><span data-i="p_drag"></span><small data-i="p_dragD"></small></span></label>
+  <div class="field">
+    <div class="lbl" data-i="p_folder"></div>
+    <div class="path" id="sFolder" title=""></div>
+    <div class="btns"><button class="btn" id="bPick" data-i="p_change"></button><button class="btn" id="bOpenF" data-i="p_openFolder"></button><button class="btn ghost" id="bReset" data-i="p_reset"></button></div>
+    <label class="tg small"><input type="checkbox" id="sByDate"><span class="sw"></span><span data-i="p_byDate"></span></label>
+  </div>
+  <div class="field two">
+    <div><div class="lbl" data-i="p_theme"></div><div class="seg" id="sTheme"><button data-v="auto" data-i="th_auto"></button><button data-v="light" data-i="th_light"></button><button data-v="dark" data-i="th_dark"></button></div></div>
+    <div><div class="lbl" data-i="p_lang"></div><div class="seg" id="sLang"><button data-v="th">ไทย</button><button data-v="en">English</button></div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="row">
+    <span id="fVer"></span>
+    <button class="link" id="bCheck" data-i="p_check"></button>
+    <span id="checkMsg" class="hint"></span>
+  </div>
+  <div class="row">
+    <button class="link" id="bLog" data-i="p_changelog"></button>
+    <button class="link" id="bHelp" data-i="p_help"></button>
+    <span class="grow"></span>
+    <button class="link danger" id="bUn" data-i="p_uninstall"></button>
+  </div>
+  <div id="log" class="log hide"></div>
+  <div id="unBox" class="card confirm hide">
+    <div data-i="p_uninstallQ"></div>
+    <div class="btns"><button class="btn dangerbtn" id="bUnYes" data-i="p_uninstallYes"></button><button class="btn" id="bUnNo" data-i="p_cancel"></button></div>
+  </div>
+</footer>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

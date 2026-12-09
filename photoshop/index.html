@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open in Photoshop — Arak Lab Tools</title>
+<link rel="icon" href="ext/icons/icon48.png">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--bd:#e2e7ed;--ink:#0f172a;--soft:#5b6472;--acc:#1f78e8}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131a;--card:#171e28;--bd:#283240;--ink:#e8edf3;--soft:#a0abba;--acc:#4da3ff}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI","Leelawadee UI",Tahoma,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;gap:14px;align-items:center}header img{width:56px}
+h1{margin:0;font-size:26px}.sub{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 18px;margin:14px 0}
+.dl{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:10px;margin:6px 0}
+h2{font-size:17px;margin:0 0 6px}ol,ul{margin:4px 0;padding-left:22px}small{color:var(--soft)}
+.lang{float:right;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer}
+[data-l=en]{display:none}body.en [data-l=th]{display:none}body.en [data-l=en]{display:revert}
+</style></head>
+<body><main>
+<button class="lang" onclick="document.body.classList.toggle('en')"><span data-l="th">English</span><span data-l="en">ไทย</span></button>
+<header><img src="ext/icons/icon128.png" alt=""><div><h1>Open in Photoshop</h1>
+<div class="sub" data-l="th">ลากรูปจาก Chrome ไปปล่อยใน Photoshop ได้ตรงๆ — ได้รูปตัวใหญ่สุดเสมอ</div>
+<div class="sub" data-l="en">Drag pictures from Chrome straight into Photoshop — always the largest version</div></div></header>
+
+<div class="card">
+<a class="dl" id="dl" href="OpenInPhotoshop_v1.0.exe"><span data-l="th">ดาวน์โหลด v1.0</span><span data-l="en">Download v1.0</span></a>
+<small id="ver" data-l="th">Windows 10/11 · ไฟล์เดียว ติดตั้งเองได้ ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ</small>
+<small data-l="en">Windows 10/11 · one file · no administrator rights needed</small>
+</div>
+
+<div class="card"><h2 data-l="th">ติดตั้ง (ครั้งเดียว)</h2><h2 data-l="en">Install (once)</h2>
+<ol data-l="th"><li>เปิดไฟล์ที่โหลดมา → ตัวช่วยติดตั้งตัวเอง และเปิดหน้า "ส่วนขยาย" ของ Chrome ให้</li>
+<li>ในหน้านั้น เปิดสวิตช์ <b>โหมดนักพัฒนาซอฟต์แวร์</b> (มุมขวาบน)</li>
+<li>กด <b>โหลดส่วนขยายที่คลายการแพคแล้ว</b> (Load unpacked) → ที่ช่องโฟลเดอร์ กด Ctrl+V (คัดลอกไว้ให้แล้ว) → เลือกโฟลเดอร์</li>
+<li>หน้าต่างตัวติดตั้งขึ้น ✓ "เชื่อมต่อแล้ว" = ใช้ได้เลย · อัปเดตครั้งต่อไปกดปุ่มเดียวในส่วนเสริม ไม่ต้องทำขั้นนี้อีก</li></ol>
+<ol data-l="en"><li>Open the downloaded file → it installs itself and opens Chrome's Extensions page</li>
+<li>Turn on <b>Developer mode</b> (top right)</li><li>Click <b>Load unpacked</b> → in the Folder box press Ctrl+V (already copied) → Select Folder</li>
+<li>The installer window shows ✓ "connected" = ready · later updates are one click inside the extension</li></ol>
+<small data-l="th">ทำไมไม่อยู่ใน Chrome เว็บสโตร์: ทุกรุ่นต้องรอ Google ตรวจเป็นวัน — แบบนี้อัปเดตได้ทันที</small>
+<small data-l="en">Why not the Chrome Web Store: every version waits days for Google's review — this way updates are instant</small>
+</div>
+
+<div class="card"><h2 data-l="th">ใช้งาน</h2><h2 data-l="en">Use</h2>
+<ul data-l="th"><li><b>ลากรูปจากเว็บไปปล่อยใน Photoshop</b> — มีเอกสารเปิดอยู่ = ใส่ลงเอกสาร · ไม่มีเอกสาร = เปิดเป็นไฟล์ใหม่</li>
+<li>หรือ <b>คลิกขวาที่รูป › เปิดใน Photoshop</b></li><li>ได้ไฟล์ต้นฉบับตัวใหญ่สุด (WebP/AVIF แปลงเป็น PNG ไม่ลดคุณภาพ) เก็บสำเนาไว้ใน Downloads\เปิดใน Photoshop</li></ul>
+<ul data-l="en"><li><b>Drag a picture into Photoshop</b> — onto a document = placed in it · no document = new file</li>
+<li>Or <b>right-click › Open in Photoshop</b></li><li>Gets the largest original (WebP/AVIF → lossless PNG), keeps a copy in Downloads\เปิดใน Photoshop</li></ul>
+</div>
+
+<div class="card"><h2 data-l="th">ถอนการติดตั้ง</h2><h2 data-l="en">Uninstall</h2>
+<div data-l="th">กดไอคอนส่วนเสริม › ถอนการติดตั้ง — หรือ การตั้งค่า Windows › แอป › แอปที่ติดตั้ง › Open in Photoshop</div>
+<div data-l="en">Extension icon › Uninstall — or Windows Settings › Apps › Installed apps › Open in Photoshop</div></div>
+
+<div class="card"><h2 data-l="th">ประวัติเวอร์ชัน</h2><h2 data-l="en">Version history</h2><div id="log"><a href="CHANGELOG.md">CHANGELOG.md</a></div></div>
+<small>Arak Lab Tools · 08 Lab เปิดใน Photoshop</small>
+</main>
+<script>
+if (!navigator.language.toLowerCase().startsWith('th')) document.body.classList.add('en');
+fetch('version.json?t=' + Date.now()).then(r => r.json()).then(j => { const a = document.getElementById('dl'); a.href = j.exe; a.querySelectorAll('span')[0].textContent = 'ดาวน์โหลด v' + j.version; a.querySelectorAll('span')[1].textContent = 'Download v' + j.version; }).catch(() => {});
+</script>
+</body></html>

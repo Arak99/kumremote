@@ -1,0 +1,27 @@
+// ทดสอบกติกาหารูปใหญ่สุดของแต่ละเว็บ
+import fs from 'node:fs'; import vm from 'node:vm';
+const ctx = { URL, console }; ctx.globalThis = ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(new URL('../ext/rules.js', import.meta.url), 'utf8'), ctx);
+const R = ctx.OIPRules;
+let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); c ? pass++ : fail++; };
+const up = (u) => R.upgrades(u);
+ok(up('https://i.pinimg.com/236x/ab/cd/ef/abcdef123.jpg')[0] === 'https://i.pinimg.com/originals/ab/cd/ef/abcdef123.jpg', 'pinterest 236x → originals');
+ok(up('https://i.pinimg.com/736x/ab/cd/ef/abcdef123.jpg').includes('https://i.pinimg.com/originals/ab/cd/ef/abcdef123.png'), 'pinterest tries .png original');
+ok(up('https://i.pinimg.com/originals/ab/cd/ef/x.jpg').length === 0, 'pinterest originals untouched');
+ok(up('https://pbs.twimg.com/media/Fabc?format=jpg&name=small')[0] === 'https://pbs.twimg.com/media/Fabc?format=jpg&name=orig', 'twitter name=orig');
+ok(up('https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Cat.jpg/220px-Cat.jpg')[0] === 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Cat.jpg', 'wikimedia thumb → original');
+ok(up('https://lh3.googleusercontent.com/abc123=w400-h300-c')[0] === 'https://lh3.googleusercontent.com/abc123=s0', 'googleusercontent =s0');
+ok(up('https://down-th.img.susercontent.com/file/th-11134207-abc_tn')[0] === 'https://down-th.img.susercontent.com/file/th-11134207-abc', 'shopee _tn removed');
+ok(up('https://img.lazcdn.com/g/p/abc.jpg_200x200q80.jpg_.webp')[0] === 'https://img.lazcdn.com/g/p/abc.jpg', 'lazada suffix removed');
+ok(up('https://site.com/wp-content/uploads/2024/01/pic-300x200.jpg')[0] === 'https://site.com/wp-content/uploads/2024/01/pic.jpg', 'wordpress size removed');
+ok(up('https://cdn.shopify.com/s/files/1/abc_400x.jpg?v=1')[0] === 'https://cdn.shopify.com/s/files/1/abc.jpg', 'shopify size removed');
+ok(up('https://m.media-amazon.com/images/I/71abc._AC_SX300_.jpg')[0] === 'https://m.media-amazon.com/images/I/71abc.jpg', 'amazon size removed');
+ok(up('https://scontent.xx.fbcdn.net/v/t39/123_n.jpg?stp=dst-jpg_s600x600&oh=1').length === 0, 'facebook signed URL left alone');
+const ss = R.parseSrcset('a.jpg 320w, https://x.com/b,c.jpg 1080w, c.jpg 640w', 'https://x.com/');
+ok(ss.map((s) => s.w).join() === '1080,640,320' && ss[0].url === 'https://x.com/b,c.jpg', 'srcset parsed and sorted (comma inside URL ok)');
+const sx = R.parseSrcset('a.jpg 1x, b.jpg 2x', 'https://x.com/');
+ok(sx[0].url === 'https://x.com/b.jpg', 'srcset x descriptors');
+ok(R.imgurlFromLink('https://www.google.com/imgres?imgurl=https%3A%2F%2Fa.com%2Fbig.jpg&tbnid=1') === 'https://a.com/big.jpg', 'google imgres imgurl');
+const ex = R.expand([{ url: 'https://i.pinimg.com/236x/a/b/c/x.jpg' }]);
+ok(ex[0].url.includes('/originals/') && ex[ex.length - 1].url.includes('/236x/'), 'expand: bigger first, shown last');
+console.log(`\n${pass} pass, ${fail} fail`); process.exit(fail ? 1 : 0);

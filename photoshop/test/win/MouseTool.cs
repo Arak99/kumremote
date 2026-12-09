@@ -1,0 +1,31 @@
+// เมาส์จริง (SendInput) + ถ่ายภาพหน้าจอ ไว้ทดสอบการลากจาก Chrome ไป Photoshop ปลอม
+//   move x y · drag x1 y1 x2 y2 shot.png · shot out.png
+using System; using System.Runtime.InteropServices; using System.Threading; using System.Drawing; using System.Windows.Forms;
+static class MouseTool {
+  [StructLayout(LayoutKind.Sequential)] struct MI { public int dx, dy, data, flags, time; public IntPtr extra; }
+  [StructLayout(LayoutKind.Sequential)] struct IN { public int type; public MI mi; public long pad; }
+  [DllImport("user32.dll")] static extern uint SendInput(uint n, IN[] i, int size);
+  [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+  static void Btn(int flag) { var i = new IN { type = 0, mi = new MI { flags = flag } }; SendInput(1, new[] { i }, Marshal.SizeOf(typeof(IN))); }
+  static void Move(int x, int y) { SetCursorPos(x, y); var i = new IN { type = 0, mi = new MI { flags = 1 } }; SendInput(1, new[] { i }, Marshal.SizeOf(typeof(IN))); }
+  static void Shot(string p) { var b = Screen.PrimaryScreen.Bounds; using (var bmp = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(bmp)) g.CopyFromScreen(0, 0, 0, 0, b.Size); bmp.Save(p); } }
+  [STAThread] static int Main(string[] a) {
+    SetProcessDPIAware();
+    if (a[0] == "move") { SetCursorPos(int.Parse(a[1]), int.Parse(a[2])); return 0; }
+    if (a[0] == "shot") { Shot(a[1]); return 0; }
+    if (a[0] == "drag") {
+      int x1 = int.Parse(a[1]), y1 = int.Parse(a[2]), x2 = int.Parse(a[3]), y2 = int.Parse(a[4]);
+      Move(x1, y1); Thread.Sleep(300);
+      Btn(2); Thread.Sleep(150);                       // ปุ่มซ้ายลง
+      for (int i = 1; i <= 6; i++) { Move(x1 + i * 3, y1 + i * 2); Thread.Sleep(30); } // เริ่มลาก
+      for (int i = 1; i <= 40; i++) { Move(x1 + (x2 - x1) * i / 40, y1 + (y2 - y1) * i / 40); Thread.Sleep(35); }
+      for (int i = 0; i < 8; i++) { Move(x2 + (i % 2), y2); Thread.Sleep(60); }
+      if (a.Length > 5) Shot(a[5]);
+      Btn(4);                                          // ปล่อย
+      Thread.Sleep(200);
+      return 0;
+    }
+    return 1;
+  }
+}
