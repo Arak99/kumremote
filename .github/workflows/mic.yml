@@ -23,7 +23,7 @@ jobs:
           mkdir -p out
           set -o pipefail
           gradle -p mic/android --no-daemon testReleaseUnitTest assembleRelease 2>&1 | tee out/android_build_log.txt
-          V=$(grep -oP 'versionName = "\K[^"]+' mic/android/app/build.gradle.kts)
+          V=$(grep -oP 'VERSION = "\K[^"]+' mic/android/app/src/main/java/com/arak/sabaijaimic/Proto.kt)
           cp mic/android/app/build/outputs/apk/release/app-release.apk "out/PhoneMic_v$V.apk"
           for f in mic/android/app/build/test-results/testReleaseUnitTest/*.xml; do cat "$f"; done > out/android_test_results.txt || true
       - if: always()
