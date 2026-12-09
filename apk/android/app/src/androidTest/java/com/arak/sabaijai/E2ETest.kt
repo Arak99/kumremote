@@ -177,7 +177,6 @@ class E2ETest {
     @Test fun e3_micWaitsUpTo10s() {
         Store(ctx).nowWhere = "phone"
         val a = front()
-        a.recService = android.content.ComponentName("com.arak.fakemusic", "com.arak.fakemusic.FakeRecognizer")
         a.fakeScript = "T,T,T,R:เบาลง"
         am.setStreamVolume(AudioManager.STREAM_MUSIC, 8, 0)
         val v0 = am.getStreamVolume(AudioManager.STREAM_MUSIC)
@@ -192,14 +191,13 @@ class E2ETest {
         a.listenForTest(); Thread.sleep(800)
         ins.runOnMainSync { a.stopForTest() }; Thread.sleep(3000)
         val st = a.statusForTest(); log("after stop: $st"); assertTrue("แตะหยุดแล้วต้องไม่ฟังต่อ: $st", !st.contains("กำลังฟัง"))
-        a.recService = null
+        a.fakeScript = ""
     }
 
     // v2.48: พูดยังไม่จบ ("สบายใจ…" เงียบคิด 2 วิ แล้วพูดต่อ "เบาลง") → ต้องฟังต่อแล้วรวมเป็นคำสั่งเดียว
     @Test fun e4_micKeepsListeningWhenUnfinished() {
         Store(ctx).nowWhere = "phone"
         val a = front()
-        a.recService = android.content.ComponentName("com.arak.fakemusic", "com.arak.fakemusic.FakeRecognizer")
         a.fakeScript = "R:สบายใจ,T,R:เบาลง"
         am.setStreamVolume(AudioManager.STREAM_MUSIC, 8, 0)
         val v0 = am.getStreamVolume(AudioManager.STREAM_MUSIC)
@@ -209,7 +207,7 @@ class E2ETest {
         assertTrue("ต้องรวมเป็นคำสั่ง 'สบายใจ เบาลง'", waitFor(12, "joined") { a.statusForTest().contains("เบาลง") && !a.busyForTest })
         Thread.sleep(1200); log("unfinished result: ${a.statusForTest()}")
         assertTrue("เบาลงต้องลดเสียงจริง", am.getStreamVolume(AudioManager.STREAM_MUSIC) < v0)
-        a.recService = null
+        a.fakeScript = ""
     }
 
     @Test fun f_playAndControlOnPc() {

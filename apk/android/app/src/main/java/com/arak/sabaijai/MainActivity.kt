@@ -49,8 +49,8 @@ class MainActivity : Activity() {
     fun setLangForTest(l: String) { store.lang = l; rebuild() }
     fun setThemeForTest(t: String) { store.theme = t; rebuild() }
     @Volatile var busyForTest = false
-    /** ชุดทดสอบใช้ตัวฟังเสียงปลอม (ตัดไมค์ทุก 2 วิแบบของ Google) */
-    var recService: android.content.ComponentName? = null; var fakeScript = ""; private var fakeRound = 0
+    /** ชุดทดสอบใช้ตัวฟังเสียงปลอม (ตัดไมค์ทุก 2 วิแบบของ Google) — บท เช่น "T,T,T,R:เบาลง" */
+    var fakeScript = ""; private var fakeRound = 0; private var testRec: TestRec? = null
     fun listenForTest() = h.post { startListening() }
     fun stopForTest() = stopListening()
     @Volatile var logDraws = false
@@ -410,7 +410,7 @@ class MainActivity : Activity() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             pendingListen = true; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), RQ_MIC); return
         }
-        if (recService == null && !SpeechRecognizer.isRecognitionAvailable(this)) {
+        if (fakeScript.isEmpty() && !SpeechRecognizer.isRecognitionAvailable(this)) {
             // ไม่มีตัวฟังในแอป → ใช้หน้าต่างฟังของมือถือแทน
             try { startActivityForResult(speechIntent(), RQ_SPEECH) } catch (e: Exception) {
                 show(t("มือถือนี้ไม่มีตัวฟังเสียง", "No speech recognizer on this phone"), t("ติดตั้ง/เปิดแอป Google แล้วลองใหม่ — หรือพิมพ์สั่งในช่องด้านล่างแทน", "Install or enable the Google app and try again — or type below"), true)
@@ -418,9 +418,8 @@ class MainActivity : Activity() {
             return
         }
         stopSpeaking()
-        val r = rec ?: (recService?.let { SpeechRecognizer.createSpeechRecognizer(this, it) } ?: SpeechRecognizer.createSpeechRecognizer(this)).also { rec = it }
         wantListen = true; heardAny = false; lsnStart = System.currentTimeMillis(); soFar = ""; fakeRound = 0
-        r.setRecognitionListener(object : RecognitionListener {
+        val lsn = object : RecognitionListener {
             override fun onReadyForSpeech(p: Bundle?) {
                 listening = true
                 if (soFar.isEmpty()) show(t("กำลังฟัง… พูดได้เลย", "Listening… go ahead"), t("รอฟังได้ถึง 10 วินาที · แตะไมค์อีกครั้งเพื่อหยุด", "Waits up to 10 seconds · tap the mic again to stop"))
@@ -463,13 +462,16 @@ class MainActivity : Activity() {
                 if (s.isNotEmpty()) { heardAny = true; stDetail = "“" + (soFar + " " + s).trim() + "”"; paint() }
             }
             override fun onEvent(type: Int, p: Bundle?) {}
-        })
+        }
+        if (fakeScript.isNotEmpty()) testRec = TestRec(fakeScript, lsn, h)
+        else (rec ?: SpeechRecognizer.createSpeechRecognizer(this).also { rec = it }).setRecognitionListener(lsn)
         firstStart = lsnStart; listening = true; micBtn.level = 0f
         show(t("กำลังเปิดไมค์…", "Starting the mic…"), t("แตะไมค์อีกครั้งเพื่อหยุด", "Tap the mic again to stop"))
-        r.startListening(speechIntent())
+        recStart()
     }
+    private fun recStart() { val tr = testRec; if (tr != null) tr.start(fakeRound++) else rec?.startListening(speechIntent()) }
     private fun waitMs() = if (soFar.isEmpty()) LISTEN_MS else MORE_MS
-    private fun relisten(delay: Long) { h.postDelayed({ if (wantListen) try { rec?.startListening(speechIntent()) } catch (_: Exception) {} }, delay) }
+    private fun relisten(delay: Long) { h.postDelayed({ if (wantListen) try { recStart() } catch (_: Exception) {} }, delay) }
     private fun speechIntent() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (en()) "en-US" else "th-TH")
@@ -479,9 +481,8 @@ class MainActivity : Activity() {
         putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
         putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
         putExtra(RecognizerIntent.EXTRA_PROMPT, t("พูดคำสั่ง เช่น เปิดเพลงคิดถึง", "Say a command, e.g. play a song"))
-        if (recService != null) { putExtra("fake_script", fakeScript); putExtra("fake_round", fakeRound++) }   // ชุดทดสอบเท่านั้น
     }
-    private fun stopListening() { wantListen = false; listening = false; soFar = ""; try { rec?.cancel() } catch (_: Exception) {}; idleText(); paint() }
+    private fun stopListening() { wantListen = false; listening = false; soFar = ""; testRec?.cancel(); testRec = null; try { rec?.cancel() } catch (_: Exception) {}; idleText(); paint() }
 
     override fun onActivityResult(rq: Int, rs: Int, data: Intent?) {
         super.onActivityResult(rq, rs, data)
@@ -764,4 +765,24 @@ class MainActivity : Activity() {
         try { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)) }
         catch (e: Exception) { open(Proto.PAGE) }
     }
+}
+
+/** ตัวฟังเสียงปลอม (ชุดทดสอบเท่านั้น): ทำตามบททีละรอบ — T = เงียบ 2 วิแล้วปิดเอง (เหมือนตัวฟังของ Google) · R:<คำ> = ได้ยินคำนั้น */
+class TestRec(private val script: String, private val l: RecognitionListener, private val h: Handler) {
+    private var job: Runnable? = null
+    fun start(round: Int) {
+        cancel()
+        val step = script.split(',').getOrElse(round) { "T" }
+        android.util.Log.i("FAKEREC", "start round=$round step=$step")
+        l.onReadyForSpeech(Bundle())
+        val r = Runnable {
+            job = null
+            if (step.startsWith("R:")) {
+                val w = arrayListOf(step.substring(2)); val b = Bundle().apply { putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, w) }
+                l.onBeginningOfSpeech(); l.onPartialResults(b); l.onEndOfSpeech(); l.onResults(b)
+            } else l.onError(SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
+        }
+        job = r; h.postDelayed(r, if (step.startsWith("R:")) 1200L else 2000L)
+    }
+    fun cancel() { job?.let { h.removeCallbacks(it) }; job = null }
 }
