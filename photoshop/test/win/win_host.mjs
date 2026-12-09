@@ -52,8 +52,13 @@ ok(u.photoshop === false, 'cursor elsewhere → false (' + u.proc + ')');
 // หัวใจ: ปล่อยแล้ว "ลากไฟล์จริงลงจุดเดิม" (ปุ่มเมาส์ปล่อยแล้ว) → Photoshop ปลอมต้องได้ CF_HDROP
 // ของจริง: ตอนเริ่มลาก หน้าต่างที่ใช้งานอยู่คือ Chrome (ต้นทาง) — ในเทสต์นี้ไม่มี Chrome จึงให้หน้าต่างอื่น (เทอร์มินัล) เป็นต้นทางแทน
 // ไม่ใช่ Photoshop ปลอม (ไม่งั้นตัวช่วยจะคิดว่าปล่อยกลับลงต้นทาง)
-execFileSync(MOUSE, ['click', '200', '700']);
-execFileSync(MOUSE, ['raise', 'Adobe Photoshop 2027 (fake)']);
+{
+  const { spawn } = await import('node:child_process');
+  spawn('C:\\fakenotes\\Notes.exe', ['--text'], { detached: true, stdio: 'ignore' }).unref();
+  await new Promise((r) => setTimeout(r, 2500));
+  try { execFileSync(MOUSE, ['place', 'Fake Notes', '20', '20', '300', '250']); } catch (e) { console.log('place notes failed'); }
+  execFileSync(MOUSE, ['click', '170', '150']);   // หน้าต่างที่ใช้งาน = Notes (แทน Chrome) ไม่บัง Photoshop ปลอม
+}
 execFileSync(MOUSE, ['move', '830', '340']);
 const before = pslog().length;
 await call('dragStart', { token: 't1' });
@@ -93,6 +98,7 @@ if (process.argv[5]) {
   const bad = await call('update', { url: 'https://evil.example.com/x.exe', version: '9' });
   ok(!bad.ok, 'update refuses other websites');
 }
+try { execFileSync(MOUSE, ['close', 'Fake Notes']); } catch (e) {}
 console.log('--- fake Photoshop log ---\n' + pslog());
 console.log(`\n${pass} pass, ${fail} fail`);
 h.stdin.end();

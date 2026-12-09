@@ -1,7 +1,7 @@
 // DragOriginal — ลากรูปจาก Chrome ไปปล่อยที่ไหนก็ได้ ได้ไฟล์ต้นฉบับ
 // ทำงานแบบนี้:
-//  1) เริ่มลากรูปใน Chrome → ส่วนเสริมบอก "dragStart" → วาง "แผ่นใส" บางๆ คลุมทุกหน้าต่างที่อยู่ใต้ Chrome (เดสก์ท็อป โฟลเดอร์ โปรแกรมอื่น)
-//     (โหมด "เฉพาะ Photoshop" = คลุมแค่หน้าต่าง Photoshop) · Chrome อยู่บนแผ่นใส → ลากในหน้าเว็บทำงานเหมือนเดิม
+//  1) เริ่มลากรูปใน Chrome → ส่วนเสริมบอก "dragStart" → วาง "แผ่นใส" บางๆ คลุมทั้งจอ เว้นรูตรงส่วนของ Chrome ที่มองเห็น
+//     (โหมด "เฉพาะ Photoshop" = คลุมแค่หน้าต่าง Photoshop) · ตรง Chrome ไม่มีแผ่น → ลากในหน้าเว็บ/ไปหน้าต่าง Chrome อื่นทำงานเหมือนเดิม
 //  2) ระหว่างนั้นส่วนเสริมโหลดรูปตัวใหญ่สุดส่งมา ("dragFile")
 //  3) ปล่อยบนแผ่นใส → เก็บแผ่นใส แล้ว "ลากไฟล์จริง" (เหมือนลากจากโฟลเดอร์) ลงจุดเดิมทันที → โปรแกรมนั้นได้ไฟล์จริง
 //     ปล่อยบนเดสก์ท็อป/โฟลเดอร์ → ได้ไฟล์ต้นฉบับตรงนั้น (ลบสำเนาของเราทิ้ง ไม่ให้ซ้ำ)
@@ -68,20 +68,6 @@ namespace OpenInPs
         }
 
         static bool IsOurs(IntPtr h) { uint pid; W.GetWindowThreadProcessId(h, out pid); return pid == MyPid; }
-
-        // หน้าต่างธรรมดาบนสุด (ไม่นับของเรา/หน้าต่างลอยค้าง/ที่มองไม่เห็น)
-        static IntPtr TopNormalWindow()
-        {
-            IntPtr found = IntPtr.Zero;
-            W.EnumWindows((h, l) =>
-            {
-                if (!W.IsWindowVisible(h) || W.IsIconic(h) || W.Cloaked(h) || IsOurs(h)) return true;
-                if ((W.GetWindowLong(h, W.GWL_EXSTYLE) & W.WS_EX_TOPMOST) != 0) return true;
-                var r = W.Frame(h); if (r.W < 50 || r.H < 50) return true;
-                found = h; return false;
-            }, IntPtr.Zero);
-            return found;
-        }
 
         static void HideSheets()
         {
@@ -436,37 +422,62 @@ namespace OpenInPs
                 get { var cp = base.CreateParams; cp.ExStyle |= W.WS_EX_TOOLWINDOW | W.WS_EX_NOACTIVATE; return cp; }
             }
 
-            // แผ่นเต็มจอ: อยู่ใต้ Chrome ที่กำลังลากพอดี (คลุมทุกอย่างที่อยู่ใต้ Chrome)
-            //  ถ้ามีหน้าต่างอื่นขึ้นมาบน Chrome (เช่น ลากไปชี้ปุ่มบนแถบงาน) → แผ่นขึ้นบนสุด แต่เว้นรูตรงหน้าต่าง Chrome ไว้
-            IntPtr lastAfter = new IntPtr(-99); Rectangle lastHole = Rectangle.Empty, lastVs = Rectangle.Empty;
+            // แผ่นเต็มจอ: อยู่บนทุกหน้าต่าง แต่ "เว้นรู" ตรงส่วนของหน้าต่าง Chrome (เบราว์เซอร์ต้นทาง ทุกหน้าต่าง) ที่มองเห็นจริงบนจอ
+            //  → ลากในหน้าเว็บ/ไปหน้าต่าง Chrome อื่น = Chrome จัดการเองเหมือนเดิม (ส่วนเสริมส่งไฟล์ต้นฉบับให้หน้าเว็บนั้น)
+            //  → ปล่อยที่อื่น (เดสก์ท็อป โฟลเดอร์ โปรแกรมอื่น หรือโปรแกรมที่เด้งขึ้นมาบัง Chrome ตอนชี้ปุ่มบนแถบงาน) = ตกลงบนแผ่น
+            string lastSig = null; Rectangle lastVs = Rectangle.Empty; bool placed;
             public void FollowFull(State st)
             {
                 var vs = SystemInformation.VirtualScreen;
-                var top = TopNormalWindow();
-                uint tpid = 0; if (top != IntPtr.Zero) W.GetWindowThreadProcessId(top, out tpid);
-                IntPtr after; Rectangle hole = Rectangle.Empty;
-                if (top != IntPtr.Zero && tpid == st.SourcePid) after = top;
-                else
+                var sb = new System.Text.StringBuilder();
+                var list = new List<Rectangle[]>();   // [rect, isSource]
+                W.EnumWindows((h, l) =>
                 {
-                    after = W.HWND_TOP;
-                    if (st.Source != IntPtr.Zero && W.IsWindowVisible(st.Source) && !W.IsIconic(st.Source))
+                    if (!W.IsWindowVisible(h) || W.IsIconic(h) || W.Cloaked(h) || IsOurs(h)) return true;
+                    var ex = W.GetWindowLong(h, W.GWL_EXSTYLE);
+                    if ((ex & W.WS_EX_TOPMOST) != 0) return true;              // อยู่เหนือแผ่นอยู่แล้ว (รวมภาพที่ลากติดเมาส์)
+                    var r = W.Frame(h); if (r.W < 8 || r.H < 8) return true;
+                    uint pid; W.GetWindowThreadProcessId(h, out pid);
+                    bool src = pid == st.SourcePid && ClassOf(h) != "SysDragImage";
+                    list.Add(new[] { new Rectangle(r.L, r.T, r.W, r.H), src ? Rectangle.Empty : new Rectangle(1, 1, 1, 1) });
+                    sb.Append(src ? 'S' : 'o').Append(r.L).Append(',').Append(r.T).Append(',').Append(r.W).Append(',').Append(r.H).Append(';');
+                    return true;
+                }, IntPtr.Zero);
+                var sig = sb.ToString();
+                if (sig != lastSig || vs != lastVs)
+                {
+                    // ไล่จากบนลงล่าง: ส่วนของ Chrome ที่ไม่มีหน้าต่างอื่นบังอยู่ = รู
+                    var covered = new Region(Rectangle.Empty);
+                    var hole = new Region(Rectangle.Empty);
+                    foreach (var it in list)
                     {
-                        var r = W.Frame(st.Source);
-                        hole = new Rectangle(r.L - vs.Left, r.T - vs.Top, r.W, r.H);
+                        var r = it[0];
+                        if (it[1].IsEmpty) { var vis = new Region(r); vis.Exclude(covered); hole.Union(vis); vis.Dispose(); }
+                        covered.Union(r);
                     }
-                }
-                if (hole != lastHole || vs != lastVs)
-                {
-                    if (hole.IsEmpty) Region = null;
-                    else { var rg = new Region(new Rectangle(0, 0, vs.Width, vs.Height)); rg.Exclude(hole); Region = rg; }
-                    lastHole = hole;
+                    var rg = new Region(new Rectangle(0, 0, vs.Width, vs.Height));
+                    hole.Translate(-vs.Left, -vs.Top);
+                    rg.Exclude(hole);
+                    var old = Region; Region = rg; if (old != null) old.Dispose();
+                    covered.Dispose(); hole.Dispose();
+                    lastSig = sig;
                 }
                 if (!Visible) Show();
-                if (after != lastAfter || vs != lastVs || after == W.HWND_TOP)
+                if (!placed || vs != lastVs || !TopmostAbove())
                 {
-                    W.SetWindowPos(Handle, after, vs.Left, vs.Top, vs.Width, vs.Height, W.SWP_NOACTIVATE | W.SWP_SHOWWINDOW | W.SWP_NOOWNERZORDER);
-                    lastAfter = after; lastVs = vs;
+                    W.SetWindowPos(Handle, W.HWND_TOP, vs.Left, vs.Top, vs.Width, vs.Height, W.SWP_NOACTIVATE | W.SWP_SHOWWINDOW | W.SWP_NOOWNERZORDER);
+                    placed = true; lastVs = vs;
                 }
+            }
+            // หน้าต่างที่อยู่เหนือแผ่นเป็นหน้าต่างลอยค้าง (topmost) ทั้งหมดไหม (= แผ่นอยู่บนสุดของหน้าต่างธรรมดาแล้ว)
+            bool TopmostAbove()
+            {
+                for (var h = W.GetWindow(Handle, W.GW_HWNDPREV); h != IntPtr.Zero; h = W.GetWindow(h, W.GW_HWNDPREV))
+                {
+                    if (!W.IsWindowVisible(h) || IsOurs(h)) continue;
+                    if ((W.GetWindowLong(h, W.GWL_EXSTYLE) & W.WS_EX_TOPMOST) == 0) return false;
+                }
+                return true;
             }
 
             // อยู่เหนือ Photoshop พอดี แต่ใต้หน้าต่างอื่นที่บัง Photoshop อยู่ (ไม่บัง Chrome)
