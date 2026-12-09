@@ -268,7 +268,7 @@ class E2ETest {
         main { Music.ctl?.pause() }
     }
 
-    // ---------- v2.50 จอใช้ Claude: ล็อกอิน (claude.ai จำลอง) → อ่านตัวเลข → ส่งเฉพาะตัวเลขไปช่องบอร์ด <topic>-claude ----------
+    // ---------- v2.50 จอใช้ Claude: ล็อกอิน (claude.ai จำลอง) → อ่านตัวเลข → ส่งเฉพาะตัวเลขไปช่องบอร์ด (ชื่อลับ sbjc_…) ----------
     private fun relayLast(t: String): String = try {
         val c = java.net.URL("${Proto.RELAY}/t/$t/last").openConnection() as java.net.HttpURLConnection
         (if (c.responseCode in 200..299) c.inputStream else c.errorStream).bufferedReader().readText()
@@ -288,7 +288,7 @@ class E2ETest {
         assertTrue("ล็อกอินแล้วต้องเปิดส่งเอง + อ่านตัวเลขได้", waitFor(30, "claude") { st.claudeOn && st.claudeLast.contains("\"s\":23") && st.claudeSent > 0 })
         log("claude last=${st.claudeLast} err=${st.claudeErr}")
         assertTrue("สัปดาห์ต้อง 91%", st.claudeLast.contains("\"w\":91"))
-        val board = relayLast("$topic-claude"); log("board channel: $board")
+        val board = relayLast(ClaudeUsage.boardCh(topic, "claude")); log("board channel: $board")
         assertTrue("บอร์ดต้องอ่านตัวเลขจากตัวกลางได้: $board", board.contains("\\\"s\\\":23") && board.contains("\\\"w\\\":91"))
         assertTrue("ห้ามมีข้อมูลล็อกอินในตัวกลาง: $board", !board.contains("sessionKey") && !board.contains("sk-ant"))
         // เวลารีเซ็ต ~2:14 ชม.

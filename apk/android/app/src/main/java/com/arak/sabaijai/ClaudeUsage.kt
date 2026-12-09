@@ -1,5 +1,5 @@
 // Sabaijai v2.50 — "จอใช้ Claude": อ่านตัวเลขการใช้ Claude (รอบนี้ 5 ชม. / ทั้งสัปดาห์) จากบัญชี claude.ai ในมือถือ
-// แล้วส่งเฉพาะตัวเลข % ไปบอร์ดผ่านตัวกลางสบายใจ (ช่อง <topic>-claude) — ข้อมูลล็อกอินอยู่ในมือถือเท่านั้น ไม่ส่งออกไปไหน
+// แล้วส่งเฉพาะตัวเลข % ไปบอร์ดผ่านตัวกลางสบายใจ (ช่องลับ sbjc_… ที่คำนวณจาก topic — ไม่เปิดเผยชื่อ topic จริง) — ข้อมูลล็อกอินอยู่ในมือถือเท่านั้น ไม่ส่งออกไปไหน
 // ไม่มีช่องทางทางการ: อ่านตัวเลขเดียวกับหน้า Settings › Usage ของ claude.ai → ถ้า Claude เปลี่ยนเว็บ แอปจะบอกเป็นภาษาคน
 package com.arak.sabaijai
 
@@ -85,6 +85,13 @@ object ClaudeUsage {
         } catch (e: java.io.IOException) { R(null, 0, null, 0, now, "net") }
     }
 
+    /** v2.52 ชื่อช่องที่บอร์ดอ่าน (บอร์ดอ่านแบบ http ธรรมดา เพราะหน่วยความจำน้อย) → ใช้ชื่อลับที่คำนวณจาก topic
+     *  คนที่เห็นชื่อช่องนี้จะย้อนหา topic จริง (ที่ใช้สั่งคอม) ไม่ได้ · บอร์ด/KumCom คำนวณแบบเดียวกัน: sbjc_ + sha256("<topic>|<kind>") 24 ตัวแรก */
+    fun boardCh(topic: String, kind: String): String {
+        val h = java.security.MessageDigest.getInstance("SHA-256").digest("$topic|$kind".toByteArray(Charsets.UTF_8))
+        return "sbjc_" + h.joinToString("") { "%02x".format(it) }.take(24)
+    }
+
     /** อ่าน + เก็บ + ส่งไปบอร์ด (เรียกจากเธรดเบื้องหลัง) */
     fun update(ctx: Context): R {
         val st = Store(ctx)
@@ -95,7 +102,7 @@ object ClaudeUsage {
         st.claudeErr = r.err; st.claudeTry = System.currentTimeMillis()
         if (st.claudeOn && st.topic.isNotEmpty() && (r.err == "" || r.err == "login" || r.err == "web")) {
             val body = if (r.err == "") r.json() else (try { JSONObject(st.claudeLast) } catch (e: Exception) { JSONObject().put("v", 1) }).put("err", r.err)
-            try { val (code, _) = Net.post("${Proto.RELAY}/t/${st.topic}-claude/pub", body.toString()); if (code in 200..299) st.claudeSent = System.currentTimeMillis() } catch (e: Exception) { log("send: $e") }
+            try { val (code, _) = Net.post("${Proto.RELAY}/t/${boardCh(st.topic, "claude")}/pub", body.toString()); if (code in 200..299) st.claudeSent = System.currentTimeMillis() } catch (e: Exception) { log("send: $e") }
         }
         return r
     }
