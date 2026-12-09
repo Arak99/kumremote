@@ -34,7 +34,7 @@ object Updater {
     private var lastRun = 0L
     private const val CH = "upd"
 
-    enum class R { LATEST, NO_NET, WAIT_MIC, NEED_PERMISSION, INSTALLING, FAILED, BUSY }
+    enum class Res { LATEST, NO_NET, WAIT_MIC, NEED_PERMISSION, INSTALLING, FAILED, BUSY }
 
     private fun log(s: String) = android.util.Log.i("SBJMIC_UPD", s)
 
@@ -49,10 +49,10 @@ object Updater {
     /** เช็ก → โหลด → ติดตั้ง. เรียกจากเธรดเบื้องหลังเท่านั้น
      *  @param now กดเองจากหน้าจอ (ไม่รอรอบ, ไมค์เปิดอยู่ก็หยุดไมค์แล้วอัปเดต แล้วเปิดไมค์ต่อให้หลังอัปเดต)
      *  @param fromUi เรียกจากหน้าแอป (ไม่ต้องเด้งแจ้งเตือนขอสิทธิ์ เพราะหน้าจอบอกเอง) */
-    fun run(ctx0: Context, now: Boolean = false, fromUi: Boolean = false): R {
+    fun run(ctx0: Context, now: Boolean = false, fromUi: Boolean = false): Res {
         val ctx = ctx0.applicationContext
-        if (busy) return R.BUSY
-        if (!now && System.currentTimeMillis() - lastRun < 10 * 60_000L && newVer == null) return R.LATEST
+        if (busy) return Res.BUSY
+        if (!now && System.currentTimeMillis() - lastRun < 10 * 60_000L && newVer == null) return Res.LATEST
         lastRun = System.currentTimeMillis()
         busy = true
         try {
@@ -62,14 +62,14 @@ object Updater {
                     if (r.isSuccessful) nv = JSONObject(r.body?.string() ?: "{}").optString("android").ifBlank { null }
                 }
             } catch (e: Exception) { log("check failed: ${e.message}") }
-            val v = nv ?: return R.NO_NET
-            if (!newer(v, Proto.VERSION)) { newVer = null; state = ""; return R.LATEST }
+            val v = nv ?: return Res.NO_NET
+            if (!newer(v, Proto.VERSION)) { newVer = null; state = ""; return Res.LATEST }
             newVer = v
-            if (MicState.running && !now) { state = L.t("มีรุ่นใหม่ v$v — จะอัปเดตเองตอนหยุดไมค์", "New version v$v — updates itself when the mic stops"); log("wait mic $v"); return R.WAIT_MIC }
+            if (MicState.running && !now) { state = L.t("มีรุ่นใหม่ v$v — จะอัปเดตเองตอนหยุดไมค์", "New version v$v — updates itself when the mic stops"); log("wait mic $v"); return Res.WAIT_MIC }
             if (!canInstall(ctx)) {
                 state = L.t("มีรุ่นใหม่ v$v — แตะเพื่อตั้งให้อัปเดตเอง (ครั้งเดียว)", "New version v$v — tap to allow automatic updates (once)")
                 if (!fromUi) notePermission(ctx, v)
-                log("need permission $v"); return R.NEED_PERMISSION
+                log("need permission $v"); return Res.NEED_PERMISSION
             }
             if (MicState.running) { Store(ctx).resumeMic = true; MicService.stop(ctx); Thread.sleep(1500) }
             // โหลดไฟล์
@@ -111,17 +111,17 @@ object Updater {
                 log("commit $v")
                 s.commit(cb.intentSender)
             }
-            return R.INSTALLING
+            return Res.INSTALLING
         } catch (e: Exception) {
             return fail(ctx, newVer ?: "?", L.t("อัปเดตไม่สำเร็จ", "Update failed"), e)
         } finally { busy = false }
     }
 
-    private fun fail(ctx: Context, v: String, msg: String, e: Exception?): R {
+    private fun fail(ctx: Context, v: String, msg: String, e: Exception?): Res {
         log("fail $v: $msg ${e?.message ?: ""}")
         failed = true; state = L.t("$msg — แตะเพื่อลองใหม่", "$msg — tap to try again")
         if (Store(ctx).resumeMic) resumeMic(ctx)
-        return R.FAILED
+        return Res.FAILED
     }
 
     fun channel(ctx: Context): NotificationManager {

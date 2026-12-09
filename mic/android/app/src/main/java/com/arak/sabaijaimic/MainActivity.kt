@@ -401,12 +401,12 @@ class MainActivity : Activity() {
                     updCheckT.text = t("เช็กอัปเดต", "Check for updates")
                     val nv = Updater.newVer
                     Toast.makeText(this, when (r) {
-                        Updater.R.NO_NET -> t("เช็กไม่ได้ — ไม่มีเน็ต", "Couldn't check — no internet")
-                        Updater.R.LATEST -> t("✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})", "✓ You have the latest version (v${Proto.VERSION})")
-                        Updater.R.WAIT_MIC -> t("มีรุ่นใหม่ v$nv — จะอัปเดตเองตอนหยุดไมค์ หรือกดแถบด้านบน", "New version v$nv — updates when the mic stops, or tap the bar at the top")
-                        Updater.R.NEED_PERMISSION -> t("มีรุ่นใหม่ v$nv — กดแถบด้านบนเพื่ออัปเดต", "New version v$nv — tap the bar at the top")
-                        Updater.R.INSTALLING, Updater.R.BUSY -> t("กำลังอัปเดตเป็น v$nv…", "Updating to v$nv…")
-                        Updater.R.FAILED -> Updater.state
+                        Updater.Res.NO_NET -> t("เช็กไม่ได้ — ไม่มีเน็ต", "Couldn't check — no internet")
+                        Updater.Res.LATEST -> t("✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})", "✓ You have the latest version (v${Proto.VERSION})")
+                        Updater.Res.WAIT_MIC -> t("มีรุ่นใหม่ v$nv — จะอัปเดตเองตอนหยุดไมค์ หรือกดแถบด้านบน", "New version v$nv — updates when the mic stops, or tap the bar at the top")
+                        Updater.Res.NEED_PERMISSION -> t("มีรุ่นใหม่ v$nv — กดแถบด้านบนเพื่ออัปเดต", "New version v$nv — tap the bar at the top")
+                        Updater.Res.INSTALLING, Updater.Res.BUSY -> t("กำลังอัปเดตเป็น v$nv…", "Updating to v$nv…")
+                        Updater.Res.FAILED -> Updater.state
                     }, Toast.LENGTH_LONG).show()
                 }
             }
