@@ -35,8 +35,7 @@ if waitver 9.10; then sleep 15
   adb logcat -d -s SBJMIC_UPD:* > out/e2e_selfupdate_resume_log.txt
   adb shell dumpsys activity services $P | grep -c "MicService" | sed 's/^/mic service after: /' >> out/e2e_selfupdate.txt
   adb shell dumpsys audio | grep -iA3 "RecordActivityMonitor\|recording" | head -40 > out/e2e_selfupdate_audio.txt
-  if grep -q "mic resumed" out/e2e_selfupdate_resume_log.txt; then echo "RESUME-AFTER-UPDATE started-by-itself" >> out/e2e_selfupdate.txt
-  elif grep -q "resume blocked" out/e2e_selfupdate_resume_log.txt; then echo "RESUME-AFTER-UPDATE blocked -> notification" >> out/e2e_selfupdate.txt
+  if grep -q "resume -> notification" out/e2e_selfupdate_resume_log.txt; then echo "RESUME-AFTER-UPDATE PASS (notification)" >> out/e2e_selfupdate.txt
   else echo "RESUME-AFTER-UPDATE FAIL (no log)" >> out/e2e_selfupdate.txt; fi
   adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > out/phone_18_after_update_mic.png; adb shell cmd statusbar collapse
 else adb logcat -d -s SBJMIC_UPD:* > out/e2e_selfupdate_resume_log.txt; echo "UPDATE-WHILE-MIC FAIL ($(ver))" >> out/e2e_selfupdate.txt; fi

@@ -437,7 +437,7 @@ class MainActivity : Activity() {
         }
         if (MicState.running) {
             AlertDialog.Builder(this).setTitle(t("อัปเดตตอนนี้?", "Update now?"))
-                .setMessage(t("ไมค์จะเงียบประมาณ 10–20 วิ ระหว่างติดตั้ง แล้วเปิดต่อให้เอง\n(ถ้าไม่รีบ ปล่อยไว้ได้ — หยุดไมค์เมื่อไหร่ แอปอัปเดตเอง)", "The mic goes quiet for about 10–20 s while installing, then comes back by itself.\n(No rush? Leave it — the app updates itself when you stop the mic.)"))
+                .setMessage(t("ไมค์จะหยุดระหว่างติดตั้ง (10–20 วิ) เสร็จแล้วมีแจ้งเตือน \"แตะเพื่อเปิดไมค์ต่อ\" แตะครั้งเดียวก็ใช้ต่อได้\n(ถ้าไม่รีบ ปล่อยไว้ได้ — หยุดไมค์เมื่อไหร่ แอปอัปเดตเองเงียบๆ)", "The mic stops while installing (10–20 s). Then a notification \"Tap to turn the mic back on\" appears — one tap and you're back.\n(No rush? Leave it — the app updates itself quietly when you stop the mic.)"))
                 .setPositiveButton(t("อัปเดตเลย", "Update now")) { _, _ -> runUpdate(now = true) }
                 .setNegativeButton(t("ไว้ตอนหยุดไมค์", "When the mic stops"), null).show()
             return

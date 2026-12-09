@@ -151,14 +151,13 @@ object Updater {
             L.t("แตะเพื่อตั้งให้แอปอัปเดตตัวเอง (ทำครั้งเดียว ครั้งต่อไปอัปเดตเองเงียบๆ)", "Tap to let the app update itself (once — later updates install by themselves)"), null)
     }
 
-    /** หลังอัปเดตแบบกดเองระหว่างไมค์เปิด → เปิดไมค์ต่อให้ ถ้า Android ไม่ยอม (แอปไม่ได้อยู่บนจอ) แจ้งเตือนให้แตะครั้งเดียว */
+    /** หลังอัปเดตแบบกดเองระหว่างไมค์เปิด → แจ้งเตือนให้แตะครั้งเดียวเพื่อเปิดไมค์ต่อ
+     *  (ทดสอบแล้ว: ถ้าเปิดไมค์เองตอนแอปไม่ได้อยู่บนจอ Android ไม่ให้ใช้ไมค์จริง → ต้องแตะให้แอปขึ้นจอก่อน) */
     fun resumeMic(ctx: Context) {
         val st = Store(ctx); if (!st.resumeMic) return; st.resumeMic = false
-        try { MicService.start(ctx); log("mic resumed") } catch (e: Exception) {
-            log("resume blocked: ${e.message}")
-            note(ctx, 6, L.t("แตะเพื่อเปิดไมค์ต่อ", "Tap to turn the mic back on"), L.t("อัปเดตเสร็จแล้ว แตะครั้งเดียวไมค์จะกลับมาส่งเสียงให้คอม", "The update is done — one tap and the mic goes back to the computer"),
-                PendingIntent.getActivity(ctx, 7, Intent(ctx, MainActivity::class.java).putExtra("startMic", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-        }
+        log("resume -> notification")
+        note(ctx, 6, L.t("แตะเพื่อเปิดไมค์ต่อ", "Tap to turn the mic back on"), L.t("อัปเดตเสร็จแล้ว แตะครั้งเดียวไมค์จะกลับมาส่งเสียงให้คอม", "The update is done — one tap and the mic goes back to the computer"),
+            PendingIntent.getActivity(ctx, 7, Intent(ctx, MainActivity::class.java).putExtra("startMic", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
     }
 
     /** เช็กเองเป็นระยะ ทุก 3 ชม. (มีเน็ต) แม้ไม่ได้เปิดแอป */
