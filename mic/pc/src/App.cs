@@ -775,6 +775,7 @@ namespace SabaijaiMic
             AutoMic(sending);
             if (!cable) SetText(micState, T("ยังไม่มีไมค์เสมือน", "No virtual mic yet"), Theme.Faint);
             else if (eng.S.normalMic == "cable") SetText(micState, T("ไมค์มือถือตลอด (ไม่สลับ)", "Phone mic always (no switching)"), Theme.Soft);
+            else if (isDefault && !sending && noOtherMic) SetText(micState, T("✓ ไมค์มือถือ (คอมไม่มีไมค์ตัวอื่น)", "✓ Phone mic (no other mic on this PC)"), Theme.GreenDark);
             else if (isDefault) SetText(micState, sending ? T("✓ ไมค์มือถือ (ตอนส่งเสียง)", "✓ Phone mic (while sending)") : T("ไมค์มือถือ — กำลังคืนไมค์ปกติ…", "Phone mic — switching back…"), Theme.GreenDark);
             else SetText(micState, T("ปกติ: ", "Normally: ") + (normalName.Length > 26 ? normalName.Substring(0, 26) + "…" : normalName), Theme.Soft);
             micBtn.Visible = cable;
@@ -787,7 +788,7 @@ namespace SabaijaiMic
             autoT.Enabled = installed; if (installed && tick % 20 == 1) autoT.Checked = autoOn;
         }
         // ---------- v2.9 สลับไมค์หลักเอง ----------
-        DateTime notSendingSince = DateTime.MinValue; bool micWantCable; int lastMicApply = -100; string normalName = "";
+        DateTime notSendingSince = DateTime.MinValue; bool micWantCable; int lastMicApply = -100; string normalName = ""; bool noOtherMic;
         void AutoMic(bool sending)
         {
             if (!cable) return;
@@ -815,7 +816,8 @@ namespace SabaijaiMic
                     // ไม่ได้ส่ง: คนเลือกไมค์ตัวอื่นเองใน Windows → จำเป็นไมค์ปกติตัวใหม่
                     if (cur != null && cur != cab.Id && norm != null && cur != norm.Id && eng.S.normalMic != cur) { eng.S.normalMic = cur; eng.Save(); norm = AudioDevices.NormalMic(cur); if (norm != null) normalName = norm.Name; }
                     if (cur == cab.Id && norm != null) AudioDevices.SetDefault(norm.Id);
-                    isDefault = false;
+                    isDefault = norm == null && cur == cab.Id; // คอมไม่มีไมค์ตัวอื่น → ใช้ไมค์มือถือต่อไป
+                    noOtherMic = norm == null;
                 }
             }
             catch { }
