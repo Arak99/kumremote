@@ -3,11 +3,11 @@
 using System; using System.Runtime.InteropServices; using System.Threading; using System.Drawing; using System.Windows.Forms;
 static class MouseTool {
   [StructLayout(LayoutKind.Sequential)] struct MI { public int dx, dy, data, flags, time; public IntPtr extra; }
-  [StructLayout(LayoutKind.Sequential)] struct IN { public int type; public MI mi; public long pad; }
-  [DllImport("user32.dll")] static extern uint SendInput(uint n, IN[] i, int size);
+  [StructLayout(LayoutKind.Sequential)] struct IN { public int type; public MI mi; } // 40 ไบต์บน 64 บิต (ต้องตรงกับ Windows ไม่งั้น SendInput ไม่ทำงาน)
+  [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, IN[] i, int size);
   [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
-  static void Btn(int flag) { var i = new IN { type = 0, mi = new MI { flags = flag } }; SendInput(1, new[] { i }, Marshal.SizeOf(typeof(IN))); }
+  static void Btn(int flag) { var i = new IN { type = 0, mi = new MI { flags = flag } }; if (SendInput(1, new[] { i }, Marshal.SizeOf(typeof(IN))) != 1) Console.WriteLine("SendInput failed size=" + Marshal.SizeOf(typeof(IN)) + " err=" + Marshal.GetLastWin32Error()); }
   static void Move(int x, int y) { SetCursorPos(x, y); var i = new IN { type = 0, mi = new MI { flags = 1 } }; SendInput(1, new[] { i }, Marshal.SizeOf(typeof(IN))); }
   static void Shot(string p) { var b = Screen.PrimaryScreen.Bounds; using (var bmp = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(bmp)) g.CopyFromScreen(0, 0, 0, 0, b.Size); bmp.Save(p); } }
   [STAThread] static int Main(string[] a) {

@@ -164,32 +164,46 @@ namespace OpenInPs
         }
 
         // "ลากไฟล์จริง" ลงที่จุด pt ทันที (ปุ่มเมาส์ปล่อยอยู่แล้ว → Windows วางทันทีที่ตำแหน่งตัวชี้)
+        // ต้องให้หน้าต่างเล็กๆ ของเราเป็นหน้าต่างหลักก่อน ไม่งั้น Windows ไม่ส่งการขยับเมาส์ให้ (การลากจะค้าง)
         public static DragDropEffects DropFile(string path, Point pt)
         {
             var back = Cursor.Position;
             bool move = Math.Abs(back.X - pt.X) > 2 || Math.Abs(back.Y - pt.Y) > 2;
             if (move) W.SetCursorPos(pt.X, pt.Y);
-            // Windows ทำงานการลากเมื่อเมาส์ขยับ → ขยับ 1 จุดแล้วกลับที่เดิม ให้มันวางทันที (ผู้ใช้ไม่รู้สึก)
-            bool running = true;
+            var scr = Screen.FromPoint(pt).Bounds;
+            var src = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(scr.Left, scr.Top), Size = new Size(2, 2), Opacity = 0.01, TopMost = true, Text = "Open in Photoshop drop" };
+            bool running = true, cancelled = false;
             var nudge = new System.Threading.Thread(() =>
             {
-                for (int i = 0; i < 60 && running; i++)
+                // ขยับเมาส์ 1 จุดแล้วกลับ → Windows ทำการวางทันที (ผู้ใช้ไม่รู้สึก) · ค้างเกิน 5 วิ → ยกเลิกเอง
+                for (int i = 0; i < 125 && running; i++)
                 {
                     System.Threading.Thread.Sleep(40);
-                    if (!running) break;
+                    if (!running) return;
                     W.SetCursorPos(pt.X + 1, pt.Y); W.SetCursorPos(pt.X, pt.Y);
                 }
+                if (running) { cancelled = true; W.keybd_event(0x1B, 0, 0, UIntPtr.Zero); W.keybd_event(0x1B, 0, 2, UIntPtr.Zero); }
             }) { IsBackground = true };
             try
             {
-                nudge.Start();
+                src.Show();
+                bool fg = W.ForceForeground(src.Handle);
+                App.Log("drop: foreground=" + fg + " at " + pt);
                 var data = new DataObject();
                 var files = new StringCollection(); files.Add(path);
                 data.SetFileDropList(files);
                 data.SetData("Preferred DropEffect", new MemoryStream(BitConverter.GetBytes((int)DragDropEffects.Copy)));
-                return Host.Ui.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Link);
+                nudge.Start();
+                var eff = src.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Link);
+                if (cancelled) throw new TimeoutException("Windows did not finish the drop");
+                return eff;
             }
-            finally { running = false; if (move) W.SetCursorPos(back.X, back.Y); }
+            finally
+            {
+                running = false;
+                if (move) W.SetCursorPos(back.X, back.Y);
+                try { src.Close(); src.Dispose(); } catch { }
+            }
         }
 
         // ---------- แผ่นใสทับ Photoshop ----------

@@ -36,6 +36,24 @@ namespace OpenInPs
         [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
         [DllImport("user32.dll")] public static extern bool AllowSetForegroundWindow(int pid);
         [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vk);
+        [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+        [DllImport("user32.dll")] public static extern IntPtr SetFocus(IntPtr h);
+
+        // ทำให้หน้าต่างของเราเป็นหน้าต่างหลัก (Windows ไม่ให้โปรแกรมเบื้องหลังจับเมาส์ ถ้าไม่ได้อยู่หน้า)
+        public static bool ForceForeground(IntPtr h)
+        {
+            var fg = GetForegroundWindow();
+            if (fg == h) return true;
+            uint pid; uint fgThread = GetWindowThreadProcessId(fg, out pid), me = GetCurrentThreadId();
+            bool att = fgThread != 0 && fgThread != me && AttachThreadInput(me, fgThread, true);
+            BringWindowToTop(h); SetForegroundWindow(h); SetFocus(h);
+            if (att) AttachThreadInput(me, fgThread, false);
+            if (GetForegroundWindow() == h) return true;
+            // ทางสำรอง: แตะปุ่ม Alt (Windows ยอมให้เปลี่ยนหน้าต่างหลักหลังมีการกดปุ่ม)
+            keybd_event(0x12, 0, 0, UIntPtr.Zero); keybd_event(0x12, 0, 2, UIntPtr.Zero);
+            SetForegroundWindow(h);
+            return GetForegroundWindow() == h;
+        }
         [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
         [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr v);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder sb, int max);

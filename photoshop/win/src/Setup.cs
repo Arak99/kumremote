@@ -224,7 +224,7 @@ namespace OpenInPs
             Lang = en ? "en" : "th";
             using (var f = new SetupForm(new Result { Ok = true }, dark ? "dark" : "light", true))
             {
-                f.ForceConnected = connected;
+                f.ForceConnected = connected; f.Recheck();
                 f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-5000, -5000);
                 f.Show(); f.Refresh(); Application.DoEvents();
                 using (var bmp = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height)); bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png); }
@@ -343,6 +343,7 @@ namespace OpenInPs
             Invalidate();
         }
 
+        public void Recheck() { CheckConnected(); Repaint(); }
         void CopyPath() { try { Clipboard.SetText(App.ExtDir); } catch { } }
 
         protected override void OnPaint(PaintEventArgs e)
