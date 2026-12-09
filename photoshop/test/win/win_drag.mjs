@@ -88,7 +88,9 @@ const DT = 'C:\\droptest';
 fs.mkdirSync(DT, { recursive: true });
 execFileSync(MOUSE, ['movewin', '1500', '80']);              // ย้าย Photoshop ปลอมออกไปพ้นจอ
 async function openFolderWin() {
-  execFileSync('explorer.exe', [DT]); await sleep(2500);
+  // explorer.exe ตอบรหัส 1 เสมอแม้เปิดสำเร็จ → ใช้ spawn ไม่เช็กรหัส
+  const { spawn: sp } = await import('node:child_process');
+  sp('explorer.exe', [DT], { detached: true, stdio: 'ignore' }).unref(); await sleep(3000);
   try { execFileSync(MOUSE, ['place', 'droptest', '640', '80', '380', '520']); } catch (e) { console.log('place explorer failed: ' + e.message); }
   await sleep(800);
 }

@@ -39,6 +39,14 @@ static class MouseTool {
       SetWindowPos(w, IntPtr.Zero, int.Parse(a[2]), int.Parse(a[3]), int.Parse(a[4]), int.Parse(a[5]), 0x10 | 0x40);
       return 0;
     }
+    // click x y : คลิกซ้ายจริง 1 ครั้ง · raise <ชื่อบางส่วน> : ยกหน้าต่างขึ้นบน (ไม่แย่งโฟกัส)
+    if (a[0] == "click") { Move(int.Parse(a[1]), int.Parse(a[2])); Thread.Sleep(100); Btn(2); Thread.Sleep(60); Btn(4); Thread.Sleep(200); return 0; }
+    if (a[0] == "raise") {
+      IntPtr w = IntPtr.Zero;
+      EnumWindows((h, l) => { var sb = new System.Text.StringBuilder(256); GetWindowText(h, sb, 256); if (sb.ToString().Contains(a[1]) && IsWindowVisible(h)) { w = h; return false; } return true; }, IntPtr.Zero);
+      if (w == IntPtr.Zero) { Console.WriteLine("window not found: " + a[1]); return 1; }
+      SetWindowPos(w, IntPtr.Zero, 0, 0, 0, 0, 0x1 | 0x2 | 0x10); return 0;
+    }
     if (a[0] == "movewin") { var h = FindWindow(null, "Adobe Photoshop 2027 (fake)"); bool bottom = a.Length > 3; SetWindowPos(h, bottom ? new IntPtr(1) : IntPtr.Zero, int.Parse(a[1]), int.Parse(a[2]), 0, 0, 0x1 | 0x10 | (bottom ? 0u : 0x4u)); return h == IntPtr.Zero ? 1 : 0; }
     if (a[0] == "drag") {
       int x1 = int.Parse(a[1]), y1 = int.Parse(a[2]), x2 = int.Parse(a[3]), y2 = int.Parse(a[4]);

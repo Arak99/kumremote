@@ -50,6 +50,10 @@ u = await call('underCursor');
 ok(u.photoshop === false, 'cursor elsewhere → false (' + u.proc + ')');
 
 // หัวใจ: ปล่อยแล้ว "ลากไฟล์จริงลงจุดเดิม" (ปุ่มเมาส์ปล่อยแล้ว) → Photoshop ปลอมต้องได้ CF_HDROP
+// ของจริง: ตอนเริ่มลาก หน้าต่างที่ใช้งานอยู่คือ Chrome (ต้นทาง) — ในเทสต์นี้ไม่มี Chrome จึงให้หน้าต่างอื่น (เทอร์มินัล) เป็นต้นทางแทน
+// ไม่ใช่ Photoshop ปลอม (ไม่งั้นตัวช่วยจะคิดว่าปล่อยกลับลงต้นทาง)
+execFileSync(MOUSE, ['click', '200', '700']);
+execFileSync(MOUSE, ['raise', 'Adobe Photoshop 2027 (fake)']);
 execFileSync(MOUSE, ['move', '830', '340']);
 const before = pslog().length;
 await call('dragStart', { token: 't1' });
