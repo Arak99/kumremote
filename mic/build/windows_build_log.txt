@@ -59,7 +59,7 @@ PASS second run changes nothing
 passed=18 failed=0
 == EngineTest กับตัวกลางจริง ==
 PASS settings created with pc id + key
-PASS discovery reply {"t":"here","pc":"e0f6fb8238951813","name":"runnervmadfh8","port":47921,"v":"2.8"}
+PASS discovery reply {"t":"here","pc":"918e434155e408b9","name":"runnervmadfh8","port":47921,"v":"2.8"}
 PASS junk udp ignored
 PASS tcp hello with nonce
 PASS ask approved -> welcome with key
@@ -73,13 +73,13 @@ PASS auth with key ok (via usb)
 PASS wrong key rejected
 PASS ask denied
 PASS denied attempt did not disturb active phone
-PASS slow approval (12s) still pairs: {"t":"welcome","key":"daa7205754a49a9d4c
+PASS slow approval (12s) still pairs: {"t":"welcome","key":"27211357532a0af8f0
 PASS pause flag from phone
 PASS idle connection dropped by watchdog
 PASS pinging phone kept alive
 PASS remove phone kicks + blocks
 PASS removed phone must be approved again
-PASS 6-digit code registered: 717961
+PASS 6-digit code registered: 391786
 PASS code lookup returns key
 PASS pc connected to relay
 PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.6"}
@@ -93,9 +93,9 @@ passed=31 failed=0
 == เปิดโปรแกรมจริง 10 วินาที ==
 PASS app still running after 10s
 PASS settings.json created
-09 10:07:28 เริ่ม v2.8 ชื่อคอม runnervmadfh8
-09 10:07:28 เบราว์เซอร์: cable= | Edge/Default=
-09 10:07:29 ต่อทางเน็ตได้
+09 10:10:57 เริ่ม v2.8 ชื่อคอม runnervmadfh8
+09 10:10:57 เบราว์เซอร์: cable= | Edge/Default=
+09 10:10:58 ต่อทางเน็ตได้
 == ติดตั้งไมค์เสมือนจริง (ส่วนของ Windows) ==
 
 Status   Name               DisplayName
@@ -111,8 +111,8 @@ Status Class         FriendlyName
 ------ -----         ------------
 OK     AudioEndpoint CABLE Output (VB-Audio Virtual Cable)
 OK     AudioEndpoint CABLE In 16 Ch (VB-Audio Virtual Cable)
-OK     AudioEndpoint Speakers (VB-Audio Virtual Cable)
 OK     MEDIA         VB-Audio Virtual Cable
+OK     AudioEndpoint Speakers (VB-Audio Virtual Cable)
 
 
 == AudioTest เสียงออกไมค์เสมือนจริง ==
@@ -128,7 +128,7 @@ PASS open CABLE Output for recording rc=0
 recorded=96000 rms=8485 freq~1000Hz
 PASS sound comes out of CABLE Output (rms 8485)
 goertzel: strongest=1000Hz  share1k=100.0%  silentGaps(2ms+)=0
-samples: -6000 -4592 -3104 -1566 0 1566 3105 4592 5999 7305 8485 9520 10392 11086 11591 11897 12000 11896 11591 11086 10392 9521 8485 7305 6000 4592 3104 1566 -1 -1566 -3104 -4592 -5999 -7304 -8485 -9520 -10392 -11086 -11591 -11897 -12000 -11897 -11591 -11086 -10391 -9521 -8485 -7306 
+samples: 7305 8485 9521 10392 11086 11591 11897 12000 11897 11591 11086 10392 9520 8485 7305 6000 4592 3104 1566 0 -1566 -3104 -4592 -5999 -7305 -8485 -9521 -10392 -11087 -11591 -11896 -12000 -11897 -11590 -11086 -10392 -9520 -8485 -7305 -6000 -4592 -3105 -1566 0 1567 3104 4592 5998 
 PASS strongest frequency is 1kHz (1000)
 PASS no dropouts (0)
 passed=8 failed=0
@@ -162,5 +162,5 @@ PASS autostart points to new exe: "C:\Users\runneradmin\AppData\Local\PhoneMic\P
 PASS old autostart removed
 PASS old folder removed
 PASS exactly one PhoneMic running: PhoneMic_v2.8
-2026-12-09 10:08:54 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
-2026-12-09 10:08:54 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+2026-12-09 10:12:23 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+2026-12-09 10:12:23 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว

@@ -4,8 +4,8 @@ Daemon will be stopped at the end of the build
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors
-> Task :app:checkDebugAarMetadata
 > Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
@@ -15,21 +15,21 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :app:desugarDebugFileDependencies
 > Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
 > Task :app:mergeDebugStartupProfile
 > Task :app:mergeDebugJniLibFolders
-> Task :app:processDebugManifestForPackage
 > Task :app:checkDebugDuplicateClasses
-> Task :app:mergeLibDexDebug
 > Task :app:mergeDebugNativeLibs NO-SOURCE
-> Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:processDebugResources
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:mergeLibDexDebug
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
@@ -37,8 +37,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:preDebugBuild UP-TO-DATE
 > Task :othermic:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :othermic:checkKotlinGradlePluginConfigurationErrors
-> Task :othermic:generateDebugResValues
 > Task :othermic:checkDebugAarMetadata
+> Task :othermic:generateDebugResValues
 > Task :othermic:mapDebugSourceSetPaths
 > Task :othermic:generateDebugResources
 > Task :othermic:mergeDebugResources
@@ -50,6 +50,7 @@ Daemon will be stopped at the end of the build
 > Task :othermic:processDebugManifest
 > Task :othermic:processDebugManifestForPackage
 > Task :othermic:javaPreCompileDebug
+> Task :othermic:processDebugResources
 > Task :othermic:mergeDebugShaders
 > Task :othermic:compileDebugShaders NO-SOURCE
 > Task :othermic:generateDebugAssets UP-TO-DATE
@@ -57,7 +58,6 @@ Daemon will be stopped at the end of the build
 > Task :othermic:compressDebugAssets
 > Task :othermic:desugarDebugFileDependencies
 > Task :othermic:checkDebugDuplicateClasses
-> Task :othermic:processDebugResources
 > Task :othermic:mergeDebugStartupProfile
 > Task :app:mergeExtDexDebug
 > Task :othermic:mergeExtDexDebug
@@ -79,22 +79,113 @@ Daemon will be stopped at the end of the build
 > Task :othermic:createDebugApkListingFileRedirect
 > Task :othermic:assembleDebug
 
-> Task :app:compileDebugKotlin FAILED
-e: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/Updater.kt:136:30 Unresolved reference: drawable
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796810864444.json
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MicService.kt:381:13 The value '0' assigned to 'var fails: Int defined in com.arak.sabaijaimic.MicService.connectLoop' is never used
 
-FAILURE: Build failed with an exception.
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796811054063.json
 
-* What went wrong:
-Execution failed for task ':app:compileDebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
+BUILD SUCCESSFUL in 33s
+70 actionable tasks: 70 executed
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:processDebugManifestForPackage
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:mergeDebugStartupProfile UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :othermic:preBuild UP-TO-DATE
+> Task :othermic:preDebugBuild UP-TO-DATE
+> Task :othermic:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :othermic:checkKotlinGradlePluginConfigurationErrors
+> Task :othermic:checkDebugAarMetadata UP-TO-DATE
+> Task :othermic:generateDebugResValues UP-TO-DATE
+> Task :othermic:mapDebugSourceSetPaths UP-TO-DATE
+> Task :othermic:generateDebugResources UP-TO-DATE
+> Task :app:processDebugResources
+> Task :othermic:mergeDebugResources UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebug UP-TO-DATE
+> Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :othermic:packageDebugResources UP-TO-DATE
+> Task :othermic:parseDebugLocalResources UP-TO-DATE
+> Task :othermic:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :othermic:extractDeepLinksDebug UP-TO-DATE
+> Task :othermic:processDebugMainManifest UP-TO-DATE
+> Task :othermic:processDebugManifest UP-TO-DATE
+> Task :othermic:processDebugManifestForPackage UP-TO-DATE
+> Task :othermic:processDebugResources UP-TO-DATE
+> Task :othermic:compileDebugKotlin UP-TO-DATE
+> Task :othermic:javaPreCompileDebug UP-TO-DATE
+> Task :othermic:compileDebugJavaWithJavac NO-SOURCE
+> Task :othermic:mergeDebugShaders UP-TO-DATE
+> Task :othermic:compileDebugShaders NO-SOURCE
+> Task :othermic:generateDebugAssets UP-TO-DATE
+> Task :othermic:mergeDebugAssets UP-TO-DATE
+> Task :othermic:compressDebugAssets UP-TO-DATE
+> Task :othermic:desugarDebugFileDependencies UP-TO-DATE
+> Task :othermic:dexBuilderDebug UP-TO-DATE
+> Task :othermic:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :othermic:processDebugJavaRes UP-TO-DATE
+> Task :othermic:mergeDebugJavaResource UP-TO-DATE
+> Task :othermic:checkDebugDuplicateClasses UP-TO-DATE
+> Task :othermic:mergeDebugStartupProfile UP-TO-DATE
+> Task :othermic:mergeExtDexDebug UP-TO-DATE
+> Task :othermic:mergeLibDexDebug UP-TO-DATE
+> Task :othermic:mergeProjectDexDebug UP-TO-DATE
+> Task :othermic:mergeDebugJniLibFolders UP-TO-DATE
+> Task :othermic:mergeDebugNativeLibs NO-SOURCE
+> Task :othermic:stripDebugDebugSymbols NO-SOURCE
+> Task :othermic:validateSigningDebug UP-TO-DATE
+> Task :othermic:writeDebugAppMetadata UP-TO-DATE
+> Task :othermic:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :othermic:packageDebug UP-TO-DATE
+> Task :othermic:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :othermic:assembleDebug UP-TO-DATE
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796811086490.json
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 40s
-63 actionable tasks: 63 executed
+BUILD SUCCESSFUL in 9s
+70 actionable tasks: 9 executed, 61 up-to-date

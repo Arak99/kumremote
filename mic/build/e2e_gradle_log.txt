@@ -4,73 +4,91 @@ Daemon will be stopped at the end of the build
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors
-> Task :app:generateDebugResValues
-> Task :app:checkDebugAarMetadata
-> Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugResources
-> Task :app:packageDebugResources
-> Task :app:mergeDebugResources
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
-> Task :app:parseDebugLocalResources
+> Task :app:extractDeepLinksDebug UP-TO-DATE
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:javaPreCompileDebug
-> Task :app:mergeDebugShaders
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:mergeDebugShaders UP-TO-DATE
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:mergeDebugAssets
-> Task :app:desugarDebugFileDependencies
-> Task :app:compressDebugAssets
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
 > Task :app:processDebugManifestForPackage
-> Task :app:mergeDebugStartupProfile
-> Task :app:mergeDebugJniLibFolders
-> Task :app:checkDebugDuplicateClasses
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:mergeDebugStartupProfile UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
 > Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:stripDebugDebugSymbols NO-SOURCE
-> Task :app:mergeLibDexDebug
-> Task :app:processDebugResources
-> Task :app:validateSigningDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:writeDebugSigningConfigVersions
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
 > Task :othermic:preBuild UP-TO-DATE
 > Task :othermic:preDebugBuild UP-TO-DATE
 > Task :othermic:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :othermic:checkKotlinGradlePluginConfigurationErrors
-> Task :othermic:checkDebugAarMetadata
-> Task :othermic:generateDebugResValues
-> Task :othermic:mapDebugSourceSetPaths
-> Task :othermic:generateDebugResources
-> Task :othermic:mergeDebugResources
-> Task :othermic:packageDebugResources
-> Task :othermic:parseDebugLocalResources
-> Task :othermic:createDebugCompatibleScreenManifests
-> Task :othermic:extractDeepLinksDebug
-> Task :othermic:processDebugMainManifest
-> Task :othermic:processDebugManifest
-> Task :othermic:javaPreCompileDebug
-> Task :othermic:processDebugManifestForPackage
-> Task :othermic:mergeDebugShaders
+> Task :othermic:checkDebugAarMetadata UP-TO-DATE
+> Task :othermic:generateDebugResValues UP-TO-DATE
+> Task :othermic:mapDebugSourceSetPaths UP-TO-DATE
+> Task :othermic:generateDebugResources UP-TO-DATE
+> Task :othermic:mergeDebugResources UP-TO-DATE
+> Task :othermic:packageDebugResources UP-TO-DATE
+> Task :othermic:parseDebugLocalResources UP-TO-DATE
+> Task :othermic:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :othermic:extractDeepLinksDebug UP-TO-DATE
+> Task :othermic:processDebugMainManifest UP-TO-DATE
+> Task :othermic:processDebugManifest UP-TO-DATE
+> Task :othermic:processDebugManifestForPackage UP-TO-DATE
+> Task :othermic:processDebugResources UP-TO-DATE
+> Task :app:processDebugResources
+> Task :othermic:compileDebugKotlin UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebug UP-TO-DATE
+> Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :othermic:javaPreCompileDebug UP-TO-DATE
+> Task :othermic:compileDebugJavaWithJavac NO-SOURCE
+> Task :othermic:mergeDebugShaders UP-TO-DATE
 > Task :othermic:compileDebugShaders NO-SOURCE
 > Task :othermic:generateDebugAssets UP-TO-DATE
-> Task :othermic:mergeDebugAssets
-> Task :othermic:compressDebugAssets
-> Task :othermic:desugarDebugFileDependencies
-> Task :othermic:checkDebugDuplicateClasses
-> Task :othermic:mergeDebugStartupProfile
-> Task :othermic:processDebugResources
-> Task :othermic:mergeExtDexDebug
-> Task :othermic:mergeLibDexDebug
-> Task :app:mergeExtDexDebug
-> Task :othermic:mergeDebugJniLibFolders
+> Task :othermic:mergeDebugAssets UP-TO-DATE
+> Task :othermic:compressDebugAssets UP-TO-DATE
+> Task :othermic:desugarDebugFileDependencies UP-TO-DATE
+> Task :othermic:dexBuilderDebug UP-TO-DATE
+> Task :othermic:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :othermic:processDebugJavaRes UP-TO-DATE
+> Task :othermic:mergeDebugJavaResource UP-TO-DATE
+> Task :othermic:checkDebugDuplicateClasses UP-TO-DATE
+> Task :othermic:mergeDebugStartupProfile UP-TO-DATE
+> Task :othermic:mergeExtDexDebug UP-TO-DATE
+> Task :othermic:mergeLibDexDebug UP-TO-DATE
+> Task :othermic:mergeProjectDexDebug UP-TO-DATE
+> Task :othermic:mergeDebugJniLibFolders UP-TO-DATE
 > Task :othermic:mergeDebugNativeLibs NO-SOURCE
 > Task :othermic:stripDebugDebugSymbols NO-SOURCE
-> Task :othermic:validateSigningDebug
-> Task :othermic:writeDebugAppMetadata
-> Task :othermic:writeDebugSigningConfigVersions
+> Task :othermic:validateSigningDebug UP-TO-DATE
+> Task :othermic:writeDebugAppMetadata UP-TO-DATE
+> Task :othermic:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :othermic:packageDebug UP-TO-DATE
+> Task :othermic:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :othermic:assembleDebug UP-TO-DATE
 > Task :app:preDebugAndroidTestBuild SKIPPED
-> Task :app:checkDebugAndroidTestAarMetadata
 > Task :app:generateDebugAndroidTestResValues
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:bundleDebugClassesToCompileJar
 > Task :app:mapDebugAndroidTestSourceSetPaths
 > Task :app:generateDebugAndroidTestResources
 > Task :app:mergeDebugAndroidTestResources
@@ -82,16 +100,19 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDebugAndroidTestAssets
 > Task :app:compressDebugAndroidTestAssets
 > Task :app:desugarDebugAndroidTestFileDependencies
-> Task :app:checkDebugAndroidTestDuplicateClasses
-> Task :app:processDebugAndroidTestResources
-> Task :app:mergeExtDexDebugAndroidTest
-> Task :app:mergeLibDexDebugAndroidTest
 > Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:checkDebugAndroidTestDuplicateClasses
 > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:processDebugAndroidTestResources
 > Task :app:validateSigningDebugAndroidTest
 > Task :app:writeDebugAndroidTestSigningConfigVersions
 > Task :othermic:preDebugAndroidTestBuild SKIPPED
+> Task :othermic:bundleDebugClassesToCompileJar
 > Task :othermic:checkDebugAndroidTestAarMetadata
 > Task :othermic:generateDebugAndroidTestResValues
 > Task :othermic:mapDebugAndroidTestSourceSetPaths
@@ -99,56 +120,32 @@ Daemon will be stopped at the end of the build
 > Task :othermic:mergeDebugAndroidTestResources
 > Task :othermic:processDebugAndroidTestManifest
 > Task :othermic:javaPreCompileDebugAndroidTest
+> Task :othermic:processDebugAndroidTestResources
 > Task :othermic:mergeDebugAndroidTestShaders
+> Task :othermic:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :othermic:compileDebugAndroidTestJavaWithJavac NO-SOURCE
 > Task :othermic:compileDebugAndroidTestShaders NO-SOURCE
 > Task :othermic:generateDebugAndroidTestAssets UP-TO-DATE
 > Task :othermic:mergeDebugAndroidTestAssets
 > Task :othermic:compressDebugAndroidTestAssets
 > Task :othermic:desugarDebugAndroidTestFileDependencies
+> Task :othermic:dexBuilderDebugAndroidTest
+> Task :othermic:mergeDebugAndroidTestGlobalSynthetics
+> Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
 > Task :othermic:checkDebugAndroidTestDuplicateClasses
+> Task :app:mergeExtDexDebugAndroidTest
 > Task :othermic:mergeExtDexDebugAndroidTest
-> Task :othermic:mergeLibDexDebugAndroidTest
+> Task :othermic:mergeDebugAndroidTestJavaResource
 > Task :othermic:mergeDebugAndroidTestJniLibFolders
 > Task :othermic:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :othermic:mergeLibDexDebugAndroidTest
+> Task :othermic:mergeProjectDexDebugAndroidTest
 > Task :othermic:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :othermic:validateSigningDebugAndroidTest
 > Task :othermic:writeDebugAndroidTestSigningConfigVersions
-> Task :othermic:processDebugAndroidTestResources
-> Task :othermic:compileDebugKotlin
-> Task :othermic:compileDebugJavaWithJavac NO-SOURCE
-> Task :othermic:dexBuilderDebug
-> Task :othermic:mergeDebugGlobalSynthetics
-> Task :othermic:processDebugJavaRes
-> Task :othermic:bundleDebugClassesToCompileJar
-> Task :othermic:mergeProjectDexDebug
-> Task :othermic:compileDebugAndroidTestKotlin NO-SOURCE
-> Task :othermic:compileDebugAndroidTestJavaWithJavac NO-SOURCE
-> Task :othermic:dexBuilderDebugAndroidTest
-> Task :othermic:processDebugAndroidTestJavaRes NO-SOURCE
-> Task :othermic:mergeDebugAndroidTestGlobalSynthetics
-> Task :othermic:mergeDebugAndroidTestJavaResource
-> Task :othermic:mergeProjectDexDebugAndroidTest
-> Task :othermic:mergeDebugJavaResource
 > Task :othermic:packageDebugAndroidTest
 > Task :othermic:createDebugAndroidTestApkListingFileRedirect
 > Task :othermic:assembleDebugAndroidTest
-> Task :othermic:packageDebug
-> Task :othermic:createDebugApkListingFileRedirect
-> Task :othermic:assembleDebug
-
-> Task :app:compileDebugKotlin
-w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MicService.kt:381:13 The value '0' assigned to 'var fails: Int defined in com.arak.sabaijaimic.MicService.connectLoop' is never used
-
-> Task :app:compileDebugJavaWithJavac NO-SOURCE
-> Task :app:dexBuilderDebug
-> Task :app:mergeDebugGlobalSynthetics
-> Task :app:processDebugJavaRes
-> Task :app:bundleDebugClassesToCompileJar
-> Task :app:mergeProjectDexDebug
-> Task :app:mergeDebugJavaResource
-> Task :app:packageDebug
-> Task :app:createDebugApkListingFileRedirect
-> Task :app:assembleDebug
 > Task :app:compileDebugAndroidTestKotlin
 > Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebugAndroidTest
@@ -159,7 +156,7 @@ w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/co
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796808883493.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796811096044.json
 
-BUILD SUCCESSFUL in 43s
-122 actionable tasks: 122 executed
+BUILD SUCCESSFUL in 17s
+122 actionable tasks: 61 executed, 61 up-to-date
