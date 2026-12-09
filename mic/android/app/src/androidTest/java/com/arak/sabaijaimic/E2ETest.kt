@@ -386,7 +386,7 @@ class E2ETest {
             assertTrue("ระหว่างสายต้องส่งได้ หรือบอกตรงๆ ว่า Android ไม่ยอม: paused=${MicState.paused} why=${MicState.pauseWhy}", works || honest)
             // วางสาย → กลับเป็นไมค์แบบตัดเสียงรบกวนตามเดิม
             shellOut("input keyevent KEYCODE_ENDCALL"); for (i in 0 until 40) { if (mode() == android.media.AudioManager.MODE_NORMAL) break; Thread.sleep(250) }
-            Thread.sleep(4000)
+            for (i in 0 until 80) { if (MicState.source == android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION && !MicState.inCall) break; Thread.sleep(250) } // พักอยู่จะรอ 4–15 วิ ก่อนกลับมา
             log("after call: inCall=${MicState.inCall} src=${MicState.source} paused=${MicState.paused}")
             assertTrue("วางสายแล้วยังค้างโหมดสาย", !MicState.inCall)
             assertEquals("วางสายแล้วต้องกลับเป็นไมค์ตัดเสียงรบกวน", android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION, MicState.source)
