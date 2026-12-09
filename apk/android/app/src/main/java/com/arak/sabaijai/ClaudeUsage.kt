@@ -1,0 +1,125 @@
+// Sabaijai v2.50 — "จอใช้ Claude": อ่านตัวเลขการใช้ Claude (รอบนี้ 5 ชม. / ทั้งสัปดาห์) จากบัญชี claude.ai ในมือถือ
+// แล้วส่งเฉพาะตัวเลข % ไปบอร์ดผ่านตัวกลางสบายใจ (ช่อง <topic>-claude) — ข้อมูลล็อกอินอยู่ในมือถือเท่านั้น ไม่ส่งออกไปไหน
+// ไม่มีช่องทางทางการ: อ่านตัวเลขเดียวกับหน้า Settings › Usage ของ claude.ai → ถ้า Claude เปลี่ยนเว็บ แอปจะบอกเป็นภาษาคน
+package com.arak.sabaijai
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.webkit.CookieManager
+import android.webkit.WebSettings
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+object ClaudeUsage {
+    /** ที่อยู่ claude.ai (ชุดทดสอบเปลี่ยนเป็นเว็บจำลองได้) */
+    @Volatile var base = "https://claude.ai"
+    const val EVERY_MS = 5 * 60_000L
+    private fun log(s: String) = android.util.Log.i("SBJ_CLAUDE", s)
+
+    /** ผลล่าสุด: s/w = % รอบนี้/สัปดาห์ (null = ไม่มี), sr/wr = เวลารีเซ็ต (วินาที), err = รหัสปัญหา */
+    data class R(val s: Int?, val sr: Long, val w: Int?, val wr: Long, val at: Long, val err: String = "") {
+        fun json(): JSONObject = JSONObject().put("v", 1).put("s", s ?: JSONObject.NULL).put("sr", sr).put("w", w ?: JSONObject.NULL).put("wr", wr).put("at", at).put("err", err)
+    }
+
+    fun loggedIn(): Boolean = (try { CookieManager.getInstance().getCookie(base) } catch (e: Exception) { null })?.contains("sessionKey=") == true
+    fun logout() { try { val cm = CookieManager.getInstance(); cm.removeAllCookies(null); cm.flush() } catch (_: Exception) {} }
+
+    /** ข้อความภาษาคนของรหัสปัญหา */
+    fun errText(e: String) = when (e) {
+        "" -> ""
+        "login" -> L.t("อ่านตัวเลข Claude ไม่ได้ — ล็อกอิน claude.ai ใหม่", "Can't read Claude usage — sign in to claude.ai again")
+        "blocked" -> L.t("claude.ai ไม่ยอมให้อ่านตอนนี้ — เปิดแอปแล้วแตะ \"อัปเดตตอนนี้\"", "claude.ai refused for now — open the app and tap \"Update now\"")
+        "web" -> L.t("Claude เปลี่ยนหน้าเว็บ — อ่านตัวเลขไม่ได้ (ต้องแก้แอป)", "Claude changed its website — can't read the numbers (app needs a fix)")
+        "net" -> L.t("ไม่มีเน็ต — จะลองใหม่เอง", "No internet — will retry")
+        else -> e
+    }
+
+    private fun get(path: String, ua: String, cookie: String): Pair<Int, String> {
+        val c = (URL(base + path).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15000; readTimeout = 20000; instanceFollowRedirects = false
+            setRequestProperty("Cookie", cookie); setRequestProperty("User-Agent", ua)
+            setRequestProperty("Accept", "application/json"); setRequestProperty("anthropic-client-platform", "web_claude_ai")
+            setRequestProperty("Referer", "$base/settings/usage")
+        }
+        val code = c.responseCode
+        val txt = try { (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.readText() ?: "" } catch (e: Exception) { "" }
+        return code to txt
+    }
+    private fun iso(s: String?): Long = try { if (s.isNullOrEmpty() || s == "null") 0 else java.time.OffsetDateTime.parse(s).toEpochSecond() } catch (e: Exception) { 0 }
+    private fun pct(o: JSONObject?): Int? = if (o == null || o.isNull("utilization")) null else Math.round(o.optDouble("utilization", 0.0)).toInt().coerceIn(0, 100)
+
+    /** อ่านตัวเลข (เรียกจากเธรดเบื้องหลัง) */
+    fun fetch(ctx: Context): R {
+        val now = System.currentTimeMillis() / 1000
+        val cookie = try { CookieManager.getInstance().getCookie(base) } catch (e: Exception) { null }
+        if (cookie == null || !cookie.contains("sessionKey=")) return R(null, 0, null, 0, now, "login")
+        val ua = try { WebSettings.getDefaultUserAgent(ctx) } catch (e: Exception) { "Mozilla/5.0 (Linux; Android)" }
+        val st = Store(ctx)
+        return try {
+            var org = st.claudeOrg
+            if (org.isEmpty()) {
+                val (c, t) = get("/api/organizations", ua, cookie)
+                if (c == 401 || c == 403 && t.trimStart().startsWith("{")) return R(null, 0, null, 0, now, "login")
+                if (c == 403 || c == 429 || c >= 500 || t.trimStart().startsWith("<")) return R(null, 0, null, 0, now, "blocked")
+                val arr = try { JSONArray(t) } catch (e: Exception) { return R(null, 0, null, 0, now, "web") }
+                var pick: JSONObject? = null
+                for (i in 0 until arr.length()) { val o = arr.getJSONObject(i); val cap = o.optJSONArray("capabilities")?.toString() ?: ""; if (pick == null || cap.contains("\"chat\"") && !(pick.optJSONArray("capabilities")?.toString() ?: "").contains("\"chat\"")) pick = o }
+                org = pick?.optString("uuid").orEmpty()
+                if (org.isEmpty()) return R(null, 0, null, 0, now, "web")
+                st.claudeOrg = org
+            }
+            val (c, t) = get("/api/organizations/$org/usage", ua, cookie)
+            if (c == 404) { st.claudeOrg = ""; return R(null, 0, null, 0, now, "web") }
+            if (c == 401 || c == 403 && t.trimStart().startsWith("{")) { st.claudeOrg = ""; return R(null, 0, null, 0, now, "login") }
+            if (c == 403 || c == 429 || c >= 500 || t.trimStart().startsWith("<")) return R(null, 0, null, 0, now, "blocked")
+            val j = try { JSONObject(t) } catch (e: Exception) { return R(null, 0, null, 0, now, "web") }
+            val five = j.optJSONObject("five_hour"); val week = j.optJSONObject("seven_day")
+            if (five == null && week == null) return R(null, 0, null, 0, now, "web")
+            R(pct(five), iso(five?.optString("resets_at")), pct(week), iso(week?.optString("resets_at")), now)
+        } catch (e: java.io.IOException) { R(null, 0, null, 0, now, "net") }
+    }
+
+    /** อ่าน + เก็บ + ส่งไปบอร์ด (เรียกจากเธรดเบื้องหลัง) */
+    fun update(ctx: Context): R {
+        val st = Store(ctx)
+        val r = fetch(ctx)
+        log("fetch s=${r.s} w=${r.w} err=${r.err}")
+        // อ่านไม่ได้ชั่วคราว (เน็ต/โดนกัน) → เก็บตัวเลขเดิมไว้ บอร์ดจะบอกเองว่าข้อมูลเก่า
+        if (r.err == "" ) st.claudeLast = r.json().toString()
+        st.claudeErr = r.err; st.claudeTry = System.currentTimeMillis()
+        if (st.claudeOn && st.topic.isNotEmpty() && (r.err == "" || r.err == "login" || r.err == "web")) {
+            val body = if (r.err == "") r.json() else (try { JSONObject(st.claudeLast) } catch (e: Exception) { JSONObject().put("v", 1) }).put("err", r.err)
+            try { val (code, _) = Net.post("${Proto.RELAY}/t/${st.topic}-claude/pub", body.toString()); if (code in 200..299) st.claudeSent = System.currentTimeMillis() } catch (e: Exception) { log("send: $e") }
+        }
+        return r
+    }
+
+    /** ตั้งปลุกครั้งถัดไป (~5 นาที; มือถือพักนาน Android อาจเลื่อนออกไป) — ปิดสวิตช์ = ยกเลิก */
+    fun schedule(ctx: Context) {
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val pi = PendingIntent.getBroadcast(ctx, 41, Intent(ctx, UsageAlarm::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        am.cancel(pi)
+        if (!Store(ctx).claudeOn) return
+        val at = System.currentTimeMillis() + EVERY_MS
+        if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) else am.set(AlarmManager.RTC_WAKEUP, at, pi)
+    }
+}
+
+/** ปลุกทุก ~5 นาที / หลังเปิดเครื่อง / หลังอัปเดตแอป → อ่านแล้วส่ง แล้วตั้งครั้งถัดไป */
+class UsageAlarm : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, i: Intent) {
+        val st = Store(ctx)
+        if (!st.claudeOn) return
+        val pr = goAsync()
+        Thread {
+            try { L.load(ctx); ClaudeUsage.update(ctx) } catch (e: Exception) { android.util.Log.w("SBJ_CLAUDE", "alarm: $e") }
+            ClaudeUsage.schedule(ctx); pr.finish()
+        }.start()
+    }
+}

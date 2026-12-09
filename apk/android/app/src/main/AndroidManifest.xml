@@ -16,12 +16,23 @@
         <package android:name="com.google.android.apps.youtube.music" />
         <package android:name="com.google.android.youtube" />
     </queries>
+    <!-- v2.50 จอใช้ Claude: อ่านตัวเลขต่อหลังเปิดเครื่อง -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
         android:label="Sabaijai"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/net"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <!-- v2.50 จอใช้ Claude: ล็อกอิน claude.ai ครั้งเดียว + ปลุกอ่านตัวเลขทุก ~5 นาที -->
+        <activity android:name=".ClaudeLogin" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize" />
+        <receiver android:name=".UsageAlarm" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode">

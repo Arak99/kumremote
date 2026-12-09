@@ -255,6 +255,39 @@ class E2ETest {
         main { Music.ctl?.pause() }
     }
 
+    // ---------- v2.50 จอใช้ Claude: ล็อกอิน (claude.ai จำลอง) → อ่านตัวเลข → ส่งเฉพาะตัวเลขไปช่องบอร์ด <topic>-claude ----------
+    private fun relayLast(t: String): String = try {
+        val c = java.net.URL("${Proto.RELAY}/t/$t/last").openConnection() as java.net.HttpURLConnection
+        (if (c.responseCode in 200..299) c.inputStream else c.errorStream).bufferedReader().readText()
+    } catch (e: Exception) { "ERR $e" }
+
+    @Test fun e5_claudeUsageToBoard() {
+        val st = Store(ctx)
+        st.topic = topic; st.claudeOn = false; st.claudeLast = ""; st.claudeSent = 0; st.claudeOrg = ""
+        ClaudeUsage.base = "http://10.0.2.2:8899"
+        main { ClaudeUsage.logout() }
+        // ยังไม่ล็อกอิน → บอกเป็นภาษาคน ไม่ส่งอะไร
+        val r0 = ClaudeUsage.update(ctx); log("claude before login: ${r0.err}")
+        assertTrue(r0.err == "login")
+        val a = front()
+        ins.runOnMainSync { a.startActivity(Intent(a, ClaudeLogin::class.java)) }
+        Thread.sleep(1200); shot("app_30_claude_login")
+        assertTrue("ล็อกอินแล้วต้องเปิดส่งเอง + อ่านตัวเลขได้", waitFor(30, "claude") { st.claudeOn && st.claudeLast.contains("\"s\":23") && st.claudeSent > 0 })
+        log("claude last=${st.claudeLast} err=${st.claudeErr}")
+        assertTrue("สัปดาห์ต้อง 91%", st.claudeLast.contains("\"w\":91"))
+        val board = relayLast("$topic-claude"); log("board channel: $board")
+        assertTrue("บอร์ดต้องอ่านตัวเลขจากตัวกลางได้: $board", board.contains("\\\"s\\\":23") && board.contains("\\\"w\\\":91"))
+        assertTrue("ห้ามมีข้อมูลล็อกอินในตัวกลาง: $board", !board.contains("sessionKey") && !board.contains("sk-ant"))
+        // เวลารีเซ็ต ~2:14 ชม.
+        val sr = org.json.JSONObject(st.claudeLast).optLong("sr") - System.currentTimeMillis() / 1000
+        assertTrue("เวลารีเซ็ตรอบนี้ต้องราว 2 ชม. 14 นาที: $sr", sr in 7600..8100)
+        front()
+        sh("input swipe 500 1800 500 300 300"); Thread.sleep(500); sh("input swipe 500 1800 500 300 300"); Thread.sleep(800); shot("app_31_claude_settings")
+        // ออกจาก claude.ai → ปิดส่ง
+        main { ClaudeUsage.logout() }; st.claudeOn = false; ClaudeUsage.schedule(ctx)
+        ClaudeUsage.base = "https://claude.ai"
+    }
+
     @Test fun f_playAndControlOnPc() {
         val a = front()
         val s = say(a, "เปิดเพลงคิดถึงที่คอม", 60)

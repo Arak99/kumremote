@@ -2,7 +2,7 @@
 name: app-build
 on:
   push:
-    branches: [main, sbj-dev, sbj-mic]
+    branches: [main, sbj-dev, sbj-mic, sbj-claude]
     paths: ["apk/android/**", ".github/workflows/app.yml"]
   workflow_dispatch:
 permissions:
@@ -57,6 +57,7 @@ jobs:
           # v2.49 เสียงพูดไทยสำหรับทดสอบคุยสด (ให้ผู้ช่วยอ่านประโยคทดสอบ) → ใส่แทนไมค์ในเครื่องจำลอง
           (cd tools/live && npm init -y >/dev/null && npm i ws@8 >/dev/null && ONLY_TTS=1 OUT=$GITHUB_WORKSPACE/out node live_check.mjs > $GITHUB_WORKSPACE/out/e2e_tts_log.txt 2>&1) || true
           ls -la out/*.pcm || true
+          nohup node apk/android/fake_claude.mjs 1500 > out/e2e_fake_claude_log.txt 2>&1 &
           nohup node apk/android/fake_pc.mjs sbje2e_${{ github.run_id }}x 1500 > out/e2e_fake_pc_log.txt 2>&1 &
           gradle -p apk/android --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :fakemusic:assembleDebug > out/e2e_gradle_log.txt 2>&1 || (tail -60 out/e2e_gradle_log.txt; exit 1)
       - name: emulator test
@@ -72,7 +73,8 @@ jobs:
       - if: always()
         run: |
           sleep 2; cat out/e2e_fake_pc_log.txt | tail -30
-          echo "---- ผู้ช่วยคุยสด (log) ----"; grep -a "SBJ_E2E\|SBJ_LISTEN\|SBJ_DIAG\|AndroidRuntime" out/e2e_logcat.txt | tail -250 || true
+          echo "---- claude.ai จำลอง ----"; tail -20 out/e2e_fake_claude_log.txt || true
+          echo "---- ผู้ช่วยคุยสด (log) ----"; grep -a "SBJ_E2E\|SBJ_LISTEN\|SBJ_DIAG\|SBJ_CLAUDE\|AndroidRuntime" out/e2e_logcat.txt | tail -250 || true
           echo "---- เสียงทดสอบ ----"; tail -5 out/e2e_tts_log.txt || true
       - if: always()
         uses: actions/upload-artifact@v4

@@ -242,6 +242,26 @@ class MainActivity : Activity() {
         })
         root.addView(typeRow)
 
+        // v2.50 จอใช้ Claude บนบอร์ด
+        root.addView(section(t("จอใช้ Claude บนบอร์ด", "Claude usage on the board")))
+        val cu = card()
+        cu.addView(row().apply {
+            setOnClickListener { if (ClaudeUsage.loggedIn()) claudeLogoutAsk() else startActivity(Intent(this@MainActivity, ClaudeLogin::class.java)) }
+            addView(one(tv(t("บัญชี claude.ai", "claude.ai account"), 14f)), flex())
+            addView(one(tv(if (ClaudeUsage.loggedIn()) t("ล็อกอินแล้ว ✓", "Signed in ✓") else t("ล็อกอินครั้งเดียว ›", "Sign in once ›"), 13f, Ui.accent, 500)).apply { setPadding(dp(10), 0, 0, 0) })
+        })
+        cu.addView(divider())
+        cu.addView(row().apply {
+            minimumHeight = dp(54); setPadding(dp(14), 0, dp(8), 0)
+            addView(one(tv(t("ส่งตัวเลข Claude ไปที่บอร์ด", "Send Claude usage to the board"), 14f)), flex())
+            addView(segmented(listOf("on" to t("ส่ง", "On"), "off" to t("ไม่ส่ง", "Off")), if (store.claudeOn) "on" else "off") { setClaude(it == "on") })
+        })
+        cu.addView(divider())
+        claudeT = tv("", 13f, Ui.sub).apply { setPadding(dp(14), dp(10), dp(14), dp(10)); minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
+        cu.addView(row().apply { setPadding(0, 0, 0, 0); setOnClickListener { claudeNow() }; addView(claudeT, flex()) })
+        root.addView(cu)
+        paintClaude()
+
         // ตั้งค่า
         root.addView(section(t("ตั้งค่า", "Settings")))
         val set = card()
@@ -400,10 +420,48 @@ class MainActivity : Activity() {
         if (look() != builtWith) build()
         h.removeCallbacks(nowLoop); h.post(nowLoop)
         checkUpdate()
+        if (store.claudeOn && ClaudeUsage.loggedIn() && System.currentTimeMillis() - store.claudeTry > 4 * 60_000L) bg { ClaudeUsage.update(this); ClaudeUsage.schedule(this); h.post { paintClaude() } }
         if (waitInstallPerm) { waitInstallPerm = false; apkReady?.let { install(it) } }
     }
     override fun onPause() { super.onPause(); visible = false; if (wantListen) stopListening() }
     override fun onDestroy() { super.onDestroy(); tts?.shutdown(); tts = null; if (current === this) current = null }
+
+    // ================= v2.50 จอใช้ Claude =================
+    private lateinit var claudeT: TextView
+    fun refreshClaude() = h.post { rebuild() }
+    private fun setClaude(on: Boolean) {
+        if (on && !ClaudeUsage.loggedIn()) { startActivity(Intent(this, ClaudeLogin::class.java)); return }
+        store.claudeOn = on; ClaudeUsage.schedule(this); rebuild()
+        if (on) claudeNow()
+    }
+    private fun claudeNow() {
+        if (!ClaudeUsage.loggedIn()) { startActivity(Intent(this, ClaudeLogin::class.java)); return }
+        claudeT.text = t("กำลังอ่านตัวเลข…", "Reading…")
+        bg { ClaudeUsage.update(this); h.post { paintClaude() } }
+    }
+    private fun claudeLogoutAsk() {
+        dialog().setTitle(t("ออกจาก claude.ai ในแอปนี้?", "Sign out of claude.ai in this app?"))
+            .setMessage(t("แอปจะหยุดอ่านตัวเลข Claude และหยุดส่งไปบอร์ด (ไม่กระทบแอป Claude)", "The app stops reading Claude usage and stops sending it to the board (the Claude app isn't affected)"))
+            .setPositiveButton(t("ออก", "Sign out")) { _, _ -> ClaudeUsage.logout(); store.claudeOn = false; store.claudeOrg = ""; ClaudeUsage.schedule(this); rebuild() }
+            .setNegativeButton(t("ยกเลิก", "Cancel"), null).show()
+    }
+    /** บรรทัดสถานะ: ตัวเลขล่าสุด + เวลาส่ง หรือปัญหาเป็นภาษาคน */
+    private fun paintClaude() {
+        if (!::claudeT.isInitialized) return
+        val fmt = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US)
+        val j = try { org.json.JSONObject(store.claudeLast) } catch (e: Exception) { null }
+        val nums = if (j == null) "" else t("รอบนี้ ${if (j.isNull("s")) "-" else j.optInt("s").toString() + "%"} · สัปดาห์ ${if (j.isNull("w")) "-" else j.optInt("w").toString() + "%"} (อ่านเมื่อ ${fmt.format(java.util.Date(j.optLong("at") * 1000))})",
+            "Session ${if (j.isNull("s")) "-" else j.optInt("s").toString() + "%"} · week ${if (j.isNull("w")) "-" else j.optInt("w").toString() + "%"} (read ${fmt.format(java.util.Date(j.optLong("at") * 1000))})")
+        val line2 = when {
+            !ClaudeUsage.loggedIn() -> t("ล็อกอินก่อน แล้วแอปจะอ่านตัวเลขทุก ~5 นาที", "Sign in first — the app then reads every ~5 minutes")
+            store.claudeErr.isNotEmpty() -> "⚠ " + ClaudeUsage.errText(store.claudeErr)
+            !store.claudeOn -> t("ไม่ได้ส่งไปบอร์ด (ปิดอยู่)", "Not sending to the board (off)")
+            store.topic.isEmpty() -> t("⚠ ยังไม่ได้เชื่อมคอมร้าน — บอร์ดยังไม่ได้ตัวเลข (ตั้งค่า › คอมร้าน)", "⚠ Shop PC not linked — the board gets nothing yet")
+            store.claudeSent > 0 -> t("ส่งไปบอร์ดล่าสุด ${fmt.format(java.util.Date(store.claudeSent))} · แตะเพื่ออัปเดตตอนนี้", "Sent to the board ${fmt.format(java.util.Date(store.claudeSent))} · tap to update now")
+            else -> t("แตะเพื่ออัปเดตตอนนี้", "Tap to update now")
+        }
+        claudeT.text = if (nums.isEmpty()) line2 else nums + "\n" + line2
+    }
 
     // ================= ฟังเสียง (v2.49: แอปอัดเอง ตัดตามความเงียบ → ผู้ช่วย Gemini ฟังแล้วแปลงเป็นคำสั่ง) =================
     private fun startListening() {
