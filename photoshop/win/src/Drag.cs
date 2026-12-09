@@ -180,7 +180,7 @@ namespace OpenInPs
                 {
                     System.Threading.Thread.Sleep(40);
                     if (!running) return;
-                    W.SetCursorPos(pt.X + 1, pt.Y); W.SetCursorPos(pt.X, pt.Y);
+                    W.MouseNudge(1, 0); W.MouseNudge(-1, 0);
                 }
                 if (running) { cancelled = true; W.keybd_event(0x1B, 0, 0, UIntPtr.Zero); W.keybd_event(0x1B, 0, 2, UIntPtr.Zero); }
             }) { IsBackground = true };

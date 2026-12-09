@@ -38,6 +38,15 @@ namespace OpenInPs
         [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vk);
         [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
         [DllImport("user32.dll")] public static extern IntPtr SetFocus(IntPtr h);
+        [StructLayout(LayoutKind.Sequential)] struct MI { public int dx, dy, data, flags, time; public IntPtr extra; }
+        [StructLayout(LayoutKind.Sequential)] struct INPUT { public int type; public MI mi; }
+        [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] i, int size);
+        // ขยับเมาส์แบบเดียวกับเมาส์จริง (ทีละจุด)
+        public static bool MouseNudge(int dx, int dy)
+        {
+            var i = new INPUT { type = 0, mi = new MI { dx = dx, dy = dy, flags = 1 } };
+            return SendInput(1, new[] { i }, Marshal.SizeOf(typeof(INPUT))) == 1;
+        }
 
         // ทำให้หน้าต่างของเราเป็นหน้าต่างหลัก (Windows ไม่ให้โปรแกรมเบื้องหลังจับเมาส์ ถ้าไม่ได้อยู่หน้า)
         public static bool ForceForeground(IntPtr h)

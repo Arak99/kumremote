@@ -63,7 +63,7 @@ jobs:
           "== helper protocol + instant file drop ==" | Out-File $log -Append -Encoding utf8
           Push-Location photoshop/test/win; npm init -y | Out-Null; npm i playwright@1.63.0 --silent 2>&1 | Out-Null; npx playwright install chromium 2>&1 | Out-Null; Pop-Location
           New-Item -ItemType Directory -Force out\srv | Out-Null; Copy-Item "out\OpenInPhotoshop_v$ver.exe" out\srv\
-          $srv = Start-Process node -ArgumentList "-e", "require('http').createServer((q,s)=>{const f=require('path').join('out/srv',q.url.split('?')[0]);require('fs').existsSync(f)?require('fs').createReadStream(f).pipe(s):(s.writeHead(404),s.end())}).listen(8944)" -PassThru
+          $srv = Start-Process node -ArgumentList "photoshop/test/win/serve.mjs", "out/srv", "8944" -PassThru
           Start-Sleep 2
           node photoshop/test/win/win_host.mjs "$d\OpenInPhotoshop.exe" "out\MouseTool.exe" "photoshop\test\fixtures" "http://127.0.0.1:8944/OpenInPhotoshop_v$ver.exe" 2>&1 | Out-File $log -Append -Encoding utf8
           Stop-Process -Id $srv.Id -ErrorAction SilentlyContinue
