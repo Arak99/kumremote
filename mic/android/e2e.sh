@@ -25,6 +25,7 @@ else adb logcat -d -s SBJMIC_UPD:* > out/e2e_selfupdate_log.txt; echo "SELFUPDAT
 adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > out/phone_17_updated_note.png; adb shell cmd statusbar collapse
 
 # ---- กดอัปเดตระหว่างไมค์เปิด (แอปอยู่เบื้องหลัง) → หลังอัปเดตเปิดไมค์ต่อเองไหม ----
+sleep 25   # Android ยอมให้อัปเดตเงียบได้ 1 ครั้งต่อ 30 วิ
 adb logcat -c
 adb shell am start -n $P/.MainActivity --ez startMic true; sleep 12
 adb shell input keyevent HOME; sleep 3

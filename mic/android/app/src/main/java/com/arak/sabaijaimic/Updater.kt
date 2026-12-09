@@ -189,7 +189,7 @@ class InstallResult : BroadcastReceiver() {
                 if (a != null && a.isVisibleNow()) a.startActivity(confirm)
                 else Updater.note(ctx, 4, L.t("แตะเพื่อติดตั้ง PhoneMic v$v", "Tap to install PhoneMic v$v"), L.t("โหลดเสร็จแล้ว แตะแล้วกด \"ติดตั้ง\"", "Downloaded — tap, then tap \"Install\""),
                     PendingIntent.getActivity(ctx, 8, confirm, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-                Updater.state = L.t("รอกด \"ติดตั้ง\" v$v", "Waiting for you to tap \"Install\" v$v"); Updater.committedAt = 0L
+                Updater.state = L.t("รอกด \"ติดตั้ง\" v$v", "Waiting for you to tap \"Install\" v$v")
             }
             PackageInstaller.STATUS_SUCCESS -> {}
             else -> {
