@@ -48,6 +48,8 @@ namespace SabaijaiMic
         /// <summary>หน้าตา: "auto" = ตาม Windows, "light", "dark" · ภาษา: "th" / "en" (v2.0)</summary>
         public string theme { get; set; }
         public string lang { get; set; }
+        /// <summary>v2.9 ไมค์หลัก "ปกติ" ตอนมือถือไม่ได้ส่งเสียง (id อุปกรณ์) · "" = เลือกเอง · "cable" = ใช้ไมค์มือถือตลอด (ไม่สลับ)</summary>
+        public string normalMic { get; set; }
         public Settings() { phones = new List<PhoneInfo>(); blocked = new List<string>(); }
     }
     public class PhoneInfo { public string id { get; set; } public string name { get; set; } public string last { get; set; } }

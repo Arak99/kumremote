@@ -218,6 +218,18 @@ namespace SabaijaiMic
             var d = Find(Capture, CableOut); if (d == null) return false;
             return d.Id == DefaultId(Capture);
         }
+        /// <summary>v2.9 ไมค์ "ปกติ" ของคอม (ไม่ใช่ไมค์มือถือ): ตัวที่เลือกไว้ถ้ายังเสียบอยู่ ไม่งั้นตัวแรกที่ใช้ได้</summary>
+        public static Dev NormalMic(string pref)
+        {
+            Dev first = null;
+            foreach (var d in List(Capture))
+            {
+                if (d.Name != null && d.Name.StartsWith("CABLE", StringComparison.OrdinalIgnoreCase)) continue;
+                if (d.Id == pref) return d;
+                if (first == null) first = d;
+            }
+            return first;
+        }
         public static bool MakeCableDefaultMic()
         {
             var d = Find(Capture, CableOut); if (d == null) return false;

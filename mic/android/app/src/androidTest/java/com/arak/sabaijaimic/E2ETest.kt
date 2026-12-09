@@ -337,6 +337,61 @@ class E2ETest {
         } finally { MicService.testPcOff = false; MicService.stop(ctx); Thread.sleep(1500) }
     }
 
+    private fun shellOut(cmd: String): String {
+        val pfd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(cmd)
+        return android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().readText()
+    }
+    private fun mode() = ctx.getSystemService(android.media.AudioManager::class.java).mode
+    private fun silenced() = ctx.getSystemService(android.media.AudioManager::class.java).activeRecordingConfigurations.any { it.isClientSilenced }
+
+    @Test fun h1_keepsSendingDuringPhoneCall() {
+        // v2.9 (Arak: คุยสายเปิดลำโพง แล้วอยากกดอัดเสียงในคอม): เปิดโหมด "ส่งเสียงตอนคุยโทรศัพท์" + สวิตช์ช่วยเหลือพิเศษ
+        // → ระหว่างสาย PhoneMic ต้องส่งต่อ ไม่หลบ และ Android ต้องไม่ตัดเสียงเรา (ไม่ใช่ความเงียบ)
+        val s = Store(ctx); s.pcs = emptyList(); s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", listOf("10.0.2.2")))
+        val svc = "${ctx.packageName}/${CallMicA11y::class.java.name}"
+        try {
+            // ก) ยังไม่เปิดสวิตช์ → ทำแบบเดิม (หลบให้สาย)
+            s.inCall = true
+            front(); MicService.start(ctx); assertTrue("ต่อไม่ได้", waitConnected(40))
+            for (i in 0 until 20) { if (MicState.source != -1) break; Thread.sleep(250) }
+            shellOut("am start -a android.intent.action.CALL -d tel:5551234")
+            for (i in 0 until 40) { if (mode() != android.media.AudioManager.MODE_NORMAL) break; Thread.sleep(250) }
+            Thread.sleep(5000)
+            log("call no-a11y: mode=${mode()} paused=${MicState.paused} inCall=${MicState.inCall} src=${MicState.source} why=${MicState.pauseWhy}")
+            assertTrue("ไม่มีสวิตช์ ต้องหลบให้สายเหมือนเดิม", MicState.paused && !MicState.inCall)
+            shellOut("input keyevent KEYCODE_ENDCALL"); for (i in 0 until 40) { if (mode() == android.media.AudioManager.MODE_NORMAL) break; Thread.sleep(250) }
+            MicService.stop(ctx); Thread.sleep(2000)
+            // ข) เปิดสวิตช์แล้ว → ระหว่างสายส่งต่อ ได้เสียงจริง
+            shellOut("settings put secure enabled_accessibility_services $svc"); shellOut("settings put secure accessibility_enabled 1")
+            for (i in 0 until 40) { if (CallMicA11y.running) break; Thread.sleep(250) }
+            log("a11y running=${CallMicA11y.running} on=${CallMic.on(ctx)}")
+            assertTrue("เปิดสวิตช์แล้วแอปไม่รู้", CallMic.on(ctx))
+            front(); MicService.start(ctx); assertTrue("ต่อไม่ได้ (2)", waitConnected(40))
+            for (i in 0 until 20) { if (MicState.source != -1) break; Thread.sleep(250) }
+            shellOut("am start -a android.intent.action.CALL -d tel:5551234")
+            for (i in 0 until 40) { if (mode() != android.media.AudioManager.MODE_NORMAL) break; Thread.sleep(250) }
+            Thread.sleep(6000)
+            val sil = silenced(); val cfgs = ctx.getSystemService(android.media.AudioManager::class.java).activeRecordingConfigurations.size
+            log("call a11y: mode=${mode()} connected=${MicState.connected} paused=${MicState.paused} inCall=${MicState.inCall} src=${MicState.source} recs=$cfgs silenced=$sil why=${MicState.pauseWhy}")
+            front(); shot("phone_19_during_call")
+            assertTrue("ระหว่างสายต้องยังต่อคอม", MicState.connected)
+            assertTrue("ระหว่างสายห้ามพัก: ${MicState.pauseWhy}", !MicState.paused)
+            assertTrue("ต้องรู้ว่าอยู่ในสาย", MicState.inCall)
+            assertEquals("ระหว่างสายต้องใช้ไมค์ดิบ (ไม่ตัดเสียงลำโพง)", android.media.MediaRecorder.AudioSource.MIC, MicState.source)
+            assertTrue("Android ตัดเสียงเรา (ได้แต่ความเงียบ)", cfgs > 0 && !sil)
+            // วางสาย → กลับเป็นไมค์แบบตัดเสียงรบกวนตามเดิม
+            shellOut("input keyevent KEYCODE_ENDCALL"); for (i in 0 until 40) { if (mode() == android.media.AudioManager.MODE_NORMAL) break; Thread.sleep(250) }
+            Thread.sleep(4000)
+            log("after call: inCall=${MicState.inCall} src=${MicState.source} paused=${MicState.paused}")
+            assertTrue("วางสายแล้วยังค้างโหมดสาย", !MicState.inCall)
+            assertEquals("วางสายแล้วต้องกลับเป็นไมค์ตัดเสียงรบกวน", android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION, MicState.source)
+        } finally {
+            shellOut("input keyevent KEYCODE_ENDCALL")
+            shellOut("settings put secure enabled_accessibility_services ''"); s.inCall = false
+            MicService.stop(ctx); Thread.sleep(1500)
+        }
+    }
+
     // ภาพหน้าจอจริงของแอป (ไว้ตรวจหน้าตา) → /sdcard/Android/data/<pkg>/files/shots/
     private fun shot(name: String) {
         val ua = InstrumentationRegistry.getInstrumentation().uiAutomation

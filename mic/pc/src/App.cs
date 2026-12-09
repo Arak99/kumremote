@@ -175,7 +175,7 @@ namespace SabaijaiMic
                 Netsh("advfirewall firewall delete rule name=\"" + FwUdp + "\"");
                 Netsh("advfirewall firewall add rule name=\"" + FwTcp + "\" dir=in action=allow protocol=TCP localport=47821 profile=any");
                 Netsh("advfirewall firewall add rule name=\"" + FwUdp + "\" dir=in action=allow protocol=UDP localport=47820 profile=any");
-                AudioDevices.MakeCableDefaultMic();
+                // v2.9: ไม่ตั้งไมค์มือถือเป็นไมค์หลักค้างไว้แล้ว (เดิมทำให้โปรแกรมอัดเสียงได้แต่ความเงียบตอนมือถือไม่ได้ส่ง) — โปรแกรมสลับให้เองเฉพาะตอนส่งเสียง
                 File.WriteAllText(AdminDone, "ติดตั้งไมค์เสมือน (VB-CABLE) + ไฟร์วอลล์ แล้ว " + DateTime.Now + "\r\n", Encoding.UTF8);
                 Log("ส่วนของ Windows เสร็จ ไมค์เสมือนพร้อม=" + CableReady());
                 return CableReady() ? 0 : 3;
@@ -461,6 +461,7 @@ namespace SabaijaiMic
                 e.Cancel = true; HideToTray();
                 return;
             }
+            try { RestoreNormalMic(); } catch { } // v2.9: ปิดโปรแกรมจริง → คืนไมค์หลักเดิม
             Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnSysPref;
             eng.Stop(); player.Stop(); tray.Visible = false; base.OnFormClosing(e);
         }
@@ -536,9 +537,11 @@ namespace SabaijaiMic
 
             // ---- ซ้าย: เช็กไมค์ 3 อย่าง ----
             chkCard = NewCard(this, Pad, Top0 + 244, LW, 108);
-            Lbl(chkCard, T("ไมค์หลักของคอม", "PC default mic"), Theme.F(9f), Theme.Soft, 16, 4, 200, 30);
+            Lbl(chkCard, T("ไมค์หลักของคอม", "PC default mic"), Theme.F(9f), Theme.Soft, 16, 4, 120, 30);
             micState = Lbl(chkCard, "", Theme.F(9f, FontStyle.Bold), Theme.GreenDark, LW - 16 - 250, 4, 250, 30, ContentAlignment.MiddleRight);
-            micBtn = Btn(chkCard, T("ตั้งเป็นไมค์หลัก", "Make it default"), BtnKind.Link, LW - 16 - 120, 6, 120, 26, (s, e) => { try { AudioDevices.MakeCableDefaultMic(); tick = 0; } catch { } });
+            tip.SetToolTip(micState, T("ตอนมือถือส่งเสียง ไมค์หลักของ Windows เป็นไมค์มือถือ · เลิกส่งแล้วคืนไมค์ปกติเอง (โปรแกรมอัดเสียง/Phone Link ใช้ได้ตามปกติ)", "While the phone sends, Windows' default mic is the phone · afterwards your normal mic comes back by itself"));
+            micBtn = Btn(chkCard, T("เปลี่ยน", "Change"), BtnKind.Link, LW - 16 - 64, 6, 64, 26, (s, e) => PickNormalMic());
+            tip.SetToolTip(micBtn, T("เลือกไมค์ที่ใช้ตอนมือถือไม่ได้ส่งเสียง", "Choose the mic used when the phone isn't sending"));
             Lbl(chkCard, "Chrome / Edge", Theme.F(9f), Theme.Soft, 16, 38, 200, 30);
             brState = Lbl(chkCard, "", Theme.F(9f, FontStyle.Bold), Theme.GreenDark, LW - 16 - 300, 38, 300, 30, ContentAlignment.MiddleRight);
             brBtn = Btn(chkCard, T("แก้ให้", "Fix it"), BtnKind.Link, LW - 16 - 64, 40, 64, 26, (s, e) => FixBrowsers());
@@ -767,18 +770,81 @@ namespace SabaijaiMic
             string ps = Json.Serialize(eng.S.phones) + (a == null ? "" : a.PhoneId + a.Paused);
             if (ps != lastPhones) { lastPhones = ps; FillPhones(); }
 
-            bool def = isDefault;
+            // v2.9: ไมค์หลักสลับเอง — ส่งเสียงอยู่ = ไมค์มือถือ, ไม่ได้ส่ง = ไมค์ปกติของคอม
+            bool sending = a != null && !a.Muted && !a.Paused;
+            AutoMic(sending);
             if (!cable) SetText(micState, T("ยังไม่มีไมค์เสมือน", "No virtual mic yet"), Theme.Faint);
-            else if (def) SetText(micState, T("✓ ไมค์มือถือ", "✓ Phone mic"), Theme.GreenDark);
-            else SetText(micState, T("ยังเป็นไมค์ตัวอื่น", "Another mic"), Theme.Amber);
-            micBtn.Visible = cable && !def;
-            micState.Width = micBtn.Visible ? 250 - 124 : 250; micState.Left = (micBtn.Visible ? micBtn.Left - 4 : LW - 16) - micState.Width;
+            else if (eng.S.normalMic == "cable") SetText(micState, T("ไมค์มือถือตลอด (ไม่สลับ)", "Phone mic always (no switching)"), Theme.Soft);
+            else if (isDefault) SetText(micState, sending ? T("✓ ไมค์มือถือ (ตอนส่งเสียง)", "✓ Phone mic (while sending)") : T("ไมค์มือถือ — กำลังคืนไมค์ปกติ…", "Phone mic — switching back…"), Theme.GreenDark);
+            else SetText(micState, T("ปกติ: ", "Normally: ") + (normalName.Length > 26 ? normalName.Substring(0, 26) + "…" : normalName), Theme.Soft);
+            micBtn.Visible = cable;
+            micState.Width = micBtn.Visible ? 334 - 68 : 334; micState.Left = (micBtn.Visible ? micBtn.Left - 4 : LW - 16) - micState.Width;
             if (brPending) SetText(brState, T("ปิด " + (brNeed == "" ? "เบราว์เซอร์" : brNeed) + " แล้วแก้ให้เอง", "Close " + (brNeed == "" ? "the browser" : brNeed) + " and it's fixed"), Theme.Amber);
             else if (brNeed == "") SetText(brState, T("✓ ไมค์มือถือ", "✓ Phone mic"), Theme.GreenDark);
             else SetText(brState, brNeed + T(" ใช้ ", " uses ") + ShortMic(brMic), Theme.Amber);
             brBtn.Visible = brNeed != "" && !brPending;
             brState.Width = brBtn.Visible ? 300 - 68 : 300; brState.Left = (brBtn.Visible ? brBtn.Left - 4 : LW - 16) - brState.Width;
             autoT.Enabled = installed; if (installed && tick % 20 == 1) autoT.Checked = autoOn;
+        }
+        // ---------- v2.9 สลับไมค์หลักเอง ----------
+        DateTime notSendingSince = DateTime.MinValue; bool micWantCable; int lastMicApply = -100; string normalName = "";
+        void AutoMic(bool sending)
+        {
+            if (!cable) return;
+            bool want;
+            if (eng.S.normalMic == "cable") want = true;
+            else if (sending) { notSendingSince = DateTime.MinValue; want = true; }
+            else
+            {
+                if (notSendingSince == DateTime.MinValue) notSendingSince = DateTime.Now;
+                // สายหลุดแป๊บเดียว (ต่อใหม่ไม่กี่วิ) ไม่ต้องสลับไปมา → รอ 5 วิ ก่อนคืนไมค์ปกติ
+                want = micWantCable && (DateTime.Now - notSendingSince).TotalSeconds < 5;
+            }
+            bool changed = want != micWantCable; micWantCable = want;
+            if (!changed && tick - lastMicApply < 10) return; // เช็กซ้ำทุก ~3 วิ เผื่อ Windows/คนเปลี่ยนเอง
+            lastMicApply = tick;
+            try
+            {
+                var cab = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); if (cab == null) return;
+                string cur = AudioDevices.DefaultId(AudioDevices.Capture);
+                var norm = AudioDevices.NormalMic(eng.S.normalMic);
+                normalName = norm == null ? L.T("ไม่มีไมค์ตัวอื่น", "no other mic") : norm.Name;
+                if (want) { if (cur != cab.Id) { AudioDevices.SetDefault(cab.Id); isDefault = true; } }
+                else
+                {
+                    // ไม่ได้ส่ง: คนเลือกไมค์ตัวอื่นเองใน Windows → จำเป็นไมค์ปกติตัวใหม่
+                    if (cur != null && cur != cab.Id && norm != null && cur != norm.Id && eng.S.normalMic != cur) { eng.S.normalMic = cur; eng.Save(); norm = AudioDevices.NormalMic(cur); if (norm != null) normalName = norm.Name; }
+                    if (cur == cab.Id && norm != null) AudioDevices.SetDefault(norm.Id);
+                    isDefault = false;
+                }
+            }
+            catch { }
+        }
+        void RestoreNormalMic()
+        {
+            if (eng.S.normalMic == "cable") return;
+            var cab = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); var norm = AudioDevices.NormalMic(eng.S.normalMic);
+            if (cab != null && norm != null && AudioDevices.DefaultId(AudioDevices.Capture) == cab.Id) AudioDevices.SetDefault(norm.Id);
+        }
+        void PickNormalMic()
+        {
+            var m = new ContextMenuStrip();
+            var head = new ToolStripMenuItem(T("ไมค์ตอนมือถือไม่ได้ส่งเสียง:", "Mic when the phone isn't sending:")) { Enabled = false }; m.Items.Add(head);
+            var cur = AudioDevices.NormalMic(eng.S.normalMic);
+            foreach (var d in AudioDevices.List(AudioDevices.Capture))
+            {
+                if (d.Name != null && d.Name.StartsWith("CABLE", StringComparison.OrdinalIgnoreCase)) continue;
+                var id = d.Id;
+                var it = new ToolStripMenuItem(d.Name) { Checked = eng.S.normalMic != "cable" && cur != null && cur.Id == id };
+                it.Click += (s, e) => { eng.S.normalMic = id; eng.Save(); micWantCable = !micWantCable; lastMicApply = -100; };
+                m.Items.Add(it);
+            }
+            m.Items.Add(new ToolStripSeparator());
+            var always = new ToolStripMenuItem(T("ใช้ไมค์มือถือตลอด (ไม่สลับ — แบบเดิม)", "Always use the phone mic (no switching — old way)")) { Checked = eng.S.normalMic == "cable" };
+            always.Click += (s, e) => { eng.S.normalMic = eng.S.normalMic == "cable" ? "" : "cable"; eng.Save(); micWantCable = !micWantCable; lastMicApply = -100; };
+            m.Items.Add(always);
+            MenuColors.Style(m);
+            m.Show(micBtn, new Point(0, micBtn.Height));
         }
         static string ShortMic(string m) { if (string.IsNullOrEmpty(m)) return L.T("ไมค์ตัวอื่น", "another mic"); int i = m.IndexOf(" ("); if (i > 0) m = m.Substring(0, i); return m.Length > 18 ? m.Substring(0, 18) + "…" : m; }
         static string Trunc(string s, int n) { return s.Length > n ? s.Substring(0, n) : s; }

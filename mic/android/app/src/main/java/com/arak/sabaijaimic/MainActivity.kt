@@ -55,6 +55,7 @@ class MainActivity : Activity() {
     private lateinit var pcBox: LinearLayout
     private lateinit var updBox: LinearLayout; private lateinit var updT: TextView; private lateinit var updBtnT: TextView
     private var askedInstallPerm = false
+    private lateinit var callSubT: TextView; private var autoUpdT: TextView? = null
     private lateinit var usbHelp: TextView; private lateinit var updCheckT: TextView
     private var visible = false; private var pendingStart = false; private var lastUpdCheck = 0L
     @Volatile private var near: List<Net.Found> = emptyList()
@@ -182,6 +183,23 @@ class MainActivity : Activity() {
             })
         })
         set.addView(divider(14))
+        // v2.9: ส่งเสียงต่อตอนคุยโทรศัพท์ (เปิดลำโพงคุย แล้วอัดเสียงในคอม)
+        callSubT = tv("", 11.5f, Ui.faint)
+        set.addView(row().apply {
+            setOnClickListener { if (store.inCall && !CallMic.on(this@MainActivity)) callGuide() }
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(8))
+                addView(tv(t("ส่งเสียงตอนคุยโทรศัพท์", "Keep sending during phone calls"), 14f).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END })
+                addView(callSubT)
+            }, flex())
+            addView(ToggleView(this@MainActivity).apply {
+                desc = t("ส่งเสียงตอนคุยโทรศัพท์", "Keep sending during calls"); checked = store.inCall
+                layoutParams = LinearLayout.LayoutParams(dp(56), dp(44))
+                onChange = { c -> store.inCall = c; tickCall(); if (c && !CallMic.on(this@MainActivity)) callGuide() }
+            })
+        })
+        tickCall()
+        set.addView(divider(14))
         val gainT = tv("${store.gainPct}%", 13f, Ui.ink, 500).apply { gravity = Gravity.END; minWidth = dp(44) }
         set.addView(row().apply {
             addView(tv(t("ความดัง", "Volume"), 14f))
@@ -232,6 +250,11 @@ class MainActivity : Activity() {
         help.addView(divider(14))
         help.addView(helpRow(t("โหลดโปรแกรม PhoneMic ฝั่งคอม (Windows)", "Get PhoneMic for the PC (Windows)"), "›") { openPage() })
         help.addView(divider(14))
+        // v2.9: อัปเดตอัตโนมัติเปิดอยู่ไหม (ต้องอนุญาต "ติดตั้งแอปจากแหล่งนี้" ครั้งเดียว)
+        val auto = helpRow(t("อัปเดตอัตโนมัติ", "Automatic updates"), "") { if (!Updater.canInstall(this)) askInstallPerm() else Toast.makeText(this, t("✓ เปิดอยู่ — มีรุ่นใหม่แอปอัปเดตเองตอนไม่ได้ใช้ไมค์", "✓ On — new versions install by themselves when the mic isn't in use"), Toast.LENGTH_LONG).show() }
+        autoUpdT = auto.getChildAt(1) as TextView
+        help.addView(auto)
+        help.addView(divider(14))
         val upd = helpRow(t("เช็กอัปเดต", "Check for updates"), "v${Proto.VERSION}  ›") { checkUpdate(true) }
         updCheckT = upd.getChildAt(0) as TextView
         help.addView(upd)
@@ -262,7 +285,7 @@ class MainActivity : Activity() {
         super.onResume(); visible = true; current = this
         if (look() != builtWith) build()   // เปลี่ยนโหมดมืดของมือถือ/ภาษา ระหว่างที่แอปอยู่เบื้องหลัง
         // v2.8: กลับมาจากหน้า "อนุญาตให้ติดตั้งแอป" → ได้สิทธิ์แล้ว อัปเดตต่อเลย
-        if (askedInstallPerm) { askedInstallPerm = false; if (Updater.canInstall(this)) { Toast.makeText(this, t("✓ ตั้งแล้ว ต่อไปแอปอัปเดตตัวเอง — กำลังอัปเดต…", "✓ Done — the app now updates itself. Updating…"), Toast.LENGTH_LONG).show(); runUpdate(now = true) } }
+        if (askedInstallPerm) { askedInstallPerm = false; if (Updater.canInstall(this)) { val nv = Updater.newVer; Toast.makeText(this, if (nv != null) t("✓ ตั้งแล้ว ต่อไปแอปอัปเดตตัวเอง — กำลังอัปเดตเป็น v$nv…", "✓ Done — the app now updates itself. Updating to v$nv…") else t("✓ ตั้งแล้ว — ต่อไปแอปอัปเดตตัวเอง", "✓ Done — the app now updates itself"), Toast.LENGTH_LONG).show(); if (nv != null) runUpdate(now = true) } }
         tick(); nearLoop(); checkUpdate()
     }
     override fun onPause() { super.onPause(); visible = false }
@@ -275,6 +298,7 @@ class MainActivity : Activity() {
         when {
             MicState.running && MicState.paused -> { st = t("พักไว้ชั่วคราว", "Paused"); det = t("${MicState.pauseWhy.ifEmpty { "แอปอื่นในมือถือกำลังใช้ไมค์" }} — เลิกใช้แล้วจะส่งต่อเอง", "${MicState.pauseWhy.ifEmpty { "Another app is using the mic" }} — it resumes when that app is done"); fill = Ui.pause; icon = Ui.pauseInk; title = Ui.pauseTitle }
             MicState.running && MicState.muted -> { st = t("ปิดเสียงอยู่", "Muted"); det = t("คอมไม่ได้ยิน · คืนไมค์ให้แอปอื่นในมือถือแล้ว — แตะ \"เปิดเสียง\"", "The computer can't hear you · other apps can use the mic — tap \"Unmute\""); fill = Ui.pause; icon = Ui.pauseInk; title = Ui.pauseTitle }
+            MicState.running && MicState.connected && MicState.inCall -> { st = t("คุยสายอยู่ — คอมได้ยิน", "On a call — the computer hears it"); det = t("เปิดลำโพงคุย คอมจะได้ยินทั้งสองฝั่ง · กดอัดในคอมได้เลย", "Use speakerphone so the computer hears both sides · record on the PC"); fill = Ui.live; icon = Ui.liveInk }
             MicState.running && MicState.connected -> { st = t("คอมได้ยินแล้ว", "Computer can hear you"); det = t("แตะปุ่มไมค์เพื่อหยุด · ปิดจอได้ ไมค์ยังทำงาน", "Tap the mic to stop · works with the screen off"); fill = Ui.live; icon = Ui.liveInk }
             MicState.running && MicState.waiting -> { st = MicState.status; det = MicState.detail; fill = Ui.withAlpha(Color.WHITE, 30); icon = Ui.pause; title = Ui.pauseTitle }
             MicState.running -> { st = MicState.status; det = MicState.detail.ifEmpty { t("แตะปุ่มไมค์เพื่อยกเลิก", "Tap the mic to cancel") }; fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
@@ -282,7 +306,7 @@ class MainActivity : Activity() {
             pc == null -> { st = t("เพิ่มคอมก่อนเริ่มใช้", "Add a computer to start"); det = t("1. เปิดโปรแกรม PhoneMic บนคอม\n2. แตะปุ่มไมค์ หรือ \"+ เพิ่มคอม\"", "1. Open PhoneMic on the computer\n2. Tap the mic or \"+ Add computer\""); fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
             else -> { st = t("แตะเพื่อเปิดไมค์", "Tap to turn on the mic"); det = t("จะส่งเสียงไปที่ ${pc.name}", "Sends your voice to ${pc.name}"); fill = Ui.withAlpha(Color.WHITE, 30); icon = Color.WHITE }
         }
-        tickUpdate()
+        tickUpdate(); if (!loop || System.currentTimeMillis() % 1000 < 70) tickCall()
         put(statusT, st); if (statusT.currentTextColor != title) statusT.setTextColor(title)
         put(detailT, det)  // v2.1: สูง 2 บรรทัดเสมอ การ์ดไม่ยืดหด
         micBtn.fill = fill; micBtn.iconColor = icon
@@ -422,8 +446,18 @@ class MainActivity : Activity() {
     }
     private fun updateNow() {
         if (Updater.busy) return
-        if (!Updater.canInstall(this)) {
-            AlertDialog.Builder(this).setTitle(t("ให้ PhoneMic อัปเดตตัวเอง", "Let PhoneMic update itself"))
+        if (!Updater.canInstall(this)) { askInstallPerm(); return }
+        if (MicState.running) {
+            AlertDialog.Builder(this).setTitle(t("อัปเดตตอนนี้?", "Update now?"))
+                .setMessage(t("ไมค์จะหยุดระหว่างติดตั้ง (10–20 วิ) เสร็จแล้วมีแจ้งเตือน \"แตะเพื่อเปิดไมค์ต่อ\" แตะครั้งเดียวก็ใช้ต่อได้\n(ถ้าไม่รีบ ปล่อยไว้ได้ — หยุดไมค์เมื่อไหร่ แอปอัปเดตเองเงียบๆ)", "The mic stops while installing (10–20 s). Then a notification \"Tap to turn the mic back on\" appears — one tap and you're back.\n(No rush? Leave it — the app updates itself quietly when you stop the mic.)"))
+                .setPositiveButton(t("อัปเดตเลย", "Update now")) { _, _ -> runUpdate(now = true) }
+                .setNegativeButton(t("ไว้ตอนหยุดไมค์", "When the mic stops"), null).show()
+            return
+        }
+        runUpdate(now = true)
+    }
+    private fun askInstallPerm() {
+        AlertDialog.Builder(this).setTitle(t("ให้ PhoneMic อัปเดตตัวเอง", "Let PhoneMic update itself"))
                 .setMessage(t("ทำครั้งเดียว: หน้าถัดไปให้เปิดสวิตช์ \"อนุญาตจากแหล่งนี้\" แล้วกดย้อนกลับ\n\nจากนั้นแอปจะอัปเดตเองเงียบๆ ทุกครั้งที่มีรุ่นใหม่ (ไม่อัปเดตระหว่างที่ไมค์กำลังส่งเสียง)",
                               "Once only: on the next screen turn on \"Allow from this source\", then go back.\n\nAfter that the app updates itself quietly whenever there's a new version (never while the mic is sending)."))
                 .setPositiveButton(t("ไปเปิดสวิตช์", "Open the setting")) { _, _ ->
@@ -433,16 +467,25 @@ class MainActivity : Activity() {
                 }
                 .setNeutralButton(t("โหลดจากเว็บแทน", "Download from the website")) { _, _ -> openPage() }
                 .setNegativeButton(t("ไว้ก่อน", "Not now"), null).show()
-            return
-        }
-        if (MicState.running) {
-            AlertDialog.Builder(this).setTitle(t("อัปเดตตอนนี้?", "Update now?"))
-                .setMessage(t("ไมค์จะหยุดระหว่างติดตั้ง (10–20 วิ) เสร็จแล้วมีแจ้งเตือน \"แตะเพื่อเปิดไมค์ต่อ\" แตะครั้งเดียวก็ใช้ต่อได้\n(ถ้าไม่รีบ ปล่อยไว้ได้ — หยุดไมค์เมื่อไหร่ แอปอัปเดตเองเงียบๆ)", "The mic stops while installing (10–20 s). Then a notification \"Tap to turn the mic back on\" appears — one tap and you're back.\n(No rush? Leave it — the app updates itself quietly when you stop the mic.)"))
-                .setPositiveButton(t("อัปเดตเลย", "Update now")) { _, _ -> runUpdate(now = true) }
-                .setNegativeButton(t("ไว้ตอนหยุดไมค์", "When the mic stops"), null).show()
-            return
-        }
-        runUpdate(now = true)
+    }
+    /** v2.9: พาไปเปิดสวิตช์ "ส่งเสียงตอนคุยสาย" ในการช่วยเหลือพิเศษ */
+    private fun callGuide() {
+        AlertDialog.Builder(this).setTitle(t("เปิดสวิตช์ครั้งเดียว", "One switch, once"))
+            .setMessage(t("Android ปกติให้ไมค์กับสายโทรอย่างเดียว ต้องเปิดสวิตช์นี้ PhoneMic ถึงส่งเสียงให้คอมต่อได้ระหว่างคุยสาย\n\n1. แตะ \"ไปเปิดสวิตช์\"\n2. แตะ \"แอปที่ติดตั้ง\" (หรือ \"บริการที่ติดตั้ง\") → PhoneMic — ส่งเสียงตอนคุยสาย\n3. เปิดสวิตช์ → อนุญาต\n\nถ้าสวิตช์เป็นสีเทากดไม่ได้: ไปที่ การตั้งค่า → แอปพลิเคชัน → PhoneMic → ⋮ มุมขวาบน → \"อนุญาตการตั้งค่าที่ถูกจำกัด\" แล้วกลับมาเปิดอีกครั้ง\n\nสวิตช์นี้ไม่อ่านหน้าจอ ไม่กดอะไรแทน",
+                          "Android normally gives the mic only to the phone call. Turn on this switch so PhoneMic can keep sending to the computer during calls.\n\n1. Tap \"Open settings\"\n2. Tap \"Installed apps\" (or \"Installed services\") → PhoneMic — send during calls\n3. Turn it on → Allow\n\nIf the switch is grey: Settings → Apps → PhoneMic → ⋮ top right → \"Allow restricted settings\", then try again.\n\nIt doesn't read your screen or tap anything."))
+            .setPositiveButton(t("ไปเปิดสวิตช์", "Open settings")) { _, _ -> try { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {} }
+            .setNegativeButton(t("ไว้ก่อน", "Not now"), null).show()
+    }
+    private fun tickCall() {
+        if (!::callSubT.isInitialized) return
+        val on = CallMic.on(this)
+        put(callSubT, when {
+            !store.inCall -> t("ปิดอยู่: มีสายเข้า PhoneMic หลบให้สาย", "Off: PhoneMic steps aside for calls")
+            on -> t("✓ พร้อม: เปิดลำโพงคุย แล้วอัดเสียงในคอมได้", "✓ Ready: use speakerphone, record on the PC")
+            else -> t("ยังไม่ได้เปิดสวิตช์ — แตะตรงนี้", "Switch not on yet — tap here")
+        })
+        callSubT.setTextColor(if (store.inCall && !on) Ui.err else Ui.faint)
+        autoUpdT?.let { put(it, if (Updater.canInstall(this)) t("เปิดอยู่ ✓", "On ✓") else t("ยังไม่เปิด ›", "Off ›")) }
     }
     private fun runUpdate(now: Boolean) { Thread { Updater.run(this, now = now, fromUi = true); h.post { tickUpdate() } }.start(); h.postDelayed({ tickUpdate() }, 300) }
     private fun nearLoop() {

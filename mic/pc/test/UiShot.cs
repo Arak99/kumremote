@@ -23,6 +23,22 @@ class UiShot {
     s.Via = "usb"; Pump(3000, 0.5f); Shot("ui_3_receiving_usb_voice.png"); s.Via = "wifi";
     var s2 = new Session(f.Eng, new DummyLink { L = false }) { PhoneId = "p2", PhoneName = "Xiaomi Redmi Note 13", Via = "net", Authed = true, Paused = true };
     f.Eng.Active = s2; Pump(2000, 0.5f); Shot("ui_4_paused_internet.png");
+    // v2.9: ไมค์หลักสลับเอง — ส่งเสียงอยู่ = ไมค์มือถือ, เลิกส่ง 5 วิ = คืนไมค์ปกติ
+    try {
+      var cab = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut);
+      var norm = AudioDevices.NormalMic(null);
+      if (cab == null) Console.WriteLine("INFO automic: no VB-CABLE on this machine");
+      else {
+        f.Eng.Active = s; Pump(2500, 0.5f);
+        Console.WriteLine((AudioDevices.DefaultId(AudioDevices.Capture) == cab.Id ? "PASS" : "FAIL") + " automic: phone sending -> default mic is phone mic");
+        f.Eng.Active = null; Pump(2000, -1);
+        Console.WriteLine((AudioDevices.DefaultId(AudioDevices.Capture) == cab.Id ? "PASS" : "FAIL") + " automic: short drop (2 s) keeps phone mic (no flapping)");
+        Pump(5500, -1);
+        if (norm == null) Console.WriteLine("INFO automic: no other mic on this machine to switch back to");
+        else Console.WriteLine((AudioDevices.DefaultId(AudioDevices.Capture) == norm.Id ? "PASS" : "FAIL") + " automic: stopped -> back to normal mic " + norm.Name);
+        Shot("ui_13_normal_mic_row.png");
+      }
+    } catch (Exception ex) { Console.WriteLine("FAIL automic: " + ex.Message); }
     // กด X → ต้องย่อลงไปซ่อน ไม่ปิดโปรแกรม
     f.Eng.Active = null; Pump(500, -1);
     f.Close(); Pump(1500, -1);

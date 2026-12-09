@@ -75,4 +75,8 @@ class Store(ctx: Context) {
     var askedPermFor: String?
         get() = sp.getString("askedPerm", null)
         set(v) { sp.edit().putString("askedPerm", v).apply() }
+    /** v2.9: ส่งเสียงต่อตอนคุยโทรศัพท์ (ต้องเปิดสวิตช์ในการช่วยเหลือพิเศษด้วย) */
+    var inCall: Boolean
+        get() = sp.getBoolean("inCall", false)
+        set(v) { sp.edit().putBoolean("inCall", v).apply() }
 }

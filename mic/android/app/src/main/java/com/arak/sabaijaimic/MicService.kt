@@ -43,6 +43,8 @@ object MicState {
     @Volatile var privacySensitive = false
     /** v2.7: ต่อคอมไม่ได้นานแล้ว → โหมด "รอคอมกลับมา" (เช็กเบาๆ เป็นระยะ ไม่ใช้ไมค์) */
     @Volatile var waiting = false
+    /** v2.9: กำลังคุยสายอยู่ และส่งเสียงต่อให้คอม (โหมดอัดสายผ่านคอม) */
+    @Volatile var inCall = false
 }
 
 class MicService : Service() {
@@ -81,6 +83,13 @@ class MicService : Service() {
     private var wake: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
     @Volatile private var otherAppMic = false
+    /** ระบบตัดเสียงไมค์ของเราเอง (ได้แต่ความเงียบ) */
+    @Volatile private var selfSilenced = false
+    /** v2.9 ส่งเสียงต่อระหว่างสาย (เช็กทุก 1 วิ) */
+    private var kcAt = 0L; private var kc = false
+    private fun keepCall(): Boolean { val now = System.currentTimeMillis(); if (now - kcAt > 1000) { kcAt = now; kc = CallMic.active(this) }; return kc }
+    /** ไมค์ที่เปิดอยู่เปิดแบบ "ระหว่างสาย" (ไม่ตัดเสียงลำโพง เพื่อให้ได้เสียงคนโทรมาด้วย) */
+    @Volatile private var recCall = false
     @Volatile private var mySession = -1
     private var recCb: Any? = null
 
@@ -131,7 +140,7 @@ class MicService : Service() {
             else PendingIntent.getService(this, rc, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH) else @Suppress("DEPRECATION") Notification.Builder(this)
-        val title = if (MicState.waiting) L.t("PhoneMic: รอคอมกลับมา", "PhoneMic: waiting for the computer") else if (MicState.paused) L.t("พักไว้ — ", "Paused — ") + MicState.pauseWhy.ifEmpty { L.t("แอปอื่นในมือถือใช้ไมค์อยู่", "another app is using the mic") } else if (MicState.muted) L.t("ไมค์ปิดเสียงอยู่", "Mic is muted") else if (MicState.connected) L.t("กำลังส่งเสียงให้คอม", "Sending your voice to the computer") else L.t("PhoneMic: กำลังต่อ…", "PhoneMic: connecting…")
+        val title = if (MicState.inCall && MicState.connected && !MicState.paused && !MicState.muted) L.t("ส่งเสียงให้คอม (ระหว่างคุยสาย)", "Sending to the computer (during the call)") else if (MicState.waiting) L.t("PhoneMic: รอคอมกลับมา", "PhoneMic: waiting for the computer") else if (MicState.paused) L.t("พักไว้ — ", "Paused — ") + MicState.pauseWhy.ifEmpty { L.t("แอปอื่นในมือถือใช้ไมค์อยู่", "another app is using the mic") } else if (MicState.muted) L.t("ไมค์ปิดเสียงอยู่", "Mic is muted") else if (MicState.connected) L.t("กำลังส่งเสียงให้คอม", "Sending your voice to the computer") else L.t("PhoneMic: กำลังต่อ…", "PhoneMic: connecting…")
         b.setSmallIcon(R.drawable.ic_stat_mic).setColor(android.graphics.Color.rgb(15, 159, 110)).setContentTitle(title).setContentText(MicState.status)
             .setOngoing(true).setContentIntent(pi(null, 0))
         if (!MicState.waiting) b.addAction(Notification.Action.Builder(null, if (MicState.muted) L.t("เปิดเสียง", "Unmute") else L.t("ปิดเสียงชั่วคราว", "Mute for now"), pi(ACT_MUTE, 1)).build())
@@ -140,7 +149,7 @@ class MicService : Service() {
     }
     private var lastNote = ""
     private fun notifyNow() {
-        val key = "${MicState.waiting}|${MicState.paused}|${MicState.muted}|${MicState.connected}|${MicState.status}"
+        val key = "${MicState.inCall}|${MicState.waiting}|${MicState.paused}|${MicState.muted}|${MicState.connected}|${MicState.status}"
         if (key == lastNote || !MicState.running) return
         lastNote = key
         getSystemService(NotificationManager::class.java).notify(1, buildNote())
@@ -168,6 +177,8 @@ class MicService : Service() {
             c.clientAudioSessionId != mySession && (Build.VERSION.SDK_INT < 29 || c.clientAudioSource in realSources)
         }
         val silenced = Build.VERSION.SDK_INT >= 29 && cs.any { it.clientAudioSessionId == mySession && it.isClientSilenced }
+        if (silenced != selfSilenced) android.util.Log.i("SBJMIC_CALL", "silenced=$silenced others=$others callMode=$callMode")
+        selfSilenced = silenced
         otherAppMic = others || silenced
         if (otherAppMic) lastConflict = System.currentTimeMillis()
     }
@@ -200,8 +211,11 @@ class MicService : Service() {
     private fun holdMs() = when { conflictStreak <= 1 -> 4000L; conflictStreak == 2 -> 8000L; else -> 15000L }
     private fun someoneElseWantsMic(): Boolean {
         callMode = inCallMode()
-        val c = otherAppMic || callMode
-        if (c) { lastConflict = System.currentTimeMillis(); MicState.pauseWhy = if (callMode) L.t("มีสายโทร หรือแอปคุยเสียงเปิดอยู่", "A call or voice-chat app is active") else L.t("แอปอื่นในมือถือกำลังใช้ไมค์", "Another app is using the mic") }
+        val kcall = callMode && keepCall()
+        MicState.inCall = kcall
+        // v2.9: โหมดส่งเสียงระหว่างสาย → ไม่หลบให้สาย หลบเฉพาะตอน Android ตัดเสียงเราจริงๆ
+        val c = if (kcall) selfSilenced else (otherAppMic || callMode)
+        if (c) { lastConflict = System.currentTimeMillis(); MicState.pauseWhy = if (kcall) L.t("Android ไม่ให้ใช้ไมค์ระหว่างสาย — เช็กสวิตช์ในการช่วยเหลือพิเศษ", "Android blocks the mic during the call — check the Accessibility switch") else if (callMode) L.t("มีสายโทร หรือแอปคุยเสียงเปิดอยู่", "A call or voice-chat app is active") else L.t("แอปอื่นในมือถือกำลังใช้ไมค์", "Another app is using the mic") }
         return c
     }
     private fun enterPause() {
@@ -225,7 +239,9 @@ class MicService : Service() {
         // Android 10 ลงไปทำแบบนั้นไม่ได้ → ใช้ MIC ธรรมดา (ยอมเสียตัวตัดเสียงรบกวน ดีกว่าแย่งไมค์แอปอื่น)
         val clean = store.cleanVoice
         val canShare = Build.VERSION.SDK_INT >= 30
-        val src = if (clean && canShare) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.MIC
+        // v2.9: ระหว่างสาย ใช้ไมค์ดิบ (ตัวตัดเสียงก้องจะลบเสียงคนโทรมาที่ออกลำโพงทิ้ง)
+        recCall = callMode && keepCall()
+        val src = if (clean && canShare && !recCall) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.MIC
         for (r in intArrayOf(48000, 44100)) {
             try {
                 val min = AudioRecord.getMinBufferSize(r, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -236,6 +252,7 @@ class MicService : Service() {
                         .setBufferSizeInBytes(size).setPrivacySensitive(false).build()
                     else AudioRecord(src, r, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size)
                 if (a.state == AudioRecord.STATE_INITIALIZED) {
+                    android.util.Log.i("SBJMIC_CALL", "rec open src=$src inCall=$recCall")
                     MicState.source = src; MicState.privacySensitive = if (canShare) a.isPrivacySensitive else false
                     return Pair(a, r)
                 } else a.release()
@@ -280,7 +297,12 @@ class MicService : Service() {
                 curRec = rec
                 while (!stopping && !MicService.restartRecorder && MicState.connected && !MicState.muted) {
                     // เช็กทุก 20ms ว่ามีแอปอื่นมาขอไมค์ไหม (โหมดสายโทร เช็กทุก 200ms)
-                    if (otherAppMic || callMode || (++n20 % 10 == 0 && inCallMode())) { enterPause(); break }
+                    n20++
+                    val cm = callMode || (n20 % 10 == 0 && inCallMode())
+                    if (cm) callMode = true
+                    if (cm && keepCall()) { MicState.inCall = true; if (!recCall) break; if (selfSilenced) { enterPause(); break } }
+                    else if (otherAppMic || cm) { enterPause(); break }
+                    if (recCall && !cm && n20 % 10 == 0 && !inCallMode()) { callMode = false; MicState.inCall = false; break } // วางสายแล้ว → เปิดไมค์แบบปกติใหม่
                     var got = 0
                     while (got < chunk && !stopping) { val n = rec.read(buf, got, chunk - got); if (n < 0) throw IllegalStateException("read $n"); got += n }
                     if (stopping) break
@@ -433,7 +455,7 @@ class MicService : Service() {
         try { link?.close() } catch (_: Exception) {}
         try { if (Build.VERSION.SDK_INT >= 24) (recCb as? AudioManager.AudioRecordingCallback)?.let { getSystemService(AudioManager::class.java)?.unregisterAudioRecordingCallback(it) } } catch (_: Exception) {}
         try { if (Build.VERSION.SDK_INT >= 31) (modeCb as? AudioManager.OnModeChangedListener)?.let { getSystemService(AudioManager::class.java)?.removeOnModeChangedListener(it) } } catch (_: Exception) {}
-        MicState.paused = false; MicState.waiting = false
+        MicState.paused = false; MicState.waiting = false; MicState.inCall = false
         try { wake?.release() } catch (_: Exception) {}
         try { wifiLock?.release() } catch (_: Exception) {}
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)

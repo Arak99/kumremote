@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_desc">PhoneMic: ให้ส่งเสียงไมค์ไปคอมต่อได้ระหว่างคุยโทรศัพท์ (เปิดลำโพงคุย แล้วอัดเสียงในคอม) · ไม่อ่านหน้าจอ ไม่กดอะไรแทนคุณ · ปิดสวิตช์นี้เมื่อไหร่ PhoneMic จะหลบให้สายโทรเหมือนเดิม</string>
+    <string name="a11y_label">PhoneMic — ส่งเสียงตอนคุยสาย</string>
+</resources>
