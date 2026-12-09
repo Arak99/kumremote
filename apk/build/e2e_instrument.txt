@@ -1,60 +1,35 @@
 
 com.arak.sabaijai.E2ETest:
-Error in a2_extractorReal(com.arak.sabaijai.E2ETest):
-java.lang.AssertionError: หาลิงก์เสียงไม่ได้
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertNotNull(Assert.java:713)
-	at com.arak.sabaijai.E2ETest.a2_extractorReal(E2ETest.kt:75)
-..s_glBindAttribLocation: bind attrib 0 name position
+com.arak.sabaijai.E2ETest:.
+Error in b_geminiReal(com.arak.sabaijai.E2ETest):
+com.arak.sabaijai.Net$Fail: ai 502 {"error":"ai_failed","detail":"no model: gemini-flash-lite-latest 503 thinkingLe
+	at com.arak.sabaijai.Net.ask(Net.kt:41)
+	at com.arak.sabaijai.E2ETest.b_geminiReal(E2ETest.kt:86)
+s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-.
-Error in d_playInAppNoJump(com.arak.sabaijai.E2ETest):
-java.lang.AssertionError: สบายใจต้องเล่นเพลงเองได้: เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.d_playInAppNoJump(E2ETest.kt:124)
-........
+.........
 Error in e_controlInApp(com.arak.sabaijai.E2ETest):
 java.lang.AssertionError
 	at org.junit.Assert.fail(Assert.java:87)
 	at org.junit.Assert.assertTrue(Assert.java:42)
 	at org.junit.Assert.assertTrue(Assert.java:53)
 	at com.arak.sabaijai.E2ETest.e_controlInApp(E2ETest.kt:141)
-.
-Error in g_assistantFreeSpeech(com.arak.sabaijai.E2ETest):
-java.lang.AssertionError: ผู้ช่วยต้องเลือกเพลงแล้วเปิดเอง: เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.g_assistantFreeSpeech(E2ETest.kt:404)
-......
+........
 
-Time: 438.905
-There were 4 failures:
-1) a2_extractorReal(com.arak.sabaijai.E2ETest)
-java.lang.AssertionError: หาลิงก์เสียงไม่ได้
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertNotNull(Assert.java:713)
-	at com.arak.sabaijai.E2ETest.a2_extractorReal(E2ETest.kt:75)
-2) d_playInAppNoJump(com.arak.sabaijai.E2ETest)
-java.lang.AssertionError: สบายใจต้องเล่นเพลงเองได้: เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.d_playInAppNoJump(E2ETest.kt:124)
-3) e_controlInApp(com.arak.sabaijai.E2ETest)
+Time: 458.864
+There were 2 failures:
+1) b_geminiReal(com.arak.sabaijai.E2ETest)
+com.arak.sabaijai.Net$Fail: ai 502 {"error":"ai_failed","detail":"no model: gemini-flash-lite-latest 503 thinkingLe
+	at com.arak.sabaijai.Net.ask(Net.kt:41)
+	at com.arak.sabaijai.E2ETest.b_geminiReal(E2ETest.kt:86)
+2) e_controlInApp(com.arak.sabaijai.E2ETest)
 java.lang.AssertionError
 	at org.junit.Assert.fail(Assert.java:87)
 	at org.junit.Assert.assertTrue(Assert.java:42)
 	at org.junit.Assert.assertTrue(Assert.java:53)
 	at com.arak.sabaijai.E2ETest.e_controlInApp(E2ETest.kt:141)
-4) g_assistantFreeSpeech(com.arak.sabaijai.E2ETest)
-java.lang.AssertionError: ผู้ช่วยต้องเลือกเพลงแล้วเปิดเอง: เปิดใน YouTube Music แทน | เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.g_assistantFreeSpeech(E2ETest.kt:404)
 
 FAILURES!!!
-Tests run: 22,  Failures: 4
+Tests run: 22,  Failures: 2
 
 
