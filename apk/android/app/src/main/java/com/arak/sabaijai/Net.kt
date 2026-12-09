@@ -61,6 +61,14 @@ object Net {
         if (code !in 200..299) throw Fail("pub $code")
         st.appTopic = t; return t
     }
+    /** v2.49 เลือกเพลงตามโทน (ตัวกลาง v0.6 /songs) → {"mood","pick":[…],"songs":[{"t","a"}]} */
+    fun songs(topic: String, want: String, seed: List<String>, cand: List<String>, avoid: List<String>, n: Int, en: Boolean): JSONObject {
+        val body = JSONObject().put("want", want).put("seed", org.json.JSONArray(seed)).put("cand", org.json.JSONArray(cand))
+            .put("avoid", org.json.JSONArray(avoid)).put("n", n).put("lang", if (en) "en" else "th").toString()
+        val (code, txt) = post("${Proto.RELAY}/t/$topic/songs", body, 40000)
+        if (code !in 200..299) throw Fail("songs $code ${txt.take(80)}")
+        return JSONObject(txt)
+    }
 
     /** ค้นเพลงบน YouTube → (videoId, ชื่อ) หรือ null */
     fun search(q: String): Pair<String, String>? {

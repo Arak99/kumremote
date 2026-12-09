@@ -6,8 +6,8 @@ android {
         applicationId = "com.arak.sabaijai"
         minSdk = 24
         targetSdk = 34
-        versionCode = 250
-        versionName = "2.50"
+        versionCode = 251
+        versionName = "2.51"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -38,6 +38,8 @@ dependencies {
     implementation("io.reactivex.rxjava3:rxjava:3.1.9")
     implementation("io.reactivex.rxjava3:rxandroid:3.0.2")
     implementation("androidx.webkit:webkit:1.11.0")
+    // v2.49 เรียกชื่อ "สบายใจ" (ฟังในเครื่อง) — ต้องใช้กุญแจ Picovoice ของ Arak
+    implementation("ai.picovoice:porcupine-android:4.0.2")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

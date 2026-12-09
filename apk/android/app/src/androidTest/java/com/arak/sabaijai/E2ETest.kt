@@ -260,7 +260,7 @@ class E2ETest {
         val a = front()
         Mic.testPcm = silence(0.6) + sp!! + silence(8.0); a.lastHeard = ""; a.lastListen = ""
         a.listenForTest()
-        Thread.sleep(600 + sp.size / 32 + 300L)   // พูดจบแล้ว แต่ยังไม่ครบเงียบ 1.8 วิ
+        Thread.sleep(600 + sp.size / 64L)   // แตะกลางประโยค (ระหว่างพูด) — ต้องส่งทันทีไม่รอเงียบ
         a.tapForTest()
         assertTrue(waitFor(40, "tap done") { a.lastListen.isNotEmpty() && !a.busyForTest })
         log("tap: ${a.lastListen} heard=[${a.lastHeard}]"); Mic.testPcm = null
@@ -299,6 +299,89 @@ class E2ETest {
         // ออกจาก claude.ai → ปิดส่ง
         main { ClaudeUsage.logout() }; st.claudeOn = false; ClaudeUsage.schedule(ctx)
         ClaudeUsage.base = "https://claude.ai"
+    }
+
+    // ---------- v2.49 คุยสด (Gemini Live จริง ผ่านตัวกลางจริง · เสียงพูดไทยจริงที่ทำไว้ก่อนแทนไมค์) ----------
+    private fun pcmLive(name: String): ByteArray? {
+        val f = java.io.File(ctx.getExternalFilesDir(null), name)
+        if (!f.exists()) { log("no $name"); return null }
+        return ByteArray(16000 * 2 * 3) + f.readBytes()   // เงียบ 3 วิก่อน (ระหว่างต่อสาย)
+    }
+    private fun vlog(s: String) = log("$s · state=${VoiceService.state} heard=[${VoiceService.heard}] said=[${VoiceService.said}] end=${VoiceService.lastEnd}")
+
+    @Test fun h1_liveTalkPlaysMusic() {
+        val p = pcmLive("say_play_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ (ทำเสียงจากผู้ช่วยไม่สำเร็จ)", p != null)
+        Player.lastLaunch = ""
+        Store(ctx).topic = topic; Store(ctx).playWith = "app"; Store(ctx).nowWhere = "phone"
+        val a = front()
+        Mic.testPcm = p
+        a.micTapForTest()
+        assertTrue("ต้องเริ่มคุยสด", waitFor(15, "live start") { VoiceService.talking() })
+        assertTrue("ต้องต่อผู้ช่วยได้ (ฟังอยู่)", waitFor(20, "listening") { VoiceService.state == "listening" || VoiceService.heard.isNotEmpty() })
+        shot("app_20_live_listening"); vlog("listening")
+        assertTrue("ผู้ช่วยต้องได้ยินคำพูด", waitFor(30, "heard") { VoiceService.heard.isNotEmpty() }); vlog("heard")
+        // ผู้ช่วยต้องเรียกเปิดเพลงเอง → เล่นในสบายใจ หรือ (เครื่องทดสอบโดน YouTube บล็อก) เปิด YouTube Music แทน
+        val played = waitFor(60, "music") { onMain { Music.playing() } || Player.lastLaunch.startsWith("com.arak.fakemusic") }
+        vlog("music · title=${onMain { Music.title() }} launch=${Player.lastLaunch} botBlocked=${com.arak.sabaijai.yt.Yt.botBlocked}")
+        assertTrue("ผู้ช่วยต้องเปิดเพลงให้", played)
+        assertTrue("ผู้ช่วยต้องพูดตอบ", waitFor(30, "said") { VoiceService.said.isNotEmpty() || VoiceService.state == "speaking" })
+        front(); shot("app_21_live_speaking"); vlog("said")
+        // เงียบแล้วต้องจบเอง (ไม่ค้างฟังตลอด)
+        assertTrue("เงียบแล้วต้องจบการคุยเอง", waitFor(60, "end") { !VoiceService.talking() }); vlog("ended")
+        Thread.sleep(1500); shot("app_22_live_ended")
+        Mic.testPcm = null
+        main { Music.ctl?.pause() }
+    }
+
+    @Test fun h2_livePauseMidSentence() {
+        val p = pcmLive("say_pause_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", p != null)
+        Player.lastLaunch = ""; Store(ctx).mood = ""
+        val a = front()
+        Mic.testPcm = p
+        a.micTapForTest()
+        assertTrue(waitFor(15, "live start") { VoiceService.talking() })
+        // "ขอเพลง" (เงียบ 0.9 วิ) "แนวชิลๆ ฟังสบายๆ ตอนขับรถ" → ต้องได้ยินครบทั้งประโยค ไม่ตัดหลัง "ขอเพลง"
+        assertTrue("ต้องได้ยินครบประโยค", waitFor(40, "heard all") { VoiceService.heard.contains("ชิล") }); vlog("pause heard")
+        assertTrue("ต้องเปิดเพลงตามโทน", waitFor(60, "music2") { onMain { Music.playing() } || Player.lastLaunch.startsWith("com.arak.fakemusic") })
+        vlog("pause music · mood=${Store(ctx).mood}")
+        assertTrue("ต้องจำโทนที่ขอ", Store(ctx).mood.isNotEmpty())
+        ins.runOnMainSync { a.micTapForTest() }   // แตะไมค์ระหว่างคุย = หยุดทันที
+        assertTrue("แตะไมค์แล้วต้องหยุดคุย", waitFor(10, "stopped") { !VoiceService.talking() }); vlog("pause stopped")
+        Mic.testPcm = null
+        main { Music.ctl?.pause() }
+    }
+
+    @Test fun h3_readyModeAndGreeting() {
+        val s = Store(ctx)
+        s.topic = topic; s.buttons = true; s.greet = true
+        VoiceService.sync(ctx)
+        assertTrue("บริการเบื้องหลังต้องเปิดอยู่", waitFor(10, "ready") { VoiceService.state == "ready" && VoiceService.canTalk() })
+        sh("cmd statusbar expand-notifications"); shot("app_23_ready_notification"); sh("cmd statusbar collapse")
+        // จำลองบลูทูธรถเชื่อม → ผู้ช่วยต้องทักก่อน (เสียง) แล้วรอฟัง
+        Mic.testPcm = ByteArray(16000 * 2)   // ไมค์เงียบ
+        main { VoiceService.me!!.greetSoon() }
+        assertTrue("ต้องเริ่มคุยเอง", waitFor(30, "greet start") { VoiceService.talking() })
+        assertTrue("ผู้ช่วยต้องทัก", waitFor(40, "greet said") { VoiceService.said.isNotEmpty() }); vlog("greet")
+        assertTrue("ไม่มีใครตอบ ต้องจบเองแล้วกลับไปพร้อมฟัง", waitFor(60, "back to ready") { VoiceService.state == "ready" }); vlog("greet end")
+        // ปุ่ม "ปิดการฟัง" บนแจ้งเตือน = ปิดบริการ + ปิดตัวเลือกที่ทำให้ฟังเบื้องหลัง
+        VoiceService.send(ctx, VoiceService.OFF)
+        assertTrue("ปิดแล้วต้องหยุดบริการ", waitFor(10, "off") { VoiceService.me == null && VoiceService.state == "off" })
+        assertTrue(!s.buttons && !s.greet && !s.ready)
+        Mic.testPcm = null
+    }
+
+    // มารยาทไมค์: แอปอื่นใช้ไมค์อยู่ → สบายใจไม่แย่ง บอกเหตุผลแทน
+    @Test fun h4_yieldsMicToOtherApps() {
+        Store(ctx).topic = topic
+        val other = try { android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, 16000).also { it.startRecording() } } catch (e: Exception) { null }
+        org.junit.Assume.assumeTrue("เครื่องจำลองไม่มีไมค์", other != null && other.recordingState == android.media.AudioRecord.RECORDSTATE_RECORDING)
+        front()
+        Mic.testPcm = null
+        VoiceService.send(ctx, VoiceService.TALK)
+        assertTrue("ต้องไม่เริ่มคุยตอนแอปอื่นใช้ไมค์", waitFor(10, "refused") { VoiceService.lastEnd.contains("แอปอื่นใช้ไมค์") })
+        vlog("yield"); shot("app_24_mic_busy")
+        other!!.stop(); other.release()
+        assertTrue(!VoiceService.talking() && !Mic.running())
     }
 
     @Test fun f_playAndControlOnPc() {

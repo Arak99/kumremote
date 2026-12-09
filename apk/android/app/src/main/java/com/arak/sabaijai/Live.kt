@@ -1,0 +1,235 @@
+// Sabaijai v2.49 — คุยสดกับผู้ช่วย (Gemini Live ผ่านตัวกลางสบายใจ v0.6: /t/<topic>/live — กุญแจอยู่ในตัวกลาง)
+// ฟังจนพูดจบจริง (Gemini ดูช่วงเงียบเอง) · ตอบเป็นเสียง · เรียกเครื่องมือเอง (เปิดเพลง/คุมเพลง/คอมร้าน) · พูดแทรกได้
+package com.arak.sabaijai
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import android.util.Base64
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+
+class Live(private val ctx: Context, private val topic: String, private val cb: Cb) {
+    interface Cb {
+        /** connecting | listening | thinking | speaking */
+        fun onState(s: String)
+        fun onHeard(text: String)
+        fun onSaid(text: String)
+        /** เครื่องมือ: ทำแล้วเรียก reply(ผล) — เรียกจากเธรดไหนก็ได้ */
+        fun onTool(name: String, args: JSONObject, reply: (JSONObject) -> Unit)
+        /** จบ: bye (ผู้ใช้บอกพอ) | idle (เงียบนาน) | stopped (กดหยุด) | error:<เหตุผลภาษาคน> */
+        fun onEnd(why: String)
+    }
+    companion object {
+        val MODELS = listOf("gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-preview-12-2025")
+        private const val OUT_RATE = 24000
+        /** เงียบ (ไม่มีใครพูด) นานเท่านี้หลังผู้ช่วยพูดจบ = จบการคุย */
+        const val IDLE_MS = 12_000L
+        private val http by lazy { OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).build() }
+        fun log(s: String) = android.util.Log.i("SBJ_LIVE", s)
+    }
+
+    private val store = Store(ctx)
+    @Volatile private var ws: WebSocket? = null
+    @Volatile private var ready = false
+    @Volatile var ended = false; private set
+    @Volatile private var state = ""
+    @Volatile private var lastVoiceAt = System.currentTimeMillis()
+    @Volatile private var modelBusy = false        // ผู้ช่วยกำลังคิด/พูด (ยังไม่ turnComplete)
+    @Volatile private var byeAfterSpeak = false
+    private var heard = StringBuilder(); private var said = StringBuilder()
+    /** นับประโยคที่ผู้ใช้พูด (ใช้กันสั่งรีสตาร์ท/ปิดคอม โดยยังไม่ได้ยืนยัน) */
+    @Volatile var utterances = 0; private set
+    private var models = MODELS.toMutableList()
+    /** พูดแทรกได้ระหว่างผู้ช่วยพูด (เปิด = ส่งไมค์ตลอด) — ปิดไว้กันเสียงลำโพงรถย้อนเข้าไมค์ */
+    var bargeIn = false
+    /** ข้อความเริ่มต้นที่ส่งให้ผู้ช่วยทันทีที่ต่อติด (เช่น ทักตอนขึ้นรถ) */
+    var opening: String? = null
+
+    // ---------- เสียงออก ----------
+    private val q = LinkedBlockingQueue<ByteArray>()
+    @Volatile private var written = 0L
+    private var track: AudioTrack? = null
+    private var player: Thread? = null
+
+    private fun speaking(): Boolean {
+        val t = track ?: return false
+        return q.isNotEmpty() || (try { t.playbackHeadPosition.toLong() and 0xffffffffL } catch (_: Exception) { written }) < written - 240
+    }
+
+    fun start() {
+        val m = store.liveModel
+        if (m.isNotEmpty()) { models.remove(m); models.add(0, m) }
+        set("connecting")
+        startTrack()
+        connect()
+        watchdog()
+    }
+
+    private fun set(s: String) { if (s != state) { state = s; cb.onState(s) } }
+
+    private fun startTrack() {
+        val min = AudioTrack.getMinBufferSize(OUT_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        val t = AudioTrack.Builder()
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setAudioFormat(AudioFormat.Builder().setSampleRate(OUT_RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
+            .setBufferSizeInBytes(maxOf(min, OUT_RATE)).setTransferMode(AudioTrack.MODE_STREAM).build()
+        t.play(); track = t; written = 0
+        player = Thread {
+            while (!ended) {
+                val b = try { q.poll(200, TimeUnit.MILLISECONDS) } catch (_: InterruptedException) { null } ?: continue
+                try { t.write(b, 0, b.size); written += b.size / 2 } catch (_: Exception) {}
+            }
+        }.apply { name = "sbj-live-out"; start() }
+    }
+    /** ผู้ใช้พูดแทรก → หยุดเสียงผู้ช่วยทันที */
+    private fun flushOut() {
+        q.clear(); val t = track ?: return
+        try { t.pause(); t.flush(); t.play() } catch (_: Exception) {}
+        written = 0
+    }
+
+    // ---------- สาย ----------
+    private fun connect() {
+        if (ended) return
+        val model = models.firstOrNull() ?: return end("error:" + L.t("คุยสดใช้ไม่ได้ตอนนี้ (ไม่มีรุ่นที่ใช้ได้)", "Live chat isn't available right now"))
+        ready = false
+        log("connect $model")
+        ws = http.newWebSocket(Request.Builder().url(Proto.RELAY.replace("https://", "wss://") + "/t/$topic/live").build(), object : WebSocketListener() {
+            override fun onOpen(w: WebSocket, r: Response) { w.send(setup(model).toString()) }
+            override fun onMessage(w: WebSocket, text: String) { if (w === ws) handle(text, model) }
+            override fun onMessage(w: WebSocket, bytes: okio.ByteString) { if (w === ws) handle(bytes.utf8(), model) }
+            override fun onFailure(w: WebSocket, t: Throwable, r: Response?) {
+                if (w !== ws || ended) return
+                val code = r?.code ?: 0
+                log("failure $code $t")
+                when {
+                    code == 429 -> end("error:" + L.t("ใช้คุยสดถี่เกินไป รอสักครู่แล้วลองใหม่", "Too many live chats — wait a moment"))
+                    code == 403 -> end("error:" + L.t("ยังไม่ได้เชื่อมคอมร้าน (ตั้งค่า › คอมร้าน)", "Shop PC not linked (Settings › Shop PC)"))
+                    !ready && code == 0 && models.size > 1 && t is java.io.EOFException -> { models.removeAt(0); connect() }
+                    else -> end("error:" + if (ready) L.t("สายหลุด — เช็กเน็ตแล้วเรียกใหม่", "Connection dropped — check the internet") else L.t("ต่อผู้ช่วยไม่ได้ — เช็กเน็ต", "Can't reach the assistant — check the internet"))
+                }
+            }
+            override fun onClosed(w: WebSocket, code: Int, reason: String) {
+                if (w !== ws || ended) return
+                log("closed $code $reason")
+                if (!ready && models.size > 1) { models.removeAt(0); connect(); return }   // รุ่นนี้ใช้ไม่ได้ → รุ่นถัดไป
+                end(if (ready) "error:" + L.t("ผู้ช่วยวางสาย ($code)", "The assistant hung up ($code)") else "error:" + L.t("คุยสดใช้ไม่ได้ตอนนี้: ", "Live chat unavailable: ") + reason.take(80))
+            }
+        })
+    }
+
+    private fun setup(model: String): JSONObject {
+        val en = store.lang == "en"
+        val male = store.voice != "f"
+        val gen = JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
+            .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", if (male) "Puck" else "Kore"))))
+        val vad = JSONObject().put("automaticActivityDetection", JSONObject()
+            .put("silenceDurationMs", 1200).put("prefixPaddingMs", 200).put("endOfSpeechSensitivity", "END_SENSITIVITY_LOW"))
+        return JSONObject().put("setup", JSONObject()
+            .put("model", "models/$model")
+            .put("generationConfig", gen)
+            .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", Brain.system(en, male, store)))))
+            .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", Brain.tools())))
+            .put("realtimeInputConfig", vad)
+            .put("inputAudioTranscription", JSONObject())
+            .put("outputAudioTranscription", JSONObject()))
+    }
+
+    private fun handle(text: String, model: String) {
+        val j = try { JSONObject(text) } catch (_: Exception) { return }
+        if (j.has("setupComplete")) {
+            ready = true; store.liveModel = model; log("ready $model")
+            lastVoiceAt = System.currentTimeMillis()
+            val o = opening
+            if (o != null) { modelBusy = true; set("thinking"); sendText(o) } else set("listening")
+            Mic.sink = { frame -> onMic(frame) }
+            return
+        }
+        j.optJSONObject("serverContent")?.let { sc ->
+            sc.optJSONObject("inputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let {
+                if (heard.isEmpty()) utterances++
+                heard.append(it); lastVoiceAt = System.currentTimeMillis(); cb.onHeard(heard.toString().trim())
+                if (!speaking()) set("thinking")
+            }
+            sc.optJSONObject("outputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let { said.append(it); cb.onSaid(said.toString().trim()) }
+            sc.optJSONObject("modelTurn")?.optJSONArray("parts")?.let { ps ->
+                for (i in 0 until ps.length()) {
+                    val d = ps.getJSONObject(i).optJSONObject("inlineData")?.optString("data") ?: continue
+                    if (d.isEmpty()) continue
+                    modelBusy = true
+                    q.add(Base64.decode(d, Base64.DEFAULT)); set("speaking")
+                }
+            }
+            if (sc.optBoolean("interrupted")) { flushOut(); log("interrupted"); set("listening") }
+            if (sc.optBoolean("turnComplete")) { modelBusy = false; lastVoiceAt = System.currentTimeMillis(); heard.clear(); said.clear() }
+        }
+        j.optJSONObject("toolCall")?.optJSONArray("functionCalls")?.let { calls ->
+            modelBusy = true; set("thinking")
+            for (i in 0 until calls.length()) {
+                val c = calls.getJSONObject(i)
+                val id = c.optString("id"); val name = c.optString("name"); val args = c.optJSONObject("args") ?: JSONObject()
+                log("tool $name $args")
+                if (name == "end_conversation") { byeAfterSpeak = true; reply(id, name, JSONObject().put("ok", true)); continue }
+                cb.onTool(name, args) { res -> reply(id, name, res) }
+            }
+        }
+        if (j.has("goAway")) { log("goAway"); byeAfterSpeak = true }
+    }
+    private fun reply(id: String, name: String, res: JSONObject) {
+        log("reply $name $res")
+        ws?.send(JSONObject().put("toolResponse", JSONObject().put("functionResponses", JSONArray().put(JSONObject().put("id", id).put("name", name).put("response", res)))).toString())
+    }
+    /** ส่งข้อความ (เช่น บริบทตอนขึ้นรถ) ให้ผู้ช่วยเหมือนผู้ใช้พิมพ์ */
+    fun sendText(s: String) { ws?.send(JSONObject().put("realtimeInput", JSONObject().put("text", s)).toString()) }
+
+    private val bytes = ByteArray(Mic.FRAME * 2)
+    private fun onMic(frame: ShortArray) {
+        if (!ready || ended) return
+        val talking = speaking()
+        if (talking && !bargeIn) return            // ผู้ช่วยกำลังพูด: ไม่ส่งไมค์ (กันเสียงตัวเองย้อนเข้าไป)
+        for (i in frame.indices) { val v = frame[i].toInt(); bytes[i * 2] = (v and 0xff).toByte(); bytes[i * 2 + 1] = (v shr 8).toByte() }
+        ws?.send(JSONObject().put("realtimeInput", JSONObject().put("audio", JSONObject()
+            .put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)).put("mimeType", "audio/pcm;rate=16000"))).toString())
+    }
+
+    /** ตรวจทุก 300 มิลลิวินาที: พูดจบแล้วกลับไป "ฟังอยู่", เงียบนาน = จบ, บอกลาแล้วพูดจบ = จบ */
+    private fun watchdog() {
+        Thread {
+            var wasSpeaking = false
+            while (!ended) {
+                Thread.sleep(300)
+                if (!ready) continue
+                val sp = speaking()
+                if (wasSpeaking && !sp) { lastVoiceAt = System.currentTimeMillis(); if (!modelBusy) set("listening") }
+                if (!sp && !modelBusy && state == "speaking") set("listening")
+                wasSpeaking = sp
+                if (byeAfterSpeak && !sp && System.currentTimeMillis() - lastVoiceAt > 700) { end("bye"); break }
+                if (!sp && !modelBusy && System.currentTimeMillis() - lastVoiceAt > IDLE_MS) { end("idle"); break }
+            }
+        }.apply { name = "sbj-live-watch"; isDaemon = true; start() }
+    }
+
+    fun stop() = end("stopped")
+
+    @Synchronized private fun end(why: String) {
+        if (ended) return
+        ended = true; log("end $why")
+        if (Mic.sink != null) Mic.sink = null
+        try { ws?.close(1000, "bye") } catch (_: Exception) {}
+        ws = null
+        // ปล่อยให้เสียงที่ค้างพูดจบก่อน (บอกลา) แล้วค่อยปิดลำโพง
+        val t = track; track = null
+        Thread { try { if (why == "bye") Thread.sleep(400); t?.stop(); t?.release() } catch (_: Exception) {} }.start()
+        q.clear()
+        cb.onEnd(why)
+    }
+}

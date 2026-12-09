@@ -34,6 +34,44 @@ class Store(ctx: Context) {
     var claudeErr: String get() = s("claudeErr", ""); set(v) = put("claudeErr", v)
     var claudeTry: Long get() = sp.getLong("claudeTry", 0); set(v) = sp.edit().putLong("claudeTry", v).apply()
     var claudeSent: Long get() = sp.getLong("claudeSent", 0); set(v) = sp.edit().putLong("claudeSent", v).apply()
+    // ---------- v2.49 ผู้ช่วยคุยสด ----------
+    private fun b(k: String, d: Boolean) = sp.getBoolean(k, d)
+    private fun pb(k: String, v: Boolean) = sp.edit().putBoolean(k, v).apply()
+    /** เสียงผู้ช่วย: m = ผู้ชาย (ครับ) · f = ผู้หญิง (ค่ะ) */
+    var voice: String get() = s("voice", "m"); set(v) = put("voice", v)
+    /** แตะไมค์ = สั่งสั้นๆ (แอปอัดเสียงเอง ไม่คุยสด — ประหยัดโควตา) แทนคุยกับผู้ช่วย */
+    var simpleMic: Boolean get() = b("simpleMic", false); set(v) = pb("simpleMic", v)
+    /** บริการเบื้องหลังต้องเปิดไหม (เรียกชื่อ / ปุ่มหูฟัง / ทักเมื่อขึ้นรถ อย่างใดอย่างหนึ่งเปิดอยู่) */
+    val ready: Boolean get() = (wake && pvKey.isNotEmpty()) || buttons || greet
+    /** ทักเองเมื่อบลูทูธรถเชื่อม */
+    var greet: Boolean get() = b("greet", false); set(v) = pb("greet", v)
+    /** ระหว่างคุย เพลงที่เล่นอยู่: duck = หรี่ · pause = หยุดชั่วคราว */
+    var duck: String get() = s("duck", "duck"); set(v) = put("duck", v)
+    /** เรียกชื่อ "สบายใจ": กุญแจ Picovoice ของ Arak + เปิด/ปิด */
+    var pvKey: String get() = s("pvKey", ""); set(v) = put("pvKey", v)
+    var wake: Boolean get() = b("wake", false); set(v) = pb("wake", v)
+    /** คำเรียก: plain = "สบายใจ" · hey = "เฮ้ สบายใจ" (กันเด้งเองจากคำว่า "ไม่สบายใจ") · wakeBuilt = คำที่สร้างไฟล์ไว้แล้ว */
+    var wakeWord: String get() = s("wakeWord", "plain"); set(v) = put("wakeWord", v)
+    var wakeBuilt: String get() = s("wakeBuilt", ""); set(v) = put("wakeBuilt", v)
+    /** ผลทดลองคำเรียก (ขั้น 1.5): เริ่มนับเมื่อ, ฟังมานาน (มิลลิวินาที), เรียกติด, เด้งเอง (ไม่มีใครพูดต่อ), หลบให้แอปอื่น, แบต */
+    var trialFrom: Long get() = sp.getLong("trialFrom", 0); set(v) = sp.edit().putLong("trialFrom", v).apply()
+    var trialListenMs: Long get() = sp.getLong("trialListenMs", 0); set(v) = sp.edit().putLong("trialListenMs", v).apply()
+    var trialHits: Int get() = sp.getInt("trialHits", 0); set(v) = sp.edit().putInt("trialHits", v).apply()
+    var trialFalse: Int get() = sp.getInt("trialFalse", 0); set(v) = sp.edit().putInt("trialFalse", v).apply()
+    var trialYield: Int get() = sp.getInt("trialYield", 0); set(v) = sp.edit().putInt("trialYield", v).apply()
+    /** แบตที่ลดระหว่างฟัง (จอดับ ไม่ชาร์จ): รวม % และรวมเวลา */
+    var trialBattPct: Float get() = sp.getFloat("trialBattPct", 0f); set(v) = sp.edit().putFloat("trialBattPct", v).apply()
+    var trialBattMs: Long get() = sp.getLong("trialBattMs", 0); set(v) = sp.edit().putLong("trialBattMs", v).apply()
+    /** ปุ่มเล่น/หยุด 2 ครั้ง = เรียกคุย (ทางเสริม) */
+    var buttons: Boolean get() = b("buttons", false); set(v) = pb("buttons", v)
+    /** รุ่น Gemini Live ที่ใช้ได้ล่าสุด (ลองตัวนี้ก่อน) */
+    var liveModel: String get() = s("liveModel", ""); set(v) = put("liveModel", v)
+    /** เพลงที่กดข้ามเร็ว (ไม่เปิดแนวนั้นซ้ำ) — "ชื่อ - ศิลปิน" ล่าสุด 30 เพลง */
+    var skips: List<String> get() = s("skips", "").split('\n').filter { it.isNotBlank() }; set(v) = put("skips", v.takeLast(30).joinToString("\n"))
+    /** โทนเพลงที่ขอล่าสุด (เพลงถัดไปอยู่แนวนี้) */
+    var mood: String get() = s("mood", ""); set(v) = put("mood", v)
+    /** ทักตอนขึ้นรถครั้งล่าสุด (ไม่ทักถี่เกิน 30 นาที) */
+    var greetAt: Long get() = sp.getLong("greetAt", 0); set(v) = sp.edit().putLong("greetAt", v).apply()
 
     /** ขอสิทธิ์แจ้งเตือนไปแล้วหรือยัง (ถามครั้งเดียว) */
     var askedNotif: Boolean get() = sp.getBoolean("askedNotif", false); set(v) = sp.edit().putBoolean("askedNotif", v).apply()

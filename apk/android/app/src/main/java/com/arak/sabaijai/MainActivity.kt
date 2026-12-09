@@ -37,7 +37,7 @@ class MainActivity : Activity() {
         /** ใช้ในชุดทดสอบเท่านั้น */
         @Volatile var current: MainActivity? = null
         const val APP = "Sabaijai"
-        private const val RQ_MIC = 11; private const val RQ_NOTIF = 12
+        private const val RQ_MIC = 11; private const val RQ_NOTIF = 12; private const val RQ_BT = 14; private const val RQ_MIC_READY = 16
     }
     // ---------- ใช้ในชุดทดสอบ ----------
     fun runForTest(text: String) = h.post { run(text, false) }
@@ -49,6 +49,8 @@ class MainActivity : Activity() {
     /** ชุดทดสอบใช้ตัวฟังเสียงปลอม (ตัดไมค์ทุก 2 วิแบบของ Google) — บท เช่น "T,T,T,R:เบาลง" */
     fun listenForTest() = h.post { startListening() }
     fun tapForTest() = h.post { micBtn.performClick() }
+    /** v2.51 ชุดทดสอบ: แตะไมค์ (คุยสด) */
+    fun micTapForTest() = h.post { micTap() }
     @Volatile var lastHeard = ""; @Volatile var lastListen = ""
     @Volatile var logDraws = false
     val drawLog: MutableList<Int> = java.util.Collections.synchronizedList(mutableListOf())
@@ -176,7 +178,7 @@ class MainActivity : Activity() {
         hero.addView(linkT, lp())
         micBtn = MicButton(this).apply {
             layoutParams = LinearLayout.LayoutParams(dp(112), dp(112)).apply { topMargin = dp(4) }; isClickable = true
-            setOnClickListener { if (wantListen) lsn?.finish() else startListening() }
+            setOnClickListener { micTap() }
         }
         hero.addView(micBtn)
         statusT = one(tv("", 18f, Color.WHITE, 600)).apply { gravity = Gravity.CENTER }
@@ -241,6 +243,35 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER; minWidth = dp(64); minHeight = dp(42); background = rounded(Ui.accent, 10); setOnClickListener { sendTyped() }
         })
         root.addView(typeRow)
+
+        // v2.49 ผู้ช่วยเสียง (ตอนขับรถ)
+        root.addView(section(t("ผู้ช่วยเสียง (ตอนขับรถ)", "Voice assistant (driving)")))
+        val va = card()
+        fun seg2(label: String, opts: List<Pair<String, String>>, cur: String, pick: (String) -> Unit) = row().apply {
+            minimumHeight = dp(54); setPadding(dp(14), 0, dp(8), 0)
+            addView(one(tv(label, 14f)), flex()); addView(segmented(opts, cur, pick))
+        }
+        val onOff = listOf("on" to t("เปิด", "On"), "off" to t("ปิด", "Off"))
+        va.addView(seg2(t("เรียก “สบายใจ” (ฟังตลอด)", "Say “Sabaijai” (always listening)"), onOff, if (store.wake && store.pvKey.isNotEmpty()) "on" else "off") { setWake(it == "on") })
+        va.addView(divider())
+        va.addView(seg2(t("คำเรียก", "Wake word"), listOf("plain" to t("สบายใจ", "Sabaijai"), "hey" to t("เฮ้ สบายใจ", "Hey Sabaijai")), store.wakeWord) { store.wakeWord = it; if (store.wake) setWake(true) else rebuild() })
+        va.addView(divider())
+        va.addView(row().apply {
+            setOnClickListener { wakeDialog() }
+            addView(one(tv(t("ตั้งค่า + ผลทดลองคำเรียก", "Setup + wake-word results"), 14f)), flex())
+            addView(one(tv(wakeLabel(), 13f, Ui.accent, 500)).apply { setPadding(dp(10), 0, 0, 0) })
+        })
+        va.addView(divider())
+        va.addView(seg2(t("ปุ่มหูฟัง/พวงมาลัย (กด 2 ครั้ง)", "Headset/wheel button (press twice)"), onOff, if (store.buttons) "on" else "off") { setButtons(it == "on") })
+        va.addView(divider())
+        va.addView(seg2(t("ทักเองเมื่อขึ้นรถ (บลูทูธรถ)", "Greet me in the car (Bluetooth)"), onOff, if (store.greet && btOk()) "on" else "off") { setGreet(it == "on") })
+        va.addView(divider())
+        va.addView(seg2(t("แตะไมค์ =", "Mic tap ="), listOf("live" to t("คุยกับผู้ช่วย", "Talk"), "simple" to t("สั่งสั้นๆ", "Quick command")), if (store.simpleMic) "simple" else "live") { store.simpleMic = it == "simple"; rebuild() })
+        va.addView(divider())
+        va.addView(seg2(t("เสียงผู้ช่วย", "Assistant voice"), listOf("m" to t("ผู้ชาย", "Male"), "f" to t("ผู้หญิง", "Female")), store.voice) { store.voice = it; rebuild() })
+        va.addView(divider())
+        va.addView(seg2(t("ระหว่างคุย เพลง", "Music while talking"), listOf("duck" to t("หรี่", "Lower"), "pause" to t("หยุดก่อน", "Pause")), store.duck) { store.duck = it; rebuild() })
+        root.addView(va)
 
         // v2.50 จอใช้ Claude บนบอร์ด
         root.addView(section(t("จอใช้ Claude บนบอร์ด", "Claude usage on the board")))
@@ -419,12 +450,131 @@ class MainActivity : Activity() {
         super.onResume(); visible = true; current = this
         if (look() != builtWith) build()
         h.removeCallbacks(nowLoop); h.post(nowLoop)
+        VoiceService.ui = { voiceChanged() }; voiceChanged()
         checkUpdate()
         if (store.claudeOn && ClaudeUsage.loggedIn() && System.currentTimeMillis() - store.claudeTry > 4 * 60_000L) bg { ClaudeUsage.update(this); ClaudeUsage.schedule(this); h.post { paintClaude() } }
         if (waitInstallPerm) { waitInstallPerm = false; apkReady?.let { install(it) } }
     }
-    override fun onPause() { super.onPause(); visible = false; if (wantListen) stopListening() }
+    override fun onPause() { super.onPause(); visible = false; VoiceService.ui = null; if (wantListen) stopListening() }
     override fun onDestroy() { super.onDestroy(); tts?.shutdown(); tts = null; if (current === this) current = null }
+
+    // ================= v2.49 คุยสด =================
+    /** แตะไมค์: เชื่อมคอมร้านแล้ว = คุยสดกับผู้ช่วย · ยังไม่เชื่อม = ฟังคำสั่งแบบเดิม · ระหว่างคุย/ฟัง = หยุด */
+    private fun micTap() {
+        if (VoiceService.talking()) { VoiceService.send(this, VoiceService.STOP_TALK); return }
+        if (wantListen) { lsn?.finish(); return }   // แบบเดิม: แตะ = ส่งที่พูดไปเลย
+        if (busy || store.simpleMic) { startListening(); return }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            pendingListen = true; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), RQ_MIC); return
+        }
+        stopSpeaking(); askNotifOnce()
+        liveTried = true
+        show(t("กำลังเรียกผู้ช่วย…", "Calling the assistant…"), t("แตะไมค์อีกครั้งเพื่อหยุด", "Tap the mic again to stop"))
+        listening = true; paint()
+        if (!VoiceService.send(this, VoiceService.TALK)) { listening = false; show(t("เปิดผู้ช่วยไม่ได้", "Couldn't start the assistant"), t("ใช้แบบเดิมแทน — แตะไมค์แล้วพูดคำสั่ง", "Using the simple mode — tap the mic and speak"), true); startListening() }
+    }
+    private var liveTried = false; private var lastVState = ""
+    /** บริการผู้ช่วยเปลี่ยนสถานะ → โชว์บนการ์ดใหญ่ */
+    private fun voiceChanged() {
+        if (!::statusT.isInitialized) return
+        val v = VoiceService.state
+        val was = lastVState; lastVState = v
+        when (v) {
+            "connecting" -> show(t("กำลังเรียกผู้ช่วย…", "Calling the assistant…"), t("แตะไมค์อีกครั้งเพื่อหยุด", "Tap the mic again to stop"))
+            "listening" -> show(t("🎤 ฟังอยู่ — พูดได้เลย", "🎤 Listening — go ahead"), VoiceService.heard.ifEmpty { t("พูดเว้นจังหวะได้ · พูด “พอแล้ว” หรือแตะไมค์เพื่อจบ", "Take your time · say “that's all” or tap the mic to end") })
+            "thinking" -> show(t("กำลังคิด…", "Thinking…"), VoiceService.heard.let { if (it.isEmpty()) "" else "“$it”" })
+            "speaking" -> show(t("🔊 สบายใจ", "🔊 Sabaijai"), VoiceService.said)
+            else -> if (liveTried || was in listOf("connecting", "listening", "thinking", "speaking")) {
+                liveTried = false
+                val e = VoiceService.lastEnd
+                if (e.startsWith("error:")) {
+                    // คุยสดไม่ได้ (เช่น เน็ต/โควตา) → ใช้แบบเดิมให้เลย ไม่ต้องกดใหม่
+                    show(t("คุยสดไม่ได้ตอนนี้", "Live chat unavailable"), e.removePrefix("error:"), true)
+                    if (was == "connecting" && visible) h.postDelayed({ if (!VoiceService.talking()) { startListening() } }, 1500)
+                } else { idleText(); paint() }
+            }
+        }
+        listening = VoiceService.talking() || wantListen
+        paint()
+        if (VoiceService.talking()) { h.removeCallbacks(levelLoop); h.post(levelLoop) }
+    }
+    private val levelLoop = object : Runnable { override fun run() { if (VoiceService.talking() && ::micBtn.isInitialized) { micBtn.level = if (VoiceService.state == "speaking") 0.35f else Mic.level; h.postDelayed(this, 80) } else if (::micBtn.isInitialized && !wantListen) micBtn.level = 0f } }
+
+    /** ทุกอย่างที่ต้องใช้บริการเบื้องหลัง: ต้องเชื่อมคอมร้าน + อนุญาตไมค์ก่อน → false = ยังไม่พร้อม (ขอให้แล้ว) */
+    private fun needBasics(rq: Int): Boolean {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), rq); return false }
+        askNotifOnce(); return true
+    }
+    /** เรียก "สบายใจ" (ทางหลัก) เปิด/ปิด — เปิด = สร้างคำเรียกด้วยกุญแจ Picovoice ของ Arak แล้วเริ่มฟัง */
+    private fun setWake(on: Boolean) {
+        if (!on) { store.wake = false; VoiceService.sync(this); rebuild(); return }
+        if (!needBasics(RQ_MIC_READY)) return
+        if (store.pvKey.isEmpty()) { wakeDialog(); return }
+        show(t("กำลังเตรียมคำเรียก…", "Preparing the wake word…"), t("ครั้งแรกใช้เวลาสักครู่", "Takes a moment the first time"))
+        bg {
+            val err = Wake.train(this) ?: if (Wake.start(this).also { Wake.stop() }) null else Wake.lastError
+            h.post {
+                if (err != null) { store.wake = false; show(t("เรียกชื่อยังใช้ไม่ได้", "Wake word not ready"), err, true); rebuild(); return@post }
+                store.wake = true; VoiceService.sync(this); batteryOnce(); rebuild()
+                val w = if (store.wakeWord == "hey") t("เฮ้ สบายใจ", "Hey Sabaijai") else t("สบายใจ", "Sabaijai")
+                show(t("พูด “$w” ได้เลย ✓", "Just say “$w” ✓"), t("จุดเขียวไมค์ของ Android จะขึ้นตลอด · แอปอื่นใช้ไมค์ = สบายใจหลบให้เอง", "Android's green mic dot stays on · other apps using the mic always come first"))
+            }
+        }
+    }
+    private fun setButtons(on: Boolean) {
+        if (on && !needBasics(RQ_MIC_READY)) return
+        store.buttons = on; VoiceService.sync(this); rebuild()
+        if (on) Toast.makeText(this, t("ใช้กับเพลงที่สบายใจเล่นเอง: กดเล่น/หยุด 2 ครั้งเร็วๆ = เรียกคุย", "Works with music Sabaijai plays: press play/pause twice quickly to talk"), Toast.LENGTH_LONG).show()
+    }
+    /** ขอให้ Android ไม่ปิดสบายใจตอนจอดับ (ถามครั้งเดียว) */
+    private fun batteryOnce() {
+        val pm = getSystemService(POWER_SERVICE) as android.os.PowerManager
+        if (Build.VERSION.SDK_INT >= 23 && !pm.isIgnoringBatteryOptimizations(packageName) && !getSharedPreferences("sabaijai", MODE_PRIVATE).getBoolean("askedBatt", false)) {
+            getSharedPreferences("sabaijai", MODE_PRIVATE).edit().putBoolean("askedBatt", true).apply()
+            try { @Suppress("BatteryLife") startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } catch (_: Exception) {}
+        }
+    }
+    private fun btOk() = Build.VERSION.SDK_INT < 31 || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+    private fun setGreet(on: Boolean) {
+        if (on && !needBasics(RQ_MIC_READY)) return
+        if (on && !btOk()) { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), RQ_BT); return }
+        store.greet = on; VoiceService.sync(this); rebuild()
+    }
+
+    // ---------- เรียกชื่อ "สบายใจ" ----------
+    private fun wakeLabel() = when {
+        store.pvKey.isEmpty() -> t("ตั้งค่าครั้งเดียว ›", "Set up once ›")
+        store.trialFrom == 0L -> t("ยังไม่มีผล ›", "No results yet ›")
+        else -> t("ติด ${store.trialHits} · เด้งเอง ${store.trialFalse} ›", "${store.trialHits} calls · ${store.trialFalse} false ›")
+    }
+    private fun trialText(): String {
+        if (store.trialFrom == 0L) return t("ยังไม่มีผล — เปิด “เรียก สบายใจ” แล้วใช้ตามปกติ 1–2 วัน", "No results yet — turn it on and use it normally for 1–2 days")
+        val hrs = "%.1f".format(store.trialListenMs / 3600_000.0)
+        val rate = if (store.trialBattMs > 600_000) "%.1f%%".format(store.trialBattPct * 3600_000.0 / store.trialBattMs) else t("ยังวัดไม่ได้ (ต้องฟังตอนไม่ชาร์จ 10 นาทีขึ้นไป)", "not measured yet")
+        return t("ฟังมาแล้ว $hrs ชม.\nเรียกติด ${store.trialHits} ครั้ง · เด้งเอง ${store.trialFalse} ครั้ง (เด้งแล้วไม่มีใครพูดต่อ)\nหลบให้แอปอื่นใช้ไมค์ ${store.trialYield} ครั้ง\nแบตลดระหว่างฟัง (ไม่ชาร์จ): $rate ต่อชั่วโมง\n\nเรียกแล้วไม่ติด = นับไม่ได้ — ช่วยจำไว้คร่าวๆ ว่าเรียกไม่ติดบ่อยไหม",
+            "Listened $hrs h\nCalled ${store.trialHits} times · ${store.trialFalse} false triggers\nYielded the mic ${store.trialYield} times\nBattery while listening (not charging): $rate per hour")
+    }
+    private fun wakeDialog() {
+        val hasKey = store.pvKey.isNotEmpty()
+        val items = arrayOf(
+            t("1. สมัครบัญชี Picovoice ฟรี แล้วคัดลอก AccessKey", "1. Sign up for a free Picovoice account and copy the AccessKey"),
+            t("2. วางกุญแจที่คัดลอกไว้", "2. Paste the copied key") + if (hasKey) "  ✓" else "",
+            t("ผลทดลอง (ดู/ล้างนับใหม่)", "Results (view / reset)"))
+        dialog().setTitle(t("เรียก “สบายใจ” โดยไม่ต้องแตะ", "Call “Sabaijai” hands-free"))
+            .setItems(items) { _, w ->
+                when (w) {
+                    0 -> open("https://console.picovoice.ai/")
+                    1 -> {
+                        val clip = (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim().orEmpty()
+                        if (clip.length < 20 || clip.contains(' ')) Toast.makeText(this, t("ในคลิปบอร์ดไม่ใช่กุญแจ — คัดลอก AccessKey จากหน้า Picovoice ก่อน", "The clipboard doesn't hold a key — copy the AccessKey first"), Toast.LENGTH_LONG).show()
+                        else { store.pvKey = clip; store.wakeBuilt = ""; Toast.makeText(this, t("ใส่กุญแจแล้ว ✓", "Key saved ✓"), Toast.LENGTH_SHORT).show(); setWake(true) }
+                    }
+                    2 -> dialog().setTitle(t("ผลทดลองคำเรียก", "Wake-word results")).setMessage(trialText())
+                        .setPositiveButton(t("ปิด", "Close"), null)
+                        .setNeutralButton(t("ล้าง เริ่มนับใหม่", "Reset")) { _, _ -> store.trialFrom = 0; store.trialListenMs = 0; store.trialHits = 0; store.trialFalse = 0; store.trialYield = 0; store.trialBattPct = 0f; store.trialBattMs = 0; rebuild() }.show()
+                }
+            }.setNegativeButton(t("ปิด", "Close"), null).show()
+    }
 
     // ================= v2.50 จอใช้ Claude =================
     private lateinit var claudeT: TextView
@@ -537,10 +687,12 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(rq: Int, p: Array<out String>, g: IntArray) {
         super.onRequestPermissionsResult(rq, p, g)
         if (rq == RQ_MIC) {
-            if (g.firstOrNull() == PackageManager.PERMISSION_GRANTED) { if (pendingListen) startListening() }
+            if (g.firstOrNull() == PackageManager.PERMISSION_GRANTED) { if (pendingListen) micTap() }
             else show(t("ยังไม่ได้อนุญาตไมค์", "Microphone not allowed"), t("แตะไมค์แล้วกด \"อนุญาต\" — หรือพิมพ์สั่งในช่องด้านล่าง", "Tap the mic and choose \"Allow\" — or type below"), true)
             pendingListen = false
         }
+        if (rq == RQ_MIC_READY && g.firstOrNull() == PackageManager.PERMISSION_GRANTED) Toast.makeText(this, t("อนุญาตไมค์แล้ว — แตะ “เปิด” อีกครั้ง", "Microphone allowed — tap “On” again"), Toast.LENGTH_LONG).show()
+        if (rq == RQ_BT) { if (g.firstOrNull() == PackageManager.PERMISSION_GRANTED) setGreet(true) else rebuild() }
         if (rq == RQ_NOTIF && store.nowTitle.isNotEmpty() && store.nowWhere == "phone") Player.notify(this, store.nowTitle)
     }
 
@@ -738,8 +890,8 @@ class MainActivity : Activity() {
     private fun pcDialog() {
         if (store.topic.isEmpty()) {
             dialog().setTitle(t("เชื่อมกับคอมร้าน", "Link to the shop PC"))
-                .setMessage(t("ทำครั้งเดียว:\n1. เปิดแอปเว็บสบายใจ (ไอคอนเดิมบนมือถือ)\n2. ตั้งค่า › แอป › แตะ \"เชื่อมแอป Android\"\n3. มือถือจะเปิดแอปนี้ แล้วขึ้น \"เชื่อมกับคอมร้านแล้ว ✓\"\n\nเชื่อมแล้วสั่ง \"…ที่คอม\" ได้ และผู้ช่วย Gemini ตอบคำถาม/เข้าใจประโยคยาวๆ ได้ — เพลงในมือถือใช้ได้เลยไม่ต้องเชื่อม",
-                    "One time:\n1. Open the Sabaijai web app (your usual icon)\n2. Settings › App › tap \"Link Android app\"\n3. This app opens and shows \"Linked to the shop PC ✓\"\n\nOnce linked you can say \"…on the PC\" and the Gemini assistant understands longer sentences. Phone music works without linking."))
+                .setMessage(t("ทำครั้งเดียว:\n1. เปิดแอปเว็บสบายใจ (ไอคอนเดิมบนมือถือ)\n2. ตั้งค่า › แอป › แตะ \"เชื่อมแอป Android\"\n3. มือถือจะเปิดแอปนี้ แล้วขึ้น \"เชื่อมกับคอมร้านแล้ว ✓\"\n\nเชื่อมแล้วสั่งคอมร้านได้ (ปลุก/สลีป/เพลงที่คอม) — คุยกับผู้ช่วยและเพลงในมือถือใช้ได้เลยไม่ต้องเชื่อม",
+                    "One time:\n1. Open the Sabaijai web app (your usual icon)\n2. Settings › App › tap \"Link Android app\"\n3. This app opens and shows \"Linked to the shop PC ✓\"\n\nOnce linked you can control the shop PC (wake/sleep/music on the PC). Talking to the assistant and phone music work without linking."))
                 .setPositiveButton(t("เปิดแอปเว็บสบายใจ", "Open the web app")) { _, _ -> open("https://arak99.github.io/kumremote/") }
                 .setNegativeButton(t("ปิด", "Close"), null).show()
         } else {

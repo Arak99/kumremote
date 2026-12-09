@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- v2.49 ผู้ช่วยคุยสด: ใช้ไมค์ตอนจอดับ (บริการเบื้องหลังมีแจ้งเตือน) + รู้ว่าบลูทูธรถเชื่อม (ทักเมื่อขึ้นรถ) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Android 11+: ต้องบอกว่าจะคุยกับตัวฟังเสียง/ตัวอ่านออกเสียง/YouTube Music ไม่งั้นมองไม่เห็น -->
     <queries>
         <intent><action android:name="android.speech.RecognitionService" /></intent>
@@ -49,6 +53,19 @@
             </intent-filter>
         </activity>
         <receiver android:name=".KeyReceiver" android:exported="false" />
+        <!-- v2.49 ผู้ช่วยเสียง (เบื้องหลัง) + ปุ่มสั่งเสียงของหูฟัง/รถ (กดค้าง) -->
+        <service android:name=".VoiceService" android:exported="false" android:foregroundServiceType="microphone" />
+        <activity android:name=".TalkActivity" android:exported="true" android:excludeFromRecents="true" android:noHistory="true"
+            android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:label="คุยกับสบายใจ">
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.speech.action.VOICE_SEARCH_HANDS_FREE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <!-- v2.47 เครื่องเล่นเพลงของสบายใจ (เล่นเบื้องหลัง + ปุ่มบนหน้าล็อก/หูฟัง) -->
         <service android:name=".PlayerService" android:exported="true" android:foregroundServiceType="mediaPlayback">
             <intent-filter>

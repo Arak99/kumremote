@@ -1,0 +1,326 @@
+// Sabaijai v2.49 — บริการผู้ช่วยเสียง (ทำงานตอนจอดับ/มือถืออยู่ในที่วาง)
+// • ทางหลัก: เรียก "สบายใจ" (ฟังตลอด แต่หลบให้แอปอื่นที่ใช้ไมค์เสมอ ไม่แย่งกลับ — PhoneMic, โทรศัพท์, LINE, อัดเสียง ฯลฯ)
+// • ทางเสริม: ปุ่มเล่น/หยุดของหูฟัง/พวงมาลัย 2 ครั้ง · ปุ่มสั่งเสียง (กดค้าง) · ปุ่ม "🎤 คุยเลย" บนแจ้งเตือน · ทักเมื่อขึ้นรถ
+// • คุยกับผู้ช่วย (Gemini Live) = จับไมค์เฉพาะตอนคุย จบแล้วคืนทันที
+// • มีแจ้งเตือนถาวรบอกสถานะ + ปุ่มปิด (กฎข้อ 0: เห็นได้บนจอ ปิดได้)
+package com.arak.sabaijai
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.bluetooth.BluetoothClass
+import android.bluetooth.BluetoothDevice
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.AudioRecordingConfiguration
+import android.media.ToneGenerator
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import org.json.JSONObject
+
+class VoiceService : Service() {
+    companion object {
+        const val READY = "ready"; const val TALK = "talk"; const val STOP_TALK = "stop_talk"; const val OFF = "off"
+        @Volatile var me: VoiceService? = null
+        /** สถานะให้หน้าจอโชว์: off | ready | connecting | listening | thinking | speaking */
+        @Volatile var state = "off"; private set
+        @Volatile var heard = ""; @Volatile var said = ""; @Volatile var lastEnd = ""
+        /** หลบให้แอปอื่นใช้ไมค์อยู่ (รอคำเรียกไม่ได้ชั่วคราว) */
+        @Volatile var yielding = false; private set
+        /** ฟังคำเรียกอยู่จริงตอนนี้ */
+        @Volatile var wakeOn = false; private set
+        /** หน้าจอฟังการเปลี่ยนแปลง (เรียกบนเธรดหน้าจอ) */
+        @Volatile var ui: (() -> Unit)? = null
+        private const val NID = 21; private const val CH = "voice"
+        fun log(s: String) = android.util.Log.i("SBJ_VOICE", s)
+
+        fun talking() = state in listOf("connecting", "listening", "thinking", "speaking")
+        /** บริการเบื้องหลังเปิดอยู่ (รับปุ่ม/เรียกชื่อได้) */
+        fun canTalk() = me?.readyMode == true
+        fun send(ctx: Context, action: String, extra: String? = null): Boolean = try {
+            val i = Intent(ctx, VoiceService::class.java).setAction(action).also { if (extra != null) it.putExtra("opening", extra) }
+            if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i); true
+        } catch (e: Exception) { log("send $action: $e"); false }
+        /** ตั้งค่าเปลี่ยน → เปิด/ปิด/ปรับบริการให้ตรง */
+        fun sync(ctx: Context) { if (Store(ctx).ready) send(ctx, READY) else if (me != null) send(ctx, OFF) }
+    }
+
+    private val h = Handler(Looper.getMainLooper())
+    private lateinit var st: Store
+    var readyMode = false; private set
+    private var live: Live? = null
+    private var fromWake = false; private var heardSomething = false; private var ensuring = false
+    private var focus: AudioFocusRequest? = null
+    private var btReg = false; private var recCbReg = false
+    private val am by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
+
+    /** ผู้ใช้พูดมาแล้วกี่ประโยคในการคุยนี้ */
+    fun utterances() = live?.utterances ?: 0
+    override fun onBind(i: Intent?): IBinder? = null
+    override fun onCreate() { super.onCreate(); me = this; st = Store(this); L.load(this) }
+
+    override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
+        val act = i?.action ?: if (st.ready) READY else OFF   // ระบบเปิดบริการใหม่เอง = กลับโหมดเดิม
+        if (!foreground()) { stopSelf(); return START_NOT_STICKY }   // ต้องขึ้นแจ้งเตือนทันที (กฎ Android)
+        when (act) {
+            READY -> if (st.ready) { readyMode = true; enterReady() } else { readyMode = false; if (!talking()) shutdown() }
+            TALK -> talk(i?.getStringExtra("opening"), false)
+            STOP_TALK -> live?.stop()
+            OFF -> { st.wake = false; st.buttons = false; st.greet = false; readyMode = false; live?.stop(); shutdown(); h.post { ui?.invoke() } }
+        }
+        if (!readyMode && !talking() && live == null && act != OFF) h.post { if (!readyMode && !talking() && live == null) shutdown() }
+        return if (readyMode) START_STICKY else START_NOT_STICKY
+    }
+
+    private fun foreground(): Boolean = try {
+        val n = notif()
+        if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) else startForeground(NID, n)
+        true
+    } catch (e: Exception) { log("startForeground: $e"); setState("off"); lastEnd = "error:" + L.t("เปิดไมค์เบื้องหลังไม่ได้ — เปิดแอปสบายใจหนึ่งครั้ง", "Can't use the mic in the background — open Sabaijai once"); false }
+
+    // ---------- โหมดพร้อมฟัง ----------
+    private fun enterReady() {
+        if (talking()) return
+        setState("ready")
+        if (st.greet) regBt()
+        regRecCb()
+        if (wantWake()) checkMic() else stopWake()
+        if (!wakeOn && !talking()) Mic.stop()
+        refreshNotif()
+        h.removeCallbacks(trialTick); h.postDelayed(trialTick, 30 * 60_000L)
+    }
+    private fun wantWake() = readyMode && st.wake && st.pvKey.isNotEmpty() && !talking()
+
+    // ---------- มารยาทการใช้ไมค์: หลบให้แอปอื่นเสมอ ----------
+    private val recCb = if (Build.VERSION.SDK_INT >= 24) object : AudioManager.AudioRecordingCallback() {
+        override fun onRecordingConfigChanged(c: MutableList<AudioRecordingConfiguration>?) { h.post { checkMic() } }
+    } else null
+    private fun regRecCb() { if (!recCbReg && recCb != null) { am.registerAudioRecordingCallback(recCb, h); recCbReg = true } }
+    /** แอปอื่นกำลังอัดเสียงอยู่ไหม (ไม่นับไมค์ของเราเอง) */
+    private fun others(): Boolean = Build.VERSION.SDK_INT >= 24 && am.activeRecordingConfigurations.any { Mic.sessionId == 0 || it.clientAudioSessionId != Mic.sessionId }
+    /** ไมค์เราโดนแอปอื่นเอาไป (ได้แต่ความเงียบ) */
+    private fun silenced(): Boolean = Build.VERSION.SDK_INT >= 29 && Mic.sessionId != 0 && am.activeRecordingConfigurations.any { it.clientAudioSessionId == Mic.sessionId && it.isClientSilenced }
+    private fun checkMic() {
+        if (!wantWake()) return
+        if (wakeOn) {
+            if (silenced() || others()) { log("yield mic to another app"); stopWake(); yielding = true; st.trialYield = st.trialYield + 1; refreshNotif(); ui?.invoke() }
+            return
+        }
+        if (others()) { if (!yielding) { yielding = true; log("mic busy — waiting"); refreshNotif(); ui?.invoke() }; return }
+        if (yielding) log("mic free — listening again")
+        yielding = false
+        startWake()
+    }
+    private fun startWake() {
+        if (!Wake.start(this)) { log("wake: ${Wake.lastError}"); refreshNotif(); ui?.invoke(); return }
+        if (!Mic.start(this, talk = false)) { Wake.stop(); refreshNotif(); return }
+        Wake.onHit = { h.post { onWake() } }
+        Mic.sink = { f -> Wake.feed(f) }
+        wakeOn = true; segStart()
+        refreshNotif(); ui?.invoke()
+    }
+    private fun stopWake() {
+        if (wakeOn) segEnd()
+        wakeOn = false
+        Wake.stop()
+        if (!talking()) Mic.stop()
+    }
+    private fun onWake() {
+        if (talking()) return
+        st.trialHits = st.trialHits + 1
+        beep()
+        talk(null, true)
+    }
+    private fun beep() { try { val tg = ToneGenerator(AudioManager.STREAM_MUSIC, 70); tg.startTone(ToneGenerator.TONE_PROP_ACK, 160); h.postDelayed({ tg.release() }, 400) } catch (_: Exception) {} }
+
+    // ---------- คุย ----------
+    private fun talk(opening: String?, wake: Boolean) {
+        if (talking()) { if (opening == null) live?.stop(); return }   // กดซ้ำระหว่างคุย = หยุด
+        // ผู้ช่วยใช้ช่องคอมร้าน (ถ้าเชื่อมแล้ว) ไม่งั้นช่องของแอปเอง (สร้างให้ครั้งแรก — ต้องมีเน็ต)
+        val topic = st.aiTopic()
+        if (topic.isEmpty()) {
+            if (ensuring) return
+            ensuring = true; setState("connecting")
+            Thread { val ok = try { Net.ensureAppTopic(st); true } catch (e: Exception) { false }
+                h.post { ensuring = false; state = if (readyMode) "ready" else "off"; if (ok) talk(opening, wake) else fail(L.t("ต่อผู้ช่วยไม่ได้ — เช็กเน็ต", "Can't reach the assistant — check the internet")) } }.start()
+            return
+        }
+        stopWake()
+        if (Mic.testPcm == null && others()) return fail(L.t("แอปอื่นใช้ไมค์อยู่ (เช่น PhoneMic หรือโทรศัพท์) — เลิกใช้แอปนั้นก่อนแล้วเรียกใหม่", "Another app is using the mic (e.g. PhoneMic or a call) — stop it first"))
+        if (!Mic.start(this, talk = true)) return fail(L.t("เปิดไมค์ไม่ได้ — อนุญาตไมค์ให้สบายใจ", "Can't open the mic — allow the microphone"))
+        heard = ""; said = ""; lastEnd = ""; fromWake = wake; heardSomething = false
+        grabFocus()
+        val l = Live(this, topic, object : Live.Cb {
+            override fun onState(s: String) { h.post { setState(s) } }
+            override fun onHeard(text: String) { heard = text; heardSomething = true; h.post { ui?.invoke(); refreshNotif() } }
+            override fun onSaid(text: String) { said = text; h.post { ui?.invoke() } }
+            override fun onTool(name: String, args: JSONObject, reply: (JSONObject) -> Unit) { Brain.run(this@VoiceService, name, args, reply) }
+            override fun onEnd(why: String) { h.post { if (live?.ended == true) live = null; lastEnd = why; afterTalk() } }
+        })
+        l.opening = opening
+        live = l; l.start()
+        refreshNotif()
+    }
+    private fun fail(msg: String) { lastEnd = "error:$msg"; afterTalk() }
+    private fun afterTalk() {
+        state = if (readyMode) "ready" else "off"   // คุยจบแล้ว (ก่อนกลับไปรอคำเรียก)
+        dropFocus()
+        Mic.stop()   // คืนไมค์ทันที
+        if (fromWake && !heardSomething && !lastEnd.startsWith("error:")) { st.trialFalse = st.trialFalse + 1; log("wake: nobody spoke → counted as false trigger") }
+        fromWake = false
+        if (readyMode) enterReady() else { setState("off"); shutdown() }
+        refreshNotif(); ui?.invoke()
+    }
+
+    private fun grabFocus() {
+        val kind = if (st.duck == "pause") AudioManager.AUDIOFOCUS_GAIN_TRANSIENT else AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+        if (Build.VERSION.SDK_INT >= 26) {
+            val r = AudioFocusRequest.Builder(kind).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setOnAudioFocusChangeListener { }.build()
+            focus = r; am.requestAudioFocus(r)
+        } else @Suppress("DEPRECATION") am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, kind)
+    }
+    private fun dropFocus() {
+        if (Build.VERSION.SDK_INT >= 26) focus?.let { am.abandonAudioFocusRequest(it) } else @Suppress("DEPRECATION") am.abandonAudioFocus(null)
+        focus = null
+    }
+
+    private fun setState(s: String) { if (state != s) { state = s; log("state $s"); refreshNotif() }; ui?.invoke() }
+
+    // ---------- ผลทดลองคำเรียก (ขั้น 1.5): เวลาที่ฟัง + แบตที่ลด (ตอนไม่ได้ชาร์จ) ----------
+    private var segAt = 0L; private var segBatt = -1; private var segCharging = false
+    private fun batt(): Pair<Int, Boolean> {
+        val bm = getSystemService(BATTERY_SERVICE) as BatteryManager
+        return bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) to (Build.VERSION.SDK_INT >= 23 && bm.isCharging)
+    }
+    private fun segStart() { if (st.trialFrom == 0L) st.trialFrom = System.currentTimeMillis(); segAt = System.currentTimeMillis(); batt().let { segBatt = it.first; segCharging = it.second } }
+    private fun segEnd() {
+        if (segAt == 0L) return
+        val ms = System.currentTimeMillis() - segAt
+        st.trialListenMs = st.trialListenMs + ms
+        val (b, ch) = batt()
+        if (!segCharging && !ch && segBatt > 0 && b in 1..segBatt) { st.trialBattPct = st.trialBattPct + (segBatt - b); st.trialBattMs = st.trialBattMs + ms }
+        segAt = 0L
+        report()
+    }
+    /** ทุก 30 นาที: เก็บผลไว้ (กันบริการโดนปิดแล้วข้อมูลหาย) */
+    private val trialTick = object : Runnable { override fun run() { if (wakeOn) { segEnd(); segStart() }; if (readyMode) h.postDelayed(this, 30 * 60_000L) } }
+    /** ส่งผลทดลองให้ Claude อ่านเองได้ (ช่อง <topic>-stats บนตัวกลาง — ไม่ขึ้นในแอปเว็บ) */
+    private fun report() {
+        val t = st.aiTopic(); if (t.isEmpty() || st.trialFrom == 0L) return
+        val rate = if (st.trialBattMs > 600_000) st.trialBattPct * 3600_000.0 / st.trialBattMs else -1.0
+        val msg = "📊 wake v${Proto.VERSION} word=${st.wakeWord} hours=%.1f hits=${st.trialHits} false=${st.trialFalse} yield=${st.trialYield} batt=%.1f%%/h".format(st.trialListenMs / 3600_000.0, rate)
+        Thread { try { Net.post("${Proto.RELAY}/t/$t-stats/pub", msg) } catch (_: Exception) {} }.start()
+    }
+
+    // ---------- ทักเมื่อขึ้นรถ (บลูทูธรถเชื่อม) ----------
+    private val bt = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            val d: BluetoothDevice? = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) else @Suppress("DEPRECATION") i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+            val cls = try { d?.bluetoothClass?.deviceClass } catch (e: SecurityException) { null }
+            log("bt connected class=$cls")
+            if (cls != BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO && cls != BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE) return
+            if (!st.greet || talking() || System.currentTimeMillis() - st.greetAt < 30 * 60_000L) return
+            st.greetAt = System.currentTimeMillis()
+            greetSoon()
+        }
+    }
+    /** รอเสียงย้ายไปลำโพงรถสักครู่ + ถามสถานะคอมร้าน แล้วทัก */
+    fun greetSoon() {
+        Thread {
+            Thread.sleep(4000)
+            var pc: String? = null
+            if (st.topic.isNotEmpty()) {
+                val b = try { Net.toPc(st.topic, "status", 8) { it.startsWith("📡") || it.startsWith("🔌") } } catch (e: Exception) { null }
+                pc = when { b == null -> null; b.contains("🟢") -> "on"; b.contains("⚫") -> "off/asleep"; else -> b.lines().first().take(80) }
+                if (pc == "on") (try { Net.toPc(st.topic, "busy", 8) { it.startsWith("🔎") } } catch (e: Exception) { null })?.let { pc = "on — " + it.lines().take(2).joinToString(" ").take(160) }
+            }
+            h.post { if (!talking()) talk(Brain.greet(st.lang == "en", pc), false) }
+        }.start()
+    }
+    private fun regBt() {
+        if (btReg) return
+        if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        try { registerReceiver(bt, IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED)); btReg = true } catch (e: Exception) { log("bt: $e") }
+    }
+
+    // ---------- แจ้งเตือน ----------
+    private fun notif(): Notification {
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CH, L.t("ผู้ช่วยเสียง", "Voice assistant"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+        val fl = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        fun svc(a: String, rq: Int) = if (Build.VERSION.SDK_INT >= 26) PendingIntent.getForegroundService(this, rq, Intent(this, VoiceService::class.java).setAction(a), fl)
+            else PendingIntent.getService(this, rq, Intent(this, VoiceService::class.java).setAction(a), fl)
+        val open = PendingIntent.getActivity(this, 30, Intent(this, MainActivity::class.java), fl)
+        val talkingNow = talking()
+        val word = if (st.wakeWord == "hey") L.t("เฮ้ สบายใจ", "Hey Sabaijai") else L.t("สบายใจ", "Sabaijai")
+        val wakeErr = Wake.lastError
+        val title = when (state) {
+            "connecting" -> L.t("กำลังเรียกผู้ช่วย…", "Calling the assistant…")
+            "listening" -> L.t("🎤 สบายใจฟังอยู่ — พูดได้เลย", "🎤 Sabaijai is listening")
+            "thinking" -> L.t("กำลังคิด…", "Thinking…")
+            "speaking" -> L.t("🔊 สบายใจกำลังพูด", "🔊 Sabaijai is speaking")
+            else -> when {
+                wakeOn -> L.t("กำลังรอคำว่า “$word”", "Waiting for “$word”")
+                yielding -> L.t("หลบให้แอปอื่นใช้ไมค์อยู่", "Letting another app use the mic")
+                st.wake && wakeErr != null -> L.t("เรียกชื่อยังใช้ไม่ได้", "Wake word not working")
+                else -> L.t("สบายใจพร้อม", "Sabaijai is ready")
+            }
+        }
+        val text = when {
+            talkingNow -> (heard.ifEmpty { said }).ifEmpty { L.t("แตะ \"หยุดคุย\" เพื่อจบ", "Tap \"Stop\" to end") }
+            yielding -> L.t("จะกลับมาฟังเองเมื่อแอปนั้นเลิกใช้ไมค์", "Will listen again when that app is done")
+            st.wake && !wakeOn && wakeErr != null -> wakeErr
+            else -> listOfNotNull(if (wakeOn) L.t("พูด “$word”", "say “$word”") else null,
+                if (st.buttons) L.t("กดเล่น/หยุด 2 ครั้ง", "double-press play/pause") else null, L.t("แตะ 🎤 คุยเลย", "tap 🎤 Talk")).joinToString(" · ")
+        }
+        @Suppress("DEPRECATION")
+        val b = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH) else Notification.Builder(this))
+            .setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
+            .setContentIntent(open).setOnlyAlertOnce(true).setShowWhen(false).setOngoing(true)
+        if (talkingNow) b.addAction(Notification.Action.Builder(null, L.t("⏹ หยุดคุย", "⏹ Stop"), svc(STOP_TALK, 31)).build())
+        else b.addAction(Notification.Action.Builder(null, L.t("🎤 คุยเลย", "🎤 Talk"), svc(TALK, 32)).build())
+        if (readyMode) b.addAction(Notification.Action.Builder(null, L.t("ปิดการฟัง", "Turn off"), svc(OFF, 33)).build())
+        return b.build()
+    }
+    private fun refreshNotif() { if (me === this && (readyMode || talking())) try { (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).notify(NID, notif()) } catch (_: Exception) {} }
+
+    private fun shutdown() {
+        stopWake(); Mic.stop(); h.removeCallbacks(trialTick)
+        if (btReg) { try { unregisterReceiver(bt) } catch (_: Exception) {}; btReg = false }
+        if (recCbReg && recCb != null) { am.unregisterAudioRecordingCallback(recCb); recCbReg = false }
+        yielding = false
+        setState("off")
+        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
+        stopSelf()
+    }
+    override fun onDestroy() {
+        live?.stop(); stopWake(); Mic.stop()
+        if (btReg) try { unregisterReceiver(bt) } catch (_: Exception) {}
+        if (recCbReg && recCb != null) try { am.unregisterAudioRecordingCallback(recCb) } catch (_: Exception) {}
+        if (me === this) me = null; state = "off"; wakeOn = false; yielding = false; super.onDestroy()
+    }
+}
+
+/** ปุ่มสั่งเสียงของหูฟัง/รถ (กดค้าง) หรือทางลัด → เริ่มคุยทันที แล้วปิดตัวเอง (ทำงานบนหน้าล็อกได้) */
+class TalkActivity : android.app.Activity() {
+    override fun onCreate(b: android.os.Bundle?) {
+        super.onCreate(b)
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
+        L.load(this)
+        if (!Mic.allowed(this)) startActivity(Intent(this, MainActivity::class.java).putExtra("listen", true))
+        else if (!VoiceService.talking()) VoiceService.send(this, VoiceService.TALK)
+        finish()
+    }
+}
