@@ -230,6 +230,19 @@ class E2ETest {
         main { Music.ctl?.pause() }
     }
 
+    // v2.50 เสียงเบาแบบไมค์ Samsung จริง (พูด ~1,300 · มีเสียงคลอ ~250) + พูดช้ากว่าเดิม 3 วิ → ต้องจับได้ทันที และจบเองตามความเงียบ
+    private fun quiet(b: ByteArray, k: Double): ByteArray { val o = b.copyOf(); for (i in 0 until o.size / 2) { val v = (((o[i * 2].toInt() and 0xff) or (o[i * 2 + 1].toInt() shl 8)).toShort() * k).toInt().coerceIn(-32768, 32767); o[i * 2] = (v and 0xff).toByte(); o[i * 2 + 1] = (v shr 8).toByte() }; return o }
+    @Test fun e4e_quietSamsungLikeMic() {
+        val sp = pcm("say_play_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", sp != null)
+        val a = front()
+        listenWith(a, noisy(silence(3.0) + quiet(sp!!, 0.12) + silence(4.0), 220))
+        val w = Regex("wait=(\\d+)ms").find(a.lastListen)!!.groupValues[1].toInt()
+        assertTrue("ต้องจับเสียงพูดได้ทันที (ไม่ช้าหลายวินาที): ${a.lastListen}", w in 2800..3800)
+        assertTrue("ต้องจบตามความเงียบ: ${a.lastListen}", a.lastListen.contains("why=silence"))
+        assertTrue("ต้องได้ยินชื่อเพลง: ${a.lastHeard}", a.lastHeard.contains("คิดถึง") || a.lastHeard.contains("บอดี้") || a.lastHeard.contains("Bodyslam", true))
+        main { Music.ctl?.pause() }
+    }
+
     // ไม่พูดเลย → รอ 10 วิแล้วบอกตรงๆ (ไม่ส่งไปผู้ช่วย)
     @Test fun e4c_noSpeech() {
         val a = front()
