@@ -41,10 +41,11 @@ namespace OpenInPs
         [StructLayout(LayoutKind.Sequential)] struct MI { public int dx, dy, data, flags, time; public IntPtr extra; }
         [StructLayout(LayoutKind.Sequential)] struct INPUT { public int type; public MI mi; }
         [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] i, int size);
-        // ขยับเมาส์แบบเดียวกับเมาส์จริง (ทีละจุด)
-        public static bool MouseNudge(int dx, int dy)
+        // ส่งการขยับ/กดเมาส์แบบเดียวกับเมาส์จริง
+        public const int MOVE = 1, LEFTDOWN = 2, LEFTUP = 4;
+        public static bool Mouse(int flags, int dx = 0, int dy = 0)
         {
-            var i = new INPUT { type = 0, mi = new MI { dx = dx, dy = dy, flags = 1 } };
+            var i = new INPUT { type = 0, mi = new MI { dx = dx, dy = dy, flags = flags } };
             return SendInput(1, new[] { i }, Marshal.SizeOf(typeof(INPUT))) == 1;
         }
 

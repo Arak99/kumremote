@@ -360,7 +360,7 @@ async function onHostMsg(m) {
     const prep = st.prep;
     if (prep) {
       await addRecent(recentItem(prep, m.path, 'drag', st.page));
-      toast(st.tabId, { state: st.googleThumb ? 'warn' : 'ok', title: st.googleThumb ? t(lang, 't_gthumb') : t(lang, 't_dropped'), detail: detailOf(lang, prep) + (st.googleThumb ? '\n' + t(lang, 't_gthumbD') : ''), actions: [{ id: 'show', arg: m.path, label: t(lang, 'a_show') }] });
+      toast(st.tabId, { state: st.googleThumb ? 'warn' : 'ok', title: st.googleThumb ? t(lang, 't_gthumb') : m.effect === 'open' ? t(lang, 't_opened') : t(lang, 't_dropped'), detail: detailOf(lang, prep) + (st.googleThumb ? '\n' + t(lang, 't_gthumbD') : ''), actions: [{ id: 'show', arg: m.path, label: t(lang, 'a_show') }] });
     }
     drags.delete(m.token);
   }

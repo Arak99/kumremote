@@ -145,65 +145,113 @@ namespace OpenInPs
             }
             st.Done = true;
             string path = null;
-            try
-            {
-                path = Host.Place(st.Tid, st.Folder, st.ByDate, st.Name);
-                var eff = DropFile(path, st.DropAt.Value);
-                HideTip();
-                App.Log("dropped " + path + " effect=" + eff);
-                Host.Event("dropped", new Dictionary<string, object> { { "token", st.Token }, { "path", path }, { "effect", eff.ToString() } });
-                var wins = Ps.Windows(); if (wins.Count > 0) Ps.Front(wins[0]);
-            }
+            try { path = Host.Place(st.Tid, st.Folder, st.ByDate, st.Name); }
             catch (Exception e)
             {
                 HideTip();
                 App.Log("deliver ERR " + e);
-                Host.Event("dropError", new Dictionary<string, object> { { "token", st.Token }, { "message", e.Message }, { "path", path } });
+                Host.Event("dropError", new Dictionary<string, object> { { "token", st.Token }, { "message", e.Message } });
+                states.Remove(st.Token);
+                return;
             }
+            DropFile(path, st.DropAt.Value, (eff, err) =>
+            {
+                HideTip();
+                App.Log("dropped " + path + " effect=" + eff + (err != null ? " err=" + err : ""));
+                if (err == null && eff != DragDropEffects.None)
+                {
+                    Host.Event("dropped", new Dictionary<string, object> { { "token", st.Token }, { "path", path }, { "effect", eff.ToString() } });
+                    var wins = Ps.Windows(); if (wins.Count > 0) Ps.Front(wins[0]);
+                }
+                else
+                {
+                    // ทางสุดท้าย: เปิดไฟล์ใน Photoshop ตรงๆ (ได้ไฟล์ใหม่ แต่ไม่ได้ใส่ลงเอกสารที่เปิดอยู่)
+                    string oerr; Ps.Open(path, out oerr);
+                    Host.Event(oerr == null ? "dropped" : "dropError", new Dictionary<string, object> { { "token", st.Token }, { "path", path }, { "effect", "open" }, { "message", err ?? "Photoshop did not accept the drop" } });
+                }
+            });
             states.Remove(st.Token);
         }
 
-        // "ลากไฟล์จริง" ลงที่จุด pt ทันที (ปุ่มเมาส์ปล่อยอยู่แล้ว → Windows วางทันทีที่ตำแหน่งตัวชี้)
-        // ต้องให้หน้าต่างเล็กๆ ของเราเป็นหน้าต่างหลักก่อน ไม่งั้น Windows ไม่ส่งการขยับเมาส์ให้ (การลากจะค้าง)
-        public static DragDropEffects DropFile(string path, Point pt)
+        // "ลากไฟล์จริง" ลงที่จุด pt — เหมือนลากไฟล์จากเดสก์ท็อปไปปล่อย:
+        //  วางปุ่มใสเล็กๆ ของเราไว้ใต้ตัวชี้ → กดเมาส์ลงบนปุ่มนั้น (กดแทนผู้ใช้) → เริ่มลากไฟล์จริง → ปุ่มหลบไป → ปล่อยเมาส์ → Photoshop ได้ไฟล์
+        //  (Windows ยอมเริ่มลากเฉพาะตอนปุ่มเมาส์กดอยู่ และหน้าต่างของเราต้องเป็นตัวที่ถูกกด)
+        public static void DropFile(string path, Point pt, Action<DragDropEffects, string> done)
         {
             var back = Cursor.Position;
-            bool move = Math.Abs(back.X - pt.X) > 2 || Math.Abs(back.Y - pt.Y) > 2;
-            if (move) W.SetCursorPos(pt.X, pt.Y);
-            var scr = Screen.FromPoint(pt).Bounds;
-            var src = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(scr.Left, scr.Top), Size = new Size(2, 2), Opacity = 0.01, TopMost = true, Text = "Open in Photoshop drop" };
-            bool running = true, cancelled = false;
-            var nudge = new System.Threading.Thread(() =>
+            bool moved = Math.Abs(back.X - pt.X) > 2 || Math.Abs(back.Y - pt.Y) > 2;
+            if (W.ButtonsDown()) { done(DragDropEffects.None, "mouse button is held"); return; }
+            if (moved) W.SetCursorPos(pt.X, pt.Y);
+            var grip = new Grip();
+            grip.Bounds = new Rectangle(pt.X - 12, pt.Y - 12, 24, 24);
+            bool finished = false;
+            Action<DragDropEffects, string> end = (eff, err) =>
             {
-                // ขยับเมาส์ 1 จุดแล้วกลับ → Windows ทำการวางทันที (ผู้ใช้ไม่รู้สึก) · ค้างเกิน 5 วิ → ยกเลิกเอง
-                for (int i = 0; i < 125 && running; i++)
-                {
-                    System.Threading.Thread.Sleep(40);
-                    if (!running) return;
-                    W.MouseNudge(1, 0); W.MouseNudge(-1, 0);
-                }
-                if (running) { cancelled = true; W.keybd_event(0x1B, 0, 0, UIntPtr.Zero); W.keybd_event(0x1B, 0, 2, UIntPtr.Zero); }
-            }) { IsBackground = true };
-            try
+                if (finished) return; finished = true;
+                try { grip.Close(); grip.Dispose(); } catch { }
+                if (moved) W.SetCursorPos(back.X, back.Y);
+                done(eff, err);
+            };
+            grip.MouseDown += (s, e) =>
             {
-                src.Show();
-                bool fg = W.ForceForeground(src.Handle);
-                App.Log("drop: foreground=" + fg + " at " + pt);
+                if (e.Button != MouseButtons.Left) return;
+                var scr = Screen.FromPoint(pt).Bounds;
+                grip.Bounds = new Rectangle(scr.Left, scr.Top, 2, 2);       // หลบออกจากใต้ตัวชี้
                 var data = new DataObject();
                 var files = new StringCollection(); files.Add(path);
                 data.SetFileDropList(files);
                 data.SetData("Preferred DropEffect", new MemoryStream(BitConverter.GetBytes((int)DragDropEffects.Copy)));
-                nudge.Start();
-                var eff = src.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Link);
-                if (cancelled) throw new TimeoutException("Windows did not finish the drop");
-                return eff;
-            }
-            finally
+                // ขยับนิดเดียวแล้วปล่อยเมาส์ (ทำในเธรดอื่น ระหว่างที่ Windows กำลังลาก)
+                var t = new System.Threading.Thread(() =>
+                {
+                    System.Threading.Thread.Sleep(60);
+                    W.Mouse(W.MOVE, 1, 0); System.Threading.Thread.Sleep(30);
+                    W.Mouse(W.MOVE, -1, 0); System.Threading.Thread.Sleep(30);
+                    W.Mouse(W.LEFTUP);
+                    // กันค้าง: ถ้ายังไม่จบใน 4 วิ ยกเลิก
+                    for (int i = 0; i < 100 && !finished; i++) System.Threading.Thread.Sleep(40);
+                    if (!finished) { W.keybd_event(0x1B, 0, 0, UIntPtr.Zero); W.keybd_event(0x1B, 0, 2, UIntPtr.Zero); }
+                }) { IsBackground = true };
+                t.Start();
+                DragDropEffects eff = DragDropEffects.None; string err = null;
+                try { eff = grip.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Link); }
+                catch (Exception ex) { err = ex.Message; }
+                end(eff, err);
+            };
+            grip.Show();
+            W.ForceForeground(grip.Handle);
+            // ต้องแน่ใจว่าใต้ตัวชี้คือปุ่มของเรา (ไม่งั้นการกดจะไปโดน Photoshop)
+            var check = new Timer { Interval = 15 };
+            int tries = 0;
+            check.Tick += (s, e) =>
             {
-                running = false;
-                if (move) W.SetCursorPos(back.X, back.Y);
-                try { src.Close(); src.Dispose(); } catch { }
+                tries++;
+                W.POINT p; W.GetCursorPos(out p);
+                var h = W.GetAncestor(W.WindowFromPoint(p), W.GA_ROOT);
+                if (h == grip.Handle && Math.Abs(p.X - pt.X) <= 2 && Math.Abs(p.Y - pt.Y) <= 2)
+                {
+                    check.Stop(); check.Dispose();
+                    App.Log("drop: press at " + pt);
+                    W.Mouse(W.LEFTDOWN);
+                    // ถ้าการกดไม่มาถึงใน 1 วิ → ยกเลิก
+                    var guard = new Timer { Interval = 1000 };
+                    guard.Tick += (a, b) => { guard.Stop(); guard.Dispose(); if (!finished && grip.Visible && grip.Bounds.Width > 2) { W.Mouse(W.LEFTUP); end(DragDropEffects.None, "press did not arrive"); } };
+                    guard.Start();
+                }
+                else if (tries > 40) { check.Stop(); check.Dispose(); end(DragDropEffects.None, "could not place the drop button under the pointer"); }
+                else if (tries % 5 == 0) W.SetCursorPos(pt.X, pt.Y);
+            };
+            check.Start();
+        }
+
+        class Grip : Form
+        {
+            public Grip()
+            {
+                FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; TopMost = true;
+                BackColor = Color.FromArgb(31, 120, 232); Opacity = 0.01; Text = "Open in Photoshop drop";
             }
+            protected override CreateParams CreateParams { get { var cp = base.CreateParams; cp.ExStyle |= W.WS_EX_TOOLWINDOW; return cp; } }
         }
 
         // ---------- แผ่นใสทับ Photoshop ----------
