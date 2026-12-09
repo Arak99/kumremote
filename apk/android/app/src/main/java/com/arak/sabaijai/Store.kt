@@ -11,6 +11,8 @@ class Store(ctx: Context) {
     /** ชื่อช่องของคอมร้าน (v2.53 วางลิงก์ปลุกคอมในแอป หรือจากแอปเว็บ ปุ่ม "เชื่อมแอป Android") — ว่าง = ยังไม่เชื่อม */
     var topic: String get() = s("topic", ""); set(v) = put("topic", v)
     /** หน้าตา: auto = ตามมือถือ, light, dark */
+    /** v2.54 แท็บที่เปิดอยู่: home | pc | board | set */
+    var tab: String get() = s("tab", "home"); set(v) = put("tab", v)
     var theme: String get() = s("theme", "auto"); set(v) = put("theme", v)
     /** ภาษา: th / en */
     var lang: String get() = s("lang", "th"); set(v) = put("lang", v)

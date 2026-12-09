@@ -44,7 +44,7 @@ class MainActivity : Activity() {
     fun statusForTest() = statusT.text.toString() + " | " + detailT.text.toString()
     fun scrollYForTest() = scroller?.scrollY ?: -1
     fun setLangForTest(l: String) { store.lang = l; rebuild() }
-    fun setThemeForTest(t: String) { store.theme = t; rebuild() }
+    fun setThemeForTest(t: String) { rebuild() }   // v2.54 มีธีมเดียว (ซากุระ)
     @Volatile var busyForTest = false
     /** ชุดทดสอบใช้ตัวฟังเสียงปลอม (ตัดไมค์ทุก 2 วิแบบของ Google) — บท เช่น "T,T,T,R:เบาลง" */
     fun listenForTest() = h.post { startListening() }
@@ -63,7 +63,7 @@ class MainActivity : Activity() {
     private lateinit var micBtn: MicButton
     private lateinit var statusT: TextView; private lateinit var detailT: TextView; private lateinit var linkT: TextView
     private lateinit var nowT: TextView; private lateinit var nowSub: TextView; private lateinit var ctlBox: LinearLayout
-    private lateinit var ppBtn: TextView; private lateinit var prevBtn: TextView
+    private lateinit var ppBtn: FlowerBtn; private lateinit var prevBtn: View
     private lateinit var artV: ImageView; private lateinit var seek: android.widget.SeekBar; private lateinit var posT: TextView; private lateinit var durT: TextView
     private var artShown = ""; private var seeking = false
     private lateinit var input: EditText
@@ -113,107 +113,177 @@ class MainActivity : Activity() {
         if (i.getBooleanExtra("listen", false)) { i.removeExtra("listen"); h.postDelayed({ startListening() }, 350) }
     }
 
-    // ================= หน้าจอ =================
+    // ================= หน้าจอ (v2.54 ธีมลูกแก้ว) =================
     internal fun tv(s: String, size: Float, color: Int = Ui.ink, weight: Int = 400) = TextView(this).apply {
         text = s; setTextSize(TypedValue.COMPLEX_UNIT_SP, size); setTextColor(color); typeface = Ui.font(this@MainActivity, weight); includeFontPadding = true
     }
     internal fun one(v: TextView) = v.apply { setSingleLine(); ellipsize = TextUtils.TruncateAt.END }
     internal fun lp(top: Int = 0) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(top) }
     internal fun flex() = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-    internal fun card() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = rounded(Ui.card, 14, Ui.line); layoutParams = lp(10) }
-    internal fun divider(indent: Int = 14) = View(this).apply { setBackgroundColor(Ui.line); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { leftMargin = dp(indent) } }
-    internal fun section(s: String) = tv(s, 12f, Ui.sub, 600).apply { setPadding(dp(8), dp(16), 0, 0) }
-    internal fun row() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(48); setPadding(dp(14), 0, dp(14), 0) }
-    internal fun segmented(opts: List<Pair<String, String>>, cur: String, pick: (String) -> Unit) = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL; setPadding(dp(3), dp(3), dp(3), dp(3)); background = rounded(Ui.soft, 10)
-        for ((key, label) in opts) addView(tv(label, 12.5f, if (key == cur) Ui.ink else Ui.sub, 500).apply {
-            gravity = Gravity.CENTER; minHeight = dp(34); setPadding(dp(11), 0, dp(11), 0)
-            if (key == cur) background = rounded(Ui.segOn, 8)
+    internal fun wrap(w: Int = -2, h: Int = -2) = LinearLayout.LayoutParams(if (w < 0) w else dp(w), if (h < 0) h else dp(h))
+    /** การ์ดเทาเข้มมุมมน (ไล่สีบน → ล่าง) */
+    internal fun card() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12))
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.card, Ui.card2)).apply { cornerRadius = dpf(26f); setStroke(dp(1), Ui.line) }
+        layoutParams = lp(12)
+    }
+    internal fun divider(indent: Int = 52) = View(this).apply { setBackgroundColor(Ui.line2); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { leftMargin = dp(indent); topMargin = dp(2); bottomMargin = dp(2) } }
+    /** หัวกลุ่ม: จุดชมพู + ชื่อกลุ่ม + เส้นยาว */
+    internal fun section(s: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(20), dp(4), dp(0))
+        addView(View(this@MainActivity).apply { background = rounded(Ui.accent, 4) }, wrap(7, 7))
+        addView(tv(s, 13.5f, Ui.accent, 500).apply { setPadding(dp(8), 0, dp(10), 0) })
+        addView(View(this@MainActivity).apply { setBackgroundColor(Ui.line2) }, LinearLayout.LayoutParams(0, dp(1), 1f))
+    }
+    internal fun row() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(52) }
+    /** วงกลมพาสเทล + ไอคอน (cols = null → วงเทาเข้ม ไอคอนขาว) */
+    internal fun badge(ic: String, cols: IntArray?, size: Int = 38) = android.widget.FrameLayout(this).apply {
+        background = if (cols != null) Ui.grad(cols, dpf(size / 2f)) else rounded(Ui.chip, size / 2)
+        addView(Ic(this@MainActivity, ic, if (cols != null) Ui.capInk else Ui.ink, 2.1f), android.widget.FrameLayout.LayoutParams(dp(size * 52 / 100), dp(size * 52 / 100), Gravity.CENTER))
+        layoutParams = LinearLayout.LayoutParams(dp(size), dp(size))
+    }
+    /** หัวการ์ด: วงไอคอน + ชื่อ + (ข้อความ/ปุ่มด้านขวา) */
+    internal fun cardHead(ic: String, cols: IntArray?, title: String, trail: View? = null) = row().apply {
+        minimumHeight = dp(46)
+        addView(badge(ic, cols))
+        addView(one(tv(title, 16f, Ui.ink, 600)).apply { setPadding(dp(12), 0, dp(8), 0) }, flex())
+        if (trail != null) addView(trail)
+    }
+    /** แถวตั้งค่า: วงไอคอน + ชื่อ + คำอธิบายเล็ก + ตัวเลือกด้านขวา + (ตัวเลือกเต็มแถวด้านล่าง) */
+    internal fun item(ic: String, cols: IntArray?, title: String, sub: String? = null, trail: View? = null, below: View? = null, titleColor: Int = Ui.ink, click: (() -> Unit)? = null): LinearLayout {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(4), 0, dp(4)) }
+        val r = row().apply {
+            addView(badge(ic, cols, 36))
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, dp(8), 0)
+                addView(tv(title, 15f, titleColor, 500).apply { maxLines = 2 })
+                if (!sub.isNullOrEmpty()) addView(tv(sub, 12f, Ui.faint).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
+            }, flex())
+            if (trail != null) addView(trail)
+            if (click != null) { isClickable = true; setOnClickListener { click() }; background = ripple() }
+        }
+        box.addView(r)
+        if (below != null) box.addView(below, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6); bottomMargin = dp(4) })
+        return box
+    }
+    internal fun ripple() = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Color.argb(40, 255, 255, 255)), null, rounded(Color.WHITE, 14))
+    internal fun chev() = Ic(this, "chev", Ui.faint, 2.4f).apply { layoutParams = wrap(22, 22) }
+    internal fun trailT(s: String, color: Int = Ui.accent) = one(tv(s, 13.5f, color, 500)).apply { setPadding(dp(8), 0, dp(2), 0) }
+    /** ป้ายเล็กมีสี (เช่น "เชื่อมแล้ว") */
+    internal fun chipT(s: String, fg: Int, bg: Int) = one(tv(s, 12.5f, fg, 500)).apply { setPadding(dp(10), dp(2), dp(10), dp(3)); background = rounded(bg, 99) }
+    /** ตัวเลือกแบบรางแคปซูล — อันที่เลือกเป็นแคปซูลชมพู (full = ยืดเต็มแถว) */
+    internal fun segmented(opts: List<Pair<String, String>>, cur: String, full: Boolean = false, pick: (String) -> Unit) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; setPadding(dp(4), dp(4), dp(4), dp(4)); background = rounded(Ui.soft, 99, Ui.line2)
+        for ((key, label) in opts) addView(one(tv(label, 14f, if (key == cur) Ui.segInk else Ui.sub, if (key == cur) 600 else 500)).apply {
+            gravity = Gravity.CENTER; minHeight = dp(40); setPadding(dp(14), 0, dp(14), 0)
+            if (key == cur) background = Ui.grad(Ui.pink, dpf(99f))
+            contentDescription = label
             setOnClickListener { if (key != cur) pick(key) }
-        })
+        }, if (full) LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) else wrap())
     }
-    private fun vol(up: Boolean, desc: String, click: () -> Unit) = VolIcon(this, up).apply {
-        background = rounded(Ui.soft, 12); contentDescription = desc; isClickable = true
-        layoutParams = LinearLayout.LayoutParams(0, dp(46), 1f).apply { leftMargin = dp(3); rightMargin = dp(3) }
+    /** สวิตช์เปิด/ปิด — กดแล้วทำงาน แล้ววาดหน้าใหม่ตามค่าจริง (ถ้าทำไม่สำเร็จ สวิตช์เด้งกลับเอง) */
+    internal fun tog(on: Boolean, desc: String, pick: (Boolean) -> Unit) = Toggle(this, on) { v -> pick(v); h.postDelayed({ if (!isFinishing) rebuild() }, 300) }.apply { contentDescription = desc }
+    /** ปุ่มแคปซูลพาสเทลเต็มแถว: วงไอคอน + ข้อความ */
+    internal fun capBtn(label: String, ic: String, cols: IntArray, h: Int = 54, click: () -> Unit) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; minimumHeight = dp(h); setPadding(dp(6), 0, dp(16), 0)
+        background = Ui.grad(cols, dpf(h / 2f)); elevation = dpf(4f); isClickable = true; contentDescription = label
+        if (ic.isNotEmpty()) addView(android.widget.FrameLayout(this@MainActivity).apply {
+            background = rounded(Color.argb(34, 0, 0, 0), 99)
+            addView(Ic(this@MainActivity, ic, Ui.capInk, 2.3f), android.widget.FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER))
+        }, LinearLayout.LayoutParams(dp(h - 14), dp(h - 14)).apply { rightMargin = dp(10) })
+        addView(one(tv(label, 16f, Ui.capInk, 600)))
         setOnClickListener { click() }
     }
-    private fun ctl(sym: String, desc: String, click: () -> Unit) = tv(sym, 20f, Ui.ink, 500).apply {
-        gravity = Gravity.CENTER; minHeight = dp(46); background = rounded(Ui.soft, 12); contentDescription = desc
-        layoutParams = LinearLayout.LayoutParams(0, dp(46), 1f).apply { leftMargin = dp(3); rightMargin = dp(3) }
-        setOnClickListener { click() }
+    /** ชื่อแอป/ชื่อแท็บ ฟอนต์ Chonburi ไล่สีชมพู → ทอง */
+    internal fun logoT(s: String, size: Float) = tv(s, size, Ui.accent).apply {
+        typeface = Ui.logo(this@MainActivity)
+        addOnLayoutChangeListener { v, l, _, r, _, _, _, _, _ -> (v as TextView).paint.shader = android.graphics.LinearGradient(0f, 0f, (r - l).toFloat(), 0f, intArrayOf(Color.rgb(255, 208, 221), Color.rgb(255, 159, 191), Color.rgb(255, 197, 138)), floatArrayOf(0f, 0.5f, 1f), android.graphics.Shader.TileMode.CLAMP) }
+    }
+    private fun greet(): String {
+        val hr = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        return when (hr) { in 5..11 -> t("สวัสดีตอนเช้า", "Good morning"); in 12..16 -> t("สวัสดีตอนบ่าย", "Good afternoon"); in 17..20 -> t("สวัสดีตอนเย็น", "Good evening"); else -> t("สวัสดีตอนค่ำ", "Good evening") }
     }
 
     private fun build() {
         L.load(this); Ui.apply(this); builtWith = look()
         if (stIdle) idleText()   // เปลี่ยนภาษาแล้วข้อความแนะนำเปลี่ยนตาม
-        window.statusBarColor = Ui.bg; window.navigationBarColor = Ui.bg
+        // v2.54 ธีมลูกแก้ว: พื้นดำสนิท + แสงม่วงจางๆ (อยู่กับที่) · แถบบน/ล่างดำ
+        if (window.decorView.background !is OrbBg) window.setBackgroundDrawable(OrbBg())
+        window.statusBarColor = Color.BLACK; window.navigationBarColor = Color.BLACK
         @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = if (Ui.dark) 0 else (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or (if (Build.VERSION.SDK_INT >= 26) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0))
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(28)); setBackgroundColor(Ui.bg) }
+        window.decorView.systemUiVisibility = 0
+        val tab = store.tab
+        fun col() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, dp(14), dp(110)) }
+        val home = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val pcTab = col(); val boardTab = col(); val setTab = col()
 
-        // หัว: ไอคอน + ชื่อ + เวอร์ชัน (กลายเป็นปุ่มอัปเดตเมื่อมีรุ่นใหม่ — ไม่มีแถบโผล่มาดันหน้าจอ) + ภาษา + สว่าง/มืด
-        root.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, 0, dp(6))
-            addView(ImageView(this@MainActivity).apply { setImageResource(R.mipmap.ic_launcher); layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)) })
-            addView(tv("Sabaijai", 18f, Ui.ink, 600).apply { setPadding(dp(10), 0, dp(8), 0) })
-            verT = one(tv("", 11.5f, Ui.faint, 500)).apply { setPadding(dp(8), dp(4), dp(8), dp(4)); setOnClickListener { if (newVer != null) update() } }
-            addView(LinearLayout(this@MainActivity).apply { addView(verT) }, flex())
-            addView(tv(if (en()) "ไทย" else "EN", 13f, Ui.ink, 500).apply {
-                gravity = Gravity.CENTER; minWidth = dp(44); minHeight = dp(36); setPadding(dp(10), 0, dp(10), 0); background = rounded(Color.TRANSPARENT, 10, Ui.line)
-                contentDescription = t("เปลี่ยนเป็นภาษาอังกฤษ", "Switch to Thai")
-                setOnClickListener { store.lang = if (en()) "th" else "en"; rebuild() }
-            })
-            addView(ThemeIcon(this@MainActivity).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)); isClickable = true
-                contentDescription = t(if (Ui.dark) "เปลี่ยนเป็นโหมดสว่าง" else "เปลี่ยนเป็นโหมดมืด", if (Ui.dark) "Switch to light mode" else "Switch to dark mode")
-                setOnClickListener { store.theme = if (Ui.dark) "light" else "dark"; rebuild() }
-            })
-        })
-
-        // การ์ดใหญ่: สถานะคอมร้าน + ปุ่มไมค์ + ข้อความสถานะ (1 บรรทัด) + รายละเอียด (2 บรรทัดเสมอ — การ์ดไม่ยืดหด)
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(16), dp(12), dp(16), dp(14)); background = rounded(Ui.hero, 20); layoutParams = lp()
+        // หัวหน้า (เลื่อนไปกับหน้า): ชื่อ (ฟอนต์ Chonburi) + บรรทัดเล็ก · ขวา = เวอร์ชัน (กลายเป็นปุ่มอัปเดตเมื่อมีรุ่นใหม่)
+        linkT = one(tv("", 13f, Ui.sub))
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(if (tab == "home") 20 else 6), dp(14), dp(if (tab == "home") 16 else 2), dp(6))
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(logoT(when (tab) { "pc" -> t("คอมร้าน", "Shop PC"); "board" -> t("บอร์ด", "Board"); "set" -> t("ตั้งค่า", "Settings"); else -> t("สบายใจ", "Sabaijai") }, 28f))
+                addView(if (tab == "home") linkT else one(tv(when (tab) { "pc" -> t("คุมคอมที่ร้านจากที่ไหนก็ได้", "Control the shop PC from anywhere"); "board" -> t("จอตัวปลุกที่ร้าน", "The wake board at the shop"); else -> t("เลือกครั้งเดียว ใช้ได้ตลอดทาง", "Set once, good for the whole drive") }, 13f, Ui.sub)))
+            }, flex())
+            verT = one(tv("", 13f, Ui.sub, 500)).apply { gravity = Gravity.CENTER; minHeight = dp(36); setPadding(dp(14), 0, dp(14), 0); setOnClickListener { if (newVer != null) update() } }
+            addView(verT)
         }
-        linkT = one(tv("", 12f, Ui.withAlpha(Color.WHITE, 200)))
-        hero.addView(linkT, lp())
+
+        // ---------- หน้าหลัก: ลูกแก้วผู้ช่วย + ข้อความสถานะ + ลิ้นชัก (คอมร้าน · เพลง · พิมพ์สั่ง) ----------
         micBtn = MicButton(this).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(112), dp(112)).apply { topMargin = dp(4) }; isClickable = true
+            layoutParams = LinearLayout.LayoutParams(dp(270), dp(250)).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = -dp(6) }; isClickable = true
             setOnClickListener { micTap() }
         }
-        hero.addView(micBtn)
-        statusT = one(tv("", 18f, Color.WHITE, 600)).apply { gravity = Gravity.CENTER }
-        detailT = tv("", 13f, Ui.withAlpha(Color.WHITE, 200)).apply { gravity = Gravity.CENTER; setPadding(dp(6), dp(2), dp(6), 0); minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
-        hero.addView(statusT, lp(2)); hero.addView(detailT, lp())
-        root.addView(hero)
+        home.addView(micBtn)
+        statusT = one(tv("", 20f, Color.WHITE, 500)).apply { gravity = Gravity.CENTER; setPadding(dp(20), 0, dp(20), 0) }
+        detailT = tv("", 13.5f, Ui.sub).apply { gravity = Gravity.CENTER; setPadding(dp(24), dp(2), dp(24), 0); minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
+        home.addView(statusT, lp(-4)); home.addView(detailT, lp())
+        val sheet = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(10), dp(14), dp(110))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.sheet, Ui.sheet2, Ui.sheet2)).apply {
+                cornerRadii = floatArrayOf(dpf(34f), dpf(34f), dpf(34f), dpf(34f), 0f, 0f, 0f, 0f); setStroke(dp(1), Ui.line) }
+            addView(View(this@MainActivity).apply { background = rounded(Color.rgb(74, 73, 84), 2) }, LinearLayout.LayoutParams(dp(40), dp(4)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = dp(8) })
+        }
+        home.addView(sheet, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(14); leftMargin = -dp(1); rightMargin = -dp(1) })
 
-        // v2.53 คอมร้าน: สถานะ + ปลุก/สลีป/รีสตาร์ท/ปิดคอม (เดิมอยู่ในแอปเว็บ)
-        root.addView(pc.card())
+        // v2.53/2.54 คอมร้าน: หน้าหลักมีแบบย่อ (สถานะ + ปุ่มแคปซูล 4 ปุ่ม) · แท็บคอมร้านมีเต็ม (+ จอคอม ภาพหน้าจอ เพลง ทัชแพด)
+        if (tab == "pc") { pc.heroInto(pcTab); pcTab.addView(pc.card(false)); pc.pageInto(pcTab) } else sheet.addView(pc.card(true))
 
-        // การ์ดเพลง: ชื่อเพลง + เล่นที่ไหน + ปุ่ม ⏮ ⏯ ⏭ 🔉 🔊 (อยู่ที่เดิมเสมอ ไม่มีเพลง = จาง)
-        val now = card()
-        now.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(10), dp(12), 0)
+        // การ์ดเพลง: ปก + ชื่อเพลง + ⏮ (ดอกไม้ เล่น/หยุด) ⏭ · แถวล่าง เบา/เวลา/ดัง (อยู่ที่เดิมเสมอ ไม่มีเพลง = จาง)
+        val now = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(6)); background = rounded(Color.rgb(27, 26, 32), 24, Ui.line2); layoutParams = lp(12) }
+        ctlBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        ctlBox.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             addView(android.widget.FrameLayout(this@MainActivity).apply {
-                background = rounded(Ui.soft, 10); layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)); clipToOutline = true
-                outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
-                addView(tv("♪", 20f, Ui.accent, 600).apply { gravity = Gravity.CENTER }, android.widget.FrameLayout.LayoutParams(-1, -1))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(255, 159, 191), Color.rgb(255, 155, 82), Color.rgb(106, 76, 255))).apply { cornerRadius = dpf(14f) }
+                layoutParams = LinearLayout.LayoutParams(dp(50), dp(50)); clipToOutline = true; outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+                addView(Ic(this@MainActivity, "music", Color.WHITE, 2f), android.widget.FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
                 artV = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
                 addView(artV, android.widget.FrameLayout.LayoutParams(-1, -1))
             })
             addView(LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, 0, 0)
-                nowT = one(tv("", 14.5f, Ui.ink, 500)); nowSub = one(tv("", 12f, Ui.sub))
+                orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(4), 0)
+                nowT = one(tv("", 15.5f, Ui.ink, 500)); nowSub = one(tv("", 12f, Ui.sub))
                 addView(nowT); addView(nowSub)
             }, flex())
+            prevBtn = icBtn("prev", t("เพลงก่อนหน้า", "Previous song"), 44) { exec(Cmd("prev"), false) }
+            addView(prevBtn)
+            ppBtn = FlowerBtn(this@MainActivity).apply {
+                isClickable = true; contentDescription = t("หยุด / เล่นต่อ", "Pause / play")
+                setOnClickListener { exec(Cmd(if (store.nowWhere != "pc" && (Music.playing() || (!inApp() && Player.playing(this@MainActivity)))) "pause" else "resume"), false) }
+            }
+            addView(ppBtn, wrap(58, 58))
+            addView(icBtn("next", t("เพลงต่อไป", "Next song"), 44) { exec(Cmd("next"), false) })
         })
-        // แถบเวลาเพลง (จองที่ไว้เสมอ — ไม่มีเพลง/เล่นใน YouTube Music = จาง แตะไม่ได้)
-        now.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(6), dp(4), dp(12), 0)
-            posT = tv("0:00", 11.5f, Ui.faint).apply { minWidth = dp(40); gravity = Gravity.END }
+        // แถวล่าง: เบาลง · เวลา · ดังขึ้น
+        ctlBox.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(2), 0, 0)
+            addView(icBtn("voldown", t("เสียงเบาลง", "Volume down"), 40) { exec(Cmd("quieter"), false) })
+            posT = tv("0:00", 11.5f, Ui.faint).apply { minWidth = dp(34); gravity = Gravity.END }
             seek = android.widget.SeekBar(this@MainActivity).apply {
                 max = 1000; contentDescription = t("ตำแหน่งในเพลง", "Song position")
-                progressTintList = android.content.res.ColorStateList.valueOf(Ui.accent); thumbTintList = android.content.res.ColorStateList.valueOf(Ui.accent)
+                progressTintList = android.content.res.ColorStateList.valueOf(Ui.accent); thumbTintList = android.content.res.ColorStateList.valueOf(Ui.accentHi)
                 progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Ui.line)
                 setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(b: android.widget.SeekBar?, v: Int, user: Boolean) { if (user) put(posT, fmt(Music.dur() * v / 1000)) }
@@ -221,155 +291,142 @@ class MainActivity : Activity() {
                     override fun onStopTrackingTouch(b: android.widget.SeekBar?) { seeking = false; Music.ctl?.seekTo(Music.dur() * (b?.progress ?: 0) / 1000) }
                 })
             }
-            durT = tv("0:00", 11.5f, Ui.faint).apply { minWidth = dp(36) }
+            durT = tv("0:00", 11.5f, Ui.faint).apply { minWidth = dp(34) }
             addView(posT); addView(seek, flex()); addView(durT)
+            addView(icBtn("volup", t("เสียงดังขึ้น", "Volume up"), 40) { exec(Cmd("louder"), false) })
         })
-        ctlBox = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(9), dp(4), dp(9), dp(12)) }
-        prevBtn = ctl("⏮\uFE0E", t("เพลงก่อนหน้า", "Previous song")) { exec(Cmd("prev"), false) }
-        ppBtn = ctl("⏯\uFE0E", t("หยุด / เล่นต่อ", "Pause / play")) { exec(Cmd(if (store.nowWhere != "pc" && (Music.playing() || (!inApp() && Player.playing(this)))) "pause" else "resume"), false) }
-        ctlBox.addView(prevBtn); ctlBox.addView(ppBtn)
-        ctlBox.addView(ctl("⏭\uFE0E", t("เพลงต่อไป", "Next song")) { exec(Cmd("next"), false) })
-        ctlBox.addView(vol(false, t("เสียงเบาลง", "Volume down")) { exec(Cmd("quieter"), false) })
-        ctlBox.addView(vol(true, t("เสียงดังขึ้น", "Volume up")) { exec(Cmd("louder"), false) })
         now.addView(ctlBox)
-        root.addView(now)
+        sheet.addView(now)
 
         // ช่องพิมพ์สั่ง (แทนการพูด)
-        val typeRow = card().apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(4), dp(6), dp(4)) }
+        val typeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), dp(4), dp(5), dp(4)); background = rounded(Color.rgb(27, 26, 32), 28, Ui.line2); layoutParams = lp(10) }
+        typeRow.addView(Ic(this, "keyboard", Ui.faint, 2f), wrap(20, 20))
         input = EditText(this).apply {
             hint = t("พิมพ์สั่งแทนพูด เช่น คิดถึง bodyslam", "Type instead, e.g. play Bodyslam"); setSingleLine()
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); setTextColor(Ui.ink); setHintTextColor(Ui.faint); typeface = Ui.font(this@MainActivity)
-            background = null; imeOptions = EditorInfo.IME_ACTION_SEND
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f); setTextColor(Ui.ink); setHintTextColor(Ui.faint); typeface = Ui.font(this@MainActivity)
+            background = null; imeOptions = EditorInfo.IME_ACTION_SEND; setPadding(dp(10), dp(10), dp(6), dp(10))
             setOnEditorActionListener { _, a, e -> if (a == EditorInfo.IME_ACTION_SEND || e?.keyCode == KeyEvent.KEYCODE_ENTER) { sendTyped(); true } else false }
         }
         typeRow.addView(input, flex())
-        typeRow.addView(tv(t("ส่ง", "Send"), 14f, Color.WHITE, 600).apply {
-            gravity = Gravity.CENTER; minWidth = dp(64); minHeight = dp(42); background = rounded(Ui.accent, 10); setOnClickListener { sendTyped() }
-        })
-        root.addView(typeRow)
+        typeRow.addView(android.widget.FrameLayout(this).apply {
+            background = Ui.grad(Ui.pink, dpf(23f)); isClickable = true; contentDescription = t("ส่ง", "Send"); setOnClickListener { sendTyped() }
+            addView(Ic(this@MainActivity, "send", Ui.segInk, 2.2f), android.widget.FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER))
+        }, wrap(46, 46))
+        sheet.addView(typeRow)
 
-        // v2.49 ผู้ช่วยเสียง (ตอนขับรถ)
-        root.addView(section(t("ผู้ช่วยเสียง (ตอนขับรถ)", "Voice assistant (driving)")))
-        val va = card()
-        fun seg2(label: String, opts: List<Pair<String, String>>, cur: String, pick: (String) -> Unit) = row().apply {
-            minimumHeight = dp(54); setPadding(dp(14), 0, dp(8), 0)
-            addView(one(tv(label, 14f)), flex()); addView(segmented(opts, cur, pick))
-        }
+        // ---------- แท็บตั้งค่า ----------
         val onOff = listOf("on" to t("เปิด", "On"), "off" to t("ปิด", "Off"))
-        va.addView(seg2(t("เรียก “สบายใจ” (ฟังตลอด)", "Say “Sabaijai” (always listening)"), onOff, if (store.wake && store.pvKey.isNotEmpty()) "on" else "off") { setWake(it == "on") })
+        setTab.addView(section(t("ผู้ช่วยเสียง (ตอนขับรถ)", "Voice assistant (driving)")))
+        val va = card()
+        va.addView(item("mic", Ui.mint, t("เรียก “สบายใจ” ฟังตลอด", "Say “Sabaijai” (always listening)"), t("ฟังคำเรียกแม้ปิดจอ", "Hears the wake word even with the screen off"),
+            tog(store.wake && store.pvKey.isNotEmpty(), t("เรียก สบายใจ ฟังตลอด", "Wake word")) { setWake(it) }))
         va.addView(divider())
-        va.addView(seg2(t("คำเรียก", "Wake word"), listOf("plain" to t("สบายใจ", "Sabaijai"), "hey" to t("เฮ้ สบายใจ", "Hey Sabaijai")), store.wakeWord) { store.wakeWord = it; if (store.wake) setWake(true) else rebuild() })
+        va.addView(item("chat", Ui.pink, t("คำเรียก", "Wake word"), null, null,
+            segmented(listOf("plain" to t("สบายใจ", "Sabaijai"), "hey" to t("เฮ้ สบายใจ", "Hey Sabaijai")), store.wakeWord, true) { store.wakeWord = it; if (store.wake) setWake(true) else rebuild() }))
         va.addView(divider())
-        va.addView(row().apply {
-            setOnClickListener { wakeDialog() }
-            addView(one(tv(t("ตั้งค่า + ผลทดลองคำเรียก", "Setup + wake-word results"), 14f)), flex())
-            addView(one(tv(wakeLabel(), 13f, Ui.accent, 500)).apply { setPadding(dp(10), 0, 0, 0) })
-        })
+        va.addView(item("target", Ui.lilac, t("ตั้งค่า + ผลทดลองคำเรียก", "Setup + wake-word results"), wakeLabel().removeSuffix(" ›"), chev()) { wakeDialog() })
         va.addView(divider())
-        va.addView(seg2(t("ปุ่มหูฟัง/พวงมาลัย (กด 2 ครั้ง)", "Headset/wheel button (press twice)"), onOff, if (store.buttons) "on" else "off") { setButtons(it == "on") })
+        va.addView(item("headset", Ui.sky, t("ปุ่มหูฟัง / พวงมาลัย", "Headset / wheel button"), t("กด 2 ครั้ง เรียกผู้ช่วย", "Press twice to call the assistant"), tog(store.buttons, t("ปุ่มหูฟัง", "Headset button")) { setButtons(it) }))
         va.addView(divider())
-        va.addView(seg2(t("ทักเองเมื่อขึ้นรถ (บลูทูธรถ)", "Greet me in the car (Bluetooth)"), onOff, if (store.greet && btOk()) "on" else "off") { setGreet(it == "on") })
+        va.addView(item("car", Ui.peach, t("ทักเองเมื่อขึ้นรถ", "Greet me in the car"), t("เชื่อมบลูทูธรถแล้วทักทาย", "Says hi when the car Bluetooth connects"), tog(store.greet && btOk(), t("ทักเองเมื่อขึ้นรถ", "Greet in the car")) { setGreet(it) }))
         va.addView(divider())
-        va.addView(seg2(t("แตะไมค์ =", "Mic tap ="), listOf("live" to t("คุยกับผู้ช่วย", "Talk"), "simple" to t("สั่งสั้นๆ", "Quick command")), if (store.simpleMic) "simple" else "live") { store.simpleMic = it == "simple"; rebuild() })
+        va.addView(item("target", Ui.lilac, t("แตะลูกแก้ว =", "Orb tap ="), t("แตะลูกแก้วหน้าหลักแล้วทำอะไร", "What tapping the orb does"), null,
+            segmented(listOf("live" to t("คุยกับผู้ช่วย", "Talk"), "simple" to t("สั่งสั้นๆ", "Quick command")), if (store.simpleMic) "simple" else "live", true) { store.simpleMic = it == "simple"; rebuild() }))
         va.addView(divider())
-        va.addView(seg2(t("เสียงผู้ช่วย", "Assistant voice"), listOf("m" to t("ผู้ชาย", "Male"), "f" to t("ผู้หญิง", "Female")), store.voice) { store.voice = it; rebuild() })
+        va.addView(item("wave", Ui.sky, t("เสียงผู้ช่วย", "Assistant voice"), null, segmented(listOf("m" to t("ผู้ชาย", "Male"), "f" to t("ผู้หญิง", "Female")), store.voice) { store.voice = it; rebuild() }))
         va.addView(divider())
-        va.addView(seg2(t("ระหว่างคุย เพลง", "Music while talking"), listOf("duck" to t("หรี่", "Lower"), "pause" to t("หยุดก่อน", "Pause")), store.duck) { store.duck = it; rebuild() })
-        root.addView(va)
+        va.addView(item("speaker", Ui.sky, t("ระหว่างคุย", "While talking"), t("เพลงที่เล่นอยู่", "Music that's playing"), segmented(listOf("duck" to t("หรี่", "Lower"), "pause" to t("หยุด", "Pause")), store.duck) { store.duck = it; rebuild() }))
+        setTab.addView(va)
 
-        // v2.50 จอใช้ Claude บนบอร์ด
-        root.addView(section(t("จอใช้ Claude บนบอร์ด", "Claude usage on the board")))
+        // ---------- จอใช้ Claude (แท็บบอร์ด) ----------
         val cu = card()
-        cu.addView(row().apply {
-            setOnClickListener { if (ClaudeUsage.loggedIn()) claudeLogoutAsk() else startActivity(Intent(this@MainActivity, ClaudeLogin::class.java)) }
-            addView(one(tv(t("บัญชี claude.ai", "claude.ai account"), 14f)), flex())
-            addView(one(tv(if (ClaudeUsage.loggedIn()) t("ล็อกอินแล้ว ✓", "Signed in ✓") else t("ล็อกอินครั้งเดียว ›", "Sign in once ›"), 13f, Ui.accent, 500)).apply { setPadding(dp(10), 0, 0, 0) })
+        val cuState = if (ClaudeUsage.loggedIn()) chipT(t("ล็อกอินแล้ว", "Signed in"), Color.rgb(6, 60, 34), Ui.online) else trailT(t("ล็อกอินครั้งเดียว ›", "Sign in once ›"))
+        cu.addView(cardHead("sparkle", Ui.mint, t("จอใช้ Claude", "Claude usage screen")))
+        rings = Rings(this)
+        clS = one(tv("–", 22f, Ui.online, 600)); clW = one(tv("–", 22f, Ui.pause, 600))
+        fun tile(v: TextView, l: String) = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(6), dp(10), dp(8)); background = rounded(Ui.soft, 18, Ui.line2)
+            addView(v); addView(one(tv(l, 12f, Ui.faint)))
+        }
+        cu.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, dp(6))
+            addView(rings, wrap(118, 118))
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, 0, 0)
+                addView(tile(clS, t("รอบนี้ (5 ชม.)", "This session (5 h)")))
+                addView(tile(clW, t("สัปดาห์นี้", "This week")), lp(8))
+            }, flex())
         })
+        claudeT = tv("", 12.5f, Ui.sub).apply { setPadding(dp(4), dp(2), dp(4), dp(8)); minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setOnClickListener { claudeNow() } }
+        cu.addView(claudeT)
+        cu.addView(item("user", null, t("บัญชี claude.ai", "claude.ai account"), t("ล็อกอินในแอปนี้ · ส่งไปแค่ตัวเลข %", "Signed in here · only the % numbers leave the phone"), cuState) { if (ClaudeUsage.loggedIn()) claudeLogoutAsk() else startActivity(Intent(this@MainActivity, ClaudeLogin::class.java)) })
         cu.addView(divider())
-        cu.addView(row().apply {
-            minimumHeight = dp(54); setPadding(dp(14), 0, dp(8), 0)
-            addView(one(tv(t("ส่งตัวเลข Claude ไปที่บอร์ด", "Send Claude usage to the board"), 14f)), flex())
-            addView(segmented(listOf("on" to t("ส่ง", "On"), "off" to t("ไม่ส่ง", "Off")), if (store.claudeOn) "on" else "off") { setClaude(it == "on") })
-        })
+        cu.addView(item("send", null, t("ส่งตัวเลขไปบอร์ด", "Send the numbers to the board"), t("โชว์วงแหวนบนจอที่ร้าน", "Shows the rings on the shop screen"), tog(store.claudeOn, t("ส่งตัวเลข Claude ไปที่บอร์ด", "Send Claude usage to the board")) { setClaude(it) }))
         cu.addView(divider())
-        cu.addView(row().apply {   // v2.52 เลือกสีหน้าจอบนบอร์ด (บอร์ด v2.15+)
-            setOnClickListener { clThemeDialog() }
-            addView(one(tv(t("สีบนบอร์ด", "Board colors"), 14f)), flex())
-            addView(one(tv(clThemeNames()[(store.clTheme - 1).coerceIn(0, 3)] + " ›", 13f, Ui.accent, 500)).apply { setPadding(dp(10), 0, 0, 0) })
-        })
-        cu.addView(divider())
-        claudeT = tv("", 13f, Ui.sub).apply { setPadding(dp(14), dp(10), dp(14), dp(10)); minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
-        cu.addView(row().apply { setPadding(0, 0, 0, 0); setOnClickListener { claudeNow() }; addView(claudeT, flex()) })
-        root.addView(cu)
+        cu.addView(item("palette", null, t("สีบนบอร์ด", "Board colors"), clThemeNames()[(store.clTheme - 1).coerceIn(0, 3)], chev()) { clThemeDialog() })
         paintClaude()
 
-        // v2.53 บอร์ดตัวปลุก (เดิมอยู่ในแอปเว็บ › ตั้งค่า)
-        root.addView(section(t("บอร์ดตัวปลุก", "Wake board")))
-        root.addView(pc.boardCard())
+        // ---------- แท็บบอร์ด ----------
+        if (tab == "board") pc.boardInto(boardTab)
+        boardTab.addView(cu)
 
-        // ตั้งค่า
-        root.addView(section(t("ตั้งค่า", "Settings")))
+        // ---------- ตั้งค่า › ทั่วไป ----------
+        setTab.addView(section(t("ทั่วไป", "General")))
         val set = card()
-        set.addView(row().apply {
-            setOnClickListener { pcDialog() }
-            addView(one(tv(t("คอมร้าน (สั่ง \"…ที่คอม\" + ผู้ช่วย)", "Shop PC (\"…on the PC\" + assistant)"), 14f)), flex())
-            pcRowT = one(tv("", 13f, Ui.accent, 500)).apply { setPadding(dp(10), 0, 0, 0) }; addView(pcRowT)
-        })
+        pcRowT = TextView(this)
+        val pcChip = if (store.topic.isEmpty()) trailT(t("ยังไม่เชื่อม ›", "Not linked ›")) else chipT("● " + t("เชื่อมแล้ว", "Linked"), Ui.online, Color.argb(36, 127, 240, 180))
+        set.addView(item("pc", Ui.mint, t("คอมร้าน", "Shop PC"), t("สั่ง \"…ที่คอม\" + ผู้ช่วย", "\"…on the PC\" + assistant"), pcChip) { pcDialog() })
         set.addView(divider())
-        set.addView(row().apply {
-            minimumHeight = dp(54); setPadding(dp(14), 0, dp(8), 0)
-            addView(one(tv(t("เพลงในมือถือเล่นด้วย", "Play phone music in"), 14f)), flex())
-            addView(segmented(listOf("app" to t("สบายใจ", "Sabaijai"), "ytm" to "YouTube Music"), store.playWith) { store.playWith = it; rebuild() })
-        })
+        set.addView(item("music", Ui.peach, t("เพลงในมือถือเล่นด้วย", "Play phone music in"), null, null,
+            segmented(listOf("app" to t("สบายใจ", "Sabaijai"), "ytm" to "YouTube Music"), store.playWith, true) { store.playWith = it; rebuild() }))
         set.addView(divider())
-        set.addView(row().apply {
-            minimumHeight = dp(54); setPadding(dp(14), 0, dp(8), 0)
-            addView(one(tv(t("ส่งบันทึกไมค์/เพลงให้ Claude ช่วยแก้", "Send mic/music logs to Claude"), 14f)), flex())
-            addView(segmented(listOf("on" to t("ส่ง", "On"), "off" to t("ไม่ส่ง", "Off")), if (store.diag) "on" else "off") { store.diag = it == "on"; rebuild() })
-        })
+        set.addView(item("doc", Ui.lilac, t("ส่งบันทึกให้ Claude ช่วยแก้", "Send logs to Claude"), t("ไมค์/เพลงมีปัญหา ส่งบันทึกไปให้ดูต้นเหตุ", "When the mic or music misbehaves"), tog(store.diag, t("ส่งบันทึก", "Send logs")) { store.diag = it }))
         set.addView(divider())
-        set.addView(row().apply {
-            minimumHeight = dp(54); setPadding(dp(14), 0, dp(8), 0)
-            addView(one(tv(t("หน้าตา", "Appearance"), 14f)), flex())
-            addView(segmented(listOf("auto" to t("ตามมือถือ", "System"), "light" to t("สว่าง", "Light"), "dark" to t("มืด", "Dark")), store.theme) { store.theme = it; rebuild() })
-        })
-        set.addView(divider())
-        set.addView(row().apply {
-            minimumHeight = dp(54); setPadding(dp(14), 0, dp(8), 0)
-            addView(one(tv(t("ภาษา", "Language"), 14f)), flex())
-            addView(segmented(listOf("th" to "ไทย", "en" to "English"), store.lang) { store.lang = it; rebuild() })
-        })
-        root.addView(set)
+        set.addView(item("globe", Ui.sky, t("ภาษา", "Language"), null, segmented(listOf("th" to "ไทย", "en" to "English"), store.lang) { store.lang = it; rebuild() }))
+        setTab.addView(set)
 
-        // ช่วยเหลือ (แถวละเรื่อง ไม่ชนกันทุกภาษา)
-        root.addView(section(t("ช่วยเหลือ", "Help")))
+        // ---------- ตั้งค่า › ช่วยเหลือ ----------
+        setTab.addView(section(t("ช่วยเหลือ", "Help")))
         val help = card()
-        fun helpRow(label: String, trail: String, color: Int = Ui.ink, click: () -> Unit) = row().apply {
-            setOnClickListener { click() }
-            addView(one(tv(label, 14f, color)), flex())
-            addView(tv(trail, 13f, Ui.accent, 500).apply { setPadding(dp(10), 0, 0, 0) })
-        }
-        help.addView(helpRow(t("วิธีใช้ / พูดอะไรได้บ้าง", "How to use / what to say"), "›") { howTo() })
+        help.addView(item("help", null, t("วิธีใช้", "How to use"), t("เรียกผู้ช่วย สั่งคอม ขอเพลง", "Assistant, PC commands, songs"), chev()) { howTo() })
         help.addView(divider())
-        help.addView(helpRow(t("มีอะไรใหม่ (ประวัติเวอร์ชัน)", "What's new (version history)"), "›") { changelog() })
+        help.addView(item("sparkle", null, t("มีอะไรใหม่", "What's new"), t("ประวัติเวอร์ชัน", "Version history"), chev()) { changelog() })
         help.addView(divider())
-        val upd = helpRow(t("เช็กอัปเดต", "Check for updates"), "v${Proto.VERSION}  ›") { if (newVer != null) update() else checkUpdate(true) }
-        updRowT = upd.getChildAt(0) as TextView
+        val upd = item("download", null, t("เช็กอัปเดต", "Check for updates"), t("ตอนนี้ v${Proto.VERSION}", "Now v${Proto.VERSION}"),
+            tv(t("เช็กเลย", "Check"), 14f, Ui.capInk, 600).apply { gravity = Gravity.CENTER; minHeight = dp(40); setPadding(dp(16), 0, dp(16), 0); background = Ui.grad(Ui.sky, dpf(20f)); setOnClickListener { if (newVer != null) update() else checkUpdate(true) } }) { if (newVer != null) update() else checkUpdate(true) }
+        updRowT = ((upd.getChildAt(0) as LinearLayout).getChildAt(1) as LinearLayout).getChildAt(0) as TextView
         help.addView(upd)
         help.addView(divider())
-        help.addView(helpRow(t("หน้าโหลดแอป", "Download page"), "›") { open(Proto.PAGE) })
-        help.addView(divider())
-        help.addView(helpRow(t("ถอนการติดตั้งแอปนี้", "Uninstall this app"), "›", Ui.danger) { uninstall() })
-        root.addView(help)
+        help.addView(item("link", null, t("หน้าโหลดแอป", "Download page"), null, chev()) { open(Proto.PAGE) })
+        setTab.addView(help)
+        setTab.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; minimumHeight = dp(54); isClickable = true; contentDescription = t("ถอนการติดตั้งแอปนี้", "Uninstall this app")
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.rgb(43, 23, 21), Color.rgb(23, 12, 11))).apply { cornerRadius = dpf(27f); setStroke(dp(1), Ui.danger) }
+            addView(Ic(this@MainActivity, "trash", Ui.danger, 2.2f), wrap(20, 20))
+            addView(tv(t("ถอนการติดตั้งแอปนี้", "Uninstall this app"), 15.5f, Color.rgb(255, 154, 140), 600).apply { setPadding(dp(10), 0, 0, 0) })
+            setOnClickListener { uninstall() }
+        }, lp(18))
+        setTab.addView(tv("สบายใจ v${Proto.VERSION}", 12f, Ui.faint).apply { gravity = Gravity.CENTER; setPadding(0, dp(14), 0, 0) })
+
+        val root = when (tab) { "pc" -> pcTab; "board" -> boardTab; "set" -> setTab; else -> home }
+        root.addView(head, 0)
 
         // v2.3 (PhoneMic): ใช้กรอบเลื่อนเดิม เปลี่ยนแค่ข้างใน + เลื่อนกลับก่อนวาดภาพแรก → ไม่กระพริบ ไม่เด้งขึ้นบน
-        val keepY = scroller?.scrollY ?: 0
+        // v2.54: กรอบเลื่อนเต็มจอ + แถบแท็บลอยด้านล่าง (อยู่กับที่)
+        val keepY = if (tab == builtTab) scroller?.scrollY ?: 0 else 0
+        builtTab = tab
         val sv = scroller ?: ScrollView(this).also { v ->
-            scroller = v; setContentView(v)
+            scroller = v
+            frame = android.widget.FrameLayout(this).apply { fitsSystemWindows = true }
+            setContentView(frame)
             v.viewTreeObserver.addOnDrawListener { if (logDraws) drawLog.add(v.scrollY) }
         }
-        sv.setBackgroundColor(Ui.bg); sv.isFillViewport = true; sv.overScrollMode = View.OVER_SCROLL_NEVER
+        val fr = frame!!
+        sv.setBackgroundColor(Color.TRANSPARENT); sv.isFillViewport = true; sv.overScrollMode = View.OVER_SCROLL_NEVER; sv.isVerticalScrollBarEnabled = false
         sv.removeAllViews(); sv.addView(root)
+        fr.removeAllViews()
+        fr.addView(sv, android.widget.FrameLayout.LayoutParams(-1, -1))
+        fr.addView(navBar(tab), android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(14) })
         if (keepY > 0) sv.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 sv.viewTreeObserver.removeOnPreDrawListener(this)
@@ -379,7 +436,33 @@ class MainActivity : Activity() {
         })
         paint(); refreshRows(); refreshNow(true); refreshVer()
     }
+    private lateinit var rings: Rings; private lateinit var clS: TextView; private lateinit var clW: TextView
+    /** ปุ่มไอคอนกลม (ไม่มีพื้น) */
+    internal fun icBtn(ic: String, desc: String, size: Int, click: () -> Unit) = android.widget.FrameLayout(this).apply {
+        isClickable = true; contentDescription = desc; background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Color.argb(50, 255, 255, 255)), null, null)
+        addView(Ic(this@MainActivity, ic, Color.rgb(232, 232, 238), 2.2f), android.widget.FrameLayout.LayoutParams(dp(size * 52 / 100), dp(size * 52 / 100), Gravity.CENTER))
+        layoutParams = LinearLayout.LayoutParams(dp(size), dp(size))
+        setOnClickListener { click() }
+    }
     private fun rebuild() { build() }
+    private var frame: android.widget.FrameLayout? = null; private var builtTab = ""
+    /** v2.54 แถบแท็บลอย (แคปซูลดำ) — แท็บที่เลือกเป็นแคปซูลชมพูมีชื่อ อื่นๆ เป็นไอคอน */
+    private fun navBar(cur: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(7), dp(7), dp(7), dp(7))
+        background = rounded(Ui.chip, 32, Color.rgb(58, 57, 66)); elevation = dpf(14f)
+        for ((k, ic, l) in listOf(Triple("home", "home", t("หน้าหลัก", "Home")), Triple("pc", "pc", t("คอมร้าน", "Shop PC")), Triple("board", "chip", t("บอร์ด", "Board")), Triple("set", "sliders", t("ตั้งค่า", "Settings")))) {
+            val on = k == cur
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; isClickable = true; contentDescription = l
+                minimumWidth = dp(52); minimumHeight = dp(50)
+                if (on) { background = Ui.grad(Ui.pink, dpf(25f)); setPadding(dp(14), 0, dp(18), 0) }
+                addView(Ic(this@MainActivity, ic, if (on) Ui.segInk else Color.rgb(164, 163, 174), 2.2f), wrap(23, 23))
+                if (on) addView(one(tv(l, 15f, Ui.segInk, 600)).apply { setPadding(dp(8), 0, 0, 0) })
+                setOnClickListener { if (store.tab != k) { store.tab = k; rebuild() } }
+            }, LinearLayout.LayoutParams(-2, -2).apply { setMargins(dp(2), 0, dp(2), 0) })
+        }
+    }
+    fun setTabForTest(k: String) { store.tab = k; rebuild() }
     /** v2.53 สร้างหน้าใหม่หลังกดเลือก (รอให้ปุ่มกดเสร็จก่อน) */
     internal fun rebuildSoon() { h.post { rebuild() } }
     /** v2.53 เพิ่งเชื่อมคอมร้าน → สร้างหน้าใหม่ + เริ่มฟังสถานะ */
@@ -395,7 +478,7 @@ class MainActivity : Activity() {
     private fun show(title: String, detail: String, err: Boolean = false) { stTitle = title; stDetail = detail; stErr = err; stIdle = false; paint() }
     private fun idleText() {
         stIdle = true
-        stTitle = t("แตะไมค์แล้วพูดได้เลย", "Tap the mic and speak")
+        stTitle = t("อยากฟังอะไร สั่งได้เลย", "What would you like?")
         stDetail = t("เช่น “เปิดเพลงคิดถึง bodyslam”\n“ต่อไป” · “เบาลง” · “…ที่คอม”", "e.g. “play Kid Tueng by Bodyslam”\n“next” · “quieter” · “…on the PC”")
         stErr = false
     }
@@ -404,11 +487,12 @@ class MainActivity : Activity() {
         put(statusT, stTitle); put(detailT, stDetail)
         val tc = if (stErr) Ui.errTitle else Color.WHITE
         if (statusT.currentTextColor != tc) statusT.setTextColor(tc)
-        micBtn.fill = if (listening) Ui.live else Ui.withAlpha(Color.WHITE, 30)
-        micBtn.iconColor = if (listening) Ui.liveInk else if (stErr) Ui.err else Color.WHITE
+        micBtn.fill = Ui.live
+        micBtn.iconColor = if (stErr && !listening) Ui.errTitle else Color.WHITE
         micBtn.glow = listening
+        micBtn.label = when { listening -> t("ฟังอยู่… พูดได้เลย", "Listening…"); busy -> t("กำลังทำ…", "Working…"); else -> t("แตะแล้วพูดได้เลย", "Tap and talk") }
         micBtn.contentDescription = if (listening) t("หยุดฟัง", "Stop listening") else t("แตะแล้วพูดสั่ง", "Tap and speak")
-        put(linkT, if (store.topic.isEmpty()) t("คอมร้าน: ยังไม่เชื่อม (เปิดเพลงในมือถือได้เลย)", "Shop PC: not linked (phone music works now)") else t("คอมร้าน: เชื่อมแล้ว · ผู้ช่วย Gemini พร้อม", "Shop PC: linked · Gemini assistant ready"))
+        put(linkT, greet() + " · " + if (store.topic.isEmpty()) t("ยังไม่เชื่อมคอมร้าน", "shop PC not linked") else t("ผู้ช่วยพร้อม", "assistant ready"))
     }
     private fun refreshRows() {
         if (!::pcRowT.isInitialized) return
@@ -421,8 +505,8 @@ class MainActivity : Activity() {
         val s = when { dlPct in 0..99 -> t("กำลังโหลด $dlPct%", "Downloading $dlPct%"); nv != null -> t("อัปเดตเป็น v$nv", "Update to v$nv"); else -> "v${Proto.VERSION}" }
         put(verT, s)
         val on = nv != null
-        verT.setTextColor(if (on) Color.WHITE else Ui.faint)
-        verT.background = if (on) rounded(Ui.accent, 99) else null
+        verT.setTextColor(if (on) Ui.segInk else Ui.sub)
+        verT.background = if (on) Ui.grad(Ui.pink, dpf(18f)) else rounded(Color.rgb(22, 22, 27), 18, Ui.line)
         verT.contentDescription = if (on) t("อัปเดตแอปเป็นเวอร์ชัน $nv", "Update the app to version $nv") else t("เวอร์ชัน ${Proto.VERSION}", "Version ${Proto.VERSION}")
         put(updRowT, if (on) t("มีเวอร์ชันใหม่ v$nv — แตะเพื่ออัปเดต", "New version v$nv — tap to update") else t("เช็กอัปเดต", "Check for updates"))
     }
@@ -443,7 +527,7 @@ class MainActivity : Activity() {
             mine -> listOf(Music.artist(), if (Music.buffering()) t("กำลังโหลด…", "loading…") else if (playing) t("กำลังเล่น", "playing") else t("หยุดอยู่", "paused")).filter { it.isNotEmpty() }.joinToString(" · ")
             else -> "📱 " + t("มือถือ", "Phone") + " · " + store.nowApp.ifEmpty { "YouTube Music" } + " · " + (if (playing) t("กำลังเล่น", "playing") else t("หยุดอยู่", "paused"))
         })
-        put(ppBtn, if (pc) "⏯\uFE0E" else if (playing) "❚❚" else "▶\uFE0E")
+        ppBtn.pcMode = pc; ppBtn.playing = playing
         val a = if (title.isEmpty()) 0.45f else 1f
         if (force || ctlBox.alpha != a) ctlBox.alpha = a
         prevBtn.alpha = if (pc) 0.35f else 1f   // คอมร้านย้อนเพลงไม่ได้
@@ -649,6 +733,12 @@ class MainActivity : Activity() {
             else -> t("แตะเพื่ออัปเดตตอนนี้", "Tap to update now")
         }
         claudeT.text = if (nums.isEmpty()) line2 else nums + "\n" + line2
+        if (::rings.isInitialized) {
+            val sv = if (j == null || j.isNull("s")) -1 else j.optInt("s"); val wv = if (j == null || j.isNull("w")) -1 else j.optInt("w")
+            rings.set(sv, wv); put(clS, if (sv < 0) "–" else "$sv%"); put(clW, if (wv < 0) "–" else "$wv%")
+            fun col(v: Int) = when { v < 0 -> Ui.faint; v < 50 -> Ui.online; v < 80 -> Ui.pause; else -> Ui.err }
+            clS.setTextColor(col(sv)); clW.setTextColor(col(wv))
+        }
     }
 
     // ================= ฟังเสียง (v2.49: แอปอัดเอง ตัดตามความเงียบ → ผู้ช่วย Gemini ฟังแล้วแปลงเป็นคำสั่ง) =================
