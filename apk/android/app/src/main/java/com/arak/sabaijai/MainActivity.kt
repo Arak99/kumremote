@@ -51,12 +51,14 @@ class MainActivity : Activity() {
     fun tapForTest() = h.post { micBtn.performClick() }
     /** v2.51 ชุดทดสอบ: แตะไมค์ (คุยสด) */
     fun micTapForTest() = h.post { micTap() }
+    val pcForTest get() = pc   // v2.53
     @Volatile var lastHeard = ""; @Volatile var lastListen = ""
     @Volatile var logDraws = false
     val drawLog: MutableList<Int> = java.util.Collections.synchronizedList(mutableListOf())
 
-    private lateinit var store: Store
+    internal lateinit var store: Store
     private val h = Handler(Looper.getMainLooper())
+    private val pc = PcUi(this)   // v2.53 คอมร้าน + ตัวปลุก (ย้ายมาจากแอปเว็บ)
     private val t = L::t
     private lateinit var micBtn: MicButton
     private lateinit var statusT: TextView; private lateinit var detailT: TextView; private lateinit var linkT: TextView
@@ -82,11 +84,11 @@ class MainActivity : Activity() {
     private var newVer: String? = null; private var dlPct = -1; private var apkReady: File? = null; private var waitInstallPerm = false
     private var lastUpdCheck = 0L
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private fun dpf(v: Float) = v * resources.displayMetrics.density
-    private fun rounded(color: Int, r: Int, stroke: Int = 0) = GradientDrawable().apply { cornerRadius = dpf(r.toFloat()); setColor(color); if (stroke != 0) setStroke(dp(1), stroke) }
+    internal fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    internal fun dpf(v: Float) = v * resources.displayMetrics.density
+    internal fun rounded(color: Int, r: Int, stroke: Int = 0) = GradientDrawable().apply { cornerRadius = dpf(r.toFloat()); setColor(color); if (stroke != 0) setStroke(dp(1), stroke) }
     private fun look() = "${Ui.isDark(this)}|${store.lang}"
-    private fun en() = store.lang == "en"
+    internal fun en() = store.lang == "en"
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -104,26 +106,25 @@ class MainActivity : Activity() {
         if (d != null && d.scheme == "sabaijai" && d.host == "link") {
             val tp = d.getQueryParameter("t")
             if (Proto.validTopic(tp)) {
-                store.topic = tp!!; refreshRows()
-                show(t("เชื่อมกับคอมร้านแล้ว ✓", "Linked to the shop PC ✓"), t("สั่ง \"…ที่คอม\" ได้แล้ว และผู้ช่วยตอบคำถามได้", "You can now say \"…on the PC\", and the assistant can answer questions"))
-            } else show(t("เชื่อมไม่สำเร็จ", "Couldn't link"), t("ลิงก์ไม่ถูกต้อง — กดปุ่ม \"เชื่อมแอป Android\" ในแอปเว็บสบายใจอีกครั้ง", "The link is not valid — tap \"Link Android app\" in the Sabaijai web app again"), true)
+                store.topic = tp!!; refreshRows(); linkedNow()
+            } else show(t("เชื่อมไม่สำเร็จ", "Couldn't link"), t("ลิงก์ไม่ถูกต้อง — แตะ \"เชื่อมคอมร้าน\" ในการ์ดคอมร้าน แล้ววางลิงก์ปลุกคอม", "The link is not valid — tap \"Link the shop PC\" on the Shop PC card and paste the wake link"), true)
             i.data = null
         }
         if (i.getBooleanExtra("listen", false)) { i.removeExtra("listen"); h.postDelayed({ startListening() }, 350) }
     }
 
     // ================= หน้าจอ =================
-    private fun tv(s: String, size: Float, color: Int = Ui.ink, weight: Int = 400) = TextView(this).apply {
+    internal fun tv(s: String, size: Float, color: Int = Ui.ink, weight: Int = 400) = TextView(this).apply {
         text = s; setTextSize(TypedValue.COMPLEX_UNIT_SP, size); setTextColor(color); typeface = Ui.font(this@MainActivity, weight); includeFontPadding = true
     }
-    private fun one(v: TextView) = v.apply { setSingleLine(); ellipsize = TextUtils.TruncateAt.END }
-    private fun lp(top: Int = 0) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(top) }
-    private fun flex() = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-    private fun card() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = rounded(Ui.card, 14, Ui.line); layoutParams = lp(10) }
-    private fun divider(indent: Int = 14) = View(this).apply { setBackgroundColor(Ui.line); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { leftMargin = dp(indent) } }
-    private fun section(s: String) = tv(s, 12f, Ui.sub, 600).apply { setPadding(dp(8), dp(16), 0, 0) }
-    private fun row() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(48); setPadding(dp(14), 0, dp(14), 0) }
-    private fun segmented(opts: List<Pair<String, String>>, cur: String, pick: (String) -> Unit) = LinearLayout(this).apply {
+    internal fun one(v: TextView) = v.apply { setSingleLine(); ellipsize = TextUtils.TruncateAt.END }
+    internal fun lp(top: Int = 0) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(top) }
+    internal fun flex() = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+    internal fun card() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = rounded(Ui.card, 14, Ui.line); layoutParams = lp(10) }
+    internal fun divider(indent: Int = 14) = View(this).apply { setBackgroundColor(Ui.line); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { leftMargin = dp(indent) } }
+    internal fun section(s: String) = tv(s, 12f, Ui.sub, 600).apply { setPadding(dp(8), dp(16), 0, 0) }
+    internal fun row() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(48); setPadding(dp(14), 0, dp(14), 0) }
+    internal fun segmented(opts: List<Pair<String, String>>, cur: String, pick: (String) -> Unit) = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; setPadding(dp(3), dp(3), dp(3), dp(3)); background = rounded(Ui.soft, 10)
         for ((key, label) in opts) addView(tv(label, 12.5f, if (key == cur) Ui.ink else Ui.sub, 500).apply {
             gravity = Gravity.CENTER; minHeight = dp(34); setPadding(dp(11), 0, dp(11), 0)
@@ -185,6 +186,9 @@ class MainActivity : Activity() {
         detailT = tv("", 13f, Ui.withAlpha(Color.WHITE, 200)).apply { gravity = Gravity.CENTER; setPadding(dp(6), dp(2), dp(6), 0); minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
         hero.addView(statusT, lp(2)); hero.addView(detailT, lp())
         root.addView(hero)
+
+        // v2.53 คอมร้าน: สถานะ + ปลุก/สลีป/รีสตาร์ท/ปิดคอม (เดิมอยู่ในแอปเว็บ)
+        root.addView(pc.card())
 
         // การ์ดเพลง: ชื่อเพลง + เล่นที่ไหน + ปุ่ม ⏮ ⏯ ⏭ 🔉 🔊 (อยู่ที่เดิมเสมอ ไม่มีเพลง = จาง)
         val now = card()
@@ -299,6 +303,10 @@ class MainActivity : Activity() {
         root.addView(cu)
         paintClaude()
 
+        // v2.53 บอร์ดตัวปลุก (เดิมอยู่ในแอปเว็บ › ตั้งค่า)
+        root.addView(section(t("บอร์ดตัวปลุก", "Wake board")))
+        root.addView(pc.boardCard())
+
         // ตั้งค่า
         root.addView(section(t("ตั้งค่า", "Settings")))
         val set = card()
@@ -372,7 +380,16 @@ class MainActivity : Activity() {
         paint(); refreshRows(); refreshNow(true); refreshVer()
     }
     private fun rebuild() { build() }
-    private fun put(v: TextView, s: String) { if (v.text.toString() != s) v.text = s }
+    /** v2.53 สร้างหน้าใหม่หลังกดเลือก (รอให้ปุ่มกดเสร็จก่อน) */
+    internal fun rebuildSoon() { h.post { rebuild() } }
+    /** v2.53 เพิ่งเชื่อมคอมร้าน → สร้างหน้าใหม่ + เริ่มฟังสถานะ */
+    internal fun linkedNow() {
+        rebuild(); pc.start()
+        show(t("เชื่อมกับคอมร้านแล้ว ✓", "Linked to the shop PC ✓"), t("ปลุก/สลีป/รีสตาร์ท/ปิดคอม ได้จากการ์ดคอมร้าน และสั่ง \"…ที่คอม\" ได้", "Use the Shop PC card to wake/sleep/restart/shut down, or say \"…on the PC\""))
+    }
+    /** v2.53 หน้าวาดตัวละคร / เลือกหน้าโชว์ (ใช้หน้าเว็บเดิมในแอป — ไม่ต้องมีไอคอนแอปเว็บ) */
+    internal fun openWebPanel(what: String) { startActivity(Intent(this, WebPanel::class.java).putExtra("open", what)) }
+    internal fun put(v: TextView, s: String) { if (v.text.toString() != s) v.text = s }
 
     /** โชว์สถานะบนการ์ดใหญ่ */
     private fun show(title: String, detail: String, err: Boolean = false) { stTitle = title; stDetail = detail; stErr = err; stIdle = false; paint() }
@@ -456,12 +473,13 @@ class MainActivity : Activity() {
         super.onResume(); visible = true; current = this
         if (look() != builtWith) build()
         h.removeCallbacks(nowLoop); h.post(nowLoop)
+        pc.start()
         VoiceService.ui = { voiceChanged() }; voiceChanged()
         checkUpdate()
         if (store.claudeOn && ClaudeUsage.loggedIn() && System.currentTimeMillis() - store.claudeTry > 4 * 60_000L) bg { ClaudeUsage.update(this); ClaudeUsage.schedule(this); h.post { paintClaude() } }
         if (waitInstallPerm) { waitInstallPerm = false; apkReady?.let { install(it) } }
     }
-    override fun onPause() { super.onPause(); visible = false; VoiceService.ui = null; if (wantListen) stopListening() }
+    override fun onPause() { super.onPause(); visible = false; VoiceService.ui = null; if (wantListen) stopListening(); pc.stop() }
     override fun onDestroy() { super.onDestroy(); tts?.shutdown(); tts = null; if (current === this) current = null }
 
     // ================= v2.49 คุยสด =================
@@ -875,7 +893,7 @@ class MainActivity : Activity() {
                 setBusy(false)
                 when {
                     r == "ERR" -> show(t("ส่งไปคอมไม่ได้ — เช็กเน็ต", "Couldn't reach the PC — check the internet"), said + what, true)
-                    r == null -> show(t("คอมร้านไม่ตอบ", "The shop PC didn't answer"), t("คอมอาจหลับหรือปิดอยู่ — ปลุกคอมในแอปเว็บสบายใจก่อน", "The PC may be asleep or off — wake it in the Sabaijai web app first"), true)
+                    r == null -> show(t("คอมร้านไม่ตอบ", "The shop PC didn't answer"), t("คอมอาจหลับหรือปิดอยู่ — กด ⚡ ปลุกคอม ในการ์ดคอมร้านก่อน", "The PC may be asleep or off — tap ⚡ Wake on the Shop PC card first"), true)
                     r.startsWith("🖥") -> show(t("คอมร้านทำไม่ได้", "The PC couldn't do it"), r.lines().first().replace(Regex("^🖥️?⚠️?\\s*\\S+\\s*"), ""), true)
                     else -> {
                         if (c.what == "play") { store.nowTitle = c.q; store.nowWhere = "pc"; store.nowApp = "" ; refreshNow() }
@@ -906,20 +924,13 @@ class MainActivity : Activity() {
     }
 
     // ================= หน้าต่างย่อย =================
-    private fun dialog() = AlertDialog.Builder(this, if (Ui.dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+    internal fun dialog() = AlertDialog.Builder(this, if (Ui.dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
     private fun pcDialog() {
-        if (store.topic.isEmpty()) {
-            dialog().setTitle(t("เชื่อมกับคอมร้าน", "Link to the shop PC"))
-                .setMessage(t("ทำครั้งเดียว:\n1. เปิดแอปเว็บสบายใจ (ไอคอนเดิมบนมือถือ)\n2. ตั้งค่า › แอป › แตะ \"เชื่อมแอป Android\"\n3. มือถือจะเปิดแอปนี้ แล้วขึ้น \"เชื่อมกับคอมร้านแล้ว ✓\"\n\nเชื่อมแล้วสั่งคอมร้านได้ (ปลุก/สลีป/เพลงที่คอม) — คุยกับผู้ช่วยและเพลงในมือถือใช้ได้เลยไม่ต้องเชื่อม",
-                    "One time:\n1. Open the Sabaijai web app (your usual icon)\n2. Settings › App › tap \"Link Android app\"\n3. This app opens and shows \"Linked to the shop PC ✓\"\n\nOnce linked you can control the shop PC (wake/sleep/music on the PC). Talking to the assistant and phone music work without linking."))
-                .setPositiveButton(t("เปิดแอปเว็บสบายใจ", "Open the web app")) { _, _ -> open("https://arak99.github.io/kumremote/") }
-                .setNegativeButton(t("ปิด", "Close"), null).show()
-        } else {
-            dialog().setTitle(t("คอมร้าน: เชื่อมแล้ว ✓", "Shop PC: linked ✓"))
-                .setMessage(t("สั่ง \"…ที่คอม\" ได้ เช่น \"เปิดเพลงคิดถึงที่คอม\" · \"ต่อไปที่คอม\"", "Say \"…on the PC\", e.g. \"play Bodyslam on the PC\" · \"next on the PC\""))
-                .setPositiveButton(t("ปิด", "Close"), null)
-                .setNeutralButton(t("เลิกเชื่อม", "Unlink")) { _, _ -> store.topic = ""; refreshRows() }.show()
-        }
+        if (store.topic.isEmpty()) { pc.linkDialog(); return }   // v2.53 วางลิงก์ปลุกคอมในแอปนี้ได้เลย ไม่ต้องใช้แอปเว็บ
+        dialog().setTitle(t("คอมร้าน: เชื่อมแล้ว ✓", "Shop PC: linked ✓"))
+            .setMessage(t("ปลุก/สลีป/รีสตาร์ท/ปิดคอม ที่การ์ดคอมร้านบนหน้าหลัก · พูด \"…ที่คอม\" ได้ เช่น \"เปิดเพลงคิดถึงที่คอม\"", "Use the Shop PC card on the main screen to wake/sleep/restart/shut down · or say \"…on the PC\""))
+            .setPositiveButton(t("ปิด", "Close"), null)
+            .setNeutralButton(t("เลิกเชื่อม", "Unlink")) { _, _ -> store.topic = ""; pc.stop(); rebuild() }.show()
     }
     private fun howTo() {
         dialog().setTitle(t("วิธีใช้", "How to use"))
@@ -933,7 +944,7 @@ class MainActivity : Activity() {
         sv.addView(v)
         dialog().setTitle(t("มีอะไรใหม่", "What's new")).setView(sv).setPositiveButton(t("ปิด", "Close"), null).show()
     }
-    private fun open(url: String) { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {} }
+    internal fun open(url: String) { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {} }
     private fun uninstall() {
         dialog().setMessage(t("ถอนแอปสบายใจออกจากมือถือ? (แอปเว็บสบายใจและคอมร้านไม่เปลี่ยน)", "Remove Sabaijai from this phone? (The web app and the shop PC are not affected)"))
             .setPositiveButton(t("ถอนการติดตั้ง", "Uninstall")) { _, _ -> try { startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName"))) } catch (_: Exception) { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } }

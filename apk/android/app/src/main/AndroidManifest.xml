@@ -31,6 +31,7 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <!-- v2.50 จอใช้ Claude: ล็อกอิน claude.ai ครั้งเดียว + ปลุกอ่านตัวเลขทุก ~5 นาที -->
         <activity android:name=".ClaudeLogin" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".WebPanel" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize" />
         <receiver android:name=".UsageAlarm" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

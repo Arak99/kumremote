@@ -416,6 +416,70 @@ class E2ETest {
         Store(ctx).topic = topic
     }
 
+    // ---------- v2.53 คอมร้าน + ตัวปลุก ในแอป (แทนแอปเว็บ) — คอม/บอร์ดปลอม fake_pc.mjs ตอบทางตัวกลางจริง ----------
+    @Test fun p1_linkByPasteAndPcStatus() {
+        Store(ctx).topic = ""
+        val a = front()
+        onMain { a.pcForTest.applyLink("https://ntfy.sh/$topic") }
+        assertEquals("วางลิงก์ ntfy แล้วต้องเชื่อม", topic, Store(ctx).topic)
+        assertTrue("ต้องรู้สถานะคอม (บอร์ดปลอมตอบ 🟢): ${onMain { a.pcForTest.bigForTest() }}", waitFor(30, "pc on") { PcHub.state == "on" })
+        Thread.sleep(800)
+        val b = onMain { a.pcForTest.bigForTest() }; log("pc card: $b")
+        assertTrue("การ์ดต้องบอกว่าคอมเปิดอยู่: $b", b.contains("คอมเปิดอยู่") && b.contains("ข้อมูลเมื่อ"))
+        assertTrue("ลิงก์เสียต้องไม่ทับของเดิม", !onMain { a.pcForTest.applyLink("hello world") } && Store(ctx).topic == topic)
+        shot("app_40_pc_card")
+    }
+    @Test fun p2_shutdownThenCancel() {
+        val a = front()
+        PcHub.askStatus(true); assertTrue(waitFor(25, "on") { PcHub.state == "on" })
+        main { a.pcForTest.tap("off") }; Thread.sleep(900)
+        assertTrue("กดปิดคอมต้องถามก่อน", onMain { a.pcForTest.dialogOpenForTest() }); shot("app_41_off_dialog")
+        main { a.pcForTest.chooseForTest(0) }   // คอมว่าง → ทางแรก = ปิดเลย
+        assertTrue("ต้องเห็นแถบนับถอยหลังปิดเครื่อง: ${onMain { a.pcForTest.pendTextForTest() }}", waitFor(25, "shut") { PcHub.pendNow().shut != null && onMain { a.pcForTest.pendTextForTest() }.contains("วินาที") })
+        shot("app_42_shutdown_pending")
+        assertTrue(onMain { a.pcForTest.pendTapForTest() })
+        assertTrue("แตะแถบแดง = ยกเลิก (คอมตอบ ↩️): ${relayLast(topic)}", waitFor(25, "cancel") { PcHub.pendNow().shut == null && relayLast(topic).contains("↩️") })
+    }
+    @Test fun p3_sleepNowAndWhenDone() {
+        val a = front()
+        PcHub.askStatus(true); assertTrue(waitFor(25, "on") { PcHub.state == "on" })
+        main { a.pcForTest.tap("sleep") }; Thread.sleep(900); shot("app_43_sleep_dialog")
+        main { a.pcForTest.chooseForTest(1) }; Thread.sleep(900)   // สลีปเมื่อทำงานเสร็จ → เลือกนาที
+        // หน้าต่างเลือกนาทีเปิดอยู่ → ส่งแบบเดียวกับปุ่ม "ตกลง"
+        main { PcHub.postRaw("sleepdone busy 5", "ok") }
+        assertTrue("ต้องเห็นแถบ 🌙 ตั้งไว้: ${onMain { a.pcForTest.pendTextForTest() }}", waitFor(25, "sd") { PcHub.pendNow().sd != null })
+        sh("input keyevent KEYCODE_BACK"); Thread.sleep(500)
+        main { a.pcForTest.tap("sleep") }; Thread.sleep(900); main { a.pcForTest.chooseForTest(0) }
+        assertTrue("สลีปเลย → คอมตอบ 😴 แล้วสถานะเป็นกำลังสลีป", waitFor(25, "sleeping") { PcHub.state == "sleeping" })
+        Thread.sleep(800); log("after sleep: ${onMain { a.pcForTest.bigForTest() }}"); shot("app_44_sleeping")
+        main { a.pcForTest.tap("restart") }; Thread.sleep(600)
+        assertTrue("คอมสลีปอยู่ กดรีสตาร์ทต้องไม่เปิดหน้าต่าง (บอกเหตุผลแทน)", !onMain { a.pcForTest.dialogOpenForTest() })
+        PcHub.askStatus(true); waitFor(25, "on again") { PcHub.state == "on" }
+    }
+    @Test fun p4_pcPageScreenShotMusic() {
+        val a = front()
+        PcHub.askStatus(true); assertTrue(waitFor(25, "on") { PcHub.state == "on" })
+        main { a.pcForTest.openPcPage() }
+        assertTrue("เปิดหน้าคอมร้าน = ถามสถานะจอ (คอมปลอมตอบ 🔆): ${onMain { a.pcForTest.pageTextForTest() }}", waitFor(25, "scr") { PcHub.pcScrNow() == "on" })
+        main { PcHub.pcShot() }
+        assertTrue("ต้องได้ภาพหน้าจอครบ: ${PcHub.shotState}", waitFor(40, "shot") { PcHub.shot != null })
+        main { PcHub.pcMusic("next") }
+        assertTrue("เพลงที่คอม: คอมตอบ 🎵", waitFor(25, "mus") { PcHub.musSt.contains("เพลง") })
+        Thread.sleep(1200); log("page: ${onMain { a.pcForTest.pageTextForTest() }}"); shot("app_45_pc_page")
+        main { a.pcForTest.pageClose() }
+        main { a.pcForTest.openHistory() }; Thread.sleep(1200); shot("app_46_history"); sh("input keyevent KEYCODE_BACK")
+    }
+    @Test fun p5_boardSettings() {
+        val a = front()
+        PcHub.send("screen", true, "bright 60")
+        assertTrue("บอร์ดปลอมตอบ 💡 60%", waitFor(25, "bri") { PcHub.scrBri == 60 })
+        main { a.rebuildSoon() }; Thread.sleep(800)
+        for (i in 0 until 3) { sh("input swipe 500 1800 500 500 300"); Thread.sleep(400) }
+        Thread.sleep(800); shot("app_47_board_settings")
+        ctx.startActivity(Intent(ctx, WebPanel::class.java).putExtra("open", "char").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        Thread.sleep(9000); shot("app_48_webpanel_char"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(800)
+    }
+
     @Test fun z_screens() {
         val s = Store(ctx)
         val home = { sh("input keyevent KEYCODE_HOME"); Thread.sleep(800) }

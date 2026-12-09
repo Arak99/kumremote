@@ -327,6 +327,7 @@
   html.locked,html.locked body{overflow:hidden}
   .veil,.sheet,.hlist{overscroll-behavior:contain}
   body.needsetup footer button{display:none}
+  body.inapp .install,body.inapp main{visibility:hidden}   /* v2.47 ในแอป Android: แสดงแค่หน้าตั้งค่า/วาด */
   .install{display:none;background:#10263a;border:1px solid #1d4a6b;border-radius:16px;padding:13px 15px;font-size:14.5px;color:#b9dcf5}
   .install.show{display:block}
   .install button{background:var(--accent);color:#04121f;border-radius:12px;padding:10px 14px;font-weight:650;margin-top:9px;width:100%}
@@ -662,7 +663,7 @@ try { (function () { var t = localStorage.getItem('kumremote_theme'); if (['cybe
   var ch = localStorage.getItem('kumremote_char'); document.body.setAttribute('data-art', !ch || ch === 'devil' ? '1' : '0');   /* v2.41 ตัวการ์ตูนภาพวาดขึ้นทันที ไม่เห็นตัวพิกเซลแวบก่อน */
   var m = document.querySelector('meta[name=theme-color]'); if (m && t) m.content = { cyber: '#031426', radial: '#020a1d', sakura: '#3b1d6e' }[t] || m.content; })(); } catch (e) {}</script>
 <main>
-  <header><h1>สบายใจ <span class="ver">v2.46</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPc" aria-label="คอมร้าน: จอคอม ภาพหน้าจอ เพลง ทัชแพด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 20.5h8"/><path d="M12 16.5v4"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
+  <header><h1>สบายใจ <span class="ver">v2.47</span></h1><span class="hr"><span class="net" id="net">กำลังเชื่อมต่อ…</span><button class="gear" id="bPc" aria-label="คอมร้าน: จอคอม ภาพหน้าจอ เพลง ทัชแพด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 20.5h8"/><path d="M12 16.5v4"/></svg></button><button class="gear" id="bGear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></header>
 
   <section class="setup" id="setup">
     <h2>ตั้งค่าครั้งแรก</h2>
@@ -883,6 +884,7 @@ try { (function () { var t = localStorage.getItem('kumremote_theme'); if (['cybe
 <script>
 'use strict';
 var NTFY = 'https://ntfy.sh/';
+var INAPP = /[?&]app=1/.test(location.search);   // v2.47 เปิดอยู่ในแอป Android สบายใจ
 var SBJ = window.KUM_RELAY || 'https://sabaijai.arak-tattoo.workers.dev';   // ตัวกลาง "สบายใจ" (หลัก) — ntfy เป็นตัวสำรอง
 var sbWs = null, sbLast = -1, sbOk = false, ntOk = false, sbFails = 0, sbTimer = null, sbPing = null, sbAt = 0;
 var KEY = 'kumremote_topic', PAD_KEY = 'kumremote_pad', PAD_AT = 'kumremote_pad_at';
@@ -1807,8 +1809,9 @@ function pvLoop() {
   };
   pv.raf = requestAnimationFrame(tick);
 }
-$('setClose').onclick = closeSet; $('setX').onclick = closeSet;
-$('setVeil').onclick = function (e) { if (e.target === $('setVeil')) closeSet(); };
+function closeSetUser() { closeSet(); if (INAPP) location.href = 'sabaijai://close'; }   // v2.47 เปิดจากแอป Android = ปิดแล้วกลับแอป
+$('setClose').onclick = closeSetUser; $('setX').onclick = closeSetUser;
+$('setVeil').onclick = function (e) { if (e.target === $('setVeil')) closeSetUser(); };
 $('swKeep').onclick = function () { var on = store(KEEP_KEY) !== '1'; store(KEEP_KEY, on ? '1' : '0'); sw('swKeep', on); keepOn(on); };
 var CHARSHOW_KEY = 'kumremote_showchar';   // v2.39 แสดง/ซ่อนตัวการ์ตูน
 $('swChar').onclick = function () { var on = store(CHARSHOW_KEY) === '0'; store(CHARSHOW_KEY, on ? '1' : '0'); sw('swChar', on); document.body.classList.toggle('nochar', !on); };
@@ -1918,7 +1921,10 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').ca
   }
   new MutationObserver(sync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
 })();
+// v2.47 เปิดจากแอป Android สบายใจ (?app=1&open=char|screen) — แอป Android ทำหน้าหลักเองแล้ว หน้านี้ใช้แค่วาดตัวละคร/เลือกหน้าโชว์
+if (INAPP) { document.body.classList.add('inapp'); var bA = $('bApk'); if (bA) bA.style.display = 'none'; }
 init();
+if (INAPP && topic) { var OPEN = (/[?&]open=(char|screen)/.exec(location.search) || [])[1] || 'char'; setTimeout(function () { $('bSet').onclick(); setTab(OPEN); }, 300); }
 </script>
 </body>
 </html>

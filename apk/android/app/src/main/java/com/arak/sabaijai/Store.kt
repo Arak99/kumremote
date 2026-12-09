@@ -8,7 +8,7 @@ class Store(ctx: Context) {
     private fun s(k: String, d: String) = sp.getString(k, d) ?: d
     private fun put(k: String, v: String?) = sp.edit().putString(k, v).apply()
 
-    /** ชื่อช่องของคอมร้าน (ได้จากแอปเว็บสบายใจ ปุ่ม "เชื่อมแอป Android") — ว่าง = ยังไม่เชื่อม */
+    /** ชื่อช่องของคอมร้าน (v2.53 วางลิงก์ปลุกคอมในแอป หรือจากแอปเว็บ ปุ่ม "เชื่อมแอป Android") — ว่าง = ยังไม่เชื่อม */
     var topic: String get() = s("topic", ""); set(v) = put("topic", v)
     /** หน้าตา: auto = ตามมือถือ, light, dark */
     var theme: String get() = s("theme", "auto"); set(v) = put("theme", v)
@@ -29,6 +29,13 @@ class Store(ctx: Context) {
 
     /** v2.50 จอใช้ Claude: ส่งตัวเลขไปบอร์ด เปิด/ปิด · องค์กรใน claude.ai · ผลล่าสุด (JSON) · ปัญหาล่าสุด · เวลาลอง/ส่งล่าสุด */
     var claudeOn: Boolean get() = sp.getBoolean("claudeOn", false); set(v) = sp.edit().putBoolean("claudeOn", v).apply()
+    // v2.53 คอมร้าน + ตัวปลุก (ย้ายมาจากแอปเว็บ)
+    var idleMin: Int get() = sp.getInt("idleMin", 5); set(v) = sp.edit().putInt("idleMin", v).apply()   // สลีป/ปิดเมื่อว่างกี่นาที
+    var pcMusQ: String get() = s("pcMusQ", ""); set(v) = put("pcMusQ", v)                               // เพลงที่คอมล่าสุด
+    var showOn: String get() = s("showOn", ""); set(v) = put("showOn", v)                               // โหมดโชว์บนบอร์ด on/off ("" = ยังไม่รู้)
+    var showIdle: String get() = s("showIdle", "60"); set(v) = put("showIdle", v)
+    var showEvery: String get() = s("showEvery", "15"); set(v) = put("showEvery", v)
+    var boardChar: String get() = s("boardChar", ""); set(v) = put("boardChar", v)                      // ตัวละครบนบอร์ด
     var clTheme: Int get() = sp.getInt("clTheme", 4); set(v) = sp.edit().putInt("clTheme", v).apply()   // v2.52 สีหน้าจอใช้ Claude บนบอร์ด 1-4
     var claudeOrg: String get() = s("claudeOrg", ""); set(v) = put("claudeOrg", v)
     var claudeLast: String get() = s("claudeLast", ""); set(v) = put("claudeLast", v)
