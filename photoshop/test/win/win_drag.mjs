@@ -119,7 +119,7 @@ await sleep(800);
 // ฌ) โปรแกรมที่รับแค่ตัวหนังสือ → ได้ลิงก์รูปตัวใหญ่สุด
 const NOTES = 'C:\\fakeps\\notes.txt';
 const { spawn } = await import('node:child_process');
-spawn('C:\\Program Files\\Adobe\\Adobe Photoshop 2027\\Photoshop.exe', ['--text'], { detached: true, stdio: 'ignore' }).unref();
+spawn('C:\\fakenotes\\Notes.exe', ['--text'], { detached: true, stdio: 'ignore' }).unref();
 await sleep(2500);
 try { execFileSync(MOUSE, ['place', 'Fake Notes', '640', '80', '380', '520']); } catch (e) {}
 const n0 = fs.existsSync(NOTES) ? fs.readFileSync(NOTES, 'utf8').length : 0;
@@ -130,6 +130,11 @@ try { execFileSync(MOUSE, ['close', 'Fake Notes']); } catch (e) {}
 // ญ) ลากไปช่องอัปโหลดของเว็บอื่น (กรอบคนละเว็บ ที่รับเฉพาะไฟล์ เหมือน GitHub)
 await page.bringToFront(); await page.evaluate(() => window.scrollTo(0, 0)); await sleep(500);
 const upf = page.frames().find((f) => f.url().includes('upload.html'));
+// บันทึกว่าหน้าไหนเห็นอะไร (ไว้หาสาเหตุถ้าไม่ผ่าน)
+const spy = () => { window.__ev = []; for (const t of ['dragstart', 'dragenter', 'dragover', 'drop', 'dragend']) addEventListener(t, (e) => { const l = window.__ev; if (t === 'dragover' && l.length && l[l.length - 1].startsWith('dragover')) return; l.push(t + ' types=' + Array.from(e.dataTransfer ? e.dataTransfer.types : []).join(',') + ' prevented=' + e.defaultPrevented + ' trusted=' + e.isTrusted + (t === 'dragend' ? ' effect=' + e.dataTransfer.dropEffect : '')); }, true); };
+const tail = (s) => s.split(/\r?\n/).slice(-8).join('\n');
+await page.evaluate(spy); if (upf) await upf.evaluate(spy);
+const hostLog = path.join(process.env.LOCALAPPDATA, 'OpenInPhotoshop', 'log.txt');
 {
   const [ux, uy] = await screenPos('#up');
   const [sx, sy] = await screenPos('#a');
@@ -138,6 +143,25 @@ const upf = page.frames().find((f) => f.url().includes('upload.html'));
 const g = await waitFor(() => null, 1).then(async () => { for (let i = 0; i < 40; i++) { const v = upf && await upf.evaluate(() => window.got); if (v) return v; await sleep(250); } return null; });
 ok(g && g.size === fs.statSync(path.join(FIX, 'big.jpg')).size, 'drop into another site\'s upload box (files only, cross-origin frame) → original file: ' + JSON.stringify(g));
 await page.screenshot({ path: path.join(OUT, 'page_after_upload.png') });
+console.log('DBG source page: ' + JSON.stringify(await page.evaluate(() => window.__ev)));
+if (upf) console.log('DBG upload frame: ' + JSON.stringify(await upf.evaluate(() => window.__ev)));
+console.log('DBG host log:\n' + tail(fs.readFileSync(hostLog, 'utf8')));
+// ฎ) ใช้จริงแบบที่พบบ่อย: เว็บอื่น (เช่น GitHub) เปิดอยู่อีกหน้าต่าง Chrome ข้างๆ → ลากไปปล่อยช่องอัปโหลดในหน้าต่างนั้น
+{
+  const [up2] = await Promise.all([ctx.waitForEvent('page'), page.evaluate(() => { window.open('http://localhost:8933/upload.html', 'up2', 'popup,left=640,top=80,width=380,height=520'); })]);
+  await up2.waitForLoadState('load'); await sleep(1200);
+  await up2.evaluate(spy);
+  await page.bringToFront(); await page.evaluate(spy); await sleep(300);
+  const [sx, sy] = await screenPos('#a');
+  execFileSync(MOUSE, ['drag', String(sx), String(sy), '830', '340', path.join(OUT, 'drag_to_other_window.png')]);
+  let g2 = null; for (let i = 0; i < 40 && !g2; i++) { g2 = await up2.evaluate(() => window.got); if (!g2) await sleep(250); }
+  ok(g2 && g2.size === fs.statSync(path.join(FIX, 'big.jpg')).size, 'drop into an upload box in another Chrome window (like GitHub) → original file: ' + JSON.stringify(g2));
+  console.log('DBG source page: ' + JSON.stringify(await page.evaluate(() => window.__ev)));
+  console.log('DBG other window: ' + JSON.stringify(await up2.evaluate(() => window.__ev)));
+  console.log('DBG host log:\n' + tail(fs.readFileSync(hostLog, 'utf8')));
+  execFileSync(MOUSE, ['shot', path.join(OUT, 'after_other_window.png')]);
+  await up2.close();
+}
 execFileSync(MOUSE, ['movewin', '640', '80']);
 
 const ss = await sw.evaluate(() => chrome.storage.local.get('recent'));

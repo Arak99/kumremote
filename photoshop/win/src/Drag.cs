@@ -39,6 +39,7 @@ namespace OpenInPs
             st.Source = W.GetAncestor(W.GetForegroundWindow(), W.GA_ROOT);
             W.GetWindowThreadProcessId(st.Source, out st.SourcePid);
             states[token] = st; active = st;
+            App.Log("dragStart scope=" + st.Scope + " source=" + ProcName(st.SourcePid) + " (" + ClassOf(st.Source) + ")");
             if (tick == null) { tick = new Timer { Interval = 60 }; tick.Tick += (s, e) => Track(); }
             tick.Start();
             Track();
@@ -147,6 +148,7 @@ namespace OpenInPs
             var under = W.GetAncestor(W.WindowFromPoint(cp), W.GA_ROOT);
             uint upid; W.GetWindowThreadProcessId(under, out upid);
             bool other = st.Scope == "ps" ? Ps.UnderCursor(out proc) : (upid != 0 && upid != st.SourcePid && upid != MyPid && !IsShellTray(under));
+            App.Log("dragEnd effect=" + dropEffect + " under=" + ProcName(upid) + " (" + ClassOf(under) + ") source=" + ProcName(st.SourcePid) + " → " + (dropEffect == "none" && other ? "send" : "skip"));
             if (dropEffect == "none" && other)
             {
                 st.DropAt = Cursor.Position;
@@ -156,6 +158,11 @@ namespace OpenInPs
             }
             Forget(st);
             return false;
+        }
+
+        static string ProcName(uint pid)
+        {
+            try { return pid == 0 ? "-" : System.Diagnostics.Process.GetProcessById((int)pid).ProcessName; } catch { return pid.ToString(); }
         }
 
         static bool IsShellTray(IntPtr h)
