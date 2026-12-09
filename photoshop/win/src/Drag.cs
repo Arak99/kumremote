@@ -322,7 +322,15 @@ namespace OpenInPs
                 follow.Start();
             }
             public new void Hide() { follow.Stop(); if (Visible) base.Hide(); }
-            void Place() { var p = Cursor.Position; Location = new Point(p.X + 18, p.Y + 22); }
+            // อยู่ข้างตัวชี้ แต่ไม่ล้นขอบจอ (ชิดขวา/ล่าง → ย้ายไปอีกด้าน)
+            void Place()
+            {
+                var p = Cursor.Position; var b = Screen.FromPoint(p).WorkingArea; var sz = Size;
+                int x = p.X + 18, y = p.Y + 22;
+                if (x + sz.Width > b.Right) x = p.X - 12 - sz.Width;
+                if (y + sz.Height > b.Bottom) y = p.Y - 12 - sz.Height;
+                Location = new Point(Math.Max(b.Left, x), Math.Max(b.Top, y));
+            }
         }
     }
 }

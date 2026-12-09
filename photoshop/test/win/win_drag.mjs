@@ -59,13 +59,28 @@ got = await waitFor(() => { const m = pslog().slice(b0).match(/HDROP:(.+?) at/);
 ok(got && /\.png$/.test(got), 'REAL DRAG webp → PNG file: ' + got);
 
 // ง) ลากภายในหน้าเว็บ (ไม่ไป Photoshop) ยังทำงานปกติ และไม่ส่งอะไร
-await page.evaluate(() => { const d = document.getElementById('drop'); window.__got = ''; d.addEventListener('dragover', (e) => e.preventDefault()); d.addEventListener('drop', (e) => { e.preventDefault(); window.__got = e.dataTransfer.getData('text/uri-list') || 'x'; }); });
+await page.evaluate(() => { for (const id of ['drop2']) { const d = document.getElementById(id); window.__got = ''; d.addEventListener('dragover', (e) => e.preventDefault()); d.addEventListener('drop', (e) => { e.preventDefault(); window.__got = e.dataTransfer.getData('text/uri-list') || 'x'; }); } });
 b0 = pslog().length;
-const [dx, dy] = await screenPos('#drop');
-const [ax, ay] = await screenPos('#d');
+let [dx, dy] = await screenPos('#drop2');
+let [ax, ay] = await screenPos('#a');
 execFileSync(MOUSE, ['drag', String(ax), String(ay), String(dx), String(dy), path.join(OUT, 'drag_in_page.png')]);
 await sleep(1500);
 ok(!!(await page.evaluate(() => window.__got)) && !/HDROP/.test(pslog().slice(b0)), 'drag inside the page still works and sends nothing to Photoshop');
+
+// จ) Photoshop อยู่ "ใต้" Chrome (บังกันบางส่วน): ลากในหน้าเว็บตรงที่ Photoshop อยู่ข้างใต้ → ต้องลงหน้าเว็บ ไม่ใช่ Photoshop
+execFileSync(MOUSE, ['movewin', '420', '80', 'bottom']);
+await page.bringToFront(); await sleep(600);
+await page.evaluate(() => { window.__got = ''; });
+b0 = pslog().length;
+execFileSync(MOUSE, ['drag', String(ax), String(ay), String(dx), String(dy), path.join(OUT, 'drag_in_page_ps_below.png')]);
+await sleep(1500);
+ok(!!(await page.evaluate(() => window.__got)) && !/HDROP/.test(pslog().slice(b0)), 'Photoshop under Chrome: dropping on the page still goes to the page');
+// ฉ) ส่วนของ Photoshop ที่โผล่พ้น Chrome → ปล่อยตรงนั้นได้ไฟล์
+b0 = pslog().length;
+execFileSync(MOUSE, ['drag', String(ax), String(ay), '720', '400', path.join(OUT, 'drag_to_visible_part.png')]);
+got = await waitFor(() => { const m = pslog().slice(b0).match(/HDROP:(.+?) at/); return m && m[1]; });
+ok(!!got, 'Photoshop partly covered: dropping on its visible part works: ' + got);
+execFileSync(MOUSE, ['movewin', '640', '80']);
 
 const ss = await sw.evaluate(() => chrome.storage.local.get('recent'));
 ok((ss.recent || []).filter((r) => r.how === 'drag').length >= 2, 'recent list has the dragged images');
