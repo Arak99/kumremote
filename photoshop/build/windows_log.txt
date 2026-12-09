@@ -31,34 +31,34 @@ PASS temp file removed when not dropped on Photoshop
 PASS update from URL → installer exit 0: {"id":23,"exit":0,"ok":true}
 PASS update refuses other websites
 --- fake Photoshop log ---
-12:02:28.688 START pid=1968
-12:03:00.874 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-12:03:00.990 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
-12:03:01.579 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
-12:03:01.581 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg at 830,340
-12:03:01.904 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
-12:03:01.996 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg at 830,340
+12:06:22.340 START pid=7968
+12:06:48.310 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+12:06:48.399 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+12:06:48.852 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+12:06:48.854 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg at 830,340
+12:06:49.274 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+12:06:49.382 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg at 830,340
 
 
 20 pass, 0 fail
 == host log ==
-2026-12-09 12:02:32.368  install v1.0
-2026-12-09 12:03:00.728  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
-2026-12-09 12:03:00.849  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-2026-12-09 12:03:00.960  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
-2026-12-09 12:03:00.968  open ERR System.ArgumentException: not an image file
+2026-12-09 12:06:26.028  install v1.0
+2026-12-09 12:06:48.184  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
+2026-12-09 12:06:48.287  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+2026-12-09 12:06:48.373  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+2026-12-09 12:06:48.381  open ERR System.ArgumentException: not an image file
    at OpenInPs.Host.CheckImage(String path)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 12:03:01.142  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 12:03:01.284  drop: press at {X=830,Y=340}
-2026-12-09 12:03:01.593  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg effect=Copy
-2026-12-09 12:03:01.620  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 12:03:01.838  drop: press at {X=830,Y=340}
-2026-12-09 12:03:02.001  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg effect=Copy
-2026-12-09 12:03:02.250  install v1.0 (update)
-2026-12-09 12:03:02.258  update to 1.0 exit 0
-2026-12-09 12:03:02.258  update ERR System.ArgumentException: bad update url
+2026-12-09 12:06:48.529  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 12:06:48.650  drop: press at {X=830,Y=340}
+2026-12-09 12:06:48.865  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg effect=Copy
+2026-12-09 12:06:49.005  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 12:06:49.226  drop: press at {X=830,Y=340}
+2026-12-09 12:06:49.386  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg effect=Copy
+2026-12-09 12:06:49.613  install v1.0 (update)
+2026-12-09 12:06:49.619  update to 1.0 exit 0
+2026-12-09 12:06:49.620  update ERR System.ArgumentException: bad update url
    at OpenInPs.Host.Update(String url, String ver, Dictionary`2 r)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
@@ -68,61 +68,68 @@ PASS extension talks to installed helper: {"id":2,"version":"1.0","ps":{"found":
 drag #a from 178,207 → 830,340
 PASS baseline: Chrome's own drag is rejected (virtual file) — DragContext|DragImageBits|chromium/x-renderer-taint|FileGroupDescriptorW|FileContents|text/x-moz-url|UniformResourceLocatorW|UniformResourceLocator|System.Strin
 drag #a from 178,207 → 830,340
-PASS REAL DRAG: Chrome → fake Photoshop got the original big.jpg as a real file: C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120317_big.jpg
+PASS REAL DRAG: Chrome → fake Photoshop got the original big.jpg as a real file: C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120704_big.jpg
 drag #b from 178,417 → 830,340
-PASS REAL DRAG webp → PNG file: C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120322_only.png
+PASS REAL DRAG webp → PNG file: C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120708_only.png
 PASS drag inside the page still works and sends nothing to Photoshop
+ps=197000 chrome=721452
+
 PASS Photoshop under Chrome: dropping on the page still goes to the page
-FAIL Photoshop partly covered: dropping on its visible part works: null
+PASS Photoshop partly covered: dropping on its visible part works: C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120719_big.jpg
 PASS recent list has the dragged images
 --- fake Photoshop log ---
-12:02:28.688 START pid=1968
-12:03:00.874 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-12:03:00.990 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
-12:03:01.579 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
-12:03:01.581 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg at 830,340
-12:03:01.904 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
-12:03:01.996 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg at 830,340
-12:03:10.652 ENTER-REJECT DragContext|DragImageBits|chromium/x-renderer-taint|FileGroupDescriptorW|FileContents|text/x-moz-url|UniformResourceLocatorW|UniformResourceLocator|System.String|UnicodeText|Text|HTML Format|text/html|Chromium Web Custom MIME Data Format
-12:03:17.963 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
-12:03:18.067 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120317_big.jpg at 831,340
-12:03:22.377 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
-12:03:22.483 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120322_only.png at 831,340
+12:06:22.340 START pid=7968
+12:06:48.310 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+12:06:48.399 ARG:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+12:06:48.852 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+12:06:48.854 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg at 830,340
+12:06:49.274 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+12:06:49.382 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg at 830,340
+12:06:57.577 ENTER-REJECT DragContext|DragImageBits|chromium/x-renderer-taint|FileGroupDescriptorW|FileContents|text/x-moz-url|UniformResourceLocatorW|UniformResourceLocator|System.String|UnicodeText|Text|HTML Format|text/html|Chromium Web Custom MIME Data Format
+12:07:04.247 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+12:07:04.351 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120704_big.jpg at 831,340
+12:07:08.729 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+12:07:08.836 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120708_only.png at 831,340
+12:07:22.177 ENTER-FILES FileDrop|FileNameW|FileName|Preferred DropEffect
+12:07:22.283 HDROP:C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120719_big.jpg at 721,400
 
 
-8 pass, 1 fail
+9 pass, 0 fail
 == host log ==
-2026-12-09 12:02:32.368  install v1.0
-2026-12-09 12:03:00.728  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
-2026-12-09 12:03:00.849  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
-2026-12-09 12:03:00.960  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
-2026-12-09 12:03:00.968  open ERR System.ArgumentException: not an image file
+2026-12-09 12:06:26.028  install v1.0
+2026-12-09 12:06:48.184  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/
+2026-12-09 12:06:48.287  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big.jpg
+2026-12-09 12:06:48.373  saveOpen C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120000_big (2).jpg
+2026-12-09 12:06:48.381  open ERR System.ArgumentException: not an image file
    at OpenInPs.Host.CheckImage(String path)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 12:03:01.142  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 12:03:01.284  drop: press at {X=830,Y=340}
-2026-12-09 12:03:01.593  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg effect=Copy
-2026-12-09 12:03:01.620  drop fallback (dragend over Photoshop) at {X=830,Y=340}
-2026-12-09 12:03:01.838  drop: press at {X=830,Y=340}
-2026-12-09 12:03:02.001  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg effect=Copy
-2026-12-09 12:03:02.250  install v1.0 (update)
-2026-12-09 12:03:02.258  update to 1.0 exit 0
-2026-12-09 12:03:02.258  update ERR System.ArgumentException: bad update url
+2026-12-09 12:06:48.529  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 12:06:48.650  drop: press at {X=830,Y=340}
+2026-12-09 12:06:48.865  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120001_big2.jpg effect=Copy
+2026-12-09 12:06:49.005  drop fallback (dragend over Photoshop) at {X=830,Y=340}
+2026-12-09 12:06:49.226  drop: press at {X=830,Y=340}
+2026-12-09 12:06:49.386  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120002_mid.jpg effect=Copy
+2026-12-09 12:06:49.613  install v1.0 (update)
+2026-12-09 12:06:49.619  update to 1.0 exit 0
+2026-12-09 12:06:49.620  update ERR System.ArgumentException: bad update url
    at OpenInPs.Host.Update(String url, String ver, Dictionary`2 r)
    at OpenInPs.Host.Do(String cmd, Dictionary`2 m, Dictionary`2 r)
    at OpenInPs.Host.Handle(Dictionary`2 m)
-2026-12-09 12:03:06.389  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/ --parent-window=0
-2026-12-09 12:03:17.631  drop on sheet at {X=831,Y=340} ready=False
-2026-12-09 12:03:17.926  drop: press at {X=831,Y=340}
-2026-12-09 12:03:18.076  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120317_big.jpg effect=Copy
-2026-12-09 12:03:22.052  drop on sheet at {X=831,Y=340} ready=False
-2026-12-09 12:03:22.345  drop: press at {X=831,Y=340}
-2026-12-09 12:03:22.490  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120322_only.png effect=Copy
-2026-12-09 12:03:50.973  host exit
+2026-12-09 12:06:52.744  host start v1.0 args=chrome-extension://mckehnjkokfamgikmfnpcahnofolfcip/ --parent-window=0
+2026-12-09 12:07:03.945  drop on sheet at {X=831,Y=340} ready=False
+2026-12-09 12:07:04.211  drop: press at {X=831,Y=340}
+2026-12-09 12:07:04.359  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120704_big.jpg effect=Copy
+2026-12-09 12:07:08.415  drop on sheet at {X=831,Y=340} ready=False
+2026-12-09 12:07:08.696  drop: press at {X=831,Y=340}
+2026-12-09 12:07:08.842  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120708_only.png effect=Copy
+2026-12-09 12:07:21.992  drop on sheet at {X=721,Y=400} ready=True
+2026-12-09 12:07:22.126  drop: press at {X=721,Y=400}
+2026-12-09 12:07:22.289  dropped C:\Users\runneradmin\Downloads\เปิดใน Photoshop\2026-12-09\web_120719_big.jpg effect=Copy
+2026-12-09 12:07:22.628  host exit
 == uninstall ==
 PASS registry removed
 PASS Installed apps entry removed
 PASS install folder removed
 PASS saved images kept after uninstall
-TOTAL: 37 pass, 1 fail
+TOTAL: 38 pass, 0 fail
