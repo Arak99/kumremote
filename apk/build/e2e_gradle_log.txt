@@ -4,8 +4,8 @@ Daemon will be stopped at the end of the build
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors
-> Task :app:checkDebugAarMetadata
 > Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
@@ -15,20 +15,20 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets
-> Task :app:processDebugResources
 > Task :app:desugarDebugFileDependencies
 > Task :app:mergeDebugStartupProfile
-> Task :app:mergeDebugJniLibFolders
+> Task :app:processDebugManifestForPackage
 > Task :app:checkDebugDuplicateClasses
-> Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:mergeLibDexDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :app:processDebugResources
+> Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
@@ -68,8 +68,8 @@ Daemon will be stopped at the end of the build
 > Task :fakemusic:mergeDebugResources
 > Task :fakemusic:packageDebugResources
 > Task :fakemusic:createDebugCompatibleScreenManifests
-> Task :fakemusic:parseDebugLocalResources
 > Task :fakemusic:extractDeepLinksDebug
+> Task :fakemusic:parseDebugLocalResources
 > Task :fakemusic:processDebugMainManifest
 > Task :fakemusic:processDebugManifest
 > Task :fakemusic:processDebugManifestForPackage
@@ -91,7 +91,6 @@ Daemon will be stopped at the end of the build
 > Task :fakemusic:validateSigningDebug
 > Task :fakemusic:writeDebugAppMetadata
 > Task :fakemusic:writeDebugSigningConfigVersions
-> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:compileDebugKotlin
 > Task :fakemusic:compileDebugJavaWithJavac NO-SOURCE
 > Task :fakemusic:dexBuilderDebug
@@ -99,6 +98,7 @@ Daemon will be stopped at the end of the build
 > Task :fakemusic:processDebugJavaRes
 > Task :fakemusic:mergeProjectDexDebug
 > Task :fakemusic:mergeDebugJavaResource
+> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:packageDebug
 > Task :fakemusic:createDebugApkListingFileRedirect
 > Task :fakemusic:assembleDebug
@@ -127,7 +127,7 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796805229907.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796810093458.json
 
-BUILD SUCCESSFUL in 46s
+BUILD SUCCESSFUL in 1m 1s
 99 actionable tasks: 99 executed
