@@ -30,6 +30,8 @@ class PlayerService : MediaSessionService() {
         /** ข้อผิดพลาดล่าสุด (ภาษาคน) — หน้าจอเอาไปโชว์ */
         @Volatile var lastError: String? = null
         @Volatile var lastErrorAt = 0L
+        /** รายละเอียดข้อผิดพลาดล่าสุด (ไว้ส่งบันทึกให้ Claude) */
+        @Volatile var lastDetail = ""
         fun item(t: Track): MediaItem = MediaItem.Builder()
             .setMediaId(t.id).setUri("yt:" + t.id)
             .setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist)
@@ -65,6 +67,7 @@ class PlayerService : MediaSessionService() {
                 // ลิงก์หมดอายุ/ใช้ไม่ได้ → ขอลิงก์ใหม่แล้วลองอีกครั้ง (ครั้งเดียวต่อเพลง) ไม่ได้ก็ข้ามไปเพลงถัดไป
                 val id = p.currentMediaItem?.mediaId ?: ""
                 android.util.Log.w("SBJ_PLAYER", "error on $id: ${e.errorCodeName} ${e.cause}")
+                lastDetail = "${e.errorCodeName} ${e.cause?.toString()?.take(200)}"
                 if (id.isNotEmpty() && retried != id) {
                     retried = id
                     Thread { try { Yt.resolve(id, fresh = true) } catch (_: Exception) {}; h.post { p.prepare(); p.play() } }.start()

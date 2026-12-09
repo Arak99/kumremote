@@ -173,41 +173,81 @@ class E2ETest {
         Store(ctx).playWith = "app"
     }
 
-    // v2.48: ไมค์ต้องไม่ตัดเร็ว — ตัวฟังปลอมปิดเองทุก 2 วิ 3 ครั้ง แล้วค่อยได้ยิน "เบาลง" (รวม ~7 วิ) แอปต้องฟังต่อเองจนได้คำสั่ง
-    @Test fun e3_micWaitsUpTo10s() {
-        Store(ctx).nowWhere = "phone"
-        val a = front()
-        a.fakeScript = "T,T,T,R:เบาลง"
-        am.setStreamVolume(AudioManager.STREAM_MUSIC, 8, 0)
-        val v0 = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+    // ---------- v2.49 แอปอัดเสียงเอง ตัดตามความเงียบ → ผู้ช่วย Gemini ฟังจริง (เสียงพูดไทยจริงที่ทำไว้ก่อน ใส่แทนไมค์) ----------
+    private fun pcm(name: String): ByteArray? { val f = java.io.File(ctx.getExternalFilesDir(null), name); return if (f.exists()) f.readBytes() else { log("no $name"); null } }
+    private fun silence(sec: Double) = ByteArray((16000 * 2 * sec).toInt())
+    private fun noisy(b: ByteArray, amp: Int): ByteArray { val r = java.util.Random(7); val o = b.copyOf(); for (i in 0 until o.size / 2) { val v = ((o[i * 2].toInt() and 0xff) or (o[i * 2 + 1].toInt() shl 8)).toShort() + r.nextInt(amp * 2 + 1) - amp; val c = v.coerceIn(-32768, 32767); o[i * 2] = (c and 0xff).toByte(); o[i * 2 + 1] = (c shr 8).toByte() }; return o }
+    private fun listenWith(a: MainActivity, audio: ByteArray, sec: Int = 60): String {
+        Mic.testPcm = audio; a.lastHeard = ""; a.lastListen = ""
         a.listenForTest()
-        Thread.sleep(4500); val mid = a.statusForTest(); log("mic after 4.5s: $mid"); shot("app_16_listening_waiting")
-        assertTrue("ผ่านไป 4.5 วิ (ตัวฟังปิดไปแล้ว 2 ครั้ง) ต้องยังฟังอยู่: $mid", mid.contains("กำลังฟัง"))
-        assertTrue("ต้องได้คำสั่งหลัง ~7 วิ", waitFor(12, "heard") { a.statusForTest().contains("เบาลง") && !a.busyForTest })
-        Thread.sleep(1200); log("mic result: ${a.statusForTest()} vol $v0 → ${am.getStreamVolume(AudioManager.STREAM_MUSIC)}")
-        assertTrue("เบาลงต้องลดเสียงจริง", am.getStreamVolume(AudioManager.STREAM_MUSIC) < v0)
-        // แตะไมค์แล้วแตะซ้ำ = หยุดทันที ไม่ฟังต่อ
-        a.fakeScript = "T,T,T,T,T"
-        a.listenForTest(); Thread.sleep(800)
-        ins.runOnMainSync { a.stopForTest() }; Thread.sleep(3000)
-        val st = a.statusForTest(); log("after stop: $st"); assertTrue("แตะหยุดแล้วต้องไม่ฟังต่อ: $st", !st.contains("กำลังฟัง"))
-        a.fakeScript = ""
+        val ok = waitFor(sec, "listen done") { a.lastListen.isNotEmpty() && !a.busyForTest }
+        Thread.sleep(1500)
+        val st = a.statusForTest(); log("LISTEN ${a.lastListen} · heard=[${a.lastHeard}] → $st"); Mic.testPcm = null
+        assertTrue("ฟังไม่จบ: $st", ok); return st
     }
 
-    // v2.48: พูดยังไม่จบ ("สบายใจ…" เงียบคิด 2 วิ แล้วพูดต่อ "เบาลง") → ต้องฟังต่อแล้วรวมเป็นคำสั่งเดียว
-    @Test fun e4_micKeepsListeningWhenUnfinished() {
-        Store(ctx).nowWhere = "phone"
+    // ยังไม่พูด 4 วิ (เกินเวลาที่ตัวฟังของ Samsung ตัด) แล้วค่อยพูด → ต้องยังฟังอยู่ และได้ยินครบ
+    @Test fun e3_micWaitsThenHearsRealSpeech() {
+        val sp = pcm("say_play_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", sp != null)
+        Store(ctx).playWith = "app"
         val a = front()
-        a.fakeScript = "R:สบายใจ,T,R:เบาลง"
-        am.setStreamVolume(AudioManager.STREAM_MUSIC, 8, 0)
-        val v0 = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        Mic.testPcm = silence(4.0) + sp!! + silence(4.0); a.lastHeard = ""; a.lastListen = ""
         a.listenForTest()
-        Thread.sleep(2600); val mid = a.statusForTest(); log("unfinished mid: $mid"); shot("app_17_listening_more")
-        assertTrue("ได้ยินแค่ชื่อ ต้องฟังต่อ: $mid", mid.contains("ฟังต่อ") || mid.contains("กำลังฟัง"))
-        assertTrue("ต้องรวมเป็นคำสั่ง 'สบายใจ เบาลง'", waitFor(12, "joined") { a.statusForTest().contains("เบาลง") && !a.busyForTest })
-        Thread.sleep(1200); log("unfinished result: ${a.statusForTest()}")
-        assertTrue("เบาลงต้องลดเสียงจริง", am.getStreamVolume(AudioManager.STREAM_MUSIC) < v0)
-        a.fakeScript = ""
+        Thread.sleep(3000); val mid = a.statusForTest(); log("mic after 3s: $mid"); shot("app_16_listening_waiting")
+        assertTrue("ผ่านไป 3 วิยังไม่พูด ต้องยังฟังอยู่: $mid", mid.contains("กำลังฟัง"))
+        Thread.sleep(2500); shot("app_17_listening_speech"); log("mic during speech: ${a.statusForTest()}")
+        assertTrue("ต้องฟังจนจบและได้คำตอบ", waitFor(60, "done") { a.lastListen.isNotEmpty() && !a.busyForTest })
+        Thread.sleep(1500); log("LISTEN ${a.lastListen} · heard=[${a.lastHeard}] → ${a.statusForTest()}"); Mic.testPcm = null
+        assertTrue("ต้องรอเสียงพูดได้เกิน 3 วิ: ${a.lastListen}", Regex("wait=(\\d+)ms").find(a.lastListen)!!.groupValues[1].toInt() > 3500)
+        assertTrue("ต้องได้ยินชื่อเพลง: ${a.lastHeard}", a.lastHeard.contains("คิดถึง") || a.lastHeard.contains("บอดี้") || a.lastHeard.contains("Bodyslam", true))
+        assertTrue("ต้องเปิดเพลง: ${a.statusForTest()}", waitFor(45, "played") { a.statusForTest().let { it.contains("เปิดเพลงแล้ว") || it.contains("YouTube Music") } })
+        shot("app_18_heard_and_played")
+        main { Music.ctl?.pause() }
+    }
+
+    // พูด "ขอเพลง" เงียบ 0.9 วิ แล้วพูดต่อ → ต้องไม่ตัดกลางประโยค
+    @Test fun e4_pauseInSentenceNotCut() {
+        val sp = pcm("say_pause_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", sp != null)
+        val a = front()
+        listenWith(a, silence(1.0) + sp!! + silence(3.0))
+        assertTrue("ต้องได้ยินทั้งประโยค: ${a.lastHeard}", a.lastHeard.contains("ขอเพลง") && a.lastHeard.contains("ชิล"))
+        assertTrue(a.lastListen.contains("why=silence"))
+        main { Music.ctl?.pause() }
+    }
+
+    // เสียงรบกวนตลอด (เหมือนในรถ/ร้าน) → ยังจับเสียงพูดได้ และจบเองตามความเงียบ ไม่ค้างถึง 30 วิ
+    @Test fun e4b_noisyRoom() {
+        val sp = pcm("say_play_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", sp != null)
+        val a = front()
+        listenWith(a, noisy(silence(2.0) + sp!! + silence(4.0), 250))
+        assertTrue("ต้องจบตามความเงียบ: ${a.lastListen}", a.lastListen.contains("why=silence"))
+        assertTrue("ต้องได้ยินชื่อเพลง: ${a.lastHeard}", a.lastHeard.contains("คิดถึง") || a.lastHeard.contains("บอดี้") || a.lastHeard.contains("Bodyslam", true))
+        main { Music.ctl?.pause() }
+    }
+
+    // ไม่พูดเลย → รอ 10 วิแล้วบอกตรงๆ (ไม่ส่งไปผู้ช่วย)
+    @Test fun e4c_noSpeech() {
+        val a = front()
+        val t0 = System.currentTimeMillis()
+        val st = listenWith(a, silence(14.0), 20)
+        val took = System.currentTimeMillis() - t0
+        log("no speech took $took"); shot("app_19_no_speech")
+        assertTrue("ต้องรอราว 10 วิ: $took", took in 9_000..15_000)
+        assertTrue(st.contains("ไม่ได้ยินเสียงพูด"))
+    }
+
+    // แตะไมค์ระหว่างพูด = ส่งเลย ไม่ต้องรอเงียบ
+    @Test fun e4d_tapToSend() {
+        val sp = pcm("say_play_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", sp != null)
+        val a = front()
+        Mic.testPcm = silence(0.6) + sp!! + silence(8.0); a.lastHeard = ""; a.lastListen = ""
+        a.listenForTest()
+        Thread.sleep(600 + sp.size / 32 + 300L)   // พูดจบแล้ว แต่ยังไม่ครบเงียบ 1.8 วิ
+        a.tapForTest()
+        assertTrue(waitFor(40, "tap done") { a.lastListen.isNotEmpty() && !a.busyForTest })
+        log("tap: ${a.lastListen} heard=[${a.lastHeard}]"); Mic.testPcm = null
+        assertTrue(a.lastListen.contains("why=tap"))
+        main { Music.ctl?.pause() }
     }
 
     @Test fun f_playAndControlOnPc() {

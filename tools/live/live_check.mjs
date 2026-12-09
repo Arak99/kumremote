@@ -7,7 +7,7 @@ const R = process.env.RELAY || 'https://sabaijai.arak-tattoo.workers.dev';
 const T = process.env.TOPIC || ('livechk_' + Date.now() + 'x');
 const OUT = process.env.OUT || 'out';
 fs.mkdirSync(OUT, { recursive: true });
-const MODELS = (process.env.MODELS || 'gemini-3.8-live,gemini-3.1-flash-live-preview,gemini-2.5-flash-native-audio-preview-12-2025,gemini-2.5-flash-native-audio-preview-09-2025,gemini-live-2.5-flash-preview,gemini-2.0-flash-live-001').split(',');
+const MODELS = (process.env.MODELS || 'gemini-3.8-live,gemini-3.1-flash-live-preview,gemini-2.5-flash-native-audio-preview-12-2025,gemini-2.5-flash-native-audio-preview-09-2025').split(',');
 const log = (...a) => console.log(new Date().toISOString().slice(11, 23), ...a);
 const TOOLS = [{ functionDeclarations: [
   { name: 'play_songs', description: 'Play music on the phone. Use songs for specific real songs; or query for one specific song/artist.', parameters: { type: 'OBJECT', properties: { songs: { type: 'ARRAY', items: { type: 'OBJECT', properties: { title: { type: 'STRING' }, artist: { type: 'STRING' } }, required: ['title'] } }, mood: { type: 'STRING' } }, required: ['songs'] } },
@@ -82,6 +82,7 @@ if (good) {
   const p1 = down(a1); fs.writeFileSync(OUT + '/say_play_16k.pcm', p1); log('tts1', a1.length, '→16k', p1.length);
   const a2 = await say('ขอเพลง'); const a3 = await say('แนวชิลๆ ฟังสบายๆ ตอนขับรถ');
   const p2 = Buffer.concat([down(a2), Buffer.alloc(32000 * 0.9), down(a3)]); fs.writeFileSync(OUT + '/say_pause_16k.pcm', p2); log('tts2 with 0.9s pause', p2.length);
+  if (process.env.ONLY_TTS) { log('ONLY_TTS done'); process.exit(0); }
   // 3) ส่งเสียงเหมือนพูดใส่ไมค์
   const SYS = 'You are Sabaijai, a Thai in-car voice assistant. Speak Thai, short. When the user asks for a song, call play_songs with real songs.';
   let st = await open(good, SYS); await streamAudio(st, p1); await wait(st, 20000);

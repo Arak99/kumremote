@@ -5,7 +5,7 @@ package com.arak.sabaijai
 data class Cmd(val what: String, val q: String = "", val where: String = "", val say: String = "")
 
 object Proto {
-    const val VERSION = "2.48"
+    const val VERSION = "2.49"
     const val RELAY = "https://sabaijai.arak-tattoo.workers.dev"
     const val PAGE = "https://arak99.github.io/kumremote/apk/"
     const val YTM = "com.google.android.apps.youtube.music"
