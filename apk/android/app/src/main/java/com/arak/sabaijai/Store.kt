@@ -27,6 +27,14 @@ class Store(ctx: Context) {
     /** ส่งบันทึกการใช้ไมค์/การเล่นเพลง ให้ Claude อ่านเพื่อช่วยแก้ (ปิดได้) */
     var diag: Boolean get() = sp.getBoolean("diag", true); set(v) = sp.edit().putBoolean("diag", v).apply()
 
+    /** v2.50 จอใช้ Claude: ส่งตัวเลขไปบอร์ด เปิด/ปิด · องค์กรใน claude.ai · ผลล่าสุด (JSON) · ปัญหาล่าสุด · เวลาลอง/ส่งล่าสุด */
+    var claudeOn: Boolean get() = sp.getBoolean("claudeOn", false); set(v) = sp.edit().putBoolean("claudeOn", v).apply()
+    var claudeOrg: String get() = s("claudeOrg", ""); set(v) = put("claudeOrg", v)
+    var claudeLast: String get() = s("claudeLast", ""); set(v) = put("claudeLast", v)
+    var claudeErr: String get() = s("claudeErr", ""); set(v) = put("claudeErr", v)
+    var claudeTry: Long get() = sp.getLong("claudeTry", 0); set(v) = sp.edit().putLong("claudeTry", v).apply()
+    var claudeSent: Long get() = sp.getLong("claudeSent", 0); set(v) = sp.edit().putLong("claudeSent", v).apply()
+
     /** ขอสิทธิ์แจ้งเตือนไปแล้วหรือยัง (ถามครั้งเดียว) */
     var askedNotif: Boolean get() = sp.getBoolean("askedNotif", false); set(v) = sp.edit().putBoolean("askedNotif", v).apply()
 }
