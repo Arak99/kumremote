@@ -54,7 +54,7 @@ object PcHub {
         if (t.startsWith("🔧")) return C("info")
         return C("other")
     }
-    fun firstLine(s: String): String { val l = s.trim().lineSequence().firstOrNull() ?: ""; return if (l.length > 70) l.take(69) + "…" else l }
+    fun firstLine(s: String): String { val l = (s.trim().lineSequence().firstOrNull() ?: "").replace("⏻", "🔌"); return if (l.length > 70) l.take(69) + "…" else l }
     fun cmdLabel(c: C, text: String, t: (String, String) -> String): String {
         if (c.cmd == "pcscreen") return if (text.contains("off")) t("สั่งปิดจอคอม", "Turned PC screen off") else t("สั่งเปิดจอคอม", "Turned PC screen on")
         if (c.cmd == "music") {

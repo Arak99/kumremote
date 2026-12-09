@@ -60,7 +60,7 @@ class PcUi(private val a: MainActivity) {
             addView(bigBtn(r.first, r.second), LinearLayout.LayoutParams(0, a.dp(56), 1f).apply { leftMargin = a.dp(5); bottomMargin = a.dp(8) })
         }
         grid.addView(pair("wake" to t("⚡  ปลุกคอม", "⚡  Wake"), "sleep" to t("😴  สลีป", "😴  Sleep")))
-        grid.addView(pair("restart" to t("🔄  รีสตาร์ท", "🔄  Restart"), "off" to t("⏻  ปิดคอม", "⏻  Shut down")))
+        grid.addView(pair("restart" to t("🔄  รีสตาร์ท", "🔄  Restart"), "off" to t("🔌  ปิดคอม", "🔌  Shut down")))
         c.addView(grid)
         noteT = a.tv("", 13f, Ui.sub).apply { setPadding(a.dp(14), 0, a.dp(14), a.dp(4)); minLines = 1; maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
         c.addView(noteT)
@@ -138,7 +138,7 @@ class PcUi(private val a: MainActivity) {
     private fun bdWarn(what: String) = if (hub.boardDown) t("⚠️ ตัวปลุกออฟไลน์อยู่ — ถ้าคอม${what}ตอนนี้ จะปลุกกลับจากมือถือไม่ได้ จนกว่าตัวปลุกจะกลับมา\n\n", "⚠️ The wake board is offline — if the PC goes to $what now, you can't wake it from the phone until the board is back\n\n") else ""
     private fun pendText(p: PcHub.Pend): String {
         val l = ArrayList<String>()
-        p.shut?.let { l.add(if (it.re) t("🔄 คอมกำลังจะรีสตาร์ท → จะยกเลิกการรีสตาร์ท", "🔄 The PC is about to restart → this cancels it") else t("⏻ คอมกำลังจะปิด → จะยกเลิกการปิด", "⏻ The PC is about to shut down → this cancels it")) }
+        p.shut?.let { l.add(if (it.re) t("🔄 คอมกำลังจะรีสตาร์ท → จะยกเลิกการรีสตาร์ท", "🔄 The PC is about to restart → this cancels it") else t("🔌 คอมกำลังจะปิด → จะยกเลิกการปิด", "🔌 The PC is about to shut down → this cancels it")) }
         p.sd?.let { l.add(t("🌙 ตั้งไว้ให้คอม${if (it.off) "ปิด" else "สลีป"}เมื่อ${if (it.warn) "ทำงานเสร็จ" else it.text} → จะยกเลิกอันนี้", "🌙 Set to ${if (it.off) "shut down" else "sleep"} when work is done → this cancels it")) }
         return if (l.isEmpty()) "" else t("\n\nตอนนี้มีที่ค้างอยู่:\n• ", "\n\nPending now:\n• ") + l.joinToString("\n• ")
     }
@@ -155,7 +155,7 @@ class PcUi(private val a: MainActivity) {
             msgT.text = msg(); col.removeAllViews()
             for ((label, main, cb) in opts()) col.addView(a.tv(label, 14.5f, if (main) Color.WHITE else Ui.ink, 600).apply {
                 gravity = Gravity.CENTER; setPadding(a.dp(12), a.dp(12), a.dp(12), a.dp(12))
-                background = a.rounded(if (main) (if (label.contains("⏻") || label.contains("🔄")) Ui.danger else Ui.accent) else Ui.soft, 12, if (main) 0 else Ui.line)
+                background = a.rounded(if (main) (if (label.contains("🔌") || label.contains("🔄")) Ui.danger else Ui.accent) else Ui.soft, 12, if (main) 0 else Ui.line)
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = a.dp(8) }
                 setOnClickListener { d.dismiss(); cb() }
             })
@@ -189,7 +189,7 @@ class PcUi(private val a: MainActivity) {
         bdWarn(t("ปิด", "shut down")) + b.second + pendText(hub.pendNow()) + t("\n\nปิดคอม = โปรแกรมที่เปิดอยู่ถูกปิดหมด งานที่ไม่ได้เซฟจะหาย\n⚠️ เปิดเครื่องครั้งหน้าอาจค้างตอนบูต (เรื่อง RAM) — ถ้าแค่ไม่อยู่ร้าน ใช้ 😴 สลีป ดีกว่า", "\n\nShutting down closes every program; unsaved work is lost\n⚠️ The next start-up may hang at boot (RAM issue) — if you're just away, 😴 Sleep is better")
     }) {
         val b = hub.busyNow(t)
-        val now = Triple(t("⏻ ปิดคอมเลยตอนนี้", "⏻ Shut down now") + (if (b.first) t("\n(งานที่คอมทำอยู่จะหยุด)", "\n(the running work will stop)") else "") + t("\nมีเวลา 15 วินาทีให้กดยกเลิก", "\nyou have 15 seconds to cancel"), !b.first) { hub.send("shutdown") }
+        val now = Triple(t("🔌 ปิดคอมเลยตอนนี้", "🔌 Shut down now") + (if (b.first) t("\n(งานที่คอมทำอยู่จะหยุด)", "\n(the running work will stop)") else "") + t("\nมีเวลา 15 วินาทีให้กดยกเลิก", "\nyou have 15 seconds to cancel"), !b.first) { hub.send("shutdown") }
         val later = Triple(t("🌙 ปิดคอมเมื่อทำงานเสร็จ\nรอจนคอมว่างต่อเนื่อง แล้วค่อยปิด", "🌙 Shut down when work is done\nwait until the PC is idle, then shut down"), b.first) { pickIdle("off") }
         if (b.first) listOf(later, now) else listOf(now, later)
     }
@@ -258,7 +258,7 @@ class PcUi(private val a: MainActivity) {
             if (hub.boardDown) pendBox.addView(pendBar("📡", t("ตัวปลุกออฟไลน์ · ปลุกจากมือถือไม่ได้", "Wake board offline · can't wake from the phone"), t("แตะเพื่อเช็กอีกครั้ง (แอปถามเองทุก 30 วินาที)", "Tap to check again (the app re-checks every 30 s)"), Ui.pause) { hub.askStatus(true); say(t("กำลังเช็คตัวปลุกอีกครั้ง…", "Checking the wake board again…")) })
             p.shut?.let { s ->
                 val vr = if (s.re) t("รีสตาร์ท", "restart") else t("ปิด", "shut down")
-                pendBox.addView(pendBar(if (s.re) "🔄" else "⏻", if (s.left == null) t("สั่ง${vr}คอมแล้ว รอคอมตอบรับ…", "Sent $vr, waiting for the PC…") else if (s.left > 0) t("คอมจะ${vr}ในอีก ${s.left} วินาที", "The PC will $vr in ${s.left} s") else t("คอมกำลัง$vr…", "The PC is going to $vr…"),
+                pendBox.addView(pendBar(if (s.re) "🔄" else "🔌", if (s.left == null) t("สั่ง${vr}คอมแล้ว รอคอมตอบรับ…", "Sent $vr, waiting for the PC…") else if (s.left > 0) t("คอมจะ${vr}ในอีก ${s.left} วินาที", "The PC will $vr in ${s.left} s") else t("คอมกำลัง$vr…", "The PC is going to $vr…"),
                     t("แตะตรงนี้เพื่อยกเลิกการ$vr", "Tap here to cancel the $vr"), Ui.danger) { hub.cancelPending(t("ยกเลิกการ${vr}คอมแล้ว", "Cancelled the $vr")) })
             }
             p.sd?.let { s ->
