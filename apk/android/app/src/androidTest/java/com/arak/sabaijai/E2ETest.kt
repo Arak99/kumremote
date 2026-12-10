@@ -525,6 +525,7 @@ class E2ETest {
         var st = ""; main { st = a.statusForTest() }
         assertTrue("หลังอัปเดตต้องบอกเลขเวอร์ชัน: $st", st.contains("v${Proto.VERSION}") && st.contains("v2.54"))
         shot("app_49b_after_update")
+        main { a.setTabForTest("set") }; Thread.sleep(5000); shot("app_51_ai_quota"); main { a.setTabForTest("home") }
     }
 
     @Test fun z_screens() {

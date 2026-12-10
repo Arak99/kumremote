@@ -43,6 +43,8 @@ class Store(ctx: Context) {
     var clTheme: Int get() = sp.getInt("clTheme", 4); set(v) = sp.edit().putInt("clTheme", v).apply()   // v2.52 สีหน้าจอใช้ Claude บนบอร์ด 1-4
     var claudeOrg: String get() = s("claudeOrg", ""); set(v) = put("claudeOrg", v)
     var claudeLast: String get() = s("claudeLast", ""); set(v) = put("claudeLast", v)
+    /** v2.56 เคยอ่านตัวเลขสำเร็จด้วยคุกกี้ชุดนี้ (claude.ai อาจไม่ใช้ชื่อคุกกี้ sessionKey แล้ว) */
+    var claudeOk: Boolean get() = sp.getBoolean("claudeOk", false); set(v) = sp.edit().putBoolean("claudeOk", v).apply()
     var claudeErr: String get() = s("claudeErr", ""); set(v) = put("claudeErr", v)
     var claudeTry: Long get() = sp.getLong("claudeTry", 0); set(v) = sp.edit().putLong("claudeTry", v).apply()
     var claudeSent: Long get() = sp.getLong("claudeSent", 0); set(v) = sp.edit().putLong("claudeSent", v).apply()

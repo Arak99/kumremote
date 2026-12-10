@@ -93,6 +93,7 @@ class MainActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         store = Store(this); current = this
+        ClaudeUsage.init(this)
         L.load(this)
         idleText()
         build()
@@ -384,6 +385,16 @@ class MainActivity : Activity() {
         boardTab.addView(cu)
 
         // ---------- ตั้งค่า › ทั่วไป ----------
+        // v2.56 โควตา AI วันนี้ (นับที่ตัวกลาง) — Gemini ฟรีวันละ ~500 · ตัวสำรอง Cloudflare ฟรีวันละ ~250 · รีเซ็ต 15:00
+        setTab.addView(section(t("โควตา AI วันนี้", "AI quota today")))
+        val q = card()
+        val qT = tv(t("กำลังดู…", "Checking…"), 13.5f, Ui.sub).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }
+        q.addView(cardHead("sparkle", Ui.lilac, t("ผู้ช่วยใช้ไปเท่าไหร่", "Assistant usage"), trailT(t("ดูใหม่", "Refresh")).apply { setOnClickListener { loadAiStat(qT) } }))
+        q.addView(qT)
+        q.addView(tv(t("เครดิต Claude API \$100 (ทดลอง) ใช้แค่ตอนพัฒนาแอป ไม่ได้อยู่ในแอป — ยอดคงเหลือดูได้ที่ platform.claude.com · หมดอายุ 11/12 16:17", "The \$100 Claude API trial credit is only used while building the app, not inside it — see the balance at platform.claude.com · expires 11/12 16:17"), 12f, Ui.faint).apply { setPadding(dp(4), dp(6), dp(4), dp(4)) })
+        setTab.addView(q)
+        if (tab == "set") loadAiStat(qT)
+
         setTab.addView(section(t("ทั่วไป", "General")))
         val set = card()
         pcRowT = TextView(this)
@@ -865,6 +876,24 @@ class MainActivity : Activity() {
         }
     }
     private fun setBusy(b: Boolean) { busy = b; busyForTest = b }
+    /** v2.56 อ่านตัวนับการใช้ AI วันนี้จากตัวกลาง แล้วเขียนเป็นภาษาคน */
+    private fun loadAiStat(v: TextView) {
+        put(v, t("กำลังดู…", "Checking…"))
+        Thread {
+            val txt = try {
+                val tp = Net.ensureAppTopic(store)
+                val j = org.json.JSONObject(Net.get("${Proto.RELAY}/t/$tp/aistat", 12000))
+                val lim = j.optJSONObject("limits")
+                val g = j.optInt("gemini"); val b = j.optInt("backup"); val lv = j.optInt("live"); val f = j.optInt("fail")
+                val gl = lim?.optInt("gemini", 500) ?: 500; val bl = lim?.optInt("backup", 250) ?: 250
+                val rs = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date(j.optLong("resetAt")))
+                val gState = if (j.optBoolean("geminiResting")) t("⚠ ตอนนี้โควตาเต็ม — ใช้ตัวสำรองอยู่", "⚠ quota full now — using the backup") else if (j.optInt("full") > 0) t("วันนี้เคยเต็ม ${j.optInt("full")} ครั้ง", "hit the limit ${j.optInt("full")}× today") else t("ปกติ", "OK")
+                t("Gemini (ฟรี): ใช้ไป $g จาก ~$gl ครั้ง · เหลือ ~${(gl - g).coerceAtLeast(0)} · $gState\nตัวสำรองฟรี (Cloudflare): ใช้ไป $b จาก ~$bl ครั้ง · เหลือ ~${(bl - b).coerceAtLeast(0)}\nคุยสด: $lv สาย" + (if (f > 0) " · ตอบไม่ได้ $f ครั้ง" else "") + "\nรีเซ็ตทุกวัน $rs น.",
+                  "Gemini (free): $g of ~$gl used · ~${(gl - g).coerceAtLeast(0)} left · $gState\nFree backup (Cloudflare): $b of ~$bl used · ~${(bl - b).coerceAtLeast(0)} left\nLive chat: $lv calls" + (if (f > 0) " · failed $f×" else "") + "\nResets daily at $rs")
+            } catch (e: Exception) { t("ดูไม่ได้ตอนนี้ — เช็กเน็ต แล้วแตะ \"ดูใหม่\"", "Can't check now — check the internet, then tap Refresh") }
+            h.post { put(v, txt) }
+        }.start()
+    }
     private fun bg(f: () -> Unit) = Thread { try { f() } catch (e: Exception) { h.post { setBusy(false); show(t("มีบางอย่างผิดพลาด", "Something went wrong"), e.message ?: "", true) } } }.start()
 
     /** ทำคำสั่ง — where ว่าง = ที่เดิมที่เพลงเล่นอยู่ (ยังไม่มี = มือถือ) */

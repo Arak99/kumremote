@@ -21,6 +21,7 @@ class ClaudeLogin : Activity() {
     private val h = Handler(Looper.getMainLooper())
     private lateinit var web: WebView
     private var done = false
+    @Volatile private var probing = false; private var lastProbe = 0L
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(b: Bundle?) {
@@ -100,6 +101,13 @@ class ClaudeLogin : Activity() {
     private val check = object : Runnable {
         override fun run() {
             if (done || isFinishing) return
+            // v2.56 ล็อกอินเสร็จแล้วแต่คุกกี้ไม่ได้ชื่อ sessionKey → ลองอ่านตัวเลขดูเลย (ทุก 4 วิ ถ้าออกจากหน้าล็อกอินแล้ว) อ่านได้ = ล็อกอินสำเร็จ
+            val path = try { android.net.Uri.parse(web.url ?: "").path ?: "" } catch (e: Exception) { "" }
+            if (!ClaudeUsage.loggedIn() && !probing && ClaudeUsage.hasCookie() && System.currentTimeMillis() - lastProbe > 4000 &&
+                !Regex("^/(login|magic|verify|auth|oauth|onboarding|sso)").containsMatchIn(path)) {
+                probing = true; lastProbe = System.currentTimeMillis()
+                Thread { val r = ClaudeUsage.fetch(this@ClaudeLogin); Diag.log(this@ClaudeLogin, "claude login: probe $path err=${r.err}"); probing = false }.start()
+            }
             if (ClaudeUsage.loggedIn()) {
                 done = true; CookieManager.getInstance().flush()
                 val st = Store(this@ClaudeLogin); st.claudeOrg = ""; st.claudeOn = true

@@ -30,8 +30,14 @@ object ClaudeUsage {
     /** v2.56 UA เดียวกับหน้าล็อกอิน (ตัด "; wv" ออก) — คุกกี้ Cloudflare ผูกกับ UA ต้องตรงกัน */
     fun ua(ctx: android.content.Context): String = clean(try { WebSettings.getDefaultUserAgent(ctx) } catch (e: Exception) { "Mozilla/5.0 (Linux; Android)" })
     fun clean(u: String) = u.replace("; wv)", ")").replace(Regex(" Version/\\d+(\\.\\d+)*"), "")
-    fun loggedIn(): Boolean = (try { CookieManager.getInstance().getCookie(base) } catch (e: Exception) { null })?.contains("sessionKey=") == true
-    fun logout() { try { val cm = CookieManager.getInstance(); cm.removeAllCookies(null); cm.flush() } catch (_: Exception) {} }
+    private fun cookie(): String = (try { CookieManager.getInstance().getCookie(base) } catch (e: Exception) { null }).orEmpty()
+    /** v2.56 เคยอ่านได้ด้วยคุกกี้ชุดนี้ (โหลดจากเครื่องตอนเปิดแอป) */
+    @Volatile var proven = false
+    fun init(ctx: Context) { proven = Store(ctx).claudeOk }
+    /** ล็อกอินแล้ว = มีคุกกี้ sessionKey หรือ (มีคุกกี้ + เคยอ่านตัวเลขได้) — claude.ai อาจเปลี่ยนชื่อคุกกี้ เลยไม่พึ่งชื่ออย่างเดียว */
+    fun loggedIn(): Boolean { val c = cookie(); return c.contains("sessionKey=") || (c.isNotEmpty() && proven) }
+    fun hasCookie(): Boolean = cookie().isNotEmpty()
+    fun logout() { proven = false; try { val cm = CookieManager.getInstance(); cm.removeAllCookies(null); cm.flush() } catch (_: Exception) {} }
 
     /** ข้อความภาษาคนของรหัสปัญหา */
     fun errText(e: String) = when (e) {
@@ -61,14 +67,14 @@ object ClaudeUsage {
     fun fetch(ctx: Context): R {
         val now = System.currentTimeMillis() / 1000
         val cookie = try { CookieManager.getInstance().getCookie(base) } catch (e: Exception) { null }
-        if (cookie == null || !cookie.contains("sessionKey=")) return R(null, 0, null, 0, now, "login")
+        if (cookie.isNullOrEmpty()) return R(null, 0, null, 0, now, "login")
         val ua = ua(ctx)
         val st = Store(ctx)
         return try {
             var org = st.claudeOrg
             if (org.isEmpty()) {
                 val (c, t) = get("/api/organizations", ua, cookie)
-                if (c == 401 || c == 403 && t.trimStart().startsWith("{")) return R(null, 0, null, 0, now, "login")
+                if (c == 401 || c == 403 && t.trimStart().startsWith("{")) { proven = false; st.claudeOk = false; return R(null, 0, null, 0, now, "login") }
                 if (c == 403 || c == 429 || c >= 500 || t.trimStart().startsWith("<")) return R(null, 0, null, 0, now, "blocked")
                 val arr = try { JSONArray(t) } catch (e: Exception) { return R(null, 0, null, 0, now, "web") }
                 var pick: JSONObject? = null
@@ -79,11 +85,12 @@ object ClaudeUsage {
             }
             val (c, t) = get("/api/organizations/$org/usage", ua, cookie)
             if (c == 404) { st.claudeOrg = ""; return R(null, 0, null, 0, now, "web") }
-            if (c == 401 || c == 403 && t.trimStart().startsWith("{")) { st.claudeOrg = ""; return R(null, 0, null, 0, now, "login") }
+            if (c == 401 || c == 403 && t.trimStart().startsWith("{")) { st.claudeOrg = ""; proven = false; st.claudeOk = false; return R(null, 0, null, 0, now, "login") }
             if (c == 403 || c == 429 || c >= 500 || t.trimStart().startsWith("<")) return R(null, 0, null, 0, now, "blocked")
             val j = try { JSONObject(t) } catch (e: Exception) { return R(null, 0, null, 0, now, "web") }
             val five = j.optJSONObject("five_hour"); val week = j.optJSONObject("seven_day")
             if (five == null && week == null) return R(null, 0, null, 0, now, "web")
+            if (!proven) { proven = true; st.claudeOk = true }
             R(pct(five), iso(five?.optString("resets_at")), pct(week), iso(week?.optString("resets_at")), now)
         } catch (e: java.io.IOException) { R(null, 0, null, 0, now, "net") }
     }
