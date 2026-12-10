@@ -175,11 +175,12 @@ class MainActivity : Activity() {
     internal fun chev() = Ic(this, "chev", Ui.faint, 2.4f).apply { layoutParams = wrap(18, 18) }
     internal fun trailT(s: String, color: Int = Ui.accent) = tv(s, 14f, color, 500).apply { setSingleLine(); setPadding(dp(8), 0, dp(2), 0) }
     /** ตัวเลือกแบบราง — อันที่เลือกนูนขึ้น (เต็มแถวเสมอ) */
-    internal fun seg(opts: List<Pair<String, String>>, cur: String, pick: (String) -> Unit) = row().apply {
+    internal fun seg(opts: List<Pair<String, String>>, cur: String, bad: String = "", pick: (String) -> Unit) = row().apply {
         setPadding(dp(3), dp(3), dp(3), dp(3)); background = rounded(Ui.soft, 12, Ui.line)
-        for ((key, label) in opts) addView(tv(label, 13.5f, if (key == cur) Ui.accent else Ui.sub, if (key == cur) 500 else 400).apply {
+        for ((key, label) in opts) addView(tv(label, 13.5f, if (key == bad) Ui.danger else if (key == cur) Ui.accent else Ui.sub, if (key == cur || key == bad) 500 else 400).apply {
             gravity = Gravity.CENTER; minHeight = dp(38); setPadding(dp(4), 0, dp(4), 0); setSingleLine(); fit(this, 10, 13)
-            if (key == cur) { background = rounded(Ui.accentSoft, 9, Ui.withAlpha(Ui.accent, 90)) }
+            if (key == bad) background = rounded(Ui.withAlpha(Ui.danger, 26), 9, Ui.withAlpha(Ui.danger, 110))   // สั่งตัวนี้แล้วไม่ตอบ
+            else if (key == cur) { background = rounded(Ui.accentSoft, 9, Ui.withAlpha(Ui.accent, 90)) }
             contentDescription = label; isClickable = true
             setOnClickListener { if (key != cur) pick(key) }
         }, LinearLayout.LayoutParams(0, dp(38), 1f).apply { setMargins(dp(1), 0, dp(1), 0) })

@@ -198,7 +198,7 @@ object PcHub {
         val c = classify(text)
         synchronized(msgs) { msgs.add(Msg(id, t, text, c)); while (msgs.size > 80) msgs.removeAt(0) }
         val bt = text.trim()
-        if (Regex("^(📡|🔌|⚡|💡)").containsMatchIn(bt) && t >= boardDownAt) boardDown = false
+        if (Regex("^(📡|🔌|⚡|💡)").containsMatchIn(bt) && t >= boardDownAt) { boardDown = false; if (noteSrc == "boarddown") { lastNote = ""; noteSrc = "" } }   // ตัวปลุกตอบแล้ว = ลบข้อความ "ตัวปลุกไม่ตอบ" ที่ค้าง
         if (bt.startsWith("🔎") && t >= stateAt && now() - t < 180 && state in listOf("noboard", "unknown", "wakefail")) { state = "on"; stateAt = t; if (stateSince == 0L) stateSince = t }
         if (bt.startsWith("🔎") && (busyInfo == null || t >= busyInfo!!.first)) { val bm = Regex("กำลังทำงาน:\\s*(.+)$").find(firstLine(bt)); busyInfo = Triple(t, bm != null, bm?.groupValues?.get(1) ?: "") }
         Regex("^🖱️?\\s*\\S+\\s+ทัชแพดพร้อม\\s+(http://[\\d.]+:\\d+/\\?k=[0-9a-f]+)").find(bt)?.let { if (t >= padAt) { padUrl = it.groupValues[1]; padAt = t; savePad() } }
@@ -397,7 +397,7 @@ object PcHub {
                     if (!quiet) { failCmd = cmd; failAt = System.currentTimeMillis() }
                     if (cmd == "cancel") cancelAt = 0
                     if (cmd == "status" || cmd == "wake") { boardDown = true; boardDownAt = now(); state = "noboard"; Thread { pub("busy") }.start() }
-                    if (!quiet || cmd == "status") note(wt(cmd, 1), true) else changed()
+                    if (!quiet || cmd == "status") note(wt(cmd, 1), true, src = if (cmd == "status") "boarddown" else "") else changed()
                 }
             }, if (cmd == "wake") 20000 else 14000)
             changed()

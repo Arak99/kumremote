@@ -717,7 +717,9 @@ class E2ETest {
         // คอมไม่ตอบ: ช่องตาย → ปุ่มต้องขึ้นแดง "ไม่ตอบ"
         main { PcHub.pcScreenOn(deadTopic) }
         assertTrue("คอมไม่ตอบ 15 วิ → ปุ่มต้องขึ้นแดง", waitFor(25, "fail") { onMain { a.pcForTest.stateOf("scr").mode } == "fail" })
-        shot("st_07_home_screen_no_answer"); main { PcHub.pcScreenOn("") }
+        shot("st_07_home_screen_no_answer")
+        main { a.setTabForTest("pc") }; Thread.sleep(1200); shot("st_07b_pc_tab_no_answer"); main { a.setTabForTest("home") }; Thread.sleep(600)   // ปุ่มเดียวกันสองที่ต้องแดงตรงกัน
+        main { PcHub.pcScreenOn("") }
         // มืด / อังกฤษ / ตัวใหญ่ 1.3x
         for ((th, lg) in listOf("dark" to "th", "light" to "en", "dark" to "en")) { main { s.theme = th; s.lang = lg; a.setTabForTest("home") }; Thread.sleep(1000); shot("st_08_home_${th}_$lg") }
         sh("settings put system font_scale 1.3"); Thread.sleep(1500); front()

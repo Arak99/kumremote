@@ -140,7 +140,7 @@ class PcUi(private val a: MainActivity) {
                 val w = asleepWhy()
                 if (w != null) return BS("off", t("ปิดจอคอม", "Screen off"), "screenoff", w)
                 if (hub.scrWait == "setting") return BS("pending", if (hub.scrWant == "off") t("กำลังปิดจอ", "Turning off") else t("กำลังเปิดจอ", "Turning on"), "hourglass")
-                if (hub.scrFailNow()) return BS("fail", if (hub.scrFailWhat == "on") t("เปิดจอไม่สำเร็จ · ลองใหม่", "Screen on failed · retry") else t("ปิดจอไม่สำเร็จ · ลองใหม่", "Screen off failed · retry"), "x")
+                if (hub.scrFailNow()) return BS("fail", if (hub.scrFailWhat == "on") t("เปิดจอไม่สำเร็จ", "Screen on failed") else t("ปิดจอไม่สำเร็จ", "Screen off failed"), "x")
                 return if (hub.pcScrNow() == "off") BS("on", t("เปิดจอคอม", "Screen on"), "pc") else BS("idle", t("ปิดจอคอม", "Screen off"), "screenoff")
             }
             "shot", "shotHome" -> {
@@ -534,9 +534,10 @@ class PcUi(private val a: MainActivity) {
         val v = hub.pcScrNow(); val back = hub.pcScr?.third == true
         // ไฮไลต์ย้ายทันทีที่กด (ไปที่ค่าที่สั่ง) + บอก "กำลังปิดจอ" · คอมไม่ตอบ = กลับไปค่าจริง · ไม่รู้สถานะ = ไม่ไฮไลต์อันไหน
         val setting = hub.scrWait == "setting"
-        val selS = if (setting) hub.scrWant else if (hub.scrFailNow()) "" else when (v) { "off" -> "off"; "on", "dim" -> "on"; else -> "" }
-        val key = selS + a.store.lang + why + setting
-        if (key != pScrKey) { pScrKey = key; pScrSeg?.removeAllViews(); pScrSeg?.addView(a.seg(listOf("on" to t("จอเปิด", "Screen on"), "off" to t("จอดับ", "Screen off")), selS) { if (!blocked() && !setting) hub.pcScreen(it) }.apply { alpha = if (why) 0.4f else 1f }, LinearLayout.LayoutParams(-1, -2)) }
+        val selS = if (setting) hub.scrWant else when (v) { "off" -> "off"; "on", "dim" -> "on"; else -> "" }
+        val badS = if (hub.scrFailNow()) hub.scrFailWhat else ""   // ตัวที่สั่งแล้วไม่ตอบ = แดง (ตรงกับปุ่มแดงหน้าหลัก)
+        val key = selS + badS + a.store.lang + why + setting
+        if (key != pScrKey) { pScrKey = key; pScrSeg?.removeAllViews(); pScrSeg?.addView(a.seg(listOf("on" to t("จอเปิด", "Screen on"), "off" to t("จอดับ", "Screen off")), selS, badS) { if (!blocked() && !setting) hub.pcScreen(it) }.apply { alpha = if (why) 0.4f else 1f }, LinearLayout.LayoutParams(-1, -2)) }
         pScrSt?.let {
             a.put(it, when {
                 why -> asleepWhy() ?: ""
@@ -661,7 +662,7 @@ class PcUi(private val a: MainActivity) {
             return
         }
         col.addView(a.sec(t("จอบอร์ด", "Board screen")))
-        val l = a.list()
+        val l = a.list(); bdSet = l
         briT = a.trailT("–")
         briBar = SeekBar(a).apply {
             max = 9; contentDescription = t("ความสว่างจอตัวปลุก", "Wake-board brightness")
@@ -704,8 +705,11 @@ class PcUi(private val a: MainActivity) {
             }.setNeutralButton(t("วาดเอง / จากรูป ›", "Draw / from photo ›")) { _, _ -> a.openWebPanel("char") }
             .setNegativeButton(t("ปิด", "Close"), null).show()
     }
+    private var bdSet: View? = null
     private fun paintBoardCard() {
         val t0 = bdT ?: return
+        val down = a.store.topic.isNotEmpty() && (hub.boardDown || hub.state == "noboard")
+        bdSet?.let { val al = if (down) 0.4f else 1f; if (it.alpha != al) it.alpha = al }   // ตัวปลุกไม่ตอบ = ตั้งค่าบอร์ดจาง (ส่งไปตอนนี้บอร์ดไม่ได้รับ)
         if (!t0.isAttachedToWindow && t0.text.isNotEmpty()) return
         val k = when { a.store.topic.isEmpty() -> "none"; hub.boardDown || hub.state == "noboard" -> "down"; hub.stateAt == 0L || hub.state == "unknown" -> "check"; else -> "on" }
         a.put(t0, when (k) { "none" -> t("ยังไม่ได้เชื่อม", "Not linked"); "down" -> t("ไม่ตอบ", "Not answering"); "check" -> t("กำลังเช็ก", "Checking"); else -> t("ออนไลน์", "Online") })
