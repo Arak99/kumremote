@@ -1038,7 +1038,7 @@ class MainActivity : Activity() {
                 setBusy(false)
                 when {
                     r == "ERR" -> show(t("ส่งไปคอมไม่ได้ — เช็กเน็ต", "Couldn't reach the PC — check the internet"), said + what, true)
-                    r == null -> show(t("คอมร้านไม่ตอบ", "The shop PC didn't answer"), t("คอมอาจหลับหรือปิดอยู่ — กด "ปลุกคอม" ในการ์ดคอมร้านก่อน", "The PC may be asleep or off — tap "Wake the PC" on the Shop PC card first"), true)
+                    r == null -> show(t("คอมร้านไม่ตอบ", "The shop PC didn't answer"), t("คอมอาจหลับหรือปิดอยู่ — กด \"ปลุกคอม\" ในการ์ดคอมร้านก่อน", "The PC may be asleep or off — tap \"Wake the PC\" on the Shop PC card first"), true)
                     r.startsWith("🖥") -> show(t("คอมร้านทำไม่ได้", "The PC couldn't do it"), r.lines().first().replace(Regex("^🖥️?⚠️?\\s*\\S+\\s*"), ""), true)
                     else -> {
                         if (c.what == "play") { store.nowTitle = c.q; store.nowWhere = "pc"; store.nowApp = "" }
@@ -1128,7 +1128,7 @@ class MainActivity : Activity() {
             h.post {
                 if (v != null && Proto.newer(v, Proto.VERSION)) newVer = v
                 refreshVer()
-                if (manual) Toast.makeText(this, when { v == null -> t("เช็กไม่ได้ — ไม่มีเน็ต", "Couldn't check — no internet"); newVer != null -> t("มีรุ่นใหม่ v$v — แตะปุ่ม "อัปเดตเป็น v$v" มุมขวาบน", "New version v$v — tap "Update to v$v" at the top right"); else -> t("✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})", "✓ You have the latest version (v${Proto.VERSION})") }, Toast.LENGTH_LONG).show()
+                if (manual) Toast.makeText(this, when { v == null -> t("เช็กไม่ได้ — ไม่มีเน็ต", "Couldn't check — no internet"); newVer != null -> t("มีรุ่นใหม่ v$v — แตะปุ่ม \"อัปเดตเป็น v$v\" มุมขวาบน", "New version v$v — tap \"Update to v$v\" at the top right"); else -> t("✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})", "✓ You have the latest version (v${Proto.VERSION})") }, Toast.LENGTH_LONG).show()
             }
         }
     }
