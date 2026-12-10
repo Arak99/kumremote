@@ -328,7 +328,7 @@ class MainActivity : Activity() {
                 setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(b: android.widget.SeekBar?, v: Int, user: Boolean) { if (user) put(posT, fmt(Music.dur() * v / 1000)) }
                     override fun onStartTrackingTouch(b: android.widget.SeekBar?) { seeking = true }
-                    override fun onStopTrackingTouch(b: android.widget.SeekBar?) { seeking = false; Music.ctl?.seekTo(Music.dur() * (b?.progress ?: 0) / 1000) }
+                    override fun onStopTrackingTouch(b: android.widget.SeekBar?) { seeking = false; Music.p()?.seekTo(Music.dur() * (b?.progress ?: 0) / 1000) }
                 })
             }
             durT = tv("0:00", 12f, Ui.faint).apply { minWidth = dp(34); gravity = Gravity.END }
@@ -530,6 +530,7 @@ class MainActivity : Activity() {
         super.onResume(); visible = true; current = this
         if (look() != builtWith) build()
         h.removeCallbacks(nowLoop); h.post(nowLoop)
+        if (PlayerService.player != null) Music.with(this) { }   // v2.59 ต่อตัวคุมเพลงใหม่ทุกครั้งที่เปิดแอป (เพลงยังเล่นอยู่)
         pc.start()
         VoiceService.ui = { voiceChanged() }; voiceChanged()
         checkUpdate()
@@ -909,7 +910,7 @@ class MainActivity : Activity() {
         when {
             Music.playing() -> { setBusy(false); Diag.log(this, "play ok in-app: ${tr.title} (${(System.currentTimeMillis() - t0) / 100 / 10.0}s)"); show(t("เปิดเพลงแล้ว", "Playing"), tr.title + (if (tr.artist.isNotEmpty()) " · " + tr.artist else "") + t(" · เล่นในสบายใจ", " · in Sabaijai")) }
             PlayerService.lastError != null || System.currentTimeMillis() - t0 > 20000 -> {
-                setBusy(false); Music.ctl?.run { stop(); clearMediaItems() }   // ไม่ให้ชื่อเพลงที่เล่นไม่ได้ค้างบนการ์ด
+                setBusy(false); Music.p()?.run { stop(); clearMediaItems() }   // ไม่ให้ชื่อเพลงที่เล่นไม่ได้ค้างบนการ์ด
                 Diag.log(this, "play FAIL in-app: ${tr.title} · error=${PlayerService.lastError} · botBlocked=${com.arak.sabaijai.yt.Yt.botBlocked} · detail=${PlayerService.lastDetail}")
                 ytmPlay(q, said, if (com.arak.sabaijai.yt.Yt.botBlocked) t("YouTube ขอให้ยืนยันว่าไม่ใช่บอท (เน็ตนี้ถูกจำกัดชั่วคราว) เลยเปิด YouTube Music แทน", "YouTube asked to confirm you're not a bot (this network is limited for now), so YouTube Music was opened")
                     else t("เล่นในสบายใจไม่ได้ (YouTube อาจเปลี่ยนระบบ) เลยเปิด YouTube Music แทน", "Couldn't play in Sabaijai (YouTube may have changed), so YouTube Music was opened"))
@@ -941,7 +942,7 @@ class MainActivity : Activity() {
     private fun phoneCtl(what: String, spoken: Boolean, said: String) {
         // พูดเสร็จ ตัวฟังเพิ่งคืนเสียงให้แอปเพลง → รอนิดหนึ่งก่อนกดปุ่ม ไม่งั้นแอปเพลงอาจเล่นต่อเองทับคำสั่งหยุด
         h.postDelayed({
-            val c = Music.ctl
+            val c = Music.p()
             if (inApp() && c != null && Music.active()) {
                 val m: Pair<String, String> = when (what) {
                     "pause" -> { c.pause(); t("หยุดเพลงแล้ว ⏸", "Paused ⏸") to t("พูด \"เล่นต่อ\" หรือแตะ ▶ เพื่อเล่นต่อ", "Say \"resume\" or tap ▶ to continue") }

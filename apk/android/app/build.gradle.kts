@@ -6,8 +6,8 @@ android {
         applicationId = "com.arak.sabaijai"
         minSdk = 24
         targetSdk = 34
-        versionCode = 258
-        versionName = "2.58"
+        versionCode = 259
+        versionName = "2.59"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

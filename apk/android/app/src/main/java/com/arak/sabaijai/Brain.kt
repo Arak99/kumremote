@@ -80,7 +80,7 @@ Speak ${if (en) "English" else "Thai"} naturally and warmly. $polite
                     return pc(ctx, m, 20, reply, "🎵") { st.nowWhere = "pc" }
                 }
                 h.post {
-                    val c = Music.ctl
+                    val c = Music.p()
                     if (st.nowApp == MainActivity.APP && c != null && Music.active()) {
                         when (act) {
                             // v2.58 กำลังคุย = เพลงหยุดอยู่ (กันเข้าไมค์) → "เล่นต่อ/ต่อไป" เล่นทันทีที่คุยจบ · "หยุด" = ไม่เล่นต่อเอง

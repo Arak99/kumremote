@@ -36,12 +36,15 @@ object Music {
         c.setMediaItems((listOf(first) + more).map { PlayerService.item(it) })
         c.prepare(); c.play(); done(true)
     }
-    fun active() = ctl?.let { it.isConnected && it.mediaItemCount > 0 } == true
-    fun playing() = ctl?.isPlaying == true
-    fun title(): String = ctl?.mediaMetadata?.title?.toString() ?: ""
-    fun artist(): String = ctl?.mediaMetadata?.artist?.toString() ?: ""
-    fun art(): String = ctl?.mediaMetadata?.artworkUri?.toString() ?: ""
-    fun pos() = ctl?.currentPosition ?: 0L
-    fun dur() = ctl?.duration?.takeIf { it > 0 } ?: 0L
-    fun buffering() = ctl?.playbackState == Player.STATE_BUFFERING
+    /** v2.59 ตัวคุมเพลงที่ใช้ได้จริงตอนนี้: ตัวคุมที่ต่ออยู่ ไม่งั้นเครื่องเล่นในแอปตรงๆ (อยู่ในโปรเซสเดียวกัน)
+     *  — เดิมถ้าตัวคุมหลุด (เช่น เพลงเปิดจากผู้ช่วย/เปิดแอปใหม่) ปุ่มหยุดบนหน้าจอกดแล้วเพลงไม่หยุด */
+    fun p(): Player? = ctl?.takeIf { it.isConnected } ?: PlayerService.player
+    fun active() = p()?.let { it.mediaItemCount > 0 } == true
+    fun playing() = p()?.isPlaying == true
+    fun title(): String = p()?.mediaMetadata?.title?.toString() ?: ""
+    fun artist(): String = p()?.mediaMetadata?.artist?.toString() ?: ""
+    fun art(): String = p()?.mediaMetadata?.artworkUri?.toString() ?: ""
+    fun pos() = p()?.currentPosition ?: 0L
+    fun dur() = p()?.duration?.takeIf { it > 0 } ?: 0L
+    fun buffering() = p()?.playbackState == Player.STATE_BUFFERING
 }

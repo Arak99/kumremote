@@ -50,7 +50,7 @@ object Songs {
                     Thread {
                         val seen = mutableSetOf(f.id); val add = mutableListOf<Track>()
                         for (fu in rest) { val t = try { fu.get() } catch (_: Exception) { null } ?: continue; if (seen.add(t.id)) add += t }
-                        if (add.isNotEmpty()) h.post { Music.ctl?.addMediaItems(add.map { PlayerService.item(it) }) }
+                        if (add.isNotEmpty()) h.post { Music.p()?.addMediaItems(add.map { PlayerService.item(it) }) }
                         log("queued ${add.size} more")
                     }.start()
                     waitStart(ctx, f, System.currentTimeMillis(), done, songs.size - missing.length())
@@ -64,7 +64,7 @@ object Songs {
             Music.playing() -> { val parked = Quiet.holding; Quiet.parkNewSong(); done(JSONObject().put("ok", true).put("playing", label(f)).put("queued", n - 1).put("where", "phone").also { if (parked) it.put("note", "Starts right after this conversation ends.") }) }
             PlayerService.lastError != null || System.currentTimeMillis() - t0 > 15000 -> {
                 // เล่นในสบายใจไม่ได้ (เช่น YouTube ขอยืนยันว่าไม่ใช่บอท) → เปิด YouTube Music แทน
-                Music.ctl?.run { stop(); clearMediaItems() }
+                Music.p()?.run { stop(); clearMediaItems() }
                 val app = Player.play(ctx, f.id, label(f))
                 Store(ctx).apply { nowTitle = f.title; nowApp = app ?: "" }
                 done(JSONObject().put("ok", app != null).put("playing", label(f)).put("where", "phone")
