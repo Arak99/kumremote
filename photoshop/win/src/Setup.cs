@@ -115,7 +115,7 @@ namespace OpenInPs
                 // 4) รายการใน "แอปที่ติดตั้ง" ของ Windows
                 using (var k = Registry.CurrentUser.CreateSubKey(UninstKey))
                 {
-                    k.SetValue("DisplayName", "DragOriginal (Chrome)");
+                    k.SetValue("DisplayName", Shortcuts.Title + " (Chrome)");
                     k.SetValue("DisplayVersion", App.Version);
                     k.SetValue("Publisher", "Arak Lab Tools");
                     k.SetValue("DisplayIcon", App.InstalledExe);
@@ -128,11 +128,13 @@ namespace OpenInPs
                     k.SetValue("EstimatedSize", (int)(DirSize(dir) / 1024), RegistryValueKind.DWord);
                 }
                 File.WriteAllText(Path.Combine(dir, "version.txt"), App.Version);
+                // 5) ทางลัด "DragOriginal v{เวอร์ชัน}" (เดสก์ท็อป/Start/แถบงาน) — อัปเดตแล้วเปลี่ยนชื่อตาม
+                Shortcuts.Update();
                 File.WriteAllText(Path.Combine(dir, "นี่คืออะไร.txt"),
                     "DragOriginal v" + App.Version + " (เดิมชื่อ Open in Photoshop) — Arak Lab Tools\r\n" +
                     "ตัวช่วยของส่วนเสริม Chrome: ลากรูปจากเว็บไปที่ไหนก็ได้ ได้ไฟล์ต้นฉบับตัวใหญ่สุด\r\n" +
                     "extension\\ = ไฟล์ส่วนเสริม (Chrome โหลดจากโฟลเดอร์นี้) · OpenInPhotoshop.exe = ตัวช่วย/ตัวติดตั้ง\r\n" +
-                    "ถอนการติดตั้ง: การตั้งค่า Windows › แอป › แอปที่ติดตั้ง › DragOriginal\r\n" + App.Site + "\r\n", Encoding.UTF8);
+                    "ถอนการติดตั้ง: การตั้งค่า Windows › แอป › แอปที่ติดตั้ง › DragOriginal v" + App.Version + "\r\n" + App.Site + "\r\n", Encoding.UTF8);
                 r.Ok = true;
                 App.Log("install v" + App.Version + (r.Updated ? " (update)" : ""));
             }
@@ -173,6 +175,7 @@ namespace OpenInPs
             {
                 foreach (var b in Browsers) { try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\" + b + @"\NativeMessagingHosts\" + App.HostName, false); } catch { } }
                 try { Registry.CurrentUser.DeleteSubKeyTree(UninstKey, false); } catch { }
+                Shortcuts.Remove();
                 string dir = App.InstallDir;
                 if (Directory.Exists(dir))
                 {

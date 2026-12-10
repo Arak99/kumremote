@@ -191,6 +191,19 @@ export function t(lang, key, vars) {
 
 export const CHANGELOG = [
   {
+    v: '2.1', date: '2026-12-10',
+    th: [
+      'ทางลัด "DragOriginal v2.1" บนเดสก์ท็อปและในเมนู Start (เปิดหน้าต่างสถานะ) — ชื่อมีเลขเวอร์ชัน รู้ทันทีว่ารันรุ่นไหน',
+      'อัปเดตแล้วเปลี่ยนชื่อทางลัดเดิมให้ตรงเวอร์ชันใหม่เอง (ไม่สร้างซ้ำ) · ปุ่มที่ปักไว้บนแถบงานก็เปลี่ยนชื่อตาม · ทางลัดที่ลบทิ้งเองแล้ว ไม่สร้างกลับมา',
+      'ชื่อใน "แอปที่ติดตั้ง" ของ Windows มีเลขเวอร์ชันด้วย · ถอนการติดตั้ง = ลบทางลัดให้หมด'
+    ],
+    en: [
+      '"DragOriginal v2.1" shortcuts on the desktop and in the Start menu (open the status window) — the name shows which version runs',
+      'Updates rename the existing shortcuts to the new version (no duplicates) · a pinned taskbar button is renamed too · shortcuts you deleted are not re-created',
+      'Windows "Installed apps" name shows the version · uninstall removes all shortcuts'
+    ]
+  },
+  {
     v: '2.0', date: '2026-12-09',
     th: [
       'เปลี่ยนชื่อเป็น DragOriginal (เดิม Open in Photoshop) — ลากรูปจากเว็บไปปล่อยที่ไหนก็ได้ ได้ไฟล์ต้นฉบับตัวใหญ่สุด ไม่ต้องคลิกขวา "บันทึกรูปเป็น" อีก',

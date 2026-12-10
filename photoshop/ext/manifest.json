@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "DragOriginal",
   "short_name": "DragOriginal",
-  "version": "2.0",
+  "version": "2.1",
   "description": "ลากรูปจากเว็บไปที่ไหนก็ได้ ได้ไฟล์ต้นฉบับตัวใหญ่สุด · Drag web pictures anywhere and get the original, largest file — Arak Lab Tools",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2LXkUnGtm68LJim81IMYrjPA0sS+IqVI/SsCNYBG2IwkMvKQDefn5wCGqfhrhf3mdNTMzwnKQLueBfYIpWNR2MwvfYt7jd2Z2s9VMf639wh7PhuDz0EcyxA98EdGp1bLWLU3gSUPluH04XMzC9KZyQ8OUUbeGR6ZlSXxxTVFutQXMc19ULMLHla2MI6GRunpnGvC1ikJPhpKRRS2sryridAbIeB0SFnW+Tze81ig/Q9IfQ4N8nuaKRlojqz3NLR6QEfJkajBLxOzC20dBQ/XeDFB5UHY9FrRjYC7/0ciynh3pfXiDxRXXvi5JoelbJOWzF6mcKjouweWnqDsZC58vwIDAQAB",
   "permissions": [

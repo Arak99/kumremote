@@ -57,6 +57,24 @@ jobs:
           $u = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenInPhotoshop" -ErrorAction SilentlyContinue
           (& $ok ($u.DisplayVersion -eq $ver) "Installed apps entry: $($u.DisplayName) $($u.DisplayVersion)") | Out-File $log -Append -Encoding utf8
           Get-Content "$d\com.araklab.openinphotoshop.json" | Out-File $log -Append -Encoding utf8
+          "== shortcuts ==" | Out-File $log -Append -Encoding utf8
+          $desk = [Environment]::GetFolderPath("DesktopDirectory"); $start = [Environment]::GetFolderPath("Programs")
+          $tb = Join-Path $env:APPDATA "Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"; New-Item -ItemType Directory -Force $tb | Out-Null
+          $name = "DragOriginal v$ver.lnk"; $wsh = New-Object -ComObject WScript.Shell
+          (& $ok (Test-Path "$desk\$name") "desktop shortcut: $name") | Out-File $log -Append -Encoding utf8
+          (& $ok (Test-Path "$start\$name") "Start menu shortcut: $name") | Out-File $log -Append -Encoding utf8
+          $t = try { $wsh.CreateShortcut("$desk\$name").TargetPath } catch { "" }
+          (& $ok ($t -eq "$d\OpenInPhotoshop.exe") "shortcut opens the helper: $t") | Out-File $log -Append -Encoding utf8
+          (& $ok ($u.DisplayName -like "DragOriginal v$ver*") "Installed apps name has the version: $($u.DisplayName)") | Out-File $log -Append -Encoding utf8
+          # จำลองอัปเดตจากรุ่นเก่า: ทางลัดเดสก์ท็อปชื่อเก่า, ผู้ใช้ลบของ Start ทิ้งเอง, ปักแถบงานไว้ (ชื่อเก่า)
+          Rename-Item "$desk\$name" "DragOriginal v1.9.lnk"; Remove-Item "$start\$name"
+          Copy-Item "$desk\DragOriginal v1.9.lnk" "$tb\DragOriginal v1.9.lnk"
+          $p = Start-Process "out\DragOriginal_v$ver.exe" -ArgumentList "/install","/quiet" -PassThru -Wait
+          $deskOurs = @(Get-ChildItem "$desk\*.lnk" | Where-Object { $_.Name -like "DragOriginal*" } | ForEach-Object { $_.Name })
+          (& $ok (($deskOurs.Count -eq 1) -and ($deskOurs[0] -eq $name)) "update renames the desktop shortcut (no duplicate): $($deskOurs -join ', ')") | Out-File $log -Append -Encoding utf8
+          (& $ok (-not (Test-Path "$start\$name")) "a shortcut the user deleted is not re-created") | Out-File $log -Append -Encoding utf8
+          $ini = Get-Content "$tb\desktop.ini" -ErrorAction SilentlyContinue -Raw
+          (& $ok ((Test-Path "$tb\DragOriginal v1.9.lnk") -and ($ini -match [regex]::Escape("DragOriginal v1.9.lnk=DragOriginal v$ver"))) "pinned taskbar button shows the new version (file kept, display name set)") | Out-File $log -Append -Encoding utf8
           "== setup window screenshots ==" | Out-File $log -Append -Encoding utf8
           foreach ($v in @(@("th","light",""), @("en","light",""), @("th","dark","/connected"), @("en","dark","/connected"))) {
             $args2 = @("/shot", "out\setup_$($v[0])_$($v[1]).png"); if ($v[0] -eq "en") { $args2 += "/en" }; if ($v[1] -eq "dark") { $args2 += "/dark" }; if ($v[2]) { $args2 += $v[2] }
@@ -103,6 +121,10 @@ jobs:
           (& $ok (-not (Test-Path "HKCU:\Software\Google\Chrome\NativeMessagingHosts\com.araklab.openinphotoshop")) "registry removed") | Out-File $log -Append -Encoding utf8
           (& $ok (-not (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenInPhotoshop")) "Installed apps entry removed") | Out-File $log -Append -Encoding utf8
           (& $ok (-not (Test-Path $d)) "install folder removed") | Out-File $log -Append -Encoding utf8
+          $desk = [Environment]::GetFolderPath("DesktopDirectory"); $tb = Join-Path $env:APPDATA "Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
+          (& $ok (-not (Get-ChildItem "$desk\DragOriginal*.lnk","$tb\DragOriginal*.lnk" -ErrorAction SilentlyContinue)) "shortcuts removed (desktop + taskbar)") | Out-File $log -Append -Encoding utf8
+          $ini = Get-Content "$tb\desktop.ini" -ErrorAction SilentlyContinue -Raw
+          (& $ok (-not ($ini -match "DragOriginal")) "taskbar display name entry removed") | Out-File $log -Append -Encoding utf8
           $saved = Join-Path ([Environment]::GetFolderPath("UserProfile")) "Downloads\รูปต้นฉบับจากเว็บ"
           (& $ok (Test-Path $saved) "saved images kept after uninstall") | Out-File $log -Append -Encoding utf8
           $fails = (Select-String -Path $log -Pattern "^FAIL" | Measure-Object).Count

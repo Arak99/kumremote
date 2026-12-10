@@ -17,7 +17,7 @@ namespace OpenInPs
 {
     static class App
     {
-        public const string Version = "2.0";
+        public const string Version = "2.1";
         public const string Name = "DragOriginal";
         public const string HostName = "com.araklab.openinphotoshop";
         public const string ExtId = "mckehnjkokfamgikmfnpcahnofolfcip";
