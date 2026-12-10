@@ -1,1 +1,2 @@
-fake pc listening sbje2e_48516359688x since 1
+fake pc listening sbje2e_48517098240x since 1
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
