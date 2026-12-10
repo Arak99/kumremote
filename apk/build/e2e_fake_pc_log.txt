@@ -1,6 +1,4 @@
-fake pc listening sbje2e_48506914332x since 1
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+fake pc listening sbje2e_48509421146x since 1
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
@@ -27,7 +25,7 @@ got sleep → 😴 RUBY_PC กำลัง Sleep (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
-got pcshot → 📸 tmxhblocq 2
+got pcshot → 📸 tmxhc22rk 2
 got music next → 🎵 RUBY_PC เพลง: next ✓
 got bright 60 → 💡 จอตัวปลุก: 60% · หรี่เอง: เปิด
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
