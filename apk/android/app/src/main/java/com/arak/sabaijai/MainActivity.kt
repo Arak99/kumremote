@@ -388,7 +388,8 @@ class MainActivity : Activity() {
         // v2.56 โควตา AI วันนี้ (นับที่ตัวกลาง) — Gemini ฟรีวันละ ~500 · ตัวสำรอง Cloudflare ฟรีวันละ ~250 · รีเซ็ต 15:00
         setTab.addView(section(t("โควตา AI วันนี้", "AI quota today")))
         val q = card()
-        val qT = tv(t("กำลังดู…", "Checking…"), 13.5f, Ui.sub).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }
+        // ความสูงคงที่ (9 บรรทัด) + จำข้อความล่าสุด → ตอนตัวเลขมาถึง/วาดหน้าใหม่ หน้าไม่เด้ง
+        val qT = tv(lastAiStat.ifEmpty { t("กำลังดู…", "Checking…") }, 13.5f, Ui.sub).apply { setPadding(dp(4), dp(4), dp(4), dp(4)); minLines = 9; maxLines = 9; ellipsize = TextUtils.TruncateAt.END }
         q.addView(cardHead("sparkle", Ui.lilac, t("ผู้ช่วยใช้ไปเท่าไหร่", "Assistant usage"), trailT(t("ดูใหม่", "Refresh")).apply { setOnClickListener { loadAiStat(qT) } }))
         q.addView(qT)
 
@@ -877,8 +878,9 @@ class MainActivity : Activity() {
     }
     private fun setBusy(b: Boolean) { busy = b; busyForTest = b }
     /** v2.56 อ่านตัวนับการใช้ AI วันนี้จากตัวกลาง แล้วเขียนเป็นภาษาคน */
+    private var lastAiStat = ""
     private fun loadAiStat(v: TextView) {
-        put(v, t("กำลังดู…", "Checking…"))
+        if (lastAiStat.isEmpty()) put(v, t("กำลังดู…", "Checking…"))
         Thread {
             val txt = try {
                 val tp = Net.ensureAppTopic(store)
@@ -898,7 +900,7 @@ class MainActivity : Activity() {
                 "\n\n" + t("เครดิต Claude API (ทดลอง \$${j.optInt("credit", 100)}): ใช้ไป \$${"%.2f".format(j.optDouble("spent"))} · เหลือ ~\$${"%.2f".format(j.optDouble("left"))}\n${j.optInt("calls")} ครั้ง · ${"%,d".format(j.optLong("in") + j.optLong("out"))} โทเค็น · นับถึง $at · หมดอายุ 11/12 16:17\n(ใช้ตอนพัฒนาแอปเท่านั้น แอปไม่ได้ใช้เครดิตนี้)",
                     "Claude API credit (trial \$${j.optInt("credit", 100)}): spent \$${"%.2f".format(j.optDouble("spent"))} · ~\$${"%.2f".format(j.optDouble("left"))} left\n${j.optInt("calls")} calls · ${"%,d".format(j.optLong("in") + j.optLong("out"))} tokens · as of $at · expires 11/12 16:17\n(only used while building the app)")
             } catch (e: Exception) { "" }
-            h.post { put(v, txt + api) }
+            h.post { lastAiStat = txt + api; put(v, lastAiStat) }
         }.start()
     }
     private fun bg(f: () -> Unit) = Thread { try { f() } catch (e: Exception) { h.post { setBusy(false); show(t("มีบางอย่างผิดพลาด", "Something went wrong"), e.message ?: "", true) } } }.start()
