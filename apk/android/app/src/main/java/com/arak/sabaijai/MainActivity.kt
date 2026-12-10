@@ -104,6 +104,7 @@ class MainActivity : Activity() {
     /** v2.55 เปิดครั้งแรกหลังอัปเดต → บอกเลขเวอร์ชันเต็มๆ ว่าอัปเดตเป็นเวอร์ชันไหนแล้ว + ของใหม่ข้อแรก */
     private fun afterUpdate() {
         val old = store.lastVer; store.lastVer = Proto.VERSION
+        if (old != Proto.VERSION) Diag.log(this, "open after update $old→${Proto.VERSION}: linked=${store.topic.isNotEmpty()} claudeLogin=${ClaudeUsage.loggedIn()} claudeOn=${store.claudeOn}")
         if (old.isEmpty() || old == Proto.VERSION) return
         val first = try { assets.open("CHANGELOG.md").bufferedReader().readLines().firstOrNull { it.startsWith("- ") }?.removePrefix("- ")?.replace("**", "") ?: "" } catch (e: Exception) { "" }
         show(t("✓ อัปเดตเป็น v${Proto.VERSION} แล้ว (จาก v$old)", "✓ Updated to v${Proto.VERSION} (from v$old)"), first.take(160))
@@ -359,6 +360,7 @@ class MainActivity : Activity() {
         val st = if (ClaudeUsage.loggedIn()) trailT(t("ล็อกอินแล้ว", "Signed in"), Ui.on) else trailT(t("ล็อกอิน", "Sign in"))
         add(l, item("user", t("บัญชี claude.ai", "claude.ai account"), t("ล็อกอินในแอปนี้ · ส่งไปแค่ตัวเลข %", "Signed in here · only the % numbers leave the phone"), st) { if (ClaudeUsage.loggedIn()) claudeLogoutAsk() else startActivity(Intent(this, ClaudeLogin::class.java)) })
         add(l, item("send", t("ส่งตัวเลขไปบอร์ด", "Send the numbers to the board"), t("โชว์บนจอที่ร้าน", "Shows on the shop screen"), tog(store.claudeOn, t("ส่งตัวเลข Claude ไปที่บอร์ด", "Send Claude usage to the board")) { setClaude(it) }))
+        add(l, item("show", t("โชว์ตัวเลขบนบอร์ดตอนนี้", "Show the numbers on the board now"), t("บอร์ดสลับไปหน้าตัวเลข Claude ทันที (ปัดขวาที่บอร์ด = กลับ)", "The board switches to the Claude page now (swipe right on it to go back)"), trailT(t("โชว์เลย", "Show"))) { boardClaudePage() })
         add(l, item("palette", t("สีบนบอร์ด", "Board colors"), clThemeNames()[(store.clTheme - 1).coerceIn(0, 3)], chev()) { clThemeDialog() })
         root.addView(l)
         paintClaude()
@@ -668,7 +670,17 @@ class MainActivity : Activity() {
     private fun setClaude(on: Boolean) {
         if (on && !ClaudeUsage.loggedIn()) { startActivity(Intent(this, ClaudeLogin::class.java)); return }
         store.claudeOn = on; ClaudeUsage.schedule(this); rebuild()
-        if (on) claudeNow() else bg { ClaudeUsage.clearBoard(this) }   // v2.52 ปิด = ล้างตัวเลขบนบอร์ด
+        if (on) { claudeNow(); boardClaudePage(false) } else bg { ClaudeUsage.clearBoard(this) }   // v2.52 ปิด = ล้างตัวเลขบนบอร์ด
+    }
+    /** v2.60 สั่งบอร์ดเปิดหน้าตัวเลข Claude ทันที (เดิมต้องไปปัดซ้ายที่บอร์ดเอง ไม่มีใครรู้) */
+    private fun boardClaudePage(tell: Boolean = true) {
+        val tp = store.topic
+        if (tp.isEmpty()) { Toast.makeText(this, t("เชื่อมคอมร้านก่อน (การ์ดคอมร้านบนหน้าหลัก)", "Link the shop PC first (Shop PC card on Home)"), Toast.LENGTH_LONG).show(); return }
+        Thread {
+            val ok = try { Net.post("${Proto.RELAY}/t/$tp/pub", "page claude", 10000).first in 200..299 } catch (e: Exception) { false }
+            Diag.log(this, "board page claude: ok=$ok")
+            h.post { if (tell || !ok) Toast.makeText(this, if (ok) t("สั่งบอร์ดเปิดหน้าตัวเลข Claude แล้ว ✓ (ปัดขวาที่บอร์ด = กลับหน้าแรก)", "Board switched to the Claude page ✓ (swipe right on the board to go back)") else t("ส่งไปบอร์ดไม่ได้ — เช็กเน็ตมือถือแล้วลองใหม่", "Couldn't reach the board — check the internet"), Toast.LENGTH_LONG).show() }
+        }.start()
     }
     private fun claudeNow() {
         if (!ClaudeUsage.loggedIn()) { startActivity(Intent(this, ClaudeLogin::class.java)); return }
