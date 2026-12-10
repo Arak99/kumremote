@@ -2,10 +2,23 @@
 com.arak.sabaijai.E2ETest:
 com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-.......................
+.....................
+Error in p6_versionFull(com.arak.sabaijai.E2ETest):
+java.lang.AssertionError: หลังอัปเดตต้องบอกเลขเวอร์ชัน: ✓ อัปเดตเป็น v2.56 แล้ว (จาก v2.54) | ไอคอนแอปใหม่: ลูกแก้วสีรุ้งบนพื้นดำ (แทนปุ่มเปิดปิดสีเขียว) ให้เข้ากับหน้าตาใหม่ · มือถือที่ตั้งไอคอนธีม (Android 13+) ได้แบบเส้นขาว
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.p6_versionFull(E2ETest.kt:515)
+.
 
-Time: 491.385
+Time: 510.029
+There was 1 failure:
+1) p6_versionFull(com.arak.sabaijai.E2ETest)
+java.lang.AssertionError: หลังอัปเดตต้องบอกเลขเวอร์ชัน: ✓ อัปเดตเป็น v2.56 แล้ว (จาก v2.54) | ไอคอนแอปใหม่: ลูกแก้วสีรุ้งบนพื้นดำ (แทนปุ่มเปิดปิดสีเขียว) ให้เข้ากับหน้าตาใหม่ · มือถือที่ตั้งไอคอนธีม (Android 13+) ได้แบบเส้นขาว
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.p6_versionFull(E2ETest.kt:515)
 
-OK (28 tests)
+FAILURES!!!
+Tests run: 28,  Failures: 1
 
 

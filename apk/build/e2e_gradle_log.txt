@@ -15,9 +15,9 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
-> Task :app:processDebugManifestForPackage
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
@@ -31,11 +31,11 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeLibDexDebug
 > Task :app:mergeExtDexDebug
 > Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libpv_porcupine.so.
 
-> Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
 > Task :app:preDebugAndroidTestBuild SKIPPED
 > Task :app:checkDebugAndroidTestAarMetadata
@@ -71,8 +71,8 @@ Unable to strip the following libraries, packaging them as they are: libpv_porcu
 > Task :fakemusic:mergeDebugResources
 > Task :fakemusic:packageDebugResources
 > Task :fakemusic:createDebugCompatibleScreenManifests
-> Task :fakemusic:parseDebugLocalResources
 > Task :fakemusic:extractDeepLinksDebug
+> Task :fakemusic:parseDebugLocalResources
 > Task :fakemusic:processDebugMainManifest
 > Task :fakemusic:processDebugManifest
 > Task :fakemusic:processDebugManifestForPackage
@@ -154,7 +154,7 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796893033729.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796894413748.json
 
-BUILD SUCCESSFUL in 53s
+BUILD SUCCESSFUL in 1m 19s
 101 actionable tasks: 101 executed
