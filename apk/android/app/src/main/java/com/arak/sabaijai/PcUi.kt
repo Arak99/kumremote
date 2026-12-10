@@ -430,7 +430,7 @@ class PcUi(private val a: MainActivity) {
             rb.addView(a.row().apply {
                 minimumHeight = a.dp(36)
                 addView(a.tv(if (m != null) hhmm(m.t) else "", 13.5f, Ui.faint).apply { minWidth = a.dp(52) })
-                addView(a.one(a.tv(if (m == null) (if (i == 0) t("ยังไม่มีเหตุการณ์", "Nothing yet") else "") else if (m.c.kind == "cmd") PcHub.cmdLabel(m.c, m.text, t) else PcHub.firstLine(m.text), 13.5f, if (m?.c?.kind == "cmd") Ui.on else Ui.ink)), a.flex())
+                addView(a.one(a.tv(if (m == null) (if (i == 0) t("ยังไม่มีเหตุการณ์", "Nothing yet") else "") else if (m.c.kind == "cmd") PcHub.cmdLabel(m.c, m.text, t) else PcHub.firstLine(m.text), 13.5f, if (m?.c?.kind == "cmd") Ui.accent else Ui.ink)), a.flex())
             })
         }
     }
