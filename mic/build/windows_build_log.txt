@@ -1,4 +1,4 @@
-== compile app v2.14 ==
+== compile app v2.15 ==
 exit=0
 mic\pc\test\EngineTest.cs(83,5): warning CS0164: This label has not been referenced
 == ProtoTest (Windows) ==
@@ -59,7 +59,7 @@ PASS second run changes nothing
 passed=18 failed=0
 == EngineTest กับตัวกลางจริง ==
 PASS settings created with pc id + key
-PASS discovery reply {"t":"here","pc":"0f8d92daf66167d6","name":"runnervm97w80","port":47921,"v":"2.14"}
+PASS discovery reply {"t":"here","pc":"5a50825e61ddadb7","name":"runnervmadfh8","port":47921,"v":"2.15"}
 PASS junk udp ignored
 PASS tcp hello with nonce
 PASS ask approved -> welcome with key
@@ -73,13 +73,13 @@ PASS auth with key ok (via usb)
 PASS wrong key rejected
 PASS ask denied
 PASS denied attempt did not disturb active phone
-PASS slow approval (12s) still pairs: {"t":"welcome","key":"0202b730de15a0e0ec
+PASS slow approval (12s) still pairs: {"t":"welcome","key":"d092af1a0f8e3f2562
 PASS pause flag from phone
 PASS idle connection dropped by watchdog
 PASS pinging phone kept alive
 PASS remove phone kicks + blocks
 PASS removed phone must be approved again
-PASS 6-digit code registered: 408758
+PASS 6-digit code registered: 951297
 PASS code lookup returns key
 PASS pc connected to relay
 PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.8"}
@@ -93,9 +93,9 @@ passed=31 failed=0
 == เปิดโปรแกรมจริง 10 วินาที ==
 PASS app still running after 10s
 PASS settings.json created
-10 10:39:59 เริ่ม v2.14 ชื่อคอม runnervm97w80
-10 10:39:59 เบราว์เซอร์: cable= | Edge/Default=
-10 10:39:59 ต่อทางเน็ตได้
+10 11:19:45 เริ่ม v2.15 ชื่อคอม runnervmadfh8
+10 11:19:45 เบราว์เซอร์: cable= | Edge/Default=
+10 11:19:46 ต่อทางเน็ตได้
 == ติดตั้งไมค์เสมือนจริง (ส่วนของ Windows) ==
 
 Status   Name               DisplayName
@@ -109,17 +109,17 @@ install-admin exit=0
 
 Status Class         FriendlyName
 ------ -----         ------------
-OK     AudioEndpoint Speakers (VB-Audio Virtual Cable)
-OK     AudioEndpoint CABLE In 16 Ch (VB-Audio Virtual Cable)
 OK     AudioEndpoint CABLE Output (VB-Audio Virtual Cable)
+OK     AudioEndpoint CABLE In 16 Ch (VB-Audio Virtual Cable)
+OK     AudioEndpoint Speakers (VB-Audio Virtual Cable)
 OK     MEDIA         VB-Audio Virtual Cable
 
 
 == AudioTest เสียงออกไมค์เสมือนจริง ==
 PASS virtual cable input found (waveOut)
 capture: CABLE Output (VB-Audio Virtual Cable)
-render: CABLE In 16ch (VB-Audio Virtual Cable)
 render: CABLE Input (VB-Audio Virtual Cable)
+render: CABLE In 16ch (VB-Audio Virtual Cable)
 PASS set CABLE Output as default mic
 wavein 0: CABLE Output (VB-Audio Virtual 
 PASS CABLE Output found (waveIn)
@@ -128,7 +128,7 @@ PASS open CABLE Output for recording rc=0
 recorded=96000 rms=8485 freq~1000Hz
 PASS sound comes out of CABLE Output (rms 8485)
 goertzel: strongest=1000Hz  share1k=100.0%  silentGaps(2ms+)=0
-samples: 11086 11591 11898 12000 11897 11591 11086 10392 9520 8485 7305 6000 4592 3105 1566 0 -1566 -3106 -4592 -5999 -7305 -8484 -9520 -10392 -11086 -11591 -11898 -12000 -11898 -11591 -11085 -10392 -9520 -8484 -7305 -6000 -4592 -3105 -1566 0 1566 3105 4592 5999 7306 8484 9520 10391 
+samples: 4592 3105 1567 0 -1566 -3105 -4592 -5999 -7305 -8485 -9520 -10392 -11086 -11591 -11897 -12000 -11897 -11592 -11086 -10392 -9520 -8484 -7305 -6000 -4592 -3105 -1567 0 1565 3105 4593 5999 7305 8486 9520 10392 11086 11591 11897 12000 11897 11591 11086 10392 9521 8484 7305 5999 
 PASS strongest frequency is 1kHz (1000)
 PASS no dropouts (0)
 passed=8 failed=0
@@ -142,8 +142,11 @@ PASS automic: phone sending -> default mic is phone mic
 PASS automic: short drop (2 s) keeps phone mic (no flapping)
 INFO automic: no other mic on this machine to switch back to
 saved ui_13_normal_mic_row.png 826x483 font=IBM Plex Sans Thai
-PASS shortcut renamed to 'PhoneMic v2.14.lnk' (files: PhoneMic v2.14.lnk)
-PASS window title has version: PhoneMic v2.14
+PASS auto-update waits while the phone is sending (none)
+saved ui_14_update_waits.png 826x535 font=IBM Plex Sans Thai
+PASS auto-update starts by itself when the phone stops (auto 99.0)
+PASS shortcut renamed to 'PhoneMic v2.15.lnk' (files: PhoneMic v2.15.lnk)
+PASS window title has version: PhoneMic v2.15
 PASS shortcut in the Lab box: C:\Users\runneradmin\Documents\Arak Lab Tools\05 PhoneMic
 PASS close button hides to tray (disposed=False visible=False)
 PASS minimize hides to tray
@@ -164,10 +167,10 @@ saved ui_12_after_lang_button.png 826x483 font=IBM Plex Sans Thai
 == ทดสอบอัปเดตจากชื่อเดิม (ไมค์มือถือ v1.1 → PhoneMic) ==
 PASS key carried over (phone needs no re-pair)
 PASS phone list carried over
-PASS installed as PhoneMic_v2.14.exe
-PASS autostart points to new exe: "C:\Users\runneradmin\AppData\Local\PhoneMic\PhoneMic_v2.14.exe" /tray
+PASS installed as PhoneMic_v2.15.exe
+PASS autostart points to new exe: "C:\Users\runneradmin\AppData\Local\PhoneMic\PhoneMic_v2.15.exe" /tray
 PASS old autostart removed
 PASS old folder removed
-PASS exactly one PhoneMic running: PhoneMic_v2.14
-2026-12-10 10:41:32 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
-2026-12-10 10:41:32 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+PASS exactly one PhoneMic running: PhoneMic_v2.15
+2026-12-10 11:21:28 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+2026-12-10 11:21:28 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
