@@ -1,5 +1,5 @@
 --------- beginning of main
-12-09 17:41:39.942  8361  8576 I SBJMIC_UPD: commit 9.10
-12-09 17:41:39.956  8361  8576 I SBJMIC_UPD: test run=INSTALLING
-12-09 17:41:40.549  8613  8613 I SBJMIC_UPD: replaced now=9.10 expected=9.10
-12-09 17:41:40.573  8613  8613 I SBJMIC_UPD: resume -> notification
+12-10 09:17:49.438  8596  8785 I SBJMIC_UPD: commit 9.10
+12-10 09:17:49.438  8596  8785 I SBJMIC_UPD: test run=INSTALLING
+12-10 09:17:49.916  8795  8795 I SBJMIC_UPD: replaced now=9.10 expected=9.10
+12-10 09:17:49.926  8795  8795 I SBJMIC_UPD: resume -> notification

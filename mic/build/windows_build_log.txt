@@ -1,4 +1,4 @@
-== compile app v2.10 ==
+== compile app v2.11 ==
 exit=0
 mic\pc\test\EngineTest.cs(83,5): warning CS0164: This label has not been referenced
 == ProtoTest (Windows) ==
@@ -59,7 +59,7 @@ PASS second run changes nothing
 passed=18 failed=0
 == EngineTest กับตัวกลางจริง ==
 PASS settings created with pc id + key
-PASS discovery reply {"t":"here","pc":"f4a7d4ded18feb28","name":"runnervmadfh8","port":47921,"v":"2.10"}
+PASS discovery reply {"t":"here","pc":"6509f350292d4194","name":"runnervmadfh8","port":47921,"v":"2.11"}
 PASS junk udp ignored
 PASS tcp hello with nonce
 PASS ask approved -> welcome with key
@@ -73,16 +73,16 @@ PASS auth with key ok (via usb)
 PASS wrong key rejected
 PASS ask denied
 PASS denied attempt did not disturb active phone
-PASS slow approval (12s) still pairs: {"t":"welcome","key":"48085b46cb23e59a0f
+PASS slow approval (12s) still pairs: {"t":"welcome","key":"3a4b83961fdb1aeb2a
 PASS pause flag from phone
 PASS idle connection dropped by watchdog
 PASS pinging phone kept alive
 PASS remove phone kicks + blocks
 PASS removed phone must be approved again
-PASS 6-digit code registered: 864784
+PASS 6-digit code registered: 734137
 PASS code lookup returns key
 PASS pc connected to relay
-PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.6"}
+PASS phone sees pc on relay: {"t":"peer","on":true,"hello":"0.8"}
 PASS hello over relay
 PASS auth over relay ok
 PASS adpcm audio over relay arrives (9600)
@@ -93,9 +93,9 @@ passed=31 failed=0
 == เปิดโปรแกรมจริง 10 วินาที ==
 PASS app still running after 10s
 PASS settings.json created
-09 17:25:15 เริ่ม v2.10 ชื่อคอม runnervmadfh8
-09 17:25:15 เบราว์เซอร์: cable= | Edge/Default=
-09 17:25:15 ต่อทางเน็ตได้
+10 09:02:03 เริ่ม v2.11 ชื่อคอม runnervmadfh8
+10 09:02:03 เบราว์เซอร์: cable= | Edge/Default=
+10 09:02:04 ต่อทางเน็ตได้
 == ติดตั้งไมค์เสมือนจริง (ส่วนของ Windows) ==
 
 Status   Name               DisplayName
@@ -109,9 +109,9 @@ install-admin exit=0
 
 Status Class         FriendlyName
 ------ -----         ------------
-OK     AudioEndpoint CABLE Output (VB-Audio Virtual Cable)
 OK     AudioEndpoint Speakers (VB-Audio Virtual Cable)
 OK     AudioEndpoint CABLE In 16 Ch (VB-Audio Virtual Cable)
+OK     AudioEndpoint CABLE Output (VB-Audio Virtual Cable)
 OK     MEDIA         VB-Audio Virtual Cable
 
 
@@ -128,7 +128,7 @@ PASS open CABLE Output for recording rc=0
 recorded=96000 rms=8485 freq~1000Hz
 PASS sound comes out of CABLE Output (rms 8485)
 goertzel: strongest=1000Hz  share1k=100.0%  silentGaps(2ms+)=0
-samples: -11897 -11591 -11085 -10392 -9520 -8485 -7305 -6000 -4592 -3105 -1566 0 1566 3105 4592 5999 7305 8484 9520 10392 11086 11592 11897 12000 11897 11591 11085 10392 9519 8485 7306 5999 4592 3106 1566 0 -1566 -3105 -4592 -5999 -7305 -8485 -9520 -10392 -11085 -11592 -11897 -12001 
+samples: -11897 -12000 -11896 -11591 -11086 -10392 -9520 -8485 -7305 -6000 -4592 -3105 -1566 0 1566 3105 4592 5998 7305 8485 9520 10393 11086 11591 11897 12000 11896 11591 11085 10392 9521 8485 7305 6001 4592 3105 1566 0 -1566 -3105 -4592 -5999 -7305 -8485 -9519 -10393 -11086 -11592 
 PASS strongest frequency is 1kHz (1000)
 PASS no dropouts (0)
 passed=8 failed=0
@@ -142,6 +142,8 @@ PASS automic: phone sending -> default mic is phone mic
 PASS automic: short drop (2 s) keeps phone mic (no flapping)
 INFO automic: no other mic on this machine to switch back to
 saved ui_13_normal_mic_row.png 826x483 font=IBM Plex Sans Thai
+PASS shortcut renamed to 'PhoneMic v2.11.lnk' (files: PhoneMic v2.11.lnk)
+PASS window title has version: PhoneMic v2.11
 PASS close button hides to tray (disposed=False visible=False)
 PASS minimize hides to tray
 PASS can show again
@@ -161,10 +163,10 @@ saved ui_12_after_lang_button.png 826x483 font=IBM Plex Sans Thai
 == ทดสอบอัปเดตจากชื่อเดิม (ไมค์มือถือ v1.1 → PhoneMic) ==
 PASS key carried over (phone needs no re-pair)
 PASS phone list carried over
-PASS installed as PhoneMic_v2.10.exe
-PASS autostart points to new exe: "C:\Users\runneradmin\AppData\Local\PhoneMic\PhoneMic_v2.10.exe" /tray
+PASS installed as PhoneMic_v2.11.exe
+PASS autostart points to new exe: "C:\Users\runneradmin\AppData\Local\PhoneMic\PhoneMic_v2.11.exe" /tray
 PASS old autostart removed
 PASS old folder removed
-PASS exactly one PhoneMic running: PhoneMic_v2.10
-2026-12-09 17:26:50 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
-2026-12-09 17:26:50 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+PASS exactly one PhoneMic running: PhoneMic_v2.11
+2026-12-10 09:03:37 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
+2026-12-10 09:03:37 ย้ายข้อมูลจากชื่อเดิม "ไมค์มือถือ" แล้ว
