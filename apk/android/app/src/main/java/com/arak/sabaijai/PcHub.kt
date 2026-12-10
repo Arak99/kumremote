@@ -65,14 +65,14 @@ object PcHub {
         if (c.cmd == "sleepdone") {
             val a = text.trim().split(Regex("\\s+")); val sub = a.getOrElse(1) { "" }.lowercase()
             return when (sub) {
-                "off" -> t("สั่งยกเลิกสลีปเมื่อเสร็จ", "Cancelled sleep-when-done")
-                "jobs" -> t("สั่งสลีปเมื่อ Claude ทำงานเสร็จ", "Sleep when Claude is done")
-                "busy" -> if (Regex("\\soff\\s*$", RegexOption.IGNORE_CASE).containsMatchIn(text)) t("สั่งปิดคอมเมื่อทำงานเสร็จ", "Shut down when work is done") else t("สั่งสลีปเมื่อทำงานเสร็จ", "Sleep when work is done")
+                "off" -> t("สั่งยกเลิกหลับเมื่อเสร็จ", "Cancelled sleep-when-done")
+                "jobs" -> t("สั่งให้หลับเมื่อ Claude ทำงานเสร็จ", "Sleep when Claude is done")
+                "busy" -> if (Regex("\\soff\\s*$", RegexOption.IGNORE_CASE).containsMatchIn(text)) t("สั่งปิดคอมเมื่อทำงานเสร็จ", "Shut down when work is done") else t("สั่งให้หลับเมื่อทำงานเสร็จ", "Sleep when work is done")
                 else -> t("ถามว่าตั้ง Sleep เมื่องานเสร็จไว้ไหม", "Asked about sleep-when-done")
             }
         }
         return when (c.cmd) {
-            "wake" -> t("สั่งปลุกคอม", "Wake PC"); "sleep" -> t("สั่งสลีป", "Sleep"); "shutdown" -> t("สั่งปิดคอม", "Shut down"); "restart" -> t("สั่งรีสตาร์ท", "Restart")
+            "wake" -> t("สั่งปลุกคอม", "Wake PC"); "sleep" -> t("สั่งให้หลับ", "Sleep"); "shutdown" -> t("สั่งปิดคอม", "Shut down"); "restart" -> t("สั่งรีสตาร์ท", "Restart")
             "status" -> t("ขอสถานะ", "Asked status"); "screen" -> t("ตั้งค่าจอ", "Board screen setting"); "pcscrq" -> t("ถามสถานะจอคอม", "Asked PC screen"); "pcshot" -> t("ขอภาพหน้าจอคอม", "Asked PC screenshot")
             "stay" -> t("สั่งอยู่ต่อ", "Stay on"); "cancel" -> t("สั่งยกเลิกที่ค้างอยู่", "Cancel pending"); else -> t("ส่งคำสั่ง", "Command")
         }
@@ -173,9 +173,9 @@ object PcHub {
         val off = state == "off" || state == "sleeping"
         return when (id) {
             "wake" -> if (shut != null) null else if (state == "on") t("คอมเปิดอยู่แล้ว ไม่ต้องปลุก", "The PC is already on") else if (state == "waking") t("กำลังปลุกอยู่ รอสักครู่", "Already waking, please wait") else null
-            "sleep" -> if (off) t("คอมสลีปหรือปิดอยู่แล้ว", "The PC is already asleep or off") else if (state == "waking") t("คอมกำลังตื่น รอให้ตื่นก่อน", "The PC is waking, wait a moment") else if (state == "shuttingdown" && shut == null) t("คอมกำลังปิด", "The PC is shutting down") else null
-            "restart" -> if (shut != null) t("คอมกำลังจะ${if (shut.re) "รีสตาร์ท" else "ปิด"}อยู่แล้ว — แตะแถบสีแดงถ้าจะยกเลิก", "The PC is already ${if (shut.re) "restarting" else "shutting down"} — tap the red bar to cancel") else if (off) t("คอมสลีปหรือปิดอยู่ — รีสตาร์ทไม่ได้ (ปลุกก่อน)", "The PC is asleep or off — wake it first") else if (state == "waking") t("คอมกำลังตื่น รอให้ตื่นก่อน", "The PC is waking, wait a moment") else null
-            "off" -> if (shut != null) t("คอมกำลังจะ${if (shut.re) "รีสตาร์ท" else "ปิด"}อยู่แล้ว — แตะแถบสีแดงถ้าจะยกเลิก", "The PC is already ${if (shut.re) "restarting" else "shutting down"} — tap the red bar to cancel") else if (off) t("คอมสลีปหรือปิดอยู่แล้ว", "The PC is already asleep or off") else if (state == "waking") t("คอมกำลังตื่น รอให้ตื่นก่อน", "The PC is waking, wait a moment") else null
+            "sleep" -> if (off) t("คอมหลับหรือปิดอยู่แล้ว", "The PC is already asleep or off") else if (state == "waking") t("คอมกำลังตื่น รอให้ตื่นก่อน", "The PC is waking, wait a moment") else if (state == "shuttingdown" && shut == null) t("คอมกำลังปิด", "The PC is shutting down") else null
+            "restart" -> if (shut != null) t("คอมกำลังจะ${if (shut.re) "รีสตาร์ท" else "ปิด"}อยู่แล้ว — แตะแถบสีแดงถ้าจะยกเลิก", "The PC is already ${if (shut.re) "restarting" else "shutting down"} — tap the red bar to cancel") else if (off) t("คอมหลับหรือปิดอยู่ — รีสตาร์ทไม่ได้ (ปลุกก่อน)", "The PC is asleep or off — wake it first") else if (state == "waking") t("คอมกำลังตื่น รอให้ตื่นก่อน", "The PC is waking, wait a moment") else null
+            "off" -> if (shut != null) t("คอมกำลังจะ${if (shut.re) "รีสตาร์ท" else "ปิด"}อยู่แล้ว — แตะแถบสีแดงถ้าจะยกเลิก", "The PC is already ${if (shut.re) "restarting" else "shutting down"} — tap the red bar to cancel") else if (off) t("คอมหลับหรือปิดอยู่แล้ว", "The PC is already asleep or off") else if (state == "waking") t("คอมกำลังตื่น รอให้ตื่นก่อน", "The PC is waking, wait a moment") else null
             else -> null
         }
     }
@@ -185,10 +185,10 @@ object PcHub {
     }
     fun busyNow(t: (String, String) -> String): Pair<Boolean, String> {
         val b = busyInfo
-        if (b != null && now() - b.first < 25) return b.second to (if (b.second) t("🔎 คอมกำลังทำงาน: ", "🔎 The PC is working on: ") + b.third else t("🔎 คอมว่างอยู่ ไม่มีงานค้าง", "🔎 The PC is idle"))
-        if (claudeNow() && claudeMode == "work") return true to t("🔎 Claude กำลังทำงานบนคอม: ", "🔎 Claude is working on the PC: ") + claudeTitle.ifEmpty { "-" }
-        if (System.currentTimeMillis() - busyAsked < 8500) return false to t("🔎 กำลังเช็คว่าคอมทำงานอยู่ไหม", "🔎 Checking if the PC is busy")
-        return false to t("🔎 เช็คไม่ได้ว่าคอมทำงานอยู่ไหม (คอมไม่ตอบ)", "🔎 Couldn't check if the PC is busy (no answer)")
+        if (b != null && now() - b.first < 25) return b.second to (if (b.second) t("คอมกำลังทำงาน: ", "The PC is working on: ") + b.third else t("คอมว่างอยู่ ไม่มีงานค้าง", "The PC is idle"))
+        if (claudeNow() && claudeMode == "work") return true to t("Claude กำลังทำงานบนคอม: ", "Claude is working on the PC: ") + claudeTitle.ifEmpty { "-" }
+        if (System.currentTimeMillis() - busyAsked < 8500) return false to t("กำลังเช็คว่าคอมทำงานอยู่ไหม", "Checking if the PC is busy")
+        return false to t("เช็คไม่ได้ว่าคอมทำงานอยู่ไหม (คอมไม่ตอบ)", "Couldn't check if the PC is busy (no answer)")
     }
 
     // ---------- รับข้อความ (เหมือน handle() ของแอปเว็บ) ----------
@@ -272,10 +272,12 @@ object PcHub {
             changed()
         }.start()
     }
-    fun note(s: String, bad: Boolean, wait: Boolean = false) { lastNote = s; lastNoteBad = bad; lastNoteWait = wait; noteEn = L.en; changed() }
+    fun note(s: String, bad: Boolean, wait: Boolean = false, info: Boolean = false, board: Boolean = false) { lastNote = s; lastNoteBad = bad; lastNoteWait = wait; noteInfo = info; noteBoard = board; noteT0 = System.currentTimeMillis(); noteEn = L.en; changed() }
+    /** info = บอกเหตุผลที่กดไม่ได้ (ไม่ใช่ผลสำเร็จ) โชว์แค่ 8 วิ · board = ผลการตั้งค่าบอร์ด (การ์ดบอร์ดโชว์เฉพาะอันนี้) */
+    var noteInfo = false; var noteBoard = false; private var noteT0 = 0L
     private var noteEn = false
     /** ข้อความล่าสุด (เฉพาะที่เขียนด้วยภาษาที่ใช้อยู่ — เปลี่ยนภาษาแล้วไม่โชว์ข้อความภาษาเดิม) */
-    fun noteNow(): String = if (noteEn == L.en) lastNote else ""
+    fun noteNow(): String = if (noteEn != L.en || (noteInfo && System.currentTimeMillis() - noteT0 > 8000)) "" else lastNote
 
     // ---------- เชื่อมต่อ ----------
     private val http = OkHttpClient.Builder().pingInterval(30, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).build()
@@ -360,7 +362,7 @@ object PcHub {
     fun pcScreenOn(tp: String) { pubOverride = tp; if (tp.isNotEmpty()) pcScreen("off") }
     private val WAIT = mapOf(
         "wake" to Pair("ส่งคำสั่งปลุกแล้ว รอสักครู่|Wake sent, please wait", "ส่งคำสั่งปลุกไปแล้ว แต่ตัวปลุกยังไม่ตอบ — คอมอาจกำลังตื่นอยู่ รอสัก 1 นาที|Wake sent but the wake board hasn't answered — give it a minute"),
-        "sleep" to Pair("สั่งสลีปแล้ว|Sleep sent", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
+        "sleep" to Pair("สั่งให้หลับแล้ว|Sleep sent", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
         "shutdown" to Pair("สั่งปิดคอมแล้ว — แตะแถบสีแดงถ้าจะยกเลิก|Shutdown sent — tap the red bar to cancel", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
         "restart" to Pair("สั่งรีสตาร์ทแล้ว — แตะแถบสีแดงถ้าจะยกเลิก|Restart sent — tap the red bar to cancel", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
         "status" to Pair("กำลังเช็คสถานะ|Checking", "ตัวปลุกไม่ตอบกลับ — แต่สั่งปลุกได้ตามปกติ|The wake board didn't answer — you can still wake the PC"),
@@ -404,7 +406,7 @@ object PcHub {
     }
     fun askBusy() { busyAsked = System.currentTimeMillis(); Thread { pub("busy") }.start() }
     /** ส่งเฉยๆ ไม่รอคำตอบ (ตั้งค่าบอร์ด / sleepdone ฯลฯ) */
-    fun postRaw(body: String, okMsg: String? = null, onFail: (() -> Unit)? = null) { Thread { if (pub(body)) { if (okMsg != null) note(okMsg, false) } else { note(L.t("ส่งไม่ได้ — เช็กเน็ตมือถือแล้วลองใหม่", "Couldn't send — check the internet and try again"), true); if (onFail != null) h.post(onFail) } }.start() }
+    fun postRaw(body: String, okMsg: String? = null, onFail: (() -> Unit)? = null) { Thread { val bd = !body.startsWith("sleepdone"); if (pub(body)) { if (okMsg != null) note(okMsg, false, board = bd) } else { note(L.t("ส่งไม่ได้ — เช็กเน็ตมือถือแล้วลองใหม่", "Couldn't send — check the internet and try again"), true, board = bd); if (onFail != null) h.post(onFail) } }.start() }
     /** ยกเลิกที่ค้าง: แถบขึ้น "กำลังยกเลิก" ทันที กดซ้ำไม่ได้ จนคอมยืนยัน (↩️) หรือหมดเวลา */
     fun cancelPending(okMsg: String) { if (cancelling()) return; cancelAt = System.currentTimeMillis(); send("cancel", true, "cancel"); note(L.t("กำลังยกเลิก รอคอมยืนยัน", "Cancelling, waiting for the PC"), false, true) }
     /** v2.61 หลับเองเมื่อเสร็จ: 0 = ไม่ต้อง (sleepdone off — ไม่ยกเลิกการปิดคอมที่ค้างอยู่) · N = นาที */

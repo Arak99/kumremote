@@ -719,9 +719,9 @@ class E2ETest {
         shot("st_07_home_screen_no_answer"); main { PcHub.pcScreenOn("") }
         // มืด / อังกฤษ / ตัวใหญ่ 1.3x
         for ((th, lg) in listOf("dark" to "th", "light" to "en", "dark" to "en")) { main { s.theme = th; s.lang = lg; a.setTabForTest("home") }; Thread.sleep(1000); shot("st_08_home_${th}_$lg") }
-        sh("settings put system font_scale 1.3"); Thread.sleep(1500)
+        sh("settings put system font_scale 1.3"); Thread.sleep(1500); front()
         for ((th, lg) in listOf("light" to "th", "dark" to "th", "light" to "en")) for (tab in listOf("home", "pc", "board", "set")) {
-            main { s.theme = th; s.lang = lg; a.setTabForTest(tab) }; Thread.sleep(1100); shot("st_09_font13_${tab}_${th}_$lg")
+            main { s.theme = th; s.lang = lg; (MainActivity.current ?: a).setTabForTest(tab) }; Thread.sleep(1100); shot("st_09_font13_${tab}_${th}_$lg")   // เปลี่ยนขนาดตัวหนังสือ = Android สร้างหน้าใหม่ → ใช้หน้าปัจจุบันเสมอ
             if (tab == "pc" && th == "light") { sh("input swipe 540 1700 540 300 300"); Thread.sleep(600); shot("st_09_font13_${tab}_${th}_${lg}_2") }
         }
         sh("settings put system font_scale 1.0"); Thread.sleep(1000)

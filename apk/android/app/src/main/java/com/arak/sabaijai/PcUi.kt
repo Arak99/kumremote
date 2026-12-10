@@ -118,15 +118,15 @@ class PcUi(private val a: MainActivity) {
             "wake" -> {
                 if (waking) return BS("pending", t("กำลังปลุก", "Waking"), "hourglass")
                 if (hub.failNow("wake")) return BS("fail", t("ไม่ตอบ — ลองใหม่", "No answer — retry"), "x")
-                if (st == "on" && shut == null && !hub.stale()) return BS("on", t("คอมเปิดอยู่", "PC is on"), "check", t("คอมเปิดอยู่แล้ว ไม่ต้องปลุก", "The PC is already on"))
+                if (st == "on" && shut == null && !hub.stale()) return BS("on", t("เปิดอยู่แล้ว", "Already on"), "check", t("คอมเปิดอยู่แล้ว ไม่ต้องปลุก", "The PC is already on"))
                 return BS("idle", t("ปลุกคอม", "Wake"), "sun")
             }
             "sleep" -> {
                 if (p == "sleep") return BS("pending", t("กำลังสั่งหลับ", "Sleeping"), "hourglass")
                 if (hub.failNow("sleep")) return BS("fail", t("ไม่ตอบ — ลองใหม่", "No answer — retry"), "x")
-                if ((st == "off" || st == "sleeping") && !hub.stale()) return BS("on", t("คอมหลับอยู่", "PC is asleep"), "moon", t("คอมหลับอยู่แล้ว", "The PC is already asleep"))
+                if ((st == "off" || st == "sleeping") && !hub.stale()) return BS("on", t("หลับอยู่แล้ว", "Already asleep"), "moon", t("คอมหลับอยู่แล้ว", "The PC is already asleep"))
                 val w = hub.btnWhy("sleep", t)
-                return BS(if (w != null) "off" else "idle", t("ให้คอมหลับ", "Sleep"), "moon", w)
+                return BS(if (w != null) "off" else "idle", t("ให้คอมหลับ", "Put to sleep"), "moon", w)
             }
             "restart", "off" -> {
                 val re = id == "restart"
@@ -236,7 +236,7 @@ class PcUi(private val a: MainActivity) {
     fun start() { hub.listen(::paint); hub.start(a); if (!ticking) { ticking = true; a.window.decorView.postDelayed(tick, 1000) } }
     fun stop() { hub.unlisten(::paint); hub.stop(); ticking = false; a.window.decorView.removeCallbacks(tick) }
 
-    private fun say(s: String) = hub.note(s, false)
+    private fun say(s: String) = hub.note(s, false, info = true)
     internal fun tap(id: String) {
         val why = hub.btnWhy(id, t)
         if (why != null) { say(why); return }
@@ -255,7 +255,7 @@ class PcUi(private val a: MainActivity) {
     private fun pendText(p: PcHub.Pend): String {
         val l = ArrayList<String>()
         p.shut?.let { l.add(if (it.re) t("🔄 คอมกำลังจะรีสตาร์ท → จะยกเลิกการรีสตาร์ท", "🔄 The PC is about to restart → this cancels it") else t("🔌 คอมกำลังจะปิด → จะยกเลิกการปิด", "🔌 The PC is about to shut down → this cancels it")) }
-        p.sd?.let { l.add(t("🌙 ตั้งไว้ให้คอม${if (it.off) "ปิด" else "สลีป"}เมื่อ${if (it.warn) "ทำงานเสร็จ" else it.text} → จะยกเลิกอันนี้", "🌙 Set to ${if (it.off) "shut down" else "sleep"} when work is done → this cancels it")) }
+        p.sd?.let { l.add(t("ตั้งไว้ให้คอม${if (it.off) "ปิด" else "หลับ"}เมื่อ${if (it.warn) "ทำงานเสร็จ" else it.text} → จะยกเลิกอันนี้", "Set to ${if (it.off) "shut down" else "sleep"} when work is done → this cancels it")) }
         return if (l.isEmpty()) "" else t("\n\nตอนนี้มีที่ค้างอยู่:\n• ", "\n\nPending now:\n• ") + l.joinToString("\n• ")
     }
     private var dlg: Dialog? = null; private var dlgKind = ""
@@ -296,19 +296,19 @@ class PcUi(private val a: MainActivity) {
     fun pageTextForTest() = listOfNotNull(pScrSt?.text, pShotAt?.text, pMusSt?.text).joinToString(" | ")
     fun pageClose() { a.store.tab = "home"; a.rebuildSoon() }
     fun applyLink(text: String): Boolean { val tp = hub.pickTopic(text) ?: return false; a.store.topic = tp; a.linkedNow(); return true }
-    private fun sleepDialog() = choose("sleep", t("สลีป", "Sleep"), { val b = hub.busyNow(t); bdWarn(t("สลีป", "sleep")) + b.second + pendText(hub.pendNow()) }) {
+    private fun sleepDialog() = choose("sleep", t("ให้คอมหลับ", "Put the PC to sleep"), { val b = hub.busyNow(t); bdWarn(t("หลับ", "sleep")) + b.second + pendText(hub.pendNow()) }) {
         val b = hub.busyNow(t)
-        val now = Triple(t("😴 สลีปเลยตอนนี้", "😴 Sleep now") + if (b.first) t("\n(งานที่คอมทำอยู่จะหยุด)", "\n(the running work will stop)") else "", !b.first) { hub.send("sleep") }
-        val later = Triple(t("🌙 สลีปเมื่อทำงานเสร็จ\nรอจนคอมว่างต่อเนื่อง แล้วค่อยสลีป", "🌙 Sleep when work is done\nwait until the PC is idle, then sleep"), b.first) { pickIdle("sleep") }
+        val now = Triple(t("หลับเลยตอนนี้", "Sleep now") + if (b.first) t("\n(งานที่คอมทำอยู่จะหยุด)", "\n(the running work will stop)") else "", !b.first) { hub.send("sleep") }
+        val later = Triple(t("หลับเมื่อทำงานเสร็จ\nรอจนคอมว่างต่อเนื่อง แล้วค่อยหลับ", "Sleep when work is done\nwait until the PC is idle, then sleep"), b.first) { pickIdle("sleep") }
         if (b.first) listOf(later, now) else listOf(now, later)
     }
     private fun offDialog() = choose("off", t("ปิดคอม", "Shut down"), {
         val b = hub.busyNow(t)
-        bdWarn(t("ปิด", "shut down")) + b.second + pendText(hub.pendNow()) + t("\n\nปิดคอม = โปรแกรมที่เปิดอยู่ถูกปิดหมด งานที่ไม่ได้เซฟจะหาย\n⚠️ เปิดเครื่องครั้งหน้าอาจค้างตอนบูต (เรื่อง RAM) — ถ้าแค่ไม่อยู่ร้าน ใช้ 😴 สลีป ดีกว่า", "\n\nShutting down closes every program; unsaved work is lost\n⚠️ The next start-up may hang at boot (RAM issue) — if you're just away, 😴 Sleep is better")
+        bdWarn(t("ปิด", "shut down")) + b.second + pendText(hub.pendNow()) + t("\n\nปิดคอม = โปรแกรมที่เปิดอยู่ถูกปิดหมด งานที่ไม่ได้เซฟจะหาย\n⚠️ เปิดเครื่องครั้งหน้าอาจค้างตอนบูต (เรื่อง RAM) — ถ้าแค่ไม่อยู่ร้าน ใช้ 😴 หลับ ดีกว่า", "\n\nShutting down closes every program; unsaved work is lost\n⚠️ The next start-up may hang at boot (RAM issue) — if you're just away, 😴 Sleep is better")
     }) {
         val b = hub.busyNow(t)
         val now = Triple(t("🔌 ปิดคอมเลยตอนนี้", "🔌 Shut down now") + (if (b.first) t("\n(งานที่คอมทำอยู่จะหยุด)", "\n(the running work will stop)") else "") + t("\nมีเวลา 15 วินาทีให้กดยกเลิก", "\nyou have 15 seconds to cancel"), !b.first) { hub.send("shutdown") }
-        val later = Triple(t("🌙 ปิดคอมเมื่อทำงานเสร็จ\nรอจนคอมว่างต่อเนื่อง แล้วค่อยปิด", "🌙 Shut down when work is done\nwait until the PC is idle, then shut down"), b.first) { pickIdle("off") }
+        val later = Triple(t("ปิดคอมเมื่อทำงานเสร็จ\nรอจนคอมว่างต่อเนื่อง แล้วค่อยปิด", "Shut down when work is done\nwait until the PC is idle, then shut down"), b.first) { pickIdle("off") }
         if (b.first) listOf(later, now) else listOf(now, later)
     }
     private fun restartDialog() = choose("restart", t("รีสตาร์ทคอม", "Restart the PC"), {
@@ -318,7 +318,7 @@ class PcUi(private val a: MainActivity) {
             (if (b.first) t("\nงานที่คอมทำอยู่จะหยุด", "\nThe running work will stop") else "") + t("\nมีเวลา 15 วินาทีให้กดยกเลิก", "\nYou have 15 seconds to cancel")
     }) { listOf(Triple(t("🔄 รีสตาร์ทคอมเลย", "🔄 Restart now"), true) { hub.send("restart") }) }
     private fun pickIdle(act: String) {
-        val vb = if (act == "off") t("ปิด", "shut down") else t("สลีป", "sleep")
+        val vb = if (act == "off") t("ปิด", "shut down") else t("หลับ", "sleep")
         var sel = a.store.idleMin
         val box = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(a.dp(22), a.dp(6), a.dp(22), 0) }
         box.addView(a.tv(t("นับเมื่อคอมไม่มีงานทำแล้ว (ทุกโปรเจกต์) — ถ้ากลับมามีงาน จะเริ่มนับใหม่", "Counted once the PC has nothing to do (any project) — restarts if work comes back"), 13.5f, Ui.sub))
@@ -386,7 +386,7 @@ class PcUi(private val a: MainActivity) {
                 hot -> noteBar(box)
                 p.sd != null -> { val s2 = p.sd!!; val vb = if (s2.off) t("ปิด", "shut down") else t("หลับ", "sleep")
                     if (canc) bar(box, "hourglass", t("กำลังยกเลิก รอคอมยืนยัน", "Cancelling, waiting for the PC"), null, true, Ui.accent) {}
-                    else bar(box, if (s2.warn) "hourglass" else "clock", if (s2.warn) t("คอมจะ${vb}ในอีกไม่ถึง 1 นาที", "The PC will $vb in under a minute") else if (s2.pend) t("ส่งแล้ว รอคอมตอบรับ", "Sent, waiting for the PC") else t("จะ${vb}เองเมื่อ${s2.text}", "Will $vb when${s2.text}"), t("ยกเลิก", "Cancel"), true) { hub.cancelPending("") } }
+                    else bar(box, if (s2.warn) "hourglass" else "clock", if (s2.warn) t("คอมจะ${vb}ในอีกไม่ถึง 1 นาที", "The PC will $vb in under a minute") else if (s2.pend) t("ส่งแล้ว รอคอมตอบรับ", "Sent, waiting for the PC") else t("จะ${vb}เองเมื่อ${s2.text}", hub.sdMinutes().let { m -> if (m > 0) "Will $vb when the PC is done and idle $m min" else "Will $vb when the PC's work is done" }), t("ยกเลิก", "Cancel"), true, Ui.accent) { hub.cancelPending("") } }
                 fresh -> noteBar(box)
                 hub.claudeNow() && hub.claudeTitle.isNotEmpty() -> bar(box, "sparkle", hub.claudeTitle, null, false) {}
                 st == "wakefail" -> bar(box, "x", t("เช็กว่าคอมเสียบสายแลนและมีไฟเข้า แล้วลองอีกครั้ง", "Check the PC's LAN cable and power, then try again"), null, true, Ui.danger) {}
@@ -401,6 +401,7 @@ class PcUi(private val a: MainActivity) {
     private fun noteBar(box: LinearLayout) = when {
         hub.lastNoteBad -> bar(box, "x", hub.noteNow(), null, true, Ui.danger) {}
         hub.lastNoteWait -> bar(box, "hourglass", hub.noteNow(), null, true, Ui.accent) {}
+        hub.noteInfo -> bar(box, "help", hub.noteNow(), null, true, Ui.accent) {}   // เหตุผลที่กดไม่ได้ = ไม่ใช่ ✓
         else -> bar(box, "check", hub.noteNow(), null, false) {}
     }
     /** แถบเดียว: ไอคอน + ข้อความ (ย่อให้พอดี ไม่ตัด) + ปุ่มขวา (ยกเลิก/เช็กใหม่) — act = พื้นเหลืองอ่อน */
@@ -409,7 +410,7 @@ class PcUi(private val a: MainActivity) {
         box.background = a.rounded(if (!act) Ui.soft else if (color == Ui.accent) Ui.accentSoft else if (color == Ui.danger) Ui.withAlpha(Ui.danger, 26) else Ui.warnSoft, 12)
         box.addView(Ic(a, ic, if (act) color else if (ic == "check") Ui.on else Ui.faint, 2f), a.wrap(20, 20))
         box.addView(a.tv(text, 13f, if (act) Ui.ink else Ui.sub).apply { setSingleLine(); a.fit(this, 9, 13); gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(8), 0, a.dp(4), 0) }, LinearLayout.LayoutParams(0, -1, 1f))
-        if (action != null) box.addView(a.tv(action, 14f, if (color == Ui.danger) Ui.danger else Ui.warn, 500).apply { gravity = Gravity.CENTER; setPadding(a.dp(10), 0, a.dp(10), 0); setSingleLine() }, LinearLayout.LayoutParams(-2, -1))
+        if (action != null) box.addView(a.tv(action, 14f, color, 500).apply { gravity = Gravity.CENTER; setPadding(a.dp(10), 0, a.dp(10), 0); setSingleLine() }, LinearLayout.LayoutParams(-2, -1))
         box.isClickable = action != null
         if (action != null) box.setOnClickListener { tap() } else box.setOnClickListener(null)
     }
@@ -531,7 +532,7 @@ class PcUi(private val a: MainActivity) {
         val setting = hub.scrWait == "setting"
         val selS = if (setting) hub.scrWant else when (v) { "off" -> "off"; "on", "dim" -> "on"; else -> "" }
         val key = selS + a.store.lang + why + setting
-        if (key != pScrKey) { pScrKey = key; pScrSeg?.removeAllViews(); pScrSeg?.addView(a.seg(listOf("on" to t("จอเปิด", "Screen on"), "off" to t("ปิดจอ", "Screen off")), selS) { if (!blocked() && !setting) hub.pcScreen(it) }.apply { alpha = if (why) 0.4f else 1f }, LinearLayout.LayoutParams(-1, -2)) }
+        if (key != pScrKey) { pScrKey = key; pScrSeg?.removeAllViews(); pScrSeg?.addView(a.seg(listOf("on" to t("จอเปิด", "Screen on"), "off" to t("จอดับ", "Screen off")), selS) { if (!blocked() && !setting) hub.pcScreen(it) }.apply { alpha = if (why) 0.4f else 1f }, LinearLayout.LayoutParams(-1, -2)) }
         pScrSt?.let {
             a.put(it, when {
                 why -> asleepWhy() ?: ""
@@ -708,7 +709,7 @@ class PcUi(private val a: MainActivity) {
         if (bdDot?.tag != c) { bdDot?.tag = c; bdDot?.background = a.rounded(if (k == "check" || k == "none") Ui.line else c, 5); bdBox?.background = a.rounded(if (k == "on") Ui.onSoft else Ui.offSoft, 14); bdIc?.color = if (k == "on") Ui.on else Ui.off }
         bdAt?.let { a.put(it, if (hub.stateAt > 0) t("เช็กเมื่อ", "Checked") + "\n" + hhmm(hub.stateAt) else "") }
         bdNote?.let {
-            val fresh = hub.noteNow().isNotEmpty() && System.currentTimeMillis() - noteAt < 30_000
+            val fresh = hub.noteBoard && hub.noteNow().isNotEmpty() && System.currentTimeMillis() - noteAt < 30_000   // การ์ดบอร์ด = ผลตั้งค่าบอร์ดเท่านั้น
             a.put(it, if (fresh) (if (hub.lastNoteBad) "✕ " else if (hub.lastNoteWait) "⏳ " else "✓ ") + hub.noteNow() else if (k == "down") t("ตัวปลุกไม่ตอบ — เช็กว่าบอร์ดมีไฟและต่อ Wi-Fi", "Not answering — check the board's power and Wi-Fi") else t("ตั้งค่าด้านล่าง ส่งไปบอร์ดทันที ผลขึ้นตรงนี้", "Changes below go to the board now; results show here"))
             it.setTextColor(if (fresh && hub.lastNoteBad) Ui.danger else if (fresh && hub.lastNoteWait) Ui.accent else if (fresh) Ui.on else Ui.faint)
         }

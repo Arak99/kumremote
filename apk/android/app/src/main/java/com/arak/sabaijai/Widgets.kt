@@ -43,8 +43,8 @@ object Ui {
         dark = d
         if (d) {
             bg = Color.rgb(14, 15, 19); card = Color.rgb(23, 24, 29); soft = Color.rgb(31, 32, 38); line = Color.rgb(42, 43, 51)
-            ink = Color.rgb(236, 236, 241); sub = Color.rgb(163, 165, 177); faint = Color.rgb(124, 126, 140)
-            accent = Color.rgb(139, 124, 246); accentSoft = Color.argb(41, 139, 124, 246)
+            ink = Color.rgb(236, 236, 241); sub = Color.rgb(163, 165, 177); faint = Color.rgb(142, 144, 158)
+            accent = Color.rgb(114, 96, 241); accentSoft = Color.argb(46, 139, 124, 246)
             on = Color.rgb(52, 211, 153); onSoft = Color.argb(36, 52, 211, 153); off = Color.rgb(156, 163, 175); offSoft = Color.argb(36, 156, 163, 175)
             warn = Color.rgb(251, 191, 36); warnSoft = Color.argb(31, 251, 191, 36); danger = Color.rgb(248, 113, 113); nav = Color.rgb(18, 19, 23)
             segOn = Color.rgb(52, 53, 63)

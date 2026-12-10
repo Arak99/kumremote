@@ -177,9 +177,9 @@ class MainActivity : Activity() {
     /** ตัวเลือกแบบราง — อันที่เลือกนูนขึ้น (เต็มแถวเสมอ) */
     internal fun seg(opts: List<Pair<String, String>>, cur: String, pick: (String) -> Unit) = row().apply {
         setPadding(dp(3), dp(3), dp(3), dp(3)); background = rounded(Ui.soft, 12, Ui.line)
-        for ((key, label) in opts) addView(tv(label, 13.5f, if (key == cur) Ui.ink else Ui.sub, if (key == cur) 500 else 400).apply {
+        for ((key, label) in opts) addView(tv(label, 13.5f, if (key == cur) Ui.accent else Ui.sub, if (key == cur) 500 else 400).apply {
             gravity = Gravity.CENTER; minHeight = dp(38); setPadding(dp(4), 0, dp(4), 0); setSingleLine(); fit(this, 10, 13)
-            if (key == cur) { background = rounded(Ui.segOn, 9); elevation = dpf(1f) }
+            if (key == cur) { background = rounded(Ui.accentSoft, 9, Ui.withAlpha(Ui.accent, 90)) }
             contentDescription = label; isClickable = true
             setOnClickListener { if (key != cur) pick(key) }
         }, LinearLayout.LayoutParams(0, dp(38), 1f).apply { setMargins(dp(1), 0, dp(1), 0) })
@@ -547,6 +547,8 @@ class MainActivity : Activity() {
         seek.isEnabled = mine && d > 0
         val sa = if (seek.isEnabled) 1f else 0.4f
         if (seek.alpha != sa) { seek.alpha = sa; posT.alpha = sa; durT.alpha = sa }
+        // ไม่รู้เวลาเพลง (เพลงที่คอม/ยังไม่มีเพลง) = ซ่อนแถบเวลา แต่เก็บที่ไว้ (ไม่กระโดด) · ไม่โชว์ 0:00 / 0:00 ตอนกำลังเล่น
+        (posT.parent as? View)?.let { val vis = if (mine && d > 0) View.VISIBLE else View.INVISIBLE; if (it.visibility != vis) it.visibility = vis }
         if (!seeking) { val v = if (d > 0) (p * 1000 / d).toInt() else 0; if (seek.progress != v) seek.progress = v; put(posT, fmt(p)) }
         put(durT, if (d > 0) fmt(d) else "0:00")
         val art = if (mine) Music.art() else ""
@@ -1092,11 +1094,14 @@ class MainActivity : Activity() {
     }
 
     // ================= หน้าต่างย่อย =================
-    internal fun dialog() = AlertDialog.Builder(this, if (Ui.dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+    internal fun dialog(): AlertDialog.Builder = object : AlertDialog.Builder(this, if (Ui.dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert) {
+        // ปุ่มในหน้าต่างใช้สีหลักของแอป (ไม่ใช่สีฟ้าของระบบ)
+        override fun show(): AlertDialog { val d = super.show(); for (k in intArrayOf(android.content.DialogInterface.BUTTON_POSITIVE, android.content.DialogInterface.BUTTON_NEGATIVE, android.content.DialogInterface.BUTTON_NEUTRAL)) d.getButton(k)?.setTextColor(Ui.accent); return d }
+    }
     private fun pcDialog() {
         if (store.topic.isEmpty()) { pc.linkDialog(); return }   // v2.53 วางลิงก์ปลุกคอมในแอปนี้ได้เลย ไม่ต้องใช้แอปเว็บ
         dialog().setTitle(t("คอมร้าน: เชื่อมแล้ว ✓", "Shop PC: linked ✓"))
-            .setMessage(t("ปลุก/สลีป/รีสตาร์ท/ปิดคอม ที่การ์ดคอมร้านบนหน้าหลัก · พูด \"…ที่คอม\" ได้ เช่น \"เปิดเพลงคิดถึงที่คอม\"", "Use the Shop PC card on the main screen to wake/sleep/restart/shut down · or say \"…on the PC\""))
+            .setMessage(t("ปลุก/ให้หลับ/รีสตาร์ท/ปิดคอม ที่การ์ดคอมร้านบนหน้าหลัก · พูด \"…ที่คอม\" ได้ เช่น \"เปิดเพลงคิดถึงที่คอม\"", "Use the Shop PC card on the main screen to wake/sleep/restart/shut down · or say \"…on the PC\""))
             .setPositiveButton(t("ปิด", "Close"), null)
             .setNeutralButton(t("เลิกเชื่อม", "Unlink")) { _, _ ->
                 dialog().setTitle(t("เลิกเชื่อมคอมร้าน?", "Unlink the shop PC?"))
