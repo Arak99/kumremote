@@ -537,7 +537,7 @@ class MainActivity : Activity() {
         put(nowSub, if (where.isEmpty()) t("พูดหรือพิมพ์ชื่อเพลงได้เลย", "Say or type a song name") else where)
         if (where.isEmpty()) { nowSub.setTextColor(Ui.sub); nowSub.typeface = Ui.font(this); nowSub.background = null; nowSub.setPadding(0, 0, 0, 0) }
         else { nowSub.setTextColor(Ui.accent); nowSub.typeface = Ui.font(this, 500); nowSub.background = rounded(Ui.accentSoft, 99); nowSub.setPadding(dp(9), dp(1), dp(9), dp(2)) }
-        val icn = if (pc && PcHub.musWait) "hourglass" else if (title.isEmpty()) "play" else if (pc) (if (PcHub.pcPlayKnown && !PcHub.pcPlaying) "play" else "pause") else if (playing) "pause" else "play"
+        val icn = if (pc && PcHub.musWait) "hourglass" else if (title.isEmpty()) "play" else if (pc) (if (PcHub.pcPlayKnown && PcHub.pcPlaying) "pause" else "play") else if (playing) "pause" else "play"
         if (ppIc.name != icn) { ppIc.name = icn; ppIc.invalidate() }
         val a = if (title.isEmpty() || pcAsleep) 0.4f else 1f   // จาง = ใช้ไม่ได้ตอนนี้ (แตะแล้วบอกเหตุผล)
         if (force || ctlBox.alpha != a) ctlBox.alpha = a

@@ -272,7 +272,10 @@ object PcHub {
             changed()
         }.start()
     }
-    fun note(s: String, bad: Boolean, wait: Boolean = false) { lastNote = s; lastNoteBad = bad; lastNoteWait = wait; changed() }
+    fun note(s: String, bad: Boolean, wait: Boolean = false) { lastNote = s; lastNoteBad = bad; lastNoteWait = wait; noteEn = L.en; changed() }
+    private var noteEn = false
+    /** ข้อความล่าสุด (เฉพาะที่เขียนด้วยภาษาที่ใช้อยู่ — เปลี่ยนภาษาแล้วไม่โชว์ข้อความภาษาเดิม) */
+    fun noteNow(): String = if (noteEn == L.en) lastNote else ""
 
     // ---------- เชื่อมต่อ ----------
     private val http = OkHttpClient.Builder().pingInterval(30, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).build()

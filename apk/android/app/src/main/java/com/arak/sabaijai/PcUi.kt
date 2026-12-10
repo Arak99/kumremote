@@ -344,7 +344,7 @@ class PcUi(private val a: MainActivity) {
     private fun hhmm(ts: Long) = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date(ts * 1000))
     fun paint() {
         if (dlg != null) refill?.invoke()
-        if (hub.lastNote != lastNoteSeen) { lastNoteSeen = hub.lastNote; noteAt = System.currentTimeMillis() }
+        if (hub.noteNow() != lastNoteSeen) { lastNoteSeen = hub.noteNow(); noteAt = System.currentTimeMillis() }
         paintPage(); paintBoardCard(); paintBoard()
         val big = bigT ?: return
         if (root == null || a.store.topic.isEmpty() || !big.isAttachedToWindow && big.text.isNotEmpty()) return
@@ -368,14 +368,14 @@ class PcUi(private val a: MainActivity) {
         sinceT?.let { a.put(it, if (hub.stateAt > 0) t("เช็กเมื่อ", "Checked") + "\n" + (if (hub.stale()) t("กำลังเช็ก", "checking") else hhmm(hub.stateAt)) else if (!hub.online) t("กำลัง\nเชื่อมต่อ", "Connecting") else "") }
         // ปุ่มทุกปุ่ม (ปุ่มใหญ่ · ปิดจอ · ดูหน้าจอ · 4 ปุ่มคำสั่ง · เพลงที่คอม) วาดจากสถานะกลางตัวเดียว
         paintAllBound()
-        noteT?.let { a.put(it, hub.lastNote.ifEmpty { t("รีสตาร์ท/ปิดคอม ถามยืนยันก่อน และมีเวลา 15 วิให้ยกเลิก", "Restart and shut down ask first and give you 15 s to cancel") }); it.setTextColor(if (hub.lastNoteBad) Ui.danger else if (hub.lastNoteWait) Ui.accent else Ui.sub) }
+        noteT?.let { a.put(it, hub.noteNow().ifEmpty { t("รีสตาร์ท/ปิดคอม ถามยืนยันก่อน และมีเวลา 15 วิให้ยกเลิก", "Restart and shut down ask first and give you 15 s to cancel") }); it.setTextColor(if (hub.lastNoteBad) Ui.danger else if (hub.lastNoteWait) Ui.accent else Ui.sub) }
         // แถบค้าง: สำคัญสุดอันเดียว
         val box = pendBox ?: return
         val age = System.currentTimeMillis() - noteAt
-        val fresh = hub.lastNote.isNotEmpty() && age < 30_000
-        val hot = hub.lastNote.isNotEmpty() && age < 6_000   // ข้อความเพิ่งขึ้น 6 วิแรก อยู่บนแถบ "หลับเองเมื่อเสร็จ"
+        val fresh = hub.noteNow().isNotEmpty() && age < 30_000
+        val hot = hub.noteNow().isNotEmpty() && age < 6_000   // ข้อความเพิ่งขึ้น 6 วิแรก อยู่บนแถบ "หลับเองเมื่อเสร็จ"
         val canc = hub.cancelling()
-        val sig = "${box.hashCode()}|${hub.boardDown}|${p.shut?.left}|${p.shut?.re}|${p.sd?.text}|${p.sd?.warn}|${p.sd?.off}|${p.sd?.pend}|${hub.histReady}|${a.store.lang}|$fresh|$hot|$canc|${hub.lastNote}|${hub.lastNoteBad}|${hub.lastNoteWait}|$st|${hub.claudeNow()}|${hub.claudeTitle}"
+        val sig = "${box.hashCode()}|${hub.boardDown}|${p.shut?.left}|${p.shut?.re}|${p.sd?.text}|${p.sd?.warn}|${p.sd?.off}|${p.sd?.pend}|${hub.histReady}|${a.store.lang}|$fresh|$hot|$canc|${hub.noteNow()}|${hub.lastNoteBad}|${hub.lastNoteWait}|$st|${hub.claudeNow()}|${hub.claudeTitle}"
         if (sig != pendSig) {
             pendSig = sig
             when {
@@ -399,9 +399,9 @@ class PcUi(private val a: MainActivity) {
     private var lastNoteSeen = ""; private var noteAt = 0L
     /** ข้อความล่าสุด: กำลังรอ = นาฬิกาทราย สีหลัก · สำเร็จ = ✓ · ไม่สำเร็จ = ✕ แดง (เดิมทุกอันขึ้น ✓ แม้ยังรอ) */
     private fun noteBar(box: LinearLayout) = when {
-        hub.lastNoteBad -> bar(box, "x", hub.lastNote, null, true, Ui.danger) {}
-        hub.lastNoteWait -> bar(box, "hourglass", hub.lastNote, null, true, Ui.accent) {}
-        else -> bar(box, "check", hub.lastNote, null, false) {}
+        hub.lastNoteBad -> bar(box, "x", hub.noteNow(), null, true, Ui.danger) {}
+        hub.lastNoteWait -> bar(box, "hourglass", hub.noteNow(), null, true, Ui.accent) {}
+        else -> bar(box, "check", hub.noteNow(), null, false) {}
     }
     /** แถบเดียว: ไอคอน + ข้อความ (ย่อให้พอดี ไม่ตัด) + ปุ่มขวา (ยกเลิก/เช็กใหม่) — act = พื้นเหลืองอ่อน */
     private fun bar(box: LinearLayout, ic: String, text: String, action: String?, act: Boolean, color: Int = Ui.warn, tap: () -> Unit) {
@@ -708,8 +708,8 @@ class PcUi(private val a: MainActivity) {
         if (bdDot?.tag != c) { bdDot?.tag = c; bdDot?.background = a.rounded(if (k == "check" || k == "none") Ui.line else c, 5); bdBox?.background = a.rounded(if (k == "on") Ui.onSoft else Ui.offSoft, 14); bdIc?.color = if (k == "on") Ui.on else Ui.off }
         bdAt?.let { a.put(it, if (hub.stateAt > 0) t("เช็กเมื่อ", "Checked") + "\n" + hhmm(hub.stateAt) else "") }
         bdNote?.let {
-            val fresh = hub.lastNote.isNotEmpty() && System.currentTimeMillis() - noteAt < 30_000
-            a.put(it, if (fresh) (if (hub.lastNoteBad) "✕ " else if (hub.lastNoteWait) "⏳ " else "✓ ") + hub.lastNote else if (k == "down") t("ตัวปลุกไม่ตอบ — เช็กว่าบอร์ดมีไฟและต่อ Wi-Fi", "Not answering — check the board's power and Wi-Fi") else t("ตั้งค่าด้านล่าง ส่งไปบอร์ดทันที ผลขึ้นตรงนี้", "Changes below go to the board now; results show here"))
+            val fresh = hub.noteNow().isNotEmpty() && System.currentTimeMillis() - noteAt < 30_000
+            a.put(it, if (fresh) (if (hub.lastNoteBad) "✕ " else if (hub.lastNoteWait) "⏳ " else "✓ ") + hub.noteNow() else if (k == "down") t("ตัวปลุกไม่ตอบ — เช็กว่าบอร์ดมีไฟและต่อ Wi-Fi", "Not answering — check the board's power and Wi-Fi") else t("ตั้งค่าด้านล่าง ส่งไปบอร์ดทันที ผลขึ้นตรงนี้", "Changes below go to the board now; results show here"))
             it.setTextColor(if (fresh && hub.lastNoteBad) Ui.danger else if (fresh && hub.lastNoteWait) Ui.accent else if (fresh) Ui.on else Ui.faint)
         }
     }
