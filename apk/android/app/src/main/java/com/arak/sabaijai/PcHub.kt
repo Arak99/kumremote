@@ -96,6 +96,7 @@ object PcHub {
     var shot: Triple<String, Long, String>? = null           // (id, เวลา, base64 jpeg)
     var shotState = ""                                        // ""|asking|slow|noreply|fail|err:<เหตุผล>
     var scrWait = ""                                          // "" | asking (ถามสถานะ) | setting (สั่งเปิด/ปิด) | noreply | sendfail
+    var scrFailWhat = ""
     var scrWant = ""; var scrFailAt = 0L                     // v2.61 จอที่สั่ง (on|off) · เวลาที่ล้มเหลว (โชว์ "ไม่ตอบ" 6 วิ)
     var musWait = false; var musWhat = ""; var musQ = ""; var pcPlaying = false; var pcPlayKnown = false
     var pending: String? = null; private var pendingAt = 0L; private var pendingQuiet = false
@@ -239,7 +240,7 @@ object PcHub {
             }
         }
         if (Regex("^🖥️?⚠").containsMatchIn(bt) && live) {
-            if (scrWait == "setting" || scrWait == "asking") { scrWait = "noreply"; scrFailAt = System.currentTimeMillis() }; scrWant = ""; musWait = false; if (shotState == "asking" || shotState == "slow") shotState = "err:" + firstLine(bt.replace(Regex("^🖥️?⚠️?\\s*\\S+\\s*"), ""))
+            if (scrWait == "setting" || scrWait == "asking") { scrWait = "noreply"; scrFailWhat = scrWant; scrFailAt = System.currentTimeMillis() }; scrWant = ""; musWait = false; if (shotState == "asking" || shotState == "slow") shotState = "err:" + firstLine(bt.replace(Regex("^🖥️?⚠️?\\s*\\S+\\s*"), ""))
             musSt = L.t("ทำไม่ได้", "Couldn't do it"); note(firstLine(bt.replace(Regex("^🖥️?⚠️?\\s*\\S+\\s*"), "")), true)
         }
         if (bt.startsWith("🎵") && live) {
@@ -369,7 +370,7 @@ object PcHub {
         "sleep" to Pair("สั่งให้หลับแล้ว|Sleep sent", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
         "shutdown" to Pair("สั่งปิดคอมแล้ว — แตะแถบสีแดงถ้าจะยกเลิก|Shutdown sent — tap the red bar to cancel", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
         "restart" to Pair("สั่งรีสตาร์ทแล้ว — แตะแถบสีแดงถ้าจะยกเลิก|Restart sent — tap the red bar to cancel", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
-        "status" to Pair("กำลังเช็คสถานะ|Checking", "ตัวปลุกไม่ตอบกลับ — แต่สั่งปลุกได้ตามปกติ|The wake board didn't answer — you can still wake the PC"),
+        "status" to Pair("กำลังเช็คสถานะ|Checking", "ตัวปลุกไม่ตอบ — กดปลุกได้ แต่คอมอาจไม่ตื่น|The wake board isn't answering — waking may not work"),
         "cancel" to Pair("กำลังยกเลิก|Cancelling", "คอมไม่ตอบ — คอมอาจหลับหรือปิดไปแล้ว|No answer — the PC may be asleep or off"),
         "screen" to Pair("กำลังตั้งค่าจอ|Setting the board screen", "ตัวปลุกไม่ตอบ — เช็คว่าบอร์ดมีไฟและต่อ WiFi อยู่|The wake board didn't answer — check its power and Wi-Fi"))
     private fun wt(k: String, i: Int): String { val p = WAIT[k] ?: return ""; val s = (if (i == 0) p.first else p.second).split("|"); return L.t(s[0], s[1]) }
@@ -438,8 +439,8 @@ object PcHub {
     /** สั่งเปิด/ปิดจอคอม: ปุ่มขึ้น "กำลังปิดจอ/กำลังเปิดจอ" ทันที จนคอมตอบ 🔆/🌑 · ไม่ตอบ 15 วิ = "คอมไม่ตอบ — แตะลองใหม่" */
     fun pcScreen(v: String) {
         val g = ++scrGen; scrWait = "setting"; scrWant = v; changed()
-        h.postDelayed({ if (g == scrGen && scrWait == "setting") { scrWait = "noreply"; scrFailAt = System.currentTimeMillis(); scrWant = ""; note(L.t("คอมไม่ตอบ — จอคอมยังไม่เปลี่ยน แตะปุ่มจอเพื่อลองใหม่", "The PC didn't answer — the screen didn't change. Tap the screen button to retry"), true, src = "scr"); askStatus(true) } }, 15000)
-        Thread { if (!pub("pcscreen $v")) h.post { if (g == scrGen) { scrWait = "sendfail"; scrFailAt = System.currentTimeMillis(); scrWant = ""; note(L.t("ส่งไม่ได้ — เช็กเน็ตมือถือแล้วลองใหม่", "Couldn't send — check the internet and try again"), true) } } }.start()
+        h.postDelayed({ if (g == scrGen && scrWait == "setting") { scrWait = "noreply"; scrFailWhat = scrWant; scrFailAt = System.currentTimeMillis(); scrWant = ""; note(L.t("คอมไม่ตอบ — จอคอมยังไม่เปลี่ยน แตะปุ่มจอเพื่อลองใหม่", "The PC didn't answer — the screen didn't change. Tap the screen button to retry"), true, src = "scr"); askStatus(true) } }, 15000)
+        Thread { if (!pub("pcscreen $v")) h.post { if (g == scrGen) { scrWait = "sendfail"; scrFailWhat = scrWant; scrFailAt = System.currentTimeMillis(); scrWant = ""; note(L.t("ส่งไม่ได้ — เช็กเน็ตมือถือแล้วลองใหม่", "Couldn't send — check the internet and try again"), true) } } }.start()
     }
     fun shotWaiting() = shotState == "asking" || shotState == "slow"
     fun pcShot() {

@@ -140,7 +140,7 @@ class PcUi(private val a: MainActivity) {
                 val w = asleepWhy()
                 if (w != null) return BS("off", t("ปิดจอคอม", "Screen off"), "screenoff", w)
                 if (hub.scrWait == "setting") return BS("pending", if (hub.scrWant == "off") t("กำลังปิดจอ", "Turning off") else t("กำลังเปิดจอ", "Turning on"), "hourglass")
-                if (hub.scrFailNow()) return BS("fail", t("จอไม่เปลี่ยน · ลองใหม่", "No change · retry"), "x")
+                if (hub.scrFailNow()) return BS("fail", if (hub.scrFailWhat == "on") t("เปิดจอไม่สำเร็จ · ลองใหม่", "Screen on failed · retry") else t("ปิดจอไม่สำเร็จ · ลองใหม่", "Screen off failed · retry"), "x")
                 return if (hub.pcScrNow() == "off") BS("on", t("เปิดจอคอม", "Screen on"), "pc") else BS("idle", t("ปิดจอคอม", "Screen off"), "screenoff")
             }
             "shot", "shotHome" -> {
@@ -361,15 +361,17 @@ class PcUi(private val a: MainActivity) {
         }
         a.put(big, bigS)
         val lit = st == "on" || st == "waking"
-        // คำสั่งเพิ่งไม่ตอบ = จุดเทา (ไม่แน่ใจ) ไม่ใช่เขียว
-        val dc = if (hub.scrFailNow() || hub.failCmd.isNotEmpty() && hub.failNow(hub.failCmd)) Ui.line else when (st) { "on" -> Ui.on; "off", "sleeping", "shuttingdown" -> Ui.off; "waking" -> Ui.warn; "wakefail", "noboard" -> Ui.danger; else -> Ui.line }
+        val dc = when (st) { "on" -> Ui.on; "off", "sleeping", "shuttingdown" -> Ui.off; "waking" -> Ui.warn; "wakefail", "noboard" -> Ui.danger; else -> Ui.line }
         dot?.let { if ((it.tag as? Int) != dc) { it.tag = dc; it.background = a.rounded(dc, 5) } }
         val ik = if (st == "waking") "w" else if (st == "on") "on" else "off"
         icBox?.let { if (it.tag != ik) { it.tag = ik; it.background = a.rounded(when (ik) { "on" -> Ui.onSoft; "w" -> Ui.warnSoft; else -> Ui.offSoft }, 14); icV?.color = when (ik) { "on" -> Ui.on; "w" -> Ui.warn; else -> Ui.off } } }
+        val noAns = hub.scrFailNow() || (hub.failCmd.isNotEmpty() && hub.failNow(hub.failCmd))   // คำสั่งเพิ่งไม่ตอบ → มุมขวาบอกว่าสถานะนี้เป็นของล่าสุดที่รู้ (สีแดง)
+        sinceT?.setTextColor(if (noAns) Ui.danger else Ui.faint)
+        if (noAns && hub.stateAt > 0) sinceT?.let { a.put(it, t("ไม่ตอบ · ล่าสุด", "No answer · last") + "\n" + hhmm(hub.stateAt)) } else
         sinceT?.let { a.put(it, if (hub.stateAt > 0) t("เช็กเมื่อ", "Checked") + "\n" + (if (hub.stale()) t("กำลังเช็ก", "checking") else hhmm(hub.stateAt)) else if (!hub.online) t("กำลัง\nเชื่อมต่อ", "Connecting") else "") }
         // ปุ่มทุกปุ่ม (ปุ่มใหญ่ · ปิดจอ · ดูหน้าจอ · 4 ปุ่มคำสั่ง · เพลงที่คอม) วาดจากสถานะกลางตัวเดียว
         paintAllBound()
-        noteT?.let { val n = if (hub.noteSrc == "scr") "" else hub.noteNow()   // เรื่องจอ โชว์ที่การ์ดจอคอมที่เดียว
+        noteT?.let { val n = if (hub.noteSrc == "scr" || hub.boardDown) "" else hub.noteNow()   // เรื่องจอ โชว์ที่การ์ดจอคอมที่เดียว
             a.put(it, n.ifEmpty { t("รีสตาร์ท/ปิดคอม ถามยืนยันก่อน และมีเวลา 15 วิให้ยกเลิก", "Restart and shut down ask first and give you 15 s to cancel") }); it.setTextColor(if (n.isEmpty()) Ui.sub else if (hub.lastNoteBad) Ui.danger else if (hub.lastNoteWait) Ui.accent else Ui.sub) }
         // แถบค้าง: สำคัญสุดอันเดียว
         val box = pendBox ?: return
@@ -381,7 +383,7 @@ class PcUi(private val a: MainActivity) {
         if (sig != pendSig) {
             pendSig = sig
             when {
-                hub.boardDown -> bar(box, "wifioff", t("ตัวปลุกออฟไลน์ · ปลุกจากมือถือไม่ได้", "Wake board offline · can't wake from the phone"), t("เช็กใหม่", "Check"), true, Ui.danger) { hub.askStatus(true); say(t("กำลังเช็กตัวปลุกอีกครั้ง", "Checking the wake board again")) }
+                hub.boardDown -> bar(box, "wifioff", t("ตัวปลุกไม่ตอบ — กดปลุกได้ แต่คอมอาจไม่ตื่น", "The wake board isn't answering — waking may not work"), t("เช็กใหม่", "Check"), true, Ui.danger) { hub.askStatus(true); say(t("กำลังเช็กตัวปลุกอีกครั้ง", "Checking the wake board again")) }
                 p.shut != null -> { val s2 = p.shut!!; val vr = if (s2.re) t("รีสตาร์ท", "restart") else t("ปิด", "shut down")
                     if (canc) bar(box, "hourglass", t("กำลังยกเลิกการ${vr} รอคอมยืนยัน", "Cancelling the $vr, waiting for the PC"), null, true, Ui.accent) {}
                     else bar(box, if (s2.re) "restart" else "power", if (s2.left == null) t("สั่ง${vr}คอมแล้ว รอคอมตอบรับ", "Sent $vr, waiting for the PC") else if (s2.left > 0) t("คอมจะ${vr}ในอีก ${s2.left} วินาที", "The PC will $vr in ${s2.left} s") else t("คอมกำลัง$vr", "The PC is going to $vr"), t("ยกเลิก", "Cancel"), true, Ui.danger) { hub.cancelPending("") } }
@@ -532,7 +534,7 @@ class PcUi(private val a: MainActivity) {
         val v = hub.pcScrNow(); val back = hub.pcScr?.third == true
         // ไฮไลต์ย้ายทันทีที่กด (ไปที่ค่าที่สั่ง) + บอก "กำลังปิดจอ" · คอมไม่ตอบ = กลับไปค่าจริง · ไม่รู้สถานะ = ไม่ไฮไลต์อันไหน
         val setting = hub.scrWait == "setting"
-        val selS = if (setting) hub.scrWant else when (v) { "off" -> "off"; "on", "dim" -> "on"; else -> "" }
+        val selS = if (setting) hub.scrWant else if (hub.scrFailNow()) "" else when (v) { "off" -> "off"; "on", "dim" -> "on"; else -> "" }
         val key = selS + a.store.lang + why + setting
         if (key != pScrKey) { pScrKey = key; pScrSeg?.removeAllViews(); pScrSeg?.addView(a.seg(listOf("on" to t("จอเปิด", "Screen on"), "off" to t("จอดับ", "Screen off")), selS) { if (!blocked() && !setting) hub.pcScreen(it) }.apply { alpha = if (why) 0.4f else 1f }, LinearLayout.LayoutParams(-1, -2)) }
         pScrSt?.let {
