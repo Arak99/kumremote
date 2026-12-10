@@ -1,5 +1,5 @@
-11:54:23.985 health {"ok":true,"version":"0.8","ai":true,"live":true,"backup":true}
-11:54:28.475 model gemini-3.8-live ok audio=126722B text=realtime out="สวัสดีครับ ยินดีให้บริการครับ"
-11:54:34.328 tts1 231844 →16k 154562
-11:54:41.457 tts2 with 0.9s pause 187520
-11:54:41.457 ONLY_TTS done
+12:09:07.891 health {"ok":true,"version":"0.8","ai":true,"live":true,"backup":true}
+12:09:11.682 model gemini-3.8-live ok audio=123840B text=realtime out="สวัสดีครับ มีอะไรให้ช่วยไหมครับ"
+12:09:17.007 tts1 205442 →16k 136960
+12:09:24.015 tts2 with 0.9s pause 190080
+12:09:24.015 ONLY_TTS done

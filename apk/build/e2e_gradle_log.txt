@@ -15,8 +15,8 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
+> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
@@ -31,15 +31,15 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeLibDexDebug
 > Task :app:mergeExtDexDebug
 > Task :app:validateSigningDebug
-> Task :app:writeDebugAppMetadata
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libpv_porcupine.so.
 
+> Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
 > Task :app:preDebugAndroidTestBuild SKIPPED
-> Task :app:checkDebugAndroidTestAarMetadata
 > Task :app:generateDebugAndroidTestResValues
+> Task :app:checkDebugAndroidTestAarMetadata
 > Task :app:mapDebugAndroidTestSourceSetPaths
 > Task :app:generateDebugAndroidTestResources
 > Task :app:mergeDebugAndroidTestResources
@@ -94,19 +94,17 @@ Unable to strip the following libraries, packaging them as they are: libpv_porcu
 > Task :fakemusic:validateSigningDebug
 > Task :fakemusic:writeDebugAppMetadata
 > Task :fakemusic:writeDebugSigningConfigVersions
+> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:compileDebugKotlin
 > Task :fakemusic:compileDebugJavaWithJavac NO-SOURCE
-> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:dexBuilderDebug
 > Task :fakemusic:mergeDebugGlobalSynthetics
 > Task :fakemusic:processDebugJavaRes
 > Task :fakemusic:mergeProjectDexDebug
 > Task :fakemusic:mergeDebugJavaResource
-> Task :app:compileDebugKotlin
 > Task :fakemusic:packageDebug
 > Task :fakemusic:createDebugApkListingFileRedirect
 > Task :fakemusic:assembleDebug
-
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/ClaudeLogin.kt:154:81 'onBackPressed(): Unit' is deprecated. Deprecated in Java
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:120:33 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
@@ -156,7 +154,7 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796903686674.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796904567818.json
 
-BUILD SUCCESSFUL in 1m 16s
+BUILD SUCCESSFUL in 58s
 101 actionable tasks: 101 executed
