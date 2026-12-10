@@ -39,6 +39,18 @@ class UiShot {
         Shot("ui_13_normal_mic_row.png");
       }
     } catch (Exception ex) { Console.WriteLine("FAIL automic: " + ex.Message); }
+    // v2.11 กฎ Lab: ทางลัดชื่อมีเลขรุ่น — ตัวเดิม (ชื่อเก่า/รุ่นเก่า) ต้องถูกเปลี่ยนชื่อ ไม่สร้างซ้ำ
+    try {
+      string desk = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+      foreach (var f0 in Directory.GetFiles(desk, "PhoneMic*.lnk")) File.Delete(f0);
+      File.WriteAllText(Path.Combine(desk, "PhoneMic v2.9.lnk"), "x"); File.WriteAllText(Path.Combine(desk, "PhoneMic.lnk"), "x");
+      Installer.PlaceShortcuts(false);
+      var left = Directory.GetFiles(desk, "PhoneMic*.lnk");
+      bool ok = left.Length == 1 && Path.GetFileName(left[0]) == Installer.LnkName;
+      Console.WriteLine((ok ? "PASS" : "FAIL") + " shortcut renamed to '" + Installer.LnkName + "' (files: " + string.Join(", ", Array.ConvertAll(left, Path.GetFileName)) + ")");
+      Console.WriteLine((f.Text.Contains("v" + Proto.Version) ? "PASS" : "FAIL") + " window title has version: " + f.Text);
+      foreach (var f0 in left) File.Delete(f0);
+    } catch (Exception ex) { Console.WriteLine("FAIL shortcut: " + ex.Message); }
     // กด X → ต้องย่อลงไปซ่อน ไม่ปิดโปรแกรม
     f.Eng.Active = null; Pump(500, -1);
     f.Close(); Pump(1500, -1);

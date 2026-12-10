@@ -68,6 +68,7 @@ namespace SabaijaiMic
             }
             catch { }
             if (args.Length > 0 && args[0] == "/updated") note = "UPDATED";
+            try { Installer.PlaceShortcuts(false); } catch { } // ทางลัดชื่อเก่า → เปลี่ยนเป็น "PhoneMic v" + รุ่นนี้
             var f = new MainForm(tray, showEv, note);
             Application.Run(f);
             GC.KeepAlive(mutex);
@@ -245,8 +246,7 @@ namespace SabaijaiMic
             }
             AutoStart = true;
             try { string id = null; var d = AudioDevices.Find(AudioDevices.Capture, AudioDevices.CableOut); if (d != null) id = d.Id; var act = BrowserMic.ActiveMics(); foreach (var n in BrowserMic.NeedFix(id, act)) BrowserMic.Fix(n.B, id, act); } catch { }
-            Shortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), Program.AppName + ".lnk"));
-            Shortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Program.AppName + ".lnk"));
+            PlaceShortcuts();
             CleanOld();
             return null;
         }
@@ -279,6 +279,36 @@ namespace SabaijaiMic
             return dst;
         }
 
+        /// <summary>v2.11 กฎ Lab: ชื่อทางลัดมีเลขรุ่น เช่น "PhoneMic v2.11" — อัปเดตแล้วเปลี่ยนชื่อตัวเดิม (ไม่สร้างซ้ำ)</summary>
+        public static string LnkName { get { return Program.AppName + " v" + Proto.Version + ".lnk"; } }
+        static bool OurLnk(string name) { return name == Program.AppName + ".lnk" || name.StartsWith(Program.AppName + " v", StringComparison.OrdinalIgnoreCase); }
+        static void PlaceShortcut(string dir, bool create)
+        {
+            try
+            {
+                if (!Directory.Exists(dir)) return;
+                string want = Path.Combine(dir, LnkName); bool have = File.Exists(want);
+                foreach (var f in Directory.GetFiles(dir, Program.AppName + "*.lnk"))
+                {
+                    string n = Path.GetFileName(f);
+                    if (string.Equals(n, LnkName, StringComparison.OrdinalIgnoreCase) || !OurLnk(n)) continue;
+                    if (!have) { try { File.Move(f, want); have = true; } catch { } }   // เปลี่ยนชื่อตัวเดิม
+                    else try { File.Delete(f); } catch { }                              // มีตัวใหม่แล้ว = ตัวซ้ำ
+                }
+                if (have || create) Shortcut(want);                                      // ชี้ไปโปรแกรมรุ่นใหม่
+            }
+            catch { }
+        }
+        static string TaskbarDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"); } }
+        /// <param name="create">ตอนติดตั้ง = สร้างถ้ายังไม่มี · ตอนเปิดโปรแกรม = แค่เปลี่ยนชื่อตัวที่มี (คนลบทางลัดเองก็ไม่สร้างกลับ)</param>
+        public static void PlaceShortcuts(bool create = true)
+        {
+            PlaceShortcut(Environment.GetFolderPath(Environment.SpecialFolder.Programs), create);
+            PlaceShortcut(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), create);
+            // แถบงาน: ปักหมุดไว้ → ชี้ไปรุ่นใหม่ (เดิมชี้ไฟล์รุ่นเก่าที่ถูกลบ = ไอคอนเสีย) · ไม่เปลี่ยนชื่อไฟล์หมุด (Windows อาจหลุดหมุด)
+            // ชื่อที่เห็นบนแถบงานตอนเปิดอยู่ = ชื่อหน้าต่าง "PhoneMic v2.11"
+            try { if (Directory.Exists(TaskbarDir)) foreach (var f in Directory.GetFiles(TaskbarDir, Program.AppName + "*.lnk")) if (OurLnk(Path.GetFileName(f))) Shortcut(f); } catch { }
+        }
         static void Shortcut(string lnk)
         {
             try
@@ -298,8 +328,8 @@ namespace SabaijaiMic
         {
             try { var p = Process.Start(new ProcessStartInfo(Program.Self, "/uninstall-admin") { Verb = "runas", UseShellExecute = true }); p.WaitForExit(); } catch { }
             AutoStart = false;
-            try { File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), Program.AppName + ".lnk")); } catch { }
-            try { File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Program.AppName + ".lnk")); } catch { }
+            foreach (var dir in new[] { Environment.GetFolderPath(Environment.SpecialFolder.Programs), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) })
+                try { foreach (var f in Directory.GetFiles(dir, Program.AppName + "*.lnk")) if (OurLnk(Path.GetFileName(f))) File.Delete(f); } catch { }
             Process.Start(new ProcessStartInfo("cmd.exe", "/c timeout /t 3 /nobreak >nul & rmdir /s /q \"" + Program.Dir + "\"") { CreateNoWindow = true, UseShellExecute = false });
         }
     }
@@ -326,7 +356,7 @@ namespace SabaijaiMic
         {
             showEv = ev; hiddenStart = startHidden; note = updatedNote;
             Theme.LoadFonts();
-            Text = Program.AppName;
+            Text = Program.AppName + " v" + Proto.Version; // ชื่อบนแถบงาน/Alt+Tab มีเลขรุ่น
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Dpi; DoubleBuffered = true; KeyPreview = true;
             int ts = Math.Max(16, SystemInformation.SmallIconSize.Width); // ขนาดไอคอนมุมขวาล่างจริงของจอนี้
@@ -336,7 +366,7 @@ namespace SabaijaiMic
             eng = new Engine(Program.Dir);
             player = new WaveOutPlayer(eng.Jb);
             eng.AskApprove = name => (bool)Invoke(new Func<bool>(() => Ask(name)));
-            tray = new NotifyIcon { Icon = icoIdle, Text = Program.AppName, Visible = true };
+            tray = new NotifyIcon { Icon = icoIdle, Text = Program.AppName + " v" + Proto.Version, Visible = true };
             tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ShowMe(); };
             tray.BalloonTipClicked += (s, e) => ShowMe();
             ApplyLook(false);
@@ -745,7 +775,7 @@ namespace SabaijaiMic
                     : a.Muted ? a.PhoneName : T("ทุกโปรแกรมในคอมได้ยินเสียงนี้ (Zoom, Discord, เว็บ, พิมพ์ด้วยเสียง)", "Every app on this PC hears it (Zoom, Discord, web, voice typing)"), Color.FromArgb(190, 215, 215));
                 viaPill.Set(via, Color.FromArgb(40, 70, 75), Color.FromArgb(220, 235, 235), Color.Empty);
                 viaPill.Visible = true; viaPill.Location = new Point(hero.Width - 16 - viaPill.Width, 8); viaPill.BringToFront();
-                tray.Icon = state == 1 ? icoOn : icoPause; tray.Text = Trunc("PhoneMic: " + a.PhoneName, 60);
+                tray.Icon = state == 1 ? icoOn : icoPause; tray.Text = Trunc("PhoneMic v" + Proto.Version + ": " + a.PhoneName, 60);
             }
             else
             {
@@ -753,7 +783,7 @@ namespace SabaijaiMic
                 SetText(stTitle, T("รอมือถือ", "Waiting for a phone"), Color.White);
                 SetText(stSub, T("เปิดแอป PhoneMic ในมือถือ แล้วแตะปุ่มไมค์ · ต่อได้ทั้ง Wi-Fi, สาย USB, คนละที่", "Open PhoneMic on the phone and tap the mic"), Color.FromArgb(190, 215, 215));
                 viaPill.Visible = false;
-                tray.Icon = icoIdle; tray.Text = T("PhoneMic: รอมือถือ", "PhoneMic: waiting for a phone");
+                tray.Icon = icoIdle; tray.Text = "PhoneMic v" + Proto.Version + ": " + T("รอมือถือ", "waiting for a phone");
             }
             meter.Bar = rc; meter.Active = state == 1;
             meter.Push(state == 1 ? eng.Level : 0);
