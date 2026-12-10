@@ -305,6 +305,13 @@ namespace SabaijaiMic
         {
             PlaceShortcut(Environment.GetFolderPath(Environment.SpecialFolder.Programs), create);
             PlaceShortcut(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), create);
+            // กล่องของโปรแกรมใน Documents\Arak Lab Tools\05 … (กฎ Lab ข้อ 9) → มีกล่องแล้ว ใส่ทางลัดชื่อมีเลขรุ่นไว้ในกล่องด้วย
+            try
+            {
+                string lab = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Arak Lab Tools");
+                if (Directory.Exists(lab)) foreach (var box in Directory.GetDirectories(lab, "05 *")) PlaceShortcut(box, true);
+            }
+            catch { }
             // แถบงาน: ปักหมุดไว้ → ชี้ไปรุ่นใหม่ (เดิมชี้ไฟล์รุ่นเก่าที่ถูกลบ = ไอคอนเสีย) · ไม่เปลี่ยนชื่อไฟล์หมุด (Windows อาจหลุดหมุด)
             // ชื่อที่เห็นบนแถบงานตอนเปิดอยู่ = ชื่อหน้าต่าง "PhoneMic v2.11"
             try { if (Directory.Exists(TaskbarDir)) foreach (var f in Directory.GetFiles(TaskbarDir, Program.AppName + "*.lnk")) if (OurLnk(Path.GetFileName(f))) Shortcut(f); } catch { }

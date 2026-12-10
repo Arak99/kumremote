@@ -50,6 +50,11 @@ class UiShot {
       Console.WriteLine((ok ? "PASS" : "FAIL") + " shortcut renamed to '" + Installer.LnkName + "' (files: " + string.Join(", ", Array.ConvertAll(left, Path.GetFileName)) + ")");
       Console.WriteLine((f.Text.Contains("v" + Proto.Version) ? "PASS" : "FAIL") + " window title has version: " + f.Text);
       foreach (var f0 in left) File.Delete(f0);
+      string box = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Arak Lab Tools", "05 PhoneMic");
+      bool made = !Directory.Exists(box); Directory.CreateDirectory(box);
+      Installer.PlaceShortcuts(false);
+      Console.WriteLine((File.Exists(Path.Combine(box, Installer.LnkName)) ? "PASS" : "FAIL") + " shortcut in the Lab box: " + box);
+      if (made) Directory.Delete(box, true); else File.Delete(Path.Combine(box, Installer.LnkName));
     } catch (Exception ex) { Console.WriteLine("FAIL shortcut: " + ex.Message); }
     // กด X → ต้องย่อลงไปซ่อน ไม่ปิดโปรแกรม
     f.Eng.Active = null; Pump(500, -1);
