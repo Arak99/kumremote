@@ -693,7 +693,7 @@ class PcUi(private val a: MainActivity) {
         a.add(l, a.item("pencil", t("ตัวละครบนจอบอร์ด", "Character on the board"), charName(st.boardChar).ifEmpty { t("เลือกหรือวาดเอง", "Pick or draw one") }, a.chev()) { charDialog() })
         a.add(l, a.item("link", t("เปลี่ยนคอมร้าน / ลิงก์ใหม่", "Change the shop PC link"), null, a.chev()) { linkDialog() })
         col.addView(l)
-        paintBoard()
+        paintBoard(); paintBoardCard()   // ตั้งค่าบอร์ดจางทันทีถ้าตัวปลุกไม่ตอบ (ไม่ต้องรอสถานะเปลี่ยน)
     }
     private val CHARS = listOf("pencil" to ("ดินสอใส่หมวก" to "Pencil in a hat"), "jelly" to ("เยลลี่สี่เหลี่ยม" to "Square jelly"),
         "inkdrop" to ("หยดหมึก" to "Ink drop"), "heart" to ("หัวใจ" to "Heart"), "crab" to ("ปูน้อย" to "Little crab"), "cloud" to ("ก้อนเมฆ" to "Cloud"))
