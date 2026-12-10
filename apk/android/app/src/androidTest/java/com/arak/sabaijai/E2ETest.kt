@@ -474,7 +474,7 @@ class E2ETest {
         assertTrue("ต้องรู้สถานะคอม (บอร์ดปลอมตอบ 🟢): ${onMain { a.pcForTest.bigForTest() }}", waitFor(30, "pc on") { PcHub.state == "on" })
         Thread.sleep(800)
         val b = onMain { a.pcForTest.bigForTest() }; log("pc card: $b")
-        assertTrue("การ์ดต้องบอกว่าคอมเปิดอยู่: $b", b.contains("คอมเปิดอยู่") && b.contains("ข้อมูลเมื่อ"))
+        assertTrue("การ์ดต้องบอกว่าคอมเปิดอยู่: $b", b.contains("เปิดอยู่") && b.contains("เช็กเมื่อ"))
         assertTrue("ลิงก์เสียต้องไม่ทับของเดิม", !onMain { a.pcForTest.applyLink("hello world") } && Store(ctx).topic == topic)
         shot("app_40_pc_card")
     }

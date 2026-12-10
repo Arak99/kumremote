@@ -133,7 +133,10 @@ class MainActivity : Activity() {
     }
     internal fun one(v: TextView) = v.apply { setSingleLine(); ellipsize = TextUtils.TruncateAt.END }
     /** ข้อความในช่องขนาดตายตัว: ย่อตัวหนังสือให้พอดีแทนการตัดเป็น "…" (กฎ: ข้อความต้องอ่านได้ครบ) */
-    internal fun fit(v: TextView, minSp: Int, maxSp: Int) = v.apply { ellipsize = null; androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, minSp, maxSp, 1, TypedValue.COMPLEX_UNIT_SP) }
+    internal fun fit(v: TextView, minSp: Int, maxSp: Int, lines: Int = 1) = v.apply {
+        isSingleLine = false; setHorizontallyScrolling(false); maxLines = lines; ellipsize = null
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, minSp, maxSp, 1, TypedValue.COMPLEX_UNIT_SP)
+    }
     internal fun lp(top: Int = 0) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(top) }
     internal fun flex() = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     internal fun wrap(w: Int = -2, h: Int = -2) = LinearLayout.LayoutParams(if (w < 0) w else dp(w), if (h < 0) h else dp(h))
@@ -238,6 +241,7 @@ class MainActivity : Activity() {
         fr.removeAllViews()
         fr.addView(sv, android.widget.FrameLayout.LayoutParams(-1, -1))
         fr.addView(navBar(tab), android.widget.FrameLayout.LayoutParams(-1, dp(72), Gravity.BOTTOM))
+        if (keepY == 0) sv.scrollTo(0, 0)   // แท็บใหม่ = เริ่มบนสุด
         if (keepY > 0) sv.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 sv.viewTreeObserver.removeOnPreDrawListener(this)
@@ -255,7 +259,7 @@ class MainActivity : Activity() {
         val ac = card()
         micBtn = MicButton(this).apply { setOnClickListener { micTap() } }
         statusT = tv("", 17f, Ui.ink, 500).apply { setSingleLine(); fit(this, 12, 17) }
-        detailT = tv("", 13f, Ui.sub).apply { fit(this, 10, 13); setOnClickListener { fullText() } }
+        detailT = tv("", 13f, Ui.sub).apply { fit(this, 10, 13, 3); setOnClickListener { fullText() } }
         bars = Bars(this)
         ac.addView(row().apply {
             addView(micBtn, wrap(88, 88))
@@ -301,16 +305,16 @@ class MainActivity : Activity() {
         })
         ctlBox = row().apply {
             setPadding(0, dp(8), 0, 0)
-            fun gap() = View(this@MainActivity)
-            addView(icBtn("voldown", t("เสียงเบาลง", "Volume down"), 44) { exec(Cmd("quieter"), false) }); addView(gap(), flex())
-            prevBtn = icBtn("prev", t("เพลงก่อนหน้า", "Previous song"), 44) { exec(Cmd("prev"), false) }; addView(prevBtn); addView(gap(), flex())
+            fun gap() = View(this@MainActivity).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) }
+            addView(icBtn("voldown", t("เสียงเบาลง", "Volume down"), 44) { exec(Cmd("quieter"), false) }); addView(gap())
+            prevBtn = icBtn("prev", t("เพลงก่อนหน้า", "Previous song"), 44) { exec(Cmd("prev"), false) }; addView(prevBtn); addView(gap())
             ppBtn = android.widget.FrameLayout(this@MainActivity).apply {
                 background = rounded(Ui.ink, 24); isClickable = true; contentDescription = t("หยุด / เล่นต่อ", "Pause / play")
                 ppIc = Ic(this@MainActivity, "play", Ui.card, 2.4f); addView(ppIc, android.widget.FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
                 setOnClickListener { exec(Cmd(if (store.nowWhere != "pc" && (Music.playing() || (!inApp() && Player.playing(this@MainActivity)))) "pause" else "resume"), false) }
             }
-            addView(ppBtn, wrap(48, 48)); addView(gap(), flex())
-            addView(icBtn("next", t("เพลงต่อไป", "Next song"), 44) { exec(Cmd("next"), false) }); addView(gap(), flex())
+            addView(ppBtn, wrap(48, 48)); addView(gap())
+            addView(icBtn("next", t("เพลงต่อไป", "Next song"), 44) { exec(Cmd("next"), false) }); addView(gap())
             addView(icBtn("volup", t("เสียงดังขึ้น", "Volume up"), 44) { exec(Cmd("louder"), false) })
         }
         mc.addView(ctlBox)
@@ -429,7 +433,7 @@ class MainActivity : Activity() {
                     if (on) background = rounded(Ui.accentSoft, 15)
                     addView(Ic(this@MainActivity, ic, if (on) Ui.accent else Ui.faint, 2.1f), android.widget.FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
                 }, wrap(56, 30))
-                addView(tv(l, 12.5f, if (on) Ui.ink else Ui.faint, 500).apply { setSingleLine(); setPadding(0, dp(2), 0, 0) })
+                addView(tv(l, 12.5f, if (on) Ui.ink else Ui.faint, 500).apply { setSingleLine(); gravity = Gravity.CENTER; setPadding(0, dp(2), 0, 0) }, LinearLayout.LayoutParams(-1, -2))
                 setOnClickListener { if (store.tab != k) { store.tab = k; rebuild() } }
             }, LinearLayout.LayoutParams(0, -1, 1f))
         }
