@@ -323,6 +323,17 @@ class E2ETest {
         ClaudeUsage.base = "https://claude.ai"
     }
 
+    // v2.56 หน้าล็อกอิน claude.ai ของจริง: ต้องขึ้นหน้าเว็บ ไม่ค้างขาว (ดูภาพ app_50) — ถ้า claude.ai กันเครื่องทดสอบ ข้อนี้แค่บันทึก ไม่ทำให้ตก
+    @Test fun e6_claudeLoginRealPage() {
+        ClaudeUsage.base = "https://claude.ai"
+        main { ClaudeUsage.logout() }
+        val a = front()
+        ins.runOnMainSync { a.startActivity(Intent(a, ClaudeLogin::class.java)) }
+        Thread.sleep(20000); shot("app_50_claude_login_real")
+        log("claude real login page: done")
+        sh("input keyevent KEYCODE_BACK"); Thread.sleep(500); sh("input keyevent KEYCODE_BACK"); Thread.sleep(800)
+    }
+
     // ---------- v2.49 คุยสด (Gemini Live จริง ผ่านตัวกลางจริง · เสียงพูดไทยจริงที่ทำไว้ก่อนแทนไมค์) ----------
     private fun pcmLive(name: String): ByteArray? {
         val f = java.io.File(ctx.getExternalFilesDir(null), name)
@@ -512,7 +523,7 @@ class E2ETest {
         }
         main { a.setTabForTest("home"); a.verForTest(null); a.afterUpdateForTest("2.54") }; Thread.sleep(600)
         var st = ""; main { st = a.statusForTest() }
-        assertTrue("หลังอัปเดตต้องบอกเลขเวอร์ชัน: $st", st.contains("v2.55") && st.contains("v2.54"))
+        assertTrue("หลังอัปเดตต้องบอกเลขเวอร์ชัน: $st", st.contains("v${Proto.VERSION}") && st.contains("v2.54"))
         shot("app_49b_after_update")
     }
 

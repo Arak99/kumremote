@@ -27,6 +27,9 @@ object ClaudeUsage {
         fun json(): JSONObject = JSONObject().put("v", 1).put("s", s ?: JSONObject.NULL).put("sr", sr).put("w", w ?: JSONObject.NULL).put("wr", wr).put("at", at).put("err", err)
     }
 
+    /** v2.56 UA เดียวกับหน้าล็อกอิน (ตัด "; wv" ออก) — คุกกี้ Cloudflare ผูกกับ UA ต้องตรงกัน */
+    fun ua(ctx: android.content.Context): String = clean(try { WebSettings.getDefaultUserAgent(ctx) } catch (e: Exception) { "Mozilla/5.0 (Linux; Android)" })
+    fun clean(u: String) = u.replace("; wv)", ")").replace(Regex(" Version/\\d+(\\.\\d+)*"), "")
     fun loggedIn(): Boolean = (try { CookieManager.getInstance().getCookie(base) } catch (e: Exception) { null })?.contains("sessionKey=") == true
     fun logout() { try { val cm = CookieManager.getInstance(); cm.removeAllCookies(null); cm.flush() } catch (_: Exception) {} }
 
@@ -59,7 +62,7 @@ object ClaudeUsage {
         val now = System.currentTimeMillis() / 1000
         val cookie = try { CookieManager.getInstance().getCookie(base) } catch (e: Exception) { null }
         if (cookie == null || !cookie.contains("sessionKey=")) return R(null, 0, null, 0, now, "login")
-        val ua = try { WebSettings.getDefaultUserAgent(ctx) } catch (e: Exception) { "Mozilla/5.0 (Linux; Android)" }
+        val ua = ua(ctx)
         val st = Store(ctx)
         return try {
             var org = st.claudeOrg

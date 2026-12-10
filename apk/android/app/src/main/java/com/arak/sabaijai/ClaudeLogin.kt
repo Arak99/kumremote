@@ -45,17 +45,56 @@ class ClaudeLogin : Activity() {
             setOnClickListener { finish() }
         })
         root.addView(bar, LinearLayout.LayoutParams(-1, -2))
+        // v2.56 แถบสถานะ: กำลังโหลด xx% / โหลดไม่ขึ้น (แตะ = ลองใหม่) — เดิมหน้าขาวเฉยๆ ไม่รู้ว่าเกิดอะไร
+        stT = TextView(this).apply {
+            setTextColor(Ui.accent); textSize = 13f; typeface = Ui.font(this@ClaudeLogin, 500); setBackgroundColor(Ui.bg)
+            setPadding((14 * d).toInt(), (8 * d).toInt(), (14 * d).toInt(), (8 * d).toInt())
+            setOnClickListener { reload() }
+        }
+        root.addView(stT, LinearLayout.LayoutParams(-1, -2))
         CookieManager.getInstance().setAcceptCookie(true)
         web = WebView(this).apply {
-            settings.javaScriptEnabled = true; settings.domStorageEnabled = true
+            settings.javaScriptEnabled = true; settings.domStorageEnabled = true; settings.databaseEnabled = true
+            settings.loadWithOverviewMode = true; settings.useWideViewPort = true
+            // v2.56 claude.ai (Cloudflare) มักค้างหน้าขาวกับหน้าต่างในแอป ("; wv") → บอกเป็น Chrome มือถือธรรมดา
+            settings.userAgentString = ClaudeUsage.clean(settings.userAgentString)
+            setBackgroundColor(Color.BLACK)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-            webViewClient = WebViewClient(); webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageStarted(v: WebView, url: String, fav: android.graphics.Bitmap?) { loaded = false; Diag.log(this@ClaudeLogin, "claude login: start ${url.take(80)}") }
+                override fun onPageFinished(v: WebView, url: String) {
+                    loaded = true; status(""); Diag.log(this@ClaudeLogin, "claude login: finished ${url.take(80)} · ${v.title?.take(40)}")
+                    // หน้าว่างจริงไหม (ไม่มีตัวหนังสือเลย = Cloudflare/หน้าเว็บค้าง)
+                    h.postDelayed({ if (!done && !isFinishing) v.evaluateJavascript("(document.body&&document.body.innerText||'').trim().length") { n ->
+                        Diag.log(this@ClaudeLogin, "claude login: text=$n title=${v.title?.take(40)}")
+                        if ((n.trim('"').toIntOrNull() ?: 0) < 5) status(L.t("หน้า claude.ai ยังว่างอยู่ — แตะตรงนี้เพื่อโหลดใหม่", "claude.ai is still blank — tap here to reload")) } }, 6000)
+                }
+                override fun onReceivedError(v: WebView, rq: android.webkit.WebResourceRequest, e: android.webkit.WebResourceError) {
+                    if (rq.isForMainFrame) { Diag.log(this@ClaudeLogin, "claude login: error ${e.errorCode} ${e.description}"); status(L.t("โหลด claude.ai ไม่ได้ (${e.description}) — แตะเพื่อลองใหม่", "Couldn't load claude.ai (${e.description}) — tap to retry")) }
+                }
+                override fun onReceivedHttpError(v: WebView, rq: android.webkit.WebResourceRequest, r: android.webkit.WebResourceResponse) {
+                    if (rq.isForMainFrame) Diag.log(this@ClaudeLogin, "claude login: http ${r.statusCode} ${rq.url.toString().take(80)}")
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onProgressChanged(v: WebView, p: Int) { if (!loaded && p < 100) status(L.t("กำลังโหลด claude.ai… $p%", "Loading claude.ai… $p%")) }
+            }
         }
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
-        web.loadUrl(ClaudeUsage.base + "/login")
+        reload()
         h.post(check)
     }
+    private lateinit var stT: TextView
+    private var loaded = false
+    private fun status(s: String) { stT.text = s; stT.visibility = if (s.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE }
+    private fun reload() {
+        loaded = false; status(L.t("กำลังโหลด claude.ai…", "Loading claude.ai…"))
+        web.loadUrl(ClaudeUsage.base + "/login")
+        // 25 วิแล้วยังไม่ขึ้น → บอกตรงๆ + แตะลองใหม่
+        h.postDelayed({ if (!loaded && !done && !isFinishing) { Diag.log(this, "claude login: timeout"); status(L.t("claude.ai ไม่ตอบ — เช็กเน็ต แล้วแตะตรงนี้เพื่อลองใหม่", "claude.ai isn't responding — check the internet, then tap here")) } }, 25000)
+    }
+    internal fun pageTextForTest(cb: (String) -> Unit) = web.evaluateJavascript("(document.title+' | '+(document.body&&document.body.innerText||'').slice(0,200))") { cb(it) }
 
     /** ล็อกอินสำเร็จ (มีคุกกี้ sessionKey) → อ่านตัวเลขทันที แล้วปิดหน้านี้ */
     private val check = object : Runnable {
