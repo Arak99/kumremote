@@ -109,15 +109,65 @@ object ClaudeUsage {
         try { Net.post("${Proto.RELAY}/t/${boardCh(st.topic, "claude")}/pub", "{\"v\":1,\"none\":true}") } catch (e: Exception) { log("clear: $e") }
     }
 
+    /** v2.60 อ่านตัวเลขผ่าน WebView ซ่อน (เปิดหน้า API ของ claude.ai ตรงๆ แล้วอ่านตัวหนังสือในหน้า) — เรียกจากเธรดเบื้องหลัง รอไม่เกิน 35 วิ */
+    fun fetchWeb(ctx: Context): R {
+        val now = System.currentTimeMillis() / 1000
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return R(null, 0, null, 0, now, "blocked")
+        val st = Store(ctx)
+        val done = java.util.concurrent.CountDownLatch(1)
+        var res = R(null, 0, null, 0, now, "blocked")
+        val h = android.os.Handler(android.os.Looper.getMainLooper())
+        var wv: android.webkit.WebView? = null
+        h.post {
+            try {
+                val w = android.webkit.WebView(ctx.applicationContext); wv = w
+                w.settings.javaScriptEnabled = true; w.settings.domStorageEnabled = true; w.settings.userAgentString = ua(ctx)
+                fun finish(r: R) { if (done.count > 0) { res = r; done.countDown() } }
+                w.webViewClient = object : android.webkit.WebViewClient() {
+                    override fun onPageFinished(v: android.webkit.WebView, url: String) {
+                        if (!url.contains("/api/organizations")) return
+                        v.evaluateJavascript("(function(){return document.body?document.body.innerText:''})()") { js ->
+                            val t = try { JSONArray("[$js]").getString(0) } catch (e: Exception) { "" }.trim()
+                            if (!t.startsWith("{") && !t.startsWith("[")) return@evaluateJavascript   // หน้าด่าน Cloudflare → รอหน้าถัดไป
+                            if (!url.contains("/usage")) {
+                                val arr = try { JSONArray(t) } catch (e: Exception) { return@evaluateJavascript finish(R(null, 0, null, 0, now, if (t.contains("permission") || t.contains("auth")) "login" else "web")) }
+                                var org = ""
+                                for (i in 0 until arr.length()) { val o = arr.getJSONObject(i); if (org.isEmpty() || (o.optJSONArray("capabilities")?.toString() ?: "").contains("\"chat\"")) org = o.optString("uuid") }
+                                if (org.isEmpty()) return@evaluateJavascript finish(R(null, 0, null, 0, now, "web"))
+                                st.claudeOrg = org; v.loadUrl("$base/api/organizations/$org/usage")
+                            } else {
+                                val j = try { JSONObject(t) } catch (e: Exception) { return@evaluateJavascript finish(R(null, 0, null, 0, now, "web")) }
+                                if (j.has("error") && !j.has("five_hour")) { st.claudeOrg = ""; return@evaluateJavascript finish(R(null, 0, null, 0, now, "login")) }
+                                val five = j.optJSONObject("five_hour"); val week = j.optJSONObject("seven_day")
+                                if (five == null && week == null) return@evaluateJavascript finish(R(null, 0, null, 0, now, "web"))
+                                proven = true; st.claudeOk = true
+                                finish(R(pct(five), iso(five?.optString("resets_at")), pct(week), iso(week?.optString("resets_at")), now))
+                            }
+                        }
+                    }
+                }
+                val org = st.claudeOrg
+                w.loadUrl(if (org.isEmpty()) "$base/api/organizations" else "$base/api/organizations/$org/usage")
+            } catch (e: Exception) { log("web: $e"); done.countDown() }
+        }
+        try { done.await(35, java.util.concurrent.TimeUnit.SECONDS) } catch (_: InterruptedException) {}
+        h.post { try { wv?.stopLoading(); wv?.destroy() } catch (_: Exception) {} }
+        return res
+    }
+
     /** อ่าน + เก็บ + ส่งไปบอร์ด (เรียกจากเธรดเบื้องหลัง) */
     fun update(ctx: Context): R {
         val st = Store(ctx)
-        val r = fetch(ctx)
-        log("fetch s=${r.s} w=${r.w} err=${r.err}")
+        var r = fetch(ctx)
+        // v2.60 claude.ai กันการอ่านแบบตรง (Cloudflare) → อ่านผ่านเบราว์เซอร์ในแอปแบบซ่อน (ใช้การล็อกอินเดียวกัน ผ่านด่านได้เหมือนเปิดเว็บเอง)
+        var via = "direct"
+        if (r.err == "blocked" || r.err == "web") { val w = fetchWeb(ctx); if (w.err == "" || r.err == "web") { r = w; via = "web" } }
+        log("fetch s=${r.s} w=${r.w} err=${r.err} via=$via")
+        Diag.log(ctx, "claude usage: s=${r.s} w=${r.w} err=${r.err.ifEmpty { "-" }} via=$via linked=${st.topic.isNotEmpty()} on=${st.claudeOn}")
         // อ่านไม่ได้ชั่วคราว (เน็ต/โดนกัน) → เก็บตัวเลขเดิมไว้ บอร์ดจะบอกเองว่าข้อมูลเก่า
         if (r.err == "" ) st.claudeLast = r.json().toString()
         st.claudeErr = r.err; st.claudeTry = System.currentTimeMillis()
-        if (st.claudeOn && st.topic.isNotEmpty() && (r.err == "" || r.err == "login" || r.err == "web")) {
+        if (st.claudeOn && st.topic.isNotEmpty() && (r.err == "" || r.err == "login" || r.err == "web" || (r.err == "blocked" && st.claudeLast.isNotEmpty()))) {
             val body = if (r.err == "") r.json() else (try { JSONObject(st.claudeLast) } catch (e: Exception) { JSONObject().put("v", 1) }).put("err", r.err)
             try { val (code, _) = Net.post("${Proto.RELAY}/t/${boardCh(st.topic, "claude")}/pub", body.toString()); if (code in 200..299) st.claudeSent = System.currentTimeMillis() } catch (e: Exception) { log("send: $e") }
         }
