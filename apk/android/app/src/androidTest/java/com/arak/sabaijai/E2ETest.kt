@@ -9,6 +9,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.FixMethodOrder
+import org.junit.Rule
+import org.junit.rules.TestRule
+import org.junit.runner.Description
+import org.junit.runners.model.Statement
 import org.junit.Test
 import org.junit.runners.MethodSorters
 
@@ -16,6 +20,21 @@ import org.junit.runners.MethodSorters
 // คอมร้านปลอม (apk/android/fake_pc.mjs บนเครื่องทดสอบ ตอบ 🎵 ทางตัวกลางจริง)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class E2ETest {
+    /** v2.54: ข้อที่ใช้ Gemini จริง — กุญแจฟรีได้แค่ ~5 ครั้ง/นาที (ตอบ 429) → ตกแล้วรอ 65 วิ ลองใหม่ (สูงสุด 2 ครั้ง) · ข้ออื่นไม่ลองซ้ำ */
+    @get:Rule val geminiRetry = TestRule { base: Statement, d: Description ->
+        object : Statement() {
+            override fun evaluate() {
+                val gem = Regex("^(b_|e3_|e4_|e4b_|e4e_|g_|h1_|h2_|h3_)").containsMatchIn(d.methodName ?: "")
+                var tries = 0
+                while (true) {
+                    try { base.evaluate(); return } catch (e: Throwable) {
+                        if (!gem || tries >= 2) throw e
+                        tries++; android.util.Log.w("SBJ_E2E", "retry ${d.methodName} ($tries) after: ${e.message}"); Thread.sleep(65000)
+                    }
+                }
+            }
+        }
+    }
     private val ins get() = InstrumentationRegistry.getInstrumentation()
     private val ctx: Context get() = ins.targetContext
     private val topic: String get() = InstrumentationRegistry.getArguments().getString("topic") ?: ""
