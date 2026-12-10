@@ -573,7 +573,7 @@ class E2ETest {
         val cmd = pcmFile("wake_cmd_16k.pcm"); val not = pcmFile("wake_not_16k.pcm"); val only = pcmFile("wake_only_16k.pcm"); val mus = pcmFile("wake_cmd_music_16k.pcm")
         assertNotNull("ไม่มีไฟล์เสียงทดสอบ", cmd)
         val r1 = wakeOn(cmd!!)
-        assertTrue("\"สบายใจ ให้คอมหลับ\" ต้องเรียกติด และได้คำสั่งต่อท้าย: [$r1] (ได้ยิน ${Wake.lastText})", r1 != null && r1.contains("คอม"))
+        assertTrue("\"สบายใจ ให้คอมหลับ\" ต้องเรียกติด และได้คำสั่งต่อท้าย: [$r1] (ได้ยิน ${Wake.lastText})", r1 != null && r1.contains("หลับ"))
         val r2 = wakeOn(only!!)
         assertTrue("\"สบายใจ\" เฉยๆ ต้องเรียกติด: ได้ยิน ${Wake.lastText}", r2 != null)
         val r3 = wakeOn(not!!, 8)

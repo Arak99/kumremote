@@ -80,9 +80,10 @@ object Wake {
     // v2.61 ต้องขึ้นต้นช่วงพูดด้วยคำเรียก (หลังเงียบ) — "สบายใจ" กลางประโยค ("ทำให้ลูกค้าสบายใจ", "ไม่สบายใจ") ไม่นับ
     //   ยอมคำนำ เฮ้/นี่/เอ่อ และเสียงที่ตัวฟังถอดเพี้ยนบ่อย (บายใจ/วายใจ/สลายใจ) — ทดสอบ 80 ประโยค: เรียกติด 54/56 เรียกผิดกลางประโยค 7/24 → 0 หลังใช้กฎนี้
     // คำว่า "สบายใจ" ที่ตัวฟังอาจได้ยินเพี้ยน · ต้องอยู่ต้นช่วงพูด (มีคำนำสั้นๆ ได้) หรือท้ายสุดของประโยค
-    private val wakeCore = Regex("(สบายใจ|สะบายใจ|ซบายใจ|ส[ปวรล]ายใจ|สายใจ|สราใจ|บายใจ|วายใจ|ลายใจ|ไลน์ใจ)")
-    private val badBefore = Regex("(ไม่|ห|ให้|ตาม|ก็|ว่า|จะ|ได้|ความ|อย่าง|น่า)$")   // "ไม่สบายใจ" "ให้สบายใจ" = ไม่ได้เรียก
-    private val badAfter = Regex("^(ได้|จัง|ขึ้น|มาก|ดี|แล้ว|เลย|กว่า)")            // "สบายใจได้เลย" = ไม่ได้เรียก
+    private val wakeCore = Regex("(สบายใจ|สะบายใจ|ซบายใจ|ส[ปวรล]ายใจ|สายใจ|สราใจ|บายใจ|วายใจ|ลายใจ|ไลน์ใจ|ฝ่ายใจ)")
+    private val badBefore = Regex("(ไม่|ห|ให้|ตาม|ก็|ว่า|จะ|ได้|ความ|อย่าง|น่า|แบบ|ไป|อยู่|ที่|คน|แล้ว)$")   // "ไม่สบายใจ" "ให้สบายใจ" = ไม่ได้เรียก
+    private val badAfter = Regex("^(ได้|จัง|มาก|ดี|แล้ว|เลย|กว่า)")            // "สบายใจได้เลย" = ไม่ได้เรียก
+    private val marks = Regex("[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]")   // นับแต่ตัวอักษรหลัก ไม่นับสระบน/ล่าง วรรณยุกต์
     private val tailOk = Regex("(ครับ|ค่ะ|คะ|หน่อย|นะ)?")
 
     /** เปิดตัวฟัง → true = พร้อม · false = ดู lastError */
@@ -142,9 +143,9 @@ object Wake {
     fun match(tx: String): String? {
         val t = tx.replace(" ", "")
         val m = wakeCore.find(t)
-        if (m != null && m.range.first <= 9) {
+        if (m != null && m.range.first <= 12) {
             val b = t.substring(0, m.range.first)
-            if ((b.length <= 5 || b.startsWith("ช่วย")) && !b.contains("ไม่") && !badBefore.containsMatchIn(b) && !badAfter.containsMatchIn(t.substring(m.range.last + 1)))
+            if ((b.replace(marks, "").length <= 5 || b.startsWith("ช่วย")) && !b.contains("ไม่") && !badBefore.containsMatchIn(b) && !badAfter.containsMatchIn(t.substring(m.range.last + 1)))
                 return t.substring(m.range.last + 1)
         }
         val x = wakeCore.findAll(t).lastOrNull() ?: return null
