@@ -95,9 +95,23 @@ object PcHub {
     var musSt = ""; var lastNote = ""; var lastNoteBad = false
     var shot: Triple<String, Long, String>? = null           // (id, เวลา, base64 jpeg)
     var shotState = ""                                        // ""|asking|slow|noreply|fail|err:<เหตุผล>
-    var scrWait = ""                                          // "" | asking | noreply | sendfail
-    var musWait = false
-    var pending: String? = null; private var pendingAt = 0L
+    var scrWait = ""                                          // "" | asking (ถามสถานะ) | setting (สั่งเปิด/ปิด) | noreply | sendfail
+    var scrWant = ""; var scrFailAt = 0L                     // v2.61 จอที่สั่ง (on|off) · เวลาที่ล้มเหลว (โชว์ "ไม่ตอบ" 6 วิ)
+    var musWait = false; var musWhat = ""; var musQ = ""; var pcPlaying = false; var pcPlayKnown = false
+    var pending: String? = null; private var pendingAt = 0L; private var pendingQuiet = false
+    var failCmd = ""; var failAt = 0L                          // v2.61 คำสั่งที่คอมไม่ตอบล่าสุด (ปุ่มโชว์ "ไม่ตอบ — แตะลองใหม่" 6 วิ)
+    var cancelAt = 0L                                          // v2.61 กดยกเลิกแล้ว รอคอมยืนยัน (กดซ้ำไม่ได้)
+    var sdWant = -1; var sdWantAt = 0L                         // v2.61 หลับเองเมื่อเสร็จ: ค่าที่เพิ่งเลือก (0 = ไม่ต้อง) รอคอมยืนยัน
+    var lastNoteWait = false
+    fun failNow(cmd: String) = failCmd == cmd && System.currentTimeMillis() - failAt < 6000
+    fun scrFailNow() = (scrWait == "noreply" || scrWait == "sendfail") && System.currentTimeMillis() - scrFailAt < 6000
+    fun cancelling() = System.currentTimeMillis() - cancelAt < 20000
+    /** หลับเองเมื่อเสร็จ: กี่นาที (0 = ไม่ได้ตั้ง) จากที่คอมบอกจริง · -1 = ไม่รู้ */
+    fun sdMinutes(): Int {
+        val sd = pendNow().sd ?: return 0
+        if (sd.off) return 0
+        return Regex("(\\d+)\\s*นาที").find(sd.text)?.groupValues?.get(1)?.toIntOrNull() ?: -1
+    }
 
     private val h = Handler(Looper.getMainLooper())
     private val listeners = LinkedHashSet<() -> Unit>()
@@ -201,25 +215,45 @@ object PcHub {
         Regex("^🎨 ตัวละครบนจอตัวปลุก: (\\S+)").find(bt)?.let { Store(app).boardChar = it.groupValues[1] }
         val p = pending
         if (live && p != null) {
-            if ((c.kind == "ack" && c.cmd == p) || (p == "status" && c.kind == "status") || (p == "wake" && (c.state == "on" || c.state == "waking"))) {
-                pending = null
-                note(if (c.kind == "status") L.t("อัปเดตสถานะแล้ว", "Status updated") else if (c.cmd == "screen") L.t("ตั้งค่าจอแล้ว ✓", "Board screen set ✓") else L.t("ได้รับคำสั่งแล้ว ✓", "Command received ✓"), false)
+            if ((c.kind == "ack" && c.cmd == p) || (p == "status" && c.kind == "status") || (p == "wake" && (c.state == "on" || c.state == "waking")) || (p == "cancel" && bt.startsWith("↩️"))) {
+                pending = null; failCmd = ""
+                if (!pendingQuiet) note(when {
+                    c.kind == "status" -> L.t("อัปเดตสถานะแล้ว", "Status updated")
+                    c.cmd == "screen" -> L.t("บอร์ดตั้งค่าจอแล้ว ✓", "Board screen set ✓")
+                    p == "wake" -> L.t("ตัวปลุกรับคำสั่งแล้ว กำลังปลุกคอม", "The wake board got it, waking the PC")
+                    p == "sleep" -> L.t("คอมรับคำสั่งแล้ว กำลังหลับ ✓", "The PC got it and is going to sleep ✓")
+                    p == "cancel" -> L.t("คอมยกเลิกแล้ว ✓ เปิดอยู่ตามปกติ", "Cancelled by the PC ✓ It stays on")
+                    else -> L.t("คอมรับคำสั่งแล้ว ✓", "The PC got it ✓")
+                }, false)
             }
         }
+        if (live && bt.startsWith("↩️")) cancelAt = 0
+        if (live && bt.startsWith("🌙")) { sdWantAt = 0 }
     }
     private fun pcHandle(bt: String, t: Long, live: Boolean) {
         Regex("^(🔆|🌑|🔅)\\s*จอคอม").find(bt)?.let { m ->
             if (t >= (pcScr?.second ?: 0)) {
                 val back = Regex("ติดกลับ|ไม่ยอมดับ|มีคนใช้").containsMatchIn(bt)
                 pcScr = Triple(if (m.groupValues[1] == "🔆") "on" else if (m.groupValues[1] == "🌑") "off" else "dim", t, back)
-                if (live) { scrWait = ""; if (back) note(if (bt.contains("มีคนใช้")) L.t("มีคนใช้คอมอยู่ จอเลยติด", "Someone is using the PC, so the screen is on") else L.t("จอคอมติดกลับหลังดับ — น่าจะมีคนใช้คอมอยู่", "The PC screen came back on — someone is probably using it"), true) }
+                if (live) { scrWait = ""; scrWant = ""; if (back) note(if (bt.contains("มีคนใช้")) L.t("มีคนใช้คอมอยู่ จอเลยติด", "Someone is using the PC, so the screen is on") else L.t("จอคอมติดกลับหลังดับ — น่าจะมีคนใช้คอมอยู่", "The PC screen came back on — someone is probably using it"), true) }
             }
         }
         if (Regex("^🖥️?⚠").containsMatchIn(bt) && live) {
-            scrWait = ""; musWait = false; if (shotState == "asking" || shotState == "slow") shotState = "err:" + firstLine(bt.replace(Regex("^🖥️?⚠️?\\s*\\S+\\s*"), ""))
+            if (scrWait == "setting" || scrWait == "asking") { scrWait = "noreply"; scrFailAt = System.currentTimeMillis() }; scrWant = ""; musWait = false; if (shotState == "asking" || shotState == "slow") shotState = "err:" + firstLine(bt.replace(Regex("^🖥️?⚠️?\\s*\\S+\\s*"), ""))
             musSt = L.t("ทำไม่ได้", "Couldn't do it"); note(firstLine(bt.replace(Regex("^🖥️?⚠️?\\s*\\S+\\s*"), "")), true)
         }
-        if (bt.startsWith("🎵") && live) { musWait = false; musSt = firstLine(bt.removePrefix("🎵").trim()) }
+        if (bt.startsWith("🎵") && live) {
+            if (musWait) {
+                when (musWhat) {
+                    "play" -> { pcPlaying = true; try { val st = Store(app); st.nowTitle = musQ; st.nowWhere = "pc"; st.nowApp = "" } catch (_: Exception) {} }
+                    "next" -> pcPlaying = true
+                    "pause" -> pcPlaying = !pcPlaying
+                    "stop" -> pcPlaying = false
+                }
+            }
+            if (musWait) pcPlayKnown = true
+            musWait = false; musSt = firstLine(bt.removePrefix("🎵").trim())
+        }
         Regex("^📸\\s*(\\S+)\\s+(\\d+)").find(bt)?.let { if (live && now() - t < 120 && !bt.startsWith("📸⚠")) shotFetch(it.groupValues[1], it.groupValues[2].toInt(), t) }
         if (bt.startsWith("📸⚠") && live) shotState = "err:" + firstLine(bt.replace(Regex("^📸⚠️?\\s*"), ""))
     }
@@ -238,7 +272,7 @@ object PcHub {
             changed()
         }.start()
     }
-    fun note(s: String, bad: Boolean) { lastNote = s; lastNoteBad = bad; changed() }
+    fun note(s: String, bad: Boolean, wait: Boolean = false) { lastNote = s; lastNoteBad = bad; lastNoteWait = wait; changed() }
 
     // ---------- เชื่อมต่อ ----------
     private val http = OkHttpClient.Builder().pingInterval(30, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).build()
@@ -317,7 +351,10 @@ object PcHub {
 
     // ---------- ส่งคำสั่ง ----------
     /** ส่งข้อความไปช่องคอมร้าน (เธรดเบื้องหลัง) → true ถ้าส่งถึงตัวกลาง */
-    fun pub(body: String): Boolean = try { Net.post("${Proto.RELAY}/t/$linkedTopic/pub", body, 10000).first in 200..299 } catch (e: Exception) { false }
+    fun pub(body: String): Boolean = try { Net.post("${Proto.RELAY}/t/${pubOverride.ifEmpty { linkedTopic }}/pub", body, 10000).first in 200..299 } catch (e: Exception) { false }
+    /** ใช้ในชุดทดสอบเท่านั้น: ส่งคำสั่งจอไปช่องที่ไม่มีคอมฟัง (จำลองคอมไม่ตอบ) */
+    @Volatile private var pubOverride = ""
+    fun pcScreenOn(tp: String) { pubOverride = tp; if (tp.isNotEmpty()) pcScreen("off") }
     private val WAIT = mapOf(
         "wake" to Pair("ส่งคำสั่งปลุกแล้ว รอสักครู่|Wake sent, please wait", "ส่งคำสั่งปลุกไปแล้ว แต่ตัวปลุกยังไม่ตอบ — คอมอาจกำลังตื่นอยู่ รอสัก 1 นาที|Wake sent but the wake board hasn't answered — give it a minute"),
         "sleep" to Pair("สั่งสลีปแล้ว|Sleep sent", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
@@ -327,17 +364,30 @@ object PcHub {
         "cancel" to Pair("กำลังยกเลิก|Cancelling", "คอมไม่ตอบ — คอมอาจหลับหรือปิดไปแล้ว|No answer — the PC may be asleep or off"),
         "screen" to Pair("กำลังตั้งค่าจอ|Setting the board screen", "ตัวปลุกไม่ตอบ — เช็คว่าบอร์ดมีไฟและต่อ WiFi อยู่|The wake board didn't answer — check its power and Wi-Fi"))
     private fun wt(k: String, i: Int): String { val p = WAIT[k] ?: return ""; val s = (if (i == 0) p.first else p.second).split("|"); return L.t(s[0], s[1]) }
+    /** v2.61 ตั้ง pending ทันทีที่กด (ก่อนส่ง) → ปุ่มขึ้น "กำลัง…" ทันที กดซ้ำไม่ได้ · ไม่ตอบ = ปุ่มขึ้น "ไม่ตอบ — แตะลองใหม่" */
     fun send(cmd: String, quiet: Boolean = false, body: String = cmd) {
         if (linkedTopic.isEmpty()) return
-        if (!quiet) note(wt(cmd, 0), false)
+        val at = System.currentTimeMillis()
+        pending = cmd; pendingAt = at; pendingQuiet = quiet; if (failCmd == cmd) failCmd = ""
+        if (!quiet) note(wt(cmd, 0), false, true) else changed()
         Thread {
-            if (!pub(body)) { online = false; note(L.t("ส่งไม่ได้ — เช็คเน็ตมือถือแล้วลองใหม่", "Couldn't send — check the internet and try again"), true); return@Thread }
-            online = true; pending = cmd; val at = System.currentTimeMillis(); pendingAt = at
+            if (!pub(body)) {
+                h.post {
+                    online = false; if (pending == cmd && pendingAt == at) pending = null
+                    if (!quiet) { failCmd = cmd; failAt = System.currentTimeMillis() }
+                    if (cmd == "cancel") cancelAt = 0
+                    note(L.t("ส่งไม่ได้ — เช็กเน็ตมือถือแล้วลองใหม่", "Couldn't send — check the internet and try again"), true)
+                }
+                return@Thread
+            }
+            online = true
             h.postDelayed({
                 if (pending == cmd && pendingAt == at) {
                     pending = null
+                    if (!quiet) { failCmd = cmd; failAt = System.currentTimeMillis() }
+                    if (cmd == "cancel") cancelAt = 0
                     if (cmd == "status" || cmd == "wake") { boardDown = true; boardDownAt = now(); state = "noboard"; Thread { pub("busy") }.start() }
-                    note(wt(cmd, 1), true)
+                    if (!quiet || cmd == "status") note(wt(cmd, 1), true) else changed()
                 }
             }, if (cmd == "wake") 20000 else 14000)
             changed()
@@ -351,14 +401,40 @@ object PcHub {
     }
     fun askBusy() { busyAsked = System.currentTimeMillis(); Thread { pub("busy") }.start() }
     /** ส่งเฉยๆ ไม่รอคำตอบ (ตั้งค่าบอร์ด / sleepdone ฯลฯ) */
-    fun postRaw(body: String, okMsg: String? = null) { Thread { if (pub(body)) { if (okMsg != null) note(okMsg, false) } else note(L.t("ส่งไม่ได้ — เช็คเน็ตมือถือแล้วลองใหม่", "Couldn't send — check the internet and try again"), true) }.start() }
-    fun cancelPending(okMsg: String) { send("cancel", true, "cancel"); note("$okMsg " + L.t("(รอคอมยืนยัน)", "(waiting for the PC)"), false) }
+    fun postRaw(body: String, okMsg: String? = null, onFail: (() -> Unit)? = null) { Thread { if (pub(body)) { if (okMsg != null) note(okMsg, false) } else { note(L.t("ส่งไม่ได้ — เช็กเน็ตมือถือแล้วลองใหม่", "Couldn't send — check the internet and try again"), true); if (onFail != null) h.post(onFail) } }.start() }
+    /** ยกเลิกที่ค้าง: แถบขึ้น "กำลังยกเลิก" ทันที กดซ้ำไม่ได้ จนคอมยืนยัน (↩️) หรือหมดเวลา */
+    fun cancelPending(okMsg: String) { if (cancelling()) return; cancelAt = System.currentTimeMillis(); send("cancel", true, "cancel"); note(L.t("กำลังยกเลิก รอคอมยืนยัน", "Cancelling, waiting for the PC"), false, true) }
+    /** v2.61 หลับเองเมื่อเสร็จ: 0 = ไม่ต้อง (sleepdone off — ไม่ยกเลิกการปิดคอมที่ค้างอยู่) · N = นาที */
+    fun setSleepDone(min: Int) {
+        if (min == 0 && pendNow().sd == null) { note(L.t("ไม่ได้ตั้งไว้อยู่แล้ว — คอมไม่หลับเอง", "Already off — the PC won't sleep by itself"), false); return }
+        sdWant = min; sdWantAt = System.currentTimeMillis()
+        note(if (min == 0) L.t("กำลังสั่งยกเลิก รอคอมยืนยัน", "Turning it off, waiting for the PC") else L.t("กำลังตั้ง $min นาที รอคอมยืนยัน", "Setting $min min, waiting for the PC"), false, true)
+        Thread {
+            val ok = pub(if (min == 0) "sleepdone off" else "sleepdone busy $min")
+            h.post { if (!ok) { sdWantAt = 0; note(L.t("ส่งไม่ได้ — เช็กเน็ตมือถือแล้วลองใหม่", "Couldn't send — check the internet and try again"), true) } }
+        }.start()
+        h.postDelayed({ if (sdWant == min && sdWantAt > 0 && System.currentTimeMillis() - sdWantAt >= 14000) { sdWantAt = 0; note(L.t("ส่งแล้ว แต่คอมยังไม่ยืนยัน — ดูค่า \"ตอนนี้\" อีกครั้งในอีกสักครู่", "Sent, but the PC hasn't confirmed yet — check \"Now\" again shortly"), true) } }, 14500)
+    }
+    fun sdWaiting() = sdWantAt > 0 && System.currentTimeMillis() - sdWantAt < 15000
     /** ทุกนาที: ข้อมูลเก่า → ถามใหม่ · ตัวปลุกไม่ตอบ → ถามทุก 30 วิ */
     fun tick() { if (linkedTopic.isEmpty() || !running) return; if (stale()) askStatus() else if (boardDown && System.currentTimeMillis() - lastStatusAsk > 30000) askStatus(true) }
 
-    fun pcScrAsk() { scrWait = "asking"; changed(); h.postDelayed({ if (scrWait == "asking") { scrWait = "noreply"; changed() } }, 15000); Thread { if (!pub("pcscreen")) { scrWait = "sendfail"; changed() } }.start() }
-    fun pcScreen(v: String) { scrWait = "asking"; changed(); h.postDelayed({ if (scrWait == "asking") { scrWait = "noreply"; changed() } }, 15000); Thread { if (!pub("pcscreen $v")) { scrWait = "sendfail"; changed() } }.start() }
+    private var scrGen = 0
+    fun pcScrAsk() {
+        if (scrWait == "setting" || scrWait == "asking") return
+        val g = ++scrGen; scrWait = "asking"; changed()
+        h.postDelayed({ if (g == scrGen && scrWait == "asking") { scrWait = ""; changed() } }, 15000)   // ถามเฉยๆ ไม่ตอบ = ไม่รู้ (ไม่ขึ้นแดง)
+        Thread { if (!pub("pcscreen")) h.post { if (g == scrGen) { scrWait = ""; changed() } } }.start()
+    }
+    /** สั่งเปิด/ปิดจอคอม: ปุ่มขึ้น "กำลังปิดจอ/กำลังเปิดจอ" ทันที จนคอมตอบ 🔆/🌑 · ไม่ตอบ 15 วิ = "คอมไม่ตอบ — แตะลองใหม่" */
+    fun pcScreen(v: String) {
+        val g = ++scrGen; scrWait = "setting"; scrWant = v; changed()
+        h.postDelayed({ if (g == scrGen && scrWait == "setting") { scrWait = "noreply"; scrFailAt = System.currentTimeMillis(); scrWant = ""; note(L.t("คอมไม่ตอบ — จอคอมยังไม่เปลี่ยน แตะลองใหม่", "The PC didn't answer — the screen didn't change, tap to retry"), true) } }, 15000)
+        Thread { if (!pub("pcscreen $v")) h.post { if (g == scrGen) { scrWait = "sendfail"; scrFailAt = System.currentTimeMillis(); scrWant = ""; note(L.t("ส่งไม่ได้ — เช็กเน็ตมือถือแล้วลองใหม่", "Couldn't send — check the internet and try again"), true) } } }.start()
+    }
+    fun shotWaiting() = shotState == "asking" || shotState == "slow"
     fun pcShot() {
+        if (shotWaiting()) return
         shotState = "asking"; changed()
         val at = System.currentTimeMillis()
         h.postDelayed({ if (shotState == "asking") { shotState = "slow"; changed() } }, 20000)
@@ -366,9 +442,10 @@ object PcHub {
         Thread { if (!pub("pcshot")) { shotState = "sendfail"; changed() } }.start()
     }
     fun pcMusic(what: String, q: String = "") {
-        musWait = true; musSt = if (what == "play") L.t("กำลังสั่งคอมเปิด \"$q\"…", "Asking the PC to play \"$q\"…") else L.t("กำลังสั่งคอม", "Asking the PC"); changed()
-        h.postDelayed({ if (musWait) { musWait = false; musSt = L.t("คอมไม่ตอบ", "The PC didn't answer"); changed() } }, 20000)
-        Thread { if (!pub("music " + if (what == "play") "play $q" else what)) { musWait = false; musSt = L.t("ส่งไม่ได้ — เช็คเน็ต", "Couldn't send — check the internet"); changed() } }.start()
+        if (musWait) return
+        musWait = true; musWhat = what; musQ = q; musSt = if (what == "play") L.t("กำลังสั่งคอมเปิด \"$q\"…", "Asking the PC to play \"$q\"…") else L.t("กำลังสั่งคอม", "Asking the PC"); changed()
+        h.postDelayed({ if (musWait && musWhat == what) { musWait = false; failCmd = "mus:$what"; failAt = System.currentTimeMillis(); musSt = L.t("คอมไม่ตอบ — คอมอาจหลับอยู่ แตะลองใหม่", "The PC didn't answer — it may be asleep, tap to retry"); changed() } }, if (what == "play") 45000 else 20000)
+        Thread { if (!pub("music " + if (what == "play") "play $q" else what)) h.post { musWait = false; failCmd = "mus:$what"; failAt = System.currentTimeMillis(); musSt = L.t("ส่งไม่ได้ — เช็กเน็ตมือถือ", "Couldn't send — check the internet"); changed() } }.start()
     }
 
     // ---------- ประวัติ 7 วัน (ในมือถือ) ----------

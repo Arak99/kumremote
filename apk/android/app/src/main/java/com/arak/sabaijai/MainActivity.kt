@@ -307,16 +307,16 @@ class MainActivity : Activity() {
         ctlBox = row().apply {
             setPadding(0, dp(8), 0, 0)
             fun gap() = View(this@MainActivity).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) }
-            addView(icBtn("voldown", t("เสียงเบาลง", "Volume down"), 44) { exec(Cmd("quieter"), false) }); addView(gap())
-            prevBtn = icBtn("prev", t("เพลงก่อนหน้า", "Previous song"), 44) { exec(Cmd("prev"), false) }; addView(prevBtn); addView(gap())
+            addView(icBtn("voldown", t("เสียงเบาลง", "Volume down"), 44) { musCtl("quieter") }); addView(gap())
+            prevBtn = icBtn("prev", t("เพลงก่อนหน้า", "Previous song"), 44) { musCtl("prev") }; addView(prevBtn); addView(gap())
             ppBtn = android.widget.FrameLayout(this@MainActivity).apply {
                 background = rounded(Ui.ink, 24); isClickable = true; contentDescription = t("หยุด / เล่นต่อ", "Pause / play")
                 ppIc = Ic(this@MainActivity, "play", Ui.card, 2.4f); addView(ppIc, android.widget.FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
-                setOnClickListener { exec(Cmd(if (store.nowWhere != "pc" && (Music.playing() || (!inApp() && Player.playing(this@MainActivity)))) "pause" else "resume"), false) }
+                setOnClickListener { musCtl(if (store.nowWhere == "pc") "pause" else if (Music.playing() || (!inApp() && Player.playing(this@MainActivity))) "pause" else "resume") }
             }
             addView(ppBtn, wrap(48, 48)); addView(gap())
-            addView(icBtn("next", t("เพลงต่อไป", "Next song"), 44) { exec(Cmd("next"), false) }); addView(gap())
-            addView(icBtn("volup", t("เสียงดังขึ้น", "Volume up"), 44) { exec(Cmd("louder"), false) })
+            addView(icBtn("next", t("เพลงต่อไป", "Next song"), 44) { musCtl("next") }); addView(gap())
+            addView(icBtn("volup", t("เสียงดังขึ้น", "Volume up"), 44) { musCtl("louder") })
         }
         mc.addView(ctlBox)
         mc.addView(row().apply {
@@ -336,6 +336,21 @@ class MainActivity : Activity() {
             addView(posT); addView(seek, flex()); addView(durT)
         })
         root.addView(mc)
+    }
+    /** v2.61 ปุ่มการ์ดเพลง: ไม่มีเพลง = บอกวิธีเปิดเพลง · เพลงที่คอม = สั่งผ่านสถานะคอมร้าน (ปุ่มขึ้นกำลังสั่ง/ไม่ตอบ) · กันกดรัว */
+    private var lastMusTap = 0L
+    private fun musCtl(what: String) {
+        val n = System.currentTimeMillis(); if (n - lastMusTap < 450) return; lastMusTap = n
+        if (store.nowTitle.isEmpty() && !Music.active()) { Toast.makeText(this, t("ยังไม่มีเพลง — แตะไมค์แล้วพูด “เปิดเพลง…” หรือพิมพ์ชื่อเพลง", "Nothing playing — tap the mic and say “play …” or type a song"), Toast.LENGTH_SHORT).show(); return }
+        if (store.nowWhere == "pc") {
+            if (what == "prev") { Toast.makeText(this, t("คอมร้านย้อนเพลงไม่ได้ — ทำได้: หยุด ต่อไป ดังขึ้น เบาลง", "The PC can't go back a song"), Toast.LENGTH_SHORT).show(); return }
+            if (store.topic.isEmpty()) { exec(Cmd(what), false); return }
+            val st = PcHub.state
+            if (!PcHub.stale() && (st == "off" || st == "sleeping")) { Toast.makeText(this, t("คอมหลับอยู่ — ปลุกคอมก่อน", "The PC is asleep — wake it first"), Toast.LENGTH_SHORT).show(); return }
+            if (PcHub.musWait) { Toast.makeText(this, t("กำลังสั่งคอมอยู่ รอสักครู่", "Still waiting for the PC"), Toast.LENGTH_SHORT).show(); return }
+            PcHub.pcMusic(when (what) { "quieter" -> "down"; "louder" -> "up"; "resume" -> "pause"; else -> what }); refreshNow(); return
+        }
+        exec(Cmd(what), false)
     }
     /** ข้อความผู้ช่วยยาวเกินช่อง → แตะอ่านเต็ม */
     private fun fullText() {
@@ -453,7 +468,11 @@ class MainActivity : Activity() {
     internal fun put(v: TextView, s: String) { if (v.text.toString() != s) v.text = s }
 
     /** โชว์สถานะบนการ์ดผู้ช่วย */
-    private fun show(title: String, detail: String, err: Boolean = false) { stTitle = title; stDetail = detail; stErr = err; stIdle = false; paint() }
+    private fun show(title: String, detail: String, err: Boolean = false) {
+        stTitle = title; stDetail = detail; stErr = err; stIdle = false; paint()
+        // v2.61 อยู่หน้าอื่น (ตั้งค่า/บอร์ด/คอมร้าน) การ์ดผู้ช่วยมองไม่เห็น → บอกเป็นข้อความลอยแทน (ไม่เงียบ)
+        if (visible && store.tab != "home") Toast.makeText(this, title + if (detail.isNotEmpty()) "\n" + detail.take(120) else "", if (err) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
+    }
     private fun idleText() {
         stIdle = true
         stTitle = t("แตะเพื่อคุยกับผู้ช่วย", "Tap to talk to the assistant")
@@ -465,9 +484,17 @@ class MainActivity : Activity() {
         put(statusT, stTitle); put(detailT, stDetail)
         val tc = if (stErr) Ui.danger else Ui.ink
         if (statusT.currentTextColor != tc) statusT.setTextColor(tc)
-        micBtn.live = listening; micBtn.busy = busy && !listening
+        val vs = VoiceService.state
+        micBtn.mode = when {
+            wantListen -> "send"                                   // สั่งสั้นๆ: แตะ = ส่งที่พูดไปเลย (ไม่ใช่ X แดง)
+            VoiceService.talking() && vs == "thinking" -> "think"
+            VoiceService.talking() && vs == "speaking" -> "speak"
+            listening -> "stop"                                    // คุยกับผู้ช่วยอยู่: แตะ = จบ
+            busy -> "think"
+            else -> "idle"
+        }
         bars.on = listening
-        micBtn.contentDescription = if (listening) t("หยุดฟัง", "Stop listening") else t("แตะแล้วพูดสั่ง", "Tap and speak")
+        micBtn.contentDescription = when (micBtn.mode) { "send" -> t("ส่งที่พูด", "Send what I said"); "stop", "speak" -> t("จบการคุย", "End the talk"); "think" -> t("กำลังคิด", "Thinking"); else -> t("แตะแล้วพูดสั่ง", "Tap and speak") }
     }
     private fun refreshRows() { paint() }
     private fun refreshVer() {
@@ -478,7 +505,8 @@ class MainActivity : Activity() {
         val on = nv != null
         verT.setTextColor(if (on) Ui.accentInk else Ui.sub)
         verT.typeface = Ui.font(this, if (on) 500 else 400)
-        verT.background = if (on) rounded(Ui.accent, 99) else rounded(Color.TRANSPARENT, 99, Ui.line)
+        verT.background = if (on) rounded(Ui.accent, 99) else null   // ไม่มีรุ่นใหม่ = ตัวหนังสือเฉยๆ (ไม่ทำหน้าเหมือนปุ่ม)
+        verT.isClickable = on
         verT.contentDescription = if (on) t("อัปเดตแอปเป็นเวอร์ชัน $nv", "Update the app to version $nv") else t("เวอร์ชัน ${Proto.VERSION}", "Version ${Proto.VERSION}")
         if (::updRowT.isInitialized) put(updRowT, if (on) t("มีเวอร์ชันใหม่ v$nv — แตะเพื่ออัปเดต", "New version v$nv — tap to update") else t("เช็กอัปเดต", "Check for updates"))
     }
@@ -494,8 +522,13 @@ class MainActivity : Activity() {
         val playing = if (mine) Music.playing() else !pc && Player.playing(this)
         val artist = if (mine) Music.artist() else ""
         put(nowT, if (title.isEmpty()) t("ยังไม่มีเพลงเล่น", "Nothing playing") else title + if (artist.isNotEmpty()) " — $artist" else "")
+        val pst = PcHub.state; val pcAsleep = pc && !PcHub.stale() && (pst == "off" || pst == "sleeping")
         val where = when {
             title.isEmpty() -> ""
+            pc && pcAsleep -> t("ที่คอม · คอมหลับอยู่", "On the PC · PC asleep")
+            pc && PcHub.musWait -> t("ที่คอม · กำลังสั่งคอม", "On the PC · sending")
+            pc && PcHub.failCmd.startsWith("mus:") && PcHub.failNow(PcHub.failCmd) -> t("ที่คอม · คอมไม่ตอบ", "On the PC · no answer")
+            pc && PcHub.pcPlayKnown -> t("ที่คอม", "On the PC") + " · " + (if (PcHub.pcPlaying) t("กำลังเล่น", "playing") else t("หยุดอยู่", "paused"))
             pc -> t("เล่นที่คอม", "On the PC")
             mine -> t("ในมือถือ", "On the phone") + " · " + (if (Music.buffering()) t("กำลังโหลด", "loading") else if (playing) t("กำลังเล่น", "playing") else t("หยุดอยู่", "paused"))
             else -> t("ในมือถือ", "On the phone") + " · " + store.nowApp.ifEmpty { "YouTube Music" }
@@ -503,11 +536,12 @@ class MainActivity : Activity() {
         put(nowSub, if (where.isEmpty()) t("พูดหรือพิมพ์ชื่อเพลงได้เลย", "Say or type a song name") else where)
         if (where.isEmpty()) { nowSub.setTextColor(Ui.sub); nowSub.typeface = Ui.font(this); nowSub.background = null; nowSub.setPadding(0, 0, 0, 0) }
         else { nowSub.setTextColor(Ui.accent); nowSub.typeface = Ui.font(this, 500); nowSub.background = rounded(Ui.accentSoft, 99); nowSub.setPadding(dp(9), dp(1), dp(9), dp(2)) }
-        val icn = if (playing && !pc && title.isNotEmpty()) "pause" else "play"
+        val icn = if (pc && PcHub.musWait) "hourglass" else if (title.isEmpty()) "play" else if (pc) (if (PcHub.pcPlayKnown && !PcHub.pcPlaying) "play" else "pause") else if (playing) "pause" else "play"
         if (ppIc.name != icn) { ppIc.name = icn; ppIc.invalidate() }
-        val a = if (title.isEmpty()) 0.4f else 1f
+        val a = if (title.isEmpty() || pcAsleep) 0.4f else 1f   // จาง = ใช้ไม่ได้ตอนนี้ (แตะแล้วบอกเหตุผล)
         if (force || ctlBox.alpha != a) ctlBox.alpha = a
-        prevBtn.alpha = if (pc) 0.35f else 1f   // คอมร้านย้อนเพลงไม่ได้
+        val pa = if (pc && a == 1f) 0.4f else 1f   // คอมร้านย้อนเพลงไม่ได้
+        if (prevBtn.alpha != pa) prevBtn.alpha = pa
         val d = if (mine) Music.dur() else 0L; val p = if (mine) Music.pos() else 0L
         seek.isEnabled = mine && d > 0
         val sa = if (seek.isEnabled) 1f else 0.4f
@@ -693,11 +727,12 @@ class MainActivity : Activity() {
         if (store.topic.isEmpty()) { Toast.makeText(this, t("เชื่อมคอมร้านก่อน (ตั้งค่า › คอมร้าน)", "Link the shop PC first"), Toast.LENGTH_LONG).show(); return }
         dialog().setTitle(t("สีหน้าจอใช้ Claude บนบอร์ด", "Board Claude-screen colors"))
             .setSingleChoiceItems(clThemeNames(), (store.clTheme - 1).coerceIn(0, 3)) { d, w ->
-                d.dismiss(); store.clTheme = w + 1; rebuild()
+                d.dismiss()
+                Toast.makeText(this, t("กำลังเปลี่ยนสีบนบอร์ด รอบอร์ดตอบ", "Changing the board colors, waiting for the board"), Toast.LENGTH_SHORT).show()
                 val topic = store.topic
                 Thread {
                     val ok = try { Net.toPc(topic, "cltheme ${w + 1}", 10) { it.startsWith("🎨 สีหน้าจอใช้ Claude") } != null } catch (e: Exception) { false }
-                    h.post { Toast.makeText(this, if (ok) t("เปลี่ยนสีบนบอร์ดแล้ว ✓", "Board colors changed ✓") else t("บอร์ดไม่ตอบ — ต้องเป็นบอร์ด v2.15 ขึ้นไป และต่อเน็ตอยู่", "The board didn't answer — needs board v2.15+ and online"), Toast.LENGTH_LONG).show() }
+                    h.post { if (ok) { store.clTheme = w + 1; rebuild() }; Toast.makeText(this, if (ok) t("เปลี่ยนสีบนบอร์ดแล้ว ✓", "Board colors changed ✓") else t("บอร์ดไม่ตอบ — ต้องเป็นบอร์ด v2.15 ขึ้นไป และต่อเน็ตอยู่", "The board didn't answer — needs board v2.15+ and online"), Toast.LENGTH_LONG).show() }
                 }.start()
             }.setNegativeButton(t("ปิด", "Close"), null).show()
     }
@@ -814,6 +849,8 @@ class MainActivity : Activity() {
 
     private fun sendTyped() {
         val s = input.text.toString().trim(); if (s.isEmpty()) { input.requestFocus(); return }
+        // v2.61 ผู้ช่วยยังทำคำสั่งก่อนหน้าอยู่ → เก็บข้อความไว้ในช่อง (ไม่หายเงียบ) แล้วบอก
+        if (busy) { Toast.makeText(this, t("รอสักครู่ ผู้ช่วยยังทำคำสั่งก่อนหน้า — ข้อความยังอยู่ในช่อง", "One moment, still on the last command — your text is kept"), Toast.LENGTH_SHORT).show(); return }
         input.setText("")
         (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(input.windowToken, 0)
         run(s, false)
@@ -1001,11 +1038,13 @@ class MainActivity : Activity() {
                 setBusy(false)
                 when {
                     r == "ERR" -> show(t("ส่งไปคอมไม่ได้ — เช็กเน็ต", "Couldn't reach the PC — check the internet"), said + what, true)
-                    r == null -> show(t("คอมร้านไม่ตอบ", "The shop PC didn't answer"), t("คอมอาจหลับหรือปิดอยู่ — กด ⚡ ปลุกคอม ในการ์ดคอมร้านก่อน", "The PC may be asleep or off — tap ⚡ Wake on the Shop PC card first"), true)
+                    r == null -> show(t("คอมร้านไม่ตอบ", "The shop PC didn't answer"), t("คอมอาจหลับหรือปิดอยู่ — กด "ปลุกคอม" ในการ์ดคอมร้านก่อน", "The PC may be asleep or off — tap "Wake the PC" on the Shop PC card first"), true)
                     r.startsWith("🖥") -> show(t("คอมร้านทำไม่ได้", "The PC couldn't do it"), r.lines().first().replace(Regex("^🖥️?⚠️?\\s*\\S+\\s*"), ""), true)
                     else -> {
-                        if (c.what == "play") { store.nowTitle = c.q; store.nowWhere = "pc"; store.nowApp = "" ; refreshNow() }
+                        if (c.what == "play") { store.nowTitle = c.q; store.nowWhere = "pc"; store.nowApp = "" }
                         else store.nowWhere = "pc"
+                        when (c.what) { "play", "next", "resume" -> { PcHub.pcPlaying = true; PcHub.pcPlayKnown = true }; "pause" -> { PcHub.pcPlaying = false; PcHub.pcPlayKnown = true } }
+                        refreshNow()
                         show(t("คอมร้านทำแล้ว ✓", "Done on the shop PC ✓"), r.lines().first().removePrefix("🎵").trim())
                     }
                 }
@@ -1053,7 +1092,12 @@ class MainActivity : Activity() {
         dialog().setTitle(t("คอมร้าน: เชื่อมแล้ว ✓", "Shop PC: linked ✓"))
             .setMessage(t("ปลุก/สลีป/รีสตาร์ท/ปิดคอม ที่การ์ดคอมร้านบนหน้าหลัก · พูด \"…ที่คอม\" ได้ เช่น \"เปิดเพลงคิดถึงที่คอม\"", "Use the Shop PC card on the main screen to wake/sleep/restart/shut down · or say \"…on the PC\""))
             .setPositiveButton(t("ปิด", "Close"), null)
-            .setNeutralButton(t("เลิกเชื่อม", "Unlink")) { _, _ -> store.topic = ""; pc.stop(); rebuild() }.show()
+            .setNeutralButton(t("เลิกเชื่อม", "Unlink")) { _, _ ->
+                dialog().setTitle(t("เลิกเชื่อมคอมร้าน?", "Unlink the shop PC?"))
+                    .setMessage(t("แอปจะสั่งคอมร้านและบอร์ดไม่ได้ จนกว่าจะวางลิงก์ปลุกคอมใหม่ (คอมและบอร์ดไม่เปลี่ยน)", "The app can't control the PC or the board until you paste the wake link again (the PC and board are not changed)"))
+                    .setPositiveButton(t("เลิกเชื่อม", "Unlink")) { _, _ -> store.topic = ""; pc.stop(); rebuild() }
+                    .setNegativeButton(t("ยังเชื่อมไว้", "Keep linked"), null).show()
+            }.show()
     }
     private fun howTo() {
         dialog().setTitle(t("วิธีใช้", "How to use"))
@@ -1084,7 +1128,7 @@ class MainActivity : Activity() {
             h.post {
                 if (v != null && Proto.newer(v, Proto.VERSION)) newVer = v
                 refreshVer()
-                if (manual) Toast.makeText(this, when { v == null -> t("เช็กไม่ได้ — ไม่มีเน็ต", "Couldn't check — no internet"); newVer != null -> t("มีรุ่นใหม่ v$v — แตะปุ่มสีเขียวด้านบน", "New version v$v — tap the green button at the top"); else -> t("✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})", "✓ You have the latest version (v${Proto.VERSION})") }, Toast.LENGTH_LONG).show()
+                if (manual) Toast.makeText(this, when { v == null -> t("เช็กไม่ได้ — ไม่มีเน็ต", "Couldn't check — no internet"); newVer != null -> t("มีรุ่นใหม่ v$v — แตะปุ่ม "อัปเดตเป็น v$v" มุมขวาบน", "New version v$v — tap "Update to v$v" at the top right"); else -> t("✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})", "✓ You have the latest version (v${Proto.VERSION})") }, Toast.LENGTH_LONG).show()
             }
         }
     }

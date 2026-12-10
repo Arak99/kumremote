@@ -632,4 +632,44 @@ class E2ETest {
         Mic.testPcm = null
         s.theme = "auto"; s.lang = "th"; s.tab = "home"
     }
+
+    /** v2.61 ทุกปุ่มบอกสถานะจริง: ภาพ ก่อนกด / กำลังทำ / หลังกด / ไม่ตอบ ของปุ่มปิดจอคอม (หน้าหลัก + แท็บคอมร้าน ตรงกัน) + ปุ่มใหญ่
+     *  ทั้งสว่าง/มืด ไทย/อังกฤษ และตัวหนังสือใหญ่ 1.3x แบบ Samsung */
+    @Test fun z3_buttonStates() {
+        val s = Store(ctx)
+        s.topic = topic; s.nowTitle = "คิดถึง"; s.nowWhere = "pc"; s.nowApp = ""; s.theme = "light"; s.lang = "th"; s.tab = "home"
+        val a = front()
+        PcHub.askStatus(true); assertTrue(waitFor(25, "on") { PcHub.state == "on" })
+        main { PcHub.pcScreen("on") }; waitFor(20, "scr on") { PcHub.pcScrNow() == "on" && PcHub.scrWait.isEmpty() }
+        main { a.setTabForTest("home") }; Thread.sleep(1200); shot("st_01_home_before")
+        assertEquals("idle", onMain { a.pcForTest.stateOf("scr").mode })
+        // กดปิดจอคอม → ต้องเปลี่ยนทันที (ไม่ต้องรอคอม)
+        main { a.pcForTest.pressForTest("scr") }; Thread.sleep(300)
+        val p = onMain { a.pcForTest.stateOf("scr") }; log("scr pending: ${p.mode} ${p.label}")
+        assertEquals("กดแล้วปุ่มต้องขึ้นกำลังทำทันที", "pending", p.mode)
+        shot("st_02_home_screen_off_working")
+        assertTrue("คอมตอบ 🌑 แล้ว ปุ่มต้องเป็นสถานะจอดับ", waitFor(20, "scr off") { onMain { a.pcForTest.stateOf("scr").mode } == "on" })
+        Thread.sleep(600); shot("st_03_home_screen_off_done")
+        // แท็บคอมร้าน ต้องตรงกับหน้าหลัก (จอดับ = ไฮไลต์ "ปิดจอ")
+        main { a.setTabForTest("pc") }; Thread.sleep(1500); shot("st_04_pc_tab_screen_off")
+        assertTrue("แท็บคอมร้านต้องบอกจอดับ: ${onMain { a.pcForTest.pageTextForTest() }}", onMain { a.pcForTest.pageTextForTest() }.contains("จอดับ"))
+        main { a.setTabForTest("home") }; Thread.sleep(800)
+        main { a.pcForTest.pressForTest("scr") }; Thread.sleep(300); shot("st_05_home_screen_on_working")
+        assertTrue(waitFor(20, "scr on again") { onMain { a.pcForTest.stateOf("scr").mode } == "idle" && PcHub.pcScrNow() == "on" })
+        // ปุ่มใหญ่: กดปลุกตอนคอมเปิด = เปิดหน้าต่างให้คอมหลับ (ไม่ส่งเอง)
+        main { a.pcForTest.pressForTest("main") }; Thread.sleep(900); shot("st_06_main_sleep_dialog"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(500)
+        // คอมไม่ตอบ: ช่องตาย → ปุ่มต้องขึ้นแดง "ไม่ตอบ"
+        main { PcHub.pcScreenOn(deadTopic) }
+        assertTrue("คอมไม่ตอบ 15 วิ → ปุ่มต้องขึ้นแดง", waitFor(25, "fail") { onMain { a.pcForTest.stateOf("scr").mode } == "fail" })
+        shot("st_07_home_screen_no_answer"); main { PcHub.pcScreenOn("") }
+        // มืด / อังกฤษ / ตัวใหญ่ 1.3x
+        for ((th, lg) in listOf("dark" to "th", "light" to "en", "dark" to "en")) { main { s.theme = th; s.lang = lg; a.setTabForTest("home") }; Thread.sleep(1000); shot("st_08_home_${th}_$lg") }
+        sh("settings put system font_scale 1.3"); Thread.sleep(1500)
+        for ((th, lg) in listOf("light" to "th", "dark" to "th", "light" to "en")) for (tab in listOf("home", "pc", "board", "set")) {
+            main { s.theme = th; s.lang = lg; a.setTabForTest(tab) }; Thread.sleep(1100); shot("st_09_font13_${tab}_${th}_$lg")
+            if (tab == "pc" && th == "light") { sh("input swipe 540 1700 540 300 300"); Thread.sleep(600); shot("st_09_font13_${tab}_${th}_${lg}_2") }
+        }
+        sh("settings put system font_scale 1.0"); Thread.sleep(1000)
+        s.theme = "auto"; s.lang = "th"; s.tab = "home"
+    }
 }

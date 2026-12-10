@@ -155,10 +155,12 @@ class Ic(ctx: Context, var name: String, color: Int = Ui.ink, private val stroke
     }
 }
 
-/** ปุ่มไมค์กลมทึบ 72dp: แตะ = คุย/สั่ง · ฟังอยู่ = แดง + X (แตะเพื่อหยุด) + วงรอบขยับตามเสียง */
+/** ปุ่มไมค์กลมทึบ — v2.61 ไอคอนบอกสถานะจริง: ไมค์ = แตะเพื่อพูด · ส่ง = ฟังแบบสั่งสั้นๆ (แตะ = ส่งที่พูด) · X แดง = คุยกับผู้ช่วยอยู่ (แตะ = จบ)
+ *  นาฬิกาทราย = กำลังคิด · ลำโพง = ผู้ช่วยกำลังพูด · วงรอบขยับตามเสียง */
 class MicButton(ctx: Context) : View(ctx) {
-    var live = false; set(v) { if (field != v) { field = v; invalidate() } }
-    var busy = false; set(v) { if (field != v) { field = v; invalidate() } }
+    var mode = "idle"; set(v) { if (field != v) { field = v; invalidate() } }   // idle | send | stop | think | speak
+    var live: Boolean get() = mode == "send" || mode == "stop" || mode == "speak"; set(v) { mode = if (v) "stop" else "idle" }
+    var busy: Boolean get() = mode == "think"; set(v) { if (v) mode = "think" else if (mode == "think") mode = "idle" }
     var level = 0f; set(v) { field = v; if (live) invalidate() }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var lv = 0f
@@ -168,19 +170,20 @@ class MicButton(ctx: Context) : View(ctx) {
         val r = s / 2f - 9 * d
         if (live) {
             lv += (sqrt(level.coerceIn(0f, 1f)) - lv) * 0.35f
-            p.style = Paint.Style.STROKE; p.strokeWidth = 3 * d; p.color = Ui.withAlpha(Ui.accent, 110)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 3 * d; p.color = Ui.withAlpha(if (mode == "stop") Ui.danger else Ui.accent, 110)
             c.drawCircle(cx, cy, r + 5 * d + lv * 3 * d, p)
             if (kotlin.math.abs(lv - level) > 0.01f) postInvalidateOnAnimation()
         }
-        p.style = Paint.Style.FILL; p.color = if (live) Ui.danger else Ui.accent
-        if (busy && !live) p.color = Ui.withAlpha(Ui.accent, 150)
+        p.style = Paint.Style.FILL
+        p.color = when (mode) { "stop" -> Ui.danger; "think" -> Ui.withAlpha(Ui.accent, 170); else -> Ui.accent }
         c.drawCircle(cx, cy, r, p)
-        val ic = if (live) "x" else if (busy) "hourglass" else "mic"
-        val (st, _) = Icons.get(ic); if (st == null) return
+        val ic = when (mode) { "stop" -> "x"; "send" -> "send"; "think" -> "hourglass"; "speak" -> "speaker"; else -> "mic" }
+        val (st, fi) = Icons.get(ic); if (st == null) return
         val k = r * 0.80f / 24f; val m = android.graphics.Matrix(); m.setScale(k, k); m.postTranslate(cx - 12 * k, cy - 12 * k)
         val path = Path(st); path.transform(m)
         p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f * k; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; p.color = Ui.accentInk
         c.drawPath(path, p)
+        if (fi != null) { val f = Path(fi); f.transform(m); p.style = Paint.Style.FILL; c.drawPath(f, p) }
     }
 }
 

@@ -28,7 +28,8 @@ while (Date.now() < end) {
       else if (b === "cancel") reply = "↩️ RUBY_PC ยกเลิกแล้ว: การปิดเครื่อง — คอมเปิดอยู่ตามปกติ";
       else if (/^bright \d+$/.test(b)) { bri = +b.slice(7); reply = `💡 จอตัวปลุก: ${bri}% · หรี่เอง: ${dim ? "เปิด" : "ปิด"}`; }
       else if (/^dim (on|off)$/.test(b)) { dim = b.endsWith("on"); reply = `💡 จอตัวปลุก: ${bri}% · หรี่เอง: ${dim ? "เปิด" : "ปิด"}`; }
-      else if (/^pcscreen( (on|off))?$/.test(b)) { if (b !== "pcscreen") scr = b.slice(9); reply = scr === "on" ? "🔆 จอคอมเปิดอยู่ (ทดสอบ)" : "🌑 จอคอมดับแล้ว (ทดสอบ)"; }
+      else if (/^sleepdone off$/.test(b)) reply = "🌙 ยกเลิกแล้ว: ไม่หลับเมื่อเสร็จ (ทดสอบ)";
+      else if (/^pcscreen( (on|off))?$/.test(b)) { if (b !== "pcscreen") { scr = b.slice(9); await new Promise((r) => setTimeout(r, 3500)); }   // v2.61 ช้าเหมือนคอมจริง → ถ่ายภาพปุ่ม "กำลังปิดจอ" ได้ reply = scr === "on" ? "🔆 จอคอมเปิดอยู่ (ทดสอบ)" : "🌑 จอคอมดับแล้ว (ทดสอบ)"; }
       else if (b === "pcshot") {
         const id = "t" + Date.now().toString(36), half = Math.ceil(JPG.length / 2);
         await pub(`${id} 0 ${JPG.slice(0, half)}`, B + "-shot"); await pub(`${id} 1 ${JPG.slice(half)}`, B + "-shot");
