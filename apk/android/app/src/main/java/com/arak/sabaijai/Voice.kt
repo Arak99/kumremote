@@ -134,7 +134,7 @@ class VoiceService : Service() {
         }
         Wake.reset()
         if (!Mic.start(this, talk = false)) { Wake.stop(); refreshNotif(); return }
-        Wake.onHit = { rest -> h.post { onWake(rest) } }
+        Wake.onHit = { rest, audio -> h.post { onWake(rest, audio) } }
         Mic.sink = { f -> Wake.feed(f) }
         wakeOn = true; segStart()
         refreshNotif(); ui?.invoke()
@@ -146,17 +146,18 @@ class VoiceService : Service() {
         if (!talking()) Mic.stop()
     }
     /** v2.61 ได้ยิน "สบายใจ …" → ถ้าพูดคำสั่งต่อท้ายมาเลย (เช่น "สบายใจ ให้คอมหลับ") ส่งคำสั่งนั้นให้ผู้ช่วยทันที ไม่ต้องพูดซ้ำ */
-    private fun onWake(rest: String = "") {
+    private fun onWake(rest: String = "", audio: ShortArray? = null) {
         if (talking()) return
         st.trialHits = st.trialHits + 1
         Diag.log(this, "wake hit: rest=\"${rest.take(60)}\"")
         beep()
-        talk(rest.takeIf { it.length >= 2 }, true)
+        // พูดคำสั่งต่อท้ายมาแล้ว → ส่ง "เสียงจริง" ช่วงนั้นให้ผู้ช่วยฟังเอง (เข้าใจชื่อเพลง/คำอังกฤษดีกว่าข้อความที่ถอดในเครื่อง) · เรียกเฉยๆ = เริ่มฟัง
+        talk(null, true, if (rest.length >= 2) audio else null)
     }
     private fun beep() { try { val tg = ToneGenerator(AudioManager.STREAM_MUSIC, 70); tg.startTone(ToneGenerator.TONE_PROP_ACK, 160); h.postDelayed({ tg.release() }, 400) } catch (_: Exception) {} }
 
     // ---------- คุย ----------
-    private fun talk(opening: String?, wake: Boolean) {
+    private fun talk(opening: String?, wake: Boolean, pre: ShortArray? = null) {
         if (talking()) { if (opening == null) live?.stop(); return }   // กดซ้ำระหว่างคุย = หยุด
         // ผู้ช่วยใช้ช่องคอมร้าน (ถ้าเชื่อมแล้ว) ไม่งั้นช่องของแอปเอง (สร้างให้ครั้งแรก — ต้องมีเน็ต)
         val topic = st.aiTopic()
@@ -164,7 +165,7 @@ class VoiceService : Service() {
             if (ensuring) return
             ensuring = true; setState("connecting")
             Thread { val ok = try { Net.ensureAppTopic(st); true } catch (e: Exception) { false }
-                h.post { ensuring = false; state = if (readyMode) "ready" else "off"; if (ok) talk(opening, wake) else fail(L.t("ต่อผู้ช่วยไม่ได้ — เช็กเน็ต", "Can't reach the assistant — check the internet")) } }.start()
+                h.post { ensuring = false; state = if (readyMode) "ready" else "off"; if (ok) talk(opening, wake, pre) else fail(L.t("ต่อผู้ช่วยไม่ได้ — เช็กเน็ต", "Can't reach the assistant — check the internet")) } }.start()
             return
         }
         stopWake()
@@ -186,7 +187,7 @@ class VoiceService : Service() {
             override fun onNote(text: String) { note = text; h.post { ui?.invoke() } }
             override fun onEnd(why: String) { h.post { if (live?.ended == true) live = null; lastEnd = endMsg ?: why; endMsg = null; afterTalk() } }
         })
-        l.opening = opening
+        l.opening = opening; l.preAudio = pre
         live = l; l.start()
         refreshNotif()
     }

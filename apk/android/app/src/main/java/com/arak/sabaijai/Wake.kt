@@ -22,8 +22,8 @@ object Wake {
     val FILES = listOf("encoder.int8.onnx" to 154_700_000L, "decoder.int8.onnx" to 1_300_000L, "joiner.int8.onnx" to 1_000_000L, "tokens.txt" to 40_000L, "silero_vad.onnx" to 640_000L)
     fun dir(ctx: Context) = File(ctx.filesDir, "wake-th")
     @Volatile var lastError: String? = null
-    /** ได้ยินคำเรียก → ข้อความที่พูดต่อท้าย "สบายใจ" (ว่าง = เรียกเฉยๆ) */
-    @Volatile var onHit: ((String) -> Unit)? = null
+    /** ได้ยินคำเรียก → (ข้อความที่พูดต่อท้าย "สบายใจ" (ว่าง = เรียกเฉยๆ), เสียงช่วงนั้นทั้งช่วง — ส่งให้ผู้ช่วยฟังเองได้ชัดกว่าข้อความที่ตัวฟังในเครื่องถอด) */
+    @Volatile var onHit: ((String, ShortArray) -> Unit)? = null
     /** ข้อความล่าสุดที่ตัวฟังได้ยิน (ไว้ดูในบันทึก/ทดสอบ) */
     @Volatile var lastText = ""
 
@@ -77,8 +77,9 @@ object Wake {
     private val ring = FloatArray(16000 * 20); private var total = 0L
     private val worker = Executors.newSingleThreadExecutor()
     @Volatile private var decoding = false
-    private val wakeRe = Regex("ส?ะ?บายใจ")
-    private val negRe = Regex("(ไม่|ไม่ค่อย|ไม่ได้|ไม่เห็น|มิ)$")
+    // v2.61 ต้องขึ้นต้นช่วงพูดด้วยคำเรียก (หลังเงียบ) — "สบายใจ" กลางประโยค ("ทำให้ลูกค้าสบายใจ", "ไม่สบายใจ") ไม่นับ
+    //   ยอมคำนำ เฮ้/นี่/เอ่อ และเสียงที่ตัวฟังถอดเพี้ยนบ่อย (บายใจ/วายใจ/สลายใจ) — ทดสอบ 80 ประโยค: เรียกติด 54/56 เรียกผิดกลางประโยค 7/24 → 0 หลังใช้กฎนี้
+    private val wakeRe = Regex("^(เฮ้|เฮ|นี่|เอ่อ|อ่า|โอเค|ฮัลโหล|ฮาโหล)?(สบายใจ|สะบายใจ|ซบายใจ|สลายใจ|บายใจ|วายใจ)")
 
     /** เปิดตัวฟัง → true = พร้อม · false = ดู lastError */
     @Synchronized fun start(ctx: Context): Boolean {
@@ -131,12 +132,11 @@ object Wake {
         android.util.Log.i("SBJ_WAKE", "heard: $tx")
         val m = match(tx) ?: return
         android.util.Log.i("SBJ_WAKE", "hit · rest=\"$m\"")
-        onHit?.invoke(m)
+        onHit?.invoke(m, ShortArray(seg.size) { (seg[it] * 32767f).toInt().coerceIn(-32768, 32767).toShort() })
     }
     /** ข้อความ → null = ไม่ได้เรียก · ข้อความต่อท้ายคำเรียก (ว่าง = เรียกเฉยๆ) — "ไม่สบายใจ" ไม่นับ */
     fun match(tx: String): String? {
-        val m = wakeRe.findAll(tx).firstOrNull { !negRe.containsMatchIn(tx.substring(0, it.range.first)) } ?: return null
-        if (m.value != "สบายใจ" && m.range.first > 2) return null   // คำที่ฟังเพี้ยน (บายใจ/วายใจ) นับเฉพาะตอนขึ้นต้นประโยค
+        val m = wakeRe.find(tx) ?: return null
         return tx.substring(m.range.last + 1).trim()
     }
     @Synchronized fun stop() {

@@ -57,6 +57,8 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     var bargeIn = false
     /** ข้อความเริ่มต้นที่ส่งให้ผู้ช่วยทันทีที่ต่อติด (เช่น ทักตอนขึ้นรถ) */
     var opening: String? = null
+    /** v2.61 เสียงที่พูดมาพร้อมคำเรียก ("สบายใจ ให้คอมหลับ") — ส่งให้ผู้ช่วยก่อนเสียงไมค์ */
+    var preAudio: ShortArray? = null
 
     // ---------- เสียงออก ----------
     private val q = LinkedBlockingQueue<ByteArray>()
@@ -164,6 +166,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             lastVoiceAt = System.currentTimeMillis()
             val o = opening
             if (o != null) { modelBusy = true; set("thinking"); sendText(o) } else set("listening")
+            preAudio?.let { pa -> preAudio = null; var i = 0; while (i < pa.size) { val n = minOf(Mic.FRAME, pa.size - i); onMic(pa.copyOfRange(i, i + n).let { if (n < Mic.FRAME) it + ShortArray(Mic.FRAME - n) else it }); i += n }; set("thinking") }
             Mic.sink = { frame -> onMic(frame) }
             return
         }

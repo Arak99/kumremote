@@ -549,7 +549,7 @@ class E2ETest {
     /** ป้อนเสียงให้ตัวฟังตามเวลาจริง แล้วรอผล → ข้อความต่อท้ายคำเรียก (null = ไม่ได้เรียก) */
     private fun wakeOn(pcm: ByteArray, sec: Int = 12): String? {
         var got: String? = null
-        Wake.onHit = { rest -> got = rest }
+        Wake.onHit = { rest, _ -> got = rest }
         Wake.reset()
         val sh = java.nio.ByteBuffer.wrap(pcm).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer()
         val all = ShortArray(sh.remaining()); sh.get(all)
