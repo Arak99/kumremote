@@ -2,4 +2,23 @@
 com.arak.sabaijai.E2ETest:
 com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-.
+.......................
+Error in z_screens(com.arak.sabaijai.E2ETest):
+java.lang.AssertionError: ภาษา→ไทย: มีภาพที่เด้ง/กระพริบ [2638] (ควรเป็น 3020)
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.z_screens(E2ETest.kt:552)
+
+
+Time: 519.967
+There was 1 failure:
+1) z_screens(com.arak.sabaijai.E2ETest)
+java.lang.AssertionError: ภาษา→ไทย: มีภาพที่เด้ง/กระพริบ [2638] (ควรเป็น 3020)
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.z_screens(E2ETest.kt:552)
+
+FAILURES!!!
+Tests run: 29,  Failures: 1
+
+
