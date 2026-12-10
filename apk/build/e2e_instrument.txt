@@ -4,7 +4,7 @@ com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
 ..........................
 
-Time: 584.572
+Time: 587.18
 
 OK (31 tests)
 
