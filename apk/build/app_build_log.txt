@@ -15,8 +15,9 @@ Daemon will be stopped at the end of the build
 > Task :app:parseReleaseLocalResources
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
-> Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:processReleaseManifestForPackage
 > Task :app:javaPreCompileRelease
+> Task :app:preReleaseUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileReleaseUnitTest
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:mergeReleaseNativeLibs
@@ -25,12 +26,11 @@ Daemon will be stopped at the end of the build
 > Task :app:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libpv_porcupine.so.
 
-> Task :app:processReleaseManifestForPackage
-> Task :app:extractReleaseNativeSymbolTables
+> Task :app:processReleaseResources
 > Task :app:expandReleaseL8ArtProfileWildcards
+> Task :app:extractReleaseNativeSymbolTables
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkReleaseDuplicateClasses
-> Task :app:processReleaseResources
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
 > Task :app:mergeReleaseShaders
@@ -44,3 +44,88 @@ Unable to strip the following libraries, packaging them as they are: libpv_porcu
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:optimizeReleaseResources
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:mergeExtDexRelease
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/ClaudeLogin.kt:107:81 'onBackPressed(): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:107:33 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:107:47 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:108:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:109:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:110:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:110:64 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:121:35 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/MainActivity.kt:47:25 Parameter 't' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/MainActivity.kt:318:13 Variable 'onOff' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:299:33 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:299:47 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:300:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:308:35 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:308:49 The corresponding parameter in the supertype 'WebSocketListener' is named 'code'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:308:57 The corresponding parameter in the supertype 'WebSocketListener' is named 'reason'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:309:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:309:50 The corresponding parameter in the supertype 'WebSocketListener' is named 't'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:309:64 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcUi.kt:250:66 Parameter 'danger' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Songs.kt:46:108 There is more than one label with such a name in this scope
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/WebPanel.kt:49:81 'onBackPressed(): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Widgets.kt:56:16 Parameter 'ctx' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Widgets.kt:57:15 Parameter 'ctx' is never used
+
+> Task :app:compileReleaseJavaWithJavac
+Note: /home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/yt/YoutubeHttpDataSource.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:bundleReleaseClassesToRuntimeJar
+> Task :app:bundleReleaseClassesToCompileJar
+> Task :app:processReleaseJavaRes
+> Task :app:compileReleaseUnitTestKotlin
+> Task :app:dexBuilderRelease
+> Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processReleaseUnitTestJavaRes
+> Task :app:testReleaseUnitTest
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeDexRelease
+
+> Task :app:l8DexDesugarLibRelease
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.concurrent.ConcurrentHashMap$TreeBin {
+  int lockState;
+}`
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.concurrent.ConcurrentHashMap {
+  int sizeCtl;
+  int transferIndex;
+  long baseCount;
+  int cellsBusy;
+}`
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.concurrent.ConcurrentHashMap$CounterCell {
+  long value;
+}`
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.IntSummaryStatistics {
+  long count;
+  long sum;
+  int min;
+  int max;
+}`
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.LongSummaryStatistics {
+  long count;
+  long sum;
+  long min;
+  long max;
+}`
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.DoubleSummaryStatistics {
+  long count;
+  double sum;
+  double min;
+  double max;
+}`
+
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796871742284.json
+
+BUILD SUCCESSFUL in 1m 14s
+53 actionable tasks: 53 executed
+relay: {"ok":true,"version":"0.6","ai":true,"live":true}

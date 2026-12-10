@@ -1,0 +1,160 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors
+> Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:javaPreCompileDebug
+> Task :app:processDebugManifestForPackage
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:processDebugResources
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugStartupProfile
+> Task :app:mergeDebugJniLibFolders
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugNativeLibs
+> Task :app:mergeLibDexDebug
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libpv_porcupine.so.
+
+> Task :app:mergeExtDexDebug
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:generateDebugAndroidTestResValues
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:generateDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:processDebugAndroidTestManifest
+> Task :app:javaPreCompileDebugAndroidTest
+> Task :app:mergeDebugAndroidTestShaders
+> Task :app:compileDebugAndroidTestShaders NO-SOURCE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets
+> Task :app:desugarDebugAndroidTestFileDependencies
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:processDebugAndroidTestResources
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :fakemusic:preBuild UP-TO-DATE
+> Task :fakemusic:preDebugBuild UP-TO-DATE
+> Task :fakemusic:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :fakemusic:checkKotlinGradlePluginConfigurationErrors
+> Task :fakemusic:checkDebugAarMetadata
+> Task :fakemusic:generateDebugResValues
+> Task :fakemusic:mapDebugSourceSetPaths
+> Task :fakemusic:generateDebugResources
+> Task :fakemusic:mergeDebugResources
+> Task :fakemusic:packageDebugResources
+> Task :fakemusic:createDebugCompatibleScreenManifests
+> Task :fakemusic:parseDebugLocalResources
+> Task :fakemusic:extractDeepLinksDebug
+> Task :fakemusic:processDebugMainManifest
+> Task :fakemusic:processDebugManifest
+> Task :fakemusic:processDebugManifestForPackage
+> Task :fakemusic:javaPreCompileDebug
+> Task :fakemusic:mergeDebugShaders
+> Task :fakemusic:compileDebugShaders NO-SOURCE
+> Task :fakemusic:generateDebugAssets UP-TO-DATE
+> Task :fakemusic:mergeDebugAssets
+> Task :fakemusic:compressDebugAssets
+> Task :fakemusic:desugarDebugFileDependencies
+> Task :fakemusic:checkDebugDuplicateClasses
+> Task :fakemusic:mergeDebugStartupProfile
+> Task :fakemusic:processDebugResources
+> Task :fakemusic:mergeExtDexDebug
+> Task :fakemusic:mergeLibDexDebug
+> Task :fakemusic:mergeDebugJniLibFolders
+> Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
+> Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
+> Task :fakemusic:validateSigningDebug
+> Task :fakemusic:writeDebugAppMetadata
+> Task :fakemusic:writeDebugSigningConfigVersions
+> Task :app:l8DexDesugarLibDebug
+> Task :fakemusic:compileDebugKotlin
+> Task :fakemusic:compileDebugJavaWithJavac NO-SOURCE
+> Task :fakemusic:dexBuilderDebug
+> Task :fakemusic:mergeDebugGlobalSynthetics
+> Task :fakemusic:processDebugJavaRes
+> Task :fakemusic:mergeProjectDexDebug
+> Task :fakemusic:mergeDebugJavaResource
+> Task :fakemusic:packageDebug
+> Task :fakemusic:createDebugApkListingFileRedirect
+> Task :fakemusic:assembleDebug
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/ClaudeLogin.kt:107:81 'onBackPressed(): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:107:33 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:107:47 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:108:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:109:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:110:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:110:64 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:121:35 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/MainActivity.kt:47:25 Parameter 't' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/MainActivity.kt:318:13 Variable 'onOff' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:299:33 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:299:47 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:300:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:308:35 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:308:49 The corresponding parameter in the supertype 'WebSocketListener' is named 'code'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:308:57 The corresponding parameter in the supertype 'WebSocketListener' is named 'reason'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:309:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:309:50 The corresponding parameter in the supertype 'WebSocketListener' is named 't'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:309:64 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcUi.kt:250:66 Parameter 'danger' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Songs.kt:46:108 There is more than one label with such a name in this scope
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/WebPanel.kt:49:81 'onBackPressed(): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Widgets.kt:56:16 Parameter 'ctx' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Widgets.kt:57:15 Parameter 'ctx' is never used
+
+> Task :app:compileDebugJavaWithJavac
+Note: /home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/yt/YoutubeHttpDataSource.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeDebugAndroidTestGlobalSynthetics
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:assembleDebugAndroidTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796871769255.json
+
+BUILD SUCCESSFUL in 1m 12s
+101 actionable tasks: 101 executed
