@@ -124,6 +124,18 @@ class VoiceService : Service() {
         startWake()
     }
     private var wakeLoading = false
+    @Volatile private var callChk = 0L
+    @Volatile private var callNow = false
+    private fun inCall(): Boolean {
+        val n = android.os.SystemClock.uptimeMillis()
+        if (n - callChk > 800) {
+            callChk = n
+            val m = try { (getSystemService(AUDIO_SERVICE) as AudioManager).mode } catch (_: Throwable) { AudioManager.MODE_NORMAL }
+            val c = m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION || m == AudioManager.MODE_RINGTONE
+            if (c != callNow) { callNow = c; Wake.reset(); log(if (c) "wake: pause (phone call)" else "wake: resume after call") }
+        }
+        return callNow
+    }
     private fun startWake() {
         // v2.61 ตัวฟังไฟล์ใหญ่ (~160 MB) → เปิดบนเธรดเบื้องหลังครั้งเดียว แล้วเก็บไว้ (ไม่ทำให้จอค้าง)
         if (!Wake.loaded()) {
@@ -135,7 +147,7 @@ class VoiceService : Service() {
         Wake.reset()
         if (!Mic.start(this, talk = false)) { Wake.stop(); refreshNotif(); return }
         Wake.onHit = { rest, audio -> h.post { onWake(rest, audio) } }
-        Mic.sink = { f -> Wake.feed(f) }
+        Mic.sink = { f -> if (!inCall()) Wake.feed(f) }   // มีสายโทร (รวม LINE/WhatsApp) = หยุดฟังคำเรียก
         wakeOn = true; segStart()
         refreshNotif(); ui?.invoke()
     }
