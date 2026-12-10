@@ -39,6 +39,16 @@ class UiShot {
         Shot("ui_13_normal_mic_row.png");
       }
     } catch (Exception ex) { Console.WriteLine("FAIL automic: " + ex.Message); }
+    // v2.15: คอมอัปเดตเอง — ระหว่างมือถือส่งเสียงห้ามอัปเดต (ไมค์ไม่ตัด) · หยุดส่งแล้วอัปเดตเองทันที
+    try {
+      MainForm.TestNoRealUpdate = true; MainForm.TestLastUpdate = null;
+      f.Eng.Active = s; f.Eng.LatestVersion = "99.0"; Pump(2500, 0.5f);
+      Console.WriteLine((MainForm.TestLastUpdate == null ? "PASS" : "FAIL") + " auto-update waits while the phone is sending (" + (MainForm.TestLastUpdate ?? "none") + ")");
+      Shot("ui_14_update_waits.png");
+      f.Eng.Active = null; Pump(2500, -1);
+      Console.WriteLine((MainForm.TestLastUpdate == "auto 99.0" ? "PASS" : "FAIL") + " auto-update starts by itself when the phone stops (" + (MainForm.TestLastUpdate ?? "none") + ")");
+      f.Eng.LatestVersion = null; Pump(800, -1);
+    } catch (Exception ex) { Console.WriteLine("FAIL auto-update: " + ex.Message); }
     // v2.11 กฎ Lab: ทางลัดชื่อมีเลขรุ่น — ตัวเดิม (ชื่อเก่า/รุ่นเก่า) ต้องถูกเปลี่ยนชื่อ ไม่สร้างซ้ำ
     try {
       string desk = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);

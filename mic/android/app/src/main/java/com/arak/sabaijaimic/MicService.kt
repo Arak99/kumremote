@@ -406,6 +406,8 @@ class MicService : Service() {
             }
             if (MicState.waiting) { MicState.waiting = false; wifiHold(true) }
             fails = 0
+            // v2.15: คอมเป็นรุ่นใหม่กว่า → เช็กอัปเดตเลย (ไมค์ใช้อยู่ = อัปเดตเองตอนหยุดไมค์ · แถบในแอปบอก)
+            if (Updater.pcNewer() && Updater.newVer == null) { val c = applicationContext; Thread { Updater.run(c) }.start() }
             link = l
             MicState.via = viaText(l.via); setStatus(L.t("${pc.name} ได้ยินแล้ว", "${pc.name} can hear you"), L.t("ต่อทาง ", "Connected via ") + viaText(l.via), true)
             if (MicState.muted) l.sendText(JSONObject().put("t", "mute").put("on", true).toString())

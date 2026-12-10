@@ -274,6 +274,8 @@ namespace SabaijaiMic
             if (string.IsNullOrEmpty(pid)) { s.Send(Json.Make("t", "no", "why", "bad")); return; }
             bool known = Proto.SameText(Json.Str(j, "mac"), Proto.Mac(S.key, s.Nonce));
             if (t == "auth" && !known) { s.Send(Json.Make("t", "no", "why", "badkey")); Log("กุญแจผิดจาก " + pname); return; }
+            // v2.15: มือถือรุ่นใหม่กว่าคอม → เช็กหน้าเว็บทันที (คอมจะอัปเดตตามเองตอนมือถือไม่ได้ส่งเสียง)
+            string pv = Json.Str(j, "v"); if (Proto.Newer(pv, Proto.Version)) { Log("มือถือเป็น v" + pv + " ใหม่กว่าคอม → เช็กอัปเดต"); CheckUpdateNow(); }
             bool blocked; lock (lk) blocked = S.blocked.Contains(pid);
             if (t == "ask" || blocked)
             {
@@ -355,6 +357,7 @@ namespace SabaijaiMic
             catch { return null; }
         }
         /// <summary>เปิดหน้าต่างขึ้นมาดู → เช็กเวอร์ชันใหม่ (ไม่ถี่กว่า 10 นาที)</summary>
+        public void CheckUpdateNow() { lastUpd = DateTime.MinValue; updNow.Set(); }
         public void CheckUpdateSoon() { if ((DateTime.UtcNow - lastUpd).TotalMinutes >= 10) updNow.Set(); }
         void UpdateLoop()
         {

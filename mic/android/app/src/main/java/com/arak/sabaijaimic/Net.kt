@@ -190,7 +190,8 @@ object Handshake {
         if (hello.optString("t") != "hello") return Result(false, L.t("คอมตอบผิดแบบ", "The computer answered oddly"))
         if (pc != null && hello.optString("pc") != pc.pc) return Result(false, L.t("เจอคอมคนละเครื่อง", "Found a different computer"))
         val nonce = hello.optString("nonce")
-        val m = JSONObject().put("t", if (ask) "ask" else "auth").put("phone", store.phoneId).put("pname", store.phoneName).put("via", link.via)
+        Updater.pcVersion = hello.optString("v").ifBlank { null } // v2.15: คอมรุ่นใหม่กว่า → มือถือเช็กอัปเดตทันที
+        val m = JSONObject().put("t", if (ask) "ask" else "auth").put("phone", store.phoneId).put("pname", store.phoneName).put("via", link.via).put("v", Proto.VERSION)
         if (!ask && pc != null) m.put("mac", Proto.mac(pc.key, nonce))
         link.sendText(m.toString())
         val r = link.next(if (ask) 70000 else 8000) ?: return Result(false, if (ask) L.t("คอมไม่ได้กดอนุญาต", "The computer didn't allow it") else L.t("คอมไม่ตอบ", "The computer didn't answer"))

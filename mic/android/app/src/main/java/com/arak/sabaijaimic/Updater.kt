@@ -33,6 +33,9 @@ object Updater {
     @Volatile var failed = false
     /** เพิ่งส่งไฟล์ให้ Android ติดตั้ง → อย่าส่งซ้ำ (เดิมกดอัปเดต + หยุดไมค์ ส่งซ้อน 2 รอบ) */
     @Volatile var committedAt = 0L
+    /** v2.15 เลขรุ่นของคอมที่ต่ออยู่ (บอกตอนต่อ) */
+    @Volatile var pcVersion: String? = null
+    fun pcNewer() = pcVersion?.let { newer(it, Proto.VERSION) } ?: false
     private var lastRun = 0L
     private const val CH = "upd"
 
@@ -54,7 +57,7 @@ object Updater {
     fun run(ctx0: Context, now: Boolean = false, fromUi: Boolean = false): Res {
         val ctx = ctx0.applicationContext
         if (busy || System.currentTimeMillis() - committedAt < 90_000L) return Res.BUSY
-        if (!now && System.currentTimeMillis() - lastRun < 10 * 60_000L && newVer == null) return Res.LATEST
+        if (!now && System.currentTimeMillis() - lastRun < 10 * 60_000L && newVer == null && !pcNewer()) return Res.LATEST
         lastRun = System.currentTimeMillis()
         busy = true
         try {

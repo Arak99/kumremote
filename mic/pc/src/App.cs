@@ -48,7 +48,7 @@ namespace SabaijaiMic
             }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            bool tray = args.Length > 0 && args[0] == "/tray";
+            bool tray = args.Length > 0 && (args[0] == "/tray" || args[0] == "/autoupdated"); // v2.15 อัปเดตเองตอนซ่อนอยู่ → เปิดกลับแบบซ่อน
             Installer.MigrateOldName();
             // ติดตั้งแล้ว (ไม่ต้องใช้สิทธิ์ผู้ดูแล) แต่เปิดจากที่อื่น/เวอร์ชันใหม่ → ย้ายเข้าที่ + อัปเดตการเปิดเอง เงียบๆ
             string note = null;
@@ -60,14 +60,14 @@ namespace SabaijaiMic
                     if (err == null && !Installer.RunningInstalled())
                     {
                         mutex.ReleaseMutex(); mutex.Close();
-                        Process.Start(Installer.InstalledExe, tray ? "/tray" : "/updated");
+                        Process.Start(Installer.InstalledExe, args.Length > 0 && args[0] == "/autoupdated" ? "/autoupdated" : tray ? "/tray" : "/updated");
                         return 0;
                     }
                     if (err == null) note = "UPDATED";
                 }
             }
             catch { }
-            if (args.Length > 0 && args[0] == "/updated") note = "UPDATED";
+            if (args.Length > 0 && (args[0] == "/updated" || args[0] == "/autoupdated")) note = "UPDATED";
             try { Installer.PlaceShortcuts(false); } catch { } // ทางลัดชื่อเก่า → เปลี่ยนเป็น "PhoneMic v" + รุ่นนี้
             var f = new MainForm(tray, showEv, note);
             Application.Run(f);
@@ -773,6 +773,13 @@ namespace SabaijaiMic
                 banner.Fill = Theme.GreenSoft;
             }
             else bannerMode = null;
+            // v2.15: คอมอัปเดตเองเหมือนมือถือ — ทำตอนมือถือไม่ได้ส่งเสียง (ไมค์ไม่ตัดกลางคัน) · ลองรุ่นละครั้ง ไม่สำเร็จเหลือปุ่มให้กดเอง
+            if (bannerMode == "update")
+            {
+                var a0 = eng.Active; bool sendingNow = a0 != null && !a0.Muted && !a0.Paused;
+                if (sendingNow) SetText(bannerText, T("มีเวอร์ชันใหม่ v" + upd + " — จะอัปเดตเองตอนมือถือหยุดส่งเสียง (หรือกดปุ่มเพื่ออัปเดตตอนนี้)", "New version v" + upd + " — updates by itself when the phone stops sending (or click to update now)"), Theme.GreenDark);
+                else if (autoUpdTried != upd && bannerBtn.Enabled && tick > 20) { autoUpdTried = upd; DoUpdate(true); }
+            }
             bannerText.BackColor = banner.Fill; bannerBtn.BackColor = banner.Fill; bannerBtn.Accent = bannerMode == "update" ? Theme.Green : Theme.Amber;
             Relayout(bannerMode != null);
 
@@ -1029,14 +1036,16 @@ namespace SabaijaiMic
             done(err);
         }
 
-        void DoUpdate()
+        string autoUpdTried; public static bool TestNoRealUpdate; public static string TestLastUpdate;
+        void DoUpdate(bool auto = false)
         {
             string ver = eng.LatestVersion, path = null;
+            if (TestNoRealUpdate) { TestLastUpdate = (auto ? "auto " : "click ") + ver; return; } // ชุดทดสอบ: ไม่โหลดจริง
             RunBusy(T("กำลังโหลดรุ่นใหม่ v" + ver + " — เสร็จแล้วติดตั้งให้เอง", "Downloading v" + ver + " — it installs by itself when done"), () => { path = Installer.Download(ver); return path == null ? T("โหลดไม่สำเร็จ ลองใหม่อีกครั้ง", "Download failed — try again") : null; }, err =>
             {
-                if (err != null) { MessageBox.Show(err, Program.AppName); return; }
+                if (err != null) { if (auto) SetText(bannerText, T("อัปเดตเองไม่สำเร็จ (เน็ต?) — กดปุ่มเพื่อลองอีกครั้ง", "Automatic update failed (internet?) — click to try again"), Theme.Amber); else MessageBox.Show(err, Program.AppName); return; }
                 reallyClose = true; eng.Stop(); player.Stop(); tray.Visible = false;
-                Process.Start(path, "/updated");
+                Process.Start(path, auto && !Visible ? "/autoupdated" : "/updated");
                 Environment.Exit(0);
             });
         }
