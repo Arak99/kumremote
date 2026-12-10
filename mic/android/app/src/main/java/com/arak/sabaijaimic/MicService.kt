@@ -143,7 +143,7 @@ class MicService : Service() {
         }
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH) else @Suppress("DEPRECATION") Notification.Builder(this)
         val title = if (MicState.inCall && MicState.connected && !MicState.paused && !MicState.muted) L.t("ส่งเสียงให้คอม (ระหว่างคุยสาย)", "Sending to the computer (during the call)") else if (MicState.waiting) L.t("PhoneMic: รอคอมกลับมา", "PhoneMic: waiting for the computer") else if (MicState.paused) L.t("พักไว้ — ", "Paused — ") + MicState.pauseWhy.ifEmpty { L.t("แอปอื่นในมือถือใช้ไมค์อยู่", "another app is using the mic") } else if (MicState.muted) L.t("ไมค์ปิดเสียงอยู่", "Mic is muted") else if (MicState.connected) L.t("กำลังส่งเสียงให้คอม", "Sending your voice to the computer") else L.t("PhoneMic: กำลังต่อ…", "PhoneMic: connecting…")
-        b.setSmallIcon(R.drawable.ic_stat_mic).setColor(android.graphics.Color.rgb(15, 159, 110)).setContentTitle(title).setContentText(MicState.status)
+        b.setSmallIcon(R.drawable.ic_stat_mic).setColor(android.graphics.Color.rgb(15, 159, 110)).setContentTitle(title).setContentText(MicState.status).setStyle(Notification.BigTextStyle().bigText(if (MicState.detail.isBlank()) MicState.status else MicState.status + "\n" + MicState.detail))
             .setOngoing(true).setContentIntent(pi(null, 0))
         if (!MicState.waiting) b.addAction(Notification.Action.Builder(null, if (MicState.muted) L.t("เปิดเสียง", "Unmute") else L.t("ปิดเสียงชั่วคราว", "Mute for now"), pi(ACT_MUTE, 1)).build())
         b.addAction(Notification.Action.Builder(null, if (MicState.waiting) L.t("หยุดรอ", "Stop waiting") else L.t("หยุดไมค์", "Stop mic"), pi(ACT_STOP, 2)).build())

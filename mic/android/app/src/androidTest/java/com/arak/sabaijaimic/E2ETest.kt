@@ -403,6 +403,19 @@ class E2ETest {
         }
     }
 
+    @Test fun y_longTextsNotCut() {
+        // v2.12 (Arak: ประโยคขาดเป็น "…" อ่านไม่รู้เรื่อง) — ข้อความยาวบนการ์ดต้องย่อตัวหนังสือให้อ่านได้ครบ
+        front(); Thread.sleep(1500)
+        val st = "ยังต่อ RUBY_PC-SHOP-COMPUTER ไม่ได้ — ลองใหม่เองอยู่"
+        val det = "เช็กว่าคอมเปิดโปรแกรม PhoneMic อยู่ และมีเน็ต หรืออยู่ Wi-Fi/สาย USB เดียวกัน · กลับมาเมื่อไหร่ต่อเองทันที"
+        var r = ""
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { r = MainActivity.current!!.cutTextsForTest(st, det) }
+        Thread.sleep(500)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { r = MainActivity.current!!.cutTextsForTest(st, det) }
+        log("long texts: $r"); shot("phone_21_long_texts")
+        assertTrue("ข้อความโดนตัด: $r", r.contains("statusCut=0") && r.contains("detailCut=0") && r.contains("detailShown=${det.length}/"))
+    }
+
     // ภาพหน้าจอจริงของแอป (ไว้ตรวจหน้าตา) → /sdcard/Android/data/<pkg>/files/shots/
     private fun shot(name: String) {
         val ua = ua()

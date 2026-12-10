@@ -39,6 +39,29 @@ class MainActivity : Activity() {
         @Volatile var current: MainActivity? = null
     }
     fun isVisibleNow() = visible
+    /** ชุดทดสอบ: ข้อความยาวบนการ์ดต้องไม่โดนตัด ("…") */
+    fun cutTextsForTest(st: String, det: String): String {
+        statusT.text = st; detailT.text = det
+        statusT.measure(View.MeasureSpec.makeMeasureSpec(statusT.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(statusT.height, View.MeasureSpec.EXACTLY))
+        detailT.measure(View.MeasureSpec.makeMeasureSpec(detailT.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(detailT.height, View.MeasureSpec.EXACTLY))
+        val a = statusT.layout?.getEllipsisCount(0) ?: -1
+        val b = (0 until (detailT.layout?.lineCount ?: 0)).sumOf { detailT.layout.getEllipsisCount(it) }
+        val shown = (detailT.layout?.let { l -> (0 until l.lineCount).sumOf { l.getLineEnd(it) - l.getLineStart(it) } } ?: 0)
+        return "statusCut=$a detailCut=$b detailShown=$shown/${det.length} statusSp=${statusT.textSize / resources.displayMetrics.scaledDensity}"
+    }
+    /** ย่อตัวหนังสือให้พอดีกรอบ (Android 8+) แทนตัดเป็น "…" */
+    private fun fit(v: TextView, minSp: Int, maxSp: Int, lines: Int) {
+        v.maxLines = lines
+        if (Build.VERSION.SDK_INT >= 26) { v.ellipsize = null; v.setAutoSizeTextTypeUniformWithConfiguration(minSp, maxSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP); v.layoutParams = v.layoutParams }
+        else v.ellipsize = android.text.TextUtils.TruncateAt.END
+    }
+    /** v2.12: ข้อความถึงผู้ใช้ไม่โดนตัด — Android 12+ ตัด Toast เหลือ 2 บรรทัด "…" (Arak: ประโยคขาด อ่านไม่รู้เรื่อง)
+     *  สั้น = Toast · ยาว = กล่องข้อความอ่านได้ครบ กด "เข้าใจแล้ว" */
+    fun say(msg: CharSequence) {
+        if (msg.length <= 32) { Toast.makeText(this, msg, Toast.LENGTH_LONG).show(); return }
+        if (isFinishing) return
+        try { AlertDialog.Builder(this).setMessage(msg).setPositiveButton(t("เข้าใจแล้ว", "OK"), null).show() } catch (_: Exception) { Toast.makeText(this, msg, Toast.LENGTH_LONG).show() }
+    }
     /** ใช้ในชุดทดสอบ: ตำแหน่งเลื่อน และสั่งเปลี่ยนภาษาแบบเดียวกับกดปุ่ม */
     fun scrollYForTest() = scroller?.scrollY ?: -1
     fun setLangForTest(l: String) { store.lang = l; rebuild() }
@@ -62,11 +85,11 @@ class MainActivity : Activity() {
             val sbm = getSystemService(android.app.StatusBarManager::class.java)
             sbm.requestAddTileService(android.content.ComponentName(this, CallTile::class.java), t("PhoneMic คุยสาย", "PhoneMic calls"),
                 android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_stat_mic), mainExecutor) { r ->
-                Toast.makeText(this, if (r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED || r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED)
+                say(if (r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED || r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED)
                     t("✓ มีปุ่มในแผงด่วนแล้ว — รูดจอลงเพื่อเปิด/ปิด", "✓ The button is in Quick Settings — swipe down to use it")
-                    else t("ยังไม่ได้เพิ่ม — รูดจอลง แตะ ✎ แล้วลาก \"PhoneMic คุยสาย\" ขึ้นมาเองได้", "Not added — swipe down, tap ✎ and drag \"PhoneMic calls\" in"), Toast.LENGTH_LONG).show()
+                    else t("ยังไม่ได้เพิ่ม — รูดจอลง แตะ ✎ แล้วลาก \"PhoneMic คุยสาย\" ขึ้นมาเองได้", "Not added — swipe down, tap ✎ and drag \"PhoneMic calls\" in"))
             }
-        } catch (_: Exception) { Toast.makeText(this, t("รูดจอลง แตะ ✎ แล้วลาก \"PhoneMic คุยสาย\" ขึ้นมา", "Swipe down, tap ✎ and drag \"PhoneMic calls\" in"), Toast.LENGTH_LONG).show() }
+        } catch (_: Exception) { say(t("รูดจอลง แตะ ✎ แล้วลาก \"PhoneMic คุยสาย\" ขึ้นมา", "Swipe down, tap ✎ and drag \"PhoneMic calls\" in")) }
     }
     private lateinit var usbHelp: TextView; private lateinit var updCheckT: TextView
     private var visible = false; private var pendingStart = false; private var lastUpdCheck = 0L
@@ -164,9 +187,10 @@ class MainActivity : Activity() {
         }, lp())
         micBtn = MicButton(this).apply { layoutParams = LinearLayout.LayoutParams(dp(124), dp(124)).apply { topMargin = dp(2) }; setOnClickListener { onMain() }; isClickable = true }
         hero.addView(micBtn)
-        statusT = tv("", 18f, Color.WHITE, 600).apply { gravity = Gravity.CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
-        detailT = tv("", 12.5f, Ui.withAlpha(Color.WHITE, 190)).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(2), dp(8), 0); minLines = 2; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
-        hero.addView(statusT, lp()); hero.addView(detailT, lp())
+        // v2.12: ข้อความยาว → ตัวหนังสือเล็กลงให้พอดี (ไม่ตัดเป็น "…") · ขนาดการ์ดคงที่เหมือนเดิม
+        statusT = tv("", 18f, Color.WHITE, 600).apply { gravity = Gravity.CENTER; maxLines = 1; fit(this, 12, 18, 1) }
+        detailT = tv("", 12.5f, Ui.withAlpha(Color.WHITE, 190)).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(2), dp(8), 0); minLines = 2; maxLines = 2; fit(this, 9, 13, 2) }
+        hero.addView(statusT, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(28))); hero.addView(detailT, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(42)))
         meter = MeterView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(232), dp(34)).apply { topMargin = dp(6) } }
         hero.addView(meter)
         muteBtn = tv("", 14f, Color.WHITE, 500).apply {
@@ -274,7 +298,7 @@ class MainActivity : Activity() {
         help.addView(helpRow(t("โหลดโปรแกรม PhoneMic ฝั่งคอม (Windows)", "Get PhoneMic for the PC (Windows)"), "›") { openPage() })
         help.addView(divider(14))
         // v2.9: อัปเดตอัตโนมัติเปิดอยู่ไหม (ต้องอนุญาต "ติดตั้งแอปจากแหล่งนี้" ครั้งเดียว)
-        val auto = helpRow(t("อัปเดตอัตโนมัติ", "Automatic updates"), "") { if (!Updater.canInstall(this)) askInstallPerm() else Toast.makeText(this, t("✓ เปิดอยู่ — มีรุ่นใหม่แอปอัปเดตเองตอนไม่ได้ใช้ไมค์", "✓ On — new versions install by themselves when the mic isn't in use"), Toast.LENGTH_LONG).show() }
+        val auto = helpRow(t("อัปเดตอัตโนมัติ", "Automatic updates"), "") { if (!Updater.canInstall(this)) askInstallPerm() else say(t("✓ เปิดอยู่ — มีรุ่นใหม่แอปอัปเดตเองตอนไม่ได้ใช้ไมค์", "✓ On — new versions install by themselves when the mic isn't in use")) }
         autoUpdT = auto.getChildAt(1) as TextView
         help.addView(auto)
         help.addView(divider(14))
@@ -308,7 +332,7 @@ class MainActivity : Activity() {
         super.onResume(); visible = true; current = this
         if (look() != builtWith) build()   // เปลี่ยนโหมดมืดของมือถือ/ภาษา ระหว่างที่แอปอยู่เบื้องหลัง
         // v2.8: กลับมาจากหน้า "อนุญาตให้ติดตั้งแอป" → ได้สิทธิ์แล้ว อัปเดตต่อเลย
-        if (askedInstallPerm) { askedInstallPerm = false; if (Updater.canInstall(this)) { val nv = Updater.newVer; Toast.makeText(this, if (nv != null) t("✓ ตั้งแล้ว ต่อไปแอปอัปเดตตัวเอง — กำลังอัปเดตเป็น v$nv…", "✓ Done — the app now updates itself. Updating to v$nv…") else t("✓ ตั้งแล้ว — ต่อไปแอปอัปเดตตัวเอง", "✓ Done — the app now updates itself"), Toast.LENGTH_LONG).show(); if (nv != null) runUpdate(now = true) } }
+        if (askedInstallPerm) { askedInstallPerm = false; if (Updater.canInstall(this)) { val nv = Updater.newVer; say(if (nv != null) t("✓ ตั้งแล้ว ต่อไปแอปอัปเดตตัวเอง — กำลังอัปเดตเป็น v$nv…", "✓ Done — the app now updates itself. Updating to v$nv…") else t("✓ ตั้งแล้ว — ต่อไปแอปอัปเดตตัวเอง", "✓ Done — the app now updates itself")); if (nv != null) runUpdate(now = true) } }
         tick(); nearLoop(); checkUpdate()
     }
     override fun onPause() { super.onPause(); visible = false }
@@ -364,7 +388,7 @@ class MainActivity : Activity() {
             pcBox.addView(row(14, 2).apply {
                 setOnClickListener {
                     if (isSel) return@setOnClickListener
-                    if (MicState.running) { Toast.makeText(this@MainActivity, t("หยุดไมค์ก่อน แล้วค่อยเลือกคอมเครื่องอื่น", "Stop the mic first, then pick another computer"), Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+                    if (MicState.running) { say(t("หยุดไมค์ก่อน แล้วค่อยเลือกคอมเครื่องอื่น", "Stop the mic first, then pick another computer")); return@setOnClickListener }
                     store.selected = p.pc; MicState.stopReason = null
                 }
                 addView(View(this@MainActivity).apply {
@@ -404,7 +428,7 @@ class MainActivity : Activity() {
         m.menu.add(0, 2, 1, t("ลบ ${p.name} ออกจากรายชื่อ", "Remove ${p.name}"))
         m.setOnMenuItemClickListener { it ->
             when (it.itemId) {
-                1 -> { if (MicState.running) Toast.makeText(this, t("หยุดไมค์ก่อน แล้วค่อยเลือกคอมเครื่องอื่น", "Stop the mic first, then pick another computer"), Toast.LENGTH_SHORT).show() else { store.selected = p.pc; MicState.stopReason = null } }
+                1 -> { if (MicState.running) say(t("หยุดไมค์ก่อน แล้วค่อยเลือกคอมเครื่องอื่น", "Stop the mic first, then pick another computer")) else { store.selected = p.pc; MicState.stopReason = null } }
                 2 -> dialog().setMessage(t("ลบ \"${p.name}\" ออกจากรายชื่อ? (เพิ่มใหม่ได้ทีหลัง)", "Remove \"${p.name}\" from the list? (You can add it again later)"))
                     .setPositiveButton(t("ลบ", "Remove")) { _, _ -> if (MicState.running && isSel) MicService.stop(this); store.remove(p.pc) }
                     .setNegativeButton(t("ไม่ลบ", "Keep"), null).show()
@@ -447,14 +471,14 @@ class MainActivity : Activity() {
                 if (manual) {
                     updCheckT.text = t("เช็กอัปเดต", "Check for updates")
                     val nv = Updater.newVer
-                    Toast.makeText(this, when (r) {
+                    say(when (r) {
                         Updater.Res.NO_NET -> t("เช็กไม่ได้ — ไม่มีเน็ต", "Couldn't check — no internet")
                         Updater.Res.LATEST -> t("✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})", "✓ You have the latest version (v${Proto.VERSION})")
                         Updater.Res.WAIT_MIC -> t("มีรุ่นใหม่ v$nv — จะอัปเดตเองตอนหยุดไมค์ หรือกดแถบด้านบน", "New version v$nv — updates when the mic stops, or tap the bar at the top")
                         Updater.Res.NEED_PERMISSION -> t("มีรุ่นใหม่ v$nv — กดแถบด้านบนเพื่ออัปเดต", "New version v$nv — tap the bar at the top")
                         Updater.Res.INSTALLING, Updater.Res.BUSY -> t("กำลังอัปเดตเป็น v$nv…", "Updating to v$nv…")
                         Updater.Res.FAILED -> Updater.state
-                    }, Toast.LENGTH_LONG).show()
+                    })
                 }
             }
         }.start()
@@ -535,14 +559,14 @@ class MainActivity : Activity() {
         if (rc == 7 && pendingStart) {
             pendingStart = false
             if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) MicService.start(this)
-            else Toast.makeText(this, t("ต้องอนุญาตให้ใช้ไมค์ก่อน ถึงจะส่งเสียงให้คอมได้", "Allow microphone access first so the computer can hear you"), Toast.LENGTH_LONG).show()
+            else say(t("ต้องอนุญาตให้ใช้ไมค์ก่อน ถึงจะส่งเสียงให้คอมได้", "Allow microphone access first so the computer can hear you"))
         }
     }
 
     // ---------- เพิ่มคอม ----------
     private fun added(p: PcInfo) {
         store.upsert(p); MicState.stopReason = null
-        Toast.makeText(this, t("เพิ่ม ${p.name} แล้ว — แตะปุ่มไมค์ได้เลย", "${p.name} added — tap the mic to start"), Toast.LENGTH_LONG).show()
+        say(t("เพิ่ม ${p.name} แล้ว — แตะปุ่มไมค์ได้เลย", "${p.name} added — tap the mic to start"))
     }
 
     private fun scan() {
@@ -550,15 +574,15 @@ class MainActivity : Activity() {
         try {
             GmsBarcodeScanning.getClient(this, opts).startScan()
                 .addOnSuccessListener { code -> onScanned(code.rawValue) }
-                .addOnFailureListener { e -> Toast.makeText(this, t("เปิดตัวสแกนไม่ได้ (${e.message}) — ใช้ \"พิมพ์รหัส\" แทนได้", "Couldn't open the scanner (${e.message}) — use \"Type the code\" instead"), Toast.LENGTH_LONG).show() }
+                .addOnFailureListener { e -> say(t("เปิดตัวสแกนไม่ได้ (${e.message}) — ใช้ \"พิมพ์รหัส\" แทนได้", "Couldn't open the scanner (${e.message}) — use \"Type the code\" instead")) }
         } catch (e: Exception) {
-            Toast.makeText(this, t("มือถือนี้ไม่มีตัวสแกนของ Google — ใช้ \"พิมพ์รหัส\" แทนได้", "This phone has no Google scanner — use \"Type the code\" instead"), Toast.LENGTH_LONG).show()
+            say(t("มือถือนี้ไม่มีตัวสแกนของ Google — ใช้ \"พิมพ์รหัส\" แทนได้", "This phone has no Google scanner — use \"Type the code\" instead"))
         }
     }
     private fun onScanned(c: String?) {
         if (c == null) return
         val p = Proto.parseQr(c)
-        if (p == null) Toast.makeText(this, t("QR นี้ไม่ใช่ของ PhoneMic", "This QR isn't from PhoneMic"), Toast.LENGTH_LONG).show() else added(p)
+        if (p == null) say(t("QR นี้ไม่ใช่ของ PhoneMic", "This QR isn't from PhoneMic")) else added(p)
     }
 
     private fun askCode() {
@@ -589,7 +613,7 @@ class MainActivity : Activity() {
                 val r = Handshake.run(l, store, null, true); l.close()
                 if (r.ok && r.welcome != null) p = r.welcome.also { if (it.ips.isEmpty()) it.ips = listOf(f.ip) } else msg = r.msg ?: t("ต่อไม่ได้", "Couldn't connect")
             } catch (e: Exception) { msg = t("ต่อ ${f.name} ไม่ได้", "Couldn't connect to ${f.name}") }
-            h.post { if (d.isShowing) d.dismiss(); if (p != null) added(p) else Toast.makeText(this, msg, Toast.LENGTH_LONG).show() }
+            h.post { if (d.isShowing) d.dismiss(); if (p != null) added(p) else say(msg) }
         }.start()
     }
 }

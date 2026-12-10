@@ -6,8 +6,8 @@ android {
         applicationId = "com.arak.sabaijaimic"
         minSdk = 24
         targetSdk = 34
-        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 20
-        versionName = (project.findProperty("vn") as String?) ?: "2.11"
+        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 21
+        versionName = (project.findProperty("vn") as String?) ?: "2.12"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

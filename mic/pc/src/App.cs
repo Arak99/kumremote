@@ -497,12 +497,28 @@ namespace SabaijaiMic
         }
 
         // ---------- ชิ้นส่วนช่วยสร้าง ----------
+        static readonly System.Collections.Generic.Dictionary<Label, Font> baseFont = new System.Collections.Generic.Dictionary<Label, Font>();
+        static void FitText(Label l)
+        {
+            Font bf; if (!baseFont.TryGetValue(l, out bf) || l.Width <= 0) return;
+            float sz = bf.Size; Font f = bf; string txt = l.Text ?? "";
+            var flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPadding;
+            while (sz > bf.Size - 2.5f)
+            {
+                var need = TextRenderer.MeasureText(txt, f, new Size(l.Width, int.MaxValue), flags);
+                if (need.Width <= l.Width && need.Height <= l.Height - 2) break;
+                sz -= 0.5f; f = new Font(bf.FontFamily, sz, bf.Style);
+            }
+            if (Math.Abs(l.Font.Size - f.Size) > 0.01f) l.Font = f;
+        }
         static Label Lbl(Control parent, string t, Font f, Color c, int x, int y, int w, int h, ContentAlignment al = ContentAlignment.TopLeft)
         {
             // ภาษาไทยมีสระ/วรรณยุกต์เหนือบรรทัด → เผื่อที่บน-ล่าง และจัดกลางแนวตั้งสำหรับบรรทัดเดียว
             if (h <= 34 && al == ContentAlignment.TopLeft) al = ContentAlignment.MiddleLeft;
             var l = new Label { Text = t, Font = f, ForeColor = c, Location = new Point(x, y - 3), Size = new Size(w, h + 6), TextAlign = al, AutoEllipsis = true, UseMnemonic = false };
             var card = parent as Card; l.BackColor = card != null ? card.Fill : parent.BackColor;
+            // v2.12: ข้อความยาวเกินกรอบ → ตัวหนังสือเล็กลงให้อ่านได้ครบ (ไม่ตัดเป็น "…") · ยังยาวเกิน = "…" + ชี้เมาส์ดูเต็ม
+            baseFont[l] = f; l.Disposed += (s, e) => baseFont.Remove(l); l.TextChanged += (s, e) => FitText(l); l.Resize += (s, e) => FitText(l); FitText(l);
             parent.Controls.Add(l); return l;
         }
         static FlatBtn Btn(Control parent, string t, BtnKind k, int x, int y, int w, int h, EventHandler click)
