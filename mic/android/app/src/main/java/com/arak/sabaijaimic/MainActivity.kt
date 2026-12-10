@@ -613,7 +613,7 @@ class MainActivity : Activity() {
                 val r = Handshake.run(l, store, null, true); l.close()
                 if (r.ok && r.welcome != null) p = r.welcome.also { if (it.ips.isEmpty()) it.ips = listOf(f.ip) } else msg = r.msg ?: t("ต่อไม่ได้", "Couldn't connect")
             } catch (e: Exception) { msg = t("ต่อ ${f.name} ไม่ได้", "Couldn't connect to ${f.name}") }
-            h.post { if (d.isShowing) d.dismiss(); if (p != null) added(p) else say(msg) }
+            h.post { if (d.isShowing) d.dismiss(); if (p != null) added(p) else say(msg ?: "") }
         }.start()
     }
 }
