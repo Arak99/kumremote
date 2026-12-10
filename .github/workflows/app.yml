@@ -115,9 +115,9 @@ jobs:
             echo "android=${{ needs.android.result }} e2e=${{ needs.e2e.result }} run=${{ github.run_id }} sha=${{ github.sha }}" > apk/build/result.txt
             # ปล่อยให้โหลด/อัปเดตเฉพาะเมื่อสร้างผ่าน และทดสอบในเครื่องจำลองไม่มี FAIL
             if [ "${{ needs.android.result }}" = "success" ] && grep -q "^OK (" art/e2e/e2e_instrument.txt 2>/dev/null; then
-              V=$(grep -oP 'versionName = "\K[^"]+' apk/android/app/build.gradle.kts)
+              V=$(ls art/app/*.apk | grep -oP 'Sabaijai_v\K[0-9.]+(?=\.apk)' | head -1)   # เลขจากไฟล์ที่สร้างในรอบนี้ (ไม่ใช่จาก main ล่าสุด ซึ่งอาจมีรุ่นใหม่กว่าดันเข้ามาแล้ว)
               rm -f apk/*.apk; cp art/app/*.apk apk/
-              cp apk/android/app/src/main/assets/CHANGELOG.md apk/CHANGELOG.md
+              git show ${{ github.sha }}:apk/android/app/src/main/assets/CHANGELOG.md > apk/CHANGELOG.md
               echo "{\"android\":\"$V\"}" > apk/version.json
               echo "released v$V" >> apk/build/result.txt
             else
