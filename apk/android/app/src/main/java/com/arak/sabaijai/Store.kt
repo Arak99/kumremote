@@ -16,6 +16,8 @@ class Store(ctx: Context) {
     var theme: String get() = s("theme", "auto"); set(v) = put("theme", v)
     /** ภาษา: th / en */
     var lang: String get() = s("lang", "th"); set(v) = put("lang", v)
+    /** v2.55 เวอร์ชันที่เปิดครั้งล่าสุด (เปิดครั้งแรกหลังอัปเดต = บอกว่าอัปเดตเป็นเวอร์ชันไหนแล้ว) */
+    var lastVer: String get() = s("lastVer", ""); set(v) = put("lastVer", v)
     /** เพลงล่าสุด (โชว์ในการ์ด "กำลังเล่น") — where = phone | pc */
     var nowTitle: String get() = s("nowTitle", ""); set(v) = put("nowTitle", v)
     var nowWhere: String get() = s("nowWhere", ""); set(v) = put("nowWhere", v)

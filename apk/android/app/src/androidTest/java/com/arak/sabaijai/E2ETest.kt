@@ -500,6 +500,21 @@ class E2ETest {
         Thread.sleep(9000); shot("app_48_webpanel_char"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(800)
     }
 
+    // v2.55 ปุ่มอัปเดตต้องเห็นเลขเวอร์ชันเต็ม (ไม่ตัดเป็น …) ทุกแท็บ + เปิดครั้งแรกหลังอัปเดตบอกเลขเวอร์ชัน
+    @Test fun p6_versionFull() {
+        val a = front()
+        for (tab in listOf("home", "pc", "board", "set")) {
+            main { a.setTabForTest(tab); a.verForTest("12.345") }; Thread.sleep(900)
+            var v = ""; main { v = a.verTextForTest() }
+            assertTrue("แท็บ $tab ต้องเห็นเลขเต็ม: $v", v.contains("v12.345") && v.endsWith("|0"))
+            if (tab == "home") shot("app_49_update_pill")
+        }
+        main { a.setTabForTest("home"); a.verForTest(null); a.afterUpdateForTest("2.54") }; Thread.sleep(600)
+        var st = ""; main { st = a.statusForTest() }
+        assertTrue("หลังอัปเดตต้องบอกเลขเวอร์ชัน: $st", st.contains("v2.55") && st.contains("v2.54"))
+        shot("app_49b_after_update")
+    }
+
     @Test fun z_screens() {
         val s = Store(ctx)
         val home = { sh("input keyevent KEYCODE_HOME"); Thread.sleep(800) }

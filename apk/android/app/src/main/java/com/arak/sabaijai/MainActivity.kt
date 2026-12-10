@@ -97,7 +97,19 @@ class MainActivity : Activity() {
         idleText()
         build()
         handleIntent(intent)
+        afterUpdate()
     }
+    /** v2.55 เปิดครั้งแรกหลังอัปเดต → บอกเลขเวอร์ชันเต็มๆ ว่าอัปเดตเป็นเวอร์ชันไหนแล้ว + ของใหม่ข้อแรก */
+    private fun afterUpdate() {
+        val old = store.lastVer; store.lastVer = Proto.VERSION
+        if (old.isEmpty() || old == Proto.VERSION) return
+        val first = try { assets.open("CHANGELOG.md").bufferedReader().readLines().firstOrNull { it.startsWith("- ") }?.removePrefix("- ")?.replace("**", "") ?: "" } catch (e: Exception) { "" }
+        show(t("✓ อัปเดตเป็น v${Proto.VERSION} แล้ว (จาก v$old)", "✓ Updated to v${Proto.VERSION} (from v$old)"), first.take(160))
+        Toast.makeText(this, t("อัปเดตเป็น v${Proto.VERSION} แล้ว", "Updated to v${Proto.VERSION}"), Toast.LENGTH_LONG).show()
+    }
+    internal fun afterUpdateForTest(old: String) { store.lastVer = old; afterUpdate() }
+    internal fun verForTest(v: String?) { newVer = v; refreshVer() }
+    internal fun verTextForTest(): String = if (::verT.isInitialized) "${verT.text}|${verT.layout?.getEllipsisCount(0) ?: -1}" else ""
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); handleIntent(i) }
 
     private fun handleIntent(i: Intent?) {
@@ -226,7 +238,8 @@ class MainActivity : Activity() {
                 addView(logoT(when (tab) { "pc" -> t("คอมร้าน", "Shop PC"); "board" -> t("บอร์ด", "Board"); "set" -> t("ตั้งค่า", "Settings"); else -> t("สบายใจ", "Sabaijai") }, 28f))
                 addView(if (tab == "home") linkT else one(tv(when (tab) { "pc" -> t("คุมคอมที่ร้านจากที่ไหนก็ได้", "Control the shop PC from anywhere"); "board" -> t("จอตัวปลุกที่ร้าน", "The wake board at the shop"); else -> t("เลือกครั้งเดียว ใช้ได้ตลอดทาง", "Set once, good for the whole drive") }, 13f, Ui.sub)))
             }, flex())
-            verT = one(tv("", 13f, Ui.sub, 500)).apply { gravity = Gravity.CENTER; minHeight = dp(36); setPadding(dp(14), 0, dp(14), 0); setOnClickListener { if (newVer != null) update() } }
+            // v2.55 ป้ายเวอร์ชัน/ปุ่มอัปเดต: แสดงเลขเต็มเสมอ ไม่ตัดเป็น "…" (ชื่อด้านซ้ายยอมย่อแทน)
+            verT = tv("", 13f, Ui.sub, 500).apply { setSingleLine(); ellipsize = null; gravity = Gravity.CENTER; minHeight = dp(36); setPadding(dp(14), 0, dp(14), 0); setOnClickListener { if (newVer != null) update() } }
             addView(verT)
         }
 
@@ -502,7 +515,7 @@ class MainActivity : Activity() {
     private fun refreshVer() {
         if (!::verT.isInitialized) return
         val nv = newVer
-        val s = when { dlPct in 0..99 -> t("กำลังโหลด $dlPct%", "Downloading $dlPct%"); nv != null -> t("อัปเดตเป็น v$nv", "Update to v$nv"); else -> "v${Proto.VERSION}" }
+        val s = when { dlPct in 0..99 -> t("กำลังโหลด v$nv · $dlPct%", "Downloading v$nv · $dlPct%"); nv != null -> t("อัปเดตเป็น v$nv", "Update to v$nv"); else -> "v${Proto.VERSION}" }
         put(verT, s)
         val on = nv != null
         verT.setTextColor(if (on) Ui.segInk else Ui.sub)
