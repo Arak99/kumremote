@@ -14,6 +14,10 @@ class Store(ctx: Context) {
     /** v2.54 แท็บที่เปิดอยู่: home | pc | board | set */
     var tab: String get() = s("tab", "home"); set(v) = put("tab", v)
     var theme: String get() = s("theme", "auto"); set(v) = put("theme", v)
+    /** v2.57 โทนสีแอป: lux/gold/navy/red/jade/violet หรือ custom (ใช้ toneHue จากวงล้อสี) · toneLight 0..100 ความสว่างพื้น */
+    var toneKey: String get() = s("toneKey", "lux"); set(v) = put("toneKey", v)
+    var toneHue: Int get() = sp.getInt("toneHue", -1); set(v) = sp.edit().putInt("toneHue", v).apply()
+    var toneLight: Int get() = sp.getInt("toneLight", 50); set(v) = sp.edit().putInt("toneLight", v).apply()
     /** ภาษา: th / en */
     var lang: String get() = s("lang", "th"); set(v) = put("lang", v)
     /** v2.55 เวอร์ชันที่เปิดครั้งล่าสุด (เปิดครั้งแรกหลังอัปเดต = บอกว่าอัปเดตเป็นเวอร์ชันไหนแล้ว) */

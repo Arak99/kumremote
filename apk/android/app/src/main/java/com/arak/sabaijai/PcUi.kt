@@ -38,6 +38,7 @@ class PcUi(private val a: MainActivity) {
     // ================= การ์ดคอมร้าน (หน้าหลัก = แบบย่อในลิ้นชัก · แท็บคอมร้าน = เต็ม) =================
     private var miniImg: ImageView? = null; private var heroImg: ImageView? = null; private var heroOn: Boolean? = null
     private lateinit var sinceL: TextView
+    private var lampT: TextView? = null; private var lampSig = -1
     /** v2.54 ภาพโต๊ะคอมในร้าน (จอสว่าง = คอมเปิด · จอดับ = สลีป/ปิด) — บนสุดของแท็บคอมร้าน */
     fun heroInto(col: LinearLayout) {
         heroOn = null
@@ -49,12 +50,12 @@ class PcUi(private val a: MainActivity) {
     }
     fun card(compact: Boolean = false): View {
         val c = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; layoutParams = a.lp(if (compact) 0 else 2) }
-        root = c; btns.clear(); btnViews.clear(); miniImg = null
+        root = c; btns.clear(); btnViews.clear(); miniImg = null; lampT = null
         if (a.store.topic.isEmpty()) { buildLink(c); return c }
         // หัว: (ภาพคอมเล็ก) + สถานะใหญ่ + บรรทัดเล็ก · ขวา = เปิด/ปิดตั้งแต่กี่โมง
         c.addView(LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(2), a.dp(2), a.dp(4), 0)
-            if (compact) { miniImg = ImageView(a).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageResource(R.drawable.pc_mini_off) }; addView(miniImg, a.wrap(62, 48)) }
+            if (compact) { lampT = a.tv("", 14f, Color.WHITE, 600).apply { gravity = Gravity.CENTER; setSingleLine() }; lampSig = -1; addView(lampT, a.wrap(54, 54)) }
             addView(LinearLayout(a).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(a.dp(if (compact) 10 else 4), 0, a.dp(8), 0)
                 bigT = a.one(a.tv("", if (compact) 18f else 22f, Ui.ink, 600)); addView(bigT)
@@ -79,16 +80,12 @@ class PcUi(private val a: MainActivity) {
             addView(bigBtn(l.first, l.second, l.third), LinearLayout.LayoutParams(0, a.dp(58), 1f).apply { rightMargin = a.dp(5); bottomMargin = a.dp(9) })
             addView(bigBtn(r.first, r.second, r.third), LinearLayout.LayoutParams(0, a.dp(58), 1f).apply { leftMargin = a.dp(5); bottomMargin = a.dp(9) })
         }
-        c.addView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(0, a.dp(2), 0, 0)
-            addView(pair(Triple("wake", "sun", t("ปลุก", "Wake")), Triple("sleep", "moon", t("สลีป", "Sleep"))))
-            addView(pair(Triple("restart", "restart", t("รีสตาร์ท", "Restart")), Triple("off", "power", t("ปิดคอม", "Shut down")))) })
+        // v2.57 ปุ่มนูน 4 ปุ่มแถวเดียว: ไอคอนบน + ชื่อล่าง (ปิดคอม = แดง)
+        c.addView(LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, a.dp(4), 0, a.dp(6))
+            for ((i, b) in listOf(Triple("wake", "sun", t("ปลุก", "Wake")), Triple("sleep", "moon", t("สลีป", "Sleep")), Triple("restart", "restart", t("รีสตาร์ท", "Restart")), Triple("off", "power", t("ปิดคอม", "Shut down"))).withIndex())
+                addView(bigBtn(b.first, b.second, b.third), LinearLayout.LayoutParams(0, a.dp(72), 1f).apply { leftMargin = if (i == 0) 0 else a.dp(4); rightMargin = if (i == 3) 0 else a.dp(4) }) })
         noteT = a.tv("", 12.5f, Ui.sub).apply { setPadding(a.dp(6), 0, a.dp(6), a.dp(2)); gravity = Gravity.CENTER; maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
         c.addView(noteT)
-        if (compact) c.addView(a.row().apply {
-            minimumHeight = a.dp(40); setPadding(a.dp(6), 0, 0, 0); setOnClickListener { a.store.tab = "pc"; a.rebuildSoon() }
-            addView(a.one(a.tv(t("ภาพหน้าจอ · จอคอม · เพลงที่คอม · ประวัติ", "Screenshot · screen · PC music · history"), 13f, Ui.sub)), a.flex())
-            addView(a.chev())
-        })
         pendSig = ""; recentSig = ""
         paint()
         return c
@@ -110,17 +107,12 @@ class PcUi(private val a: MainActivity) {
     private val btnViews = HashMap<String, View>()
     /** ปุ่มแคปซูลนูน: วงไอคอนซ้าย + ชื่อ */
     private fun bigBtn(id: String, ic: String, label: String) = LinearLayout(a).apply {
-        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(8), 0, a.dp(12), 0)
+        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(a.dp(2), a.dp(6), a.dp(2), a.dp(6))
         isClickable = true; contentDescription = label
         val off = id == "off"
-        background = if (off) android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.rgb(43, 23, 21), Color.rgb(23, 12, 11))).apply { cornerRadius = a.dpf(29f); setStroke(a.dp(2), Color.rgb(255, 122, 107)) }
-            else Ui.grad(when (id) { "wake" -> Ui.mint; "sleep" -> Ui.lilac; else -> Ui.sky }, a.dpf(29f))
-        elevation = if (off) 0f else a.dpf(5f)
-        addView(android.widget.FrameLayout(a).apply {
-            background = a.rounded(if (off) Color.argb(36, 255, 122, 107) else Color.argb(34, 0, 0, 0), 99)
-            addView(Ic(a, ic, if (off) Color.rgb(255, 154, 140) else Ui.capInk, 2.3f), android.widget.FrameLayout.LayoutParams(a.dp(22), a.dp(22), Gravity.CENTER))
-        }, a.wrap(42, 42))
-        addView(a.one(a.tv(label, 17f, if (off) Color.rgb(255, 154, 140) else Ui.capInk, 600)).apply { setPadding(a.dp(10), 0, 0, 0) }, a.flex())
+        background = a.keyBg(16f, off); elevation = a.dpf(4f)
+        addView(Ic(a, ic, if (off) Ui.offInk else Ui.accentHi, 2.1f), a.wrap(26, 26))
+        addView(a.one(a.tv(label, 14.5f, if (off) Ui.offInk else Ui.champ, 500)).apply { gravity = Gravity.CENTER; setPadding(0, a.dp(4), 0, 0) })
         setOnClickListener { tap(id) }
         btnViews[id] = this
     }
@@ -290,6 +282,15 @@ class PcUi(private val a: MainActivity) {
         if ((dot.tag as? Int) != dc) { dot.tag = dc; dot.background = a.rounded(dc, 5) }
         val lit = st == "on" || st == "waking"
         if (heroOn != lit) { heroOn = lit; heroImg?.setImageResource(if (lit) R.drawable.pc_hero_on else R.drawable.pc_hero_off); miniImg?.setImageResource(if (lit) R.drawable.pc_mini_on else R.drawable.pc_mini_off) }
+        lampT?.let { lt ->
+            val kind = when { p.shut != null -> 3; st == "on" -> 1; st == "waking" -> 2; st == "off" || st == "sleeping" || st == "shuttingdown" -> 0; st == "wakefail" || st == "noboard" -> 4; else -> 5 }
+            if (kind != lampSig) { lampSig = kind
+                lt.text = when (kind) { 1 -> t("เปิด", "ON"); 0 -> t("ปิด", "OFF"); 2 -> t("ปลุก", "…"); 3 -> t("ปิด…", "OFF…"); 4 -> "!"; else -> "…" }
+                val cols = when (kind) { 1 -> intArrayOf(Color.rgb(217, 255, 239), Ui.online, Color.rgb(31, 148, 103)); 2 -> intArrayOf(Color.rgb(255, 236, 200), Ui.pause, Color.rgb(180, 110, 30)); 3, 4 -> intArrayOf(Color.rgb(255, 200, 190), Ui.err, Color.rgb(150, 40, 30)); else -> intArrayOf(Ui.key1, Ui.key2, Ui.key2) }
+                lt.setTextColor(if (kind == 0 || kind == 5) Ui.faint else Color.rgb(6, 42, 29))
+                lt.background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; gradientType = android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT; gradientRadius = a.dpf(30f); setGradientCenter(0.4f, 0.3f); colors = cols; setStroke(a.dp(2), Ui.metal2) }
+            }
+        }
         if (miniImg != null && miniImg?.tag != lit) { miniImg?.tag = lit; miniImg?.setImageResource(if (lit) R.drawable.pc_mini_on else R.drawable.pc_mini_off) }
         for ((id, b) in btnViews) b.alpha = if (hub.btnWhy(id, t) != null) 0.42f else 1f
         a.put(noteT, hub.lastNote); noteT.setTextColor(if (hub.lastNoteBad) Ui.danger else Ui.sub)
@@ -332,18 +333,16 @@ class PcUi(private val a: MainActivity) {
     /** แถบของค้าง (แคปซูล): ส้ม = กำลังจะปิด/รีสตาร์ท · เหลือง = ตัวปลุกออฟไลน์/ใกล้สลีป · ม่วง = ตั้งไว้ · ปุ่ม ✕ ขวา = ยกเลิก */
     private fun pendBar(ic: String, big: String, small: String, col: Int, tap: () -> Unit) = LinearLayout(a).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(14), a.dp(7), a.dp(7), a.dp(7)); minimumHeight = a.dp(56)
-        val cols = when (col) { Ui.danger -> intArrayOf(Color.rgb(255, 154, 60), Color.rgb(255, 194, 122)); Ui.pause -> Ui.peach; else -> Ui.lilac }
-        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, cols).apply { cornerRadius = a.dpf(28f) }
+        val cols = intArrayOf(Ui.offTop, Ui.offBot)
+        val edge = when (col) { Ui.danger -> Ui.accent; Ui.pause -> Ui.pause; else -> Ui.metal2 }
+        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, cols).apply { cornerRadius = a.dpf(18f); setStroke(a.dp(1), Ui.withAlpha(edge, 170)) }
         elevation = a.dpf(4f)
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = a.dp(9) }
         isClickable = true; setOnClickListener { tap() }
-        addView(Ic(a, ic, Ui.pauseInk, 2.3f), a.wrap(24, 24))
+        addView(Ic(a, ic, Color.WHITE, 2.3f), a.wrap(24, 24))
         addView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(a.dp(10), 0, a.dp(6), 0)
-            addView(a.tv(big, 15f, Ui.pauseInk, 600)); addView(a.tv(small, 12f, Color.argb(200, 42, 22, 0))) }, a.flex())
-        addView(android.widget.FrameLayout(a).apply {
-            background = a.rounded(Ui.pauseInk, 99)
-            addView(Ic(a, "x", cols[0], 3f), android.widget.FrameLayout.LayoutParams(a.dp(16), a.dp(16), Gravity.CENTER))
-        }, a.wrap(38, 38))
+            addView(a.tv(big, 15f, Color.WHITE, 600)); addView(a.tv(small, 12f, Ui.withAlpha(Color.WHITE, 200))) }, a.flex())
+        addView(a.one(a.tv(t("ยกเลิก", "Cancel"), 14f, Ui.offTop, 600)).apply { gravity = Gravity.CENTER; setPadding(a.dp(14), 0, a.dp(14), 0); minHeight = a.dp(40); background = a.rounded(Color.WHITE, 20) })
     }
 
     // ================= หน้า "คอมร้าน" =================
