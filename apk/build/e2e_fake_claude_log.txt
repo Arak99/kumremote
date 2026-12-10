@@ -1,5 +1,1 @@
 fake claude on 8899
-GET /login cookie: no ua: Mozilla/5.0 (Linux; Android 12; sdk_gpho
-GET /favicon.ico cookie: no ua: Mozilla/5.0 (Linux; Android 12; sdk_gpho
-GET /api/organizations cookie: yes ua: Mozilla/5.0 (Linux; Android 12; sdk_gpho
-GET /api/organizations/org-chat/usage cookie: yes ua: Mozilla/5.0 (Linux; Android 12; sdk_gpho
