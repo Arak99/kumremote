@@ -796,7 +796,7 @@ class MainActivity : Activity() {
             h.post {
                 setBusy(false)
                 if (r == null) {
-                    show(if (err == "busy") t("ผู้ช่วยถูกใช้ถี่เกินไป", "Assistant is busy") else t("ส่งเสียงไม่ได้ — เช็กเน็ต", "Couldn't send — check the internet"),
+                    show(when (err) { "busy" -> t("ผู้ช่วยถูกใช้ถี่เกินไป", "Assistant is busy"); "quota" -> t("ผู้ช่วยใช้โควตาวันนี้หมดแล้ว", "The assistant is out of quota today"); else -> t("ส่งเสียงไม่ได้ — เช็กเน็ต", "Couldn't send — check the internet") },
                         t("แตะไมค์แล้วพูดใหม่ หรือพิมพ์สั่งในช่องด้านล่าง", "Tap the mic and try again, or type below"), true); return@post
                 }
                 val (c, heard) = r
@@ -846,7 +846,7 @@ class MainActivity : Activity() {
             h.post {
                 setBusy(false)
                 if (c != null) exec(c, spoken, text)
-                else show(if (err == "busy") t("ผู้ช่วยถูกใช้ถี่เกินไป", "Assistant is busy") else t("ผู้ช่วยตอบไม่ได้ตอนนี้", "The assistant can't answer right now"),
+                else show(when (err) { "busy" -> t("ผู้ช่วยถูกใช้ถี่เกินไป", "Assistant is busy"); "quota" -> t("ผู้ช่วยใช้โควตาวันนี้หมดแล้ว", "The assistant is out of quota today"); else -> t("ผู้ช่วยตอบไม่ได้ตอนนี้", "The assistant can't answer right now") },
                     t("ลองใหม่อีกครั้ง หรือพูดว่า “เปิดเพลง …ชื่อเพลง”", "Try again, or say “play …song name”"), true)
             }
         }

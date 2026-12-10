@@ -8,6 +8,8 @@ import java.net.URLEncoder
 import org.json.JSONObject
 
 object Net {
+    /** v2.54 ชุดทดสอบตั้งเป็น true = ให้ตัวกลางใช้ตัวสำรองฟรี (ไม่กินโควตา Gemini ที่ใช้จริง) */
+    @Volatile var preferBackup = false
     class Fail(msg: String) : Exception(msg)
 
     private fun open(url: String, method: String = "GET", timeout: Int = 15000): HttpURLConnection =
@@ -35,19 +37,19 @@ object Net {
 
     /** ถามผู้ช่วย Gemini (ผ่านตัวกลาง สบายใจ v0.5) */
     fun ask(topic: String, text: String, en: Boolean): Cmd {
-        val body = JSONObject().put("text", text).put("lang", if (en) "en" else "th").toString()
+        val body = JSONObject().put("text", text).put("lang", if (en) "en" else "th").apply { if (preferBackup) put("prefer", "backup") }.toString()
         val (code, txt) = post("${Proto.RELAY}/t/$topic/ai", body, 40000)
         if (code == 429) throw Fail("busy")
-        if (code !in 200..299) throw Fail("ai $code ${txt.take(80)}")
+        if (code !in 200..299) throw Fail(if (txt.contains(" 429 ")) "quota" else "ai $code ${txt.take(80)}")
         return Proto.fromAi(txt) ?: throw Fail("ai bad reply")
     }
 
     /** v2.49 ส่งเสียงที่อัดเอง (WAV) ให้ผู้ช่วย → (คำสั่ง, คำที่ได้ยิน) */
     fun askAudio(topic: String, wav: ByteArray, en: Boolean): Pair<Cmd, String> {
-        val body = JSONObject().put("audio", android.util.Base64.encodeToString(wav, android.util.Base64.NO_WRAP)).put("lang", if (en) "en" else "th").toString()
+        val body = JSONObject().put("audio", android.util.Base64.encodeToString(wav, android.util.Base64.NO_WRAP)).put("lang", if (en) "en" else "th").apply { if (preferBackup) put("prefer", "backup") }.toString()
         val (code, txt) = post("${Proto.RELAY}/t/$topic/ai", body, 45000)
         if (code == 429) throw Fail("busy")
-        if (code !in 200..299) throw Fail("ai $code ${txt.take(80)}")
+        if (code !in 200..299) throw Fail(if (txt.contains(" 429 ")) "quota" else "ai $code ${txt.take(80)}")
         val c = Proto.fromAi(txt) ?: throw Fail("ai bad reply")
         return c to (try { JSONObject(txt).optString("heard") } catch (e: Exception) { "" })
     }
@@ -64,7 +66,7 @@ object Net {
     /** v2.49 เลือกเพลงตามโทน (ตัวกลาง v0.6 /songs) → {"mood","pick":[…],"songs":[{"t","a"}]} */
     fun songs(topic: String, want: String, seed: List<String>, cand: List<String>, avoid: List<String>, n: Int, en: Boolean): JSONObject {
         val body = JSONObject().put("want", want).put("seed", org.json.JSONArray(seed)).put("cand", org.json.JSONArray(cand))
-            .put("avoid", org.json.JSONArray(avoid)).put("n", n).put("lang", if (en) "en" else "th").toString()
+            .put("avoid", org.json.JSONArray(avoid)).put("n", n).put("lang", if (en) "en" else "th").apply { if (preferBackup) put("prefer", "backup") }.toString()
         val (code, txt) = post("${Proto.RELAY}/t/$topic/songs", body, 40000)
         if (code !in 200..299) throw Fail("songs $code ${txt.take(80)}")
         return JSONObject(txt)
