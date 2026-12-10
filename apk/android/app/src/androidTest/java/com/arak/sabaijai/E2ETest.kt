@@ -232,11 +232,12 @@ class E2ETest {
     }
 
     // พูด "ขอเพลง" เงียบ 0.9 วิ แล้วพูดต่อ → ต้องไม่ตัดกลางประโยค
+    // (ตัวสำรอง whisper บางทีสะกด "ขอเพง" — ข้อนี้ดูว่าได้ยินครบทั้งประโยคไม่โดนตัด ไม่ได้ดูตัวสะกด)
     @Test fun e4_pauseInSentenceNotCut() {
         val sp = pcm("say_pause_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", sp != null)
         val a = front()
         listenWith(a, silence(1.0) + sp!! + silence(3.0))
-        assertTrue("ต้องได้ยินทั้งประโยค: ${a.lastHeard}", a.lastHeard.contains("ขอเพลง") && (a.lastHeard.contains("ชิล") || a.lastHeard.contains("ชิว")) && a.lastHeard.contains("ขับรถ"))
+        assertTrue("ต้องได้ยินทั้งประโยค: ${a.lastHeard}", a.lastHeard.contains("ขอเพ") && (a.lastHeard.contains("ชิล") || a.lastHeard.contains("ชิว")) && a.lastHeard.contains("ขับรถ"))
         assertTrue(a.lastListen.contains("why=silence"))
         main { Music.ctl?.pause() }
     }
