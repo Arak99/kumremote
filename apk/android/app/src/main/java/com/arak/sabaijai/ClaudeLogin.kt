@@ -28,17 +28,20 @@ class ClaudeLogin : Activity() {
         L.load(this); Ui.apply(this)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.bg) }
         val d = resources.displayMetrics.density
+        // v2.54: claude.ai ส่ง "ลิงก์" ทางอีเมล (ไม่ใช่รหัส) — กดลิงก์ในแอปอีเมลจะไปเปิดใน Chrome ไม่ใช่ในแอปนี้
+        //        → ให้ "คัดลอกลิงก์" แล้วกลับมาแอป: แอปเห็นลิงก์ในคลิปบอร์ดแล้วเปิดเองในหน้านี้ (ล็อกอินทันที ไม่ต้องใช้รหัส)
+        //        ถ้ากดลิงก์ไปแล้วเห็นรหัส 6 หลัก → คัดลอกรหัสแล้วกลับมา แอปกรอกรหัสให้เอง
         val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(Ui.accent); setPadding((14 * d).toInt(), (10 * d).toInt(), (6 * d).toInt(), (10 * d).toInt())
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP
+            setBackgroundColor(Ui.card); setPadding((14 * d).toInt(), (10 * d).toInt(), (6 * d).toInt(), (10 * d).toInt())
         }
         bar.addView(TextView(this).apply {
-            text = L.t("ล็อกอิน claude.ai — ใช้ “ดำเนินการต่อด้วยอีเมล” แล้วใส่รหัสจากอีเมล (Google ไม่ยอมให้ล็อกอินในแอป) · ข้อมูลล็อกอินอยู่ในมือถือนี้เท่านั้น",
-                "Sign in to claude.ai — use “Continue with email” and enter the code from your email (Google sign-in doesn't work inside apps) · your sign-in stays on this phone")
-            setTextColor(Color.WHITE); textSize = 13f
+            text = L.t("ล็อกอิน claude.ai (ทำครั้งเดียว)\n1) กด “ดำเนินการต่อด้วยอีเมล” ใส่อีเมล (ปุ่ม Google ใช้ในแอปไม่ได้)\n2) เปิดอีเมลจาก Claude → กดค้างที่ปุ่มลิงก์ → “คัดลอกลิงก์”\n3) กลับมาแอปนี้ — แอปล็อกอินให้เอง (ถ้าเห็นรหัส 6 หลัก คัดลอกรหัสมาก็ได้)",
+                "Sign in to claude.ai (once)\n1) Tap “Continue with email” (Google doesn't work inside apps)\n2) In the Claude email, long-press the sign-in button → “Copy link”\n3) Come back here — the app signs you in (a copied 6-digit code works too)")
+            setTextColor(Ui.ink); textSize = 13f; typeface = Ui.font(this@ClaudeLogin)
         }, LinearLayout.LayoutParams(0, -2, 1f))
         bar.addView(TextView(this).apply {
-            text = "✕"; setTextColor(Color.WHITE); textSize = 20f; setPadding((14 * d).toInt(), 0, (10 * d).toInt(), 0)
+            text = "✕"; setTextColor(Ui.accent); textSize = 22f; setPadding((14 * d).toInt(), 0, (10 * d).toInt(), 0)
             setOnClickListener { finish() }
         })
         root.addView(bar, LinearLayout.LayoutParams(-1, -2))
@@ -67,6 +70,37 @@ class ClaudeLogin : Activity() {
                 return
             }
             h.postDelayed(this, 1000)
+        }
+    }
+    /** กลับมาที่แอป → ดูคลิปบอร์ด: ลิงก์ล็อกอินจากอีเมล = เปิดในหน้านี้ · รหัส 6 หลัก = กรอกให้ */
+    private var lastClip = ""
+    override fun onWindowFocusChanged(has: Boolean) {
+        super.onWindowFocusChanged(has)
+        if (!has || done) return
+        h.postDelayed({ useClip() }, 300)
+    }
+    private fun useClip() {
+        if (done || isFinishing) return
+        val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        val txt = try { cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim() ?: "" } catch (e: Exception) { "" }
+        if (txt.isEmpty() || txt == lastClip) return
+        val url = Regex("https?://\\S+").find(txt)?.value
+        if (url != null && (url.contains("claude.ai") || url.contains("anthropic.com"))) {
+            lastClip = txt
+            Toast.makeText(this, L.t("เจอลิงก์จากอีเมล — กำลังล็อกอิน…", "Found the email link — signing in…"), Toast.LENGTH_SHORT).show()
+            web.loadUrl(url); return
+        }
+        val code = Regex("(?<!\\d)(\\d{6})(?!\\d)").find(txt)?.groupValues?.get(1)
+        if (code != null && txt.length <= 40) {
+            lastClip = txt
+            web.evaluateJavascript("""(function(){var i=document.querySelector('input[autocomplete="one-time-code"],input[inputmode="numeric"],input[name*="code" i],input[id*="code" i]');
+                if(!i){var a=document.querySelectorAll('input[type="text"],input:not([type])');if(a.length==1)i=a[0];}
+                if(!i)return 'no';var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;s.call(i,'$code');
+                i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));
+                var f=i.form;var b=f?f.querySelector('button[type="submit"]'):null;if(b)setTimeout(function(){b.click()},300);return 'ok';})()""") { r ->
+                if (r.contains("ok")) Toast.makeText(this, L.t("กรอกรหัส $code ให้แล้ว", "Filled in code $code"), Toast.LENGTH_SHORT).show()
+                else Toast.makeText(this, L.t("ยังไม่เจอช่องใส่รหัส — กดไปหน้าใส่รหัสก่อน แล้วกลับมาใหม่", "No code box yet — open the code screen first"), Toast.LENGTH_LONG).show()
+            }
         }
     }
     @Deprecated("Deprecated in Java")
