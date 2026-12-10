@@ -374,7 +374,8 @@ class E2ETest {
         a.micTapForTest()
         assertTrue(waitFor(15, "live start") { VoiceService.talking() })
         // "ขอเพลง" (เงียบ 0.9 วิ) "แนวชิลๆ ฟังสบายๆ ตอนขับรถ" → ต้องได้ยินครบทั้งประโยค ไม่ตัดหลัง "ขอเพลง"
-        assertTrue("ต้องได้ยินครบประโยค", waitFor(40, "heard all") { VoiceService.heard.contains("ชิล") || VoiceService.heard.contains("ชิว") || VoiceService.heard.contains("ขับรถ") || VoiceService.heard.contains("chill", true) }   // ตัวถอดเสียงของ Gemini บางครั้งเขียนเป็นอังกฤษ ("to chill")); vlog("pause heard")
+        // ตัวถอดเสียงของ Gemini บางครั้งเขียนเป็นอังกฤษ ("to chill") → ดูแค่ว่าได้ยินท้ายประโยค
+        assertTrue("ต้องได้ยินครบประโยค", waitFor(40, "heard all") { VoiceService.heard.contains("ชิล") || VoiceService.heard.contains("ชิว") || VoiceService.heard.contains("ขับรถ") || VoiceService.heard.contains("chill", true) }); vlog("pause heard")
         assertTrue("ต้องเปิดเพลงตามโทน", waitFor(60, "music2") { onMain { Music.playing() } || Player.lastLaunch.startsWith("com.arak.fakemusic") })
         vlog("pause music · mood=${Store(ctx).mood}")
         assertTrue("ต้องจำโทนที่ขอ", Store(ctx).mood.isNotEmpty())
