@@ -675,6 +675,9 @@ class E2ETest {
         val s = Store(ctx)
         s.topic = topic; s.nowTitle = "คิดถึง"; s.nowWhere = "pc"; s.nowApp = ""
         PcHub.askStatus(true); waitFor(25, "pc on") { PcHub.state == "on" }
+        // คอมจำลองตอบช้าบางครั้ง (ทำงานทีละข้อความ) → รอให้ตัวปลุกตอบจริงก่อนถ่าย ภาพทุกแท็บจะได้สถานะเดียวกัน
+        for (k in 0 until 3) { if (!PcHub.boardDown && PcHub.state == "on") break; PcHub.askStatus(true); waitFor(20, "board ok") { !PcHub.boardDown && PcHub.state == "on" } }
+        Thread.sleep(6000)
         val a = front()
         for (th in listOf("dark", "light")) for (lg in listOf("th", "en")) for (tab in listOf("home", "pc", "board", "set")) {
             main { s.theme = th; s.lang = lg; a.setTabForTest(tab) }

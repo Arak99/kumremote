@@ -179,8 +179,8 @@ class MainActivity : Activity() {
         setPadding(dp(3), dp(3), dp(3), dp(3)); background = rounded(Ui.soft, 12, Ui.line)
         for ((key, label) in opts) addView(tv(label, 13.5f, if (key == bad) Ui.danger else if (key == cur) Ui.accent else Ui.sub, if (key == cur || key == bad) 500 else 400).apply {
             gravity = Gravity.CENTER; minHeight = dp(38); setPadding(dp(4), 0, dp(4), 0); setSingleLine(); fit(this, 10, 13)
-            if (key == bad) background = rounded(Ui.withAlpha(Ui.danger, 26), 9, Ui.withAlpha(Ui.danger, 110))   // สั่งตัวนี้แล้วไม่ตอบ
-            else if (key == cur) { background = rounded(Ui.accentSoft, 9, Ui.withAlpha(Ui.accent, 90)) }
+            if (key == bad && key != cur) text = "✕ $label"   // สั่งตัวนี้แล้วไม่ตอบ: ตัวแดงมีกากบาท ไม่ระบายพื้น (ไม่ให้ดูเหมือนเลือกอยู่)
+            if (key == cur) { background = rounded(Ui.accentSoft, 9, Ui.withAlpha(Ui.accent, 90)) }
             contentDescription = label; isClickable = true
             setOnClickListener { if (key != cur) pick(key) }
         }, LinearLayout.LayoutParams(0, dp(38), 1f).apply { setMargins(dp(1), 0, dp(1), 0) })

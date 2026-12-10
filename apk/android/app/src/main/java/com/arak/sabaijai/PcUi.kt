@@ -535,7 +535,7 @@ class PcUi(private val a: MainActivity) {
         // ไฮไลต์ย้ายทันทีที่กด (ไปที่ค่าที่สั่ง) + บอก "กำลังปิดจอ" · คอมไม่ตอบ = กลับไปค่าจริง · ไม่รู้สถานะ = ไม่ไฮไลต์อันไหน
         val setting = hub.scrWait == "setting"
         val badS0 = if (hub.scrFailNow()) hub.scrFailWhat else ""
-        val selS = if (setting) hub.scrWant else if (badS0.isNotEmpty()) "" else when (v) { "off" -> "off"; "on", "dim" -> "on"; else -> "" }
+        val selS = if (setting) hub.scrWant else when (v) { "off" -> "off"; "on", "dim" -> "on"; else -> "" }
         val badS = badS0   // ตัวที่สั่งแล้วไม่ตอบ = แดง (ตรงกับปุ่มแดงหน้าหลัก)
         val key = selS + badS + a.store.lang + why + setting
         if (key != pScrKey) { pScrKey = key; pScrSeg?.removeAllViews(); pScrSeg?.addView(a.seg(listOf("on" to t("จอเปิด", "Screen on"), "off" to t("จอดับ", "Screen off")), selS, badS) { if (!blocked() && !setting) hub.pcScreen(it) }.apply { alpha = if (why) 0.4f else 1f }, LinearLayout.LayoutParams(-1, -2)) }
