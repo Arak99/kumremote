@@ -595,9 +595,9 @@ class PcUi(private val a: MainActivity) {
         a.put(v, java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date()))
         v.postDelayed({ tickClock() }, 15000)
     }
-    private val CHARS = listOf("devil" to ("ปีศาจน้อยสีแดง" to "Little red devil"), "pencil" to ("ดินสอใส่หมวก" to "Pencil in a hat"), "jelly" to ("เยลลี่สี่เหลี่ยม" to "Square jelly"),
+    private val CHARS = listOf("pencil" to ("ดินสอใส่หมวก" to "Pencil in a hat"), "jelly" to ("เยลลี่สี่เหลี่ยม" to "Square jelly"),
         "inkdrop" to ("หยดหมึก" to "Ink drop"), "heart" to ("หัวใจ" to "Heart"), "crab" to ("ปูน้อย" to "Little crab"), "cloud" to ("ก้อนเมฆ" to "Cloud"))
-    private fun charName(id: String) = CHARS.firstOrNull { it.first == id }?.second?.let { t(it.first, it.second) } ?: if (id.isEmpty()) "" else t("ตัวที่วาดเอง", "Your own")
+    private fun charName(id: String) = if (id == "devil") t("ปีศาจน้อย (เลิกใช้แล้ว — เลือกตัวใหม่ได้)", "Little devil (retired — pick a new one)") else CHARS.firstOrNull { it.first == id }?.second?.let { t(it.first, it.second) } ?: if (id.isEmpty()) "" else t("ตัวที่วาดเอง", "Your own")
     private fun charDialog() {
         val names = CHARS.map { t(it.second.first, it.second.second) }.toTypedArray()
         a.dialog().setTitle(t("ตัวละครบนจอบอร์ด", "Character on the board"))
