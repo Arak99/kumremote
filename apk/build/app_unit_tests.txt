@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.arak.sabaijai.ProtoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-10T11:39:08" hostname="runnervmr193z" time="0.104">
+<testsuite name="com.arak.sabaijai.ProtoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-10T11:55:07" hostname="runnervmr193z" time="0.054">
   <properties/>
-  <testcase name="pcAndVersion" classname="com.arak.sabaijai.ProtoTest" time="0.046"/>
-  <testcase name="leaveToAssistant" classname="com.arak.sabaijai.ProtoTest" time="0.03"/>
+  <testcase name="pcAndVersion" classname="com.arak.sabaijai.ProtoTest" time="0.017"/>
+  <testcase name="leaveToAssistant" classname="com.arak.sabaijai.ProtoTest" time="0.016"/>
   <testcase name="youtube" classname="com.arak.sabaijai.ProtoTest" time="0.002"/>
-  <testcase name="controls" classname="com.arak.sabaijai.ProtoTest" time="0.01"/>
-  <testcase name="ai" classname="com.arak.sabaijai.ProtoTest" time="0.004"/>
+  <testcase name="controls" classname="com.arak.sabaijai.ProtoTest" time="0.006"/>
+  <testcase name="ai" classname="com.arak.sabaijai.ProtoTest" time="0.003"/>
   <testcase name="play" classname="com.arak.sabaijai.ProtoTest" time="0.002"/>
-  <testcase name="where" classname="com.arak.sabaijai.ProtoTest" time="0.001"/>
-  <testcase name="unfinished" classname="com.arak.sabaijai.ProtoTest" time="0.009"/>
+  <testcase name="where" classname="com.arak.sabaijai.ProtoTest" time="0.002"/>
+  <testcase name="unfinished" classname="com.arak.sabaijai.ProtoTest" time="0.006"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

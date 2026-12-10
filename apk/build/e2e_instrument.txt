@@ -2,25 +2,10 @@
 com.arak.sabaijai.E2ETest:
 com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-..................
-Error in p1_linkByPasteAndPcStatus(com.arak.sabaijai.E2ETest):
-java.lang.AssertionError: การ์ดต้องบอกว่าคอมเปิดอยู่: เปิดอยู่ | คอมร้าน | เช็กเมื่อ
-11:47
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.p1_linkByPasteAndPcStatus(E2ETest.kt:477)
-.......
+..........................
 
-Time: 597.518
-There was 1 failure:
-1) p1_linkByPasteAndPcStatus(com.arak.sabaijai.E2ETest)
-java.lang.AssertionError: การ์ดต้องบอกว่าคอมเปิดอยู่: เปิดอยู่ | คอมร้าน | เช็กเมื่อ
-11:47
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.p1_linkByPasteAndPcStatus(E2ETest.kt:477)
+Time: 595.376
 
-FAILURES!!!
-Tests run: 31,  Failures: 1
+OK (31 tests)
 
 

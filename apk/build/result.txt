@@ -1,2 +1,2 @@
-android=success e2e=success run=48537299929 sha=be3c5dd8efa059401fffd160cb948fef14e88efe
-NOT released (build or e2e failed)
+android=success e2e=success run=48540025129 sha=c46ad62e2312f7ca642ba8fcec9095360ea35ac1
+released v2.58
