@@ -361,7 +361,8 @@ class PcUi(private val a: MainActivity) {
         }
         a.put(big, bigS)
         val lit = st == "on" || st == "waking"
-        val dc = when (st) { "on" -> Ui.on; "off", "sleeping", "shuttingdown" -> Ui.off; "waking" -> Ui.warn; "wakefail", "noboard" -> Ui.danger; else -> Ui.line }
+        // คำสั่งเพิ่งไม่ตอบ = จุดเทา (ไม่แน่ใจ) ไม่ใช่เขียว
+        val dc = if (hub.scrFailNow() || hub.failCmd.isNotEmpty() && hub.failNow(hub.failCmd)) Ui.line else when (st) { "on" -> Ui.on; "off", "sleeping", "shuttingdown" -> Ui.off; "waking" -> Ui.warn; "wakefail", "noboard" -> Ui.danger; else -> Ui.line }
         dot?.let { if ((it.tag as? Int) != dc) { it.tag = dc; it.background = a.rounded(dc, 5) } }
         val ik = if (st == "waking") "w" else if (st == "on") "on" else "off"
         icBox?.let { if (it.tag != ik) { it.tag = ik; it.background = a.rounded(when (ik) { "on" -> Ui.onSoft; "w" -> Ui.warnSoft; else -> Ui.offSoft }, 14); icV?.color = when (ik) { "on" -> Ui.on; "w" -> Ui.warn; else -> Ui.off } } }
@@ -380,7 +381,7 @@ class PcUi(private val a: MainActivity) {
         if (sig != pendSig) {
             pendSig = sig
             when {
-                hub.boardDown -> bar(box, "wifioff", t("ตัวปลุกออฟไลน์ · ปลุกจากมือถือไม่ได้", "Wake board offline · can't wake from the phone"), t("เช็กใหม่", "Check"), true) { hub.askStatus(true); say(t("กำลังเช็กตัวปลุกอีกครั้ง", "Checking the wake board again")) }
+                hub.boardDown -> bar(box, "wifioff", t("ตัวปลุกออฟไลน์ · ปลุกจากมือถือไม่ได้", "Wake board offline · can't wake from the phone"), t("เช็กใหม่", "Check"), true, Ui.danger) { hub.askStatus(true); say(t("กำลังเช็กตัวปลุกอีกครั้ง", "Checking the wake board again")) }
                 p.shut != null -> { val s2 = p.shut!!; val vr = if (s2.re) t("รีสตาร์ท", "restart") else t("ปิด", "shut down")
                     if (canc) bar(box, "hourglass", t("กำลังยกเลิกการ${vr} รอคอมยืนยัน", "Cancelling the $vr, waiting for the PC"), null, true, Ui.accent) {}
                     else bar(box, if (s2.re) "restart" else "power", if (s2.left == null) t("สั่ง${vr}คอมแล้ว รอคอมตอบรับ", "Sent $vr, waiting for the PC") else if (s2.left > 0) t("คอมจะ${vr}ในอีก ${s2.left} วินาที", "The PC will $vr in ${s2.left} s") else t("คอมกำลัง$vr", "The PC is going to $vr"), t("ยกเลิก", "Cancel"), true, Ui.danger) { hub.cancelPending("") } }
@@ -538,15 +539,15 @@ class PcUi(private val a: MainActivity) {
             a.put(it, when {
                 why -> asleepWhy() ?: ""
                 setting -> if (hub.scrWant == "off") t("กำลังปิดจอคอม รอคอมตอบ", "Turning the PC screen off, waiting") else t("กำลังเปิดจอคอม รอคอมตอบ", "Turning the PC screen on, waiting")
-                hub.scrWait == "noreply" -> t("คอมไม่ตอบ — จอคอมยังไม่เปลี่ยน แตะเลือกใหม่เพื่อลองอีกครั้ง", "No answer — the screen didn't change, try again")
-                hub.scrWait == "sendfail" -> t("ส่งไม่ได้ — เช็กเน็ตมือถือ", "Couldn't send — check the internet")
+                hub.scrFailNow() && hub.scrWait == "noreply" -> t("คอมไม่ตอบ — จอคอมยังไม่เปลี่ยน แตะเลือกใหม่เพื่อลองอีกครั้ง", "No answer — the screen didn't change, try again")
+                hub.scrFailNow() && hub.scrWait == "sendfail" -> t("ส่งไม่ได้ — เช็กเน็ตมือถือ", "Couldn't send — check the internet")
                 hub.scrWait == "asking" && v == null -> t("กำลังถามคอมว่าจอเปิดอยู่ไหม", "Asking the PC about its screen")
                 v == "on" && back -> t("มีคนใช้คอมอยู่ จอเลยเปิด", "Someone is using the PC, so the screen is on")
                 v == "on" -> t("จอเปิดอยู่", "Screen is on")
                 v == "off" -> t("จอดับอยู่ (โปรแกรมยังทำงานต่อ)", "Screen is off (programs keep running)")
                 v == "dim" -> t("จอหรี่อยู่", "Screen is dim")
                 else -> t("ยังไม่รู้สถานะจอ", "Screen state unknown") })
-            it.setTextColor(if (setting) Ui.accent else if (hub.scrWait == "noreply" || hub.scrWait == "sendfail") Ui.danger else Ui.sub)
+            it.setTextColor(if (setting) Ui.accent else if (hub.scrFailNow()) Ui.danger else Ui.sub)
         }
         // หลับเองเมื่อเสร็จ: ค่าจริงจากคอม · เพิ่งกด = ไฮไลต์ที่เลือก + "รอคอมยืนยัน"
         sdBox?.let { box ->
@@ -582,7 +583,7 @@ class PcUi(private val a: MainActivity) {
             hub.shotState == "noreply" -> t("คอมไม่ตอบ", "No answer"); hub.shotState == "sendfail" -> t("ส่งไม่ได้ — เช็กเน็ต", "Couldn't send — check the internet")
             hub.shotState == "fail" -> t("รับภาพไม่ครบ — กดใหม่", "Incomplete — try again"); hub.shotState.startsWith("err:") -> hub.shotState.removePrefix("err:")
             sh != null -> t("ภาพเมื่อ ", "Taken ") + hhmm(sh.second) + t(" · แตะภาพเพื่อขยาย", " · tap to enlarge"); else -> "" }) }
-        pMusSt?.let { a.put(it, hub.musSt.ifEmpty { t("พิมพ์ชื่อเพลงแล้วกด ▶ หรือพูด “…ที่คอม” ที่หน้าหลัก", "Type a song and tap ▶, or say “…on the PC” on Home") }) }
+        pMusSt?.let { a.put(it, hub.musNow().ifEmpty { t("พิมพ์ชื่อเพลงแล้วกด ▶ หรือพูด “…ที่คอม” ที่หน้าหลัก", "Type a song and tap ▶, or say “…on the PC” on Home") }) }
     }
     private fun shotFull() {
         val sh = hub.shot ?: return

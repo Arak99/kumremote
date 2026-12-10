@@ -35,10 +35,16 @@ object Net {
         } finally { c.disconnect() }
     }
 
+    /** ชุดทดสอบใช้ตัวสำรองฟรี (ไม่กินโควตา Gemini) · ถ้าตัวสำรองหมดโควตาวันนี้ (4006) ลองใหม่ด้วยทางปกติ — แอปจริงไม่ได้ตั้ง preferBackup */
+    private fun postAi(url: String, body: String, ms: Int): Pair<Int, String> {
+        val r = post(url, body, ms)
+        if (preferBackup && r.first !in 200..299 && r.second.contains("4006")) return post(url, JSONObject(body).apply { remove("prefer") }.toString(), ms)
+        return r
+    }
     /** ถามผู้ช่วย Gemini (ผ่านตัวกลาง สบายใจ v0.5) */
     fun ask(topic: String, text: String, en: Boolean): Cmd {
         val body = JSONObject().put("text", text).put("lang", if (en) "en" else "th").apply { if (preferBackup) put("prefer", "backup") }.toString()
-        val (code, txt) = post("${Proto.RELAY}/t/$topic/ai", body, 40000)
+        val (code, txt) = postAi("${Proto.RELAY}/t/$topic/ai", body, 40000)
         if (code == 429) throw Fail("busy")
         if (code !in 200..299) throw Fail(if (txt.contains(" 429 ")) "quota" else "ai $code ${txt.take(80)}")
         return Proto.fromAi(txt) ?: throw Fail("ai bad reply")
@@ -47,7 +53,7 @@ object Net {
     /** v2.49 ส่งเสียงที่อัดเอง (WAV) ให้ผู้ช่วย → (คำสั่ง, คำที่ได้ยิน) */
     fun askAudio(topic: String, wav: ByteArray, en: Boolean): Pair<Cmd, String> {
         val body = JSONObject().put("audio", android.util.Base64.encodeToString(wav, android.util.Base64.NO_WRAP)).put("lang", if (en) "en" else "th").apply { if (preferBackup) put("prefer", "backup") }.toString()
-        val (code, txt) = post("${Proto.RELAY}/t/$topic/ai", body, 45000)
+        val (code, txt) = postAi("${Proto.RELAY}/t/$topic/ai", body, 45000)
         if (code == 429) throw Fail("busy")
         if (code !in 200..299) throw Fail(if (txt.contains(" 429 ")) "quota" else "ai $code ${txt.take(80)}")
         val c = Proto.fromAi(txt) ?: throw Fail("ai bad reply")
@@ -67,7 +73,7 @@ object Net {
     fun songs(topic: String, want: String, seed: List<String>, cand: List<String>, avoid: List<String>, n: Int, en: Boolean): JSONObject {
         val body = JSONObject().put("want", want).put("seed", org.json.JSONArray(seed)).put("cand", org.json.JSONArray(cand))
             .put("avoid", org.json.JSONArray(avoid)).put("n", n).put("lang", if (en) "en" else "th").apply { if (preferBackup) put("prefer", "backup") }.toString()
-        val (code, txt) = post("${Proto.RELAY}/t/$topic/songs", body, 40000)
+        val (code, txt) = postAi("${Proto.RELAY}/t/$topic/songs", body, 40000)
         if (code !in 200..299) throw Fail("songs $code ${txt.take(80)}")
         return JSONObject(txt)
     }

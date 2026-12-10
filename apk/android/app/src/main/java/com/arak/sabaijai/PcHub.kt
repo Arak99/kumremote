@@ -253,15 +253,8 @@ object PcHub {
             }
             if (musWait) pcPlayKnown = true
             // ตอบคำสั่งที่เพิ่งกด = เขียนเป็นภาษาคนตามภาษาแอป (ไม่โชว์ "RUBY_PC เพลง: next ✓" ดิบ)
-            musSt = if (!musWait) firstLine(bt.removePrefix("🎵").trim()) else when (musWhat) {
-                "play" -> L.t("เปิดเพลงที่คอมแล้ว ✓", "Playing on the PC ✓")
-                "next" -> L.t("ข้ามไปเพลงถัดไปแล้ว ✓", "Skipped to the next song ✓")
-                "pause" -> if (pcPlaying) L.t("เล่นต่อแล้ว ✓", "Resumed ✓") else L.t("พักเพลงแล้ว ✓", "Paused ✓")
-                "stop" -> L.t("หยุดเพลงแล้ว ✓", "Stopped ✓")
-                "up" -> L.t("เพิ่มเสียงแล้ว ✓", "Volume up ✓")
-                "down" -> L.t("ลดเสียงแล้ว ✓", "Volume down ✓")
-                else -> firstLine(bt.removePrefix("🎵").trim())
-            }
+            musOk = if (musWait) musWhat else ""
+            musSt = firstLine(bt.removePrefix("🎵").trim())
             musWait = false
         }
         Regex("^📸\\s*(\\S+)\\s+(\\d+)").find(bt)?.let { if (live && now() - t < 120 && !bt.startsWith("📸⚠")) shotFetch(it.groupValues[1], it.groupValues[2].toInt(), t) }
@@ -457,9 +450,20 @@ object PcHub {
         h.postDelayed({ if ((shotState == "asking" || shotState == "slow") && System.currentTimeMillis() - at >= 89000) { shotState = "noreply"; changed() } }, 90000)
         Thread { if (!pub("pcshot")) { shotState = "sendfail"; changed() } }.start()
     }
+    /** ผลปุ่มเพลงที่คอม เป็นภาษาคนตามภาษาที่ใช้ตอนนี้ (ไม่โชว์ "RUBY_PC เพลง: next ✓" ดิบ) */
+    var musOk = ""
+    fun musNow(): String = when (musOk) {
+        "play" -> L.t("เปิดเพลงที่คอมแล้ว ✓", "Playing on the PC ✓")
+        "next" -> L.t("ข้ามไปเพลงถัดไปแล้ว ✓", "Skipped to the next song ✓")
+        "pause" -> if (pcPlaying) L.t("เล่นต่อแล้ว ✓", "Resumed ✓") else L.t("พักเพลงแล้ว ✓", "Paused ✓")
+        "stop" -> L.t("หยุดเพลงแล้ว ✓", "Stopped ✓")
+        "up" -> L.t("เพิ่มเสียงแล้ว ✓", "Volume up ✓")
+        "down" -> L.t("ลดเสียงแล้ว ✓", "Volume down ✓")
+        else -> musSt
+    }
     fun pcMusic(what: String, q: String = "") {
         if (musWait) return
-        musWait = true; musWhat = what; musQ = q; musSt = if (what == "play") L.t("กำลังสั่งคอมเปิด \"$q\"…", "Asking the PC to play \"$q\"…") else L.t("กำลังสั่งคอม", "Asking the PC"); changed()
+        musOk = ""; musWait = true; musWhat = what; musQ = q; musSt = if (what == "play") L.t("กำลังสั่งคอมเปิด \"$q\"…", "Asking the PC to play \"$q\"…") else L.t("กำลังสั่งคอม", "Asking the PC"); changed()
         h.postDelayed({ if (musWait && musWhat == what) { musWait = false; failCmd = "mus:$what"; failAt = System.currentTimeMillis(); musSt = L.t("คอมไม่ตอบ — คอมอาจหลับอยู่ แตะลองใหม่", "The PC didn't answer — it may be asleep, tap to retry"); changed() } }, if (what == "play") 45000 else 20000)
         Thread { if (!pub("music " + if (what == "play") "play $q" else what)) h.post { musWait = false; failCmd = "mus:$what"; failAt = System.currentTimeMillis(); musSt = L.t("ส่งไม่ได้ — เช็กเน็ตมือถือ", "Couldn't send — check the internet"); changed() } }.start()
     }
