@@ -1,27 +1,10 @@
 
-com.arak.sabaijaimic.E2ETest:.
-Process crashed while executing b_directPath(com.arak.sabaijaimic.E2ETest):
-java.lang.NullPointerException: Layout parameters cannot be null
-	at android.view.View.setLayoutParams(View.java:18447)
-	at com.arak.sabaijaimic.MainActivity.fit(MainActivity.kt:55)
-	at com.arak.sabaijaimic.MainActivity.build(MainActivity.kt:191)
-	at com.arak.sabaijaimic.MainActivity.onCreate(MainActivity.kt:111)
-	at android.app.Activity.performCreate(Activity.java:8051)
-	at android.app.Activity.performCreate(Activity.java:8031)
-	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1329)
-	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
-	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3608)
-	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3792)
-	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
-	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
-	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
-	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2210)
-	at android.os.Handler.dispatchMessage(Handler.java:106)
-	at android.os.Looper.loopOnce(Looper.java:201)
-	at android.os.Looper.loop(Looper.java:288)
-	at android.app.ActivityThread.main(ActivityThread.java:7839)
-	at java.lang.reflect.Method.invoke(Native Method)
-	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
-	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1003)
-INSTRUMENTATION_RESULT: shortMsg=Process crashed.
-INSTRUMENTATION_CODE: 0
+com.arak.sabaijaimic.E2ETest:......s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name localCoord
+...........
+
+Time: 703.158
+
+OK (17 tests)
+
+
