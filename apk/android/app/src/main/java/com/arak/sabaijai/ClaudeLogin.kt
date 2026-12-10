@@ -78,7 +78,7 @@ class ClaudeLogin : Activity() {
                 }
             }
             webChromeClient = object : WebChromeClient() {
-                override fun onProgressChanged(v: WebView, p: Int) { if (!loaded && p < 100) status(L.t("กำลังโหลด claude.ai… $p%", "Loading claude.ai… $p%")) }
+                override fun onProgressChanged(v: WebView, p: Int) { if (!loaded && p < 100) status(L.t("กำลังโหลด claude.ai — $p%", "Loading claude.ai — $p%")) }
             }
         }
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -90,7 +90,7 @@ class ClaudeLogin : Activity() {
     private var loaded = false
     private fun status(s: String) { stT.text = s; stT.visibility = if (s.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE }
     private fun reload() {
-        loaded = false; status(L.t("กำลังโหลด claude.ai…", "Loading claude.ai…"))
+        loaded = false; status(L.t("กำลังโหลด claude.ai", "Loading claude.ai"))
         web.loadUrl(ClaudeUsage.base + "/login")
         // 25 วิแล้วยังไม่ขึ้น → บอกตรงๆ + แตะลองใหม่
         h.postDelayed({ if (!loaded && !done && !isFinishing) { Diag.log(this, "claude login: timeout"); status(L.t("claude.ai ไม่ตอบ — เช็กเน็ต แล้วแตะตรงนี้เพื่อลองใหม่", "claude.ai isn't responding — check the internet, then tap here")) } }, 25000)
@@ -111,7 +111,7 @@ class ClaudeLogin : Activity() {
             if (ClaudeUsage.loggedIn()) {
                 done = true; CookieManager.getInstance().flush()
                 val st = Store(this@ClaudeLogin); st.claudeOrg = ""; st.claudeOn = true
-                Toast.makeText(this@ClaudeLogin, L.t("ล็อกอินแล้ว ✓ กำลังอ่านตัวเลข…", "Signed in ✓ reading usage…"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@ClaudeLogin, L.t("ล็อกอินแล้ว ✓ กำลังอ่านตัวเลข", "Signed in ✓ reading usage"), Toast.LENGTH_SHORT).show()
                 Thread { val r = ClaudeUsage.update(this@ClaudeLogin); ClaudeUsage.schedule(this@ClaudeLogin)
                     h.post { if (r.err != "") Toast.makeText(this@ClaudeLogin, ClaudeUsage.errText(r.err), Toast.LENGTH_LONG).show(); MainActivity.current?.refreshClaude(); finish() } }.start()
                 return
@@ -134,7 +134,7 @@ class ClaudeLogin : Activity() {
         val url = Regex("https?://\\S+").find(txt)?.value
         if (url != null && (url.contains("claude.ai") || url.contains("anthropic.com"))) {
             lastClip = txt
-            Toast.makeText(this, L.t("เจอลิงก์จากอีเมล — กำลังล็อกอิน…", "Found the email link — signing in…"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, L.t("เจอลิงก์จากอีเมล — กำลังล็อกอิน", "Found the email link — signing in"), Toast.LENGTH_SHORT).show()
             web.loadUrl(url); return
         }
         val code = Regex("(?<!\\d)(\\d{6})(?!\\d)").find(txt)?.groupValues?.get(1)

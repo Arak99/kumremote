@@ -83,18 +83,18 @@ Speak ${if (en) "English" else "Thai"} naturally and warmly. $polite
                     val c = Music.ctl
                     if (st.nowApp == MainActivity.APP && c != null && Music.active()) {
                         when (act) {
-                            "pause" -> c.pause(); "resume" -> c.play()
-                            "next" -> { c.seekToNextMediaItem(); c.play() }
-                            "previous" -> { if (c.currentPosition > 4000 || !c.hasPreviousMediaItem()) c.seekTo(0) else c.seekToPreviousMediaItem(); c.play() }
-                            "restart" -> { c.seekTo(0); c.play() }
+                            // v2.58 กำลังคุย = เพลงหยุดอยู่ (กันเข้าไมค์) → "เล่นต่อ/ต่อไป" เล่นทันทีที่คุยจบ · "หยุด" = ไม่เล่นต่อเอง
+                            "pause" -> { c.pause(); Quiet.userPaused() }; "resume" -> Quiet.playOwn()
+                            "next" -> { c.seekToNextMediaItem(); Quiet.playOwn() }
+                            "previous" -> { if (c.currentPosition > 4000 || !c.hasPreviousMediaItem()) c.seekTo(0) else c.seekToPreviousMediaItem(); Quiet.playOwn() }
+                            "restart" -> { c.seekTo(0); Quiet.playOwn() }
                             "louder" -> Player.volume(ctx, true); "quieter" -> Player.volume(ctx, false)
                         }
-                        // ผู้ช่วยกำลังคุย = เพลงถูกหรี่/หยุดชั่วคราว → "เล่นต่อ/ต่อไป" ให้เล่นหลังคุยจบ (ระบบคืนเสียงให้เอง)
                         h.postDelayed({ reply(JSONObject().put("ok", true).put("now", Music.title() + if (Music.artist().isNotEmpty()) " - " + Music.artist() else "")) }, 700)
                     } else {
                         when (act) {
-                            "pause" -> Player.key(ctx, KeyEvent.KEYCODE_MEDIA_PAUSE); "resume" -> Player.key(ctx, KeyEvent.KEYCODE_MEDIA_PLAY)
-                            "next" -> Player.key(ctx, KeyEvent.KEYCODE_MEDIA_NEXT); "previous", "restart" -> Player.key(ctx, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+                            "pause" -> Quiet.key(ctx, KeyEvent.KEYCODE_MEDIA_PAUSE); "resume" -> Quiet.key(ctx, KeyEvent.KEYCODE_MEDIA_PLAY)
+                            "next" -> Quiet.key(ctx, KeyEvent.KEYCODE_MEDIA_NEXT); "previous", "restart" -> Quiet.key(ctx, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
                             "louder" -> Player.volume(ctx, true); "quieter" -> Player.volume(ctx, false)
                         }
                         reply(JSONObject().put("ok", true).put("note", "sent to the music app"))

@@ -10,9 +10,9 @@ class Store(ctx: Context) {
 
     /** ชื่อช่องของคอมร้าน (v2.53 วางลิงก์ปลุกคอมในแอป หรือจากแอปเว็บ ปุ่ม "เชื่อมแอป Android") — ว่าง = ยังไม่เชื่อม */
     var topic: String get() = s("topic", ""); set(v) = put("topic", v)
-    /** หน้าตา: auto = ตามมือถือ, light, dark */
     /** v2.54 แท็บที่เปิดอยู่: home | pc | board | set */
     var tab: String get() = s("tab", "home"); set(v) = put("tab", v)
+    /** v2.58 หน้าตา: auto = ตามมือถือ · light = สว่าง · dark = มืด */
     var theme: String get() = s("theme", "auto"); set(v) = put("theme", v)
     /** ภาษา: th / en */
     var lang: String get() = s("lang", "th"); set(v) = put("lang", v)
@@ -59,8 +59,6 @@ class Store(ctx: Context) {
     val ready: Boolean get() = (wake && pvKey.isNotEmpty()) || buttons || greet
     /** ทักเองเมื่อบลูทูธรถเชื่อม */
     var greet: Boolean get() = b("greet", false); set(v) = pb("greet", v)
-    /** ระหว่างคุย เพลงที่เล่นอยู่: duck = หรี่ · pause = หยุดชั่วคราว */
-    var duck: String get() = s("duck", "duck"); set(v) = put("duck", v)
     /** เรียกชื่อ "สบายใจ": กุญแจ Picovoice ของ Arak + เปิด/ปิด */
     var pvKey: String get() = s("pvKey", ""); set(v) = put("pvKey", v)
     var wake: Boolean get() = b("wake", false); set(v) = pb("wake", v)

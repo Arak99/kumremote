@@ -1,4 +1,4 @@
-// Sabaijai v2.49 — คุยสดกับผู้ช่วย (Gemini Live ผ่านตัวกลางสบายใจ v0.6: /t/<topic>/live — กุญแจอยู่ในตัวกลาง)
+// Sabaijai v2.58 — คุยสดกับผู้ช่วย (Gemini Live ผ่านตัวกลางสบายใจ v0.6: /t/<topic>/live — กุญแจอยู่ในตัวกลาง)
 // ฟังจนพูดจบจริง (Gemini ดูช่วงเงียบเอง) · ตอบเป็นเสียง · เรียกเครื่องมือเอง (เปิดเพลง/คุมเพลง/คอมร้าน) · พูดแทรกได้
 package com.arak.sabaijai
 
@@ -27,6 +27,8 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         fun onTool(name: String, args: JSONObject, reply: (JSONObject) -> Unit)
         /** จบ: bye (ผู้ใช้บอกพอ) | idle (เงียบนาน) | stopped (กดหยุด) | error:<เหตุผลภาษาคน> */
         fun onEnd(why: String)
+        /** v2.58 เหตุที่อาจไม่ได้ยินเสียงผู้ช่วย (โชว์บนจอ ไม่เงียบเฉยๆ) */
+        fun onNote(text: String) {}
     }
     companion object {
         val MODELS = listOf("gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-preview-12-2025")
@@ -35,6 +37,8 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         const val IDLE_MS = 12_000L
         private val http by lazy { OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).build() }
         fun log(s: String) = android.util.Log.i("SBJ_LIVE", s)
+        /** v2.58 ทางเสียงล่าสุดของผู้ช่วย (ชุดทดสอบอ่าน) */
+        @Volatile var lastRoute = ""
     }
 
     private val store = Store(ctx)
@@ -59,6 +63,9 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     @Volatile private var written = 0L
     private var track: AudioTrack? = null
     private var player: Thread? = null
+    @Volatile private var routed = false
+    /** เสียงที่ได้ในรอบตอบนี้ / ทั้งการคุย (ไว้รู้ว่าผู้ช่วยตอบเป็นตัวหนังสืออย่างเดียวไหม) */
+    @Volatile private var turnAudio = 0; @Volatile var audioTotal = 0; private set
 
     private fun speaking(): Boolean {
         val t = track ?: return false
@@ -87,6 +94,12 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             while (!ended) {
                 val b = try { q.poll(200, TimeUnit.MILLISECONDS) } catch (_: InterruptedException) { null } ?: continue
                 try { t.write(b, 0, b.size); written += b.size / 2 } catch (_: Exception) {}
+                if (!routed) {   // v2.58 เสียงแรกออกแล้ว → ตรวจว่าออกลำโพง/บลูทูธจริง (ไม่ใช่ลำโพงหู) แก้ให้ถ้าผิด
+                    routed = true; Thread.sleep(120)
+                    val (info, problem) = try { Route.fix(ctx, t) } catch (e: Exception) { "route error $e" to null }
+                    lastRoute = info; log(info); Diag.log(ctx, "live speak: $info")
+                    if (problem != null) cb.onNote(problem)
+                }
             }
         }.apply { name = "sbj-live-out"; start() }
     }
@@ -165,12 +178,17 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
                 for (i in 0 until ps.length()) {
                     val d = ps.getJSONObject(i).optJSONObject("inlineData")?.optString("data") ?: continue
                     if (d.isEmpty()) continue
-                    modelBusy = true
+                    modelBusy = true; turnAudio++; audioTotal++
                     q.add(Base64.decode(d, Base64.DEFAULT)); set("speaking")
                 }
             }
             if (sc.optBoolean("interrupted")) { flushOut(); log("interrupted"); set("listening") }
-            if (sc.optBoolean("turnComplete")) { modelBusy = false; lastVoiceAt = System.currentTimeMillis(); heard.clear(); said.clear() }
+            if (sc.optBoolean("turnComplete")) {
+                // v2.58 ผู้ช่วยตอบมาเป็นตัวหนังสืออย่างเดียว (ไม่มีเสียง) → บอกเหตุผลบนจอ + ส่งบันทึก
+                if (said.isNotBlank() && turnAudio == 0) { cb.onNote(L.t("ผู้ช่วยส่งคำตอบมาเป็นตัวหนังสืออย่างเดียว ไม่มีเสียงมาด้วย", "The assistant sent text only, no voice")); Diag.log(ctx, "live: text-only turn said=\"${said.toString().take(80)}\"") }
+                turnAudio = 0
+                modelBusy = false; lastVoiceAt = System.currentTimeMillis(); heard.clear(); said.clear()
+            }
         }
         j.optJSONObject("toolCall")?.optJSONArray("functionCalls")?.let { calls ->
             modelBusy = true; set("thinking")
@@ -228,7 +246,8 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         ws = null
         // ปล่อยให้เสียงที่ค้างพูดจบก่อน (บอกลา) แล้วค่อยปิดลำโพง
         val t = track; track = null
-        Thread { try { if (why == "bye") Thread.sleep(400); t?.stop(); t?.release() } catch (_: Exception) {} }.start()
+        Thread { try { if (why == "bye") Thread.sleep(400); t?.stop(); t?.release() } catch (_: Exception) {}; Route.restore(ctx) }.start()
+        Diag.log(ctx, "live end: $why · audio=$audioTotal · heardTurns=$utterances · route=$lastRoute")
         q.clear()
         cb.onEnd(why)
     }

@@ -570,4 +570,66 @@ class E2ETest {
         ins.runOnMainSync { a.setLangForTest("th") }; Thread.sleep(700); shot("app_15_thai_bottom_after_switch")
         s.theme = "auto"; s.lang = "th"; s.tab = "home"
     }
+
+    /** v2.58 บั๊ก Samsung: เพลงที่เล่นอยู่ต้อง "หยุด" (ไม่ใช่หรี่) ระหว่างไมค์ฟัง แล้วเล่นต่อเองเมื่อจบ · เสียงผู้ช่วยต้องไม่ไปลำโพงหู */
+    @Test fun h5_musicStopsWhileListening() {
+        // แอปเพลงอื่นจำลอง (แบบ YouTube Music): เล่นเพลง + ทำตามกติกาเสียง (เสียโฟกัส = หยุด · ได้คืน = เล่นต่อ · ถูกให้หรี่ = หรี่)
+        val rate = 44100; val pcm = ShortArray(rate) { (Math.sin(it * 2 * Math.PI * 440 / rate) * 6000).toInt().toShort() }
+        val media = android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build()
+        val track = android.media.AudioTrack.Builder().setAudioAttributes(media)
+            .setAudioFormat(android.media.AudioFormat.Builder().setSampleRate(rate).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT).build())
+            .setBufferSizeInBytes(pcm.size * 2).setTransferMode(android.media.AudioTrack.MODE_STATIC).build()
+        track.write(pcm, 0, pcm.size); track.setLoopPoints(0, pcm.size, -1)
+        val events = java.util.Collections.synchronizedList(mutableListOf<Int>())
+        val req = android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(media).setOnAudioFocusChangeListener { f ->
+            events.add(f)
+            when (f) { AudioManager.AUDIOFOCUS_GAIN -> { track.setVolume(1f); track.play() }; AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> track.setVolume(0.2f); else -> if (f < 0) track.pause() }
+        }.build()
+        assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, am.requestAudioFocus(req))
+        track.play(); Thread.sleep(800)
+        log("music before: playing=${track.playState == android.media.AudioTrack.PLAYSTATE_PLAYING} active=${am.isMusicActive}")
+        // ไมค์เริ่มฟัง (ทางเดียวกับ คุยกับผู้ช่วย / สั่งสั้นๆ / เรียกชื่อ)
+        main { Quiet.hold(ctx, "test") }
+        assertTrue("แอปเพลงต้องได้รับแจ้ง: $events", waitFor(5, "focus loss") { events.isNotEmpty() })
+        Thread.sleep(500)
+        log("focus events while listening: $events · ${Quiet.last}")
+        assertTrue("ต้องสั่งหยุด ไม่ใช่หรี่: $events", events.none { it == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK } && events.any { it == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT })
+        assertTrue("เพลงต้องหยุดจริงระหว่างฟัง", track.playState != android.media.AudioTrack.PLAYSTATE_PLAYING)
+        // ฟังจบ → เพลงเล่นต่อเอง
+        main { Quiet.release(ctx) }
+        assertTrue("ฟังจบแล้วเพลงต้องเล่นต่อเอง: $events", waitFor(5, "resume") { track.playState == android.media.AudioTrack.PLAYSTATE_PLAYING })
+        // ผู้ใช้สั่ง "หยุดเพลง" ระหว่างคุย → จบแล้วต้องไม่เล่นต่อเอง (เพลงของสบายใจ)
+        main { Quiet.hold(ctx, "test2"); Quiet.userPaused(); Quiet.release(ctx) }
+        Thread.sleep(600); log("after user pause: ${Quiet.last}")
+        assertTrue("สั่งหยุดแล้วต้องไม่เล่นต่อเอง", Quiet.last.contains("own=false"))
+        am.abandonAudioFocusRequest(req); track.stop(); track.release()
+        // เสียงผู้ช่วย (USAGE_ASSISTANT) ต้องออกลำโพง/หูฟัง ไม่ใช่ลำโพงหู
+        val asst = android.media.AudioTrack.Builder().setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANT).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setAudioFormat(android.media.AudioFormat.Builder().setSampleRate(24000).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT).build())
+            .setBufferSizeInBytes(24000).setTransferMode(android.media.AudioTrack.MODE_STREAM).build()
+        asst.play(); asst.write(ShortArray(12000), 0, 12000); Thread.sleep(400)
+        val (info, problem) = Route.fix(ctx, asst); Route.restore(ctx)
+        log("assistant voice: $info · problem=$problem")
+        assertTrue("เสียงผู้ช่วยต้องไม่ไปลำโพงหู: $info", !info.contains("→EARPIECE"))
+        asst.stop(); asst.release()
+    }
+
+    /** v2.58 ภาพหน้าจอทุกหน้า: 4 แท็บ × มืด/สว่าง × ไทย/อังกฤษ (เทียบกับต้นแบบ) + สถานะฟังอยู่ */
+    @Test fun z2_allScreens() {
+        val s = Store(ctx)
+        s.topic = topic; s.nowTitle = "คิดถึง"; s.nowWhere = "pc"; s.nowApp = ""
+        PcHub.askStatus(true); waitFor(25, "pc on") { PcHub.state == "on" }
+        val a = front()
+        for (th in listOf("dark", "light")) for (lg in listOf("th", "en")) for (tab in listOf("home", "pc", "board", "set")) {
+            main { s.theme = th; s.lang = lg; a.setTabForTest(tab) }
+            Thread.sleep(900); shot("ui_${tab}_${th}_$lg")
+            if (tab != "home") { sh("input swipe 540 1700 540 300 300"); Thread.sleep(500); shot("ui_${tab}_${th}_${lg}_2"); sh("input swipe 540 1700 540 300 300"); Thread.sleep(500); shot("ui_${tab}_${th}_${lg}_3") }
+        }
+        main { s.theme = "dark"; s.lang = "th"; a.setTabForTest("home") }; Thread.sleep(600)
+        Mic.testPcm = ByteArray(16000 * 2 * 8)
+        a.listenForTest(); Thread.sleep(1500); shot("ui_home_listening")
+        main { a.tapForTest() }; waitFor(20, "listen end") { a.lastListen.isNotEmpty() || !a.statusForTest().contains("ฟัง") }
+        Mic.testPcm = null
+        s.theme = "auto"; s.lang = "th"; s.tab = "home"
+    }
 }

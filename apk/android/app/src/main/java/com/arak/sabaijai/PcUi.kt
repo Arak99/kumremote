@@ -1,4 +1,4 @@
-// Sabaijai v2.53 — หน้าจอคอมร้าน + ตัวปลุก ในแอป Android (แทนแอปเว็บสบายใจ)
+// Sabaijai v2.58 — หน้าจอคอมร้าน + ตัวปลุก ในแอป Android (หน้าตาใหม่ตามต้นแบบ แชท13)
 //   การ์ดคอมร้านบนหน้าหลัก: สถานะ · แถบของค้าง (ยกเลิกได้) · ปุ่ม ปลุก/สลีป/รีสตาร์ท/ปิดคอม · ล่าสุด 3 รายการ
 //   หน้า "คอมร้าน": จอคอม · ภาพหน้าจอคอม · เพลงที่คอม · ทัชแพด   ·   หน้าประวัติ 7 วัน   ·   ส่วน "บอร์ดตัวปลุก" ในหน้าหลัก
 package com.arak.sabaijai
@@ -27,112 +27,65 @@ class PcUi(private val a: MainActivity) {
     private val t = L::t
     private val hub = PcHub
     private var root: LinearLayout? = null
-    private lateinit var dot: View; private lateinit var bigT: TextView; private lateinit var sinceT: TextView; private lateinit var smallT: TextView
-    private lateinit var pendBox: LinearLayout; private lateinit var noteT: TextView; private lateinit var recentBox: LinearLayout
-    private val btns = HashMap<String, TextView>()
+    private var icBox: android.widget.FrameLayout? = null; private var icV: Ic? = null; private var dot: View? = null
+    private var bigT: TextView? = null; private var labelT: TextView? = null; private var sinceT: TextView? = null
+    private var pendBox: LinearLayout? = null; private var noteT: TextView? = null; private var recentBox: LinearLayout? = null
+    private var mainBtn: LinearLayout? = null; private var tiles = ArrayList<Pair<String, View>>(); private var scrTileT: TextView? = null
     private var pendSig = ""; private var recentSig = ""
     private val tick = object : Runnable { override fun run() { if (root != null) { paint(); hub.tick() }; a.window.decorView.postDelayed(this, 1000) } }
     private var ticking = false
     private var lastTick = 0L
 
-    // ================= การ์ดคอมร้าน (หน้าหลัก = แบบย่อในลิ้นชัก · แท็บคอมร้าน = เต็ม) =================
-    private var miniImg: ImageView? = null; private var heroImg: ImageView? = null; private var heroOn: Boolean? = null
-    private lateinit var sinceL: TextView
-    /** v2.54 ภาพโต๊ะคอมในร้าน (จอสว่าง = คอมเปิด · จอดับ = สลีป/ปิด) — บนสุดของแท็บคอมร้าน */
-    fun heroInto(col: LinearLayout) {
-        heroOn = null
-        heroImg = ImageView(a).apply {
-            scaleType = ImageView.ScaleType.FIT_CENTER; adjustViewBounds = true; contentDescription = null
-            setImageResource(R.drawable.pc_hero_off)
-        }
-        col.addView(heroImg, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = -a.dp(14); rightMargin = -a.dp(14); topMargin = a.dp(4) })
-    }
-    fun card(compact: Boolean = false): View {
-        val c = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; layoutParams = a.lp(if (compact) 0 else 2) }
-        root = c; btns.clear(); btnViews.clear(); miniImg = null
+    // ================= การ์ดคอมร้าน (หน้าหลัก = สถานะ + ปุ่มใหญ่ปุ่มเดียว + 3 ช่อง · แท็บคอมร้าน = สถานะเต็ม) =================
+    private var home = false
+    fun heroCard(onHome: Boolean): View {
+        home = onHome
+        val c = a.card()
+        root = c; btnViews.clear(); tiles.clear(); mainBtn = null; scrTileT = null; recentBox = null
         if (a.store.topic.isEmpty()) { buildLink(c); return c }
-        // หัว: (ภาพคอมเล็ก) + สถานะใหญ่ + บรรทัดเล็ก · ขวา = เปิด/ปิดตั้งแต่กี่โมง
-        c.addView(LinearLayout(a).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(2), a.dp(2), a.dp(4), 0)
-            if (compact) { miniImg = ImageView(a).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageResource(R.drawable.pc_mini_off) }; addView(miniImg, a.wrap(62, 48)) }
-            addView(LinearLayout(a).apply {
-                orientation = LinearLayout.VERTICAL; setPadding(a.dp(if (compact) 10 else 4), 0, a.dp(8), 0)
-                bigT = a.one(a.tv("", if (compact) 18f else 22f, Ui.ink, 600)); addView(bigT)
-                addView(LinearLayout(a).apply {
-                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    dot = View(a); addView(dot, LinearLayout.LayoutParams(a.dp(8), a.dp(8)).apply { rightMargin = a.dp(7) })
-                    smallT = a.one(a.tv("", 12.5f, Ui.sub)); addView(smallT, a.flex())
+        // แถวสถานะ: ไอคอนคอม (เขียว/เทา) · "คอมร้าน" + สถานะใหญ่ · เช็กเมื่อ
+        c.addView(a.row().apply {
+            icBox = android.widget.FrameLayout(a).apply { icV = Ic(a, "pc", Ui.off, 2f); addView(icV, android.widget.FrameLayout.LayoutParams(a.dp(24), a.dp(24), Gravity.CENTER)) }
+            addView(icBox, a.wrap(46, 46))
+            addView(a.col().apply {
+                setPadding(a.dp(12), 0, a.dp(6), 0)
+                labelT = a.tv(if (onHome) t("คอมร้าน", "Shop PC") else t("สถานะตอนนี้", "Right now"), 13f, Ui.sub).apply { setSingleLine() }; addView(labelT)
+                addView(a.row().apply {
+                    dot = View(a); addView(dot, LinearLayout.LayoutParams(a.dp(9), a.dp(9)).apply { rightMargin = a.dp(8) })
+                    bigT = a.tv("", 21f, Ui.ink, 600).apply { setSingleLine(); a.fit(this, 14, 21) }; addView(bigT, LinearLayout.LayoutParams(0, a.dp(30), 1f))
                 })
             }, a.flex())
-            addView(LinearLayout(a).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.END
-                sinceT = a.one(a.tv("", 18f, Ui.ink, 600)).apply { gravity = Gravity.END }; addView(sinceT)
-                sinceL = a.one(a.tv("", 11f, Ui.faint)).apply { gravity = Gravity.END }; addView(sinceL)
-            })
+            sinceT = a.tv("", 12f, Ui.faint).apply { gravity = Gravity.END; maxLines = 2 }; addView(sinceT)
         })
-        pendBox = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(0, a.dp(10), 0, 0) }
-        c.addView(pendBox)
-        recentBox = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
-        // ปุ่มแคปซูล 2x2: ปลุก (เขียว) · สลีป (ม่วง) · รีสตาร์ท (ฟ้า) · ปิดคอม (ดำขอบแดง)
-        fun pair(l: Triple<String, String, String>, r: Triple<String, String, String>) = LinearLayout(a).apply {
-            orientation = LinearLayout.HORIZONTAL
-            addView(bigBtn(l.first, l.second, l.third), LinearLayout.LayoutParams(0, a.dp(58), 1f).apply { rightMargin = a.dp(5); bottomMargin = a.dp(9) })
-            addView(bigBtn(r.first, r.second, r.third), LinearLayout.LayoutParams(0, a.dp(58), 1f).apply { leftMargin = a.dp(5); bottomMargin = a.dp(9) })
+        if (onHome) {
+            mainBtn = a.btn(t("ปลุกคอม", "Wake the PC"), "sun") { tap(if (hub.state == "on") "sleep" else "wake") }
+            c.addView(mainBtn, a.lp(14))
+            c.addView(a.row().apply {
+                fun add(id: String, v: View) { tiles.add(id to v); addView(v, LinearLayout.LayoutParams(0, a.dp(64), 1f).apply { setMargins(a.dp(4), 0, a.dp(4), 0) }) }
+                add("shot", a.tile(t("ดูหน้าจอคอม", "See PC screen"), "camera") { if (!blocked()) { hub.pcShot(); openPcPage() } })
+                val scr = a.tile(t("ปิดจอคอม", "Screen off"), "screenoff") { if (!blocked()) { val off = hub.pcScrNow() == "off"; hub.pcScreen(if (off) "on" else "off"); say(if (off) t("สั่งเปิดจอคอมแล้ว", "Asked the PC to turn its screen on") else t("สั่งปิดจอคอมแล้ว (โปรแกรมยังทำงานต่อ)", "Asked the PC to turn its screen off (programs keep running)")) } }
+                scrTileT = (scr as LinearLayout).getChildAt(1) as TextView
+                add("scr", scr)
+                add("all", a.tile(t("ทุกคำสั่ง", "All commands"), "grid") { openPcPage() })
+                setPadding(0, a.dp(8), 0, 0); (layoutParams as? LinearLayout.LayoutParams)?.let { it.leftMargin = -a.dp(4); it.rightMargin = -a.dp(4) }
+            }, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = -a.dp(4); rightMargin = -a.dp(4) })
         }
-        c.addView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(0, a.dp(2), 0, 0)
-            addView(pair(Triple("wake", "sun", t("ปลุก", "Wake")), Triple("sleep", "moon", t("สลีป", "Sleep"))))
-            addView(pair(Triple("restart", "restart", t("รีสตาร์ท", "Restart")), Triple("off", "power", t("ปิดคอม", "Shut down")))) })
-        noteT = a.tv("", 12.5f, Ui.sub).apply { setPadding(a.dp(6), 0, a.dp(6), a.dp(2)); gravity = Gravity.CENTER; maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
-        c.addView(noteT)
-        if (compact) c.addView(a.row().apply {
-            minimumHeight = a.dp(40); setPadding(a.dp(6), 0, 0, 0); setOnClickListener { a.store.tab = "pc"; a.rebuildSoon() }
-            addView(a.one(a.tv(t("ภาพหน้าจอ · จอคอม · เพลงที่คอม · ประวัติ", "Screenshot · screen · PC music · history"), 13f, Ui.sub)), a.flex())
-            addView(a.chev())
-        })
+        // แถบคำสั่งค้าง / ข้อความล่าสุด (สูงคงที่ 44dp บรรทัดเดียว — มีหรือไม่มี ตำแหน่งเท่าเดิม)
+        pendBox = a.row().apply { setPadding(a.dp(12), 0, a.dp(4), 0); layoutParams = a.lp(10).apply { height = a.dp(44) } }
+        c.addView(pendBox)
         pendSig = ""; recentSig = ""
         paint()
         return c
     }
-    /** v2.54 การ์ด "รายการล่าสุด" (แท็บคอมร้าน ล่างสุด) */
-    fun recentCard(): View {
-        val c = a.card()
-        c.addView(a.cardHead("history", Ui.lilac, t("รายการล่าสุด", "Recent")))
-        recentBox = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(a.dp(4), a.dp(6), a.dp(4), a.dp(2)) }
-        c.addView(recentBox)
-        c.addView(a.row().apply {
-            gravity = Gravity.CENTER; minimumHeight = a.dp(44); setOnClickListener { openHistory() }
-            addView(a.tv(t("ดูประวัติทั้งหมด (7 วัน)", "Full history (7 days)"), 14f, Ui.accent, 500))
-            addView(Ic(a, "chev", Ui.accent, 2.4f), a.wrap(18, 18))
-        })
-        recentSig = ""; paint()
-        return c
-    }
     private val btnViews = HashMap<String, View>()
-    /** ปุ่มแคปซูลนูน: วงไอคอนซ้าย + ชื่อ */
-    private fun bigBtn(id: String, ic: String, label: String) = LinearLayout(a).apply {
-        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(8), 0, a.dp(12), 0)
-        isClickable = true; contentDescription = label
-        val off = id == "off"
-        background = if (off) android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.rgb(43, 23, 21), Color.rgb(23, 12, 11))).apply { cornerRadius = a.dpf(29f); setStroke(a.dp(2), Color.rgb(255, 122, 107)) }
-            else Ui.grad(when (id) { "wake" -> Ui.mint; "sleep" -> Ui.lilac; else -> Ui.sky }, a.dpf(29f))
-        elevation = if (off) 0f else a.dpf(5f)
-        addView(android.widget.FrameLayout(a).apply {
-            background = a.rounded(if (off) Color.argb(36, 255, 122, 107) else Color.argb(34, 0, 0, 0), 99)
-            addView(Ic(a, ic, if (off) Color.rgb(255, 154, 140) else Ui.capInk, 2.3f), android.widget.FrameLayout.LayoutParams(a.dp(22), a.dp(22), Gravity.CENTER))
-        }, a.wrap(42, 42))
-        addView(a.one(a.tv(label, 17f, if (off) Color.rgb(255, 154, 140) else Ui.capInk, 600)).apply { setPadding(a.dp(10), 0, 0, 0) }, a.flex())
-        setOnClickListener { tap(id) }
-        btnViews[id] = this
-    }
     private fun buildLink(c: LinearLayout) {
-        c.addView(LinearLayout(a).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            addView(ImageView(a).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageResource(R.drawable.pc_mini_off) }, a.wrap(62, 48))
-            addView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(a.dp(10), 0, 0, 0)
-                addView(a.tv(t("คอมร้าน", "Shop PC"), 18f, Ui.ink, 600))
-                addView(a.tv(t("ยังไม่ได้เชื่อม — เชื่อมครั้งเดียว แล้วปลุก/สลีป/รีสตาร์ท/ปิดคอม และตั้งค่าบอร์ดได้จากแอปนี้", "Not linked — link once to wake/sleep/restart/shut down the PC and set up the board from this app"), 12.5f, Ui.sub)) }, a.flex())
+        c.addView(a.row().apply {
+            addView(android.widget.FrameLayout(a).apply { background = a.rounded(Ui.offSoft, 14); addView(Ic(a, "pc", Ui.off, 2f), android.widget.FrameLayout.LayoutParams(a.dp(24), a.dp(24), Gravity.CENTER)) }, a.wrap(46, 46))
+            addView(a.col().apply { setPadding(a.dp(12), 0, 0, 0)
+                addView(a.tv(t("คอมร้าน · ยังไม่ได้เชื่อม", "Shop PC · not linked"), 17f, Ui.ink, 500))
+                addView(a.tv(t("เชื่อมครั้งเดียว แล้วปลุก/ให้คอมหลับ/รีสตาร์ท/ปิดคอม และตั้งค่าบอร์ดได้จากแอปนี้", "Link once to wake, sleep, restart or shut down the PC and set up the board from this app"), 13f, Ui.sub)) }, a.flex())
         })
-        c.addView(a.capBtn(t("เชื่อมคอมร้าน", "Link the shop PC"), "link", Ui.pink) { linkDialog() }.apply { layoutParams = a.lp(12) })
+        c.addView(a.btn(t("เชื่อมคอมร้าน", "Link the shop PC"), "link") { linkDialog() }, a.lp(14))
     }
     /** วางลิงก์ปลุกคอม (ntfy.sh/… หรือลิงก์แอปเว็บ) — ทำครั้งเดียว */
     fun linkDialog() {
@@ -187,11 +140,10 @@ class PcUi(private val a: MainActivity) {
         lateinit var d: android.app.AlertDialog
         fun fill() {
             msgT.text = msg(); col.removeAllViews()
-            for ((label, main, cb) in opts()) col.addView(a.tv(label, 14.5f, if (main) Color.WHITE else Ui.ink, 600).apply {
+            for ((label, main, cb) in opts()) col.addView(a.tv(label, 14.5f, if (main) Ui.accentInk else Ui.ink, 500).apply {
                 gravity = Gravity.CENTER; setPadding(a.dp(12), a.dp(12), a.dp(12), a.dp(12))
                 val dz = label.contains("🔌") || label.contains("🔄")
-                if (main && !dz) setTextColor(Ui.segInk)
-                background = if (main) (if (dz) a.rounded(Ui.danger, 16) else Ui.grad(Ui.pink, a.dpf(16f))) else a.rounded(Ui.chip, 16, Ui.line)
+                background = if (main) a.rounded(if (dz) Ui.danger else Ui.accent, 14) else a.rounded(Ui.soft, 14, Ui.line)
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = a.dp(8) }
                 setOnClickListener { d.dismiss(); cb() }
             })
@@ -208,9 +160,9 @@ class PcUi(private val a: MainActivity) {
     private var testOpts: (() -> List<() -> Unit>)? = null
     fun dialogOpenForTest() = dlg?.isShowing == true
     fun chooseForTest(i: Int) { val l = testOpts?.invoke() ?: return; dlg?.dismiss(); l[i]() }
-    fun bigForTest() = if (::bigT.isInitialized) bigT.text.toString() + " | " + smallT.text + " | " + sinceT.text else ""
-    fun pendTapForTest(): Boolean { if (!::pendBox.isInitialized) return false; val v = (0 until pendBox.childCount).map { pendBox.getChildAt(it) }.firstOrNull { it.hasOnClickListeners() } ?: return false; v.performClick(); return true }
-    fun pendTextForTest(): String { if (!::pendBox.isInitialized) return ""; val sb = StringBuilder(); fun walk(v: View) { if (v is TextView) sb.append(v.text).append(" / ") else if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i)) }; walk(pendBox); return sb.toString() }
+    fun bigForTest() = (bigT?.text ?: "").toString() + " | " + (labelT?.text ?: "") + " | " + (sinceT?.text ?: "")
+    fun pendTapForTest(): Boolean { val b = pendBox ?: return false; if (!b.isClickable) return false; b.performClick(); return true }
+    fun pendTextForTest(): String { val b = pendBox ?: return ""; val sb = StringBuilder(); fun walk(v: View) { if (v is TextView) sb.append(v.text).append(" / ") else if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i)) }; walk(b); return sb.toString() }
     fun pageTextForTest() = listOfNotNull(pScrSt?.text, pShotAt?.text, pMusSt?.text).joinToString(" | ")
     fun pageClose() { a.store.tab = "home"; a.rebuildSoon() }
     fun applyLink(text: String): Boolean { val tp = hub.pickTopic(text) ?: return false; a.store.topic = tp; a.linkedNow(); return true }
@@ -241,7 +193,7 @@ class PcUi(private val a: MainActivity) {
         val box = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(a.dp(22), a.dp(6), a.dp(22), 0) }
         box.addView(a.tv(t("นับเมื่อคอมไม่มีงานทำแล้ว (ทุกโปรเจกต์) — ถ้ากลับมามีงาน จะเริ่มนับใหม่", "Counted once the PC has nothing to do (any project) — restarts if work comes back"), 13.5f, Ui.sub))
         val segBox = LinearLayout(a).apply { setPadding(0, a.dp(12), 0, 0) }
-        fun seg() { segBox.removeAllViews(); segBox.addView(a.segmented(listOf(1, 5, 10, 30).map { "$it" to t("$it นาที", "$it min") }, "$sel", true) { sel = it.toInt(); seg() }, LinearLayout.LayoutParams(-1, -2)) }
+        fun seg() { segBox.removeAllViews(); segBox.addView(a.seg(listOf(1, 5, 15, 30).map { "$it" to t("$it นาที", "$it min") }, "$sel") { sel = it.toInt(); seg() }, LinearLayout.LayoutParams(-1, -2)) }
         seg(); box.addView(segBox)
         a.dialog().setTitle(t("ให้คอมว่างนานแค่ไหนก่อน$vb?", "How long idle before it will $vb?")).setView(box)
             .setPositiveButton(t("ตกลง", "OK")) { _, _ -> a.store.idleMin = sel; hub.postRaw("sleepdone busy $sel" + if (act == "off") " off" else "", t("ตั้งแล้ว: คอมจะ${vb}เมื่อทำงานเสร็จ แล้วว่าง $sel นาที", "Set: the PC will $vb after it is idle for $sel min")) }
@@ -251,7 +203,6 @@ class PcUi(private val a: MainActivity) {
         a.dialog().setTitle(title).setMessage(msg).setPositiveButton(yes) { _, _ -> cb() }.setNegativeButton(t("ปิด", "Close"), null).show()
     }
 
-    // ---------- วาดการ์ด (เปลี่ยนเฉพาะที่ต่าง) ----------
     private fun sinceTxt(ts: Long): String {
         val d = java.util.Calendar.getInstance().apply { timeInMillis = ts * 1000 }; val n = java.util.Calendar.getInstance()
         val hm = "%02d:%02d".format(d.get(java.util.Calendar.HOUR_OF_DAY), d.get(java.util.Calendar.MINUTE))
@@ -264,201 +215,205 @@ class PcUi(private val a: MainActivity) {
     fun paint() {
         if (dlg != null) refill?.invoke()
         paintPage()
-        if (root == null || a.store.topic.isEmpty() || !::bigT.isInitialized) return
+        val big = bigT ?: return
+        if (root == null || a.store.topic.isEmpty() || !big.isAttachedToWindow && big.text.isNotEmpty()) return
         val st = hub.state; val p = hub.pendNow()
         val scr = hub.pcScrNow()?.let { " · " + when (it) { "on" -> t("จอเปิด", "screen on"); "off" -> t("จอดับ", "screen off"); else -> t("จอหรี่", "screen dim") } } ?: ""
-        var big = when {
-            p.shut != null -> if (p.shut.re) t("คอมกำลังจะรีสตาร์ท…", "The PC is about to restart…") else t("คอมกำลังจะปิด…", "The PC is about to shut down…")
-            st == "on" -> t("คอมเปิดอยู่", "PC is on") + scr
-            st == "off" || st == "sleeping" || st == "shuttingdown" -> t("คอมสลีป / ปิดอยู่", "PC is asleep / off")
-            st == "waking" -> t("กำลังปลุกคอม…", "Waking the PC…")
-            st == "wakefail" -> t("ปลุกไม่ขึ้น", "Wake failed")
-            st == "noboard" -> t("ตัวปลุกไม่ตอบ", "Wake board not answering")
-            else -> t("กำลังเช็คสถานะ…", "Checking…")
+        var bigS = when {
+            p.shut != null -> if (p.shut.re) t("กำลังจะรีสตาร์ท", "About to restart") else t("กำลังจะปิด", "About to shut down")
+            st == "on" -> t("เปิดอยู่", "On") + scr
+            st == "off" || st == "sleeping" || st == "shuttingdown" -> t("หลับอยู่", "Asleep")
+            st == "waking" -> t("กำลังปลุกคอม", "Waking up")
+            st == "wakefail" -> t("ปลุกไม่ขึ้น", "Didn't wake up")
+            st == "noboard" -> t("ตัวปลุกไม่ตอบ", "Wake board silent")
+            else -> t("กำลังเช็กสถานะ", "Checking")
         }
-        var small = if (hub.stateAt > 0) t("ข้อมูลเมื่อ ", "As of ") + hhmm(hub.stateAt) + (if (hub.stale()) t(" (นานแล้ว กำลังเช็คใหม่…)", " (old, checking again…)") else "") else " "
-        if (st == "wakefail") small = t("เช็คว่าคอมเสียบสายแลนและมีไฟเข้า แล้วลองอีกครั้ง", "Check the PC's LAN cable and power, then try again")
-        if (st == "noboard") small = t("ตัวปลุกไม่ตอบกลับ แต่ยังรับคำสั่งได้ — กดปลุกคอมได้เลย", "The wake board isn't answering but still takes commands — you can tap Wake")
-        if (hub.claudeNow()) { big = when (hub.claudeMode) { "work" -> t("Claude กำลังทำงานบนคอม", "Claude is working on the PC"); "done" -> t("Claude ทำงานเสร็จ ✓", "Claude finished ✓"); else -> t("งานของ Claude ไม่สำเร็จ", "Claude's job failed") }; small = hub.claudeTitle }
-        if (!hub.online && hub.histReady.not()) small = t("กำลังเชื่อมต่อ…", "Connecting…")
-        a.put(bigT, big)
-        val showSince = (st == "on" || st == "off") && hub.stateSince > 0 && p.shut == null
-        a.put(sinceT, if (showSince) sinceTxt(hub.stateSince) else "")
-        a.put(sinceL, if (showSince) (if (st == "on") t("เปิดตั้งแต่", "on since") else t("ปิดตั้งแต่", "off since")) else "")
-        a.put(smallT, small)
-        val dc = when (st) { "on" -> Ui.online; "off", "sleeping", "shuttingdown" -> Ui.idle; "waking" -> Ui.pause; "wakefail", "noboard" -> Ui.err; else -> Ui.line }
-        if ((dot.tag as? Int) != dc) { dot.tag = dc; dot.background = a.rounded(dc, 5) }
+        if (hub.claudeNow()) bigS = when (hub.claudeMode) { "work" -> t("Claude ทำงานอยู่", "Claude is working"); "done" -> t("Claude ทำเสร็จแล้ว ✓", "Claude finished ✓"); else -> t("งาน Claude ไม่สำเร็จ", "Claude's job failed") }
+        a.put(big, bigS)
         val lit = st == "on" || st == "waking"
-        if (heroOn != lit) { heroOn = lit; heroImg?.setImageResource(if (lit) R.drawable.pc_hero_on else R.drawable.pc_hero_off); miniImg?.setImageResource(if (lit) R.drawable.pc_mini_on else R.drawable.pc_mini_off) }
-        if (miniImg != null && miniImg?.tag != lit) { miniImg?.tag = lit; miniImg?.setImageResource(if (lit) R.drawable.pc_mini_on else R.drawable.pc_mini_off) }
+        val dc = when (st) { "on" -> Ui.on; "off", "sleeping", "shuttingdown" -> Ui.off; "waking" -> Ui.warn; "wakefail", "noboard" -> Ui.danger; else -> Ui.line }
+        dot?.let { if ((it.tag as? Int) != dc) { it.tag = dc; it.background = a.rounded(dc, 5) } }
+        icBox?.let { if (it.tag != lit) { it.tag = lit; it.background = a.rounded(if (lit) Ui.onSoft else Ui.offSoft, 14); icV?.color = if (lit) Ui.on else Ui.off } }
+        sinceT?.let { a.put(it, if (hub.stateAt > 0) t("เช็กเมื่อ", "Checked") + "\n" + (if (hub.stale()) t("กำลังเช็ก", "checking") else hhmm(hub.stateAt)) else if (!hub.online) t("กำลัง\nเชื่อมต่อ", "Connecting") else "") }
+        // ปุ่มใหญ่ปุ่มเดียว: เปิดอยู่ = ให้คอมหลับ · อื่นๆ = ปลุกคอม
+        mainBtn?.let { b ->
+            val on = st == "on"
+            val sig = "$on|${a.store.lang}"
+            if (b.tag != sig) { b.tag = sig; (b.getChildAt(0) as? Ic)?.let { it.name = if (on) "moon" else "sun"; it.invalidate() }; (b.getChildAt(1) as? TextView)?.text = if (on) t("ให้คอมหลับ", "Put the PC to sleep") else t("ปลุกคอม", "Wake the PC"); b.contentDescription = (b.getChildAt(1) as? TextView)?.text }
+            b.alpha = if (hub.btnWhy(if (on) "sleep" else "wake", t) != null) 0.45f else 1f
+        }
+        val asleep = blocked(false)
+        for ((id, v) in tiles) v.alpha = if (asleep && id != "all") 0.4f else 1f
+        scrTileT?.let { a.put(it, if (hub.pcScrNow() == "off") t("เปิดจอคอม", "Screen on") else t("ปิดจอคอม", "Screen off")) }
         for ((id, b) in btnViews) b.alpha = if (hub.btnWhy(id, t) != null) 0.42f else 1f
-        a.put(noteT, hub.lastNote); noteT.setTextColor(if (hub.lastNoteBad) Ui.danger else Ui.sub)
-        // แถบของค้าง
-        val sig = "${pendBox.hashCode()}|${hub.boardDown}|${p.shut?.left}|${p.shut?.re}|${p.sd?.text}|${p.sd?.warn}|${p.sd?.off}|${p.sd?.pend}|${hub.histReady}|${a.store.lang}"
+        noteT?.let { a.put(it, hub.lastNote.ifEmpty { t("รีสตาร์ท/ปิดคอม ถามยืนยันก่อน และมีเวลา 15 วิให้ยกเลิก", "Restart and shut down ask first and give you 15 s to cancel") }); it.setTextColor(if (hub.lastNoteBad) Ui.danger else Ui.faint) }
+        // แถบค้าง: สำคัญสุดอันเดียว
+        val box = pendBox ?: return
+        if (hub.lastNote != lastNoteSeen) { lastNoteSeen = hub.lastNote; noteAt = System.currentTimeMillis() }
+        val fresh = hub.lastNote.isNotEmpty() && System.currentTimeMillis() - noteAt < 30_000
+        val sig = "${box.hashCode()}|${hub.boardDown}|${p.shut?.left}|${p.shut?.re}|${p.sd?.text}|${p.sd?.warn}|${p.sd?.off}|${p.sd?.pend}|${hub.histReady}|${a.store.lang}|$fresh|${hub.lastNote}|$st|${hub.claudeNow()}"
         if (sig != pendSig) {
-            pendSig = sig; pendBox.removeAllViews()
-            if (hub.boardDown) pendBox.addView(pendBar("wifioff", t("ตัวปลุกออฟไลน์ · ปลุกจากมือถือไม่ได้", "Wake board offline · can't wake from the phone"), t("แตะเพื่อเช็กอีกครั้ง (แอปถามเองทุก 30 วินาที)", "Tap to check again (the app re-checks every 30 s)"), Ui.pause) { hub.askStatus(true); say(t("กำลังเช็คตัวปลุกอีกครั้ง…", "Checking the wake board again…")) })
-            p.shut?.let { s ->
-                val vr = if (s.re) t("รีสตาร์ท", "restart") else t("ปิด", "shut down")
-                pendBox.addView(pendBar(if (s.re) "restart" else "power", if (s.left == null) t("สั่ง${vr}คอมแล้ว รอคอมตอบรับ…", "Sent $vr, waiting for the PC…") else if (s.left > 0) t("คอมจะ${vr}ในอีก ${s.left} วินาที", "The PC will $vr in ${s.left} s") else t("คอมกำลัง$vr…", "The PC is going to $vr…"),
-                    t("แตะตรงนี้เพื่อยกเลิกการ$vr", "Tap here to cancel the $vr"), Ui.danger) { hub.cancelPending(t("ยกเลิกการ${vr}คอมแล้ว", "Cancelled the $vr")) })
-            }
-            p.sd?.let { s ->
-                val vb = if (s.off) t("ปิด", "shut down") else t("สลีป", "sleep")
-                if (s.warn) pendBox.addView(pendBar("hourglass", t("คอมจะ${vb}ในอีกไม่ถึง 1 นาที", "The PC will $vb in under a minute"), t("คอมทำงานเสร็จแล้ว — แตะตรงนี้เพื่อยกเลิก", "Work is done — tap here to cancel"), Ui.pause) { hub.cancelPending(t("ยกเลิกแล้ว คอมจะไม่$vb", "Cancelled, the PC won't $vb")) })
-                else pendBox.addView(pendBar("moon", t("ตั้งไว้: คอมจะ${vb}เมื่อ${s.text}", "Set: the PC will $vb when${s.text}"), if (s.pend) t("ส่งแล้ว รอคอมตอบรับ…", "Sent, waiting for the PC…") else t("แตะเพื่อยกเลิก", "Tap to cancel"), Ui.accent) {
-                    confirm(t("ยกเลิก \"คอม${vb}เมื่อ${s.text}\"?", "Cancel \"$vb when${s.text}\"?"), t("คอมจะเปิดอยู่ต่อตามปกติ ไม่${vb}เอง", "The PC stays on as usual"), t("ยกเลิกการ$vb", "Cancel"), false) { hub.cancelPending(t("ยกเลิกแล้ว คอมจะไม่${vb}เอง", "Cancelled")) }
-                })
-            }
-            if (p.shut == null && p.sd == null && !hub.boardDown && hub.histReady) pendBox.addView(a.tv(t("✓ ไม่มีคำสั่งค้าง", "✓ Nothing pending"), 12.5f, Ui.faint).apply { setPadding(a.dp(6), 0, 0, a.dp(8)) })
-        }
-        // ล่าสุด 3 รายการ (จองที่ไว้ 3 บรรทัดเสมอ — การ์ดไม่ยืดหด)
-        val rec = hub.recent(3)
-        val rsig = rec.joinToString { it.id } + a.store.lang + recentBox.hashCode()
-        if (rsig != recentSig) {
-            recentSig = rsig; recentBox.removeAllViews()
-            for (i in 0 until 3) {
-                val m = rec.getOrNull(i)
-                recentBox.addView(LinearLayout(a).apply {
-                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = a.dp(38)
-                    addView(a.tv(if (m != null) hhmm(m.t) else "", 14f, Ui.accent, 600).apply { minWidth = a.dp(54) })
-                    addView(View(a).apply { background = a.rounded(if (m == null) Color.TRANSPARENT else if (m.c.kind == "cmd") Ui.pause else Color.rgb(113, 200, 255), 4) }, LinearLayout.LayoutParams(a.dp(7), a.dp(7)).apply { rightMargin = a.dp(10) })
-                    addView(a.one(a.tv(if (m == null) (if (i == 0) t("ยังไม่มีเหตุการณ์", "Nothing yet") else "") else if (m.c.kind == "cmd") PcHub.cmdLabel(m.c, m.text, t) else PcHub.firstLine(m.text), 14f, Color.rgb(220, 220, 228))), a.flex())
-                })
-                if (i < 2) recentBox.addView(View(a).apply { setBackgroundColor(Ui.line2) }, LinearLayout.LayoutParams(-1, a.dp(1)))
+            pendSig = sig
+            when {
+                hub.boardDown -> bar(box, "wifioff", t("ตัวปลุกออฟไลน์ · ปลุกจากมือถือไม่ได้", "Wake board offline · can't wake from the phone"), t("เช็กใหม่", "Check"), true) { hub.askStatus(true); say(t("กำลังเช็กตัวปลุกอีกครั้ง", "Checking the wake board again")) }
+                p.shut != null -> { val s2 = p.shut!!; val vr = if (s2.re) t("รีสตาร์ท", "restart") else t("ปิด", "shut down")
+                    bar(box, if (s2.re) "restart" else "power", if (s2.left == null) t("สั่ง${vr}คอมแล้ว รอคอมตอบรับ", "Sent $vr, waiting for the PC") else if (s2.left > 0) t("คอมจะ${vr}ในอีก ${s2.left} วินาที", "The PC will $vr in ${s2.left} s") else t("คอมกำลัง$vr", "The PC is going to $vr"), t("ยกเลิก", "Cancel"), true, Ui.danger) { hub.cancelPending(t("ยกเลิกการ${vr}คอมแล้ว", "Cancelled the $vr")) } }
+                p.sd != null -> { val s2 = p.sd!!; val vb = if (s2.off) t("ปิด", "shut down") else t("หลับ", "sleep")
+                    bar(box, if (s2.warn) "hourglass" else "clock", if (s2.warn) t("คอมจะ${vb}ในอีกไม่ถึง 1 นาที", "The PC will $vb in under a minute") else if (s2.pend) t("ส่งแล้ว รอคอมตอบรับ", "Sent, waiting for the PC") else t("คอมจะ${vb}เองเมื่อ${s2.text}", "The PC will $vb when${s2.text}"), t("ยกเลิก", "Cancel"), true) { hub.cancelPending(t("ยกเลิกแล้ว คอมจะไม่${vb}เอง", "Cancelled, the PC won't $vb")) } }
+                fresh -> bar(box, if (hub.lastNoteBad) "x" else "check", hub.lastNote, null, hub.lastNoteBad, if (hub.lastNoteBad) Ui.danger else Ui.sub) {}
+                hub.claudeNow() && hub.claudeTitle.isNotEmpty() -> bar(box, "sparkle", hub.claudeTitle, null, false) {}
+                st == "wakefail" -> bar(box, "x", t("เช็กว่าคอมเสียบสายแลนและมีไฟเข้า แล้วลองอีกครั้ง", "Check the PC's LAN cable and power, then try again"), null, true, Ui.danger) {}
+                st == "noboard" -> bar(box, "wifioff", t("ตัวปลุกไม่ตอบ แต่ยังรับคำสั่งได้ — กดปลุกคอมได้เลย", "The board isn't answering but still takes commands"), null, true) {}
+                else -> bar(box, "check", if (hub.histReady || hub.online) t("ไม่มีคำสั่งค้าง", "Nothing scheduled") else t("กำลังเชื่อมต่อ", "Connecting"), null, false) {}
             }
         }
+        paintRecent()
     }
-    /** แถบของค้าง (แคปซูล): ส้ม = กำลังจะปิด/รีสตาร์ท · เหลือง = ตัวปลุกออฟไลน์/ใกล้สลีป · ม่วง = ตั้งไว้ · ปุ่ม ✕ ขวา = ยกเลิก */
-    private fun pendBar(ic: String, big: String, small: String, col: Int, tap: () -> Unit) = LinearLayout(a).apply {
-        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(14), a.dp(7), a.dp(7), a.dp(7)); minimumHeight = a.dp(56)
-        val cols = when (col) { Ui.danger -> intArrayOf(Color.rgb(255, 154, 60), Color.rgb(255, 194, 122)); Ui.pause -> Ui.peach; else -> Ui.lilac }
-        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, cols).apply { cornerRadius = a.dpf(28f) }
-        elevation = a.dpf(4f)
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = a.dp(9) }
-        isClickable = true; setOnClickListener { tap() }
-        addView(Ic(a, ic, Ui.pauseInk, 2.3f), a.wrap(24, 24))
-        addView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(a.dp(10), 0, a.dp(6), 0)
-            addView(a.tv(big, 15f, Ui.pauseInk, 600)); addView(a.tv(small, 12f, Color.argb(200, 42, 22, 0))) }, a.flex())
-        addView(android.widget.FrameLayout(a).apply {
-            background = a.rounded(Ui.pauseInk, 99)
-            addView(Ic(a, "x", cols[0], 3f), android.widget.FrameLayout.LayoutParams(a.dp(16), a.dp(16), Gravity.CENTER))
-        }, a.wrap(38, 38))
+    private var lastNoteSeen = ""; private var noteAt = 0L
+    /** แถบเดียว: ไอคอน + ข้อความ (ย่อให้พอดี ไม่ตัด) + ปุ่มขวา (ยกเลิก/เช็กใหม่) — act = พื้นเหลืองอ่อน */
+    private fun bar(box: LinearLayout, ic: String, text: String, action: String?, act: Boolean, color: Int = Ui.warn, tap: () -> Unit) {
+        box.removeAllViews()
+        box.background = a.rounded(if (act) Ui.warnSoft else Ui.soft, 12)
+        box.addView(Ic(a, ic, if (act) color else Ui.faint, 2f), a.wrap(20, 20))
+        box.addView(a.tv(text, 13f, if (act) Ui.ink else Ui.faint).apply { setSingleLine(); a.fit(this, 9, 13); gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(8), 0, a.dp(4), 0) }, LinearLayout.LayoutParams(0, -1, 1f))
+        if (action != null) box.addView(a.tv(action, 14f, if (color == Ui.danger) Ui.danger else Ui.warn, 500).apply { gravity = Gravity.CENTER; setPadding(a.dp(10), 0, a.dp(10), 0); setSingleLine() }, LinearLayout.LayoutParams(-2, -1))
+        box.isClickable = action != null
+        if (action != null) box.setOnClickListener { tap() } else box.setOnClickListener(null)
+    }
+    private fun paintRecent() {
+        val rb = recentBox ?: return
+        val rec = hub.recent(3)
+        val rsig = rec.joinToString { it.id } + a.store.lang + rb.hashCode()
+        if (rsig == recentSig) return
+        recentSig = rsig; rb.removeAllViews()
+        for (i in 0 until 3) {
+            val m = rec.getOrNull(i)
+            if (i > 0) rb.addView(View(a).apply { setBackgroundColor(Ui.line) }, LinearLayout.LayoutParams(-1, a.dp(1)))
+            rb.addView(a.row().apply {
+                minimumHeight = a.dp(36)
+                addView(a.tv(if (m != null) hhmm(m.t) else "", 13.5f, Ui.faint).apply { minWidth = a.dp(52) })
+                addView(a.one(a.tv(if (m == null) (if (i == 0) t("ยังไม่มีเหตุการณ์", "Nothing yet") else "") else if (m.c.kind == "cmd") PcHub.cmdLabel(m.c, m.text, t) else PcHub.firstLine(m.text), 13.5f, if (m?.c?.kind == "cmd") Ui.on else Ui.ink)), a.flex())
+            })
+        }
     }
 
     // ================= หน้า "คอมร้าน" =================
-    private var pWhy: TextView? = null; private var pScrSt: TextView? = null; private var pScrBtn: TextView? = null
+    private var pScrSt: TextView? = null; private var pScrSeg: LinearLayout? = null; private var pScrKey = ""
     private var pShotImg: ImageView? = null; private var pShotT: TextView? = null; private var pShotAt: TextView? = null; private var pMusSt: TextView? = null
+    private var dimmable = ArrayList<View>()
     private var shownShot = ""
-    /** v2.54 เปิดแท็บคอมร้าน (เดิมเป็นหน้าต่างซ้อน) */
     fun openPcPage() { a.store.tab = "pc"; a.rebuildSoon() }
-    /** v2.54 ส่วนจอคอม · ภาพหน้าจอ · เพลงที่คอม · ทัชแพด ในแท็บคอมร้าน */
+    /** แท็บคอมร้าน: คำสั่งคอม · หลับเองเมื่อทำงานเสร็จ · จอคอม · เพลงที่คอม · ทัชแพด · ล่าสุด */
     fun pageInto(col: LinearLayout) {
         if (a.store.topic.isEmpty()) return
-        pWhy = a.tv("", 13.5f, Ui.pauseTitle).apply { setPadding(a.dp(6), a.dp(8), a.dp(6), 0) }
-        col.addView(pWhy)
-        // ภาพหน้าจอคอม
-        val s2 = a.card(); col.addView(s2)
-        pShotAt = a.one(a.tv("", 12.5f, Ui.faint))
-        s2.addView(a.cardHead("camera", Ui.sky, t("ภาพหน้าจอคอม", "PC screenshot"), pShotAt))
+        dimmable.clear()
+        col.addView(a.sec(t("คำสั่งคอม", "PC commands")))
+        val c1 = a.card()
+        fun pair(l: View, r: View) = a.row().apply { addView(l, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = a.dp(4) }); addView(r, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = a.dp(4) }) }
+        fun b(id: String, ic: String, label: String, kind: String) = a.btn(label, ic, kind, true) { tap(id) }.also { btnViews[id] = it }
+        c1.addView(pair(b("wake", "sun", t("ปลุกคอม", "Wake"), "tonal"), b("sleep", "moon", t("ให้คอมหลับ", "Sleep"), "tonal")))
+        c1.addView(pair(b("restart", "restart", t("รีสตาร์ทคอม", "Restart"), "tonal"), b("off", "power", t("ปิดคอม", "Shut down"), "danger")), a.lp(8))
+        noteT = a.tv("", 12f, Ui.faint).apply { minLines = 2; maxLines = 3; setPadding(a.dp(2), a.dp(10), a.dp(2), 0) }
+        c1.addView(noteT)
+        col.addView(c1)
+
+        col.addView(a.sec(t("ให้คอมหลับเองเมื่อทำงานเสร็จ", "Sleep by itself when work is done")))
+        val c2 = a.card()
+        val sd = hub.pendNow().sd
+        val cur = if (sd == null || sd.off) "0" else a.store.idleMin.toString().let { if (it in listOf("5", "15", "30")) it else "5" }
+        c2.addView(a.seg(listOf("0" to t("ไม่ต้อง", "Off"), "5" to t("5 นาที", "5 min"), "15" to t("15 นาที", "15 min"), "30" to t("30 นาที", "30 min")), cur) { v ->
+            if (v == "0") hub.cancelPending(t("ยกเลิกแล้ว คอมจะไม่หลับเอง", "Cancelled, the PC won't sleep by itself"))
+            else { a.store.idleMin = v.toInt(); hub.postRaw("sleepdone busy $v", t("ตั้งแล้ว: คอมจะหลับเมื่อทำงานเสร็จ แล้วว่าง $v นาที", "Set: the PC sleeps after it is idle for $v min")) }
+            a.rebuildSoon()
+        })
+        c2.addView(a.tv(t("นับเมื่อคอมไม่มีงานทำแล้ว ถ้ากลับมามีงาน จะเริ่มนับใหม่", "Counts once the PC is idle; restarts if work comes back"), 12f, Ui.faint).apply { setPadding(a.dp(2), a.dp(8), a.dp(2), 0) })
+        col.addView(c2)
+
+        col.addView(a.sec(t("จอคอม", "PC screen")))
+        val c3 = a.card()
+        pScrSeg = a.col(); pScrKey = ""; c3.addView(pScrSeg)
+        pScrSt = a.tv("", 12.5f, Ui.sub).apply { setSingleLine(); setPadding(a.dp(2), a.dp(6), a.dp(2), 0) }; c3.addView(pScrSt)
         val frame = android.widget.FrameLayout(a).apply {
-            background = a.rounded(Ui.soft, 20, Ui.line2); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, a.dp(190)).apply { setMargins(0, a.dp(8), 0, a.dp(10)) }
-            clipToOutline = true; outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            background = a.rounded(Ui.soft, 14, Ui.line); clipToOutline = true; outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             pShotT = a.tv(t("ยังไม่มีภาพ — กดปุ่มด้านล่าง", "No picture yet — tap the button below"), 13f, Ui.faint).apply { gravity = Gravity.CENTER }
             addView(pShotT, android.widget.FrameLayout.LayoutParams(-1, -1))
             pShotImg = ImageView(a).apply { scaleType = ImageView.ScaleType.FIT_CENTER; contentDescription = t("ภาพหน้าจอคอม (แตะเพื่อขยาย)", "PC screenshot (tap to enlarge)"); setOnClickListener { shotFull() } }
             addView(pShotImg, android.widget.FrameLayout.LayoutParams(-1, -1))
         }
-        s2.addView(frame)
-        s2.addView(pageBtn(t("ดูภาพหน้าจอตอนนี้", "Get a screenshot now"), "eye", Ui.pink) { if (!blocked()) hub.pcShot() })
-        // จอคอม
-        val s1 = a.card(); col.addView(s1)
-        pScrSt = a.one(a.tv("", 12.5f, Ui.sub))
-        pScrBtn = a.one(a.tv(t("ปิดจอคอม", "Turn PC screen off"), 14.5f, Ui.capInk, 600)).apply {
-            gravity = Gravity.CENTER; minHeight = a.dp(46); setPadding(a.dp(18), 0, a.dp(18), 0); background = Ui.grad(Ui.lilac, a.dpf(23f)); elevation = a.dpf(3f)
-            setOnClickListener { if (blocked()) return@setOnClickListener; hub.pcScreen(if (hub.pcScrNow() == "off" || hub.pcScrNow() == "dim") "on" else "off") }
-        }
-        s1.addView(a.row().apply {
-            addView(a.badge("pc", Ui.mint))
-            addView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(a.dp(12), 0, a.dp(8), 0)
-                addView(a.tv(t("จอคอม", "PC screen"), 16f, Ui.ink, 600)); addView(pScrSt) }, a.flex())
-            addView(pScrBtn)
-        })
-        s1.addView(a.tv(t("ปิดจอ = จอดับเฉยๆ โปรแกรมบนคอมยังทำงานต่อ · ขยับเมาส์ที่ร้าน หรือกดปุ่มนี้อีกครั้งเพื่อเปิด", "Screen off only turns the display off; programs keep running · move the mouse at the shop or tap again to turn it on"), 12f, Ui.faint).apply { setPadding(a.dp(4), a.dp(6), a.dp(4), 0) })
-        // เพลงที่คอม
-        val s3 = a.card(); col.addView(s3)
-        val musSt = a.one(a.tv("", 12.5f, Ui.faint)).apply { gravity = Gravity.END; maxWidth = a.dp(150) }; pMusSt = musSt
-        s3.addView(a.cardHead("music", Ui.pink, t("เพลงที่คอมร้าน", "Music on the PC"), musSt))
+        c3.addView(frame, LinearLayout.LayoutParams(-1, a.dp(170)).apply { topMargin = a.dp(10) })
+        pShotAt = a.tv("", 12f, Ui.faint).apply { setSingleLine(); setPadding(a.dp(2), a.dp(6), a.dp(2), 0) }; c3.addView(pShotAt)
+        c3.addView(a.btn(t("ถ่ายภาพหน้าจอคอมตอนนี้", "Take a PC screenshot now"), "camera", "tonal", true) { if (!blocked()) hub.pcShot() }.also { dimmable.add(it) }, a.lp(8))
+        col.addView(c3)
+
+        col.addView(a.sec(t("เพลงที่คอม", "Music on the PC")))
+        val c4 = a.card()
         val musIn = EditText(a).apply {
             hint = t("ชื่อเพลง หรือศิลปิน", "Song or artist"); setSingleLine(); setText(a.store.pcMusQ); imeOptions = EditorInfo.IME_ACTION_SEARCH
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); setTextColor(Ui.ink); setHintTextColor(Ui.faint); typeface = Ui.font(a)
-            background = null; setPadding(a.dp(10), a.dp(12), a.dp(12), a.dp(12))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f); setTextColor(Ui.ink); setHintTextColor(Ui.faint); typeface = Ui.font(a)
+            background = null; setPadding(a.dp(10), 0, a.dp(6), 0)
         }
-        s3.addView(LinearLayout(a).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(16), 0, a.dp(6), 0); background = a.rounded(Ui.soft, 28, Ui.line2)
-            addView(Ic(a, "music", Ui.faint, 2f), a.wrap(20, 20)); addView(musIn, a.flex())
-        }, a.lp(8))
         val playPc = { val q = musIn.text.toString().trim(); if (q.isEmpty()) say(t("พิมพ์ชื่อเพลงก่อน", "Type a song first")) else if (!blocked()) { a.store.pcMusQ = q; hub.pcMusic("play", q) } }
         musIn.setOnEditorActionListener { _, _, _ -> playPc(); true }
-        s3.addView(pageBtn(t("เล่นที่คอมร้าน", "Play on the PC"), "play", Ui.pink) { playPc() }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = a.dp(10) })
-        s3.addView(LinearLayout(a).apply {
-            orientation = LinearLayout.HORIZONTAL; setPadding(0, 0, 0, a.dp(2))
+        c4.addView(a.row().apply {
+            setPadding(a.dp(14), 0, a.dp(5), 0); background = a.rounded(Ui.soft, 23, Ui.line)
+            addView(Ic(a, "music", Ui.faint, 2f), a.wrap(20, 20)); addView(musIn, LinearLayout.LayoutParams(0, -1, 1f))
+            addView(android.widget.FrameLayout(a).apply {
+                background = a.rounded(Ui.accent, 18); isClickable = true; contentDescription = t("เล่นที่คอมร้าน", "Play on the PC"); setOnClickListener { playPc() }
+                addView(Ic(a, "play", Ui.accentInk, 2f), android.widget.FrameLayout.LayoutParams(a.dp(16), a.dp(16), Gravity.CENTER))
+            }, a.wrap(36, 36))
+        }, LinearLayout.LayoutParams(-1, a.dp(48)))
+        c4.addView(a.row().apply {
+            setPadding(0, a.dp(8), 0, 0)
             for ((m, ic, l) in listOf(Triple("pause", "pause", t("หยุด/เล่น", "Pause")), Triple("next", "next", t("ต่อไป", "Next")), Triple("down", "voldown", t("เบาลง", "Quieter")), Triple("up", "volup", t("ดังขึ้น", "Louder"))))
-                addView(LinearLayout(a).apply {
-                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; minimumHeight = a.dp(64); background = a.rounded(Ui.chip, 20, Ui.line2); isClickable = true; contentDescription = l
-                    addView(Ic(a, ic, Ui.ink, 2.2f), a.wrap(22, 22)); addView(a.one(a.tv(l, 12f, Ui.sub, 500)).apply { setPadding(0, a.dp(3), 0, 0) })
-                    setOnClickListener { if (!blocked()) hub.pcMusic(m) }
-                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(a.dp(3), 0, a.dp(3), 0) })
+                addView(a.tile(l, ic) { if (!blocked()) hub.pcMusic(m) }.also { dimmable.add(it) }, LinearLayout.LayoutParams(0, a.dp(60), 1f).apply { setMargins(a.dp(3), 0, a.dp(3), 0) })
         })
-        // ทัชแพด
-        col.addView(LinearLayout(a).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(8), a.dp(8), a.dp(16), a.dp(8)); minimumHeight = a.dp(64)
-            background = Ui.grad(Ui.sky, a.dpf(32f)); elevation = a.dpf(4f); isClickable = true; contentDescription = t("ทัชแพด", "Touchpad")
-            setOnClickListener { openPad() }
-            addView(android.widget.FrameLayout(a).apply { background = a.rounded(Color.argb(34, 0, 0, 0), 99)
-                addView(Ic(a, "touchpad", Ui.capInk, 2.2f), android.widget.FrameLayout.LayoutParams(a.dp(22), a.dp(22), Gravity.CENTER)) }, a.wrap(46, 46))
-            addView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(a.dp(12), 0, a.dp(8), 0)
-                addView(a.tv(t("ทัชแพด", "Touchpad"), 16f, Ui.capInk, 600)); addView(a.tv(t("ใช้มือถือแทนเมาส์ (มือถือต้องต่อ Wi-Fi ร้าน)", "Use the phone as a mouse (phone must be on the shop Wi-Fi)"), 12f, Color.argb(190, 20, 18, 24))) }, a.flex())
-            addView(Ic(a, "chev", Ui.capInk, 2.4f), a.wrap(22, 22))
-        }, a.lp(12))
-        col.addView(recentCard())
-        shownShot = ""
+        pMusSt = a.tv("", 12f, Ui.faint).apply { setSingleLine(); a.fit(this, 9, 12); setPadding(a.dp(2), a.dp(6), a.dp(2), 0) }
+        c4.addView(pMusSt, LinearLayout.LayoutParams(-1, a.dp(24)))
+        col.addView(c4)
+
+        val l = a.list()
+        a.add(l, a.item("touchpad", t("ทัชแพด", "Touchpad"), t("ใช้มือถือเป็นเมาส์ของคอม (มือถือต้องต่อ Wi-Fi ร้าน)", "Use the phone as the PC mouse (phone on the shop Wi-Fi)"), a.chev()) { openPad() })
+        col.addView(l)
+
+        col.addView(a.sec(t("ล่าสุด", "Recent")))
+        val c5 = a.card().apply { setPadding(a.dp(14), a.dp(6), a.dp(14), a.dp(6)) }
+        recentBox = a.col(); c5.addView(recentBox)
+        c5.addView(a.tv(t("ดูประวัติ 7 วัน", "See 7-day history"), 14f, Ui.accent, 500).apply { minHeight = a.dp(44); gravity = Gravity.CENTER_VERTICAL; setOnClickListener { openHistory() } })
+        col.addView(c5)
+        recentSig = ""; shownShot = ""
         col.post {
-            paintPage()
+            paint()
             val v = hub.pcScrNow()
             if (!blocked(false) && hub.scrWait != "asking" && (v == null || System.currentTimeMillis() / 1000 - (hub.pcScr?.second ?: 0) > 60)) hub.pcScrAsk()
         }
     }
-    private fun pageBtn(label: String, ic: String, cols: IntArray, click: () -> Unit) = a.capBtn(label, ic, cols, 52, click).apply {
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 0, 0, a.dp(8)) }
-    }
     private fun blocked(tell: Boolean = true): Boolean {
-        val b = hub.btnWhy("sleep", t) != null
-        if (b && tell) Toast.makeText(a, t("คอมสลีปหรือปิดอยู่ — ปลุกคอมก่อน", "The PC is asleep or off — wake it first"), Toast.LENGTH_SHORT).show()
+        val b = hub.btnWhy("sleep", t) != null && hub.state != "unknown"
+        if (b && tell) Toast.makeText(a, t("คอมหลับหรือปิดอยู่ — ปลุกคอมก่อน", "The PC is asleep or off — wake it first"), Toast.LENGTH_SHORT).show()
         return b
     }
     private fun paintPage() {
         if (pScrSt?.isAttachedToWindow != true) return
-        val why = hub.btnWhy("sleep", t) != null
-        pWhy?.let { a.put(it, if (why) t("💤 คอมสลีปหรือปิดอยู่ — ปลุกคอมก่อน", "💤 The PC is asleep or off — wake it first") else ""); it.visibility = if (why) View.VISIBLE else View.GONE }
+        val why = blocked(false)
+        for (v in dimmable) v.alpha = if (why) 0.4f else 1f
         val v = hub.pcScrNow(); val back = hub.pcScr?.third == true
+        val key = (if (v == "off") "off" else "on") + a.store.lang + why
+        if (key != pScrKey) { pScrKey = key; pScrSeg?.removeAllViews(); pScrSeg?.addView(a.seg(listOf("on" to t("จอเปิด", "Screen on"), "off" to t("ปิดจอ", "Screen off")), if (v == "off") "off" else "on") { if (!blocked()) hub.pcScreen(it) }.apply { alpha = if (why) 0.4f else 1f }, LinearLayout.LayoutParams(-1, -2)) }
         pScrSt?.let {
-            a.put(it, when (hub.scrWait) { "asking" -> t("กำลังถามคอม…", "Asking the PC…"); "noreply" -> t("คอมไม่ตอบ", "No answer"); "sendfail" -> t("ส่งไม่ได้ — เช็คเน็ต", "Couldn't send"); else -> when {
-                why -> t("คอมไม่ได้เปิด", "PC not on"); v == "on" && back -> t("มีคนใช้คอมอยู่", "Someone is using it"); v == "on" -> t("จอเปิดอยู่", "Screen on"); v == "off" -> t("จอดับอยู่", "Screen off"); v == "dim" -> t("จอหรี่อยู่", "Screen dim"); else -> t("ยังไม่รู้", "Unknown") } })
-            it.setTextColor(if (v == "on" && !back && hub.scrWait.isEmpty()) Ui.online else Ui.sub)
+            a.put(it, when (hub.scrWait) { "asking" -> t("กำลังถามคอม", "Asking the PC"); "noreply" -> t("คอมไม่ตอบ", "No answer"); "sendfail" -> t("ส่งไม่ได้ — เช็กเน็ต", "Couldn't send — check the internet"); else -> when {
+                why -> t("คอมหลับอยู่ — ปลุกคอมก่อน", "The PC is asleep — wake it first"); v == "on" && back -> t("มีคนใช้คอมอยู่", "Someone is using the PC"); v == "on" -> t("จอเปิดอยู่", "Screen is on"); v == "off" -> t("จอดับอยู่ (โปรแกรมยังทำงานต่อ)", "Screen is off (programs keep running)"); v == "dim" -> t("จอหรี่อยู่", "Screen is dim"); else -> t("ยังไม่รู้สถานะจอ", "Screen state unknown") } })
         }
-        pScrBtn?.let { a.put(it, if (v == "off" || v == "dim") t("เปิดจอคอม", "Turn screen on") else t("ปิดจอคอม", "Turn screen off")); it.alpha = if (why) 0.42f else 1f }
         val sh = hub.shot
         if (sh != null && sh.first != shownShot) {
             shownShot = sh.first
             try { val b = android.util.Base64.decode(sh.third, android.util.Base64.DEFAULT); pShotImg?.setImageBitmap(BitmapFactory.decodeByteArray(b, 0, b.size)); pShotT?.text = "" } catch (_: Exception) {}
         }
         pShotAt?.let { a.put(it, when {
-            hub.shotState == "asking" -> t("กำลังขอภาพ…", "Asking…"); hub.shotState == "slow" -> t("เน็ตคอมช้า กำลังรอภาพ…", "Slow connection, waiting…")
-            hub.shotState == "noreply" -> t("คอมไม่ตอบ", "No answer"); hub.shotState == "sendfail" -> t("ส่งไม่ได้ — เช็คเน็ต", "Couldn't send")
+            hub.shotState == "asking" -> t("กำลังขอภาพ", "Asking for a picture"); hub.shotState == "slow" -> t("เน็ตคอมช้า กำลังรอภาพ", "Slow connection, waiting")
+            hub.shotState == "noreply" -> t("คอมไม่ตอบ", "No answer"); hub.shotState == "sendfail" -> t("ส่งไม่ได้ — เช็กเน็ต", "Couldn't send — check the internet")
             hub.shotState == "fail" -> t("รับภาพไม่ครบ — กดใหม่", "Incomplete — try again"); hub.shotState.startsWith("err:") -> hub.shotState.removePrefix("err:")
-            sh != null -> hhmm(sh.second) + t(" · แตะภาพเพื่อขยาย", " · tap to enlarge"); else -> "" }) }
-        pMusSt?.let { a.put(it, hub.musSt) }
+            sh != null -> t("ภาพเมื่อ ", "Taken ") + hhmm(sh.second) + t(" · แตะภาพเพื่อขยาย", " · tap to enlarge"); else -> "" }) }
+        pMusSt?.let { a.put(it, hub.musSt.ifEmpty { t("พิมพ์ชื่อเพลงแล้วกด ▶ หรือพูด “…ที่คอม” ที่หน้าหลัก", "Type a song and tap ▶, or say “…on the PC” on Home") }) }
     }
     private fun shotFull() {
         val sh = hub.shot ?: return
@@ -477,7 +432,7 @@ class PcUi(private val a: MainActivity) {
     // ================= ประวัติ 7 วัน =================
     fun openHistory() {
         val d = Dialog(a, android.R.style.Theme_DeviceDefault_NoActionBar)
-        d.window?.setBackgroundDrawable(OrbBg())
+        d.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Ui.bg))
         val col = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(a.dp(16), a.dp(8), a.dp(16), a.dp(28)) }
         var all = false
         val list = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
@@ -504,96 +459,61 @@ class PcUi(private val a: MainActivity) {
         })
         col.addView(a.tv(t("เก็บไว้ในมือถือเครื่องนี้ 7 วัน (สีเขียว = คำสั่งที่ส่งจากแอป)", "Kept on this phone for 7 days (green = commands sent from the app)"), 12.5f, Ui.sub))
         val segBox = LinearLayout(a).apply { setPadding(0, a.dp(8), 0, 0) }
-        fun seg() { segBox.removeAllViews(); segBox.addView(a.segmented(listOf("main" to t("เฉพาะที่สำคัญ", "Important only"), "all" to t("รวมเช็คสถานะ/ปรับจอ", "Include status checks")), if (all) "all" else "main", true) { all = it == "all"; seg(); fill() }, LinearLayout.LayoutParams(-1, -2)) }
+        fun seg() { segBox.removeAllViews(); segBox.addView(a.seg(listOf("main" to t("เฉพาะที่สำคัญ", "Important only"), "all" to t("รวมเช็กสถานะ/ปรับจอ", "Include status checks")), if (all) "all" else "main") { all = it == "all"; seg(); fill() }, LinearLayout.LayoutParams(-1, -2)) }
         seg(); col.addView(segBox); col.addView(list); fill()
         d.setContentView(ScrollView(a).apply { addView(col) }); d.show()
     }
 
-    // ================= ส่วน "บอร์ดตัวปลุก" =================
+    // ================= แท็บบอร์ด =================
     private var briT: TextView? = null; private var briBar: SeekBar? = null; private var briWant = -1; private var briAt = 0L
-    private var bClock: TextView? = null
-    /** v2.54 แท็บบอร์ด: ภาพจอบอร์ด · ความสว่าง · โหมดโชว์ · ตัวละคร · เปลี่ยนลิงก์ */
     fun boardInto(col: LinearLayout) {
-        // ภาพจอบอร์ด (กรอบจอ + ลูกแก้ว + นาฬิกา)
-        col.addView(android.widget.FrameLayout(a).apply {
-            setPadding(a.dp(30), a.dp(8), a.dp(30), a.dp(4))
-            addView(LinearLayout(a).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(14), a.dp(12), a.dp(18), a.dp(12))
-                background = android.graphics.drawable.LayerDrawable(arrayOf<android.graphics.drawable.Drawable>(
-                    a.rounded(Color.rgb(32, 31, 38), 26, Color.rgb(64, 63, 74)),
-                    android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(43, 31, 110), Color.rgb(18, 12, 48))).apply { cornerRadius = a.dpf(16f) })).apply { setLayerInset(1, a.dp(10), a.dp(10), a.dp(10), a.dp(10)) }
-                elevation = a.dpf(10f)
-                addView(MicButton(a).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, a.wrap(110, 110))
-                addView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(a.dp(4), 0, 0, 0)
-                    bClock = a.tv("", 34f, Ui.ink, 600); addView(bClock)
-                    addView(a.tv(t("แตะเพื่อปลุกคอม", "Tap to wake the PC"), 12f, Color.rgb(200, 196, 230))) }, a.flex())
-            }, android.widget.FrameLayout.LayoutParams(-1, a.dp(146)))
-        }, a.lp(4))
-        col.addView(LinearLayout(a).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, a.dp(10), 0, a.dp(2))
-            val on = !hub.boardDown && hub.state != "noboard"
-            addView(a.chipT((if (on) "● " else "○ ") + (if (on) t("ตัวปลุกออนไลน์", "Board online") else t("ตัวปลุกไม่ตอบ", "Board not answering")), if (on) Ui.online else Ui.err, Ui.chip))
+        val on = !hub.boardDown && hub.state != "noboard"
+        col.addView(a.card().apply {
+            addView(a.row().apply {
+                addView(android.widget.FrameLayout(a).apply { background = a.rounded(if (on) Ui.onSoft else Ui.offSoft, 14); addView(Ic(a, "chip", if (on) Ui.on else Ui.off, 2f), android.widget.FrameLayout.LayoutParams(a.dp(24), a.dp(24), Gravity.CENTER)) }, a.wrap(46, 46))
+                addView(a.col().apply { setPadding(a.dp(12), 0, 0, 0)
+                    addView(a.tv(t("ตัวปลุกที่ร้าน", "Wake board at the shop"), 13f, Ui.sub))
+                    addView(a.row().apply { addView(a.dotV(if (on) Ui.on else Ui.danger), LinearLayout.LayoutParams(a.dp(9), a.dp(9)).apply { rightMargin = a.dp(8) }); addView(a.tv(if (a.store.topic.isEmpty()) t("ยังไม่ได้เชื่อม", "Not linked") else if (on) t("ออนไลน์", "Online") else t("ไม่ตอบ", "Not answering"), 21f, Ui.ink, 600).apply { setSingleLine() }) })
+                }, a.flex())
+                if (hub.stateAt > 0) addView(a.tv(hhmm(hub.stateAt), 12f, Ui.faint))
+            })
         })
-        tickClock()
         if (a.store.topic.isEmpty()) {
-            val c = a.card(); col.addView(c)
-            c.addView(a.item("link", Ui.pink, t("เชื่อมคอมร้านก่อน", "Link the shop PC first"), t("แล้วตั้งค่าบอร์ดได้ที่นี่", "then set up the board here"), a.chev()) { linkDialog() })
+            val l = a.list(); a.add(l, a.item("link", t("เชื่อมคอมร้านก่อน", "Link the shop PC first"), t("แล้วตั้งค่าบอร์ดได้ที่นี่", "then set up the board here"), a.chev()) { linkDialog() }); col.addView(l)
             return
         }
-        // ความสว่าง
-        val c1 = a.card(); col.addView(c1)
-        briT = a.tv("–", 20f, Ui.accent, 600)
-        c1.addView(a.cardHead("sun", Ui.peach, t("ความสว่างจอ", "Screen brightness"), briT))
+        col.addView(a.sec(t("จอบอร์ด", "Board screen")))
+        val l = a.list()
+        briT = a.trailT("–")
         briBar = SeekBar(a).apply {
-            max = 9; contentDescription = t("ความสว่างจอตัวปลุก", "Wake-board brightness"); splitTrack = false
-            val tr = android.graphics.drawable.LayerDrawable(arrayOf<android.graphics.drawable.Drawable>(a.rounded(Ui.soft, 26, Ui.line2),
-                android.graphics.drawable.ClipDrawable(android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.rgb(255, 173, 199), Color.rgb(255, 197, 138))).apply { cornerRadius = a.dpf(26f) }, Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)))
-            tr.setId(0, android.R.id.background); tr.setId(1, android.R.id.progress)
-            progressDrawable = tr
-            thumb = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.WHITE); setSize(a.dp(40), a.dp(40)); setStroke(a.dp(3), Color.rgb(255, 214, 226)) }
-            thumbOffset = a.dp(4); minimumHeight = a.dp(48); setPadding(a.dp(20), 0, a.dp(20), 0)
+            max = 9; contentDescription = t("ความสว่างจอตัวปลุก", "Wake-board brightness")
+            progressTintList = android.content.res.ColorStateList.valueOf(Ui.accent); thumbTintList = android.content.res.ColorStateList.valueOf(Ui.accent)
+            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Ui.line)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(b: SeekBar?, v: Int, user: Boolean) { if (user) briT?.text = "${(v + 1) * 10}%" }
                 override fun onStartTrackingTouch(b: SeekBar?) {}
                 override fun onStopTrackingTouch(b: SeekBar?) { val v = ((b?.progress ?: 9) + 1) * 10; briWant = v; briAt = System.currentTimeMillis(); hub.send("screen", false, "bright $v") }
             })
         }
-        c1.addView(briBar, LinearLayout.LayoutParams(-1, a.dp(52)).apply { topMargin = a.dp(8); bottomMargin = a.dp(6) })
-        c1.addView(a.divider(0))
+        a.add(l, a.item("sun", t("ความสว่างจอ", "Screen brightness"), null, briT, briBar))
         val dimOn = hub.scrAt > 0 && hub.scrDim
-        c1.addView(a.item("moon", Ui.lilac, t("หรี่เองเมื่อไม่มีคนแตะ", "Dim when untouched"), t("ประหยัดจอตอนไม่มีใครใช้", "Saves the screen when nobody uses it"),
+        a.add(l, a.item("eye", t("หรี่เองเมื่อไม่มีคนแตะ", "Dim when nobody touches it"), null,
             a.tog(dimOn, t("หรี่เองเมื่อไม่มีคนแตะ", "Dim when untouched")) { hub.scrDim = it; hub.scrAt = System.currentTimeMillis() / 1000; hub.send("screen", false, "dim " + if (it) "on" else "off") }))
-        // โหมดโชว์
         val st = a.store
-        val c2 = a.card(); col.addView(c2)
-        c2.addView(a.item("show", Ui.lilac, t("โหมดโชว์", "Show mode"), t("โชว์ลายสักวนบนจอให้ลูกค้าดู", "Loops tattoo pages for customers"),
+        a.add(l, a.item("show", t("โหมดโชว์", "Show mode"), t("โชว์ลายสักวนบนจอให้ลูกค้าดู", "Loops tattoo pages for customers"),
             a.tog(st.showOn == "on", t("โหมดโชว์", "Show mode")) { st.showOn = if (it) "on" else "off"; hub.postRaw("show ${st.showOn}", t("ส่งให้บอร์ดแล้ว", "Sent to the board")) }))
         if (st.showOn == "on") {
-            c2.addView(a.tv(t("เริ่มเมื่อไม่มีคนแตะ", "Start after idle"), 13f, Ui.sub, 500).apply { setPadding(a.dp(4), a.dp(10), 0, a.dp(6)) })
-            c2.addView(a.segmented(listOf("30" to t("30 วิ", "30 s"), "60" to t("1 นาที", "1 min"), "120" to t("2 นาที", "2 min"), "300" to t("5 นาที", "5 min")), st.showIdle, true) { st.showIdle = it; hub.postRaw("show idle $it", t("ส่งให้บอร์ดแล้ว", "Sent to the board")); a.rebuildSoon() })
-            c2.addView(a.tv(t("สลับหน้าทุก", "Change page every"), 13f, Ui.sub, 500).apply { setPadding(a.dp(4), a.dp(12), 0, a.dp(6)) })
-            c2.addView(a.segmented(listOf("8" to t("8 วิ", "8 s"), "15" to t("15 วิ", "15 s"), "30" to t("30 วิ", "30 s")), st.showEvery, true) { st.showEvery = it; hub.postRaw("show every $it", t("ส่งให้บอร์ดแล้ว", "Sent to the board")); a.rebuildSoon() })
-            c2.addView(a.capBtn(t("โชว์บนบอร์ดตอนนี้", "Show on the board now"), "play", Ui.pink) { hub.postRaw("show now", t("สั่งบอร์ดแล้ว ✓ (แตะจอบอร์ดเพื่อกลับ)", "Sent ✓ (tap the board to go back)")) }.apply { layoutParams = a.lp(14) })
-            c2.addView(a.item("grid", null, t("เลือกหน้าที่จะโชว์", "Choose show pages"), t("มีภาพตัวอย่าง", "With previews"), a.chev()) { a.openWebPanel("screen") }.apply { setPadding(0, a.dp(8), 0, 0) })
+            a.add(l, a.item("hourglass", t("เริ่มโชว์เมื่อไม่มีคนแตะ", "Start after nobody touches it"), null, null,
+                a.seg(listOf("30" to t("30 วิ", "30 s"), "60" to t("1 นาที", "1 min"), "120" to t("2 นาที", "2 min"), "300" to t("5 นาที", "5 min")), st.showIdle) { st.showIdle = it; hub.postRaw("show idle $it", t("ส่งให้บอร์ดแล้ว", "Sent to the board")); a.rebuildSoon() }))
+            a.add(l, a.item("clock", t("สลับหน้าทุก", "Switch page every"), null, null,
+                a.seg(listOf("8" to t("8 วิ", "8 s"), "15" to t("15 วิ", "15 s"), "30" to t("30 วิ", "30 s")), st.showEvery) { st.showEvery = it; hub.postRaw("show every $it", t("ส่งให้บอร์ดแล้ว", "Sent to the board")); a.rebuildSoon() }))
+            a.add(l, a.item("grid", t("เลือกหน้าที่จะโชว์", "Choose show pages"), t("มีภาพตัวอย่าง", "With previews"), a.chev()) { a.openWebPanel("screen") })
+            a.add(l, a.item("play", t("โชว์บนบอร์ดตอนนี้", "Show on the board now"), t("แตะจอบอร์ดเพื่อกลับ", "Tap the board to go back"), a.trailT(t("โชว์เลย", "Show"))) { hub.postRaw("show now", t("สั่งบอร์ดแล้ว ✓ (แตะจอบอร์ดเพื่อกลับ)", "Sent ✓ (tap the board to go back)")) })
         }
-        // ตัวละคร
-        val c3 = a.card(); col.addView(c3)
-        c3.addView(a.cardHead("sparkle", Ui.pink, t("ตัวละครบนจอบอร์ด", "Character on the board"), a.trailT(charName(st.boardChar), Ui.sub)))
-        c3.addView(LinearLayout(a).apply {
-            orientation = LinearLayout.HORIZONTAL; setPadding(0, a.dp(10), 0, a.dp(2))
-            addView(a.capBtn(t("เลือก", "Choose"), "grid", Ui.pink) { charDialog() }, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = a.dp(5) })
-            addView(a.capBtn(t("วาดเอง", "Draw"), "pencil", Ui.peach) { a.openWebPanel("char") }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = a.dp(5) })
-        })
-        // เปลี่ยนลิงก์
-        val c4 = a.card(); col.addView(c4)
-        c4.addView(a.item("link", null, t("เปลี่ยนคอมร้าน / ลิงก์ใหม่", "Change the shop PC link"), null, a.chev()) { linkDialog() })
+        a.add(l, a.item("pencil", t("ตัวละครบนจอบอร์ด", "Character on the board"), charName(st.boardChar).ifEmpty { t("เลือกหรือวาดเอง", "Pick or draw one") }, a.chev()) { charDialog() })
+        a.add(l, a.item("link", t("เปลี่ยนคอมร้าน / ลิงก์ใหม่", "Change the shop PC link"), null, a.chev()) { linkDialog() })
+        col.addView(l)
         paintBoard()
-    }
-    private fun tickClock() {
-        val v = bClock ?: return
-        if (!v.isAttachedToWindow && v.text.isNotEmpty()) return
-        a.put(v, java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date()))
-        v.postDelayed({ tickClock() }, 15000)
     }
     private val CHARS = listOf("pencil" to ("ดินสอใส่หมวก" to "Pencil in a hat"), "jelly" to ("เยลลี่สี่เหลี่ยม" to "Square jelly"),
         "inkdrop" to ("หยดหมึก" to "Ink drop"), "heart" to ("หัวใจ" to "Heart"), "crab" to ("ปูน้อย" to "Little crab"), "cloud" to ("ก้อนเมฆ" to "Cloud"))

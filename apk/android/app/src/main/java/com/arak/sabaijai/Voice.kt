@@ -1,4 +1,4 @@
-// Sabaijai v2.49 — บริการผู้ช่วยเสียง (ทำงานตอนจอดับ/มือถืออยู่ในที่วาง)
+// Sabaijai v2.58 — บริการผู้ช่วยเสียง (ทำงานตอนจอดับ/มือถืออยู่ในที่วาง)
 // • ทางหลัก: เรียก "สบายใจ" (ฟังตลอด แต่หลบให้แอปอื่นที่ใช้ไมค์เสมอ ไม่แย่งกลับ — PhoneMic, โทรศัพท์, LINE, อัดเสียง ฯลฯ)
 // • ทางเสริม: ปุ่มเล่น/หยุดของหูฟัง/พวงมาลัย 2 ครั้ง · ปุ่มสั่งเสียง (กดค้าง) · ปุ่ม "🎤 คุยเลย" บนแจ้งเตือน · ทักเมื่อขึ้นรถ
 // • คุยกับผู้ช่วย (Gemini Live) = จับไมค์เฉพาะตอนคุย จบแล้วคืนทันที
@@ -36,6 +36,8 @@ class VoiceService : Service() {
         /** สถานะให้หน้าจอโชว์: off | ready | connecting | listening | thinking | speaking */
         @Volatile var state = "off"; private set
         @Volatile var heard = ""; @Volatile var said = ""; @Volatile var lastEnd = ""
+        /** v2.58 เหตุที่อาจไม่ได้ยินเสียงผู้ช่วย (โชว์ใต้คำตอบ) — ว่าง = ปกติ */
+        @Volatile var note = ""
         /** หลบให้แอปอื่นใช้ไมค์อยู่ (รอคำเรียกไม่ได้ชั่วคราว) */
         @Volatile var yielding = false; private set
         /** ฟังคำเรียกอยู่จริงตอนนี้ */
@@ -61,7 +63,6 @@ class VoiceService : Service() {
     var readyMode = false; private set
     private var live: Live? = null
     private var fromWake = false; private var heardSomething = false; private var ensuring = false
-    private var focus: AudioFocusRequest? = null
     private var btReg = false; private var recCbReg = false
     private val am by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
 
@@ -157,19 +158,22 @@ class VoiceService : Service() {
             return
         }
         stopWake()
+        // v2.58 หยุดเพลงในมือถือก่อนเปิดไมค์ (ไม่หรี่ — เพลงที่หรี่ยังรั่วเข้าไมค์บน Samsung) แล้วเล่นต่อเองตอนจบ
+        Quiet.hold(this, if (wake) "wake" else "talk")
         // v2.57 ใช้ไมค์ร่วมกับ PhoneMic ได้: ไม่ปฏิเสธเพราะแอปอื่นใช้ไมค์อยู่แล้ว — เราเปิดไมค์แบบคุย (Android ให้สิทธิ์ก่อน)
         // PhoneMic ตั้งใจหลบให้เอง (ไมค์คอมเงียบชั่วคราว) แล้วกลับมาใช้ต่อเองหลังคุยจบ · ถ้าเรากลับเป็นฝ่ายได้แต่ความเงียบ (มีสายโทรเข้าจริง) ค่อยบอก
         val shared = Mic.testPcm == null && others()
+        Diag.log(this, "talk start: wake=$wake shared=$shared mode=${am.mode} musicNow=${Quiet.musicOn(this)} live=${!st.simpleMic} ${Quiet.last}")
         if (!Mic.start(this, talk = true)) return fail(if (shared) L.t("ไมค์ถูกใช้อยู่ (เช่น กำลังโทรศัพท์) — วางสายก่อนแล้วเรียกใหม่", "The mic is busy (e.g. a phone call) — hang up and try again") else L.t("เปิดไมค์ไม่ได้ — อนุญาตไมค์ให้สบายใจ", "Can't open the mic — allow the microphone"))
         if (shared) { log("share mic: another app (e.g. PhoneMic) is recording — it pauses while we talk"); val my = Mic.sessionId
             h.postDelayed({ if (talking() && Mic.sessionId == my && silenced()) { log("mic silenced (call?)"); endMsg = "error:" + (L.t("ตอนนี้มีสายโทรใช้ไมค์อยู่ — วางสายก่อนแล้วเรียกใหม่", "A call is using the mic — hang up and try again")); live?.stop() } }, 1500) }
-        heard = ""; said = ""; lastEnd = ""; fromWake = wake; heardSomething = false
-        grabFocus()
+        heard = ""; said = ""; lastEnd = ""; note = ""; fromWake = wake; heardSomething = false
         val l = Live(this, topic, object : Live.Cb {
             override fun onState(s: String) { h.post { setState(s) } }
             override fun onHeard(text: String) { heard = text; heardSomething = true; h.post { ui?.invoke(); refreshNotif() } }
             override fun onSaid(text: String) { said = text; h.post { ui?.invoke() } }
             override fun onTool(name: String, args: JSONObject, reply: (JSONObject) -> Unit) { Brain.run(this@VoiceService, name, args, reply) }
+            override fun onNote(text: String) { note = text; h.post { ui?.invoke() } }
             override fun onEnd(why: String) { h.post { if (live?.ended == true) live = null; lastEnd = endMsg ?: why; endMsg = null; afterTalk() } }
         })
         l.opening = opening
@@ -180,26 +184,15 @@ class VoiceService : Service() {
     private fun fail(msg: String) { lastEnd = "error:$msg"; afterTalk() }
     private fun afterTalk() {
         state = if (readyMode) "ready" else "off"   // คุยจบแล้ว (ก่อนกลับไปรอคำเรียก)
-        dropFocus()
         Mic.stop()   // คืนไมค์ทันที
+        Quiet.release(this)   // เพลงที่เราหยุดไว้ เล่นต่อเอง
+        Diag.log(this, "talk end: ${lastEnd.ifEmpty { "-" }} · heard=\"${heard.take(60)}\" · note=${note.ifEmpty { "-" }}")
         if (fromWake && !heardSomething && !lastEnd.startsWith("error:")) { st.trialFalse = st.trialFalse + 1; log("wake: nobody spoke → counted as false trigger") }
         fromWake = false
         if (readyMode) enterReady() else { setState("off"); shutdown() }
         refreshNotif(); ui?.invoke()
     }
 
-    private fun grabFocus() {
-        val kind = if (st.duck == "pause") AudioManager.AUDIOFOCUS_GAIN_TRANSIENT else AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
-        if (Build.VERSION.SDK_INT >= 26) {
-            val r = AudioFocusRequest.Builder(kind).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                .setOnAudioFocusChangeListener { }.build()
-            focus = r; am.requestAudioFocus(r)
-        } else @Suppress("DEPRECATION") am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, kind)
-    }
-    private fun dropFocus() {
-        if (Build.VERSION.SDK_INT >= 26) focus?.let { am.abandonAudioFocusRequest(it) } else @Suppress("DEPRECATION") am.abandonAudioFocus(null)
-        focus = null
-    }
 
     private fun setState(s: String) { if (state != s) { state = s; log("state $s"); refreshNotif() }; ui?.invoke() }
 
@@ -272,9 +265,9 @@ class VoiceService : Service() {
         val word = if (st.wakeWord == "hey") L.t("เฮ้ สบายใจ", "Hey Sabaijai") else L.t("สบายใจ", "Sabaijai")
         val wakeErr = Wake.lastError
         val title = when (state) {
-            "connecting" -> L.t("กำลังเรียกผู้ช่วย…", "Calling the assistant…")
+            "connecting" -> L.t("กำลังเรียกผู้ช่วย", "Calling the assistant")
             "listening" -> L.t("🎤 สบายใจฟังอยู่ — พูดได้เลย", "🎤 Sabaijai is listening")
-            "thinking" -> L.t("กำลังคิด…", "Thinking…")
+            "thinking" -> L.t("กำลังคิด", "Thinking")
             "speaking" -> L.t("🔊 สบายใจกำลังพูด", "🔊 Sabaijai is speaking")
             else -> when {
                 wakeOn -> L.t("กำลังรอคำว่า “$word”", "Waiting for “$word”")

@@ -173,7 +173,7 @@ object PcHub {
         val b = busyInfo
         if (b != null && now() - b.first < 25) return b.second to (if (b.second) t("🔎 คอมกำลังทำงาน: ", "🔎 The PC is working on: ") + b.third else t("🔎 คอมว่างอยู่ ไม่มีงานค้าง", "🔎 The PC is idle"))
         if (claudeNow() && claudeMode == "work") return true to t("🔎 Claude กำลังทำงานบนคอม: ", "🔎 Claude is working on the PC: ") + claudeTitle.ifEmpty { "-" }
-        if (System.currentTimeMillis() - busyAsked < 8500) return false to t("🔎 กำลังเช็คว่าคอมทำงานอยู่ไหม…", "🔎 Checking if the PC is busy…")
+        if (System.currentTimeMillis() - busyAsked < 8500) return false to t("🔎 กำลังเช็คว่าคอมทำงานอยู่ไหม", "🔎 Checking if the PC is busy")
         return false to t("🔎 เช็คไม่ได้ว่าคอมทำงานอยู่ไหม (คอมไม่ตอบ)", "🔎 Couldn't check if the PC is busy (no answer)")
     }
 
@@ -319,13 +319,13 @@ object PcHub {
     /** ส่งข้อความไปช่องคอมร้าน (เธรดเบื้องหลัง) → true ถ้าส่งถึงตัวกลาง */
     fun pub(body: String): Boolean = try { Net.post("${Proto.RELAY}/t/$linkedTopic/pub", body, 10000).first in 200..299 } catch (e: Exception) { false }
     private val WAIT = mapOf(
-        "wake" to Pair("ส่งคำสั่งปลุกแล้ว รอสักครู่…|Wake sent, please wait…", "ส่งคำสั่งปลุกไปแล้ว แต่ตัวปลุกยังไม่ตอบ — คอมอาจกำลังตื่นอยู่ รอสัก 1 นาที|Wake sent but the wake board hasn't answered — give it a minute"),
-        "sleep" to Pair("สั่งสลีปแล้ว…|Sleep sent…", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
+        "wake" to Pair("ส่งคำสั่งปลุกแล้ว รอสักครู่|Wake sent, please wait", "ส่งคำสั่งปลุกไปแล้ว แต่ตัวปลุกยังไม่ตอบ — คอมอาจกำลังตื่นอยู่ รอสัก 1 นาที|Wake sent but the wake board hasn't answered — give it a minute"),
+        "sleep" to Pair("สั่งสลีปแล้ว|Sleep sent", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
         "shutdown" to Pair("สั่งปิดคอมแล้ว — แตะแถบสีแดงถ้าจะยกเลิก|Shutdown sent — tap the red bar to cancel", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
         "restart" to Pair("สั่งรีสตาร์ทแล้ว — แตะแถบสีแดงถ้าจะยกเลิก|Restart sent — tap the red bar to cancel", "คอมไม่ตอบ — คอมอาจหลับหรือปิดอยู่แล้ว|No answer — the PC may already be asleep or off"),
-        "status" to Pair("กำลังเช็คสถานะ…|Checking…", "ตัวปลุกไม่ตอบกลับ — แต่สั่งปลุกได้ตามปกติ|The wake board didn't answer — you can still wake the PC"),
-        "cancel" to Pair("กำลังยกเลิก…|Cancelling…", "คอมไม่ตอบ — คอมอาจหลับหรือปิดไปแล้ว|No answer — the PC may be asleep or off"),
-        "screen" to Pair("กำลังตั้งค่าจอ…|Setting the board screen…", "ตัวปลุกไม่ตอบ — เช็คว่าบอร์ดมีไฟและต่อ WiFi อยู่|The wake board didn't answer — check its power and Wi-Fi"))
+        "status" to Pair("กำลังเช็คสถานะ|Checking", "ตัวปลุกไม่ตอบกลับ — แต่สั่งปลุกได้ตามปกติ|The wake board didn't answer — you can still wake the PC"),
+        "cancel" to Pair("กำลังยกเลิก|Cancelling", "คอมไม่ตอบ — คอมอาจหลับหรือปิดไปแล้ว|No answer — the PC may be asleep or off"),
+        "screen" to Pair("กำลังตั้งค่าจอ|Setting the board screen", "ตัวปลุกไม่ตอบ — เช็คว่าบอร์ดมีไฟและต่อ WiFi อยู่|The wake board didn't answer — check its power and Wi-Fi"))
     private fun wt(k: String, i: Int): String { val p = WAIT[k] ?: return ""; val s = (if (i == 0) p.first else p.second).split("|"); return L.t(s[0], s[1]) }
     fun send(cmd: String, quiet: Boolean = false, body: String = cmd) {
         if (linkedTopic.isEmpty()) return
@@ -366,7 +366,7 @@ object PcHub {
         Thread { if (!pub("pcshot")) { shotState = "sendfail"; changed() } }.start()
     }
     fun pcMusic(what: String, q: String = "") {
-        musWait = true; musSt = if (what == "play") L.t("กำลังสั่งคอมเปิด \"$q\"…", "Asking the PC to play \"$q\"…") else L.t("กำลังสั่งคอม…", "Asking the PC…"); changed()
+        musWait = true; musSt = if (what == "play") L.t("กำลังสั่งคอมเปิด \"$q\"…", "Asking the PC to play \"$q\"…") else L.t("กำลังสั่งคอม", "Asking the PC"); changed()
         h.postDelayed({ if (musWait) { musWait = false; musSt = L.t("คอมไม่ตอบ", "The PC didn't answer"); changed() } }, 20000)
         Thread { if (!pub("music " + if (what == "play") "play $q" else what)) { musWait = false; musSt = L.t("ส่งไม่ได้ — เช็คเน็ต", "Couldn't send — check the internet"); changed() } }.start()
     }

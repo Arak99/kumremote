@@ -60,7 +60,8 @@ object Songs {
     }
     private fun waitStart(ctx: Context, f: Track, t0: Long, done: (JSONObject) -> Unit, n: Int) {
         when {
-            Music.playing() -> done(JSONObject().put("ok", true).put("playing", label(f)).put("queued", n - 1).put("where", "phone"))
+            // v2.58 เปิดระหว่างคุย → พักเพลงไว้ เล่นทันทีที่คุยจบ (ไม่ให้เพลงดังเข้าไมค์)
+            Music.playing() -> { val parked = Quiet.holding; Quiet.parkNewSong(); done(JSONObject().put("ok", true).put("playing", label(f)).put("queued", n - 1).put("where", "phone").also { if (parked) it.put("note", "Starts right after this conversation ends.") }) }
             PlayerService.lastError != null || System.currentTimeMillis() - t0 > 15000 -> {
                 // เล่นในสบายใจไม่ได้ (เช่น YouTube ขอยืนยันว่าไม่ใช่บอท) → เปิด YouTube Music แทน
                 Music.ctl?.run { stop(); clearMediaItems() }
