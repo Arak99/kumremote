@@ -404,17 +404,33 @@ class E2ETest {
     }
 
     // มารยาทไมค์: แอปอื่นใช้ไมค์อยู่ → สบายใจไม่แย่ง บอกเหตุผลแทน
-    @Test fun h4_yieldsMicToOtherApps() {
+    /** v2.57 เปิด PhoneMic (ส่งเสียงไปคอม) ค้างไว้ แล้วกดคุยกับสบายใจ → ต้องคุยได้ (ไม่ปฏิเสธ) · ไมค์เราได้เสียงจริง · PhoneMic หลบชั่วคราว แล้วได้ไมค์คืนหลังคุยจบ */
+    @Test fun h4_sharesMicWithPhoneMic() {
         Store(ctx).topic = topic
-        val other = try { android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, 16000).also { it.startRecording() } } catch (e: Exception) { null }
+        val am = ctx.getSystemService(android.media.AudioManager::class.java)
+        // แบบเดียวกับ PhoneMic บน Android 11+: ไมค์ MIC ที่บอกระบบว่า "ไม่ใช่ส่วนตัว"
+        val other = try { android.media.AudioRecord.Builder().setAudioSource(android.media.MediaRecorder.AudioSource.MIC)
+            .setAudioFormat(android.media.AudioFormat.Builder().setSampleRate(16000).setChannelMask(android.media.AudioFormat.CHANNEL_IN_MONO).setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT).build())
+            .setBufferSizeInBytes(16000).setPrivacySensitive(false).build().also { it.startRecording() } } catch (e: Exception) { null }
         org.junit.Assume.assumeTrue("เครื่องจำลองไม่มีไมค์", other != null && other.recordingState == android.media.AudioRecord.RECORDSTATE_RECORDING)
         front()
-        Mic.testPcm = null
+        Mic.testPcm = null; VoiceService.lastEnd = ""
         VoiceService.send(ctx, VoiceService.TALK)
-        assertTrue("ต้องไม่เริ่มคุยตอนแอปอื่นใช้ไมค์", waitFor(10, "refused") { VoiceService.lastEnd.contains("แอปอื่นใช้ไมค์") })
-        vlog("yield"); shot("app_24_mic_busy")
-        other!!.stop(); other.release()
-        assertTrue(!VoiceService.talking() && !Mic.running())
+        assertTrue("ต้องเปิดไมค์คุยได้ แม้ PhoneMic ใช้ไมค์อยู่ (${VoiceService.lastEnd})", waitFor(10, "mic open") { Mic.running() && Mic.sessionId != 0 })
+        Thread.sleep(1200)
+        val cfg = am.activeRecordingConfigurations
+        val meSil = cfg.any { it.clientAudioSessionId == Mic.sessionId && it.isClientSilenced }
+        val otherSil = other!!.activeRecordingConfiguration?.isClientSilenced
+        vlog("share mic: me silenced=$meSil · PhoneMic-like silenced=$otherSil · lastEnd=${VoiceService.lastEnd}"); shot("app_24_mic_shared")
+        assertTrue("ไม่ต้องขึ้นว่าแอปอื่นใช้ไมค์อยู่: ${VoiceService.lastEnd}", !VoiceService.lastEnd.contains("แอปอื่นใช้ไมค์"))
+        if (Mic.running()) assertTrue("ไมค์ของสบายใจต้องได้เสียงจริง (ไม่ใช่ความเงียบ)", !meSil)
+        if (VoiceService.talking()) VoiceService.send(ctx, VoiceService.STOP_TALK)
+        assertTrue("คุยจบต้องคืนไมค์", waitFor(10, "mic released") { !Mic.running() })
+        Thread.sleep(1000)
+        val back = other.activeRecordingConfiguration?.isClientSilenced
+        vlog("after talk: PhoneMic-like silenced=$back")
+        assertTrue("คุยจบแล้ว PhoneMic ต้องได้ไมค์คืน", back != true)
+        other.stop(); other.release()
     }
 
     @Test fun f_playAndControlOnPc() {

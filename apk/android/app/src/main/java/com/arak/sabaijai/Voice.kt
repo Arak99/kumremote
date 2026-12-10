@@ -157,8 +157,12 @@ class VoiceService : Service() {
             return
         }
         stopWake()
-        if (Mic.testPcm == null && others()) return fail(L.t("แอปอื่นใช้ไมค์อยู่ (เช่น PhoneMic หรือโทรศัพท์) — เลิกใช้แอปนั้นก่อนแล้วเรียกใหม่", "Another app is using the mic (e.g. PhoneMic or a call) — stop it first"))
-        if (!Mic.start(this, talk = true)) return fail(L.t("เปิดไมค์ไม่ได้ — อนุญาตไมค์ให้สบายใจ", "Can't open the mic — allow the microphone"))
+        // v2.57 ใช้ไมค์ร่วมกับ PhoneMic ได้: ไม่ปฏิเสธเพราะแอปอื่นใช้ไมค์อยู่แล้ว — เราเปิดไมค์แบบคุย (Android ให้สิทธิ์ก่อน)
+        // PhoneMic ตั้งใจหลบให้เอง (ไมค์คอมเงียบชั่วคราว) แล้วกลับมาใช้ต่อเองหลังคุยจบ · ถ้าเรากลับเป็นฝ่ายได้แต่ความเงียบ (มีสายโทรเข้าจริง) ค่อยบอก
+        val shared = Mic.testPcm == null && others()
+        if (!Mic.start(this, talk = true)) return fail(if (shared) L.t("ไมค์ถูกใช้อยู่ (เช่น กำลังโทรศัพท์) — วางสายก่อนแล้วเรียกใหม่", "The mic is busy (e.g. a phone call) — hang up and try again") else L.t("เปิดไมค์ไม่ได้ — อนุญาตไมค์ให้สบายใจ", "Can't open the mic — allow the microphone"))
+        if (shared) { log("share mic: another app (e.g. PhoneMic) is recording — it pauses while we talk"); val my = Mic.sessionId
+            h.postDelayed({ if (talking() && Mic.sessionId == my && silenced()) { log("mic silenced (call?)"); endMsg = "error:" + (L.t("ตอนนี้มีสายโทรใช้ไมค์อยู่ — วางสายก่อนแล้วเรียกใหม่", "A call is using the mic — hang up and try again")); live?.stop() } }, 1500) }
         heard = ""; said = ""; lastEnd = ""; fromWake = wake; heardSomething = false
         grabFocus()
         val l = Live(this, topic, object : Live.Cb {
@@ -166,12 +170,13 @@ class VoiceService : Service() {
             override fun onHeard(text: String) { heard = text; heardSomething = true; h.post { ui?.invoke(); refreshNotif() } }
             override fun onSaid(text: String) { said = text; h.post { ui?.invoke() } }
             override fun onTool(name: String, args: JSONObject, reply: (JSONObject) -> Unit) { Brain.run(this@VoiceService, name, args, reply) }
-            override fun onEnd(why: String) { h.post { if (live?.ended == true) live = null; lastEnd = why; afterTalk() } }
+            override fun onEnd(why: String) { h.post { if (live?.ended == true) live = null; lastEnd = endMsg ?: why; endMsg = null; afterTalk() } }
         })
         l.opening = opening
         live = l; l.start()
         refreshNotif()
     }
+    private var endMsg: String? = null
     private fun fail(msg: String) { lastEnd = "error:$msg"; afterTalk() }
     private fun afterTalk() {
         state = if (readyMode) "ready" else "off"   // คุยจบแล้ว (ก่อนกลับไปรอคำเรียก)
