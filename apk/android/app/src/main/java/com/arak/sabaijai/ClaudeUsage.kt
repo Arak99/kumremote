@@ -43,7 +43,7 @@ object ClaudeUsage {
     fun errText(e: String) = when (e) {
         "" -> ""
         "login" -> L.t("อ่านตัวเลข Claude ไม่ได้ — ล็อกอิน claude.ai ใหม่", "Can't read Claude usage — sign in to claude.ai again")
-        "blocked" -> L.t("claude.ai ไม่ยอมให้อ่านตอนนี้ — เปิดแอปแล้วแตะ \"อัปเดตตอนนี้\"", "claude.ai refused for now — open the app and tap \"Update now\"")
+        "blocked" -> L.t("claude.ai ไม่ยอมให้อ่านตอนนี้ — ตัวเลขเป็นค่าเก่า แตะที่นี่เพื่อลองใหม่", "claude.ai refused for now — numbers are old. Tap here to retry")
         "web" -> L.t("Claude เปลี่ยนหน้าเว็บ — อ่านตัวเลขไม่ได้ (ต้องแก้แอป)", "Claude changed its website — can't read the numbers (app needs a fix)")
         "net" -> L.t("ไม่มีเน็ต — จะลองใหม่เอง", "No internet — will retry")
         else -> e

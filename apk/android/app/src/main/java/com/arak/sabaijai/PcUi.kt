@@ -140,7 +140,7 @@ class PcUi(private val a: MainActivity) {
                 val w = asleepWhy()
                 if (w != null) return BS("off", t("ปิดจอคอม", "Screen off"), "screenoff", w)
                 if (hub.scrWait == "setting") return BS("pending", if (hub.scrWant == "off") t("กำลังปิดจอ", "Turning off") else t("กำลังเปิดจอ", "Turning on"), "hourglass")
-                if (hub.scrFailNow()) return BS("fail", t("คอมไม่ตอบ", "No answer"), "x")
+                if (hub.scrFailNow()) return BS("fail", t("จอไม่เปลี่ยน · ลองใหม่", "No change · retry"), "x")
                 return if (hub.pcScrNow() == "off") BS("on", t("เปิดจอคอม", "Screen on"), "pc") else BS("idle", t("ปิดจอคอม", "Screen off"), "screenoff")
             }
             "shot", "shotHome" -> {
@@ -368,7 +368,8 @@ class PcUi(private val a: MainActivity) {
         sinceT?.let { a.put(it, if (hub.stateAt > 0) t("เช็กเมื่อ", "Checked") + "\n" + (if (hub.stale()) t("กำลังเช็ก", "checking") else hhmm(hub.stateAt)) else if (!hub.online) t("กำลัง\nเชื่อมต่อ", "Connecting") else "") }
         // ปุ่มทุกปุ่ม (ปุ่มใหญ่ · ปิดจอ · ดูหน้าจอ · 4 ปุ่มคำสั่ง · เพลงที่คอม) วาดจากสถานะกลางตัวเดียว
         paintAllBound()
-        noteT?.let { a.put(it, hub.noteNow().ifEmpty { t("รีสตาร์ท/ปิดคอม ถามยืนยันก่อน และมีเวลา 15 วิให้ยกเลิก", "Restart and shut down ask first and give you 15 s to cancel") }); it.setTextColor(if (hub.lastNoteBad) Ui.danger else if (hub.lastNoteWait) Ui.accent else Ui.sub) }
+        noteT?.let { val n = if (hub.noteSrc == "scr") "" else hub.noteNow()   // เรื่องจอ โชว์ที่การ์ดจอคอมที่เดียว
+            a.put(it, n.ifEmpty { t("รีสตาร์ท/ปิดคอม ถามยืนยันก่อน และมีเวลา 15 วิให้ยกเลิก", "Restart and shut down ask first and give you 15 s to cancel") }); it.setTextColor(if (n.isEmpty()) Ui.sub else if (hub.lastNoteBad) Ui.danger else if (hub.lastNoteWait) Ui.accent else Ui.sub) }
         // แถบค้าง: สำคัญสุดอันเดียว
         val box = pendBox ?: return
         val age = System.currentTimeMillis() - noteAt
@@ -386,7 +387,7 @@ class PcUi(private val a: MainActivity) {
                 hot -> noteBar(box)
                 p.sd != null -> { val s2 = p.sd!!; val vb = if (s2.off) t("ปิด", "shut down") else t("หลับ", "sleep")
                     if (canc) bar(box, "hourglass", t("กำลังยกเลิก รอคอมยืนยัน", "Cancelling, waiting for the PC"), null, true, Ui.accent) {}
-                    else bar(box, if (s2.warn) "hourglass" else "clock", if (s2.warn) t("คอมจะ${vb}ในอีกไม่ถึง 1 นาที", "The PC will $vb in under a minute") else if (s2.pend) t("ส่งแล้ว รอคอมตอบรับ", "Sent, waiting for the PC") else t("จะ${vb}เองเมื่อ${s2.text}", hub.sdMinutes().let { m -> if (m > 0) "Will $vb when the PC is done and idle $m min" else "Will $vb when the PC's work is done" }), t("ยกเลิก", "Cancel"), true, Ui.accent) { hub.cancelPending("") } }
+                    else bar(box, if (s2.warn) "hourglass" else "clock", if (s2.warn) t("คอมจะ${vb}ในอีกไม่ถึง 1 นาที", "The PC will $vb in under a minute") else if (s2.pend) t("ส่งแล้ว รอคอมตอบรับ", "Sent, waiting for the PC") else t("จะ${vb}เองเมื่อ${s2.text}", hub.sdMinutes().let { m -> if (m > 0) (if (s2.off) "Shuts down" else "Sleeps") + " after work, once idle $m min" else (if (s2.off) "Shuts down" else "Sleeps") + " when the work is done" }), t("ยกเลิก", "Cancel"), true, Ui.accent) { hub.cancelPending("") } }
                 fresh -> noteBar(box)
                 hub.claudeNow() && hub.claudeTitle.isNotEmpty() -> bar(box, "sparkle", hub.claudeTitle, null, false) {}
                 st == "wakefail" -> bar(box, "x", t("เช็กว่าคอมเสียบสายแลนและมีไฟเข้า แล้วลองอีกครั้ง", "Check the PC's LAN cable and power, then try again"), null, true, Ui.danger) {}
@@ -537,7 +538,7 @@ class PcUi(private val a: MainActivity) {
             a.put(it, when {
                 why -> asleepWhy() ?: ""
                 setting -> if (hub.scrWant == "off") t("กำลังปิดจอคอม รอคอมตอบ", "Turning the PC screen off, waiting") else t("กำลังเปิดจอคอม รอคอมตอบ", "Turning the PC screen on, waiting")
-                hub.scrWait == "noreply" -> t("คอมไม่ตอบ — จอยังไม่เปลี่ยน แตะลองใหม่", "No answer — the screen didn't change, try again")
+                hub.scrWait == "noreply" -> t("คอมไม่ตอบ — จอคอมยังไม่เปลี่ยน แตะเลือกใหม่เพื่อลองอีกครั้ง", "No answer — the screen didn't change, try again")
                 hub.scrWait == "sendfail" -> t("ส่งไม่ได้ — เช็กเน็ตมือถือ", "Couldn't send — check the internet")
                 hub.scrWait == "asking" && v == null -> t("กำลังถามคอมว่าจอเปิดอยู่ไหม", "Asking the PC about its screen")
                 v == "on" && back -> t("มีคนใช้คอมอยู่ จอเลยเปิด", "Someone is using the PC, so the screen is on")

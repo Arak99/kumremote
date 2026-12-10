@@ -766,6 +766,7 @@ class MainActivity : Activity() {
             else -> t("แตะเพื่ออัปเดตตอนนี้", "Tap to update now")
         }
         claudeT.text = if (nums.isEmpty()) line2 else nums + "\n" + line2
+        claudeT.setTextColor(if (store.claudeErr.isNotEmpty() && ClaudeUsage.loggedIn()) Ui.danger else Ui.sub)   // อ่านไม่ได้ = แดง (ตัวเลขเป็นค่าเก่า)
         if (::clMS.isInitialized) {
             val sv = if (j == null || j.isNull("s")) -1 else j.optInt("s"); val wv = if (j == null || j.isNull("w")) -1 else j.optInt("w")
             put(clS, if (sv < 0) "–" else "$sv%"); put(clW, if (wv < 0) "–" else "$wv%")

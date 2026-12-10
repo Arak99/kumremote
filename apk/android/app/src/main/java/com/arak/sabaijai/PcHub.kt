@@ -104,7 +104,7 @@ object PcHub {
     var sdWant = -1; var sdWantAt = 0L                         // v2.61 หลับเองเมื่อเสร็จ: ค่าที่เพิ่งเลือก (0 = ไม่ต้อง) รอคอมยืนยัน
     var lastNoteWait = false
     fun failNow(cmd: String) = failCmd == cmd && System.currentTimeMillis() - failAt < 6000
-    fun scrFailNow() = (scrWait == "noreply" || scrWait == "sendfail") && System.currentTimeMillis() - scrFailAt < 6000
+    fun scrFailNow() = (scrWait == "noreply" || scrWait == "sendfail") && System.currentTimeMillis() - scrFailAt < 30000   // แดงนานเท่าข้อความ (30 วิ)
     fun cancelling() = System.currentTimeMillis() - cancelAt < 20000
     /** หลับเองเมื่อเสร็จ: กี่นาที (0 = ไม่ได้ตั้ง) จากที่คอมบอกจริง · -1 = ไม่รู้ */
     fun sdMinutes(): Int {
@@ -252,7 +252,17 @@ object PcHub {
                 }
             }
             if (musWait) pcPlayKnown = true
-            musWait = false; musSt = firstLine(bt.removePrefix("🎵").trim())
+            // ตอบคำสั่งที่เพิ่งกด = เขียนเป็นภาษาคนตามภาษาแอป (ไม่โชว์ "RUBY_PC เพลง: next ✓" ดิบ)
+            musSt = if (!musWait) firstLine(bt.removePrefix("🎵").trim()) else when (musWhat) {
+                "play" -> L.t("เปิดเพลงที่คอมแล้ว ✓", "Playing on the PC ✓")
+                "next" -> L.t("ข้ามไปเพลงถัดไปแล้ว ✓", "Skipped to the next song ✓")
+                "pause" -> if (pcPlaying) L.t("เล่นต่อแล้ว ✓", "Resumed ✓") else L.t("พักเพลงแล้ว ✓", "Paused ✓")
+                "stop" -> L.t("หยุดเพลงแล้ว ✓", "Stopped ✓")
+                "up" -> L.t("เพิ่มเสียงแล้ว ✓", "Volume up ✓")
+                "down" -> L.t("ลดเสียงแล้ว ✓", "Volume down ✓")
+                else -> firstLine(bt.removePrefix("🎵").trim())
+            }
+            musWait = false
         }
         Regex("^📸\\s*(\\S+)\\s+(\\d+)").find(bt)?.let { if (live && now() - t < 120 && !bt.startsWith("📸⚠")) shotFetch(it.groupValues[1], it.groupValues[2].toInt(), t) }
         if (bt.startsWith("📸⚠") && live) shotState = "err:" + firstLine(bt.replace(Regex("^📸⚠️?\\s*"), ""))
@@ -272,12 +282,13 @@ object PcHub {
             changed()
         }.start()
     }
-    fun note(s: String, bad: Boolean, wait: Boolean = false, info: Boolean = false, board: Boolean = false) { lastNote = s; lastNoteBad = bad; lastNoteWait = wait; noteInfo = info; noteBoard = board; noteT0 = System.currentTimeMillis(); noteEn = L.en; changed() }
+    fun note(s: String, bad: Boolean, wait: Boolean = false, info: Boolean = false, board: Boolean = false, src: String = "") { lastNote = s; lastNoteBad = bad; lastNoteWait = wait; noteInfo = info; noteBoard = board; noteSrc = src; noteState = state; noteT0 = System.currentTimeMillis(); noteEn = L.en; changed() }
+    var noteSrc = ""; private var noteState = ""
     /** info = บอกเหตุผลที่กดไม่ได้ (ไม่ใช่ผลสำเร็จ) โชว์แค่ 8 วิ · board = ผลการตั้งค่าบอร์ด (การ์ดบอร์ดโชว์เฉพาะอันนี้) */
     var noteInfo = false; var noteBoard = false; private var noteT0 = 0L
     private var noteEn = false
     /** ข้อความล่าสุด (เฉพาะที่เขียนด้วยภาษาที่ใช้อยู่ — เปลี่ยนภาษาแล้วไม่โชว์ข้อความภาษาเดิม) */
-    fun noteNow(): String = if (noteEn != L.en || (noteInfo && System.currentTimeMillis() - noteT0 > 8000)) "" else lastNote
+    fun noteNow(): String = if (noteEn != L.en || (noteInfo && (System.currentTimeMillis() - noteT0 > 8000 || state != noteState))) "" else lastNote
 
     // ---------- เชื่อมต่อ ----------
     private val http = OkHttpClient.Builder().pingInterval(30, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).build()
@@ -434,7 +445,7 @@ object PcHub {
     /** สั่งเปิด/ปิดจอคอม: ปุ่มขึ้น "กำลังปิดจอ/กำลังเปิดจอ" ทันที จนคอมตอบ 🔆/🌑 · ไม่ตอบ 15 วิ = "คอมไม่ตอบ — แตะลองใหม่" */
     fun pcScreen(v: String) {
         val g = ++scrGen; scrWait = "setting"; scrWant = v; changed()
-        h.postDelayed({ if (g == scrGen && scrWait == "setting") { scrWait = "noreply"; scrFailAt = System.currentTimeMillis(); scrWant = ""; note(L.t("คอมไม่ตอบ — จอคอมยังไม่เปลี่ยน แตะลองใหม่", "The PC didn't answer — the screen didn't change, tap to retry"), true) } }, 15000)
+        h.postDelayed({ if (g == scrGen && scrWait == "setting") { scrWait = "noreply"; scrFailAt = System.currentTimeMillis(); scrWant = ""; note(L.t("คอมไม่ตอบ — จอคอมยังไม่เปลี่ยน แตะปุ่มจอเพื่อลองใหม่", "The PC didn't answer — the screen didn't change. Tap the screen button to retry"), true, src = "scr"); askStatus(true) } }, 15000)
         Thread { if (!pub("pcscreen $v")) h.post { if (g == scrGen) { scrWait = "sendfail"; scrFailAt = System.currentTimeMillis(); scrWant = ""; note(L.t("ส่งไม่ได้ — เช็กเน็ตมือถือแล้วลองใหม่", "Couldn't send — check the internet and try again"), true) } } }.start()
     }
     fun shotWaiting() = shotState == "asking" || shotState == "slow"
