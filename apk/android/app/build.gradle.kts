@@ -8,6 +8,7 @@ android {
         targetSdk = 34
         versionCode = 261
         versionName = "2.61"
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }   // v2.61 มือถือจริง (arm64) + เครื่องจำลองที่ใช้ทดสอบ (x86_64) — ไฟล์แอปไม่บวม
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -38,8 +39,8 @@ dependencies {
     implementation("io.reactivex.rxjava3:rxjava:3.1.9")
     implementation("io.reactivex.rxjava3:rxandroid:3.0.2")
     implementation("androidx.webkit:webkit:1.11.0")
-    // v2.49 เรียกชื่อ "สบายใจ" (ฟังในเครื่อง) — ต้องใช้กุญแจ Picovoice ของ Arak
-    implementation("ai.picovoice:porcupine-android:4.0.2")
+    // v2.61 เรียก "สบายใจ" ฟังในเครื่อง ไม่ต้องสมัคร: sherpa-onnx (Apache-2.0) — ไฟล์ AAR โหลดตอน build (app.yml) จาก GitHub ของ k2-fsa
+    implementation(files("libs/sherpa-onnx-2.0.4.aar"))
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

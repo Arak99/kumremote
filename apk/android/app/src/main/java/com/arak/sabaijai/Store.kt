@@ -4,6 +4,7 @@ package com.arak.sabaijai
 import android.content.Context
 
 class Store(ctx: Context) {
+    private val c = ctx.applicationContext ?: ctx
     private val sp = ctx.getSharedPreferences("sabaijai", Context.MODE_PRIVATE)
     private fun s(k: String, d: String) = sp.getString(k, d) ?: d
     private fun put(k: String, v: String?) = sp.edit().putString(k, v).apply()
@@ -56,7 +57,7 @@ class Store(ctx: Context) {
     /** แตะไมค์ = สั่งสั้นๆ (แอปอัดเสียงเอง ไม่คุยสด — ประหยัดโควตา) แทนคุยกับผู้ช่วย */
     var simpleMic: Boolean get() = b("simpleMic", false); set(v) = pb("simpleMic", v)
     /** บริการเบื้องหลังต้องเปิดไหม (เรียกชื่อ / ปุ่มหูฟัง / ทักเมื่อขึ้นรถ อย่างใดอย่างหนึ่งเปิดอยู่) */
-    val ready: Boolean get() = (wake && pvKey.isNotEmpty()) || buttons || greet
+    val ready: Boolean get() = (wake && Wake.ready(c)) || buttons || greet
     /** ทักเองเมื่อบลูทูธรถเชื่อม */
     var greet: Boolean get() = b("greet", false); set(v) = pb("greet", v)
     /** เรียกชื่อ "สบายใจ": กุญแจ Picovoice ของ Arak + เปิด/ปิด */

@@ -1,80 +1,147 @@
-// Sabaijai v2.49 — เรียกชื่อ "สบายใจ" แล้วเริ่มคุย (Picovoice Porcupine ฟังในเครื่อง ไม่ส่งเสียงออกไปไหน)
-// ต้องมี: กุญแจ (AccessKey) จากบัญชี Picovoice ฟรีของ Arak — แอปสร้างไฟล์คำเรียก (.ppn) เองด้วยกุญแจนั้น
+// Sabaijai v2.61 — เรียก "สบายใจ" โดยไม่ต้องแตะจอ และไม่ต้องสมัครอะไร (เลิกใช้ Picovoice ที่ต้องมีกุญแจ)
+// ฟังในมือถือทั้งหมด ไม่ส่งเสียงออกไปไหน: ตัวจับเสียงพูด (Silero VAD) ตัดช่วงที่มีคนพูด → ตัวแปลงเสียงเป็นข้อความภาษาไทย
+// (sherpa-onnx zipformer ภาษาไทย) → ถ้ามีคำว่า "สบายใจ" (ไม่ใช่ "ไม่สบายใจ") = เรียก · ส่วนที่พูดต่อท้าย = คำสั่งแรก
+// ไฟล์ตัวฟัง ~160 MB โหลดครั้งเดียว (ตั้งค่า › เรียก “สบายใจ”) จาก Releases ของ repo นี้ (wake-th-1)
 package com.arak.sabaijai
 
-import ai.picovoice.porcupine.Porcupine
 import android.content.Context
+import com.k2fsa.sherpa.onnx.FeatureConfig
+import com.k2fsa.sherpa.onnx.OfflineModelConfig
+import com.k2fsa.sherpa.onnx.OfflineRecognizer
+import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
+import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
+import com.k2fsa.sherpa.onnx.SileroVadModelConfig
+import com.k2fsa.sherpa.onnx.Vad
+import com.k2fsa.sherpa.onnx.VadModelConfig
 import java.io.File
+import java.util.concurrent.Executors
 
 object Wake {
-    /** ไฟล์คำเรียกในเครื่อง (เลือกเอง หรือโหลดจากหน้าโหลดแอป) */
-    fun file(ctx: Context) = File(ctx.filesDir, "wake/sabaijai_android.ppn")
+    const val BASE = "https://github.com/Arak99/kumremote/releases/download/wake-th-1/"
+    /** (ชื่อไฟล์, ขนาดโดยประมาณ ไบต์) */
+    val FILES = listOf("encoder.int8.onnx" to 154_700_000L, "decoder.int8.onnx" to 1_300_000L, "joiner.int8.onnx" to 1_000_000L, "tokens.txt" to 40_000L, "silero_vad.onnx" to 640_000L)
+    fun dir(ctx: Context) = File(ctx.filesDir, "wake-th")
     @Volatile var lastError: String? = null
-    private var pv: Porcupine? = null
-    private var buf = ShortArray(0); private var fill = 0
-    @Volatile var onHit: (() -> Unit)? = null
+    /** ได้ยินคำเรียก → ข้อความที่พูดต่อท้าย "สบายใจ" (ว่าง = เรียกเฉยๆ) */
+    @Volatile var onHit: ((String) -> Unit)? = null
+    /** ข้อความล่าสุดที่ตัวฟังได้ยิน (ไว้ดูในบันทึก/ทดสอบ) */
+    @Volatile var lastText = ""
 
-    /** พร้อมใช้ไหม: มีกุญแจ + มีไฟล์คำเรียก */
-    fun ready(ctx: Context) = Store(ctx).pvKey.isNotEmpty() && file(ctx).exists()
+    /** โหลดไฟล์ตัวฟังครบแล้วไหม */
+    fun ready(ctx: Context): Boolean { val d = dir(ctx); return FILES.all { File(d, it.first).let { f -> f.exists() && f.length() > 1000 } } }
+    fun totalMb() = FILES.sumOf { it.second } / 1_000_000
 
-    /** คำเรียกที่เลือก → คำที่ส่งให้ Picovoice สร้าง (ไม่มีภาษาไทย ใช้เสียงอ่านแบบอังกฤษที่ใกล้ที่สุด) */
-    fun phrases(w: String) = listOf("Sabai Jai", "Sah Bye Jai", "Sa By Jai").map { if (w == "hey") "Hey $it" else it }
-    /** สร้างไฟล์คำเรียกด้วยกุญแจของ Arak (Picovoice Model API) — เรียกจากเธรดเบื้องหลัง · คืนข้อความผิดพลาด หรือ null = สำเร็จ */
-    fun train(ctx: Context): String? {
-        val st = Store(ctx); val f = file(ctx)
-        val want = st.wakeWord
-        if (f.exists() && f.length() > 100 && st.wakeBuilt == want) return null
-        var last: String? = null
-        for (ph in phrases(want)) {   // คำที่ Picovoice ไม่รู้จัก (ตอบ 400) → ลองเขียนเสียงอ่านแบบอื่น
-            val (code, err) = trainOne(st.pvKey, ph, f)
-            if (code in 200..299 && f.length() > 100) { st.wakeBuilt = want; android.util.Log.i("SBJ_WAKE", "trained '$ph'"); return null }
-            last = err
-            if (code != 400) break
-        }
-        f.delete(); return last
-    }
-    private fun trainOne(key: String, phrase: String, f: File): Pair<Int, String> = try {
-        val c = (java.net.URL("https://rest.picovoice.ai/en/api/ppn").openConnection() as java.net.HttpURLConnection).apply {
-            requestMethod = "POST"; doOutput = true; connectTimeout = 20000; readTimeout = 60000; instanceFollowRedirects = true
-            setRequestProperty("x-api-key", key); setRequestProperty("content-type", "application/json")
-        }
-        c.outputStream.use { it.write(org.json.JSONObject().put("platform", "android").put("phrase", phrase).toString().toByteArray()) }
-        var code = c.responseCode; var conn = c
-        if (code in 301..308) { conn = (java.net.URL(java.net.URL(c.url, c.getHeaderField("Location")).toString()).openConnection() as java.net.HttpURLConnection); code = conn.responseCode }
-        when {
-            code == 403 -> code to L.t("กุญแจ Picovoice ใช้ไม่ได้ — คัดลอกใหม่จากหน้า Picovoice", "The Picovoice key was rejected — copy it again")
-            code !in 200..299 -> code to L.t("สร้างคำเรียกไม่สำเร็จ (รหัส $code)", "Couldn't make the wake word (code $code)")
-            else -> { f.parentFile?.mkdirs(); conn.inputStream.use { i -> f.outputStream().use { i.copyTo(it) } }; code to "" }
-        }
-    } catch (e: Exception) { 0 to L.t("ต่อ Picovoice ไม่ได้ — เช็กเน็ต", "Can't reach Picovoice — check the internet") + " (${e.javaClass.simpleName})" }
-
-    /** เริ่มฟังชื่อ → true = พร้อม · false = ดู lastError */
-    @Synchronized fun start(ctx: Context): Boolean {
-        if (pv != null) return true
-        val st = Store(ctx)
-        if (st.pvKey.isEmpty()) { lastError = L.t("ยังไม่ได้ใส่กุญแจ Picovoice", "No Picovoice key yet"); return false }
-        if (!file(ctx).exists()) { lastError = L.t("ยังไม่มีไฟล์คำว่า \"สบายใจ\"", "The \"Sabaijai\" wake-word file is missing"); return false }
-        return try {
-            val p = Porcupine.Builder().setAccessKey(st.pvKey).setKeywordPath(file(ctx).absolutePath).setSensitivity(0.6f).build(ctx)
-            pv = p; buf = ShortArray(p.frameLength); fill = 0; lastError = null; true
+    // ---------- โหลดไฟล์ตัวฟัง (ครั้งเดียว) ----------
+    @Volatile var dlPct = -1; private set
+    /** โหลดจากเธรดเบื้องหลัง → null = สำเร็จ · ข้อความ = เหตุที่โหลดไม่ได้ */
+    fun download(ctx: Context, progress: (Int) -> Unit): String? {
+        val d = dir(ctx); d.mkdirs()
+        val total = FILES.sumOf { it.second }.toDouble(); var done = 0L
+        try {
+            for ((name, size) in FILES) {
+                val f = File(d, name)
+                if (f.exists() && f.length() > 1000) { done += size; continue }
+                val tmp = File(d, "$name.part")
+                var url = java.net.URL(BASE + name); var c: java.net.HttpURLConnection
+                var hops = 0
+                while (true) {   // GitHub ส่งต่อไปที่เก็บไฟล์อีกที่ (https → https)
+                    c = (url.openConnection() as java.net.HttpURLConnection).apply { instanceFollowRedirects = false; connectTimeout = 20000; readTimeout = 60000 }
+                    val code = c.responseCode
+                    if (code in 301..308 && hops++ < 5) { url = java.net.URL(url, c.getHeaderField("Location")); c.disconnect(); continue }
+                    if (code !in 200..299) return L.t("โหลดไม่ได้ (รหัส $code)", "Download failed (code $code)")
+                    break
+                }
+                c.inputStream.use { i -> tmp.outputStream().use { o ->
+                    val buf = ByteArray(64 * 1024); var n: Int; var got = 0L; var lastP = -1
+                    while (i.read(buf).also { n = it } > 0) {
+                        o.write(buf, 0, n); got += n
+                        val p = ((done + minOf(got, size)) * 100 / total).toInt().coerceIn(0, 99)
+                        if (p != lastP) { lastP = p; dlPct = p; progress(p) }
+                    }
+                } }
+                if (tmp.length() < 1000) { tmp.delete(); return L.t("ไฟล์ไม่ครบ ลองใหม่", "Incomplete file, try again") }
+                tmp.renameTo(f); done += size
+            }
+            File(d, "hotwords.txt").writeText("สบายใจ\n")
+            ctx.assets.open("wake_bpe.vocab").use { i -> File(d, "bpe.vocab").outputStream().use { i.copyTo(it) } }
+            dlPct = -1; progress(100); return null
         } catch (e: Exception) {
-            lastError = L.t("เรียกชื่อใช้ไม่ได้: ", "Wake word failed: ") + (e.message ?: e.javaClass.simpleName).take(120)
-            android.util.Log.w("SBJ_WAKE", "start: $e"); false
+            dlPct = -1
+            return L.t("โหลดไม่ได้ — เช็กเน็ต แล้วแตะอีกครั้ง (โหลดต่อจากเดิมได้)", "Download failed — check the internet and tap again") + " (${e.javaClass.simpleName})"
         }
     }
-    /** ป้อนเสียงจากไมค์ (ทีละ 512) */
-    @Synchronized fun feed(frame: ShortArray) {
-        val p = pv ?: return
-        var i = 0
-        while (i < frame.size) {
-            val n = minOf(buf.size - fill, frame.size - i)
-            System.arraycopy(frame, i, buf, fill, n); fill += n; i += n
-            if (fill == buf.size) {
-                fill = 0
-                val k = try { p.process(buf) } catch (e: Exception) { -1 }
-                if (k >= 0) { android.util.Log.i("SBJ_WAKE", "hit"); fill = 0; onHit?.invoke(); return }
+
+    // ---------- ฟัง ----------
+    private var vad: Vad? = null
+    private var asr: OfflineRecognizer? = null
+    private val ring = FloatArray(16000 * 20); private var total = 0L
+    private val worker = Executors.newSingleThreadExecutor()
+    @Volatile private var decoding = false
+    private val wakeRe = Regex("ส?ะ?บายใจ")
+    private val negRe = Regex("(ไม่|ไม่ค่อย|ไม่ได้|ไม่เห็น|มิ)$")
+
+    /** เปิดตัวฟัง → true = พร้อม · false = ดู lastError */
+    @Synchronized fun start(ctx: Context): Boolean {
+        if (vad != null && asr != null) return true
+        if (!ready(ctx)) { lastError = L.t("ยังไม่ได้โหลดตัวฟังคำว่า \"สบายใจ\"", "The wake-word listener isn't downloaded yet"); return false }
+        val d = dir(ctx).absolutePath
+        if (!File(d, "bpe.vocab").exists()) try { ctx.assets.open("wake_bpe.vocab").use { i -> File(d, "bpe.vocab").outputStream().use { i.copyTo(it) } }; File(d, "hotwords.txt").writeText("สบายใจ\n") } catch (_: Exception) {}
+        return try {
+            vad = Vad(null, VadModelConfig(sileroVadModelConfig = SileroVadModelConfig(model = "$d/silero_vad.onnx", threshold = 0.5f,
+                minSilenceDuration = 0.35f, minSpeechDuration = 0.25f, windowSize = 512, maxSpeechDuration = 8f), sampleRate = 16000, numThreads = 1))
+            asr = OfflineRecognizer(null, OfflineRecognizerConfig(
+                featConfig = FeatureConfig(sampleRate = 16000, featureDim = 80),
+                modelConfig = OfflineModelConfig(transducer = OfflineTransducerModelConfig(encoder = "$d/encoder.int8.onnx", decoder = "$d/decoder.int8.onnx", joiner = "$d/joiner.int8.onnx"),
+                    tokens = "$d/tokens.txt", numThreads = 2, modelingUnit = "bpe", bpeVocab = "$d/bpe.vocab"),
+                decodingMethod = "modified_beam_search", hotwordsFile = "$d/hotwords.txt", hotwordsScore = 1.5f))
+            total = 0; lastError = null; true
+        } catch (e: Throwable) {
+            lastError = L.t("ตัวฟังคำเรียกเปิดไม่ได้: ", "Wake listener failed: ") + (e.message ?: e.javaClass.simpleName).take(120)
+            android.util.Log.w("SBJ_WAKE", "start: $e"); stop(); false
+        }
+    }
+    fun loaded() = vad != null && asr != null
+    /** เริ่มฟังรอบใหม่ (ล้างเสียงค้างจากรอบก่อน) */
+    @Synchronized fun reset() { try { vad?.reset() } catch (_: Throwable) {}; total = 0 }
+    /** ป้อนเสียงจากไมค์ (ทีละ 512 ตัวอย่าง 16 kHz) — ตัดช่วงพูดแล้วแปลงเป็นข้อความบนเธรดแยก (ไมค์ไม่สะดุด) */
+    fun feed(frame: ShortArray) {
+        val v: Vad
+        synchronized(this) {
+            v = vad ?: return
+            val f = FloatArray(frame.size) { frame[it] / 32768f }
+            for (x in f) { ring[(total % ring.size).toInt()] = x; total++ }
+            v.acceptWaveform(f)
+            while (!v.empty()) {
+                val s = v.front(); v.pop()
+                // เติมเสียงก่อนหน้า 0.5 วิ (เสียง "ส" เบา ตัวจับเสียงพูดมักตัดทิ้ง)
+                val b = maxOf(s.start - 8000L, total - ring.size + 1, 0L); val end = s.start + s.samples.size
+                val len = (end - b).toInt(); if (len <= 0) continue
+                val seg = FloatArray(len) { ring[((b + it) % ring.size).toInt()] }
+                if (decoding) { android.util.Log.i("SBJ_WAKE", "skip segment (still decoding)"); continue }
+                decoding = true
+                worker.execute { try { check(seg) } finally { decoding = false } }
             }
         }
     }
-    @Synchronized fun stop() { try { pv?.delete() } catch (_: Exception) {}; pv = null }
+    private fun check(seg: FloatArray) {
+        val r = asr ?: return
+        val text = try { val st = r.createStream(); st.acceptWaveform(seg, 16000); r.decode(st); val x = r.getResult(st).text; st.release(); x } catch (e: Throwable) { android.util.Log.w("SBJ_WAKE", "decode: $e"); return }
+        val tx = text.replace(" ", "").trim()
+        lastText = tx
+        android.util.Log.i("SBJ_WAKE", "heard: $tx")
+        val m = match(tx) ?: return
+        android.util.Log.i("SBJ_WAKE", "hit · rest=\"$m\"")
+        onHit?.invoke(m)
+    }
+    /** ข้อความ → null = ไม่ได้เรียก · ข้อความต่อท้ายคำเรียก (ว่าง = เรียกเฉยๆ) — "ไม่สบายใจ" ไม่นับ */
+    fun match(tx: String): String? {
+        val m = wakeRe.findAll(tx).firstOrNull { !negRe.containsMatchIn(tx.substring(0, it.range.first)) } ?: return null
+        if (m.value != "สบายใจ" && m.range.first > 2) return null   // คำที่ฟังเพี้ยน (บายใจ/วายใจ) นับเฉพาะตอนขึ้นต้นประโยค
+        return tx.substring(m.range.last + 1).trim()
+    }
+    @Synchronized fun stop() {
+        try { vad?.release() } catch (_: Throwable) {}
+        val r = asr; vad = null; asr = null; total = 0
+        if (r != null) worker.execute { try { r.release() } catch (_: Throwable) {} }   // รอให้แปลงเสียงที่ค้างอยู่เสร็จก่อน ค่อยปล่อย
+    }
 }

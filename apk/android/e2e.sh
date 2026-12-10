@@ -7,7 +7,7 @@ adb install -r -g $D/fakemusic/build/outputs/apk/debug/fakemusic-debug.apk   # Y
 adb shell settings put system screen_off_timeout 1800000
 # v2.49 เสียงพูดทดสอบ (ทำจากผู้ช่วยจริงก่อนหน้านี้) → ใส่แทนไมค์
 F=/sdcard/Android/data/com.arak.sabaijai/files; adb shell mkdir -p $F
-for p in out/say_play_16k.pcm out/say_pause_16k.pcm; do [ -f $p ] && adb push $p $F/ >/dev/null; done
+for p in out/say_play_16k.pcm out/say_pause_16k.pcm $D/testaudio/*.pcm; do [ -f $p ] && adb push $p $F/ >/dev/null; done
 adb shell ls -la $F || true
 adb logcat -c; adb logcat -G 4M || true
 adb shell am instrument -w -e topic "$TOPIC" -e dead "$DEAD" com.arak.sabaijai.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1

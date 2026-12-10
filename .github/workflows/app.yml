@@ -17,6 +17,12 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
+      - name: sherpa-onnx aar (ตัวฟังคำว่า "สบายใจ")
+        run: |
+          mkdir -p apk/android/app/libs
+          curl -sSfL -o apk/android/app/libs/sherpa-onnx-2.0.4.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+          echo "1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc  apk/android/app/libs/sherpa-onnx-2.0.4.aar" | sha256sum -c
+          ls -la apk/android/app/libs
       - name: build
         shell: bash
         run: |
@@ -32,7 +38,7 @@ jobs:
         with: { name: app, path: out/ }
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: kvm
@@ -45,6 +51,12 @@ jobs:
         with: { gradle-version: "8.9" }
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
+      - name: sherpa-onnx aar (ตัวฟังคำว่า "สบายใจ")
+        run: |
+          mkdir -p apk/android/app/libs
+          curl -sSfL -o apk/android/app/libs/sherpa-onnx-2.0.4.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+          echo "1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc  apk/android/app/libs/sherpa-onnx-2.0.4.aar" | sha256sum -c
+          ls -la apk/android/app/libs
       - name: build + fake pc
         run: |
           mkdir -p out

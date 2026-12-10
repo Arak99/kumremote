@@ -150,7 +150,8 @@ class MainActivity : Activity() {
     /** กล่องรายการ (แถวคั่นด้วยเส้น) */
     internal fun list() = col().apply { background = rounded(Ui.card, 20, Ui.line); layoutParams = lp(10); clipToOutline = true; outlineProvider = android.view.ViewOutlineProvider.BACKGROUND }
     internal fun add(list: LinearLayout, v: View) { if (list.childCount > 0) list.addView(View(this).apply { setBackgroundColor(Ui.line) }, LinearLayout.LayoutParams(-1, dp(1))); list.addView(v) }
-    internal var lastTitle: TextView? = null
+    internal var lastTitle: TextView? = null; internal var lastSub: TextView? = null
+    private var wakeSubT: TextView? = null
     /** แถวรายการ: ไอคอน + ชื่อ + คำอธิบาย + ของด้านขวา + (ตัวเลือกเต็มแถวด้านล่าง) */
     internal fun item(ic: String, title: String, sub: String? = null, trail: View? = null, below: View? = null, titleColor: Int = Ui.ink, click: (() -> Unit)? = null): LinearLayout {
         val box = col().apply { setPadding(dp(14), dp(10), dp(12), dp(10)); minimumHeight = dp(58) }
@@ -160,7 +161,8 @@ class MainActivity : Activity() {
             addView(col().apply {
                 setPadding(dp(12), 0, dp(8), 0)
                 val tt = tv(title, 15.5f, titleColor).apply { maxLines = 2 }; lastTitle = tt; addView(tt)
-                if (!sub.isNullOrEmpty()) addView(tv(sub, 13f, Ui.sub).apply { maxLines = 3 })
+                lastSub = null
+                if (!sub.isNullOrEmpty()) addView(tv(sub, 13f, Ui.sub).apply { maxLines = 3; lastSub = this })
             }, flex())
             if (trail != null) addView(trail)
         }
@@ -390,11 +392,10 @@ class MainActivity : Activity() {
         add(va, item("wave", t("เสียงผู้ช่วย", "Assistant voice"), null, null, seg(listOf("f" to t("ผู้หญิง", "Female"), "m" to t("ผู้ชาย", "Male")), store.voice) { store.voice = it; rebuild() }))
         add(va, item("headset", t("ปุ่มหูฟัง / พวงมาลัย", "Headset / wheel button"), t("กด 2 ครั้ง เรียกผู้ช่วย", "Press twice to call the assistant"), tog(store.buttons, t("ปุ่มหูฟัง", "Headset button")) { setButtons(it) }))
         add(va, item("car", t("ทักเองเมื่อขึ้นรถ", "Greet me in the car"), t("เมื่อเชื่อมบลูทูธรถ", "When the car Bluetooth connects"), tog(store.greet && btOk(), t("ทักเองเมื่อขึ้นรถ", "Greet in the car")) { setGreet(it) }))
-        val wakeOn = store.wake && store.pvKey.isNotEmpty()
-        add(va, item("mic", t("เรียก “สบายใจ” ได้ตลอด", "Say “Sabaijai” any time"),
-            if (store.pvKey.isEmpty()) t("ยังไม่ได้ตั้ง — แตะเพื่อตั้งครั้งเดียว", "Not set up — tap to set it up once") else wakeLabel().removeSuffix(" ›"),
-            tog(wakeOn, t("เรียก สบายใจ ได้ตลอด", "Wake word")) { setWake(it) },
-            if (wakeOn) seg(listOf("plain" to t("สบายใจ", "Sabaijai"), "hey" to t("เฮ้ สบายใจ", "Hey Sabaijai")), store.wakeWord) { store.wakeWord = it; setWake(true) } else null) { wakeDialog() })
+        val wakeOn = store.wake && Wake.ready(this)
+        add(va, item("mic", t("เรียก “สบายใจ” ได้ตลอด", "Say “Sabaijai” any time"), wakeSub(),
+            tog(wakeOn, t("เรียก สบายใจ ได้ตลอด", "Wake word")) { setWake(it) }) { wakeDialog() })
+        wakeSubT = lastSub
         root.addView(va)
 
         root.addView(sec(t("ทั่วไป", "General")))
@@ -627,22 +628,42 @@ class MainActivity : Activity() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), rq); return false }
         askNotifOnce(); return true
     }
-    /** เรียก "สบายใจ" (ทางหลัก) เปิด/ปิด — เปิด = สร้างคำเรียกด้วยกุญแจ Picovoice ของ Arak แล้วเริ่มฟัง */
+    /** v2.61 เรียก "สบายใจ" เปิด/ปิด — ไม่ต้องสมัครอะไร: ครั้งแรกโหลดตัวฟังภาษาไทย (~160 MB) มาไว้ในมือถือ แล้วฟังในเครื่องทั้งหมด */
+    private var wakeDl = false
+    private fun wakeSub(): String = when {
+        wakeDl -> t("กำลังโหลดตัวฟัง ${maxOf(0, Wake.dlPct)}% — ทำอย่างอื่นต่อได้", "Downloading the listener ${maxOf(0, Wake.dlPct)}% — you can keep using the app")
+        !Wake.ready(this) -> t("ไม่ต้องสมัครอะไร · โหลดตัวฟังครั้งเดียว ~${Wake.totalMb()} MB (ใช้ Wi-Fi) · ฟังในมือถือ ไม่ส่งเสียงออก", "No sign-up · one-time ~${Wake.totalMb()} MB download (use Wi-Fi) · listens on the phone only")
+        store.wake -> t("พูด “สบายใจ …” ได้เลย เช่น “สบายใจ ให้คอมหลับ” · ", "Say “Sabaijai …”, e.g. “Sabaijai, put the PC to sleep” · ") + wakeLabel().removeSuffix(" ›")
+        else -> t("ตัวฟังพร้อมแล้ว — เปิดสวิตช์เพื่อใช้", "Listener ready — turn on to use")
+    }
     private fun setWake(on: Boolean) {
         if (!on) { store.wake = false; VoiceService.sync(this); rebuild(); return }
         if (!needBasics(RQ_MIC_READY)) return
-        if (store.pvKey.isEmpty()) { wakeDialog(); return }
-        show(t("กำลังเตรียมคำเรียก", "Preparing the wake word"), t("ครั้งแรกใช้เวลาสักครู่", "Takes a moment the first time"))
+        if (!Wake.ready(this)) {
+            if (wakeDl) { Toast.makeText(this, t("กำลังโหลดอยู่ รอสักครู่", "Already downloading"), Toast.LENGTH_SHORT).show(); return }
+            dialog().setTitle(t("โหลดตัวฟังคำว่า “สบายใจ”", "Download the “Sabaijai” listener"))
+                .setMessage(t("ครั้งเดียว ~${Wake.totalMb()} MB — แนะนำต่อ Wi-Fi\n\nหลังโหลด มือถือฟังคำว่า “สบายใจ” เองในเครื่อง ไม่ส่งเสียงไปไหน ไม่ต้องสมัครบัญชีใดๆ\nพูด “สบายใจ” แล้วตามด้วยคำสั่งได้เลย เช่น “สบายใจ เปิดเพลงคิดถึงของบอดี้สแลม”",
+                    "One time, ~${Wake.totalMb()} MB — Wi-Fi recommended\n\nAfter that the phone listens for “Sabaijai” on its own; no audio leaves the phone and no account is needed.\nSay “Sabaijai” followed by a command."))
+                .setPositiveButton(t("โหลดเลย", "Download")) { _, _ -> wakeDownload() }
+                .setNegativeButton(t("ไว้ทีหลัง", "Later"), null).show()
+            rebuild(); return
+        }
+        store.wake = true; VoiceService.sync(this); batteryOnce(); rebuild()
+        show(t("พูด “สบายใจ” ได้เลย ✓", "Just say “Sabaijai” ✓"), t("พูดคำสั่งต่อท้ายได้เลย เช่น “สบายใจ ให้คอมหลับ” · โทรศัพท์/แอปอื่นใช้ไมค์ = สบายใจหลบให้เอง", "Add the command right after, e.g. “Sabaijai, put the PC to sleep” · calls and other apps using the mic always come first"))
+    }
+    private fun wakeDownload() {
+        wakeDl = true; wakeSubT?.let { put(it, wakeSub()) }
         bg {
-            val err = Wake.train(this) ?: if (Wake.start(this).also { Wake.stop() }) null else Wake.lastError
+            val err = Wake.download(this) { h.post { wakeSubT?.let { v -> put(v, wakeSub()) } } }
+            Diag.log(this, "wake download: ${err ?: "ok"}")
             h.post {
-                if (err != null) { store.wake = false; show(t("เรียกชื่อยังใช้ไม่ได้", "Wake word not ready"), err, true); rebuild(); return@post }
-                store.wake = true; VoiceService.sync(this); batteryOnce(); rebuild()
-                val w = if (store.wakeWord == "hey") t("เฮ้ สบายใจ", "Hey Sabaijai") else t("สบายใจ", "Sabaijai")
-                show(t("พูด “$w” ได้เลย ✓", "Just say “$w” ✓"), t("จุดเขียวไมค์ของ Android จะขึ้นตลอด · แอปอื่นใช้ไมค์ = สบายใจหลบให้เอง", "Android's green mic dot stays on · other apps using the mic always come first"))
+                wakeDl = false
+                if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); rebuild(); return@post }
+                setWake(true)
             }
         }
     }
+    internal fun wakeDownloadForTest(): String? = Wake.download(this) {}
     private fun setButtons(on: Boolean) {
         if (on && !needBasics(RQ_MIC_READY)) return
         store.buttons = on; VoiceService.sync(this); rebuild()
@@ -665,7 +686,7 @@ class MainActivity : Activity() {
 
     // ---------- เรียกชื่อ "สบายใจ" ----------
     private fun wakeLabel() = when {
-        store.pvKey.isEmpty() -> t("ตั้งค่าครั้งเดียว ›", "Set up once ›")
+        !Wake.ready(this) -> t("ยังไม่ได้โหลดตัวฟัง ›", "Listener not downloaded ›")
         store.trialFrom == 0L -> t("ยังไม่มีผล ›", "No results yet ›")
         else -> t("ติด ${store.trialHits} · เด้งเอง ${store.trialFalse} ›", "${store.trialHits} calls · ${store.trialFalse} false ›")
     }
@@ -677,25 +698,10 @@ class MainActivity : Activity() {
             "Listened $hrs h\nCalled ${store.trialHits} times · ${store.trialFalse} false triggers\nYielded the mic ${store.trialYield} times\nBattery while listening (not charging): $rate per hour")
     }
     private fun wakeDialog() {
-        val hasKey = store.pvKey.isNotEmpty()
-        val items = arrayOf(
-            t("1. สมัครบัญชี Picovoice ฟรี แล้วคัดลอก AccessKey", "1. Sign up for a free Picovoice account and copy the AccessKey"),
-            t("2. วางกุญแจที่คัดลอกไว้", "2. Paste the copied key") + if (hasKey) "  ✓" else "",
-            t("ผลทดลอง (ดู/ล้างนับใหม่)", "Results (view / reset)"))
-        dialog().setTitle(t("เรียก “สบายใจ” โดยไม่ต้องแตะ", "Call “Sabaijai” hands-free"))
-            .setItems(items) { _, w ->
-                when (w) {
-                    0 -> open("https://console.picovoice.ai/")
-                    1 -> {
-                        val clip = (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim().orEmpty()
-                        if (clip.length < 20 || clip.contains(' ')) Toast.makeText(this, t("ในคลิปบอร์ดไม่ใช่กุญแจ — คัดลอก AccessKey จากหน้า Picovoice ก่อน", "The clipboard doesn't hold a key — copy the AccessKey first"), Toast.LENGTH_LONG).show()
-                        else { store.pvKey = clip; store.wakeBuilt = ""; Toast.makeText(this, t("ใส่กุญแจแล้ว ✓", "Key saved ✓"), Toast.LENGTH_SHORT).show(); setWake(true) }
-                    }
-                    2 -> dialog().setTitle(t("ผลทดลองคำเรียก", "Wake-word results")).setMessage(trialText())
-                        .setPositiveButton(t("ปิด", "Close"), null)
-                        .setNeutralButton(t("ล้าง เริ่มนับใหม่", "Reset")) { _, _ -> store.trialFrom = 0; store.trialListenMs = 0; store.trialHits = 0; store.trialFalse = 0; store.trialYield = 0; store.trialBattPct = 0f; store.trialBattMs = 0; rebuild() }.show()
-                }
-            }.setNegativeButton(t("ปิด", "Close"), null).show()
+        if (!Wake.ready(this)) { setWake(true); return }
+        dialog().setTitle(t("ผลการเรียก “สบายใจ”", "Wake-word results")).setMessage(trialText())
+            .setPositiveButton(t("ปิด", "Close"), null)
+            .setNeutralButton(t("ล้าง เริ่มนับใหม่", "Reset")) { _, _ -> store.trialFrom = 0; store.trialListenMs = 0; store.trialHits = 0; store.trialFalse = 0; store.trialYield = 0; store.trialBattMs = 0; store.trialBattPct = 0f; rebuild() }.show()
     }
 
     // ================= v2.50 จอใช้ Claude =================

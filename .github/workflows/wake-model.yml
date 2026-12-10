@@ -1,0 +1,39 @@
+# ตัวฟังคำว่า "สบายใจ" (v2.61) — เอาไฟล์ที่แอปต้องใช้ (~158 MB) จากชุดโมเดลภาษาไทยของ k2-fsa (695 MB) มาไว้ที่ Releases ของ repo นี้ (wake-th-1)
+# แอปโหลดจาก https://github.com/Arak99/kumremote/releases/download/wake-th-1/<ไฟล์> ครั้งเดียวตอนเปิด "เรียก สบายใจ"
+name: wake-model
+on:
+  push:
+    branches: [main, sbj-dev]
+    paths: [".github/workflows/wake-model.yml"]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - shell: bash
+        run: |
+          set -euo pipefail
+          R=$GITHUB_REPOSITORY
+          n=$(gh release view wake-th-1 -R $R --json assets -q '.assets|length' 2>/dev/null || echo 0)
+          if [ "$n" -ge 5 ]; then echo "มีครบแล้ว"; gh release view wake-th-1 -R $R; exit 0; fi
+          curl -sSfL -o m.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2
+          tar -xjf m.tar.bz2 --wildcards '*int8.onnx' '*tokens.txt'
+          D=sherpa-onnx-zipformer-thai-2024-06-20; mkdir up
+          cp $D/encoder-epoch-12-avg-5.int8.onnx up/encoder.int8.onnx
+          cp $D/decoder-epoch-12-avg-5.int8.onnx up/decoder.int8.onnx
+          cp $D/joiner-epoch-12-avg-5.int8.onnx up/joiner.int8.onnx
+          cp $D/tokens.txt up/tokens.txt
+          curl -sSfL -o up/silero_vad.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+          cat > sums.txt <<'S'
+          9ceb14519103b854bafb41b952ac0aaedc037825c9d5aa991a8849f93d8cfc7d  encoder.int8.onnx
+          08c81d3be3d55c5b54094267785ca90ceb397d76c79c68250c63f136a088a187  decoder.int8.onnx
+          6ee983924b39ed7d5a57a57963daeaaeafcfc2095f0eae5bb0446fbba34842cf  joiner.int8.onnx
+          dd5fc99e7251a7dff28d459d812607c6dd4a3acfd248bdd8d869a5c251fc44f5  tokens.txt
+          9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6  silero_vad.onnx
+          S
+          sed -i 's/^ *//' sums.txt; (cd up && sha256sum -c ../sums.txt)
+          ls -la up
+          gh release view wake-th-1 -R $R >/dev/null 2>&1 || gh release create wake-th-1 -R $R --title "ตัวฟังคำว่า สบายใจ (wake-th-1)" --notes "ไฟล์ที่แอปสบายใจโหลดครั้งเดียวเพื่อฟังคำว่า สบายใจ ในมือถือ: sherpa-onnx zipformer ภาษาไทย (int8) + Silero VAD — ที่มา github.com/k2-fsa/sherpa-onnx (Apache-2.0)" --latest=false
+          gh release upload wake-th-1 -R $R --clobber up/*

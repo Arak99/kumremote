@@ -101,7 +101,7 @@ class VoiceService : Service() {
         refreshNotif()
         h.removeCallbacks(trialTick); h.postDelayed(trialTick, 30 * 60_000L)
     }
-    private fun wantWake() = readyMode && st.wake && st.pvKey.isNotEmpty() && !talking()
+    private fun wantWake() = readyMode && st.wake && Wake.ready(this) && !talking()
 
     // ---------- มารยาทการใช้ไมค์: หลบให้แอปอื่นเสมอ ----------
     private val recCb = if (Build.VERSION.SDK_INT >= 24) object : AudioManager.AudioRecordingCallback() {
@@ -123,10 +123,18 @@ class VoiceService : Service() {
         yielding = false
         startWake()
     }
+    private var wakeLoading = false
     private fun startWake() {
-        if (!Wake.start(this)) { log("wake: ${Wake.lastError}"); refreshNotif(); ui?.invoke(); return }
+        // v2.61 ตัวฟังไฟล์ใหญ่ (~160 MB) → เปิดบนเธรดเบื้องหลังครั้งเดียว แล้วเก็บไว้ (ไม่ทำให้จอค้าง)
+        if (!Wake.loaded()) {
+            if (wakeLoading) return
+            wakeLoading = true
+            Thread { val ok = Wake.start(this); h.post { wakeLoading = false; if (!ok) { log("wake: ${Wake.lastError}"); refreshNotif(); ui?.invoke() } else if (wantWake() && !wakeOn) checkMic() } }.start()
+            return
+        }
+        Wake.reset()
         if (!Mic.start(this, talk = false)) { Wake.stop(); refreshNotif(); return }
-        Wake.onHit = { h.post { onWake() } }
+        Wake.onHit = { rest -> h.post { onWake(rest) } }
         Mic.sink = { f -> Wake.feed(f) }
         wakeOn = true; segStart()
         refreshNotif(); ui?.invoke()
@@ -134,14 +142,16 @@ class VoiceService : Service() {
     private fun stopWake() {
         if (wakeOn) segEnd()
         wakeOn = false
-        Wake.stop()
+        if (Mic.sink != null && !talking()) Mic.sink = null
         if (!talking()) Mic.stop()
     }
-    private fun onWake() {
+    /** v2.61 ได้ยิน "สบายใจ …" → ถ้าพูดคำสั่งต่อท้ายมาเลย (เช่น "สบายใจ ให้คอมหลับ") ส่งคำสั่งนั้นให้ผู้ช่วยทันที ไม่ต้องพูดซ้ำ */
+    private fun onWake(rest: String = "") {
         if (talking()) return
         st.trialHits = st.trialHits + 1
+        Diag.log(this, "wake hit: rest=\"${rest.take(60)}\"")
         beep()
-        talk(null, true)
+        talk(rest.takeIf { it.length >= 2 }, true)
     }
     private fun beep() { try { val tg = ToneGenerator(AudioManager.STREAM_MUSIC, 70); tg.startTone(ToneGenerator.TONE_PROP_ACK, 160); h.postDelayed({ tg.release() }, 400) } catch (_: Exception) {} }
 
@@ -295,7 +305,7 @@ class VoiceService : Service() {
     private fun refreshNotif() { if (me === this && (readyMode || talking())) try { (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).notify(NID, notif()) } catch (_: Exception) {} }
 
     private fun shutdown() {
-        stopWake(); Mic.stop(); h.removeCallbacks(trialTick)
+        stopWake(); Mic.stop(); Wake.stop(); h.removeCallbacks(trialTick)
         if (btReg) { try { unregisterReceiver(bt) } catch (_: Exception) {}; btReg = false }
         if (recCbReg && recCb != null) { am.unregisterAudioRecordingCallback(recCb); recCbReg = false }
         yielding = false

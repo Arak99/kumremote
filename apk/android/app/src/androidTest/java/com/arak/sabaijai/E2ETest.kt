@@ -544,6 +544,61 @@ class E2ETest {
         main { a.setTabForTest("set") }; Thread.sleep(5000); shot("app_51_ai_quota"); main { a.setTabForTest("home") }
     }
 
+    // ---------- v2.61 เรียก "สบายใจ" ไม่ต้องสมัคร (ฟังในเครื่อง) — เสียงพูดไทยจริงจากตัวสังเคราะห์เสียง MMS (ไฟล์ใน apk/android/testaudio) ----------
+    private fun pcmFile(n: String): ByteArray? = java.io.File(ctx.getExternalFilesDir(null), n).let { if (it.exists()) it.readBytes() else null }
+    /** ป้อนเสียงให้ตัวฟังตามเวลาจริง แล้วรอผล → ข้อความต่อท้ายคำเรียก (null = ไม่ได้เรียก) */
+    private fun wakeOn(pcm: ByteArray, sec: Int = 12): String? {
+        var got: String? = null
+        Wake.onHit = { rest -> got = rest }
+        Wake.reset()
+        val sh = java.nio.ByteBuffer.wrap(pcm).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+        val all = ShortArray(sh.remaining()); sh.get(all)
+        var i = 0
+        while (i + 512 <= all.size) { Wake.feed(all.copyOfRange(i, i + 512)); i += 512; Thread.sleep(16) }
+        repeat(40) { Wake.feed(ShortArray(512)) }   // เงียบต่อท้าย (ให้ตัดช่วงพูดจบ)
+        waitFor(sec, "wake result") { got != null }
+        Thread.sleep(300)
+        log("wake: heard=[${Wake.lastText}] rest=[$got]")
+        return got
+    }
+    @Test fun w1_wakeWordOnPhone() {
+        val a = front()
+        val t0 = System.currentTimeMillis()
+        val err = a.wakeDownloadForTest()
+        log("wake download: ${err ?: "ok"} in ${(System.currentTimeMillis() - t0) / 1000}s")
+        assertTrue("ต้องโหลดตัวฟังได้: $err", err == null && Wake.ready(ctx))
+        val t1 = System.currentTimeMillis()
+        assertTrue("ตัวฟังต้องเปิดได้: ${Wake.lastError}", Wake.start(ctx))
+        log("wake load ${System.currentTimeMillis() - t1}ms")
+        val cmd = pcmFile("wake_cmd_16k.pcm"); val not = pcmFile("wake_not_16k.pcm"); val only = pcmFile("wake_only_16k.pcm"); val mus = pcmFile("wake_cmd_music_16k.pcm")
+        assertNotNull("ไม่มีไฟล์เสียงทดสอบ", cmd)
+        val r1 = wakeOn(cmd!!)
+        assertTrue("\"สบายใจ ให้คอมหลับ\" ต้องเรียกติด และได้คำสั่งต่อท้าย: [$r1] (ได้ยิน ${Wake.lastText})", r1 != null && r1.contains("คอม"))
+        val r2 = wakeOn(only!!)
+        assertTrue("\"สบายใจ\" เฉยๆ ต้องเรียกติด: ได้ยิน ${Wake.lastText}", r2 != null)
+        val r3 = wakeOn(not!!, 8)
+        assertTrue("\"วันนี้ไม่สบายใจเลย\" ต้องไม่เรียก: ได้ยิน ${Wake.lastText}", r3 == null)
+        val r4 = mus?.let { wakeOn(it) }
+        log("wake with music: [$r4] heard=${Wake.lastText}")   // มีเพลงดัง: บอกผลในบันทึก (ไม่ตัดสินผ่าน/ตก เพราะเพลงสังเคราะห์)
+        Wake.onHit = null; Wake.stop()
+    }
+    /** ทางจริงทั้งสาย: บริการเบื้องหลังฟังไมค์ → ได้ยิน "สบายใจ ให้คอมหลับ" → เริ่มคุยกับผู้ช่วยพร้อมคำสั่ง (ไม่ต้องแตะจอ) */
+    @Test fun w2_wakeHandsFree() {
+        val cmd = pcmFile("wake_cmd_16k.pcm"); org.junit.Assume.assumeTrue(cmd != null && Wake.ready(ctx))
+        val s = Store(ctx); s.topic = topic
+        front()
+        Mic.testPcm = cmd!! + ByteArray(16000 * 2 * 20)
+        s.wake = true; VoiceService.sync(ctx)
+        val ok = waitFor(60, "hands-free talk") { VoiceService.talking() || VoiceService.lastEnd.isNotEmpty() }
+        log("hands-free: talking=${VoiceService.talking()} state=${VoiceService.state} lastText=${Wake.lastText} heard=${VoiceService.heard} end=${VoiceService.lastEnd}")
+        assertTrue("พูด \"สบายใจ ให้คอมหลับ\" แล้วต้องเริ่มคุยกับผู้ช่วยเอง (ได้ยิน: ${Wake.lastText})", ok)
+        val sent = waitFor(60, "pc sleep") { relayLast(topic).contains("😴") || PcHub.state == "sleeping" }
+        log("hands-free → pc sleep: $sent · said=${VoiceService.said}")   // ผู้ช่วยจริง (Gemini) — บันทึกผล ไม่ตัดสิน
+        waitFor(60, "talk end") { !VoiceService.talking() }
+        s.wake = false; VoiceService.sync(ctx); Mic.testPcm = null
+        PcHub.askStatus(true); waitFor(25, "on again") { PcHub.state == "on" }
+    }
+
     @Test fun z_screens() {
         val s = Store(ctx)
         val home = { sh("input keyevent KEYCODE_HOME"); Thread.sleep(800) }
