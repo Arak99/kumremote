@@ -79,7 +79,11 @@ object Wake {
     @Volatile private var decoding = false
     // v2.61 ต้องขึ้นต้นช่วงพูดด้วยคำเรียก (หลังเงียบ) — "สบายใจ" กลางประโยค ("ทำให้ลูกค้าสบายใจ", "ไม่สบายใจ") ไม่นับ
     //   ยอมคำนำ เฮ้/นี่/เอ่อ และเสียงที่ตัวฟังถอดเพี้ยนบ่อย (บายใจ/วายใจ/สลายใจ) — ทดสอบ 80 ประโยค: เรียกติด 54/56 เรียกผิดกลางประโยค 7/24 → 0 หลังใช้กฎนี้
-    private val wakeRe = Regex("^(เฮ้|เฮ|นี่|เอ่อ|อ่า|โอเค|ฮัลโหล|ฮาโหล)?(สบายใจ|สะบายใจ|ซบายใจ|สลายใจ|บายใจ|วายใจ)")
+    // คำว่า "สบายใจ" ที่ตัวฟังอาจได้ยินเพี้ยน · ต้องอยู่ต้นช่วงพูด (มีคำนำสั้นๆ ได้) หรือท้ายสุดของประโยค
+    private val wakeCore = Regex("(สบายใจ|สะบายใจ|ซบายใจ|ส[ปวรล]ายใจ|สายใจ|สราใจ|บายใจ|วายใจ|ลายใจ|ไลน์ใจ)")
+    private val badBefore = Regex("(ไม่|ห|ให้|ตาม|ก็|ว่า|จะ|ได้|ความ|อย่าง|น่า)$")   // "ไม่สบายใจ" "ให้สบายใจ" = ไม่ได้เรียก
+    private val badAfter = Regex("^(ได้|จัง|ขึ้น|มาก|ดี|แล้ว|เลย|กว่า)")            // "สบายใจได้เลย" = ไม่ได้เรียก
+    private val tailOk = Regex("(ครับ|ค่ะ|คะ|หน่อย|นะ)?")
 
     /** เปิดตัวฟัง → true = พร้อม · false = ดู lastError */
     @Synchronized fun start(ctx: Context): Boolean {
@@ -136,8 +140,17 @@ object Wake {
     }
     /** ข้อความ → null = ไม่ได้เรียก · ข้อความต่อท้ายคำเรียก (ว่าง = เรียกเฉยๆ) — "ไม่สบายใจ" ไม่นับ */
     fun match(tx: String): String? {
-        val m = wakeRe.find(tx) ?: return null
-        return tx.substring(m.range.last + 1).trim()
+        val t = tx.replace(" ", "")
+        val m = wakeCore.find(t)
+        if (m != null && m.range.first <= 9) {
+            val b = t.substring(0, m.range.first)
+            if ((b.length <= 5 || b.startsWith("ช่วย")) && !b.contains("ไม่") && !badBefore.containsMatchIn(b) && !badAfter.containsMatchIn(t.substring(m.range.last + 1)))
+                return t.substring(m.range.last + 1)
+        }
+        val x = wakeCore.findAll(t).lastOrNull() ?: return null
+        if (!tailOk.matches(t.substring(x.range.last + 1))) return null
+        val b = t.substring(0, x.range.first)
+        return if (b.length >= 4 && !badBefore.containsMatchIn(b)) b else null
     }
     @Synchronized fun stop() {
         try { vad?.release() } catch (_: Throwable) {}
