@@ -391,7 +391,7 @@ class MainActivity : Activity() {
         val qT = tv(t("กำลังดู…", "Checking…"), 13.5f, Ui.sub).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }
         q.addView(cardHead("sparkle", Ui.lilac, t("ผู้ช่วยใช้ไปเท่าไหร่", "Assistant usage"), trailT(t("ดูใหม่", "Refresh")).apply { setOnClickListener { loadAiStat(qT) } }))
         q.addView(qT)
-        q.addView(tv(t("เครดิต Claude API \$100 (ทดลอง) ใช้แค่ตอนพัฒนาแอป ไม่ได้อยู่ในแอป — ยอดคงเหลือดูได้ที่ platform.claude.com · หมดอายุ 11/12 16:17", "The \$100 Claude API trial credit is only used while building the app, not inside it — see the balance at platform.claude.com · expires 11/12 16:17"), 12f, Ui.faint).apply { setPadding(dp(4), dp(6), dp(4), dp(4)) })
+
         setTab.addView(q)
         if (tab == "set") loadAiStat(qT)
 
@@ -891,7 +891,14 @@ class MainActivity : Activity() {
                 t("Gemini (ฟรี): ใช้ไป $g จาก ~$gl ครั้ง · เหลือ ~${(gl - g).coerceAtLeast(0)} · $gState\nตัวสำรองฟรี (Cloudflare): ใช้ไป $b จาก ~$bl ครั้ง · เหลือ ~${(bl - b).coerceAtLeast(0)}\nคุยสด: $lv สาย" + (if (f > 0) " · ตอบไม่ได้ $f ครั้ง" else "") + "\nรีเซ็ตทุกวัน $rs น.",
                   "Gemini (free): $g of ~$gl used · ~${(gl - g).coerceAtLeast(0)} left · $gState\nFree backup (Cloudflare): $b of ~$bl used · ~${(bl - b).coerceAtLeast(0)} left\nLive chat: $lv calls" + (if (f > 0) " · failed $f×" else "") + "\nResets daily at $rs")
             } catch (e: Exception) { t("ดูไม่ได้ตอนนี้ — เช็กเน็ต แล้วแตะ \"ดูใหม่\"", "Can't check now — check the internet, then tap Refresh") }
-            h.post { put(v, txt) }
+            // เครดิต Claude API $100 (ทดลอง ใช้ตอนพัฒนาแอปเท่านั้น) — สรุปจากงานที่ Claude เรียก (ช่องตัวกลาง sbjapi)
+            val api = try {
+                val j = org.json.JSONObject(org.json.JSONObject(Net.get("${Proto.RELAY}/t/sbjapi_arak_q4z8m1v7k2/last", 12000)).optString("body"))
+                val at = java.text.SimpleDateFormat("d/M HH:mm", java.util.Locale.US).format(java.util.Date(j.optLong("at")))
+                "\n\n" + t("เครดิต Claude API (ทดลอง \$${j.optInt("credit", 100)}): ใช้ไป \$${"%.2f".format(j.optDouble("spent"))} · เหลือ ~\$${"%.2f".format(j.optDouble("left"))}\n${j.optInt("calls")} ครั้ง · ${"%,d".format(j.optLong("in") + j.optLong("out"))} โทเค็น · นับถึง $at · หมดอายุ 11/12 16:17\n(ใช้ตอนพัฒนาแอปเท่านั้น แอปไม่ได้ใช้เครดิตนี้)",
+                    "Claude API credit (trial \$${j.optInt("credit", 100)}): spent \$${"%.2f".format(j.optDouble("spent"))} · ~\$${"%.2f".format(j.optDouble("left"))} left\n${j.optInt("calls")} calls · ${"%,d".format(j.optLong("in") + j.optLong("out"))} tokens · as of $at · expires 11/12 16:17\n(only used while building the app)")
+            } catch (e: Exception) { "" }
+            h.post { put(v, txt + api) }
         }.start()
     }
     private fun bg(f: () -> Unit) = Thread { try { f() } catch (e: Exception) { h.post { setBusy(false); show(t("มีบางอย่างผิดพลาด", "Something went wrong"), e.message ?: "", true) } } }.start()
