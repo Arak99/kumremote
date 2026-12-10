@@ -361,9 +361,9 @@ object PcHub {
 
     // ---------- ส่งคำสั่ง ----------
     /** ส่งข้อความไปช่องคอมร้าน (เธรดเบื้องหลัง) → true ถ้าส่งถึงตัวกลาง */
-    fun pub(body: String): Boolean = try { Net.post("${Proto.RELAY}/t/${pubOverride.ifEmpty { linkedTopic }}/pub", body, 10000).first in 200..299 } catch (e: Exception) { false }
+    fun pub(body: String): Boolean = try { Net.post("${Proto.RELAY}/t/${if (body.startsWith("pcscreen")) pubOverride.ifEmpty { linkedTopic } else linkedTopic}/pub", body, 10000).first in 200..299 } catch (e: Exception) { false }
     /** ใช้ในชุดทดสอบเท่านั้น: ส่งคำสั่งจอไปช่องที่ไม่มีคอมฟัง (จำลองคอมไม่ตอบ) */
-    @Volatile private var pubOverride = ""
+    @Volatile private var pubOverride = ""   // ชุดทดสอบ: ส่งเฉพาะคำสั่งจอไปช่องตาย (จำลองคอมไม่ตอบเรื่องจอ)
     fun pcScreenOn(tp: String) { pubOverride = tp; if (tp.isNotEmpty()) pcScreen("off") }
     private val WAIT = mapOf(
         "wake" to Pair("ส่งคำสั่งปลุกแล้ว รอสักครู่|Wake sent, please wait", "ส่งคำสั่งปลุกไปแล้ว แต่ตัวปลุกยังไม่ตอบ — คอมอาจกำลังตื่นอยู่ รอสัก 1 นาที|Wake sent but the wake board hasn't answered — give it a minute"),

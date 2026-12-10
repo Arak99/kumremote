@@ -255,8 +255,8 @@ class PcUi(private val a: MainActivity) {
     private fun pendText(p: PcHub.Pend): String {
         val l = ArrayList<String>()
         p.shut?.let { l.add(if (it.re) t("🔄 คอมกำลังจะรีสตาร์ท → จะยกเลิกการรีสตาร์ท", "🔄 The PC is about to restart → this cancels it") else t("🔌 คอมกำลังจะปิด → จะยกเลิกการปิด", "🔌 The PC is about to shut down → this cancels it")) }
-        p.sd?.let { l.add(t("ตั้งไว้ให้คอม${if (it.off) "ปิด" else "หลับ"}เมื่อ${if (it.warn) "ทำงานเสร็จ" else it.text} → จะยกเลิกอันนี้", "Set to ${if (it.off) "shut down" else "sleep"} when work is done → this cancels it")) }
-        return if (l.isEmpty()) "" else t("\n\nตอนนี้มีที่ค้างอยู่:\n• ", "\n\nPending now:\n• ") + l.joinToString("\n• ")
+        p.sd?.let { l.add(t("ตั้งไว้ให้คอม${if (it.off) "ปิด" else "หลับ"}เมื่อ${if (it.warn) "ทำงานเสร็จ" else it.text} — ถ้าเลือกด้านล่าง ที่ตั้งไว้นี้จะถูกยกเลิก", "Set to ${if (it.off) "shut down" else "sleep"} when work is done — choosing below replaces it")) }
+        return if (l.isEmpty()) "" else t("\n\nที่ตั้งไว้ตอนนี้:\n• ", "\n\nAlready set:\n• ") + l.joinToString("\n• ")
     }
     private var dlg: Dialog? = null; private var dlgKind = ""
     /** หน้าต่างทางเลือก (ปุ่มเรียงลง) — ข้อความ "คอมทำอะไรอยู่" อัปเดตเองเมื่อคอมตอบ */
@@ -365,7 +365,7 @@ class PcUi(private val a: MainActivity) {
         dot?.let { if ((it.tag as? Int) != dc) { it.tag = dc; it.background = a.rounded(dc, 5) } }
         val ik = if (st == "waking") "w" else if (st == "on") "on" else "off"
         icBox?.let { if (it.tag != ik) { it.tag = ik; it.background = a.rounded(when (ik) { "on" -> Ui.onSoft; "w" -> Ui.warnSoft; else -> Ui.offSoft }, 14); icV?.color = when (ik) { "on" -> Ui.on; "w" -> Ui.warn; else -> Ui.off } } }
-        val noAns = hub.scrFailNow() || (hub.failCmd.isNotEmpty() && hub.failNow(hub.failCmd))   // คำสั่งเพิ่งไม่ตอบ → มุมขวาบอกว่าสถานะนี้เป็นของล่าสุดที่รู้ (สีแดง)
+        val noAns = hub.failCmd.isNotEmpty() && !hub.failCmd.startsWith("mus") && hub.failNow(hub.failCmd)   // คำสั่งเพิ่งไม่ตอบ → มุมขวาบอกว่าสถานะนี้เป็นของล่าสุดที่รู้ (สีแดง)
         sinceT?.setTextColor(if (noAns) Ui.danger else Ui.faint)
         if (noAns && hub.stateAt > 0) sinceT?.let { a.put(it, t("ไม่ตอบ · ล่าสุด", "No answer · last") + "\n" + hhmm(hub.stateAt)) } else
         sinceT?.let { a.put(it, if (hub.stateAt > 0) t("เช็กเมื่อ", "Checked") + "\n" + (if (hub.stale()) t("กำลังเช็ก", "checking") else hhmm(hub.stateAt)) else if (!hub.online) t("กำลัง\nเชื่อมต่อ", "Connecting") else "") }
@@ -534,8 +534,9 @@ class PcUi(private val a: MainActivity) {
         val v = hub.pcScrNow(); val back = hub.pcScr?.third == true
         // ไฮไลต์ย้ายทันทีที่กด (ไปที่ค่าที่สั่ง) + บอก "กำลังปิดจอ" · คอมไม่ตอบ = กลับไปค่าจริง · ไม่รู้สถานะ = ไม่ไฮไลต์อันไหน
         val setting = hub.scrWait == "setting"
-        val selS = if (setting) hub.scrWant else when (v) { "off" -> "off"; "on", "dim" -> "on"; else -> "" }
-        val badS = if (hub.scrFailNow()) hub.scrFailWhat else ""   // ตัวที่สั่งแล้วไม่ตอบ = แดง (ตรงกับปุ่มแดงหน้าหลัก)
+        val badS0 = if (hub.scrFailNow()) hub.scrFailWhat else ""
+        val selS = if (setting) hub.scrWant else if (badS0.isNotEmpty()) "" else when (v) { "off" -> "off"; "on", "dim" -> "on"; else -> "" }
+        val badS = badS0   // ตัวที่สั่งแล้วไม่ตอบ = แดง (ตรงกับปุ่มแดงหน้าหลัก)
         val key = selS + badS + a.store.lang + why + setting
         if (key != pScrKey) { pScrKey = key; pScrSeg?.removeAllViews(); pScrSeg?.addView(a.seg(listOf("on" to t("จอเปิด", "Screen on"), "off" to t("จอดับ", "Screen off")), selS, badS) { if (!blocked() && !setting) hub.pcScreen(it) }.apply { alpha = if (why) 0.4f else 1f }, LinearLayout.LayoutParams(-1, -2)) }
         pScrSt?.let {
