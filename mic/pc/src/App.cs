@@ -432,7 +432,7 @@ namespace SabaijaiMic
                 if (MessageBox.Show(T("ปิดโปรแกรมแล้วมือถือจะใช้เป็นไมค์ไม่ได้จนกว่าจะเปิดใหม่\nปิดเลยไหม?", "Phones can't be used as a mic until you open PhoneMic again.\nQuit now?"), Program.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) { reallyClose = true; Close(); }
             });
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(T("ถอนการติดตั้ง…", "Uninstall…"), null, (s, e) => DoUninstall());
+            menu.Items.Add(T("ถอนการติดตั้ง PhoneMic", "Uninstall PhoneMic"), null, (s, e) => DoUninstall());
             MenuColors.Style(menu);
             var old = tray.ContextMenuStrip; tray.ContextMenuStrip = menu; if (old != null) old.Dispose();
         }
@@ -653,7 +653,7 @@ namespace SabaijaiMic
             m.Items.Add(T("มีอะไรใหม่ (ประวัติเวอร์ชัน)", "What's new (version history)"), null, (s, e) => ShowChangelog());
             m.Items.Add(T("โหลดแอปมือถือ / วิธีใช้", "Phone app and help"), null, (s, e) => { try { Process.Start(Program.AppPage); } catch { } });
             m.Items.Add(new ToolStripSeparator());
-            m.Items.Add(T("ถอนการติดตั้ง…", "Uninstall…"), null, (s, e) => DoUninstall());
+            m.Items.Add(T("ถอนการติดตั้ง PhoneMic", "Uninstall PhoneMic"), null, (s, e) => DoUninstall());
             MenuColors.Style(m);
             m.Show(gearBtn, new Point(gearBtn.Width - m.PreferredSize.Width, gearBtn.Height + 4));
         }
@@ -693,7 +693,7 @@ namespace SabaijaiMic
         FlatBtn updBtn; Label updMsg; DateTime updMsgUntil;
         void CheckUpdateClick()
         {
-            updBtn.Enabled = false; updMsg.ForeColor = Theme.Soft; updMsg.Text = T("กำลังเช็ก…", "Checking…");
+            updBtn.Enabled = false; updMsg.ForeColor = Theme.Soft; updMsg.Text = T("กำลังเช็ก", "Checking");
             string v = null; var th = new Thread(() => { v = eng.CheckNow(); }); th.Start();
             while (th.IsAlive) { Application.DoEvents(); Thread.Sleep(30); }
             updBtn.Enabled = true;
@@ -817,7 +817,7 @@ namespace SabaijaiMic
             string c = eng.Code;
             codeBox.Code = c ?? "";
             if (c != null) { var left = eng.CodeExpiry - DateTime.Now; if (left.TotalSeconds < 0) left = TimeSpan.Zero; codeSub.Text = T("เปลี่ยนเองใน ", "Changes in ") + (int)left.TotalMinutes + ":" + left.Seconds.ToString("00"); }
-            else codeSub.Text = eng.CodeError ?? T("กำลังขอรหัส…", "Getting a code…");
+            else codeSub.Text = eng.CodeError ?? T("กำลังขอรหัส", "Getting a code");
             nameText.Text = T("ชื่อคอม  ", "PC name  ") + eng.S.name;
 
             string ps = Json.Serialize(eng.S.phones) + (a == null ? "" : a.PhoneId + a.Paused);
@@ -829,8 +829,8 @@ namespace SabaijaiMic
             if (!cable) SetText(micState, T("ยังไม่มีไมค์เสมือน", "No virtual mic yet"), Theme.Faint);
             else if (eng.S.normalMic == "cable") SetText(micState, T("ไมค์มือถือตลอด (ไม่สลับ)", "Phone mic always (no switching)"), Theme.Soft);
             else if (isDefault && !sending && noOtherMic) SetText(micState, T("✓ ไมค์มือถือ (คอมไม่มีไมค์ตัวอื่น)", "✓ Phone mic (no other mic on this PC)"), Theme.GreenDark);
-            else if (isDefault) SetText(micState, sending ? T("✓ ไมค์มือถือ (ตอนส่งเสียง)", "✓ Phone mic (while sending)") : T("ไมค์มือถือ — กำลังคืนไมค์ปกติ…", "Phone mic — switching back…"), Theme.GreenDark);
-            else SetText(micState, T("ปกติ: ", "Normally: ") + (normalName.Length > 26 ? normalName.Substring(0, 26) + "…" : normalName), Theme.Soft);
+            else if (isDefault) SetText(micState, sending ? T("✓ ไมค์มือถือ (ตอนส่งเสียง)", "✓ Phone mic (while sending)") : T("ไมค์มือถือ — กำลังคืนไมค์ปกติ", "Phone mic — switching back"), Theme.GreenDark);
+            else SetText(micState, T("ปกติ: ", "Normally: ") + normalName, Theme.Soft);
             micBtn.Visible = cable;
             micState.Width = micBtn.Visible ? 334 - 68 : 334; micState.Left = (micBtn.Visible ? micBtn.Left - 4 : LW - 16) - micState.Width;
             if (brPending) SetText(brState, T("ปิด " + (brNeed == "" ? "เบราว์เซอร์" : brNeed) + " แล้วแก้ให้เอง", "Close " + (brNeed == "" ? "the browser" : brNeed) + " and it's fixed"), Theme.Amber);
@@ -901,7 +901,7 @@ namespace SabaijaiMic
             MenuColors.Style(m);
             m.Show(micBtn, new Point(0, micBtn.Height));
         }
-        static string ShortMic(string m) { if (string.IsNullOrEmpty(m)) return L.T("ไมค์ตัวอื่น", "another mic"); int i = m.IndexOf(" ("); if (i > 0) m = m.Substring(0, i); return m.Length > 18 ? m.Substring(0, 18) + "…" : m; }
+        static string ShortMic(string m) { if (string.IsNullOrEmpty(m)) return L.T("ไมค์ตัวอื่น", "another mic"); int i = m.IndexOf(" ("); if (i > 0) m = m.Substring(0, i); return m; } // v2.14 ไม่ตัดชื่อเป็น "…" (ช่องข้อความย่อตัวหนังสือเอง)
         static string Trunc(string s, int n) { return s.Length > n ? s.Substring(0, n) : s; }
 
         void FillPhones()
@@ -932,7 +932,7 @@ namespace SabaijaiMic
                 more.Glyph = "more"; more.Fore = Theme.Faint;
                 more.Click += (s, e) => {
                     var m = new ContextMenuStrip();
-                    m.Items.Add(T("ลบ \"" + name + "\" ออก…", "Remove \"" + name + "\"…"), null, (s2, e2) => {
+                    m.Items.Add(T("ลบ \"" + name + "\" ออก", "Remove \"" + name + "\""), null, (s2, e2) => {
                         if (MessageBox.Show(T("ลบ \"" + name + "\" ออก?\nมือถือเครื่องนี้จะใช้เป็นไมค์ไม่ได้ จนกว่าจะกดอนุญาตใหม่", "Remove \"" + name + "\"?\nThis phone can't be used as a mic until you allow it again"), Program.AppName, MessageBoxButtons.YesNo) == DialogResult.Yes) eng.RemovePhone(id);
                     });
                     MenuColors.Style(m); m.Show(more, new Point(0, more.Height));
@@ -1032,7 +1032,7 @@ namespace SabaijaiMic
         void DoUpdate()
         {
             string ver = eng.LatestVersion, path = null;
-            RunBusy(T("กำลังโหลด…", "Downloading…"), () => { path = Installer.Download(ver); return path == null ? T("โหลดไม่สำเร็จ ลองใหม่อีกครั้ง", "Download failed — try again") : null; }, err =>
+            RunBusy(T("กำลังโหลดรุ่นใหม่ v" + ver + " — เสร็จแล้วติดตั้งให้เอง", "Downloading v" + ver + " — it installs by itself when done"), () => { path = Installer.Download(ver); return path == null ? T("โหลดไม่สำเร็จ ลองใหม่อีกครั้ง", "Download failed — try again") : null; }, err =>
             {
                 if (err != null) { MessageBox.Show(err, Program.AppName); return; }
                 reallyClose = true; eng.Stop(); player.Stop(); tray.Visible = false;
@@ -1044,7 +1044,7 @@ namespace SabaijaiMic
         void DoInstall()
         {
             bannerText.Text = T("กำลังติดตั้ง ถ้า Windows ถาม ให้กด Yes (ไม่ถึง 1 นาที)", "Installing — click Yes if Windows asks (under a minute)");
-            RunBusy(T("กำลังติดตั้ง…", "Installing…"), Installer.Install, err =>
+            RunBusy(T("กำลังติดตั้ง — ถ้า Windows ถาม ให้กด Yes", "Installing — click Yes if Windows asks"), Installer.Install, err =>
             {
                 if (err == "REBOOT")
                 {

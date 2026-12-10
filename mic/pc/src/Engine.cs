@@ -60,7 +60,7 @@ namespace SabaijaiMic
         public readonly string Dir;
         public readonly JitterBuffer Jb = new JitterBuffer();
         public volatile Session Active;
-        public volatile bool RelayOk; public volatile string RelayError = "กำลังต่อ…";
+        public volatile bool RelayOk; public volatile string RelayError = "กำลังต่อ";
         public volatile string Code, CodeError; public DateTime CodeExpiry;
         public volatile float Level;
         public Func<string, bool> AskApprove = name => false;

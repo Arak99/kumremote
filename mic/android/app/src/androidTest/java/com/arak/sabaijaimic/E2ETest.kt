@@ -413,7 +413,7 @@ class E2ETest {
         Thread.sleep(500)
         InstrumentationRegistry.getInstrumentation().runOnMainSync { r = MainActivity.current!!.cutTextsForTest(st, det) }
         log("long texts: $r"); shot("phone_21_long_texts")
-        assertTrue("ข้อความโดนตัด: $r", r.contains("statusCut=0") && r.contains("detailCut=0") && r.contains("detailShown=${det.length}/"))
+        assertTrue("ข้อความโดนตัด: $r", r.contains("updCut=0") && r.contains("statusCut=0") && r.contains("detailCut=0") && r.contains("detailShown=${det.length}/"))
     }
 
     // ภาพหน้าจอจริงของแอป (ไว้ตรวจหน้าตา) → /sdcard/Android/data/<pkg>/files/shots/

@@ -77,7 +77,7 @@ object Updater {
             // โหลดไฟล์
             val dir = File(ctx.cacheDir, "upd"); dir.mkdirs(); dir.listFiles()?.forEach { it.delete() }
             val f = File(dir, "PhoneMic.apk")
-            state = L.t("กำลังโหลด v$v…", "Downloading v$v…")
+            state = L.t("กำลังโหลดรุ่นใหม่ v$v — เสร็จแล้วติดตั้งเอง ไม่ต้องกดอะไร", "Downloading v$v — it installs by itself when done")
             try {
                 Net.http.newCall(okhttp3.Request.Builder().url(base + "PhoneMic_v$v.apk").build()).execute().use { r ->
                     if (!r.isSuccessful) throw IllegalStateException("HTTP ${r.code}")
@@ -86,7 +86,7 @@ object Updater {
                     body.byteStream().use { ins -> f.outputStream().use { out ->
                         val buf = ByteArray(64 * 1024)
                         while (true) { val n = ins.read(buf); if (n < 0) break; out.write(buf, 0, n); got += n
-                            if (total > 0) { val p = (got * 100 / total).toInt(); if (p != lastPct) { lastPct = p; state = L.t("กำลังโหลด v$v… $p%", "Downloading v$v… $p%") } } }
+                            if (total > 0) { val p = (got * 100 / total).toInt(); if (p != lastPct) { lastPct = p; state = L.t("กำลังโหลดรุ่นใหม่ v$v ($p%) — เสร็จแล้วติดตั้งเอง ไม่ต้องกดอะไร", "Downloading v$v ($p%) — it installs by itself when done") } } }
                     } }
                 }
             } catch (e: Exception) { return fail(ctx, v, L.t("โหลดไม่สำเร็จ — เน็ตหลุด?", "Download failed — no internet?"), e) }
@@ -99,7 +99,7 @@ object Updater {
             if (info == null || info.packageName != ctx.packageName || code(info) <= code(cur))
                 return fail(ctx, v, L.t("ไฟล์ที่โหลดมาไม่ถูกต้อง", "The downloaded file isn't right"), null)
             // ติดตั้ง
-            state = L.t("กำลังติดตั้ง v$v…", "Installing v$v…")
+            state = L.t("กำลังติดตั้ง v$v — แอปจะปิดไปครู่เดียว เสร็จแล้วมีแจ้งเตือนบอก", "Installing v$v — the app closes for a moment; a notification tells you when it's done")
             val pi = ctx.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
             params.setAppPackageName(ctx.packageName)

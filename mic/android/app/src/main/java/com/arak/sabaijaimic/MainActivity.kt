@@ -47,7 +47,11 @@ class MainActivity : Activity() {
         val a = statusT.layout?.getEllipsisCount(0) ?: -1
         val b = (0 until (detailT.layout?.lineCount ?: 0)).sumOf { detailT.layout.getEllipsisCount(it) }
         val shown = (detailT.layout?.let { l -> (0 until l.lineCount).sumOf { l.getLineEnd(it) - l.getLineStart(it) } } ?: 0)
-        return "statusCut=$a detailCut=$b detailShown=$shown/${det.length} statusSp=${statusT.textSize / resources.displayMetrics.scaledDensity}"
+        // แถบอัปเดต (ข้อความตอนกำลังโหลด/ติดตั้ง) ต้องเห็นครบ
+        updBox.visibility = View.VISIBLE; updT.text = L.t("กำลังติดตั้ง v2.99 — แอปจะปิดไปครู่เดียว เสร็จแล้วมีแจ้งเตือนบอก", "Installing v2.99 — the app closes for a moment; a notification tells you when it's done")
+        updT.measure(View.MeasureSpec.makeMeasureSpec(updT.width.coerceAtLeast(dp(200)), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        val u = updT.layout?.let { l -> (0 until l.lineCount).sumOf { l.getEllipsisCount(it) } } ?: -1
+        return "updCut=$u statusCut=$a detailCut=$b detailShown=$shown/${det.length} statusSp=${statusT.textSize / resources.displayMetrics.scaledDensity}"
     }
     /** ย่อตัวหนังสือให้พอดีกรอบ (Android 8+) แทนตัดเป็น "…" */
     private fun fit(v: TextView, minSp: Int, maxSp: Int, lines: Int) {
@@ -332,7 +336,7 @@ class MainActivity : Activity() {
         super.onResume(); visible = true; current = this
         if (look() != builtWith) build()   // เปลี่ยนโหมดมืดของมือถือ/ภาษา ระหว่างที่แอปอยู่เบื้องหลัง
         // v2.8: กลับมาจากหน้า "อนุญาตให้ติดตั้งแอป" → ได้สิทธิ์แล้ว อัปเดตต่อเลย
-        if (askedInstallPerm) { askedInstallPerm = false; if (Updater.canInstall(this)) { val nv = Updater.newVer; say(if (nv != null) t("✓ ตั้งแล้ว ต่อไปแอปอัปเดตตัวเอง — กำลังอัปเดตเป็น v$nv…", "✓ Done — the app now updates itself. Updating to v$nv…") else t("✓ ตั้งแล้ว — ต่อไปแอปอัปเดตตัวเอง", "✓ Done — the app now updates itself")); if (nv != null) runUpdate(now = true) } }
+        if (askedInstallPerm) { askedInstallPerm = false; if (Updater.canInstall(this)) { val nv = Updater.newVer; say(if (nv != null) t("✓ ตั้งแล้ว ต่อไปแอปอัปเดตตัวเอง — กำลังอัปเดตเป็น v$nv", "✓ Done — the app now updates itself. Updating to v$nv") else t("✓ ตั้งแล้ว — ต่อไปแอปอัปเดตตัวเอง", "✓ Done — the app now updates itself")); if (nv != null) runUpdate(now = true) } }
         tick(); nearLoop(); checkUpdate()
     }
     override fun onPause() { super.onPause(); visible = false }
@@ -362,8 +366,8 @@ class MainActivity : Activity() {
         val live = MicState.running && MicState.connected && !MicState.muted && !MicState.paused
         put(viaT, when {
             MicState.running && MicState.connected -> MicState.via.ifEmpty { "—" }
-            MicState.running && MicState.waiting -> t("รอคอม…", "Waiting…")
-            MicState.running -> t("กำลังต่อ…", "Connecting…")
+            MicState.running && MicState.waiting -> t("รอคอม", "Waiting")
+            MicState.running -> t("กำลังต่อ", "Connecting")
             pc == null -> t("เริ่มต้น", "Setup")
             else -> t("พร้อม", "Ready")
         })
@@ -463,7 +467,7 @@ class MainActivity : Activity() {
     private fun checkUpdate(manual: Boolean = false) {
         if (!manual && System.currentTimeMillis() - lastUpdCheck < 3600_000) return
         lastUpdCheck = System.currentTimeMillis()
-        if (manual) updCheckT.text = t("กำลังเช็ก…", "Checking…")
+        if (manual) updCheckT.text = t("กำลังเช็ก", "Checking")
         Thread {
             val r = Updater.run(this, now = false, fromUi = true)
             h.post {
@@ -476,7 +480,7 @@ class MainActivity : Activity() {
                         Updater.Res.LATEST -> t("✓ เป็นรุ่นล่าสุดแล้ว (v${Proto.VERSION})", "✓ You have the latest version (v${Proto.VERSION})")
                         Updater.Res.WAIT_MIC -> t("มีรุ่นใหม่ v$nv — จะอัปเดตเองตอนหยุดไมค์ หรือกดแถบด้านบน", "New version v$nv — updates when the mic stops, or tap the bar at the top")
                         Updater.Res.NEED_PERMISSION -> t("มีรุ่นใหม่ v$nv — กดแถบด้านบนเพื่ออัปเดต", "New version v$nv — tap the bar at the top")
-                        Updater.Res.INSTALLING, Updater.Res.BUSY -> t("กำลังอัปเดตเป็น v$nv…", "Updating to v$nv…")
+                        Updater.Res.INSTALLING, Updater.Res.BUSY -> t("กำลังอัปเดตเป็น v$nv", "Updating to v$nv")
                         Updater.Res.FAILED -> Updater.state
                     })
                 }
@@ -593,7 +597,7 @@ class MainActivity : Activity() {
             d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val code = e.text.toString().filter { it.isDigit() }
                 if (code.length != 6) { e.error = t("ต้องเป็นตัวเลข 6 หลัก", "Enter 6 digits"); return@setOnClickListener }
-                it.isEnabled = false; d.setTitle(t("กำลังหา…", "Looking…"))
+                it.isEnabled = false; d.setTitle(t("กำลังหา", "Looking"))
                 Thread {
                     val (p, err) = Net.lookupCode(code)
                     h.post { if (p != null) { d.dismiss(); added(p) } else { it.isEnabled = true; d.setTitle(t("พิมพ์รหัสจากจอคอม", "Type the code from the computer")); e.error = err } }
