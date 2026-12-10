@@ -52,7 +52,7 @@ class MainActivity : Activity() {
     /** ย่อตัวหนังสือให้พอดีกรอบ (Android 8+) แทนตัดเป็น "…" */
     private fun fit(v: TextView, minSp: Int, maxSp: Int, lines: Int) {
         v.maxLines = lines
-        if (Build.VERSION.SDK_INT >= 26) { v.ellipsize = null; v.setAutoSizeTextTypeUniformWithConfiguration(minSp, maxSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP); v.layoutParams = v.layoutParams }
+        if (Build.VERSION.SDK_INT >= 26) { v.ellipsize = null; v.setAutoSizeTextTypeUniformWithConfiguration(minSp, maxSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP) }
         else v.ellipsize = android.text.TextUtils.TruncateAt.END
     }
     /** v2.12: ข้อความถึงผู้ใช้ไม่โดนตัด — Android 12+ ตัด Toast เหลือ 2 บรรทัด "…" (Arak: ประโยคขาด อ่านไม่รู้เรื่อง)
