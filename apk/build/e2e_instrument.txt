@@ -2,45 +2,10 @@
 com.arak.sabaijai.E2ETest:
 com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-............
-Error in h1_liveTalkPlaysMusic(com.arak.sabaijai.E2ETest):
-java.lang.AssertionError: ต้องต่อผู้ช่วยได้ (ฟังอยู่)
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.h1_liveTalkPlaysMusic(E2ETest.kt:353)
+.............................
 
-Error in h2_livePauseMidSentence(com.arak.sabaijai.E2ETest):
-java.lang.AssertionError: ต้องได้ยินครบประโยค
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.h2_livePauseMidSentence(E2ETest.kt:378)
+Time: 720.93
 
-Error in h3_readyModeAndGreeting(com.arak.sabaijai.E2ETest):
-java.lang.AssertionError: ผู้ช่วยต้องทัก
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.h3_readyModeAndGreeting(E2ETest.kt:398)
-..............
-
-Time: 1,398.792
-There were 3 failures:
-1) h1_liveTalkPlaysMusic(com.arak.sabaijai.E2ETest)
-java.lang.AssertionError: ต้องต่อผู้ช่วยได้ (ฟังอยู่)
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.h1_liveTalkPlaysMusic(E2ETest.kt:353)
-2) h2_livePauseMidSentence(com.arak.sabaijai.E2ETest)
-java.lang.AssertionError: ต้องได้ยินครบประโยค
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.h2_livePauseMidSentence(E2ETest.kt:378)
-3) h3_readyModeAndGreeting(com.arak.sabaijai.E2ETest)
-java.lang.AssertionError: ผู้ช่วยต้องทัก
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.h3_readyModeAndGreeting(E2ETest.kt:398)
-
-FAILURES!!!
-Tests run: 34,  Failures: 3
+OK (34 tests)
 
 

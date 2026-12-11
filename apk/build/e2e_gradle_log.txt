@@ -18,15 +18,15 @@ Daemon will be stopped at the end of the build
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
-> Task :app:processDebugManifestForPackage
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets
-> Task :app:processDebugResources
+> Task :app:processDebugManifestForPackage
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugStartupProfile
 > Task :app:mergeLibDexDebug
 > Task :app:mergeDebugJniLibFolders
+> Task :app:processDebugResources
 > Task :app:mergeDebugNativeLibs
 
 > Task :app:stripDebugDebugSymbols
@@ -77,28 +77,28 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemusic:processDebugResources
 > Task :app:desugarDebugFileDependencies
 > Task :fakemusic:compileDebugKotlin
-> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:javaPreCompileDebug
-> Task :fakemusic:mergeDebugShaders
 > Task :fakemusic:compileDebugJavaWithJavac NO-SOURCE
+> Task :fakemusic:mergeDebugShaders
 > Task :fakemusic:compileDebugShaders NO-SOURCE
 > Task :fakemusic:generateDebugAssets UP-TO-DATE
 > Task :fakemusic:mergeDebugAssets
 > Task :fakemusic:compressDebugAssets
-> Task :fakemusic:desugarDebugFileDependencies
 > Task :app:mergeExtDexDebug
+> Task :fakemusic:desugarDebugFileDependencies
 > Task :fakemusic:dexBuilderDebug
 > Task :fakemusic:mergeDebugGlobalSynthetics
 > Task :fakemusic:processDebugJavaRes
 > Task :fakemusic:checkDebugDuplicateClasses
 > Task :fakemusic:mergeDebugStartupProfile
 > Task :fakemusic:mergeDebugJavaResource
+> Task :fakemusic:mergeExtDexDebug
 > Task :fakemusic:mergeLibDexDebug
 > Task :fakemusic:mergeDebugJniLibFolders
-> Task :fakemusic:mergeProjectDexDebug
 > Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
-> Task :fakemusic:mergeExtDexDebug
+> Task :fakemusic:mergeProjectDexDebug
+> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:validateSigningDebug
 > Task :fakemusic:writeDebugAppMetadata
 > Task :fakemusic:writeDebugSigningConfigVersions
@@ -138,8 +138,8 @@ Note: /home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/ar
 Note: Recompile with -Xlint:deprecation for details.
 
 > Task :app:dexBuilderDebug
-> Task :app:processDebugJavaRes
 > Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
 > Task :app:bundleDebugClassesToCompileJar
 > Task :app:mergeProjectDexDebug
 > Task :app:mergeDebugJavaResource
@@ -156,7 +156,7 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796962682281.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796964693604.json
 
-BUILD SUCCESSFUL in 1m 12s
+BUILD SUCCESSFUL in 1m 10s
 101 actionable tasks: 101 executed
