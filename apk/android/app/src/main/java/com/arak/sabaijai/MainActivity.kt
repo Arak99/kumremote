@@ -34,6 +34,7 @@ import java.util.Locale
 
 class MainActivity : Activity() {
     companion object {
+        @Volatile var noAutoWake = false   // ชุดทดสอบปิดไว้ (ไม่ให้โหลด/ขออนุญาตแทรกกลางเทส)
         /** ใช้ในชุดทดสอบเท่านั้น */
         @Volatile var current: MainActivity? = null
         const val APP = "Sabaijai"
@@ -579,6 +580,7 @@ class MainActivity : Activity() {
         if (PlayerService.player != null) Music.with(this) { }   // v2.59 ต่อตัวคุมเพลงใหม่ทุกครั้งที่เปิดแอป (เพลงยังเล่นอยู่)
         pc.start()
         VoiceService.ui = { voiceChanged() }; voiceChanged()
+        autoWake()
         checkUpdate()
         if (store.claudeOn && ClaudeUsage.loggedIn() && System.currentTimeMillis() - store.claudeTry > 4 * 60_000L) bg { ClaudeUsage.update(this); ClaudeUsage.schedule(this); h.post { paintClaude() } }
         if (waitInstallPerm) { waitInstallPerm = false; apkReady?.let { install(it) } }
@@ -659,6 +661,16 @@ class MainActivity : Activity() {
         }
         store.wake = true; store.wakeEver = true; VoiceService.sync(this); batteryOnce(); rebuild()
         show(t("พูด “สบายใจ” ได้เลย ✓", "Just say “Sabaijai” ✓"), t("พูดคำสั่งต่อท้ายได้เลย เช่น “สบายใจ ให้คอมหลับ” · โทรศัพท์/แอปอื่นใช้ไมค์ = สบายใจหลบให้เอง", "Add the command right after, e.g. “Sabaijai, put the PC to sleep” · calls and other apps using the mic always come first"))
+    }
+    /** v2.65 Arak: "ทำไมยังต้องแตะไมค์" → ยังไม่เคยเปิดเรียก "สบายใจ" = โหลดตัวฟังเองแล้วเปิดเอง (ไม่ต้องแตะการ์ด) · ครั้งเดียวต่อการเปิดแอป */
+    private var autoWakeTried = false
+    private fun autoWake() {
+        if (noAutoWake || autoWakeTried || store.wakeEver || wakeDl) return
+        autoWakeTried = true
+        val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        Diag.log(this, "wake auto: ready=${Wake.ready(this)} on=${store.wake} mic=$mic")
+        if (Wake.ready(this)) { setWake(true); return }
+        wakeDownload()   // โหลดเงียบๆ การ์ดหน้าหลักโชว์ความคืบหน้า เสร็จแล้วเปิดเอง (ขออนุญาตไมค์ตอนนั้นถ้ายังไม่ได้ให้)
     }
     private fun wakeDownload() {
         wakeDl = true; wakeSubT?.let { put(it, wakeSub()) }
