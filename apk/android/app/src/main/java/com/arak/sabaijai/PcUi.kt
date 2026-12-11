@@ -705,12 +705,12 @@ class PcUi(private val a: MainActivity) {
             }.setNeutralButton(t("วาดเอง / จากรูป ›", "Draw / from photo ›")) { _, _ -> a.openWebPanel("char") }
             .setNegativeButton(t("ปิด", "Close"), null).show()
     }
-    private var bdSet: View? = null; var bdSet2: View? = null
+    private var bdSet: View? = null; var bdSet2: List<View> = emptyList()
     fun paintBoardNow() = paintBoardCard()
     private fun paintBoardCard() {
         val t0 = bdT ?: return
         val down = a.store.topic.isNotEmpty() && (hub.boardDown || hub.state == "noboard")
-        for (v in listOf(bdSet, bdSet2)) v?.let { val al = if (down) 0.4f else 1f; if (it.alpha != al) it.alpha = al }   // ตัวปลุกไม่ตอบ = ตั้งค่าบอร์ดจาง (ส่งไปตอนนี้บอร์ดไม่ได้รับ)
+        for (v in listOf(bdSet) + bdSet2) v?.let { val al = if (down) 0.4f else 1f; if (it.alpha != al) it.alpha = al }   // ตัวปลุกไม่ตอบ = ตั้งค่าบอร์ดจาง (ส่งไปตอนนี้บอร์ดไม่ได้รับ)
         if (!t0.isAttachedToWindow && t0.text.isNotEmpty()) return
         val k = when { a.store.topic.isEmpty() -> "none"; hub.boardDown || hub.state == "noboard" -> "down"; hub.stateAt == 0L || hub.state == "unknown" -> "check"; else -> "on" }
         a.put(t0, when (k) { "none" -> t("ยังไม่ได้เชื่อม", "Not linked"); "down" -> t("ไม่ตอบ", "Not answering"); "check" -> t("กำลังเช็ก", "Checking"); else -> t("ออนไลน์", "Online") })

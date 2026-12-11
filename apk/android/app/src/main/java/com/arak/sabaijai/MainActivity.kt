@@ -380,7 +380,7 @@ class MainActivity : Activity() {
         add(l, item("send", t("ส่งตัวเลขไปบอร์ด", "Send the numbers to the board"), t("โชว์บนจอที่ร้าน", "Shows on the shop screen"), tog(store.claudeOn, t("ส่งตัวเลข Claude ไปที่บอร์ด", "Send Claude usage to the board")) { setClaude(it) }))
         add(l, item("show", t("โชว์ตัวเลขบนบอร์ดตอนนี้", "Show the numbers on the board now"), t("บอร์ดสลับไปหน้าตัวเลข Claude ทันที (ปัดขวาที่บอร์ด = กลับ)", "The board switches to the Claude page now (swipe right on it to go back)"), trailT(t("โชว์เลย", "Show"))) { boardClaudePage() })
         add(l, item("palette", t("สีบนบอร์ด", "Board colors"), clThemeNames()[(store.clTheme - 1).coerceIn(0, 3)], chev()) { clThemeDialog() })
-        root.addView(l); pc.bdSet2 = l; pc.paintBoardNow()   // v2.62 ตัวปลุกไม่ตอบ = ส่วนนี้จางด้วย (เหมือนจอบอร์ด)
+        root.addView(l); pc.bdSet2 = (l.childCount - 5 until l.childCount step 2).map { l.getChildAt(it) }; pc.paintBoardNow()   // 3 แถวที่ส่งไปบอร์ด (ไม่รวมบัญชี)   // v2.62 ตัวปลุกไม่ตอบ = ส่วนนี้จางด้วย (เหมือนจอบอร์ด)
         paintClaude()
     }
 
