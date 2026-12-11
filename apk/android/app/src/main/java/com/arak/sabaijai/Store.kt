@@ -58,6 +58,8 @@ class Store(ctx: Context) {
     // v2.63 เลิกให้เลือก (Arak: "ทำไมต้องมี 2 แบบ") — แตะไมค์ = คุยกับผู้ช่วยเสมอ คุยไม่ได้ค่อยสลับแบบสั้นเอง
     val simpleMic: Boolean get() = false
     /** เคยเปิดเรียก "สบายใจ" แล้ว → ไม่ต้องโชว์การ์ดชวนเปิดที่หน้าหลักอีก */
+    /** v2.64 ที่ที่ถามอากาศล่าสุด (ชื่อภาษาอังกฤษ) — ถามครั้งหน้าไม่ต้องบอกซ้ำ */
+    var weatherPlace: String get() = s("weatherPlace", ""); set(v) = put("weatherPlace", v)
     var wakeEver: Boolean get() = b("wakeEver", false); set(v) = pb("wakeEver", v)
     /** บริการเบื้องหลังต้องเปิดไหม (เรียกชื่อ / ปุ่มหูฟัง / ทักเมื่อขึ้นรถ อย่างใดอย่างหนึ่งเปิดอยู่) */
     val ready: Boolean get() = (wake && Wake.ready(c)) || buttons || greet

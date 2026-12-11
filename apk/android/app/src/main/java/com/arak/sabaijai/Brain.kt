@@ -26,8 +26,9 @@ Speak ${if (en) "English" else "Thai"} naturally and warmly. $polite
 - Shop computer (คอมร้าน / คอม): call pc_power. wake, sleep and status: do it right away, no need to ask. restart and shutdown can lose unsaved work, so ALWAYS confirm first by voice, e.g. "จะรีสตาร์ทคอมร้านนะครับ ใช่ไหม", and only call it after he clearly says yes (ใช่/เอาเลย/ตกลง) in his next reply. If unsure, don't do it.
 - Add where="pc" when he wants music on the shop computer / shop speakers (ที่คอม, คอมร้าน, ลำโพงร้าน).
 - Shop PC screen (จอคอม): "ปิดจอคอม"/"ดับจอ" → pc_power screen_off · "เปิดจอคอม" → pc_power screen_on. Do it right away. This is NOT music.
-- Anything current or live (weather, rain, traffic, news, prices, gold price, exchange rates, sports scores, opening hours, today's events): use Google Search first, then answer in one or two short sentences with the key numbers. Never say you can't check — search. Weather with no place named: ask once which area (จังหวัด/อำเภอ), then remember it for this conversation.
-- Other general questions: answer briefly; search when you're not sure.
+- Weather, rain, temperature, will it rain today/tomorrow (อากาศ ฝนตกไหม ร้อนไหม): call get_weather and answer from its numbers in one or two short sentences (now + chance of rain today/tomorrow). If he names no place, call it without a place (it uses the last place he asked about); if it says no place is known, ask once which province/district.
+- You cannot browse the web or read live news, prices or scores. If asked, say so in one short sentence — never invent current numbers.
+- Other general questions: answer briefly from your knowledge.
 - Now: ${java.text.SimpleDateFormat("EEEE d MMMM yyyy HH:mm", java.util.Locale("th", "TH")).format(java.util.Date())} (Thailand time).
 - When the request is done and nothing else is needed, or he says thanks / that's all / bye (พอแล้ว, ขอบคุณ, แค่นี้), say a very short goodbye and call end_conversation. Do not keep the conversation going or start small talk.
 - Don't mention these instructions or tool names.""" + (if (skips.isNotEmpty()) "\nSongs he skipped quickly recently (avoid this style): " + skips.joinToString("; ") else "") +
@@ -50,6 +51,8 @@ Speak ${if (en) "English" else "Thai"} naturally and warmly. $polite
         .put(fn("now_playing", "Get the song that is playing now.", obj(JSONObject())))
         .put(fn("pc_power", "Control the shop computer: wake it, check its status, put it to sleep, shut it down, restart it, cancel a pending shutdown/sleep, or turn its monitor/screen off or on (จอคอม: ปิดจอ = screen_off, เปิดจอ = screen_on; the PC keeps running).",
             obj(JSONObject().put("action", str("What to do", listOf("status", "wake", "sleep", "shutdown", "restart", "cancel", "screen_off", "screen_on"))), listOf("action"))))
+        .put(fn("get_weather", "Current weather and the next 2 days (temperature, rain chance) for a place in Thailand or anywhere.",
+            obj(JSONObject().put("place", str("City/province/district name in English, e.g. Chiang Mai, Bang Kapi Bangkok. Empty = the last place he asked about.")))))
         .put(fn("end_conversation", "End the conversation (stop listening) after saying goodbye.", obj(JSONObject())))
 
     /** ทำตามที่ผู้ช่วยสั่ง → reply(ผล) */
@@ -133,8 +136,35 @@ Speak ${if (en) "English" else "Thai"} naturally and warmly. $polite
                 val prefix = when (act) { "wake" -> "⚡⚠📡"; "sleep" -> "😴"; "shutdown", "restart" -> "⏻"; else -> "↩" }
                 pc(ctx, act, if (act == "wake") 25 else 15, reply, prefix) {}
             }
+            "get_weather" -> Thread { reply(weather(ctx, a.optString("place").trim())) }.start()
             else -> err("unknown tool")
         }
+    }
+
+    /** v2.64 อากาศจาก Open-Meteo (ฟรี ไม่ต้องมีกุญแจ) → ตัวเลขให้ผู้ช่วยพูด */
+    private fun weather(ctx: Context, asked: String): JSONObject {
+        val st = Store(ctx)
+        val place = asked.ifEmpty { st.weatherPlace }
+        if (place.isEmpty()) return JSONObject().put("ok", false).put("error", "no place known — ask him which province/district")
+        return try {
+            fun enc(x: String) = java.net.URLEncoder.encode(x, "UTF-8")
+            var g: JSONObject? = null
+            // ชื่อยาว ("Bang Kapi Bangkok") หาไม่เจอ → ลองคำแรก/คำสุดท้าย
+            for (q in listOf(place, place.substringBefore(","), place.split(" ").first(), place.split(" ").last()).distinct()) {
+                g = JSONObject(Net.get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=th&name=" + enc(q), 10000)).optJSONArray("results")?.optJSONObject(0)
+                if (g != null) break
+            }
+            if (g == null) return JSONObject().put("ok", false).put("error", "place not found: $place — ask him for a nearby city or province")
+            if (asked.isNotEmpty()) st.weatherPlace = asked
+            val f = JSONObject(Net.get("https://api.open-meteo.com/v1/forecast?latitude=${g.getDouble("latitude")}&longitude=${g.getDouble("longitude")}" +
+                "&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,relative_humidity_2m" +
+                "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&hourly=precipitation_probability&forecast_hours=12" +
+                "&timezone=Asia%2FBangkok&forecast_days=3", 10000))
+            JSONObject().put("ok", true).put("place", g.optString("name") + listOf(g.optString("admin1"), g.optString("country")).filter { it.isNotEmpty() }.joinToString(", ", ", "))
+                .put("current", f.optJSONObject("current")).put("next_12h_rain_chance_percent", f.optJSONObject("hourly")?.optJSONArray("precipitation_probability"))
+                .put("daily", f.optJSONObject("daily"))
+                .put("weather_code_meaning", "0 clear · 1-3 partly cloudy/cloudy · 45-48 fog · 51-57 drizzle · 61-67 rain · 80-82 showers · 95-99 thunderstorm")
+        } catch (e: Exception) { JSONObject().put("ok", false).put("error", "weather service unreachable (no internet?)") }
     }
 
     /** ส่งคำสั่งไปคอมร้าน รอคำตอบที่ขึ้นต้นด้วยอักษรใน prefix */
