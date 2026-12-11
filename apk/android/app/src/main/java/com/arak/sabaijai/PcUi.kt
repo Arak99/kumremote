@@ -304,7 +304,7 @@ class PcUi(private val a: MainActivity) {
     }
     private fun offDialog() = choose("off", t("ปิดคอม", "Shut down"), {
         val b = hub.busyNow(t)
-        bdWarn(t("ปิด", "shut down")) + b.second + pendText(hub.pendNow()) + t("\n\nปิดคอม = โปรแกรมที่เปิดอยู่ถูกปิดหมด งานที่ไม่ได้เซฟจะหาย\n⚠️ เปิดเครื่องครั้งหน้าอาจค้างตอนบูต (เรื่อง RAM) — ถ้าแค่ไม่อยู่ร้าน ใช้ 😴 หลับ ดีกว่า", "\n\nShutting down closes every program; unsaved work is lost\n⚠️ The next start-up may hang at boot (RAM issue) — if you're just away, 😴 Sleep is better")
+        bdWarn(t("ปิด", "shut down")) + b.second + pendText(hub.pendNow()) + t("\n\nปิดคอม = โปรแกรมที่เปิดอยู่ถูกปิดหมด งานที่ไม่ได้เซฟจะหาย\nเปิดเครื่องครั้งหน้าอาจค้างตอนเปิด ถ้าแค่ไม่อยู่ร้าน ให้คอมหลับดีกว่า", "\n\nShutting down closes every program; unsaved work is lost.\nThe next start-up may hang. If you're just away, putting the PC to sleep is better.")
     }) {
         val b = hub.busyNow(t)
         val now = Triple(t("🔌 ปิดคอมเลยตอนนี้", "🔌 Shut down now") + (if (b.first) t("\n(งานที่คอมทำอยู่จะหยุด)", "\n(the running work will stop)") else "") + t("\nมีเวลา 15 วินาทีให้กดยกเลิก", "\nyou have 15 seconds to cancel"), !b.first) { hub.send("shutdown") }

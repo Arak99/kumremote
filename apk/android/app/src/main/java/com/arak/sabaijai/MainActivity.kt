@@ -809,7 +809,7 @@ class MainActivity : Activity() {
             if (!l.start()) { lsn = null; wantListen = false; listening = false; pauseOthers(false); show(t("เปิดไมค์ไม่ได้", "Couldn't open the mic"), t("แอปอื่นอาจใช้ไมค์อยู่ (เช่น PhoneMic หรือโทรศัพท์) — ปิดแอปนั้นแล้วลองใหม่", "Another app may be using the mic — close it and try again"), true); Diag.log(this, "mic open failed") }
         }
         if (fallbackWhy.isNotEmpty()) show(t("ฟังอยู่ (แบบสั่งสั้นๆ) — พูดได้เลย", "Listening (quick command) — go ahead"), t("คุยสดใช้ไม่ได้ตอนนี้: $fallbackWhy — คำตอบจะขึ้นเป็นตัวหนังสือและอ่านด้วยเสียงของมือถือ", "Live chat is unavailable: $fallbackWhy — answers show as text and are read by the phone's voice"))
-        else show(t("กำลังฟัง — พูดได้เลย", "Listening — go ahead"), t("รอได้ 10 วินาที · พูดจบแล้วเงียบ 2 วิ = จบเอง · แตะไมค์ = ส่งเลย", "Waits 10 s · ends after 2 s of silence · tap the mic to send now"))
+        else show(t("กำลังฟัง — พูดได้เลย", "Listening — go ahead"), t("รอได้ 10 วินาที · พูดจบแล้วเงียบ 2 วินาที = จบเอง · แตะไมค์ = ส่งเลย", "Waits 10 s · ends after 2 s of silence · tap the mic to send now"))
         if (hadMusic && Mic.testPcm == null) h.postDelayed(begin, 350) else begin.run()
     }
     private fun stopListening() { lsn?.cancel(); lsn = null; wantListen = false; listening = false; pauseOthers(false); idleText(); paint() }
