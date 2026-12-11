@@ -1,4 +1,4 @@
-fake pc listening sbje2e_48701575020x since 1
+fake pc listening sbje2e_48712052429x since 1
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
@@ -12,12 +12,22 @@ got music play คิดถึง → 🎵 RUBY_PC เปิดเพลง: ค
 got music next → 🎵 RUBY_PC เพลง: next ✓
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
 got shutdown → ⏻ RUBY_PC กำลังปิดเครื่อง (อีก 15 วินาที) - แตะแถบในแอปเพื่อยกเลิก
 got cancel → ↩️ RUBY_PC ยกเลิกแล้ว: การปิดเครื่อง — คอมเปิดอยู่ตามปกติ
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
@@ -28,23 +38,21 @@ got sleep → 😴 RUBY_PC กำลัง Sleep (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
-got pcshot → 📸 tmxiejvp9 2
+got pcshot → 📸 tmxihwq4d 2
 got music next → 🎵 RUBY_PC เพลง: next ✓
 got bright 60 → 💡 จอตัวปลุก: 60% · หรี่เอง: เปิด
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got sleep → 😴 RUBY_PC กำลัง Sleep (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got pcscreen on → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen on → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got pcscreen off → 🌑 จอคอมดับแล้ว (ทดสอบ)
 got pcscreen on → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
