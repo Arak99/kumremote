@@ -1153,12 +1153,17 @@ class MainActivity : Activity() {
         if (dlPct in 0..99) return
         apkReady?.let { if (it.exists()) { install(it); return } }
         dlPct = 0; refreshVer()
-        val f = File(File(cacheDir, "update"), "Sabaijai_v$v.apk")
         bg {
-            val ok = try { Net.download("${Proto.PAGE}Sabaijai_v$v.apk", f) { p -> h.post { dlPct = p; refreshVer() } }; true } catch (e: Exception) { false }
+            // v2.62 เช็กเลขรุ่นล่าสุดใหม่ทุกครั้งก่อนโหลด (เดิมใช้เลขที่จำไว้ → ไฟล์รุ่นเก่าถูกแทนแล้ว โหลดไม่ได้)
+            val lv = try { Net.latest() } catch (_: Exception) { null }
+            val use = if (lv != null && Proto.newer(lv, Proto.VERSION)) lv else v
+            if (use != v) h.post { newVer = use }
+            val f = File(File(cacheDir, "update"), "Sabaijai_v$use.apk")
+            val ok = try { Net.download("${Proto.PAGE}Sabaijai_v$use.apk", f) { p -> h.post { dlPct = p; refreshVer() } }; true } catch (e: Exception) { false }
             h.post {
                 dlPct = -1; refreshVer()
-                if (!ok) { Toast.makeText(this, t("โหลดไม่สำเร็จ — เช็กเน็ตแล้วแตะอีกครั้ง", "Download failed — check the internet and tap again"), Toast.LENGTH_LONG).show(); return@post }
+                if (!ok) { open(Proto.PAGE + "Sabaijai_v$use.apk") }   // โหลดในแอปไม่ได้ → ให้เบราว์เซอร์โหลดแทน
+                if (!ok) { Toast.makeText(this, t("โหลดในแอปไม่ได้ — เปิดเบราว์เซอร์ให้โหลดแทน แล้วแตะไฟล์ที่โหลดเพื่อติดตั้ง", "Couldn't download in the app — opening the browser to download it; tap the file to install"), Toast.LENGTH_LONG).show(); return@post }
                 apkReady = f; install(f)
             }
         }
