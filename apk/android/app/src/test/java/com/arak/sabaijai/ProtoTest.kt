@@ -20,6 +20,12 @@ class ProtoTest {
         eq("เพลงนี้ชื่ออะไร", "whatsong"); eq("นี่เพลงอะไรครับ", "whatsong"); eq("เริ่มเพลงใหม่", "restart"); eq("ย้อนไปต้นเพลง", "restart")
         eq("เบาลง", "quieter"); eq("เสียงเบาลงหน่อยครับ", "quieter"); eq("ลดเสียง", "quieter")
     }
+    @Test fun screen() {   // v2.64 "เปิดจอคอม" เคยกลายเป็นเปิดเพลงชื่อ "จอ"
+        eq("ปิดจอคอม", "scr_off", where = "pc"); eq("สบายใจ ปิดจอคอมหน่อยครับ", "scr_off", where = "pc"); eq("ดับจอ", "scr_off", where = "pc")
+        eq("เปิดจอคอม", "scr_on", where = "pc"); eq("เปิดจอคอมร้านให้หน่อย", "scr_on", where = "pc"); eq("เปิดหน้าจอ", "scr_on", where = "pc")
+        eq("turn the screen off", "scr_off", where = "pc"); eq("screen on", "scr_on", where = "pc")
+        eq("เปิดเพลงจอห์น เลเจนด์", "play", "จอห์น เลเจนด์")
+    }
     @Test fun play() {
         eq("เปิดเพลงคิดถึง bodyslam", "play", "คิดถึง bodyslam")
         eq("เปิดเพลง คิดถึง bodyslam หน่อยครับ", "play", "คิดถึง bodyslam")

@@ -938,6 +938,13 @@ class MainActivity : Activity() {
                 show(if (c.what == "answer") t("สบายใจตอบ", "Sabaijai says") else t("ไม่แน่ใจว่าให้ทำอะไร", "Not sure what you want"), s + if (why.isEmpty()) "" else "\n" + t("(ตอบเป็นตัวหนังสือ เพราะ $why)", "(text answer because $why)"), c.what == "none")
             }
             "play" -> if (where == "pc") pcDo(c, said) else phonePlay(c.q, said)
+            // v2.64 เปิด/ปิดจอคอมด้วยเสียง/พิมพ์ — ใช้ทางเดียวกับปุ่ม "ปิดจอคอม" (ปุ่มเปลี่ยนสถานะตาม · คอมไม่ตอบ = แดง)
+            "scr_on", "scr_off" -> {
+                if (store.topic.isEmpty()) { show(t("ยังไม่ได้เชื่อมคอมร้าน", "Shop PC not linked"), t("ดูวิธีเชื่อมที่ ตั้งค่า › คอมร้าน", "See Settings › Shop PC to link it"), true); return }
+                val on = c.what == "scr_on"
+                PcHub.pcScreen(if (on) "on" else "off")
+                show(if (on) t("กำลังเปิดจอคอม", "Turning the PC screen on") else t("กำลังปิดจอคอม", "Turning the PC screen off"), said + t("ปุ่มจอคอมด้านบนจะเปลี่ยนเมื่อคอมตอบ", "The screen button above changes when the PC answers"))
+            }
             else -> if (where == "pc") pcDo(c, said) else phoneCtl(c.what, spoken, said)
         }
     }

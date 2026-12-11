@@ -5,7 +5,7 @@ package com.arak.sabaijai
 data class Cmd(val what: String, val q: String = "", val where: String = "", val say: String = "")
 
 object Proto {
-    const val VERSION = "2.63"
+    const val VERSION = "2.64"
     const val RELAY = "https://sabaijai.arak-tattoo.workers.dev"
     const val PAGE = "https://arak99.github.io/kumremote/apk/"
     const val YTM = "com.google.android.apps.youtube.music"
@@ -24,6 +24,8 @@ object Proto {
     private val PHONE = Regex("(ที่|บน|ใน|ทาง)\\s*มือถือ|\\bon (the|my )?phone\\b", RegexOption.IGNORE_CASE)
     private val POLITE = Regex("(ครับผม|ครับ|คับ|ค่ะ|คะ|จ้า|จ้ะ|นะ|ให้หน่อย|หน่อย|ด้วย|เลย|please|for me)", RegexOption.IGNORE_CASE)
     private val POLITE_END = Regex("(\\s*(ครับผม|ครับ|คับ|ค่ะ|คะ|จ้า|จ้ะ|นะ|ให้หน่อย|หน่อย|ด้วย|เลย|please|for me))+\\s*$", RegexOption.IGNORE_CASE)
+    /** เปิด/ปิด/ดับจอ(คอม) · turn the screen on/off */
+    private val SCREEN = Regex("^(?:ช่วย\\s*|ขอ\\s*)?(เปิด|ปิด|ดับ)\\s*(?:หน้า)?จอ(?:\\s*(?:คอม(?:พิวเตอร์)?(?:\\s*ร้าน)?|ที่ร้าน))?\\s*(?:ให้\\s*)?$|^(?:turn\\s+(?:the\\s+)?(?:pc\\s+)?screen\\s+(on|off)|(?:pc\\s+)?screen\\s+(on|off))$", RegexOption.IGNORE_CASE)
     private val CTL = linkedMapOf(
         "pause" to Regex("^(หยุด|พัก|ปิด|stop|pause)(เพลง|ก่อน|ไว้|music|themusic|it)?$"),
         "resume" to Regex("^(เล่นต่อ|เปิดต่อ|ต่อเพลง|เล่นเพลงต่อ|เปิดเพลงต่อ|เปิดเพลง|เล่นเพลง|resume|continue|play|playmusic|resumemusic)$"),
@@ -50,6 +52,11 @@ object Proto {
     fun local(raw: String): Cmd? {
         var s = dropName(raw)   // เรียกชื่อนำหน้า
         if (s.isEmpty()) return null
+        // v2.64 เปิด/ปิดจอคอม — ต้องจับก่อนเรื่องเพลง ("เปิดจอคอม" เคยกลายเป็นเปิดเพลงชื่อ "จอ")
+        SCREEN.find(s.replace(POLITE_END, "").trim())?.let { m ->
+            val off = m.groupValues[1].let { it == "ปิด" || it == "ดับ" } || (m.groupValues[2] + m.groupValues[3]).equals("off", true)
+            return Cmd(if (off) "scr_off" else "scr_on", where = "pc")
+        }
         val where = when { PC.containsMatchIn(s) -> "pc"; PHONE.containsMatchIn(s) -> "phone"; else -> "" }
         s = s.replace(PC, " ").replace(PHONE, " ")
         val compact = s.replace(POLITE, "").replace(Regex("[\\s.,!?ๆ]+"), "").lowercase()

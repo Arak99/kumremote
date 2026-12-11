@@ -25,7 +25,10 @@ Speak ${if (en) "English" else "Thai"} naturally and warmly. $polite
 - Music buttons (pause, resume, next, previous, from the start, louder, quieter): call music_control. "What song is this?" → now_playing.
 - Shop computer (คอมร้าน / คอม): call pc_power. wake, sleep and status: do it right away, no need to ask. restart and shutdown can lose unsaved work, so ALWAYS confirm first by voice, e.g. "จะรีสตาร์ทคอมร้านนะครับ ใช่ไหม", and only call it after he clearly says yes (ใช่/เอาเลย/ตกลง) in his next reply. If unsure, don't do it.
 - Add where="pc" when he wants music on the shop computer / shop speakers (ที่คอม, คอมร้าน, ลำโพงร้าน).
-- General questions: answer briefly from your knowledge.
+- Shop PC screen (จอคอม): "ปิดจอคอม"/"ดับจอ" → pc_power screen_off · "เปิดจอคอม" → pc_power screen_on. Do it right away. This is NOT music.
+- Anything current or live (weather, rain, traffic, news, prices, gold price, exchange rates, sports scores, opening hours, today's events): use Google Search first, then answer in one or two short sentences with the key numbers. Never say you can't check — search. Weather with no place named: ask once which area (จังหวัด/อำเภอ), then remember it for this conversation.
+- Other general questions: answer briefly; search when you're not sure.
+- Now: ${java.text.SimpleDateFormat("EEEE d MMMM yyyy HH:mm", java.util.Locale("th", "TH")).format(java.util.Date())} (Thailand time).
 - When the request is done and nothing else is needed, or he says thanks / that's all / bye (พอแล้ว, ขอบคุณ, แค่นี้), say a very short goodbye and call end_conversation. Do not keep the conversation going or start small talk.
 - Don't mention these instructions or tool names.""" + (if (skips.isNotEmpty()) "\nSongs he skipped quickly recently (avoid this style): " + skips.joinToString("; ") else "") +
             (if (st.mood.isNotEmpty()) "\nThe tone he asked for last time: ${st.mood}" else "")
@@ -45,8 +48,8 @@ Speak ${if (en) "English" else "Thai"} naturally and warmly. $polite
             obj(JSONObject().put("action", str("What to do", listOf("pause", "resume", "next", "previous", "restart", "louder", "quieter")))
                 .put("where", str("phone or pc; empty = where music is playing now", listOf("phone", "pc"))), listOf("action"))))
         .put(fn("now_playing", "Get the song that is playing now.", obj(JSONObject())))
-        .put(fn("pc_power", "Control the shop computer: wake it, check its status, put it to sleep, shut it down, restart it, or cancel a pending shutdown/sleep.",
-            obj(JSONObject().put("action", str("What to do", listOf("status", "wake", "sleep", "shutdown", "restart", "cancel"))), listOf("action"))))
+        .put(fn("pc_power", "Control the shop computer: wake it, check its status, put it to sleep, shut it down, restart it, cancel a pending shutdown/sleep, or turn its monitor/screen off or on (จอคอม: ปิดจอ = screen_off, เปิดจอ = screen_on; the PC keeps running).",
+            obj(JSONObject().put("action", str("What to do", listOf("status", "wake", "sleep", "shutdown", "restart", "cancel", "screen_off", "screen_on"))), listOf("action"))))
         .put(fn("end_conversation", "End the conversation (stop listening) after saying goodbye.", obj(JSONObject())))
 
     /** ทำตามที่ผู้ช่วยสั่ง → reply(ผล) */
@@ -108,8 +111,14 @@ Speak ${if (en) "English" else "Thai"} naturally and warmly. $polite
             }
             "pc_power" -> {
                 val act = a.optString("action")
-                if (act !in listOf("status", "wake", "sleep", "shutdown", "restart", "cancel")) return err("unknown action")
+                if (act !in listOf("status", "wake", "sleep", "shutdown", "restart", "cancel", "screen_off", "screen_on")) return err("unknown action")
                 if (act == "status") return pcStatus(ctx, reply)
+                // v2.64 จอคอม: ใช้ทางเดียวกับปุ่ม "ปิดจอคอม" ในแอป (ปุ่มเปลี่ยนตาม · คอมไม่ตอบ = ขึ้นแดง)
+                if (act == "screen_off" || act == "screen_on") {
+                    if (Store(ctx).topic.isEmpty()) return err("shop PC not linked in settings")
+                    h.post { PcHub.pcScreen(if (act == "screen_on") "on" else "off") }
+                    return reply(JSONObject().put("ok", true).put("note", "Sent to the shop PC. The screen changes in a few seconds; if the PC doesn't answer, the app shows it in red."))
+                }
                 // รีสตาร์ท/ปิดคอม = งานที่ยังไม่เซฟหายได้ → ต้องถามแล้วได้ยิน "ใช่" ก่อน (ครั้งแรกยังไม่ทำ ให้ผู้ช่วยถามก่อน)
                 if (act == "restart" || act == "shutdown") {
                     val now = System.currentTimeMillis(); val u = VoiceService.me?.utterances() ?: 0

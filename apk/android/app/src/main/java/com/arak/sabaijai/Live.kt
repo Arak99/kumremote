@@ -153,7 +153,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             .put("model", "models/$model")
             .put("generationConfig", gen)
             .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", Brain.system(en, male, store)))))
-            .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", Brain.tools())))
+            .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", Brain.tools())).put(JSONObject().put("googleSearch", JSONObject())))   // v2.64 ค้นเว็บได้ (อากาศ ข่าว ราคา)
             .put("realtimeInputConfig", vad)
             .put("inputAudioTranscription", JSONObject())
             .put("outputAudioTranscription", JSONObject()))
