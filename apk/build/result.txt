@@ -1,2 +1,2 @@
-android=success e2e=success run=48681529560 sha=bd2061892a13c1c449719500f3ccee9541994daa
-released v2.61
+android=success e2e=success run=48694809869 sha=447a3ae344fc26e66967829d4628dce81a7a0321
+released v2.62
