@@ -55,7 +55,10 @@ class Store(ctx: Context) {
     /** เสียงผู้ช่วย: m = ผู้ชาย (ครับ) · f = ผู้หญิง (ค่ะ) */
     var voice: String get() = s("voice", "m"); set(v) = put("voice", v)
     /** แตะไมค์ = สั่งสั้นๆ (แอปอัดเสียงเอง ไม่คุยสด — ประหยัดโควตา) แทนคุยกับผู้ช่วย */
-    var simpleMic: Boolean get() = b("simpleMic", false); set(v) = pb("simpleMic", v)
+    // v2.63 เลิกให้เลือก (Arak: "ทำไมต้องมี 2 แบบ") — แตะไมค์ = คุยกับผู้ช่วยเสมอ คุยไม่ได้ค่อยสลับแบบสั้นเอง
+    val simpleMic: Boolean get() = false
+    /** เคยเปิดเรียก "สบายใจ" แล้ว → ไม่ต้องโชว์การ์ดชวนเปิดที่หน้าหลักอีก */
+    var wakeEver: Boolean get() = b("wakeEver", false); set(v) = pb("wakeEver", v)
     /** บริการเบื้องหลังต้องเปิดไหม (เรียกชื่อ / ปุ่มหูฟัง / ทักเมื่อขึ้นรถ อย่างใดอย่างหนึ่งเปิดอยู่) */
     val ready: Boolean get() = (wake && Wake.ready(c)) || buttons || greet
     /** ทักเองเมื่อบลูทูธรถเชื่อม */

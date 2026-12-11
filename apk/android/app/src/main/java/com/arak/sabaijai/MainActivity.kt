@@ -259,6 +259,14 @@ class MainActivity : Activity() {
     // ---------- หน้าหลัก: คอมร้าน · ผู้ช่วย · เพลง (จบในจอเดียว) ----------
     private fun homeInto(root: LinearLayout) {
         root.addView(pc.heroCard(true))
+        // v2.63 ยังไม่เคยเปิดเรียก "สบายใจ" → การ์ดเปิดได้ในแตะเดียว (โหลดตัวฟัง แล้วเปิดให้เอง) · เปิดแล้วการ์ดหายถาวร
+        if (!store.wakeEver && !(store.wake && Wake.ready(this))) {
+            val wc = card().apply { setPadding(0, dp(4), 0, dp(4)) }
+            wc.addView(item("mic", t("เรียก “สบายใจ” ได้โดยไม่ต้องแตะจอ", "Say “Sabaijai” — no need to touch the screen"), wakeSub(),
+                trailT(if (wakeDl) "" else t("เปิดเลย", "Turn on"))) { setWake(true) })
+            wakeSubT = lastSub
+            root.addView(wc)
+        }
         // ผู้ช่วย: ปุ่มไมค์กลม + ข้อความสถานะ (สูงคงที่) + แถบเสียง · ช่องพิมพ์สั่ง
         val ac = card()
         micBtn = MicButton(this).apply { setOnClickListener { micTap() } }
@@ -388,8 +396,6 @@ class MainActivity : Activity() {
     private fun settingsInto(root: LinearLayout) {
         root.addView(sec(t("ผู้ช่วยเสียง", "Voice assistant")))
         val va = list()
-        add(va, item("target", t("แตะปุ่มไมค์แล้ว", "Mic button does"), null, null,
-            seg(listOf("live" to t("คุยกับผู้ช่วย", "Talk"), "simple" to t("สั่งสั้นๆ", "Quick command")), if (store.simpleMic) "simple" else "live") { store.simpleMic = it == "simple"; rebuild() }))
         add(va, item("wave", t("เสียงผู้ช่วย", "Assistant voice"), null, null, seg(listOf("f" to t("ผู้หญิง", "Female"), "m" to t("ผู้ชาย", "Male")), store.voice) { store.voice = it; rebuild() }))
         add(va, item("headset", t("ปุ่มหูฟัง / พวงมาลัย", "Headset / wheel button"), t("กด 2 ครั้ง เรียกผู้ช่วย", "Press twice to call the assistant"), tog(store.buttons, t("ปุ่มหูฟัง", "Headset button")) { setButtons(it) }))
         add(va, item("car", t("ทักเองเมื่อขึ้นรถ", "Greet me in the car"), t("เมื่อเชื่อมบลูทูธรถ", "When the car Bluetooth connects"), tog(store.greet && btOk(), t("ทักเองเมื่อขึ้นรถ", "Greet in the car")) { setGreet(it) }))
@@ -585,7 +591,7 @@ class MainActivity : Activity() {
     private fun micTap() {
         if (VoiceService.talking()) { VoiceService.send(this, VoiceService.STOP_TALK); return }
         if (wantListen) { lsn?.finish(); return }   // แบบเดิม: แตะ = ส่งที่พูดไปเลย
-        if (busy || store.simpleMic) { startListening(); return }
+        if (busy) { startListening(); return }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             pendingListen = true; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), RQ_MIC); return
         }
@@ -651,7 +657,7 @@ class MainActivity : Activity() {
                 .setNegativeButton(t("ไว้ทีหลัง", "Later"), null).show()
             rebuild(); return
         }
-        store.wake = true; VoiceService.sync(this); batteryOnce(); rebuild()
+        store.wake = true; store.wakeEver = true; VoiceService.sync(this); batteryOnce(); rebuild()
         show(t("พูด “สบายใจ” ได้เลย ✓", "Just say “Sabaijai” ✓"), t("พูดคำสั่งต่อท้ายได้เลย เช่น “สบายใจ ให้คอมหลับ” · โทรศัพท์/แอปอื่นใช้ไมค์ = สบายใจหลบให้เอง", "Add the command right after, e.g. “Sabaijai, put the PC to sleep” · calls and other apps using the mic always come first"))
     }
     private fun wakeDownload() {
