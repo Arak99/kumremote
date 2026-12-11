@@ -328,7 +328,7 @@ class MainActivity : Activity() {
             seek = android.widget.SeekBar(this@MainActivity).apply {
                 max = 1000; contentDescription = t("ตำแหน่งในเพลง", "Song position")
                 progressTintList = android.content.res.ColorStateList.valueOf(Ui.accent); thumbTintList = android.content.res.ColorStateList.valueOf(Ui.accent)
-                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Ui.line)
+                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Ui.faint)
                 setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(b: android.widget.SeekBar?, v: Int, user: Boolean) { if (user) put(posT, fmt(Music.dur() * v / 1000)) }
                     override fun onStartTrackingTouch(b: android.widget.SeekBar?) { seeking = true }
@@ -380,7 +380,7 @@ class MainActivity : Activity() {
         add(l, item("send", t("ส่งตัวเลขไปบอร์ด", "Send the numbers to the board"), t("โชว์บนจอที่ร้าน", "Shows on the shop screen"), tog(store.claudeOn, t("ส่งตัวเลข Claude ไปที่บอร์ด", "Send Claude usage to the board")) { setClaude(it) }))
         add(l, item("show", t("โชว์ตัวเลขบนบอร์ดตอนนี้", "Show the numbers on the board now"), t("บอร์ดสลับไปหน้าตัวเลข Claude ทันที (ปัดขวาที่บอร์ด = กลับ)", "The board switches to the Claude page now (swipe right on it to go back)"), trailT(t("โชว์เลย", "Show"))) { boardClaudePage() })
         add(l, item("palette", t("สีบนบอร์ด", "Board colors"), clThemeNames()[(store.clTheme - 1).coerceIn(0, 3)], chev()) { clThemeDialog() })
-        root.addView(l)
+        root.addView(l); pc.bdSet2 = l; pc.paintBoardNow()   // v2.62 ตัวปลุกไม่ตอบ = ส่วนนี้จางด้วย (เหมือนจอบอร์ด)
         paintClaude()
     }
 
@@ -766,7 +766,10 @@ class MainActivity : Activity() {
             store.claudeSent > 0 -> t("ส่งไปบอร์ดล่าสุด ${fmt.format(java.util.Date(store.claudeSent))} · แตะเพื่ออัปเดตตอนนี้", "Sent to the board ${fmt.format(java.util.Date(store.claudeSent))} · tap to update now")
             else -> t("แตะเพื่ออัปเดตตอนนี้", "Tap to update now")
         }
-        claudeT.text = if (nums.isEmpty()) line2 else nums + "\n" + line2
+        // v2.62 ตัวเลขอยู่บนแถบแล้ว → บรรทัดนี้บอกแค่ "อ่านเมื่อ" (ไม่ซ้ำ) · อ่านไม่ได้ = แถบจาง (ค่าเก่า)
+        val readAt = if (j == null) "" else t("อ่านเมื่อ ", "Read ") + fmt.format(java.util.Date(j.optLong("at") * 1000))
+        claudeT.text = if (readAt.isEmpty()) line2 else readAt + "\n" + line2
+        if (::clMS.isInitialized) { val al = if (store.claudeErr.isNotEmpty()) 0.45f else 1f; clMS.alpha = al; clMW.alpha = al }
         claudeT.setTextColor(if (store.claudeErr.isNotEmpty() && ClaudeUsage.loggedIn()) Ui.danger else Ui.sub)   // อ่านไม่ได้ = แดง (ตัวเลขเป็นค่าเก่า)
         if (::clMS.isInitialized) {
             val sv = if (j == null || j.isNull("s")) -1 else j.optInt("s"); val wv = if (j == null || j.isNull("w")) -1 else j.optInt("w")

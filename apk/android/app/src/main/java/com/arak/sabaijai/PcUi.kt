@@ -154,7 +154,7 @@ class PcUi(private val a: MainActivity) {
         }
         if (id.startsWith("mus:")) {
             val m = id.removePrefix("mus:")
-            val label = when (m) { "pause" -> if (hub.pcPlayKnown && !hub.pcPlaying) t("เล่นต่อ", "Play") else t("หยุด", "Pause"); "next" -> t("ต่อไป", "Next"); "down" -> t("เบาลง", "Quieter"); else -> t("ดังขึ้น", "Louder") }
+            val label = when (m) { "pause" -> if (hub.pcPlayKnown && !hub.pcPlaying) t("เล่นต่อ", "Play") else t("พักเพลง", "Pause"); "next" -> t("ต่อไป", "Next"); "down" -> t("เบาลง", "Quieter"); else -> t("ดังขึ้น", "Louder") }
             val ic = when (m) { "pause" -> if (hub.pcPlayKnown && !hub.pcPlaying) "play" else "pause"; "next" -> "next"; "down" -> "voldown"; else -> "volup" }
             val w = asleepWhy()
             if (w != null) return BS("off", label, ic, w)
@@ -406,7 +406,7 @@ class PcUi(private val a: MainActivity) {
         hub.lastNoteBad -> bar(box, "x", hub.noteNow(), null, true, Ui.danger) {}
         hub.lastNoteWait -> bar(box, "hourglass", hub.noteNow(), null, true, Ui.accent) {}
         hub.noteInfo -> bar(box, "help", hub.noteNow(), null, true, Ui.accent) {}   // เหตุผลที่กดไม่ได้ = ไม่ใช่ ✓
-        else -> bar(box, "check", hub.noteNow(), null, false) {}
+        else -> bar(box, "check", hub.noteNow().removeSuffix("✓").removePrefix("✓").trim(), null, false) {}   // ไอคอน ✓ อยู่แล้ว ไม่ต้องซ้ำในข้อความ
     }
     /** แถบเดียว: ไอคอน + ข้อความ (ย่อให้พอดี ไม่ตัด) + ปุ่มขวา (ยกเลิก/เช็กใหม่) — act = พื้นเหลืองอ่อน */
     private fun bar(box: LinearLayout, ic: String, text: String, action: String?, act: Boolean, color: Int = Ui.warn, tap: () -> Unit) {
@@ -430,7 +430,7 @@ class PcUi(private val a: MainActivity) {
             rb.addView(a.row().apply {
                 minimumHeight = a.dp(36)
                 addView(a.tv(if (m != null) hhmm(m.t) else "", 13.5f, Ui.faint).apply { minWidth = a.dp(52) })
-                addView(a.one(a.tv(if (m == null) (if (i == 0) t("ยังไม่มีเหตุการณ์", "Nothing yet") else "") else if (m.c.kind == "cmd") PcHub.cmdLabel(m.c, m.text, t) else PcHub.firstLine(m.text), 13.5f, if (m?.c?.kind == "cmd") Ui.accent else Ui.ink)), a.flex())
+                addView(a.one(a.tv(if (m == null) (if (i == 0) t("ยังไม่มีเหตุการณ์", "Nothing yet") else "") else if (m.c.kind == "cmd") PcHub.cmdLabel(m.c, m.text, t) else PcHub.firstLine(m.text), 13.5f, Ui.ink)), a.flex())
             })
         }
     }
@@ -498,7 +498,7 @@ class PcUi(private val a: MainActivity) {
         }, LinearLayout.LayoutParams(-1, a.dp(48)))
         c4.addView(a.row().apply {
             setPadding(0, a.dp(8), 0, 0)
-            for ((m, ic, l) in listOf(Triple("pause", "pause", t("หยุด", "Pause")), Triple("next", "next", t("ต่อไป", "Next")), Triple("down", "voldown", t("เบาลง", "Quieter")), Triple("up", "volup", t("ดังขึ้น", "Louder"))))
+            for ((m, ic, l) in listOf(Triple("pause", "pause", t("พักเพลง", "Pause")), Triple("next", "next", t("ต่อไป", "Next")), Triple("down", "voldown", t("เบาลง", "Quieter")), Triple("up", "volup", t("ดังขึ้น", "Louder"))))
                 addView(a.tile(l, ic) {}.also { bind("mus:$m", it, "tile") }, LinearLayout.LayoutParams(0, a.dp(60), 1f).apply { setMargins(a.dp(3), 0, a.dp(3), 0) })
         })
         pMusSt = a.tv("", 12f, Ui.faint).apply { setSingleLine(); a.fit(this, 9, 12); setPadding(a.dp(2), a.dp(6), a.dp(2), 0) }
@@ -649,7 +649,7 @@ class PcUi(private val a: MainActivity) {
                 bdBox = android.widget.FrameLayout(a).apply { bdIc = Ic(a, "chip", Ui.off, 2f); addView(bdIc, android.widget.FrameLayout.LayoutParams(a.dp(24), a.dp(24), Gravity.CENTER)) }
                 addView(bdBox, a.wrap(46, 46))
                 addView(a.col().apply { setPadding(a.dp(12), 0, 0, 0)
-                    addView(a.tv(t("ตัวปลุกที่ร้าน", "Wake board at the shop"), 13f, Ui.sub))
+                    addView(a.tv(t("บอร์ดที่ร้าน (ตัวปลุกคอม)", "Shop board (wakes the PC)"), 13f, Ui.sub))
                     addView(a.row().apply { bdDot = View(a); addView(bdDot, LinearLayout.LayoutParams(a.dp(9), a.dp(9)).apply { rightMargin = a.dp(8) }); bdT = a.tv("", 21f, Ui.ink, 600).apply { setSingleLine(); a.fit(this, 14, 21) }; addView(bdT, LinearLayout.LayoutParams(0, a.dp(30), 1f)) })
                 }, a.flex())
                 bdAt = a.tv("", 12f, Ui.faint).apply { gravity = Gravity.END; maxLines = 2 }; addView(bdAt)
@@ -668,7 +668,7 @@ class PcUi(private val a: MainActivity) {
         briBar = SeekBar(a).apply {
             max = 9; contentDescription = t("ความสว่างจอตัวปลุก", "Wake-board brightness")
             progressTintList = android.content.res.ColorStateList.valueOf(Ui.accent); thumbTintList = android.content.res.ColorStateList.valueOf(Ui.accent)
-            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Ui.line)
+            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Ui.faint)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(b: SeekBar?, v: Int, user: Boolean) { if (user) briT?.text = "${(v + 1) * 10}%" }
                 override fun onStartTrackingTouch(b: SeekBar?) { briDrag = true }
@@ -706,11 +706,12 @@ class PcUi(private val a: MainActivity) {
             }.setNeutralButton(t("วาดเอง / จากรูป ›", "Draw / from photo ›")) { _, _ -> a.openWebPanel("char") }
             .setNegativeButton(t("ปิด", "Close"), null).show()
     }
-    private var bdSet: View? = null
+    private var bdSet: View? = null; var bdSet2: View? = null
+    fun paintBoardNow() = paintBoardCard()
     private fun paintBoardCard() {
         val t0 = bdT ?: return
         val down = a.store.topic.isNotEmpty() && (hub.boardDown || hub.state == "noboard")
-        bdSet?.let { val al = if (down) 0.4f else 1f; if (it.alpha != al) it.alpha = al }   // ตัวปลุกไม่ตอบ = ตั้งค่าบอร์ดจาง (ส่งไปตอนนี้บอร์ดไม่ได้รับ)
+        for (v in listOf(bdSet, bdSet2)) v?.let { val al = if (down) 0.4f else 1f; if (it.alpha != al) it.alpha = al }   // ตัวปลุกไม่ตอบ = ตั้งค่าบอร์ดจาง (ส่งไปตอนนี้บอร์ดไม่ได้รับ)
         if (!t0.isAttachedToWindow && t0.text.isNotEmpty()) return
         val k = when { a.store.topic.isEmpty() -> "none"; hub.boardDown || hub.state == "noboard" -> "down"; hub.stateAt == 0L || hub.state == "unknown" -> "check"; else -> "on" }
         a.put(t0, when (k) { "none" -> t("ยังไม่ได้เชื่อม", "Not linked"); "down" -> t("ไม่ตอบ", "Not answering"); "check" -> t("กำลังเช็ก", "Checking"); else -> t("ออนไลน์", "Online") })
