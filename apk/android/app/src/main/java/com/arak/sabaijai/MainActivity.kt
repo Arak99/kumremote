@@ -90,6 +90,37 @@ class MainActivity : Activity() {
     private fun look() = "${Ui.isDark(this)}|${store.lang}"
     internal fun en() = store.lang == "en"
 
+    // ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า: ซ้าย = หน้าถัดไป, ขวา = หน้าก่อนหน้า (หน้าบอร์ดมีการปัดของตัวเองอยู่แล้ว จึงไม่ใช้)
+    private var swX = 0f; private var swY = 0f; private var swOn = false; private var swSlider = false
+    private val tabOrder = listOf("home", "pc", "board", "set")
+    private fun sliderAt(v: View, x: Float, y: Float): Boolean {
+        if (v.visibility != View.VISIBLE) return false
+        val loc = IntArray(2); v.getLocationOnScreen(loc)
+        val rx = x - loc[0]; val ry = y - loc[1]
+        if (rx < 0 || ry < 0 || rx > v.width || ry > v.height) return false
+        if (v is android.widget.SeekBar) return true
+        if (v is ViewGroup) for (i in 0 until v.childCount) if (sliderAt(v.getChildAt(i), x, y)) return true
+        return false
+    }
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> { swX = ev.rawX; swY = ev.rawY; swOn = true; swSlider = window?.decorView?.let { sliderAt(it, ev.rawX, ev.rawY) } ?: false }
+            android.view.MotionEvent.ACTION_CANCEL -> swOn = false
+            android.view.MotionEvent.ACTION_UP -> if (swOn) {
+                swOn = false
+                val dx = ev.rawX - swX; val dy = ev.rawY - swY
+                if (!swSlider && Math.abs(dx) > dp(90) && Math.abs(dx) > Math.abs(dy) * 2) tabSwipe(if (dx < 0) 1 else -1)
+            }
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+    private fun tabSwipe(dir: Int) {
+        val cur = store.tab
+        if (cur == "board" || cur !in tabOrder) return
+        val next = tabOrder.getOrNull(tabOrder.indexOf(cur) + dir) ?: return
+        store.tab = next; rebuild()
+    }
+
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         store = Store(this); current = this
