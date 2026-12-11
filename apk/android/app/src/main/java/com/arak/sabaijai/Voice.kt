@@ -164,7 +164,9 @@ class VoiceService : Service() {
         Diag.log(this, "wake hit: rest=\"${rest.take(60)}\"")
         beep()
         // พูดคำสั่งต่อท้ายมาแล้ว → ส่ง "เสียงจริง" ช่วงนั้นให้ผู้ช่วยฟังเอง (เข้าใจชื่อเพลง/คำอังกฤษดีกว่าข้อความที่ถอดในเครื่อง) · เรียกเฉยๆ = เริ่มฟัง
-        talk(null, true, if (rest.length >= 2) audio else null)
+        // v2.65 เรียกเฉยๆ ("สบายใจ") → ผู้ช่วยขานรับสั้นๆ ทันที ให้รู้ว่าฟังอยู่ (เดิมเงียบ — Arak: "พูดสบายใจแล้วไม่ตอบสนองอะไร")
+        if (rest.length >= 2) talk(null, true, audio)
+        else talk(if (st.lang == "en") "(He just called your name. Reply with only a very short \"Yes?\" and wait for him.)" else "(เขาเพิ่งเรียกชื่อคุณเฉยๆ ตอบสั้นที่สุดแค่ \"ครับ ว่าไงครับ\" หรือ \"ค่ะ ว่าไงคะ\" ตามเพศเสียงของคุณ แล้วรอฟัง)", true)
     }
     private fun beep() { try { val tg = ToneGenerator(AudioManager.STREAM_MUSIC, 70); tg.startTone(ToneGenerator.TONE_PROP_ACK, 160); h.postDelayed({ tg.release() }, 400) } catch (_: Exception) {} }
 
@@ -190,6 +192,11 @@ class VoiceService : Service() {
         if (!Mic.start(this, talk = true)) return fail(if (shared) L.t("ไมค์ถูกใช้อยู่ (เช่น กำลังโทรศัพท์) — วางสายก่อนแล้วเรียกใหม่", "The mic is busy (e.g. a phone call) — hang up and try again") else L.t("เปิดไมค์ไม่ได้ — อนุญาตไมค์ให้สบายใจ", "Can't open the mic — allow the microphone"))
         if (shared) { log("share mic: another app (e.g. PhoneMic) is recording — it pauses while we talk"); val my = Mic.sessionId
             h.postDelayed({ if (talking() && Mic.sessionId == my && silenced()) { log("mic silenced (call?)"); endMsg = "error:" + (L.t("ตอนนี้มีสายโทรใช้ไมค์อยู่ — วางสายก่อนแล้วเรียกใหม่", "A call is using the mic — hang up and try again")); live?.stop() } }, 1500) }
+        // v2.65 ไมค์ได้แต่ความเงียบ 3 วิแรก (Samsung หลังคำเรียก) → เปิดไมค์ใหม่ 1 ครั้ง แล้วต่อเข้าผู้ช่วยเหมือนเดิม
+        if (Mic.testPcm == null) { val my0 = Mic.sessionId
+            h.postDelayed({ if (talking() && Mic.sessionId == my0 && Mic.peak < 0.002f) {
+                val sk = Mic.sink; Diag.log(this, "mic silent 3s after start (shared=$shared) — reopening mic"); Mic.stop()
+                if (Mic.start(this, talk = true)) Mic.sink = sk } }, 3000) }
         heard = ""; said = ""; lastEnd = ""; note = ""; fromWake = wake; heardSomething = false
         val l = Live(this, topic, object : Live.Cb {
             override fun onState(s: String) { h.post { setState(s) } }
@@ -209,7 +216,7 @@ class VoiceService : Service() {
         state = if (readyMode) "ready" else "off"   // คุยจบแล้ว (ก่อนกลับไปรอคำเรียก)
         Mic.stop()   // คืนไมค์ทันที
         Quiet.release(this)   // เพลงที่เราหยุดไว้ เล่นต่อเอง
-        Diag.log(this, "talk end: ${lastEnd.ifEmpty { "-" }} · heard=\"${heard.take(60)}\" · note=${note.ifEmpty { "-" }}")
+        Diag.log(this, "talk end: ${lastEnd.ifEmpty { "-" }} · heard=\"${heard.take(60)}\" · note=${note.ifEmpty { "-" }} · micPeak=${"%.3f".format(Mic.peak)}")
         if (fromWake && !heardSomething && !lastEnd.startsWith("error:")) { st.trialFalse = st.trialFalse + 1; log("wake: nobody spoke → counted as false trigger") }
         fromWake = false
         if (readyMode) enterReady() else { setState("off"); shutdown() }

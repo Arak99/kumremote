@@ -57,7 +57,7 @@ object Mic {
             if (rec.recordingState != AudioRecord.RECORDSTATE_RECORDING) { rec.release(); return false }
             sessionId = rec.audioSessionId
         }
-        run = true; val my = ++gen
+        run = true; peak = 0f; val my = ++gen
         val r = rec
         th = Thread {
             val buf = ShortArray(FRAME)
@@ -73,7 +73,7 @@ object Mic {
                     n++; val due = t0 + n * 32_000_000L; val wait = (due - System.nanoTime()) / 1_000_000; if (wait > 0) Thread.sleep(wait)
                 }
                 var sum = 0.0; for (v in buf) sum += v.toDouble() * v
-                level = (Math.sqrt(sum / FRAME) / 4000.0).toFloat().coerceIn(0f, 1f)
+                level = (Math.sqrt(sum / FRAME) / 4000.0).toFloat().coerceIn(0f, 1f); if (level > peak) peak = level
                 try { sink?.invoke(buf.copyOf()) } catch (e: Exception) { android.util.Log.w("SBJ_MIC", "sink: $e") }
             }
             try { r?.stop() } catch (_: Exception) {}
@@ -82,5 +82,9 @@ object Mic {
         return true
     }
 
-    @Synchronized fun stop() { run = false; gen++; sessionId = 0; sink = null; level = 0f; th = null }
+    /** ระดับเสียงสูงสุดตั้งแต่เปิดไมค์ครั้งล่าสุด (ไว้จับว่าไมค์ได้แต่ความเงียบ) */
+    @Volatile var peak = 0f
+    /** v2.65 ปิดไมค์แล้ว "รอให้ปล่อยไมค์จริง" (สูงสุด 400 มิลลิวินาที) — Samsung: ถ้าเปิดไมค์ใหม่ทันทีตอนตัวฟังคำเรียกยังไม่ปล่อย ไมค์ใหม่ได้แต่ความเงียบ */
+    @Synchronized fun stop() { run = false; gen++; sessionId = 0; sink = null; level = 0f; val t = th; th = null
+        if (t != null && t !== Thread.currentThread()) try { t.join(400) } catch (_: Exception) {} }
 }
