@@ -691,7 +691,6 @@ class PcUi(private val a: MainActivity) {
             a.add(l, a.item("play", t("โชว์บนบอร์ดตอนนี้", "Show on the board now"), t("แตะจอบอร์ดเพื่อกลับ", "Tap the board to go back"), a.trailT(t("โชว์เลย", "Show"))) { hub.postRaw("show now", t("สั่งบอร์ดแล้ว ✓ (แตะจอบอร์ดเพื่อกลับ)", "Sent ✓ (tap the board to go back)")) })
         }
         a.add(l, a.item("pencil", t("ตัวละครบนจอบอร์ด", "Character on the board"), charName(st.boardChar).ifEmpty { t("เลือกหรือวาดเอง", "Pick or draw one") }, a.chev()) { charDialog() })
-        a.add(l, a.item("link", t("เปลี่ยนคอมร้าน / ลิงก์ใหม่", "Change the shop PC link"), null, a.chev()) { linkDialog() })
         col.addView(l)
         paintBoard(); paintBoardCard()   // ตั้งค่าบอร์ดจางทันทีถ้าตัวปลุกไม่ตอบ (ไม่ต้องรอสถานะเปลี่ยน)
     }
