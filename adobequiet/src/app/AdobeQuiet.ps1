@@ -6,8 +6,8 @@ param(
   [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
-$Version   = '1.5'
-$Title     = "AdobeQuiet v$Version"
+$Version   = '1.6'
+$Title     = "BackgroundOff v$Version"
 $Root      = Split-Path -Parent $PSScriptRoot
 $LogFile   = Join-Path $Root 'logs\AdobeQuiet.log'
 $StateDir  = Join-Path $env:LOCALAPPDATA 'AdobeQuiet'
@@ -236,7 +236,7 @@ try {
       [void](Box $m); exit 0
     }
     'Undo' {
-      if ((Box "คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ AdobeQuiet`nและเลิกปิดตัวที่ค้างให้เอง`n`nหน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n`nทำเลยไหม" 'YesNo' 'Question') -ne 'Yes') { exit 0 }
+      if ((Box "คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ BackgroundOff`nและเลิกปิดตัวที่ค้างให้เอง`n`nหน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n`nทำเลยไหม" 'YesNo' 'Question') -ne 'Yes') { exit 0 }
       if ((Test-Path $AdminBack) -and -not (Invoke-Admin 'AdminOff')) { [void](Box "ยังไม่ได้คืนค่า เพราะยังไม่ได้กด Yes ในหน้าต่างขออนุญาตของ Windows" 'OK' 'Warning'); exit 2 }
       Restore-Startup (Read-List $UserBack)
       foreach ($f in $UserBack, $PlanFile) { if (Test-Path $f) { Remove-Item -LiteralPath $f -Force } }
