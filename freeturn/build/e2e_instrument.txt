@@ -4,58 +4,34 @@ s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
 .............
 Error in g90_videoKinds(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: OK clip.mp4 vlc=false dur=6023 102>121
-OK clip.mov vlc=false dur=6023 87>121
-OK clip.mkv vlc=false dur=6025 89>121
-OK clip.webm vlc=false dur=6003 90>121
-OK clip.avi vlc=true dur=6000 99>120
-OK clip.wmv vlc=true dur=6046 95>120
-OK clip.flv vlc=true dur=6025 99>120
-BAD clip.mpg vlc=true java.lang.AssertionError: timeout
-BAD clip.ts vlc=true java.lang.AssertionError: เลื่อนเวลาแล้วภาพไม่เปลี่ยน 89 89 4000
-OK clip.3gp vlc=false dur=6128 93>121
-OK turned.mp4 vlc=false dur=6023 103>121
-OK silent.mp4 vlc=false dur=6000 97>121
- expected:<0> but was:<2>
+java.lang.AssertionError: timeout
 	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at com.arak.freeturn.E2ETest.g90_videoKinds(E2ETest.kt:240)
-.
-Error in g92_videoMixed(com.arak.freeturn.E2ETest):
+	at com.arak.freeturn.E2ETest.until(E2ETest.kt:39)
+	at com.arak.freeturn.E2ETest.g90_videoKinds(E2ETest.kt:241)
+.......
+Error in i_y_updateFaults(com.arak.freeturn.E2ETest):
 java.lang.AssertionError
 	at org.junit.Assert.fail(Assert.java:87)
 	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.g92_videoMixed(E2ETest.kt:277)
-.........
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at com.arak.freeturn.E2ETest.i_y_updateFaults(E2ETest.kt:410)
+...
 
-Time: 575.617
+Time: 650.641
 There were 2 failures:
 1) g90_videoKinds(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: OK clip.mp4 vlc=false dur=6023 102>121
-OK clip.mov vlc=false dur=6023 87>121
-OK clip.mkv vlc=false dur=6025 89>121
-OK clip.webm vlc=false dur=6003 90>121
-OK clip.avi vlc=true dur=6000 99>120
-OK clip.wmv vlc=true dur=6046 95>120
-OK clip.flv vlc=true dur=6025 99>120
-BAD clip.mpg vlc=true java.lang.AssertionError: timeout
-BAD clip.ts vlc=true java.lang.AssertionError: เลื่อนเวลาแล้วภาพไม่เปลี่ยน 89 89 4000
-OK clip.3gp vlc=false dur=6128 93>121
-OK turned.mp4 vlc=false dur=6023 103>121
-OK silent.mp4 vlc=false dur=6000 97>121
- expected:<0> but was:<2>
+java.lang.AssertionError: timeout
 	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at com.arak.freeturn.E2ETest.g90_videoKinds(E2ETest.kt:240)
-2) g92_videoMixed(com.arak.freeturn.E2ETest)
+	at com.arak.freeturn.E2ETest.until(E2ETest.kt:39)
+	at com.arak.freeturn.E2ETest.g90_videoKinds(E2ETest.kt:241)
+2) i_y_updateFaults(com.arak.freeturn.E2ETest)
 java.lang.AssertionError
 	at org.junit.Assert.fail(Assert.java:87)
 	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.g92_videoMixed(E2ETest.kt:277)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at com.arak.freeturn.E2ETest.i_y_updateFaults(E2ETest.kt:410)
 
 FAILURES!!!
 Tests run: 25,  Failures: 2
