@@ -1,4 +1,4 @@
-﻿# AdobeQuiet v1.4 - Arak Lab Tools
+﻿# AdobeQuiet v1.5 - Arak Lab Tools
 # ทำให้ Creative Cloud, Acrobat และ ACDSee ทำงานเฉพาะตอนที่ผู้ใช้เปิดเอง
 # ไม่ลบไฟล์ของ Adobe ไม่แตะระบบตรวจสิทธิ์ (AdobeGCClient / AGS) และคืนค่าเดิมได้ทุกอย่าง
 param(
@@ -6,7 +6,7 @@ param(
   [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
-$Version   = '1.4'
+$Version   = '1.5'
 $Title     = "AdobeQuiet v$Version"
 $Root      = Split-Path -Parent $PSScriptRoot
 $LogFile   = Join-Path $Root 'logs\AdobeQuiet.log'
@@ -19,8 +19,10 @@ $PsExe     = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershe
 $Blocked   = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked'
 $StartRx   = 'Adobe Creative Cloud|CCXProcess|CCLibrary|CoreSync|Adobe Desktop Service|acrotray|Acrobat Assistant|AdobeCollabSync|Acrobat Synchronizer|\\ACD Systems\\|ACDSee|ACDInTouch'
 $ShellRx   = '\\CoreSyncExtension\\|\\Adobe Sync\\|CoreSync|\\Adobe OS Extension\\|AdobeExplorerExtension'
-$LinkOpen  = "Creative Cloud (ปิดแล้วปิดจริง) v$Version.lnk"
-$LinkClose = "ปิดตัวที่ค้างเบื้องหลัง (Adobe + ACDSee) v$Version.lnk"
+$AutoSrc   = Join-Path $PSScriptRoot 'AdobeQuietAuto.cs'
+$AutoExe   = Join-Path $StateDir "AdobeQuietAuto-$Version.exe"
+$TaskName  = 'AdobeQuiet Auto'
+$BgNames   = 'Creative Cloud','Creative Cloud Helper','Creative Cloud UI Helper','CoreSync','Adobe Desktop Service','CCXProcess','CCLibrary','AdobeIPCBroker','Adobe CEF Helper','AdobeNotificationClient','Acrobat','acrotray','AdobeCollabSync','AcroCEF'
 Add-Type -AssemblyName System.Windows.Forms
 
 function Log([string]$m) {
@@ -139,101 +141,35 @@ function Restart-Explorer {
   foreach ($p in $open) { Start-Process explorer.exe -ArgumentList "`"$p`"" }
 }
 
-# ---------- ปิดตัวที่ค้าง ----------
-$CcNames     = 'Creative Cloud','Creative Cloud Helper','CreativeCloudHelper','Creative Cloud UI Helper'
-$HelperNames = $CcNames + @('CoreSync','Adobe Desktop Service','AdobeDesktopService','CCXProcess','CCLibrary','AdobeIPCBroker','Adobe CEF Helper','AdobeCEFHelper','AdobeNotificationClient')
-$BusyNames   = 'Adobe Installer','AdobeInstaller','HDHelper','Adobe Update Helper'
-function Test-Installing { return [bool]@(Get-Process -ErrorAction SilentlyContinue | Where-Object { $BusyNames -contains $_.Name -or "$($_.Path)" -match '\\Adobe Desktop Common\\HDBox\\' }).Count }
-# โปรแกรมทำงานของ Adobe: ห้ามปิดทุกตัว นับว่าเปิดอยู่แม้ไม่มีหน้าต่าง (เช่น กำลัง Render)
-$script:AcrobatIdle = $false
-$AppNames = [ordered]@{ '^Photoshop' = 'Photoshop'; '^Illustrator' = 'Illustrator'; '^(AfterFX|aerender)' = 'After Effects'; '^Adobe Premiere Pro' = 'Premiere Pro'; '^Adobe Media Encoder' = 'Media Encoder'; '^Bridge$|^Adobe Bridge' = 'Bridge'; '^Lightroom' = 'Lightroom'; '^(Acrobat|AcroRd32)$' = 'Acrobat'; '^InDesign' = 'InDesign'; '^Adobe Audition' = 'Audition'; '^(Animate|Dreamweaver|Character Animator|InCopy|XD)$' = '' }
-function Get-OpenAdobeApps {
-  $r = @()
-  foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
-    if ($HelperNames -contains $p.Name -or $BusyNames -contains $p.Name) { continue }
-    $path = "$($p.Path)"
-    if ($path -and $path -notmatch '\\Adobe') { continue }
-    $hit = $AppNames.Keys | Where-Object { $p.Name -match $_ } | Select-Object -First 1
-    if ($hit -and $AppNames[$hit] -eq 'Acrobat' -and $p.MainWindowHandle -eq 0 -and $script:AcrobatIdle) { continue }
-    if ($hit) { $r += $(if ($AppNames[$hit]) { $AppNames[$hit] } else { $p.Name }) }
-    elseif ($p.MainWindowHandle -ne 0 -and $path -match '^C:\\Program Files( \(x86\))?\\Adobe\\' -and $path -notmatch '\\Adobe Creative Cloud|\\Adobe Sync\\|\\Acrobat') { $r += $p.Name }
-  }
-  return @($r | Sort-Object -Unique)
+# ---------- ปิดตัวที่ค้างเอง (AdobeQuietAuto.cs) ----------
+function Install-Auto {
+  [void](New-Item -ItemType Directory -Force $StateDir)
+  Remove-Auto
+  Add-Type -TypeDefinition (Get-Content -Raw -Encoding UTF8 -LiteralPath $AutoSrc) -ReferencedAssemblies 'System.dll','System.Core.dll' -OutputAssembly $AutoExe -OutputType WindowsApplication
+  $act = New-ScheduledTaskAction -Execute $AutoExe -Argument "`"$LogFile`""
+  $trg = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 2)
+  $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 2)
+  $who = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
+  [void](Register-ScheduledTask -TaskName $TaskName -Action $act -Trigger $trg -Settings $set -Principal $who -Description "$Title - Arak Lab Tools: ปิด Creative Cloud, Acrobat, ACDSee ที่ค้างเบื้องหลังหลังใช้เสร็จ (ยกเลิกได้จากไฟล์ 2 คืนค่าเดิม)" -Force)
 }
-# Acrobat / ACDSee: ปิดเฉพาะเมื่อไม่มีหน้าต่างเปิดอยู่ และไม่ได้กำลังทำงาน (พิมพ์ แปลงไฟล์ ฯลฯ)
-$Groups = @(
-  @{ name = 'Acrobat'; test = { param($p) @('Acrobat','AcroRd32','acrodist','acrotray','AdobeCollabSync','AcrobatNotificationClient','FullTrustNotifier','AcroCEF','RdrCEF') -contains $p.Name }; windowless = 'acrotray','AdobeCollabSync','AcrobatNotificationClient','FullTrustNotifier','AcroCEF','RdrCEF' },
-  @{ name = 'ACDSee';  test = { param($p) "$($p.Path)" -match '\\ACD Systems\\' }; windowless = @() })
-function Get-GroupState($g) {
-  $list = { @(Get-Process -ErrorAction SilentlyContinue | Where-Object { & $g.test $_ }) }
-  $a = & $list
-  if (-not $a.Count) { return @{ state = 'none'; ps = @() } }
-  if (@($a | Where-Object { $_.MainWindowHandle -ne 0 -and $g.windowless -notcontains $_.Name }).Count) { return @{ state = 'open'; ps = $a } }
-  $t0 = @{}; foreach ($x in $a) { try { $t0[$x.Id] = $x.TotalProcessorTime.TotalMilliseconds } catch {} }
-  Start-Sleep -Seconds 3
-  $used = 0; $b = & $list
-  foreach ($x in $b) { try { $n = $x.TotalProcessorTime.TotalMilliseconds; $used += $(if ($t0.ContainsKey($x.Id)) { $n - $t0[$x.Id] } else { 1000 }) } catch {} }
-  if (@($b | Where-Object { $_.MainWindowHandle -ne 0 -and $g.windowless -notcontains $_.Name }).Count) { return @{ state = 'open'; ps = $b } }
-  if ($used -gt 200) { return @{ state = 'working'; ps = $b } }
-  return @{ state = 'leftover'; ps = $b }
+function Remove-Auto {
+  if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
+  Get-Process -Name 'AdobeQuietAuto*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Milliseconds 300
+  foreach ($x in @(Get-ChildItem -LiteralPath $StateDir -Filter 'AdobeQuietAuto*.exe' -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $x.FullName -Force -ErrorAction SilentlyContinue }
+  Remove-Item -LiteralPath (Join-Path $StateDir 'auto-state.txt') -Force -ErrorAction SilentlyContinue
 }
-function Close-Groups {
-  $res = @{ count = 0; kept = @(); left = @(); idle = @() }
-  foreach ($g in $Groups) {
-    $s = Get-GroupState $g
-    $desc = ($s.ps | ForEach-Object { '{0}({1:N0}MB)' -f $_.Name, ($_.WorkingSet64/1MB) }) -join ', '
-    Log "$($g.name): $($s.state) $desc"
-    if ($s.state -eq 'open')    { $res.kept += "$($g.name) เปิดหน้าต่างอยู่ จึงไม่แตะ" }
-    if ($s.state -eq 'working') { $res.kept += "$($g.name) กำลังทำงานอยู่ จึงไม่แตะ" }
-    if ($s.state -ne 'leftover') { continue }
-    $ErrorActionPreference = 'Continue'   # ขอให้ปิดดีๆ ก่อน แล้วค่อยบังคับ
-    foreach ($x in $s.ps) { [void](& "$env:SystemRoot\System32\taskkill.exe" /PID $x.Id 2>&1) }
-    $ErrorActionPreference = 'Stop'
-    Start-Sleep -Seconds 2
-    foreach ($round in 1, 2) {
-      foreach ($x in @(Get-Process -ErrorAction SilentlyContinue | Where-Object { & $g.test $_ })) { try { Stop-Process -Id $x.Id -Force } catch { Log "ปิด $($x.Name) ไม่ได้: $($_.Exception.Message)" } }
-      Start-Sleep -Milliseconds 700
-    }
-    $still = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { & $g.test $_ } | ForEach-Object { $_.Name } | Sort-Object -Unique)
-    $res.count += @($s.ps).Count - $still.Count; $res.left += $still
-  }
-  return $res
-}
-function Close-Helpers {
-  if (Test-Installing) { Log 'กำลังติดตั้ง/อัปเดต ไม่ปิด'; return @{ state = 'busy'; count = 0; left = @(); apps = @() } }
-  $apps = @(Get-OpenAdobeApps)
-  $pick = { @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
-      if ($apps.Count) { $CcNames -contains $_.Name }
-      else { $HelperNames -contains $_.Name -or ($_.Name -eq 'node' -and "$($_.Path)" -match '\\Adobe\\') } }) }
-  $seen = @{}
-  for ($round = 0; $round -lt 4; $round++) {   # ปิดหลายรอบ เพราะบางตัวปลุกกันเอง
-    $ps = & $pick; if (-not $ps.Count) { break }
-    foreach ($x in $ps) { $seen[$x.Id] = $x.Name; try { Stop-Process -Id $x.Id -Force } catch { Log "ปิด $($x.Name) ไม่ได้: $($_.Exception.Message)" } }
-    Start-Sleep -Milliseconds 1200
-  }
-  $left = @((& $pick) | ForEach-Object { $_.Name } | Sort-Object -Unique)
-  Log "ปิดแล้ว $($seen.Count) ตัว: $(($seen.Values | Sort-Object -Unique) -join ', ') | ยังเหลือ: $($left -join ', ') | โปรแกรม Adobe ที่เปิดอยู่: $($apps -join ', ')"
-  return @{ state = 'ok'; count = $seen.Count; left = $left; apps = $apps }
-}
-function Test-CcWindow { return [bool]@(Get-Process -Name 'Creative Cloud','Creative Cloud UI Helper' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }).Count }
+function Close-Now { if (-not (Test-Path -LiteralPath $AutoExe)) { return 0 }; $p = Start-Process $AutoExe -ArgumentList "`"$LogFile`" now" -PassThru; [void]$p.Handle; if ($p.WaitForExit(60000)) { return $p.ExitCode }; return 0 }
 
 function Invoke-Admin([string]$m) {
   $a = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`" -Mode $m"
   if ($Quiet) { $a += ' -Quiet' }
   try { $p = Start-Process $PsExe -Verb RunAs -ArgumentList $a -WindowStyle Hidden -PassThru -Wait; return ($p.ExitCode -eq 0) } catch { Log "ไม่ได้สิทธิ์ผู้ดูแล: $($_.Exception.Message)"; return $false }
 }
-function Set-Links([bool]$on) {
-  $desk = [Environment]::GetFolderPath('DesktopDirectory')
-  foreach ($d in $desk, $Root) { Get-ChildItem -LiteralPath $d -Filter '*.lnk' -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'Creative Cloud (ปิดแล้วปิดจริง) v*' -or $_.Name -like 'ปิด Adobe ที่ค้างเบื้องหลัง v*' -or $_.Name -like 'ปิดตัวที่ค้างเบื้องหลัง (Adobe + ACDSee) v*' } | Remove-Item -Force }
-  if (-not $on) { return }
-  $tmp = Join-Path $env:TEMP 'AdobeQuiet.lnk'
-  foreach ($l in @(@($LinkOpen, 'Open'), @($LinkClose, 'Close'))) {
-    $s = (New-Object -ComObject WScript.Shell).CreateShortcut($tmp)
-    $s.TargetPath = $PsExe; $s.WindowStyle = 7
-    $s.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`" -Mode $($l[1])"
-    if (Test-Path -LiteralPath $CcExe) { $s.IconLocation = $(if ($l[1] -eq 'Open') { "$CcExe,0" } else { "$env:SystemRoot\System32\shell32.dll,27" }) }
-    $s.Save(); Move-Item -LiteralPath $tmp -Destination (Join-Path $desk $l[0]) -Force   # WScript.Shell เขียนชื่อไทยเองไม่ได้ทุกเครื่อง
-  }
+function Remove-OldLinks {   # ปุ่มเสริมของ v1.0-1.4 ไม่ต้องใช้แล้ว
+  $n = 0
+  foreach ($d in [Environment]::GetFolderPath('DesktopDirectory'), $Root) { foreach ($l in @(Get-ChildItem -LiteralPath $d -Filter '*.lnk' -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'Creative Cloud (ปิดแล้วปิดจริง) v*' -or $_.Name -like 'ปิด Adobe ที่ค้างเบื้องหลัง v*' -or $_.Name -like 'ปิดตัวที่ค้างเบื้องหลัง (Adobe + ACDSee) v*' })) { Remove-Item -LiteralPath $l.FullName -Force; $n++ } }
+  if ($n) { Log "เอาปุ่มเสริมออกจากเดสก์ท็อป $n อัน" }
 }
 
 try {
@@ -270,67 +206,45 @@ try {
       $parts = Find-ShellParts
       $have = @(); if (Test-Path $Blocked) { $have = @((Get-Item $Blocked).GetValueNames()) }
       $fresh = @($parts.Keys | Where-Object { $have -notcontains $_ })
-      $q = "ให้ Creative Cloud, Acrobat และ ACDSee ทำงานเฉพาะตอนที่คุณเปิดเอง`n`n" +
-           "กด Yes แล้วจะทำดังนี้`n" +
-           "1. ไม่ให้ 3 โปรแกรมนี้เปิดเองตอนเปิดคอม`n" +
-           "2. ปิด Acrobat และ ACDSee ที่ค้างอยู่เบื้องหลัง`n    (ถ้าเปิดหน้าต่างหรือกำลังทำงานอยู่ จะไม่แตะ)`n"
-      if ($fresh.Count) { $q += "3. ตัด Creative Cloud ออกจากหน้าต่างโฟลเดอร์`n`nก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n" }
-      $q += "`nเปิดรูปและไฟล์ PDF ได้เหมือนเดิม`n`nทำเลยไหม"
+      $q = "ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ`nกดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก`n`n" +
+           "กด Yes แล้วจะเป็นแบบนี้`n" +
+           "1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม`n" +
+           "2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที`n    (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ)`n" +
+           "3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม`n"
+      if ($fresh.Count) { $q += "4. ตัด Creative Cloud ออกจากหน้าต่างโฟลเดอร์`n`nก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n" }
+      $q += "`nทำเลยไหม"
       if ((Box $q 'YesNo' 'Question') -ne 'Yes') { Log 'ผู้ใช้ยกเลิก'; exit 0 }
-      Log "ก่อนทำ: Adobe ที่ทำงานอยู่ = $((Get-Process | Where-Object { $HelperNames -contains $_.Name } | ForEach-Object { '{0}({1:N0}MB)' -f $_.Name, ($_.WorkingSet64/1MB) }) -join ', ')"
+      Log "ก่อนทำ: ตัวที่ทำงานอยู่ = $((Get-Process | Where-Object { $BgNames -contains $_.Name -or "$($_.Path)" -match '\\ACD Systems\\' } | ForEach-Object { '{0}({1:N0}MB)' -f $_.Name, ($_.WorkingSet64/1MB) }) -join ', ')"
       Log "ก่อนทำ: อยู่ใน File Explorer = $((Get-LoadedParts) -join ' | ')"
       Log-Survey
       $u = @(Read-List $UserBack); $u += @(Disable-Startup $UserPairs); Save-List $UserBack $u
       Save-List $PlanFile @($parts.Keys | ForEach-Object { [pscustomobject]@{ id = $_; from = $parts[$_] } })
       $admin = Invoke-Admin 'AdminOn'
       if ($admin -and $fresh.Count) { Restart-Explorer }
-      $g = Close-Groups
-      Set-Links $true
+      Install-Auto
+      $closed = Close-Now
+      Remove-OldLinks
+      $auto = [bool](Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue)
       $still = @(Get-LoadedParts)
-      Log "หลังทำ: อยู่ใน File Explorer = $($still -join ' | ') | พบ $($parts.Count) ส่วน | admin=$admin"
+      Log "หลังทำ: อยู่ใน File Explorer = $($still -join ' | ') | พบ $($parts.Count) ส่วน | admin=$admin | ปิดเองอัตโนมัติ=$auto"
       if (-not $admin) { [void](Box "ทำได้บางส่วน เพราะยังไม่ได้กด Yes ในหน้าต่างขออนุญาตของ Windows`n`nดับเบิลคลิกไฟล์เดิมอีกครั้ง แล้วกด Yes" 'OK' 'Warning'); exit 2 }
       $m = "เรียบร้อย`n`n3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว`n"
-      $m += $(if ($g.count) { "ปิดตัวที่ค้างแล้ว $($g.count) ตัว`n" } else { "ไม่มี Acrobat หรือ ACDSee ค้างให้ปิด`n" })
-      foreach ($x in $g.kept) { $m += "$x`n" }
-      if ($g.left.Count) { $m += "ยังปิดไม่ได้: $($g.left -join ', ')`n" }
+      $m += "ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก`n"
+      if ($closed) { $m += "`nตอนนี้ปิดตัวที่ค้างไปแล้ว $closed ตัว`n" }
+      if (-not $auto) { $m = "ตั้งให้ปิดเองไม่สำเร็จ บอก Claude ได้เลย`n" }
       if ($still.Count) { $m += "ส่วนของ Adobe ในหน้าต่างโฟลเดอร์ยังอยู่ แจ้ง Claude ได้เลย`n" }
-      $m += "`nปุ่มบนเดสก์ท็อป 2 อัน`n- Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต`n- ปิดตัวที่ค้างเบื้องหลัง (Adobe + ACDSee) กดเมื่อไรก็ได้"
       [void](Box $m); exit 0
     }
     'Undo' {
-      if ((Box "คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ AdobeQuiet`nและลบปุ่ม 2 อันบนเดสก์ท็อป`n`nหน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n`nทำเลยไหม" 'YesNo' 'Question') -ne 'Yes') { exit 0 }
+      if ((Box "คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ AdobeQuiet`nและเลิกปิดตัวที่ค้างให้เอง`n`nหน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n`nทำเลยไหม" 'YesNo' 'Question') -ne 'Yes') { exit 0 }
       if ((Test-Path $AdminBack) -and -not (Invoke-Admin 'AdminOff')) { [void](Box "ยังไม่ได้คืนค่า เพราะยังไม่ได้กด Yes ในหน้าต่างขออนุญาตของ Windows" 'OK' 'Warning'); exit 2 }
       Restore-Startup (Read-List $UserBack)
       foreach ($f in $UserBack, $PlanFile) { if (Test-Path $f) { Remove-Item -LiteralPath $f -Force } }
-      Set-Links $false; Restart-Explorer
+      Remove-Auto; Remove-OldLinks; Restart-Explorer
       [void](Box 'คืนค่าเดิมครบแล้ว'); exit 0
     }
-    'Close' {
-      $g = Close-Groups
-      $script:AcrobatIdle = -not ($g.kept -match '^Acrobat')
-      $c = Close-Helpers
-      $n = $c.count + $g.count
-      $m = $(if ($n) { "ปิดตัวที่ค้างแล้ว $n ตัว" } elseif ($c.apps.Count -or $g.kept.Count -or $c.state -eq 'busy') { 'ยังไม่ได้ปิดอะไร' } else { 'ไม่มีอะไรค้างอยู่' })
-      $why = @($g.kept)
-      if ($c.state -eq 'busy') { $why += 'Adobe กำลังติดตั้งหรืออัปเดตอยู่ จึงไม่แตะ Creative Cloud' }
-      $oth = @($c.apps | Where-Object { $_ -ne 'Acrobat' }); if ($oth.Count) { $why += "$($oth -join ', ') เปิดอยู่ จึงไม่แตะตัวที่โปรแกรมนี้ใช้" }
-      if ($why.Count) { $m += "`n`n$($why -join "`n")" }
-      $left = @($c.left) + @($g.left); if ($left.Count) { $m += "`n`nยังปิดไม่ได้: $($left -join ', ')" }
-      [void](Box $m); if ($c.state -eq 'busy') { exit 3 }; exit 0
-    }
-    'Open' {
-      $made = $false; $mx = [Threading.Mutex]::new($true, 'Local\AdobeQuietOpen', [ref]$made)
-      if (-not (Test-Path -LiteralPath $CcExe)) { [void](Box 'หา Creative Cloud ในเครื่องไม่เจอ' 'OK' 'Warning'); exit 4 }
-      Start-Process -FilePath $CcExe; Log 'เปิด Creative Cloud'
-      if (-not $made) { exit 0 }   # มีตัวรอปิดอยู่แล้ว
-      $t = [Diagnostics.Stopwatch]::StartNew()
-      while (-not (Test-CcWindow)) { if ($t.Elapsed.TotalSeconds -gt 120) { Log 'ไม่เห็นหน้าต่าง Creative Cloud ใน 120 วิ จึงไม่ปิดอะไร'; exit 5 }; Start-Sleep 1 }
-      Log 'เห็นหน้าต่างแล้ว รอผู้ใช้ปิด'
-      $gone = 0
-      while ($gone -lt 4) { Start-Sleep 2; if ((Test-CcWindow) -or (Test-Installing)) { $gone = 0 } else { $gone++ } }
-      Log 'ผู้ใช้ปิดหน้าต่างแล้ว'
-      [void](Close-Helpers); exit 0
-    }
+    'Close' { [void](Close-Now); exit 0 }                                                       # ปุ่มเก่าที่ยังค้างบนเดสก์ท็อป
+    'Open'  { if (Test-Path -LiteralPath $CcExe) { Start-Process -FilePath $CcExe }; exit 0 }
   }
 } catch {
   Log "ผิดพลาด: $($_.Exception.Message) @ $($_.InvocationInfo.ScriptLineNumber)"

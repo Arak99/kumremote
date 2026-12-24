@@ -30,17 +30,21 @@ Reg $idA 'C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x
 $ov = "$lm\Explorer\ShellIconOverlayIdentifiers"; [void](New-Item "$ov\   AccExtIco1" -Force -Value $idA); [void](New-Item "$ov\ OtherIco" -Force -Value $idX)
 $hk = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey('SOFTWARE\Classes\*\shellex\ContextMenuHandlers\AdobeExt'); $hk.SetValue('', $idB); $hk.Close()
 function Run($m, [switch]$NoWait) { $a = "-NoProfile -ExecutionPolicy Bypass -File `"$ps1`" -Mode $m -Quiet"; if ($NoWait) { return Start-Process powershell.exe $a -PassThru -WindowStyle Hidden }; $p = Start-Process powershell.exe $a -PassThru -WindowStyle Hidden; if (-not $p.WaitForExit(120000)) { $p.Kill(); return 'timeout' }; return $p.ExitCode }
+$exe = "$env:LOCALAPPDATA\AdobeQuiet\AdobeQuietAuto-1.5.exe"; $tk = 'AdobeQuiet Auto'
+function Auto { $p = Start-Process $exe "`"$lab`" now" -PassThru; [void]$p.Handle; [void]$p.WaitForExit(60000); return $p.ExitCode }
+function Tick { $p = Start-Process $exe "`"$lab`"" -PassThru; [void]$p.WaitForExit(60000) }
 function Names { @(Get-Process | ForEach-Object { $_.Name }) }
 function StartAll { foreach ($k in 'core','ccx','node','ads','other','gc') { Start-Process $fake[$k] }; Start-Sleep 1 }
 function Val($k,$n) { if (Test-Path $k) { (Get-Item $k).GetValue($n) } }
 function Shot($f) { Add-Type -AssemblyName System.Drawing,System.Windows.Forms; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; $g=[Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0,0,0,0,$i.Size); $i.Save("$PWD\out\$f"); $g.Dispose(); $i.Dispose() }
 
 "== setup" | Add-Content $log
+$desk = [Environment]::GetFolderPath('DesktopDirectory'); foreach ($o in 'Creative Cloud (ปิดแล้วปิดจริง) v1.3.lnk','ปิด Adobe ที่ค้างเบื้องหลัง v1.3.lnk') { [IO.File]::WriteAllText("$desk\$o", 'x') }
 if (-not (Get-Process explorer -EA 0)) { Start-Process explorer.exe; Start-Sleep 5 }
 Start-Process explorer.exe 'C:\Windows\Web'; Start-Sleep 5
 StartAll; Start-Process $fake.cc; Start-Process $fake.ps; Start-Sleep 2; $ex0 = @(Get-Process explorer -EA 0).Id
 $r = Run Setup; Ok ($r -eq 0) "setup exit 0 (got $r)"
-$n = Names; Ok (-not ('Photoshop','CoreSync','CCXProcess','Adobe Desktop Service','Creative Cloud' | Where-Object { $n -notcontains $_ })) 'setup closes nothing: Photoshop, CoreSync and helpers all still running'
+$n = Names; Ok (-not ('Photoshop','CoreSync','CCXProcess','Adobe Desktop Service','Creative Cloud' | Where-Object { $n -notcontains $_ })) 'setup with Photoshop + Creative Cloud open closes nothing'
 Ok (-not ((icacls $fake.core) -match 'DENY')) 'CoreSync file permissions untouched'
 Ok ([bool](Get-Process node -EA 0 | Where-Object { $_.Path -like 'C:\othernode*' })) 'other node untouched'; Ok ($n -contains 'AGSService') 'Adobe genuine service untouched'
 Ok ((Val "$cu\Explorer\StartupApproved\Run" 'CCXProcess')[0] -eq 3) 'startup HKCU off'; Ok ((Val "$lm\Explorer\StartupApproved\Run" 'Adobe CCXProcess')[0] -eq 3) 'startup HKLM off'; Ok ((Val $ap 'Adobe Creative Cloud')[0] -eq 3) 'startup HKLM32 off'
@@ -49,58 +53,67 @@ $bl = "$lm\Shell Extensions\Blocked"; $bn = (Get-Item $bl).GetValueNames(); Ok (
 Ok ((Get-ScheduledTask 'Launch Adobe CCXProcess').State -eq 'Disabled') 'CCX task disabled'; Ok ((Get-ScheduledTask 'Adobe Acrobat Update Task').State -ne 'Disabled') 'Acrobat update task untouched'
 $ex1 = @(Get-Process explorer -EA 0).Id; Ok ($ex1.Count -gt 0 -and -not ($ex1 | Where-Object { $_ -in $ex0 })) 'explorer restarted'
 Start-Sleep 4; $w = @((New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Document.Folder.Self.Path }); Ok ($w -contains 'C:\Windows\Web') "open folder came back ($($w -join ','))"
-$desk = [Environment]::GetFolderPath('DesktopDirectory'); $lnk = @(Get-ChildItem $desk -Filter *.lnk | ForEach-Object Name); Ok (($lnk -match 'ปิดแล้วปิดจริง').Count -eq 1 -and ($lnk -match 'ตัวที่ค้างเบื้องหลัง').Count -eq 1) "shortcuts: $($lnk -join ' | ')"
+$lnk = @(Get-ChildItem $desk -Filter *.lnk | ForEach-Object Name); Ok (-not ($lnk -match 'ปิดแล้วปิดจริง|ที่ค้างเบื้องหลัง')) 'old extra desktop buttons removed'
+$t = Get-ScheduledTask $tk -EA 0; Ok ($t -and "$($t.Triggers[0].Repetition.Interval)" -eq 'PT2M' -and "$($t.Principal.RunLevel)" -eq 'Limited') 'auto task registered: every 2 min, not admin'; Ok (-not (Get-Process AdobeQuietAuto* -EA 0)) 'our checker is not left running'; [void](Disable-ScheduledTask $tk)
 $sf = "$cu\Explorer\StartupApproved\StartupFolder"
 Ok ((Val $ap 'Acrobat Assistant 8.0')[0] -eq 3 -and (Val "$cu\Explorer\StartupApproved\Run" 'Adobe Acrobat Synchronizer')[0] -eq 3) 'Acrobat startup off (2)'; Ok ((Val "$cu\Explorer\StartupApproved\Run" 'ACDSeeCommanderUltimate18')[0] -eq 3 -and (Val $sf 'Helper.lnk')[0] -eq 3) 'ACDSee startup off (registry + Startup folder)'; Ok ($null -eq (Val $sf 'Mine.lnk')) 'other Startup shortcut untouched'; Ok ((Get-ScheduledTask 'ACDSee Helper').State -eq 'Disabled') 'ACDSee task disabled'
 "== Acrobat and ACDSee" | Add-Content $log
-Get-Process Photoshop,'Creative Cloud' -EA 0 | Stop-Process -Force; [void](Run Close)
+Get-Process Photoshop,'Creative Cloud' -EA 0 | Stop-Process -Force; [void](Auto)
 function Up($ks) { foreach ($k in $ks) { Start-Process $x[$k] }; Start-Sleep 2 }
 function Down { foreach ($k in $x.Keys) { Get-Process ([IO.Path]::GetFileNameWithoutExtension($x[$k])) -EA 0 | Stop-Process -Force }; Start-Sleep 1 }
-Up 'acro','tray','coll','cef','acds','intouch'; [void](Run Close); $n = Names; Ok ($n -contains 'Acrobat' -and $n -contains 'AcroCEF' -and $n -contains 'ACDSeeUltimate18' -and $n -contains 'ACDSeeInTouch2') 'both open with windows: nothing closed'
-[void](Get-Process Acrobat).CloseMainWindow(); Start-Sleep 2; Ok ((Names) -contains 'Acrobat') 'fake Acrobat lingers after its window is closed'; [void](Run Close); $n = Names; Ok (-not ('Acrobat','acrotray','AdobeCollabSync','AcroCEF' | Where-Object { $n -contains $_ }) -and $n -contains 'ACDSeeUltimate18' -and $n -contains 'ACDSeeInTouch2') 'Acrobat leftovers closed, open ACDSee kept'
-[void](Get-Process ACDSeeUltimate18).CloseMainWindow(); Start-Sleep 2; Up 'acro'; [void](Run Close); $n = Names; Ok ($n -notcontains 'ACDSeeUltimate18' -and $n -notcontains 'ACDSeeInTouch2' -and $n -contains 'Acrobat') 'ACDSee leftovers closed, open Acrobat kept'; Down
-Copy-Item out\b.exe $x.acro -Force; Copy-Item out\b.exe $x.acds -Force; Up 'acro','acds','cef'; [void](Run Close); $n = Names; Ok ($n -contains 'Acrobat' -and $n -contains 'AcroCEF' -and $n -contains 'ACDSeeUltimate18') 'no window but working (printing/converting): not closed'; Down; Copy-Item out\w.exe $x.acro -Force; Copy-Item out\w.exe $x.acds -Force
+Up 'acro','tray','coll','cef','acds','intouch'; [void](Auto); $n = Names; Ok ($n -contains 'Acrobat' -and $n -contains 'AcroCEF' -and $n -contains 'ACDSeeUltimate18' -and $n -contains 'ACDSeeInTouch2') 'both open with windows: nothing closed'
+[void](Get-Process Acrobat).CloseMainWindow(); Start-Sleep 2; Ok ((Names) -contains 'Acrobat') 'fake Acrobat lingers after its window is closed'; [void](Auto); $n = Names; Ok (-not ('Acrobat','acrotray','AdobeCollabSync','AcroCEF' | Where-Object { $n -contains $_ }) -and $n -contains 'ACDSeeUltimate18' -and $n -contains 'ACDSeeInTouch2') 'Acrobat leftovers closed, open ACDSee kept'
+[void](Get-Process ACDSeeUltimate18).CloseMainWindow(); Start-Sleep 2; Up 'acro'; [void](Auto); $n = Names; Ok ($n -notcontains 'ACDSeeUltimate18' -and $n -notcontains 'ACDSeeInTouch2' -and $n -contains 'Acrobat') 'ACDSee leftovers closed, open Acrobat kept'; Down
+Copy-Item out\b.exe $x.acro -Force; Copy-Item out\b.exe $x.acds -Force; Up 'acro','acds','cef'; [void](Auto); $n = Names; Ok ($n -contains 'Acrobat' -and $n -contains 'AcroCEF' -and $n -contains 'ACDSeeUltimate18') 'no window but working (printing/converting): not closed'; Down; Copy-Item out\w.exe $x.acro -Force; Copy-Item out\w.exe $x.acds -Force
 Up 'acro','acds'; Down; Up 'acro','acds'; $n = Names; Ok ($n -contains 'Acrobat' -and $n -contains 'ACDSeeUltimate18') 'both programs still open normally afterwards'; Down
-Up 'tray','coll','intouch'; $ex2 = @(Get-Process explorer).Id; [void](Run Setup); $n = Names; Ok ($n -notcontains 'acrotray' -and $n -notcontains 'ACDSeeInTouch2') 'setup itself closes leftovers'; Ok (-not (Compare-Object $ex2 @(Get-Process explorer).Id)) 'folders not restarted when already set up (Arak PC case)'
+[void](Disable-ScheduledTask $tk); Up 'tray','coll','intouch'; $ex2 = @(Get-Process explorer).Id; [void](Run Setup); $n = Names; Ok ($n -notcontains 'acrotray' -and $n -notcontains 'ACDSeeInTouch2') 'setup itself closes leftovers'; Ok (-not (Compare-Object $ex2 @(Get-Process explorer).Id)) 'folders not restarted when already set up (Arak PC case)'
 "== setup twice keeps original backup" | Add-Content $log
-$r = Run Setup; Ok ($r -eq 0) 'second setup exit 0'; Ok (@(Get-ChildItem $desk -Filter *.lnk | Where-Object Name -match 'Adobe|Creative').Count -eq 2) 'no duplicate shortcuts'
+$r = Run Setup; Ok ($r -eq 0) 'second setup exit 0'; Ok (@(Get-ScheduledTask | Where-Object TaskName -like 'AdobeQuiet*').Count -eq 1 -and @(Get-ChildItem "$env:LOCALAPPDATA\AdobeQuiet" -Filter *.exe).Count -eq 1) 'one task, one checker file'; [void](Disable-ScheduledTask $tk)
 "== close" | Add-Content $log
-Get-Process Photoshop -EA 0 | Stop-Process -Force; Start-Sleep 1; [void](Run Close)
-StartAll; Start-Process $fake.ps; Start-Sleep 2; $r = Run Close; $n = Names; Ok ($r -eq 0 -and $n -contains 'CoreSync' -and $n -contains 'Adobe Desktop Service' -and $n -contains 'Photoshop') 'Photoshop open: CoreSync, helper and Photoshop all kept'
-Get-Process Photoshop -EA 0 | Stop-Process -Force; Start-Sleep 1; $r = Run Close; Ok ((Names) -notcontains 'Adobe Desktop Service') 'Photoshop closed: all closed'
-StartAll; Start-Process $fake.inst; Start-Sleep 1; $r = Run Close; Ok ($r -eq 3 -and (Names) -contains 'CoreSync') 'installing: nothing closed'; Get-Process Setup -EA 0 | Stop-Process -Force; [void](Run Close)
+Get-Process Photoshop -EA 0 | Stop-Process -Force; Start-Sleep 1; [void](Auto)
+StartAll; Start-Process $fake.ps; Start-Sleep 2; $r = Auto; $n = Names; Ok ($r -eq 0 -and $n -contains 'CoreSync' -and $n -contains 'Adobe Desktop Service' -and $n -contains 'Photoshop') 'Photoshop open: CoreSync, helper and Photoshop all kept'
+Get-Process Photoshop -EA 0 | Stop-Process -Force; Start-Sleep 1; $r = Auto; Ok ((Names) -notcontains 'Adobe Desktop Service') 'Photoshop closed: all closed'
+StartAll; Start-Process $fake.inst; Start-Sleep 1; $r = Auto; Ok ($r -eq 0 -and (Names) -contains 'CoreSync') 'installing: nothing closed'; Get-Process Setup -EA 0 | Stop-Process -Force; [void](Auto)
 "== every Adobe program stays open" | Add-Content $log
 $all = [ordered]@{ 'Photoshop'="$pf\Adobe Photoshop 2027\Photoshop.exe"; 'Illustrator'="$pf\Adobe Illustrator 2027\Support Files\Contents\Windows\Illustrator.exe"; 'AfterFX'="$pf\Adobe After Effects 2027\Support Files\AfterFX.exe"; 'Adobe Premiere Pro'="$pf\Adobe Premiere Pro 2027\Adobe Premiere Pro.exe"; 'Adobe Premiere Pro (Beta)'="$pf\Adobe Premiere Pro (Beta)\Adobe Premiere Pro (Beta).exe"; 'Adobe Media Encoder'="$pf\Adobe Media Encoder 2027\Adobe Media Encoder.exe"; 'Bridge'="$pf\Adobe Bridge 2027\Bridge.exe"; 'lightroom'="$pf\Adobe Lightroom CC\lightroom.exe"; 'Acrobat'="$pf\Acrobat DC\Acrobat\Acrobat.exe" }
 foreach ($k in $all.Keys) { foreach ($src in $(if ($k -eq 'Acrobat') { ,'w' } else { 'w','h' })) {   # w = มีหน้าต่าง, h = ไม่มีหน้าต่าง (กำลัง Render)
   [void](New-Item -ItemType Directory -Force (Split-Path $all[$k])); Copy-Item "out\$src.exe" $all[$k] -Force
-  Start-Process $all[$k]; StartAll; Start-Sleep 2; [void](Run Close); $n = Names
+  Start-Process $all[$k]; StartAll; Start-Sleep 2; [void](Auto); $n = Names
   Ok ($n -contains $k -and $n -contains 'Adobe Desktop Service' -and $n -contains 'CoreSync') "$k ($(if($src -eq 'w'){'window'}else{'no window'})): stays open, its helper and CoreSync kept"
   Get-Process $k -EA 0 | Stop-Process -Force; Start-Sleep 1 } }
-[void](Run Close); Copy-Item out\w.exe $fake.ps -Force
-foreach ($k in $all.Keys) { Copy-Item out\w.exe $all[$k] -Force; Start-Process $all[$k] }; Start-Sleep 3; [void](Run Setup); $n = Names; Ok (-not ($all.Keys | Where-Object { $n -notcontains $_ })) 'setup with all 9 programs open: none closed'
-foreach ($k in $all.Keys) { Get-Process $k -EA 0 | Stop-Process -Force }; [void](Run Close)
-"== open wrapper" | Add-Content $log
-$p = Run Open -NoWait; Start-Sleep 8; StartAll; Ok ((Names) -contains 'Creative Cloud' -and -not $p.HasExited) 'CC open, waiter alive'
-Start-Sleep 12; Ok ((Names) -contains 'CoreSync') 'nothing closed while window is open'
-[void](Get-Process 'Creative Cloud').CloseMainWindow(); Start-Sleep 3; Ok ((Names) -contains 'Creative Cloud') 'fake CC hides in background like the real one'
-[void]$p.WaitForExit(40000); $n = Names; Ok ($p.HasExited -and $n -notcontains 'Creative Cloud' -and $n -notcontains 'CoreSync' -and $n -notcontains 'Adobe Desktop Service') 'window closed: everything really closed, waiter gone'
-$p = Run Open -NoWait; Start-Sleep 6; StartAll; Start-Process $fake.ps; Start-Sleep 2; [void](Get-Process 'Creative Cloud').CloseMainWindow(); [void]$p.WaitForExit(40000); $n = Names; Ok ($n -notcontains 'Creative Cloud' -and $n -contains 'CoreSync' -and $n -contains 'Photoshop') 'CC window closed while Photoshop open: only Creative Cloud closed'; Get-Process Photoshop -EA 0 | Stop-Process -Force; Start-Sleep 1; [void](Run Close)
+[void](Auto); Copy-Item out\w.exe $fake.ps -Force
+foreach ($k in $all.Keys) { Copy-Item out\w.exe $all[$k] -Force; Start-Process $all[$k] }; Start-Sleep 3; [void](Run Setup); [void](Disable-ScheduledTask $tk); $n = Names; Ok (-not ($all.Keys | Where-Object { $n -notcontains $_ })) 'setup with all 9 programs open: none closed'
+foreach ($k in $all.Keys) { Get-Process $k -EA 0 | Stop-Process -Force }; [void](Auto)
+"== two sightings, downloads, respawn" | Add-Content $log
+Down; Remove-Item "$env:LOCALAPPDATA\AdobeQuiet\auto-state.txt" -EA 0
+Start-Process $fake.cc; StartAll; Start-Sleep 2; Tick; Tick; Tick; $n = Names; Ok ($n -contains 'Creative Cloud' -and $n -contains 'CoreSync') 'Creative Cloud window open: 3 checks, nothing closed'
+[void](Get-Process 'Creative Cloud').CloseMainWindow(); Start-Sleep 2; Tick; Ok ((Names) -contains 'Creative Cloud') 'window closed: 1st check only notes it'; Tick; Tick; $n = Names; Ok ($n -notcontains 'Creative Cloud' -and $n -notcontains 'CoreSync' -and $n -notcontains 'Adobe Desktop Service') 'window closed: closed by itself on the next checks'
+Set-Content out\d.cs 'using System.IO;class P{static void Main(){var f=Path.GetTempFileName();var b=new byte[262144];while(true){using(var s=new FileStream(f,FileMode.Create)){s.Write(b,0,b.Length);}System.Threading.Thread.Sleep(250);}}}'; & $csc /nologo /target:winexe /out:out\d.exe out\d.cs
+Copy-Item out\d.exe $fake.ads -Force; Start-Process $fake.cc; Start-Sleep 1; Start-Process $fake.ads; Start-Sleep 1; [void](Get-Process 'Creative Cloud').CloseMainWindow(); Start-Sleep 1; Tick; Tick; Tick; $n = Names; Ok ($n -contains 'Creative Cloud' -and $n -contains 'Adobe Desktop Service') 'still downloading after window closed: not closed'; Get-Process 'Adobe Desktop Service','Creative Cloud' -EA 0 | Stop-Process -Force; Start-Sleep 1; Copy-Item out\h.exe $fake.ads -Force
+Start-Process $fake.cc; Start-Process $fake.ps; StartAll; Start-Sleep 1; [void](Get-Process 'Creative Cloud').CloseMainWindow(); Start-Sleep 1; Tick; Tick; Tick; $n = Names; Ok ($n -notcontains 'Creative Cloud' -and $n -contains 'CoreSync' -and $n -contains 'Photoshop') 'Photoshop open: Creative Cloud itself closes, helpers stay'
+Get-Process Photoshop -EA 0 | Stop-Process -Force; Start-Sleep 1; Tick; Tick; Tick; Ok ((Names) -notcontains 'CoreSync') 'after Photoshop is closed: helpers close by themselves'
+Remove-Item "$env:LOCALAPPDATA\AdobeQuiet\auto-state.txt" -EA 0; for ($i=0; $i -lt 14; $i++) { if ((Names) -notcontains 'CCXProcess') { Start-Process $fake.ccx; Start-Sleep 1 }; Tick }; Ok ((Get-Content $lab -Encoding UTF8 | Select-String 'พักไว้ 1 ชั่วโมง').Count -ge 1 -and (Names) -contains 'CCXProcess') 'something keeps coming back: stops fighting it'; Get-Process CCXProcess -EA 0 | Stop-Process -Force
+"== really automatic: nobody presses anything" | Add-Content $log
+Remove-Item "$env:LOCALAPPDATA\AdobeQuiet\auto-state.txt" -EA 0; [void](Enable-ScheduledTask $tk); Up 'acro','tray','cef','acds','intouch'; Start-Process $fake.cc; StartAll; Start-Sleep 150; $n = Names; Ok ($n -contains 'Acrobat' -and $n -contains 'ACDSeeUltimate18' -and $n -contains 'Creative Cloud') '2.5 min with windows open: Windows ran the checker, nothing closed'
+$t0 = Get-Date; foreach ($k in 'Acrobat','ACDSeeUltimate18','Creative Cloud') { [void](Get-Process $k).CloseMainWindow() }
+while (((Get-Date) - $t0).TotalSeconds -lt 420) { $n = Names; if (-not ('Acrobat','acrotray','AcroCEF','ACDSeeUltimate18','ACDSeeInTouch2','Creative Cloud','CoreSync','Adobe Desktop Service','CCXProcess' | Where-Object { $n -contains $_ })) { break }; Start-Sleep 5 }
+$sec = [int]((Get-Date) - $t0).TotalSeconds; Ok ($sec -lt 420) "all leftovers of all 3 programs closed by themselves in $sec seconds"; Start-Sleep 3; Ok (-not (Get-Process AdobeQuietAuto* -EA 0)) 'checker not left in background'; [void](Disable-ScheduledTask $tk)
 "== undo" | Add-Content $log
 [void](Run Setup)
 $r = Run Undo; Ok ($r -eq 0) "undo exit 0 (got $r)"
 Ok ($null -eq (Val "$cu\Explorer\StartupApproved\Run" 'CCXProcess')) 'HKCU startup restored'; Ok ((Val $ap 'Adobe Creative Cloud')[0] -eq 2) 'HKLM32 original value restored'; $bn = (Get-Item $bl).GetValueNames(); Ok ($bn -notcontains $idA -and $bn -notcontains $idB) 'explorer parts restored'
-Ok ((Get-ScheduledTask 'Launch Adobe CCXProcess').State -ne 'Disabled') 'task restored'; Ok ($null -eq (Val "$cu\Explorer\StartupApproved\StartupFolder" 'Helper.lnk') -and $null -eq (Val $ap 'Acrobat Assistant 8.0') -and (Get-ScheduledTask 'ACDSee Helper').State -ne 'Disabled') 'Acrobat + ACDSee restored'; Start-Process $fake.core -EA 0; Start-Sleep 1; Ok ((Names) -contains 'CoreSync') 'CoreSync can start again after undo'; Ok (-not (Get-ChildItem $desk -Filter *.lnk | Where-Object Name -match 'ปิดแล้วปิดจริง|ที่ค้างเบื้องหลัง')) 'shortcuts removed'
+Ok ((Get-ScheduledTask 'Launch Adobe CCXProcess').State -ne 'Disabled') 'task restored'; Ok ($null -eq (Val "$cu\Explorer\StartupApproved\StartupFolder" 'Helper.lnk') -and $null -eq (Val $ap 'Acrobat Assistant 8.0') -and (Get-ScheduledTask 'ACDSee Helper').State -ne 'Disabled') 'Acrobat + ACDSee restored'; Start-Process $fake.core -EA 0; Start-Sleep 1; Ok ((Names) -contains 'CoreSync') 'CoreSync can start again after undo'; Ok (-not (Get-ChildItem $desk -Filter *.lnk | Where-Object Name -match 'ปิดแล้วปิดจริง|ที่ค้างเบื้องหลัง')) 'shortcuts removed'; Ok (-not (Get-ScheduledTask $tk -EA 0) -and -not (Test-Path $exe)) 'auto task and checker removed'
 "== real double-click of the .bat + screenshots" | Add-Content $log
 Start-Process $fake.ps; Start-Process $x.tray; Start-Process $x.intouch; Start-Process $x.acds; Start-Sleep 2; Copy-Item $lab out\AdobeQuiet.log; Get-ChildItem $dir -Filter '1 *.bat' | ForEach-Object { Start-Process $_.FullName }; Start-Sleep 8; Shot 'setup_question.png'
 Add-Type 'using System;using System.Runtime.InteropServices;public class M{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);}'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $A = [Windows.Automation.AutomationElement]; $T = [Windows.Automation.TreeScope]
-function Dlg { $A::RootElement.FindAll($T::Descendants, (New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($A::NameProperty,'AdobeQuiet v1.4')),(New-Object Windows.Automation.PropertyCondition($A::ClassNameProperty,'#32770'))))) | Select-Object -First 1 }
+function Dlg { $A::RootElement.FindAll($T::Descendants, (New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($A::NameProperty,'AdobeQuiet v1.5')),(New-Object Windows.Automation.PropertyCondition($A::ClassNameProperty,'#32770'))))) | Select-Object -First 1 }
 function DlgText { $d = Dlg; if ($d) { (@($d.FindAll($T::Descendants, [Windows.Automation.Condition]::TrueCondition)) | ForEach-Object { $_.Current.Name }) -join ' ' } }
 function Press($n) { $d = Dlg; if ($d) { $b = $d.FindFirst($T::Descendants, (New-Object Windows.Automation.PropertyCondition($A::NameProperty,$n))); if ($b) { $c = $b.Current.BoundingRectangle; [void][M]::SetCursorPos([int]($c.X+$c.Width/2),[int]($c.Y+$c.Height/2)); Start-Sleep -Milliseconds 300; [M]::mouse_event(2,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 80; [M]::mouse_event(4,0,0,0,[IntPtr]::Zero); return $true } }; return $false }
 Ok ((DlgText) -match 'ทำเลยไหม') 'bat opens the question box'; Ok (Press 'Yes') 'Yes button pressed'
 for ($i=0; $i -lt 40 -and "$(DlgText)" -notmatch 'เรียบร้อย'; $i++) { Start-Sleep 1 }
-Shot 'setup_done.png'; $dt = "$(DlgText)"; Ok ($dt -match 'เรียบร้อย' -and $dt -match 'จะไม่เปิดเอง' -and $dt -notmatch 'ไม่สำเร็จ|ไม่เจอ|ยังอยู่') 'result box shown after the real click'; [void](Press 'OK')
+Shot 'setup_done.png'; $dt = "$(DlgText)"; Ok ($dt -match 'เรียบร้อย' -and $dt -match 'ไม่ต้องกดอะไรอีก' -and $dt -notmatch 'ไม่สำเร็จ|ไม่เจอ|ยังอยู่') 'result box shown after the real click'; [void](Press 'OK')
 Ok ((Names) -contains 'Photoshop') 'Photoshop still open at the end'
 Copy-Item $lab out\AdobeQuiet_full.log
 $f = (Select-String $log -Pattern '^FAIL').Count; $q = (Select-String $log -Pattern '^PASS').Count; Add-Content $log "TOTAL: $q pass, $f fail"; Get-Content $log
