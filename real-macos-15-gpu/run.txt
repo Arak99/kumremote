@@ -1,24 +1,42 @@
 curl: (56) The requested URL returned error: 404
-total 2888
-drwxr-xr-x  7 runner  staff     224 Dec 24 11:33 .
-drwxr-xr-x  3 runner  staff      96 Dec 24 11:33 ..
--rw-r--r--  1 runner  staff  627502 Dec 24 11:33 a.png
--rw-r--r--  1 runner  staff  132096 Dec 24 11:33 b.png
--rw-r--r--  1 runner  staff  173441 Dec 24 11:33 c.png
--rw-r--r--  1 runner  staff  216622 Dec 24 11:33 d.png
--rw-r--r--  1 runner  staff  316072 Dec 24 11:33 g.jpg
+total 3056
+drwxr-xr-x  12 runner  staff     384 Dec 24 12:27 .
+drwxr-xr-x   4 runner  staff     128 Dec 24 12:27 ..
+-rw-r--r--   1 runner  staff  627502 Dec 24 12:27 a.png
+-rw-r--r--   1 runner  staff  132096 Dec 24 12:27 b.png
+-rw-r--r--   1 runner  staff  173441 Dec 24 12:27 c.png
+-rw-r--r--   1 runner  staff  216622 Dec 24 12:27 d.png
+-rw-r--r--   1 runner  staff  316072 Dec 24 12:27 g.jpg
+-rw-r--r--   1 runner  staff   16999 Dec 24 12:27 w0.png
+-rw-r--r--   1 runner  staff   16001 Dec 24 12:27 w1.png
+-rw-r--r--   1 runner  staff   16560 Dec 24 12:27 w2.png
+-rw-r--r--   1 runner  staff    6937 Dec 24 12:27 w3.png
+-rw-r--r--   1 runner  staff   16391 Dec 24 12:27 w4.png
 FFmpeg (playwright ffmpeg v1013) downloaded to /Users/runner/Library/Caches/ms-playwright/ffmpeg-1013
 up 8123
-up 8124
-chrome 159.0.8154.113 coi=false gpu={"v":"apple","a":"","fb":false}
-  [info] SameFace {"times":{"faces":3307,"find":9798,"clean":31884,"sharp":5893,"face":13061,"total":63945},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":204,"eye":[68]}
-a: 65s {"times":{"faces":3307,"find":9798,"clean":31884,"sharp":5893,"face":13061,"total":63945},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":204,"eye":[68]} | เสร็จแล้ว ได้รูปขนาด 1984 × 2496 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 204 จุด / ลบแล้ว / ได้ขนาด 1984 × 2496 / ซ่อมแล้ว 1 หน้า
-  [info] SameFace {"times":{"faces":219,"find":3982,"clean":2936,"sharp":1608,"face":1525,"total":10270},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":25,"eye":[36]}
-b: 11s {"times":{"faces":219,"find":3982,"clean":2936,"sharp":1608,"face":1525,"total":10270},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":25,"eye":[36]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 25 จุด / ลบแล้ว / ได้ขนาด 1024 × 1024 / ซ่อมแล้ว 1 หน้า
-  [info] SameFace {"times":{"faces":805,"find":2675,"clean":4804,"sharp":2253,"face":1505,"total":12042},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":8,"eye":[32]}
-c: 13s {"times":{"faces":805,"find":2675,"clean":4804,"sharp":2253,"face":1505,"total":12042},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":8,"eye":[32]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1344 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 8 จุด / ลบแล้ว / ได้ขนาด 1024 × 1344 / ซ่อมแล้ว 1 หน้า
-  [info] SameFace {"times":{"faces":162,"find":1301,"clean":2872,"sharp":2595,"face":7466,"total":14397},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":2,"spots":58,"eye":[36,35]}
-d: 15s {"times":{"faces":162,"find":1301,"clean":2872,"sharp":2595,"face":7466,"total":14397},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":2,"spots":58,"eye":[36,35]} | เสร็จแล้ว ได้รูปขนาด 1600 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 58 จุด / ลบแล้ว / ได้ขนาด 1600 × 1024 / ซ่อมแล้ว 2 หน้า
-  [info] SameFace {"times":{"faces":647,"find":10899,"clean":16063,"sharp":16113,"face":6780,"total":50502},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":7,"spots":30,"eye":[29,27,27,28,28,26,26]}
-g: 51s {"times":{"faces":647,"find":10899,"clean":16063,"sharp":16113,"face":6780,"total":50502},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":7,"spots":30,"eye":[29,27,27,28,28,26,26]} | เสร็จแล้ว ได้รูปขนาด 3197 × 4096 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 30 จุด / ลบแล้ว / ได้ขนาด 3197 × 4096 / ซ่อมแล้ว 7 หน้า
+chrome 159.0.8154.113 coi=true gpu={"v":"apple","a":"","fb":false}
+  [info] SameFace {"times":{"faces":1995,"find":7172,"clean":22137,"sharp":5426,"face":14663,"total":51393},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":204,"eye":[68],"glass":[[[1,3],0,false]]}
+a: 53s {"times":{"faces":1995,"find":7172,"clean":22137,"sharp":5426,"face":14663,"total":51393},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":204,"eye":[68],"glass":[[[1,3],0,false]]} | เสร็จแล้ว ได้รูปขนาด 1984 × 2496 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 204 จุด / ลบแล้ว / ได้ขนาด 1984 × 2496 / ซ่อมแล้ว 1 หน้า
+  [info] SameFace {"times":{"faces":166,"find":3028,"clean":2808,"sharp":1026,"face":1147,"total":8175},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":25,"eye":[36],"glass":[[[0,1],0,false]]}
+b: 9s {"times":{"faces":166,"find":3028,"clean":2808,"sharp":1026,"face":1147,"total":8175},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":25,"eye":[36],"glass":[[[0,1],0,false]]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 25 จุด / ลบแล้ว / ได้ขนาด 1024 × 1024 / ซ่อมแล้ว 1 หน้า
+  4K 12736ms b_SameFace_v1.1_4K.jpg
+  [info] SameFace {"times":{"faces":175,"find":2052,"clean":2279,"sharp":1484,"face":1069,"total":7058},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":8,"eye":[32],"glass":[[[0,2],0,false]]}
+c: 7s {"times":{"faces":175,"find":2052,"clean":2279,"sharp":1484,"face":1069,"total":7058},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":8,"eye":[32],"glass":[[[0,2],0,false]]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1344 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 8 จุด / ลบแล้ว / ได้ขนาด 1024 × 1344 / ซ่อมแล้ว 1 หน้า
+  กดเอาแว่นออกเอง: ก่อน=false
+  หลัง=true 1171ms | เอาแว่นออกแล้ว ถ้าคนนี้ใส่แว่นจริง เอาเครื่องหมายถูกออกได้
+  [info] SameFace {"times":{"faces":63,"find":1237,"clean":2185,"sharp":2032,"face":6065,"total":11582},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":2,"spots":58,"eye":[36,35],"glass":[[[2,2],0,false],[[2,9],0,false]]}
+d: 12s {"times":{"faces":63,"find":1237,"clean":2185,"sharp":2032,"face":6065,"total":11582},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":2,"spots":58,"eye":[36,35],"glass":[[[2,2],0,false],[[2,9],0,false]]} | เสร็จแล้ว ได้รูปขนาด 1600 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 58 จุด / ลบแล้ว / ได้ขนาด 1600 × 1024 / ซ่อมแล้ว 2 หน้า
+  [info] SameFace {"times":{"faces":334,"find":9840,"clean":15462,"sharp":15475,"face":10935,"total":52045},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":7,"spots":30,"eye":[29,27,27,28,28,26,26],"glass":[[[5,22],0,false],[[22,9],[12,3],true],[[2,14],0,false],[[10,13],[5,13],true],[[4,17],0,false],[[3,26],[3,12],true],[[2,11],0,false]]}
+g: 53s {"times":{"faces":334,"find":9840,"clean":15462,"sharp":15475,"face":10935,"total":52045},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":7,"spots":30,"eye":[29,27,27,28,28,26,26],"glass":[[[5,22],0,false],[[22,9],[12,3],true],[[2,14],0,false],[[10,13],[5,13],true],[[4,17],0,false],[[3,26],[3,12],true],[[2,11],0,false]]} | เสร็จแล้ว ได้รูปขนาด 3197 × 4096 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 30 จุด / ลบแล้ว / ได้ขนาด 3197 × 4096 / ซ่อมแล้ว 7 หน้า เอาเส้นคล้ายแว่นออก 3 หน้า
+  [info] SameFace {"times":{"faces":172,"find":1881,"sharp":1307,"face":3426,"total":6786},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":0,"eye":[21],"glass":[[[33,60],[1,29],true]]}
+w0: 7s {"times":{"faces":172,"find":1881,"sharp":1307,"face":3426,"total":6786},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":0,"eye":[21],"glass":[[[33,60],[1,29],true]]} | เสร็จแล้ว ได้รูปขนาด 632 × 632 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | ไม่พบรอยขีด / ไม่ต้องลบ / ได้ขนาด 632 × 632 / ซ่อมแล้ว 1 หน้า เอาเส้นคล้ายแว่นออก 1 หน้า
+  4K 4765ms w0_SameFace_v1.1_4K.jpg
+  [info] SameFace {"times":{"faces":61,"find":1347,"sharp":496,"face":3407,"total":5310},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":0,"eye":[21],"glass":[[[25,54],[1,14],true]]}
+w1: 6s {"times":{"faces":61,"find":1347,"sharp":496,"face":3407,"total":5310},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":0,"eye":[21],"glass":[[[25,54],[1,14],true]]} | เสร็จแล้ว ได้รูปขนาด 632 × 632 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | ไม่พบรอยขีด / ไม่ต้องลบ / ได้ขนาด 632 × 632 / ซ่อมแล้ว 1 หน้า เอาเส้นคล้ายแว่นออก 1 หน้า
+  [info] SameFace {"times":{"faces":64,"find":1215,"sharp":1063,"face":3651,"total":5992},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":0,"eye":[21],"glass":[[[53,44],[1,10],true]]}
+w2: 6s {"times":{"faces":64,"find":1215,"sharp":1063,"face":3651,"total":5992},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":0,"eye":[21],"glass":[[[53,44],[1,10],true]]} | เสร็จแล้ว ได้รูปขนาด 632 × 632 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | ไม่พบรอยขีด / ไม่ต้องลบ / ได้ขนาด 632 × 632 / ซ่อมแล้ว 1 หน้า เอาเส้นคล้ายแว่นออก 1 หน้า
+  [info] SameFace {"times":{"faces":129,"find":1994,"clean":2838,"sharp":1774,"face":1095,"total":7831},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":3,"eye":[13],"glass":[[[1,11],0,false]]}
+w3: 8s {"times":{"faces":129,"find":1994,"clean":2838,"sharp":1774,"face":1095,"total":7831},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":3,"eye":[13],"glass":[[[1,11],0,false]]} | เสร็จแล้ว แต่บางหน้าในรูปเดิมเล็กมาก AI ต้องเดาบางส่วน เทียบกับรูปเดิมก่อนใช้ | พบรอย 3 จุด / ลบแล้ว / ได้ขนาด 400 × 400 / ซ่อมแล้ว 1 หน้า
+  [info] SameFace {"times":{"faces":104,"find":2149,"sharp":901,"face":3575,"total":6729},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":0,"eye":[22],"glass":[[[38,89],[31,76],false]]}
+w4: 7s {"times":{"faces":104,"find":2149,"sharp":901,"face":3575,"total":6729},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":0,"eye":[22],"glass":[[[38,89],[31,76],false]]} | เสร็จแล้ว ได้รูปขนาด 632 × 632 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | ไม่พบรอยขีด / ไม่ต้องลบ / ได้ขนาด 632 × 632 / ซ่อมแล้ว 1 หน้า
 ALL OK
