@@ -19,6 +19,7 @@ object Photos {
     private fun load(f: File, limit: Int): Bitmap {
         if (Build.VERSION.SDK_INT >= 28) return ImageDecoder.decodeBitmap(ImageDecoder.createSource(f)) { d, info, _ ->
             d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            d.setOnPartialImageListener { true }   // ไฟล์ขาดท้าย: เปิดเท่าที่มี ดีกว่าเปิดไม่ได้
             val w = info.size.width; val h = info.size.height; val k = limit.toFloat() / max(w, h)
             if (k < 1f) d.setTargetSize(max(1, (w * k).toInt()), max(1, (h * k).toInt()))
         }

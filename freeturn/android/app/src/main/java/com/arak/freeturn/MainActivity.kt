@@ -1,8 +1,10 @@
 package com.arak.freeturn
 
+import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.*
@@ -36,6 +38,8 @@ class MainActivity : Activity() {
     private lateinit var tLang: TextView; private lateinit var tLook: TextView; private lateinit var tLogHead: TextView; private lateinit var tLog: TextView
     private lateinit var updBtn: TextView; private lateinit var updMsg: TextView; private lateinit var closeBtn: TextView
     lateinit var langBtns: List<TextView>; lateinit var lookBtns: List<TextView>
+    lateinit var pickPage: LinearLayout; lateinit var gallery: Gallery; lateinit var otherBtn: TextView; private lateinit var pickClose: TextView
+    private lateinit var pickTitle: TextView; private lateinit var pickEmpty: TextView; private lateinit var partBtn: TextView
     private var job = 0
     private var newer = ""
     private var updState = 0   // 0 ยังไม่ถาม 1 กำลังถาม 2 ล่าสุดแล้ว 3 มีรุ่นใหม่ 4 ถามไม่ได้
@@ -57,17 +61,18 @@ class MainActivity : Activity() {
         if (System.currentTimeMillis() - sp.getLong("asked", 0) > 86_400_000L) askUpdate(false)
     }
 
-    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); sentPhoto(i)?.let { closeSheet(); open(it) } }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); sentPhoto(i)?.let { closeSheet(); closeGallery(); open(it) } }
 
     @Suppress("DEPRECATION")
     private fun sentPhoto(i: Intent): Uri? = when (i.action) {
         Intent.ACTION_SEND -> i.getParcelableExtra(Intent.EXTRA_STREAM); Intent.ACTION_VIEW -> i.data; else -> null }
 
     override fun onPause() { super.onPause(); if (view.bitmap != null) sp.edit().putString("pose", view.pose.save()).apply() }
-    override fun onDestroy() { super.onDestroy(); work.shutdown() }
+    override fun onDestroy() { super.onDestroy(); work.shutdown(); gallery.close() }
+    override fun onResume() { super.onResume(); if (pickPage.visibility == View.VISIBLE) { if (allPhotos || somePhotos) showGallery() else closeGallery() } }
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) fullScreen() }
     override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); paint(); texts() }
-    @Deprecated("") override fun onBackPressed() { if (sheet.visibility == View.VISIBLE) closeSheet() else @Suppress("DEPRECATION") super.onBackPressed() }
+    @Deprecated("") override fun onBackPressed() { if (sheet.visibility == View.VISIBLE) closeSheet() else if (pickPage.visibility == View.VISIBLE) closeGallery() else @Suppress("DEPRECATION") super.onBackPressed() }
 
     @Suppress("DEPRECATION")
     private fun fullScreen() {
@@ -77,17 +82,37 @@ class MainActivity : Activity() {
     }
 
     // ---------- เปิดภาพ ----------
+    private fun has(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+    private val allPhotos get() = if (Build.VERSION.SDK_INT >= 33) has(IMAGES) else has(Manifest.permission.READ_EXTERNAL_STORAGE)
+    private val somePhotos get() = Build.VERSION.SDK_INT >= 34 && has(SELECTED)
+
+    private fun pick() { hush(); if (allPhotos || somePhotos) showGallery() else askPhotos() }
+
+    private fun askPhotos() = requestPermissions(when {
+        Build.VERSION.SDK_INT >= 34 -> arrayOf(IMAGES, SELECTED)
+        Build.VERSION.SDK_INT >= 33 -> arrayOf(IMAGES)
+        else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE) }, 2)
+
+    /** ไม่อนุญาต = ยังเปิดรูปได้ ผ่านหน้าเลือกไฟล์ของมือถือ */
+    override fun onRequestPermissionsResult(q: Int, p: Array<out String>, g: IntArray) {
+        if (q != 2 || p.isEmpty()) return
+        if (allPhotos || somePhotos) showGallery() else pickElsewhere()
+    }
+
+    private fun showGallery() {
+        partBtn.visibility = if (allPhotos) View.GONE else View.VISIBLE
+        pickPage.visibility = View.VISIBLE; gallery.reload()
+    }
+    fun closeGallery() { pickPage.visibility = View.GONE }
+
     @Suppress("DEPRECATION")
-    private fun pick() {
-        val list = ArrayList<Intent>()
-        if (Build.VERSION.SDK_INT >= 33) list += Intent(MediaStore_PICK).setType("image/*")
-        list += Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
-        list += Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
-        for (i in list) try { startActivityForResult(i, 1); return } catch (e: ActivityNotFoundException) {}
+    private fun pickElsewhere() {
+        for (i in listOf(Intent.ACTION_OPEN_DOCUMENT, Intent.ACTION_GET_CONTENT)) try {
+            startActivityForResult(Intent(i).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), 1); return } catch (e: ActivityNotFoundException) {}
         say(s("มือถือเครื่องนี้ไม่มีแอปสำหรับเลือกรูป", "This phone has no app for choosing photos"))
     }
 
-    @Deprecated("") override fun onActivityResult(q: Int, r: Int, d: Intent?) { if (q == 1 && r == RESULT_OK) d?.data?.let { open(it) } }
+    @Deprecated("") override fun onActivityResult(q: Int, r: Int, d: Intent?) { if (q == 1 && r == RESULT_OK) d?.data?.let { closeGallery(); open(it) } }
 
     fun open(u: Uri) {
         val me = ++job
@@ -175,6 +200,23 @@ class MainActivity : Activity() {
         note = text(15f).apply { gravity = Gravity.CENTER; setPadding(dp(18), dp(12), dp(18), dp(12)); visibility = View.GONE; elevation = dp(4).toFloat() }
         root.addView(note, lp(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(104); leftMargin = dp(20); rightMargin = dp(20) })
 
+        gallery = Gallery(this) { closeGallery(); open(it) }
+        gallery.makeChip = { n, f -> button(14f, f).apply { text = n; maxLines = 1; setPadding(dp(16), 0, dp(16), 0)
+            layoutParams = LinearLayout.LayoutParams(-2, dp(42)).apply { rightMargin = dp(8) } } }
+        gallery.onLoaded = { pickEmpty.visibility = if (it == 0) View.VISIBLE else View.GONE }
+        pickTitle = text(20f, bold); pickEmpty = text(16f).apply { gravity = Gravity.CENTER; visibility = View.GONE; setPadding(dp(28), 0, dp(28), 0) }
+        partBtn = button(14f) { askPhotos() }.apply { setPadding(dp(16), dp(12), dp(16), dp(12)) }
+        otherBtn = button(15f) { pickElsewhere() }; pickClose = button(15f) { closeGallery() }
+        pickPage = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isClickable = true; visibility = View.GONE; elevation = dp(6).toFloat() }
+        pickPage.addView(pickTitle, row(44).apply { leftMargin = dp(18); rightMargin = dp(18) })
+        pickPage.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; clipToPadding = false; setPadding(dp(18), 0, dp(10), 0); addView(gallery.albums) }, row(12, -1, dp(42)))
+        pickPage.addView(partBtn, row(10).apply { leftMargin = dp(18); rightMargin = dp(18) })
+        pickPage.addView(FrameLayout(this).apply { addView(gallery.grid, lp(-1, -1)); addView(pickEmpty, lp(-1, -2, Gravity.CENTER)) }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(12) })
+        pickPage.addView(LinearLayout(this).apply {
+            addView(otherBtn, LinearLayout.LayoutParams(0, dp(50), 1f)); addView(pickClose, LinearLayout.LayoutParams(0, dp(50), 1f).apply { leftMargin = dp(8) }) },
+            row(10).apply { leftMargin = dp(18); rightMargin = dp(18); bottomMargin = dp(22) })
+        root.addView(pickPage, lp(-1, -1))
+
         sheet = FrameLayout(this).apply { setBackgroundColor(0x99000000.toInt()); visibility = View.GONE; elevation = dp(8).toFloat(); setOnClickListener { closeSheet() } }
         card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(22), dp(22), dp(22)); isClickable = true }
         tTitle = text(22f, bold)
@@ -218,6 +260,12 @@ class MainActivity : Activity() {
             b.setCompoundDrawablesWithIntrinsicBounds(getDrawable(ic)!!.mutate().apply { setTint(ink) }, null, null, null)
         }
         infoBtn.imageTintList = ColorStateList.valueOf(ink); infoBtn.background = round(face, 24, rip)
+        pickPage.setBackgroundColor(if (d) canvas else 0xFFF8F9FA.toInt()); pickTitle.setTextColor(ink); pickEmpty.setTextColor(soft)
+        partBtn.setTextColor(ink); partBtn.background = round(chip, 14, rip)
+        for (t in listOf(otherBtn, pickClose)) { t.setTextColor(ink); t.background = round(chip, 14, rip) }
+        gallery.blank = chip
+        gallery.paintChip = { t, on -> t.setTextColor(if (on) -1 else ink); t.background = round(if (on) main else chip, 21, rip) }
+        gallery.repaint()
         note.setTextColor(ink); note.background = round(face, 16)
         (sheet.tag as View).background = round(face, 24)
         for (t in listOf(tTitle, tHowHead, tLang, tLook, tLogHead)) t.setTextColor(ink)
@@ -234,11 +282,16 @@ class MainActivity : Activity() {
         emptyHint.text = s("ใช้สองนิ้วหมุน ซูม และเลื่อนรูปไปพร้อมกัน", "Turn, zoom and move it with two fingers")
         bigBtn.text = s("เลือกรูปจากมือถือ", "Choose a photo")
         openBtn.text = s("เปิดรูป", "Open photo"); fitBtn.text = s("ตั้งตรงพอดีจอ", "Straighten & fit")
+        pickTitle.text = s("แตะรูปที่จะเปิด", "Tap a photo to open it")
+        pickEmpty.text = s("ยังไม่เจอรูปในมือถือเครื่องนี้", "No photos found on this phone")
+        partBtn.text = s("ตอนนี้เห็นแค่บางรูปที่อนุญาตไว้\nแตะที่นี่เพื่ออนุญาตทุกรูป", "Only the photos you allowed are shown.\nTap here to allow all photos")
+        otherBtn.text = s("เลือกจากที่อื่น", "Other places"); pickClose.text = s("ปิดหน้านี้", "Close this page")
+        gallery.allName = s("ทุกรูป", "All photos"); gallery.chips()
         infoBtn.contentDescription = s("วิธีใช้และตั้งค่า", "Help and settings")
         tTitle.text = "FreeTurn v$ver"
         tHowHead.text = s("วิธีใช้", "How to use")
-        tHow.text = s("• สองนิ้ว: หมุน ซูม เลื่อนรูปพร้อมกัน\n• นิ้วเดียว: เลื่อนรูป\n• แตะรูปหนึ่งที: ซ่อนหรือแสดงแถบปุ่ม\n• เปิดจากแกลเลอรีได้: กดแชร์รูป แล้วเลือก FreeTurn\n• รูปต้นฉบับในมือถือไม่ถูกแก้ไข",
-            "• Two fingers: turn, zoom and move the photo together\n• One finger: move the photo\n• Tap the photo once: hide or show the buttons\n• From your gallery: share a photo and choose FreeTurn\n• The original photo on your phone is never changed")
+        tHow.text = s("• เปิดรูป: แตะรูปที่ต้องการ รูปเปิดเลย\n• สองนิ้ว: หมุน ซูม เลื่อนรูปพร้อมกัน\n• นิ้วเดียว: เลื่อนรูป\n• แตะรูปหนึ่งที: ซ่อนหรือแสดงแถบปุ่ม\n• เปิดจากแกลเลอรีได้: กดแชร์รูป แล้วเลือก FreeTurn\n• รูปต้นฉบับในมือถือไม่ถูกแก้ไข",
+            "• Open photo: tap the one you want and it opens\n• Two fingers: turn, zoom and move the photo together\n• One finger: move the photo\n• Tap the photo once: hide or show the buttons\n• From your gallery: share a photo and choose FreeTurn\n• The original photo on your phone is never changed")
         tLang.text = s("ภาษา", "Language"); tLook.text = s("สีหน้าจอ", "Appearance")
         lookBtns[0].text = s("ตามเครื่อง", "Phone"); lookBtns[1].text = s("สว่าง", "Light"); lookBtns[2].text = s("มืด", "Dark")
         tLogHead.text = s("ประวัติเวอร์ชัน", "Version history")
@@ -285,7 +338,8 @@ class MainActivity : Activity() {
 
     companion object {
         const val BASE = "https://arak99.github.io/kumremote/freeturn/"
-        private const val MediaStore_PICK = "android.provider.action.PICK_IMAGES"
+        private const val IMAGES = "android.permission.READ_MEDIA_IMAGES"
+        private const val SELECTED = "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
         fun isNewer(a: String, b: String): Boolean {
             val x = a.split(".").map { it.toIntOrNull() ?: 0 }; val y = b.split(".").map { it.toIntOrNull() ?: 0 }
             for (i in 0 until maxOf(x.size, y.size)) { val d = x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }; if (d != 0) return d > 0 }

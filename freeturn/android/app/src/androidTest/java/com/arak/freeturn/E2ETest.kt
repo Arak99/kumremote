@@ -118,15 +118,42 @@ class E2ETest {
         tap(a.infoBtn); shot("ft_17_landscape_settings"); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000)
     }
 
-    /** กดปุ่มจริง → หน้าเลือกรูปของ Android → แตะรูป → ขึ้นในแอป (รูปถูกใส่ไว้ก่อนโดย e2e.sh) */
-    @Test fun i_realPicker() {
-        File(ctx.filesDir, "photo").delete(); lang("th"); start(); tap(a.bigBtn); SystemClock.sleep(5000); shot("ft_18_picker")
-        fun find(n: AccessibilityNodeInfo?): AccessibilityNodeInfo? { n ?: return null
-            val d = "${n.contentDescription ?: ""}"; if (d.startsWith("Photo taken") || d.startsWith("Media taken")) return n
-            for (k in 0 until n.childCount) find(n.getChild(k))?.let { return it }; return null }
-        var hit: AccessibilityNodeInfo? = null; for (k in 1..15) { hit = find(ua.rootInActiveWindow); if (hit != null) break; SystemClock.sleep(1000) }
-        assertNotNull("no photo in picker", hit); val r = Rect(); hit!!.getBoundsInScreen(r); tapAt(r.exactCenterX(), r.exactCenterY())
-        until(15000) { a.view.bitmap != null }; SystemClock.sleep(1500); shot("ft_19_picked")
+    private fun node(what: (AccessibilityNodeInfo) -> Boolean): Rect? {
+        fun f(n: AccessibilityNodeInfo?): AccessibilityNodeInfo? { n ?: return null; if (what(n)) return n
+            for (k in 0 until n.childCount) f(n.getChild(k))?.let { return it }; return null }
+        for (k in 1..15) { f(ua.rootInActiveWindow)?.let { val r = Rect(); it.getBoundsInScreen(r); return r }; SystemClock.sleep(700) }
+        return null
+    }
+    private fun press(vararg t: String) { val r = node { n -> t.any { it.equals("${n.text ?: ""}", true) } }; if (r == null) shot("ft_zz_missing"); assertNotNull(t.toList().toString(), r); tapAt(r!!.exactCenterX(), r.exactCenterY()); SystemClock.sleep(1200) }
+
+    /** ครั้งแรก: กดปุ่ม → มือถือถามสิทธิ์ → อนุญาต → ตารางรูป → แตะรูปทีเดียว → เปิดเลย */
+    @Test fun i_oneTapOpens() {
+        File(ctx.filesDir, "photo").delete(); lang("th"); start(); tap(a.bigBtn); SystemClock.sleep(1500); shot("ft_18_permission")
+        press("Allow all"); until { a.pickPage.isShown && a.gallery.grid.count >= 49 }; SystemClock.sleep(2500); shot("ft_19_gallery")
+        tap(a.gallery.grid.getChildAt(1)); until(15000) { a.view.bitmap != null }; assertFalse(a.pickPage.isShown); shot("ft_19b_opened")
+        // เลื่อนลง ปิด เปิดใหม่ = อยู่ที่เดิม
+        tap(a.openBtn); until { a.pickPage.isShown }; ins.runOnMainSync { a.gallery.grid.setSelection(30) }; SystemClock.sleep(1500)
+        val at = a.gallery.grid.firstVisiblePosition; assertTrue(at > 0); shot("ft_19c_scrolled")
+        ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(400); assertFalse(a.pickPage.isShown); assertFalse(a.isFinishing)
+        tap(a.openBtn); SystemClock.sleep(1200); assertEquals(at, a.gallery.grid.firstVisiblePosition)
+        // เลือกอัลบั้ม Camera (รูปกว้าง 192)
+        val cam = (0 until a.gallery.albums.childCount).map { a.gallery.albums.getChildAt(it) as android.widget.TextView }.first { it.text == "Camera" }
+        tap(cam); until { a.gallery.grid.count == 4 }; SystemClock.sleep(800); shot("ft_19d_album")
+        tap(a.gallery.grid.getChildAt(0)); until(15000) { a.view.bitmap?.width == 192 }
+        lang("en", "dark"); end(); start(); tap(a.openBtn); SystemClock.sleep(2000); shot("ft_19e_gallery_en_dark")
+    }
+
+    /** รูปทุกชนิดในคลังของเครื่อง: เปิดจริงทีละรูปแล้วจดผล */
+    @Test fun i_z_everyKind() {
+        start(); val bad = ArrayList<String>(); val log = StringBuilder()
+        ctx.contentResolver.query(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, arrayOf("_id", "_display_name"), "bucket_display_name='kinds'", null, "_display_name")!!.use { c ->
+            while (c.moveToNext()) { val n = c.getString(1); val old = a.view.bitmap
+                ins.runOnMainSync { a.open(ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, c.getLong(0))) }
+                var ok = false; for (k in 1..40) { SystemClock.sleep(100); if (a.view.bitmap !== old) { ok = true; break } }
+                log.append(if (ok) "OPEN " else "FAIL ").append(n).append(' ').append(if (ok) "${a.view.bitmap!!.width}x${a.view.bitmap!!.height}" else "").append('\n'); if (!ok) bad += n
+            } }
+        File(File(ctx.getExternalFilesDir(null), "shots").apply { mkdirs() }, "kinds.txt").writeText(log.toString())
+        assertTrue(log.toString(), log.lines().size > 14); assertTrue("$bad", bad.all { it.endsWith(".tif") })
     }
 
     /** กดแชร์มาที่แอป + แชร์รูปใหม่ทับตอนแอปเปิดอยู่ */
@@ -146,5 +173,22 @@ class E2ETest {
         val out = android.os.ParcelFileDescriptor.AutoCloseInputStream(ua.executeShellCommand("am start -a android.intent.action.VIEW -t image/png -d $u --grant-read-uri-permission -n com.arak.freeturn/.MainActivity")).bufferedReader().readText()
         val x = ins.waitForMonitorWithTimeout(m, 15000); assertNotNull(out, x); a = x as MainActivity
         until(15000) { a.view.bitmap?.width == 512 }; shot("ft_21_from_gallery")
+    }
+}
+
+/** ไม่อนุญาตให้ดูรูป = ต้องยังเปิดรูปได้ผ่านหน้าเลือกไฟล์ (e2e.sh รันแยกหลังถอนสิทธิ์) */
+class DeniedTest {
+    @Test fun denied() {
+        val ins = InstrumentationRegistry.getInstrumentation(); val ctx = ins.targetContext; File(ctx.filesDir, "photo").delete()
+        val a = ins.startActivitySync(Intent(Intent.ACTION_MAIN).setClassName(ctx, "com.arak.freeturn.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+        SystemClock.sleep(1500); ins.runOnMainSync { a.bigBtn.performClick() }; SystemClock.sleep(2500)
+        fun tapText(re: Regex) { var hit: AccessibilityNodeInfo? = null
+            fun f(n: AccessibilityNodeInfo?) { n ?: return; if (hit == null && re.matches("${n.text ?: ""}")) hit = n; for (k in 0 until n.childCount) f(n.getChild(k)) }
+            for (k in 1..15) { f(ins.uiAutomation.rootInActiveWindow); if (hit != null) break; SystemClock.sleep(700) }
+            assertNotNull("$re", hit); val r = Rect(); hit!!.getBoundsInScreen(r); val t = SystemClock.uptimeMillis()
+            for (act in intArrayOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) ins.uiAutomation.injectInputEvent(MotionEvent.obtain(t, SystemClock.uptimeMillis(), act, r.exactCenterX(), r.exactCenterY(), 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }, true) }
+        tapText(Regex("Don.t allow")); SystemClock.sleep(5000)
+        assertEquals("com.google.android.documentsui", "${ins.uiAutomation.rootInActiveWindow?.packageName}")
+        File(ctx.getExternalFilesDir(null), "shots").apply { mkdirs() }.let { d -> File(d, "ft_22_denied_files.png").outputStream().use { ins.uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 100, it) } }
     }
 }
