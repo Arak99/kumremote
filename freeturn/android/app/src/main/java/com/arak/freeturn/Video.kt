@@ -53,8 +53,8 @@ object Videos {
         try {
             val (m, p) = media(c, u)
             try {
-                if (!m.parse()) return null
-                for (i in 0 until m.trackCount) { val t = m.getTrack(i) as? IMedia.VideoTrack ?: continue
+                val ok = m.parse()
+                if (ok) for (i in 0 until m.trackCount) { val t = m.getTrack(i) as? IMedia.VideoTrack ?: continue
                     var w = t.width; var h = t.height; if (w <= 0 || h <= 0) continue
                     if (t.sarNum > 0 && t.sarDen > 0) w = (w.toLong() * t.sarNum / t.sarDen).toInt()
                     if (t.orientation >= 4) { val q = w; w = h; h = q }
@@ -62,6 +62,19 @@ object Videos {
                     return Clip(u, max(0L, m.duration), w, h, if (fps in 5f..240f) 1000f / fps else 33.3f).apply { framed = false } to null }
             } finally { m.release(); p?.close() }
         } catch (e: Throwable) { Log.i("FT_VID", "vlc probe: $e") }
+        return try { mpeg(c, u)?.let { it to null } } catch (e: Throwable) { null }
+    }
+    /** MPG VOB: ขนาดภาพอยู่ในหัวของสายภาพ ไม่ได้อยู่ต้นไฟล์ */
+    private fun mpeg(c: Context, u: Uri): Clip? {
+        val b = ByteArray(1 shl 20); val n = c.contentResolver.openInputStream(u)!!.use { i -> var g = 0; while (g < b.size) { val r = i.read(b, g, b.size - g); if (r < 0) break; g += r }; g }
+        fun at(i: Int) = b[i].toInt() and 255
+        if (n < 64 || at(0) != 0 || at(1) != 0 || at(2) != 1 || at(3) != 0xBA && at(3) != 0xB3) return null
+        for (i in 0 until n - 160) if (at(i) == 0 && at(i + 1) == 0 && at(i + 2) == 1 && at(i + 3) == 0xB3) {
+            var w = at(i + 4) shl 4 or (at(i + 5) shr 4); val h = at(i + 5) and 15 shl 8 or at(i + 6); val ar = at(i + 7) shr 4; val f = floatArrayOf(0f, 23.976f, 24f, 25f, 29.97f, 30f, 50f, 59.94f, 60f).getOrElse(at(i + 7) and 15) { 0f }
+            if (w < 16 || h < 16) continue
+            val two = (i + 8 until i + 150).any { at(it) == 0 && at(it + 1) == 0 && at(it + 2) == 1 && at(it + 3) == 0xB5 }
+            if (two && ar == 2) w = h * 4 / 3 else if (two && ar == 3) w = h * 16 / 9
+            return Clip(u, 0, w, h, if (f > 0) 1000f / f else 33.3f).apply { framed = false } }
         return null
     }
     fun time(ms: Long): String { val s = max(0L, ms) / 1000; return if (s >= 3600) "%d:%02d:%02d".format(java.util.Locale.US, s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(java.util.Locale.US, s / 60, s % 60) }
@@ -74,7 +87,7 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     private var st: SurfaceTexture? = null; private var surf: Surface? = null
     private val ui = Handler(Looper.getMainLooper()); private var dead = false
     var ready = false; private set           // ภาพขึ้นจอแล้ว
-    private var prepared = false; private var ended = false; private var stopNext = false
+    private var prepared = false; private var ended = false; private var stopNext = false; private var frames = 0
     private var seeking = false; private var next = -1L; private var goal = -1L
     val usesVlc get() = vlc != null
     var playing = false; private set
@@ -96,7 +109,7 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     override fun onSurfaceTextureSizeChanged(t: SurfaceTexture, w: Int, h: Int) {}
     override fun onSurfaceTextureDestroyed(t: SurfaceTexture) = false
     override fun onSurfaceTextureUpdated(t: SurfaceTexture) {
-        if (dead || !prepared) return
+        frames++; if (dead || !prepared) return
         if (stopNext) { stopNext = false; vlc?.pause(); loud() }
         if (!ready) { ready = true; tv.alpha = 1f; shown() }
     }
@@ -162,7 +175,7 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
         if (!focus(true)) return
         os?.let { if (ended) { ended = false; seek(0) }; it.start(); playing = true; rate(); changed(); return }
         vlc?.let { if (ended) { clip.at = 0; want = true; prepared = false; ended = false; try { begin() } catch (e: Throwable) { lost() } } else { stopNext = false; it.play(); loud() }; playing = true; changed() } }
-    fun pause(keepFocus: Boolean = false) { want = false; if (!prepared) { stopNext = vlc != null; return }; if (!playing) return
+    fun pause(keepFocus: Boolean = false) { want = false; if (!prepared) { stopNext = vlc != null; if (playing) { playing = false; if (!keepFocus) focus(false); changed() }; return }; if (!playing) return
         playing = false; try { os?.pause(); if (os == null) vlc?.pause() } catch (e: Exception) {}; if (!keepFocus) focus(false); changed() }
     fun toggle() = if (playing) pause() else play()
 
@@ -171,7 +184,9 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
         if (ended && vlc != null) { clip.at = t; want = false; prepared = false; ended = false; goal = -1; try { begin() } catch (e: Throwable) { lost() }; return }
         ended = false; goal = t
         os?.let { if (seeking) next = t else { seeking = true; try { it.seekTo(t, MediaPlayer.SEEK_CLOSEST) } catch (e: Exception) { seeking = false } } }
-        vlc?.let { it.setTime(t); ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700) }
+        vlc?.let { it.setTime(t); ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700)
+            // หยุดอยู่แล้วภาพยังไม่เปลี่ยนตาม: เดินไปหนึ่งเฟรมแบบไม่มีเสียงแล้วหยุด
+            if (!playing) { val f = frames; ui.postDelayed({ if (!dead && vlc === it && !playing && prepared && !ended && frames == f) { stopNext = true; it.setVolume(0); it.play() } }, 350) } }
         changed() }
     private val clearGoal = Runnable { goal = -1; changed() }
     /** ทีละเฟรม (หยุดอยู่) */

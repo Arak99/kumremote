@@ -217,7 +217,7 @@ class E2ETest {
 
     // ---------- วิดีโอ ----------
     private fun vid(n: String): Uri { val f = File(ctx.cacheDir, n); ins.context.assets.open(n).use { i -> f.outputStream().use { i.copyTo(it) } }; return Uri.fromFile(f) }
-    private fun film(u: Uri) { ins.runOnMainSync { a.open(u) }; until(25000) { a.player?.ready == true && a.view.pages.size == 1 && a.view.bitmap != null }; SystemClock.sleep(400) }
+    private fun film(u: Uri) { val was = a.player; ins.runOnMainSync { a.open(u) }; until(25000) { a.player !== was && a.player?.ready == true && a.view.pages.size == 1 && a.view.bitmap != null }; SystemClock.sleep(400) }
     private fun vpos(): Long { var r = 0L; ins.runOnMainSync { r = a.player!!.pos }; return r }
     private fun on(f: () -> Unit) { ins.runOnMainSync(f); SystemClock.sleep(500) }
     /** ความสว่างของวิดีโอตรงจุดบนภาพ (ไม่ขึ้นกับการหมุน) */
@@ -252,6 +252,8 @@ class E2ETest {
         // ความเร็ว
         tap(a.rateBtn); assertTrue(a.rateBox.isShown); videoTidy(); shot("ft_a6_speed"); tap(a.rateBox.getChildAt(0)); assertFalse(a.rateBox.isShown); assertEquals("0.25x", a.rateBtn.text.toString()); on { a.player!!.seek(1000) }; SystemClock.sleep(600); val s0 = vpos(); SystemClock.sleep(2000); val ds = vpos() - s0; assertTrue("ช้า $ds", ds in 200..900)
         tap(a.rateBtn); tap(a.rateBox.getChildAt(2))
+        // กดหยุดตรงจังหวะที่กำลังวนกลับต้น ต้องหยุดจริง
+        for (n in listOf("clip.avi", "clip.mp4")) { film(vid(n)); for (d in listOf(250L, 420L, 600L)) { on { a.player!!.play(); a.player!!.seek(5700) }; SystemClock.sleep(d - 200); on { a.player!!.pause() }; SystemClock.sleep(900); assertFalse("$n $d", a.player!!.playing); val z = vpos(); SystemClock.sleep(500); assertEquals("$n $d", z.toFloat(), vpos().toFloat(), 80f) } }; on { a.player!!.play() }
         // เล่นวนกับไม่วน
         on { a.player!!.seek(5400) }; SystemClock.sleep(2500); assertTrue(a.player!!.playing); assertTrue(vpos() < 4500); tap(a.loopBtn); on { a.player!!.seek(5400) }; until { !a.player!!.playing }; SystemClock.sleep(300); assertTrue("${vpos()}", vpos() > 5500); tap(a.playBtn); SystemClock.sleep(900); assertTrue(a.player!!.playing); assertTrue(vpos() < 3000); tap(a.loopBtn)
         // ลากแถบเวลา
