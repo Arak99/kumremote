@@ -238,7 +238,9 @@ class E2ETest {
             shot("ft_a0_" + n.replace('.', '_')); log.append("OK $n vlc=${a.player!!.usesVlc} dur=${a.player!!.dur} $l0>$l1\n")
         } catch (e: Throwable) { bad++; try { shot("ft_a0_bad_" + n.replace('.', '_')) } catch (x: Throwable) {}; log.append("BAD $n vlc=${a.player?.usesVlc} $e\n") }
         File(ctx.getExternalFilesDir(null), "shots/video_kinds.txt").writeText("$log"); assertEquals("$log", 0, bad)
-        val was = a.view.pages; ins.runOnMainSync { a.open(vid("cut.mp4")) }; until(20000) { a.noteText().contains("เปิดไฟล์นี้ไม่ได้") }; assertSame(was, a.view.pages); shot("ft_a1_broken")
+        val was = a.view.pages; ins.runOnMainSync { a.open(vid("junk.mp4")) }; until(20000) { a.noteText().contains("เปิดไฟล์นี้ไม่ได้") }; assertSame(was, a.view.pages); shot("ft_a1_broken")
+        // ไฟล์ขาดครึ่ง: เปิดได้เท่าที่มี หรือบอกว่าเล่นไม่ได้ ห้ามค้างเงียบ
+        val p0 = a.player; ins.runOnMainSync { a.open(vid("cut.mp4")) }; until(30000) { a.player !== p0 && a.player?.ready == true || a.noteText().contains("ไม่ได้") && a.player !== p0 }; shot("ft_a1b_cut")
     }
 
     /** ทุกปุ่มบนแถบเล่น */
@@ -293,7 +295,7 @@ class E2ETest {
         val cells = (0 until a.gallery.grid.childCount).map { a.gallery.grid.getChildAt(it) as Gallery.Cell }; assertTrue(cells.size >= 4); assertTrue(cells.all { it.badge.isShown && it.img.drawable != null }); assertTrue(cells.any { "${it.badge.text}".contains("0:0") }); assertTrue(cells.any { "${it.badge.text}".contains("clip.") })
         val pick = a.gallery.grid.getItemAtPosition(0) as Gallery.Photo; tap(cells[0].img); until(20000) { a.player?.ready == true }; assertEquals("media", a.player!!.clip.src.authority); assertEquals(0, File(ctx.filesDir, "sets").walk().count { it.name.endsWith(".vid") }); shot("ft_c2_opened")
         bar(true); tap(a.openBtn); assertFalse(a.player!!.playing); tap(a.tabs[1]); SystemClock.sleep(1200); assertTrue("${(a.gallery.grid.getChildAt(0) as Gallery.Cell).badge.text}".contains("วิดีโอ")); shot("ft_c3_recent"); tap(a.pickClose)
-        end(); val n = File(ctx.filesDir, "sets").walk().first { it.name == "0.src" }; n.writeText(n.readText().replace(Regex("media\\\\?/[0-9]+\""), "media/99999999\"")); start(); until(15000) { a.noteText().contains("ถูกลบหรือย้าย") }; shot("ft_c4_gone"); SystemClock.sleep(7000); assertFalse(a.noteText().isEmpty()); bar(true); tap(a.playBtn); assertFalse(a.player!!.playing); shot("ft_c5_gone_play"); assertTrue(pick.video); pref { putInt("tab", 0) }
+        end(); val n = File(ctx.filesDir, "sets").walk().first { it.name == "0.src" }; n.writeText(n.readText().replace(Regex("media\\\\?/[0-9]+\""), "media/99999999\"")); start(); until(15000) { a.noteText().contains("ถูกลบหรือย้าย") }; shot("ft_c4_gone"); SystemClock.sleep(7000); assertFalse(a.noteText().isEmpty()); bar(true); tap(a.playBtn); assertFalse(a.player!!.playing); shot("ft_c5_gone_play"); assertTrue(pick.video); end(); wipe(); pref { putInt("tab", 0) }
     }
 
     /** ซูมลึกรูปใหญ่กว่า 4096: เส้นขนาด 1 จุดต้นฉบับต้องยังแยกออก ทุกทิศกล้อง */

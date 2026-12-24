@@ -157,7 +157,9 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     }
     private fun begin() { val p = vlc!!
         media?.release(); pfd?.close(); val (m, f) = Videos.media(c, clip.src); media = m; pfd = f; m.setHWDecoderEnabled(true, false)
-        ended = false; p.setMedia(m); stopNext = !want; if (stopNext) p.setVolume(0); p.play() }
+        ended = false; p.setMedia(m); stopNext = !want; if (stopNext) p.setVolume(0); p.play()
+        ui.removeCallbacks(stuck); if (!ready) ui.postDelayed(stuck, 15_000) }
+    private val stuck = Runnable { if (!dead && !ready && !broken) lost() }   // เปิดนานแล้วภาพไม่ขึ้นสักที บอกตรงๆ ไม่ปล่อยค้าง
     private fun event(k: Int) { val p = vlc ?: return
         when (k) {
             org.videolan.libvlc.MediaPlayer.Event.Playing -> if (!prepared) { prepared = true; if (p.length > 0) clip.dur = p.length
