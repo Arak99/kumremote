@@ -147,7 +147,7 @@ class E2ETest {
         ins.runOnMainSync { a.iconBar.progress = 5; a.backBar.progress = 0 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
         // เปิดหัวข้อท้ายหน้า: เลื่อนให้หัวข้อกับเนื้อหาเห็น · ปิด: กลับที่เดิม
         ins.runOnMainSync { a.scroll.scrollTo(0, 99999) }; SystemClock.sleep(200); val y0 = a.scroll.scrollY; ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); val top = box(a.logRow).top - box(a.scroll).top; check(a.sheet); shot("ft_13d_history_open"); assertTrue("$top", top >= 0 && (top <= 200 || box(a.tLog).bottom <= box(a.scroll).bottom))
-        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v1.6")); assertFalse(log, log.contains("Three tabs")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
+        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v1.7")); assertFalse(log, log.contains("Albums: covers")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
         ins.runOnMainSync { a.howRow.performClick() }; SystemClock.sleep(900); shot("ft_13e_how_open"); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); check(a.sheet); ins.runOnMainSync { a.scroll.scrollTo(0, 500) }; val sy = a.scroll.scrollY; assertTrue(sy > 100); shot("ft_13c_settings_scrolled"); ins.runOnMainSync { a.langBtn.performClick() }; SystemClock.sleep(300); assertEquals(sy, a.scroll.scrollY); ins.runOnMainSync { a.langBtn.performClick() }
         assertTrue(a.view.keepScreenOn); ins.runOnMainSync { a.awakeRow.performClick() }; assertFalse(a.view.keepScreenOn); ins.runOnMainSync { a.awakeRow.performClick() }
         ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); ins.runOnMainSync { a.resetBtn.performClick() }; bar(false); assertEquals(75 * 255 / 100, a.barBtn.imageAlpha); assertEquals(55 - 0, a.backBar.progress); shot("ft_14b_dark_hidden"); lang("en"); 
@@ -274,8 +274,8 @@ class E2ETest {
         ins.runOnMainSync { a.gallery.reload() }; until { a.gallery.grid.count == cnt + 1 }; SystemClock.sleep(700); val fv = a.gallery.grid.firstVisiblePosition; assertTrue((fv until fv + a.gallery.grid.numColumns).any { (a.gallery.grid.getItemAtPosition(it) as Gallery.Photo).id == seen.id })   // ยังอยู่แถวบนสุดที่เห็น
         ctx.contentResolver.delete(nu, null, null); ins.runOnMainSync { a.gallery.reload() }; until { a.gallery.grid.count == cnt }
         // เลือกอัลบั้ม Camera (รูปกว้าง 192)
-        tap(a.tabs[2]); SystemClock.sleep(1500); assertTrue(a.gallery.inAlbums); assertTrue(a.gallery.albumGrid.isShown); assertFalse(a.gallery.grid.isShown); check(a.pickPage); shot("ft_19c2_albums")
-        fun album(n: String) = (0 until a.gallery.albumGrid.childCount).map { a.gallery.albumGrid.getChildAt(it) }.first { "${it.contentDescription}".startsWith(n) }
+        tap(a.tabs[2]); SystemClock.sleep(1500); assertTrue(a.gallery.inAlbums); assertTrue(a.gallery.albumGrid.isShown); assertFalse(a.gallery.grid.isShown); check(a.pickPage); shot("ft_19c2_albums"); albumsTidy()
+        fun album(n: String) = albumCells().flatten().first { "${it.contentDescription}".startsWith(n) }
         tap(album("Camera")); until { a.gallery.grid.count == 4 }; SystemClock.sleep(800); assertTrue(a.backBtn.isShown); check(a.pickPage); shot("ft_19d_album")
         // ติ๊กข้ามอัลบั้ม: ออกไปอัลบั้มอื่นแล้วที่ติ๊กไว้ยังอยู่ · ย้อนกลับทีละชั้น
         tap((a.gallery.grid.getChildAt(1) as Gallery.Cell).tick); tap(a.backBtn); SystemClock.sleep(500); assertTrue(a.gallery.inAlbums); tap(album("Pictures")); SystemClock.sleep(800); tap((a.gallery.grid.getChildAt(0) as Gallery.Cell).tick); assertEquals(2, a.gallery.picked.size); shot("ft_19d2_across")
@@ -298,6 +298,24 @@ class E2ETest {
         bar(true); tap(a.openBtn); SystemClock.sleep(1000); tap(a.tabs[0]); SystemClock.sleep(1000); ins.runOnMainSync { for (k in 0 until 14) cell(k).tick.performClick() }; assertEquals(12, a.gallery.picked.size); shot("ft_54_full"); tap(a.pickClose); until(30000) { a.view.pages.size == 12 && a.view.bitmap != null }
         for (k in 1..11) swipe(-W * .6f); assertEquals(11, a.view.at); until { a.view.bitmap != null }; assertTrue(a.view.pages.count { it.bmp != null } <= 3)
         lang("en", "dark"); end(); start(); bar(true); tap(a.openBtn); SystemClock.sleep(2000); shot("ft_19e_gallery_en_dark")
+    }
+
+    private fun albumCells() = (0 until a.gallery.albumGrid.childCount).map { r -> (a.gallery.albumGrid.getChildAt(r) as ViewGroup).let { g -> (0 until g.childCount).map { g.getChildAt(it) as Gallery.AlbumCell }.filter { it.visibility == View.VISIBLE } } }
+    /** รูปปกในแถวเดียวกันต้องระดับเดียวกัน ขนาดเท่ากัน ไม่ถูกตัด ไม่ว่าง และแถวไม่ทับกัน */
+    private fun albumsTidy() { until(10000) { albumCells().flatten().all { it.img.drawable != null } }
+        ins.runOnMainSync { val rows = albumCells(); assertTrue(rows.size >= 2); var end = 0
+            for (r in rows) { val b = r.map { box(it.img) }; assertTrue("ปกเหลื่อม $b", b.map { it.top }.distinct().size == 1 && b.map { it.height() }.distinct().size == 1 && b.maxOf { it.width() } - b.minOf { it.width() } <= 1)
+                assertTrue("แถวทับ", b[0].top >= end); r.forEach { c -> assertTrue(c.name.bottom <= c.num.top && c.num.bottom <= c.height); end = max(end, box(c).bottom) } } } }
+
+    /** หน้าอัลบั้มแบบมือถือจริง: ชื่อยาวปนสั้น ตัวหนังสือใหญ่ จอแคบ แนวนอน รูปล่าสุดเสีย */
+    @Test fun i_x_albumsLikeRealPhone() {
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
+        fun go(n: String) { pref { putInt("tab", 2); remove("album") }; start(); if (a.view.pages.isEmpty()) load(pic("al.jpg", 900, 900)); bar(true); tap(a.openBtn); until { a.gallery.inAlbums && a.gallery.size >= 7 }; SystemClock.sleep(1500); albumsTidy(); check(a.pickPage); shot(n) }
+        lang("th", "dark"); try { go("ft_90_albums")
+            assertTrue(albumCells().flatten().first { it.name.text == "Bualuang mBanking" }.img.drawable is android.graphics.drawable.BitmapDrawable)   // รูปล่าสุดเสีย ใช้รูปถัดไป
+            end(); sh("settings put system font_scale 1.3"); go("ft_91_albums_big"); end(); sh("settings put system font_scale 1.0"); sh("wm density 540"); go("ft_92_albums_narrow"); end(); sh("wm density reset")
+            go("ft_93_tmp"); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(3000); albumsTidy(); shot("ft_93_albums_land")
+        } finally { end(); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); sh("settings put system font_scale 1.0"); sh("wm density reset"); pref { putInt("tab", 0) } }
     }
 
     /** รุ่นใหม่: การ์ดขึ้นเอง · ไว้ก่อน · โหลดไม่ได้ · ไฟล์เสียต้องไม่ติดตั้ง */

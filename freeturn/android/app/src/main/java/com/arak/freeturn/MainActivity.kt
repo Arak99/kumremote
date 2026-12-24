@@ -560,7 +560,7 @@ class MainActivity : Activity() {
         root.addView(colorBox, lp(dp(300), -2))
 
         // หน้าเลือกรูป
-        gallery = Gallery(this, sets, bold, { closeGallery(); open(it) }, { resume(it) })
+        gallery = Gallery(this, sets, bold, reg, { closeGallery(); open(it) }, { resume(it) })
         gallery.onChange = { clearing = false; pickBar() }
         gallery.onFull = { say(s("ชุดหนึ่งใส่ได้ไม่เกิน ${Gallery.MAX} รูป", "A set holds up to ${Gallery.MAX} photos")) }
         pickTitle = text(17f, bold).shrink(17f, 9f).apply { gravity = Gravity.CENTER_VERTICAL }; pickEmpty = text(16f).apply { gravity = Gravity.CENTER; visibility = View.GONE; setPadding(dp(28), 0, dp(28), 0) }

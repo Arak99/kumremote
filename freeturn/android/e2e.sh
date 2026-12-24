@@ -14,6 +14,8 @@ adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:
 sleep 5
 ID=$(adb shell content query --uri content://media/external/images/media --projection _id | grep -oP '_id=\K[0-9]+' | tail -1)
 echo "media id: $ID"
+# อัลบั้มชื่อแบบมือถือจริง ยาวปนสั้น อัลบั้มหนึ่งรูปล่าสุดเสีย อัลบั้มหนึ่งเสียทั้งอัลบั้ม
+adb shell 'cd /sdcard/Pictures; for d in Facebook "Bualuang mBanking" Messenger "WhatsApp Images" Broken; do mkdir -p "$d"; [ "$d" = Broken ] || cp ft_test.png "$d/a.png"; done; sleep 2; echo no > "Bualuang mBanking/z.jpg"; echo no > Broken/b.jpg'
 # รูปหลายรูป 2 อัลบั้ม สำหรับทดสอบตารางเลือกรูป
 adb shell mkdir -p /sdcard/DCIM/Camera
 adb push freeturn/icon-192.png /sdcard/DCIM/Camera/c0.png

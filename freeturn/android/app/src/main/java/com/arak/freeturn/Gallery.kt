@@ -15,12 +15,12 @@ import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
 /** ตารางรูป: แตะรูป = เปิดเลย · แตะวงกลมมุมขวาบน = ติ๊กเข้าชุด 1 2 3 · 3 แท็บ: ทุกรูป · เปิดล่าสุด · อัลบั้ม */
-class Gallery(private val a: Activity, private val sets: Sets, private val face: Typeface, private val onPick: (Uri) -> Unit, private val onRecent: (Sets.One) -> Unit) {
+class Gallery(private val a: Activity, private val sets: Sets, private val face: Typeface, private val thin: Typeface, private val onPick: (Uri) -> Unit, private val onRecent: (Sets.One) -> Unit) {
     class Photo(val id: Long, val album: Long)
     val grid = GridView(a)
     /** หน้ารวมอัลบั้ม: รูปปก ชื่อ จำนวน */
-    val albumGrid = GridView(a)
-    class Album(val id: Long, val name: String, var n: Int, val cover: Long)
+    val albumGrid = ListView(a)
+    class Album(val id: Long, val name: String, var n: Int, val covers: ArrayList<Long>)
     private val sp = a.getSharedPreferences("freeturn", Activity.MODE_PRIVATE)
     var ink = -1; var soft = -1
     var onChange: () -> Unit = {}
@@ -129,7 +129,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         try {
             a.contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                 arrayOf("_id", "bucket_id", "bucket_display_name"), null, null, "date_added DESC, _id DESC")?.use { c ->
-                while (c.moveToNext()) { val b = c.getLong(1); val id = c.getLong(0); l += Photo(id, b); n.getOrPut(b) { Album(b, c.getString(2) ?: "-", 0, id) }.n++ }
+                while (c.moveToNext()) { val b = c.getLong(1); val id = c.getLong(0); l += Photo(id, b); n.getOrPut(b) { Album(b, c.getString(2) ?: "-", 0, ArrayList()) }.let { it.n++; if (it.covers.size < 8) it.covers += id } }
             }
         } catch (e: Exception) { ok = false }
         val rec = sets.all()
@@ -162,31 +162,47 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     /** ปุ่มย้อนกลับ: อยู่ในอัลบั้ม = กลับไปหน้ารวมอัลบั้ม */
     fun back(): Boolean { if (album == null) return false; go(2); return true }
 
-    private inner class AlbumCell : LinearLayout(a) {
+    inner class AlbumCell : LinearLayout(a) {
         val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true }
-        val name = TextView(a).apply { typeface = face; includeFontPadding = false; maxLines = 2; textSize = 13f }; val num = TextView(a).apply { includeFontPadding = false; textSize = 12f }
-        init { orientation = VERTICAL; val g = (6 * den).toInt()
-            addView(object : FrameLayout(a) { override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec((MeasureSpec.getSize(w) * .86f).toInt(), MeasureSpec.EXACTLY)) }.apply { addView(img, FrameLayout.LayoutParams(-1, -1)) }, LayoutParams(-1, -2))
+        val name = TextView(a).apply { typeface = face; includeFontPadding = false; maxLines = 2; textSize = 13f }; val num = TextView(a).apply { typeface = thin; includeFontPadding = false; textSize = 12f }
+        fun miss(on: Boolean) { img.scaleType = if (on) ImageView.ScaleType.CENTER else ImageView.ScaleType.CENTER_CROP; if (on) img.setImageDrawable(a.getDrawable(R.drawable.ic_open)!!.mutate().apply { setTint(0xFF868E96.toInt()) }) }
+        init { orientation = VERTICAL; val g = (6 * den).toInt(); isFocusable = true; foreground = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33808080), null, android.graphics.drawable.GradientDrawable().apply { setColor(-1); cornerRadius = 12 * den })
+            addView(object : FrameLayout(a) { override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec(coverH, MeasureSpec.EXACTLY)) }.apply { addView(img, FrameLayout.LayoutParams(-1, -1)) }, LayoutParams(-1, -2))
             addView(name, LayoutParams(-1, -2).apply { topMargin = g }); addView(num, LayoutParams(-1, -2).apply { topMargin = (2 * den).toInt() }) }
     }
+    /** หนึ่งแถวของหน้าอัลบั้ม: รูปปกเริ่มที่ระดับเดียวกันเสมอ แถวสูงเท่าช่องที่ชื่อยาวสุด */
+    inner class AlbumRow : LinearLayout(a) { init { isBaselineAligned = false; gravity = Gravity.TOP; descendantFocusability = FOCUS_AFTER_DESCENDANTS }
+        override fun onMeasure(w: Int, h: Int) { coverH = ((MeasureSpec.getSize(w) / cols - (12 * den).toInt()) * .86f).toInt(); super.onMeasure(w, h) } }   // ทุกปกสูงเท่ากันพอดี
+    private var cols = 3; private var coverH = 0
     private val albumAdapter: BaseAdapter = object : BaseAdapter() {
-        override fun getCount() = list.size
-        override fun getItem(i: Int) = list[i]
-        override fun getItemId(i: Int) = list[i].id
+        override fun getCount() = (list.size + cols - 1) / cols
+        override fun getItem(i: Int) = i
+        override fun getItemId(i: Int) = i.toLong()
+        override fun areAllItemsEnabled() = false
+        override fun isEnabled(i: Int) = false      // กดที่ช่อง ไม่ใช่ทั้งแถว
         override fun getView(i: Int, old: View?, p: ViewGroup): View {
-            val v = old as? AlbumCell ?: AlbumCell(); val al = list[i]; val key: Any = al.cover
-            v.tag = key; v.img.background = android.graphics.drawable.GradientDrawable().apply { setColor(blank); cornerRadius = 12 * den }
-            v.name.text = al.name; v.name.setTextColor(ink); v.num.text = countName(al.n); v.num.setTextColor(soft); v.contentDescription = "${al.name} ${countName(al.n)}"
-            val hit = cache.get(key); v.img.setImageBitmap(hit)
-            if (hit == null) try { pool.execute { if (v.tag != key) return@execute; val b = thumb(al.cover) ?: return@execute; cache.put(key, b); ui.post { if (v.tag == key) v.img.setImageBitmap(b) } } } catch (e: RejectedExecutionException) {}
-            return v
+            val row = (old as? AlbumRow)?.takeIf { it.childCount == cols } ?: AlbumRow().apply { val g = (6 * den).toInt()
+                for (k in 0 until cols) addView(AlbumCell(), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = g; rightMargin = g }) }
+            for (k in 0 until cols) { val v = row.getChildAt(k) as AlbumCell; val al = list.getOrNull(i * cols + k); v.visibility = if (al == null) View.INVISIBLE else View.VISIBLE; if (al != null) fill(v, al) else v.tag = null }
+            return row
         }
     }
+    private fun fill(v: AlbumCell, al: Album) {
+        val key: Any = al.covers[0]
+        v.tag = key; v.img.background = android.graphics.drawable.GradientDrawable().apply { setColor(blank); cornerRadius = 12 * den }
+        v.name.text = al.name; v.name.setTextColor(ink); v.num.text = countName(al.n); v.num.setTextColor(soft); v.contentDescription = "${al.name} ${countName(al.n)}"
+        v.setOnClickListener { go(2, al.id) }
+        val hit = cache.get(key); v.miss(false); v.img.setImageBitmap(hit)
+        if (hit == null) try { pool.execute { if (v.tag != key) return@execute
+            var b: Bitmap? = null; for (id in al.covers) { b = thumb(id); if (b != null) break }     // รูปล่าสุดเปิดไม่ได้ ใช้รูปถัดไปเป็นปก
+            if (b != null) cache.put(key, b)
+            ui.post { if (v.tag == key) { if (b != null) v.img.setImageBitmap(b) else v.miss(true) } } } } catch (e: RejectedExecutionException) {}
+    }
     init {
-        val g = (14 * den).toInt()
-        albumGrid.numColumns = GridView.AUTO_FIT; albumGrid.columnWidth = (92 * den).toInt(); albumGrid.stretchMode = GridView.STRETCH_COLUMN_WIDTH; albumGrid.horizontalSpacing = (12 * den).toInt(); albumGrid.verticalSpacing = g
-        albumGrid.setPadding((18 * den).toInt(), 0, (18 * den).toInt(), g); albumGrid.clipToPadding = false; albumGrid.selector = ColorDrawable(0x22808080); albumGrid.adapter = albumAdapter; albumGrid.visibility = View.GONE
-        albumGrid.setOnItemClickListener { _, _, i, _ -> list.getOrNull(i)?.let { go(2, it.id) } }
+        val s = (12 * den).toInt()
+        albumGrid.divider = ColorDrawable(0); albumGrid.dividerHeight = (16 * den).toInt(); albumGrid.selector = ColorDrawable(0)
+        albumGrid.setPadding(s, 0, s, s); albumGrid.clipToPadding = false; albumGrid.adapter = albumAdapter; albumGrid.visibility = View.GONE
+        albumGrid.addOnLayoutChangeListener { v, l, _, r, _, _, _, _, _ -> val c = maxOf(3, ((r - l) / (124 * den)).toInt()); if (c != cols) { val first = (v as ListView).firstVisiblePosition * cols; cols = c; v.post { albumAdapter.notifyDataSetChanged(); v.setSelection(first / c) } } }
     }
     /** สลับภาษาหรือสี: วาดช่องที่เห็นใหม่ ตำแหน่งเดิม */
     fun words() { adapter.notifyDataSetChanged(); albumAdapter.notifyDataSetChanged() }
