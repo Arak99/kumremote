@@ -43,5 +43,7 @@ PASS CoreSync can start again after undo
 PASS shortcuts removed
 == real double-click of the .bat + screenshots
 PASS bat opens the question box
-PASS result box shown
-TOTAL: 40 pass, 0 fail
+PASS Yes button pressed
+FAIL result box shown after the real click
+PASS Photoshop still open at the end
+TOTAL: 41 pass, 1 fail
