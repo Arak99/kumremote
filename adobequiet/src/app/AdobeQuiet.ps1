@@ -1,4 +1,4 @@
-﻿# BackgroundOff v1.6 (ชื่อเดิม AdobeQuiet) - Arak Lab Tools
+﻿# AdobeQuiet v1.5 - Arak Lab Tools
 # ทำให้ Creative Cloud, Acrobat และ ACDSee ทำงานเฉพาะตอนที่ผู้ใช้เปิดเอง
 # ไม่ลบไฟล์ของ Adobe ไม่แตะระบบตรวจสิทธิ์ (AdobeGCClient / AGS) และคืนค่าเดิมได้ทุกอย่าง
 param(
@@ -6,12 +6,11 @@ param(
   [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
-$Version   = '1.6'
-$Title     = "BackgroundOff v$Version"
+$Version   = '1.5'
+$Title     = "AdobeQuiet v$Version"
 $Root      = Split-Path -Parent $PSScriptRoot
-$LogFile   = Join-Path $Root 'logs\BackgroundOff.log'
-$StateDir  = Join-Path $env:LOCALAPPDATA 'BackgroundOff'
-$OldState  = Join-Path $env:LOCALAPPDATA 'AdobeQuiet'   # ชื่อเดิมก่อน v1.6
+$LogFile   = Join-Path $Root 'logs\AdobeQuiet.log'
+$StateDir  = Join-Path $env:LOCALAPPDATA 'AdobeQuiet'
 $PlanFile  = Join-Path $StateDir 'plan.json'
 $UserBack  = Join-Path $StateDir 'backup-user.json'
 $AdminBack = Join-Path $StateDir 'backup-admin.json'
@@ -20,9 +19,9 @@ $PsExe     = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershe
 $Blocked   = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked'
 $StartRx   = 'Adobe Creative Cloud|CCXProcess|CCLibrary|CoreSync|Adobe Desktop Service|acrotray|Acrobat Assistant|AdobeCollabSync|Acrobat Synchronizer|\\ACD Systems\\|ACDSee|ACDInTouch'
 $ShellRx   = '\\CoreSyncExtension\\|\\Adobe Sync\\|CoreSync|\\Adobe OS Extension\\|AdobeExplorerExtension'
-$AutoSrc   = Join-Path $PSScriptRoot 'BackgroundOffAuto.cs'
-$AutoExe   = Join-Path $StateDir "BackgroundOffAuto-$Version.exe"
-$TaskName  = 'BackgroundOff Auto'
+$AutoSrc   = Join-Path $PSScriptRoot 'AdobeQuietAuto.cs'
+$AutoExe   = Join-Path $StateDir "AdobeQuietAuto-$Version.exe"
+$TaskName  = 'AdobeQuiet Auto'
 $BgNames   = 'Creative Cloud','Creative Cloud Helper','Creative Cloud UI Helper','CoreSync','Adobe Desktop Service','CCXProcess','CCLibrary','AdobeIPCBroker','Adobe CEF Helper','AdobeNotificationClient','Acrobat','acrotray','AdobeCollabSync','AcroCEF'
 Add-Type -AssemblyName System.Windows.Forms
 
@@ -142,7 +141,7 @@ function Restart-Explorer {
   foreach ($p in $open) { Start-Process explorer.exe -ArgumentList "`"$p`"" }
 }
 
-# ---------- ปิดตัวที่ค้างเอง (BackgroundOffAuto.cs) ----------
+# ---------- ปิดตัวที่ค้างเอง (AdobeQuietAuto.cs) ----------
 function Install-Auto {
   [void](New-Item -ItemType Directory -Force $StateDir)
   Remove-Auto
@@ -153,19 +152,11 @@ function Install-Auto {
   $who = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
   [void](Register-ScheduledTask -TaskName $TaskName -Action $act -Trigger $trg -Settings $set -Principal $who -Description "$Title - Arak Lab Tools: ปิด Creative Cloud, Acrobat, ACDSee ที่ค้างเบื้องหลังหลังใช้เสร็จ (ยกเลิกได้จากไฟล์ 2 คืนค่าเดิม)" -Force)
 }
-function Move-OldState {   # ย้ายค่าที่จำไว้จากชื่อเดิม จะได้คืนค่าเดิมได้ครบ
-  if (-not (Test-Path -LiteralPath $OldState)) { return }
-  [void](New-Item -ItemType Directory -Force $StateDir)
-  foreach ($n in 'plan.json','backup-user.json','backup-admin.json') { $o = Join-Path $OldState $n; $d = Join-Path $StateDir $n; if ((Test-Path -LiteralPath $o) -and -not (Test-Path -LiteralPath $d)) { Copy-Item -LiteralPath $o -Destination $d } }
-  Remove-Auto
-  Remove-Item -LiteralPath $OldState -Recurse -Force -ErrorAction SilentlyContinue
-  Log "ย้ายค่าจากชื่อเดิม AdobeQuiet แล้ว (โฟลเดอร์เดิมยังอยู่ = $(Test-Path -LiteralPath $OldState))"
-}
 function Remove-Auto {
-  foreach ($tn in $TaskName, 'AdobeQuiet Auto') { if (Get-ScheduledTask -TaskName $tn -ErrorAction SilentlyContinue) { Stop-ScheduledTask -TaskName $tn -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName $tn -Confirm:$false } }
-  Get-Process -Name 'BackgroundOffAuto*','AdobeQuietAuto*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
+  Get-Process -Name 'AdobeQuietAuto*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep -Milliseconds 300
-  foreach ($x in @(Get-ChildItem -LiteralPath $StateDir -Filter 'BackgroundOffAuto*.exe' -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $x.FullName -Force -ErrorAction SilentlyContinue }
+  foreach ($x in @(Get-ChildItem -LiteralPath $StateDir -Filter 'AdobeQuietAuto*.exe' -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $x.FullName -Force -ErrorAction SilentlyContinue }
   Remove-Item -LiteralPath (Join-Path $StateDir 'auto-state.txt') -Force -ErrorAction SilentlyContinue
 }
 function Close-Now { if (-not (Test-Path -LiteralPath $AutoExe)) { return 0 }; $p = Start-Process $AutoExe -ArgumentList "`"$LogFile`" now" -PassThru; [void]$p.Handle; if ($p.WaitForExit(60000)) { return $p.ExitCode }; return 0 }
@@ -225,7 +216,6 @@ try {
       if ((Box $q 'YesNo' 'Question') -ne 'Yes') { Log 'ผู้ใช้ยกเลิก'; exit 0 }
       Log "ก่อนทำ: ตัวที่ทำงานอยู่ = $((Get-Process | Where-Object { $BgNames -contains $_.Name -or "$($_.Path)" -match '\\ACD Systems\\' } | ForEach-Object { '{0}({1:N0}MB)' -f $_.Name, ($_.WorkingSet64/1MB) }) -join ', ')"
       Log "ก่อนทำ: อยู่ใน File Explorer = $((Get-LoadedParts) -join ' | ')"
-      Move-OldState
       Log-Survey
       $u = @(Read-List $UserBack); $u += @(Disable-Startup $UserPairs); Save-List $UserBack $u
       Save-List $PlanFile @($parts.Keys | ForEach-Object { [pscustomobject]@{ id = $_; from = $parts[$_] } })
@@ -246,8 +236,7 @@ try {
       [void](Box $m); exit 0
     }
     'Undo' {
-      if ((Box "คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ BackgroundOff`nและเลิกปิดตัวที่ค้างให้เอง`n`nหน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n`nทำเลยไหม" 'YesNo' 'Question') -ne 'Yes') { exit 0 }
-      Move-OldState
+      if ((Box "คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ AdobeQuiet`nและเลิกปิดตัวที่ค้างให้เอง`n`nหน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n`nทำเลยไหม" 'YesNo' 'Question') -ne 'Yes') { exit 0 }
       if ((Test-Path $AdminBack) -and -not (Invoke-Admin 'AdminOff')) { [void](Box "ยังไม่ได้คืนค่า เพราะยังไม่ได้กด Yes ในหน้าต่างขออนุญาตของ Windows" 'OK' 'Warning'); exit 2 }
       Restore-Startup (Read-List $UserBack)
       foreach ($f in $UserBack, $PlanFile) { if (Test-Path $f) { Remove-Item -LiteralPath $f -Force } }
