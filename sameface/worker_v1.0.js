@@ -98,7 +98,7 @@ async function findScratches(px, w, h, faces) {
   }
   await drop('scratch');
   const m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = prob[i] / wt[i] >= 0.4 ? 1 : 0;
-  const c = C.cleanMask(m, w, h, faces, 6); c.mask = C.dilate(c.mask, w, h, Math.max(1, Math.round(Math.max(w, h) / 500))); return c;
+  const c = C.cleanMask(m, w, h, faces, 6); c.mask = C.growMask(c.mask, w, h, faces, Math.max(1, Math.round(Math.max(w, h) / 500))); return c;
 }
 async function fillScratches(px, mask, w, h) {
   const T = 512, m = 64, xs = C.windows(w, T, T - 2 * m), ys = C.windows(h, T, T - 2 * m), left = Uint8Array.from(mask), jobs = [];
@@ -144,7 +144,7 @@ async function fixFaces(W, B, E, faces, scale) {
   }
   await drop('gfpgan');
   for (let i = 0; i < faces.length; i++) {
-    const f = faces[i], outScale = scale / Math.hypot(f.M.a, f.M.b), S = outScale > 1.25 && big ? 1024 : 512;   // หน้าใหญ่เก็บละเอียดขึ้น
+    const f = faces[i], outScale = scale / Math.hypot(f.M.a, f.M.b), S = outScale > 1.25 && big && useGpu ? 1024 : 512;   // หน้าใหญ่เก็บละเอียดขึ้น (ไม่มีการ์ดจอ: ข้าม จะได้ไม่รอนาน)
     const G = canvas(S, S); if (S === 512) ctx2d(G).putImageData(f.g, 0, 0); else await sharpen(f.g.data, 512, 512, G, S, S, 'face');
     const O = canvas(S, S), ox = ctx2d(O, true); ox.setTransform(...C.toCanvas({ a: f.M.a / scale, b: f.M.b / scale, e: f.M.e, f: f.M.f }, S / 512)); ox.drawImage(B, 0, 0); ox.globalAlpha = 0.5; ox.drawImage(E, 0, 0);   // เนื้อหน้าเดิม: ครึ่งรูปเดิม ครึ่งที่ลดจุดรบกวนแล้ว
     const o = ox.getImageData(0, 0, S, S), g = ctx2d(G, true).getImageData(0, 0, S, S), diff = C.faceDiff(o.data, g.data, S), inv = C.invert(f.M);

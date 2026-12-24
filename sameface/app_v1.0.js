@@ -174,7 +174,7 @@ function buildVariants(i = 0) { const f = S.res.faces[i]; if (!f) return; for (c
 const blob = (type, q) => new Promise((r) => $('after').toBlob(r, type, q));
 async function save() {
   if (raf) { cancelAnimationFrame(raf); raf = 0; render(); }
-  const b = await blob('image/jpeg', 0.95); if (!b) return say('e_memory'); const n = `${S.name}_SameFace_v${VERSION}.jpg`, a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); S.saved = true; say('s_saved', n);
+  const b = await blob('image/jpeg', 0.95); if (!b) return say('e_memory'); const n = `${S.name}_SameFace_v${VERSION}.jpg`, a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); S.saved = true; say('s_saved');
 }
 async function copy() { say('copying'); try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob('image/png') })]); say('s_copied'); } catch { say('e_copy'); } }
 $('mainBtn').onclick = () => (S.mode === 'done' ? save() : start()); $('b1').onclick = pick; $('b2').onclick = () => (S.mode === 'busy' ? stop() : S.mode === 'done' ? copy() : S.mode === 'ready' && rotate());

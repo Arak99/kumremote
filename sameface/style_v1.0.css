@@ -56,7 +56,7 @@ h1,h2,h3,p,ol{margin:0;padding:0}
 .txt{position:relative}
 .small{min-width:120px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
-.status{height:3.1em;font-size:15.5px;line-height:1.55;overflow:visible;flex:none}.status.bad{color:var(--bad);font-weight:600}
+.status{height:4.65em;font-size:15.5px;line-height:1.55;overflow:visible;flex:none}.status.bad{color:var(--bad);font-weight:600}
 .steps{list-style:none;flex:none;border-top:1px solid var(--line)}
 .steps li{display:grid;grid-template-columns:22px 1fr;column-gap:10px;height:54px;align-content:center;border-bottom:1px solid var(--line)}
 .steps b{font-weight:600;line-height:1.35}.steps small{grid-column:2;font-size:13.5px;color:var(--mute);line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -87,7 +87,7 @@ dialog{border:0;border-top:4px solid var(--blue);background:var(--page);color:va
 dialog[open]{display:flex;flex-direction:column;gap:16px}dialog::backdrop{background:rgba(8,22,33,.6)}
 dialog h2{font:400 24px/1.3 Chonburi,serif}dialog h3{font-size:16px;margin:18px 0 4px}
 .dbody{overflow-y:auto;overscroll-behavior:contain;padding-right:8px}.dbody ol{padding-left:22px}.drow{display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--page);border:2px solid var(--blue);padding:10px 14px;display:flex;gap:14px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;top:0;transform:translateX(-50%);background:var(--page);border:2px solid var(--blue);padding:4px 6px 4px 14px;display:flex;gap:14px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 32px)}
 @media (min-width:861px){body{height:100dvh;overflow:hidden}}
 @media (max-width:860px){
   html,body{height:auto;min-height:100%}
@@ -96,6 +96,7 @@ dialog h2{font:400 24px/1.3 Chonburi,serif}dialog h3{font-size:16px;margin:18px 
   .stage{flex:none;height:min(50dvh,440px);margin:0 -14px}.mount{width:calc(100% - 52px);height:calc(100% - 36px)}
   .panel{overflow:visible;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
   .under{height:60px}
+  .toast{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 @media (max-height:760px) and (min-width:861px){.panel{gap:10px;padding:14px 18px}.steps li{height:48px}#mainBtn{height:54px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

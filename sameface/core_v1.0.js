@@ -58,6 +58,16 @@ export function dilate(m, w, h, r) {   // ขยายขอบรอยออ�
   for (let x = 0; x < w; x++) { let last = -1e9; const nx = new Int32Array(h); let nn = 1e9; for (let y = h - 1; y >= 0; y--) { if (t[y * w + x]) nn = y; nx[y] = nn; } for (let y = 0; y < h; y++) { if (t[y * w + x]) last = y; if (y - last <= r || nx[y] - y <= r) o[y * w + x] = 1; } }
   return o;
 }
+// เผื่อขอบรอย: รอบคิ้ว ตา ปาก เผื่อน้อยที่สุด (เผื่อมากแล้วคิ้วหาย หน้าไม่เหมือน) ที่อื่นเผื่อเพิ่มอีก 1 จุดให้รอยหายสนิท
+export function growMask(m, w, h, faces, r) {
+  const near = dilate(m, w, h, r), out = dilate(m, w, h, r + 1);
+  for (const f of faces) {
+    const d = eyeDist(f), mid = [(f.pts[3][0] + f.pts[4][0]) / 2, (f.pts[3][1] + f.pts[4][1]) / 2];
+    for (const [cx, cy, R] of [[f.pts[0][0], f.pts[0][1], d * 0.52], [f.pts[1][0], f.pts[1][1], d * 0.52], [...mid, d * 0.5]])
+      for (let y = Math.max(0, Math.floor(cy - R)); y <= Math.min(h - 1, cy + R); y++) for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(w - 1, cx + R); x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= R * R) out[y * w + x] = near[y * w + x];
+  }
+  return out;
+}
 // แยกรอยเป็นจุดๆ ตัดจุดจิ๋ว และตัดรอยเล็กๆ ที่อยู่ในตา/ปากพอดี (มักเป็นประกายตา ฟัน ไม่ใช่รอยขีด — ลบแล้วหน้าเปลี่ยน)
 export function cleanMask(m, w, h, faces, minPx) {
   const lab = new Int32Array(w * h), st = new Int32Array(w * h), out = new Uint8Array(w * h); let id = 0, count = 0, area = 0;
