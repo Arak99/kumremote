@@ -67,6 +67,16 @@ class E2ETest {
     private fun tap(v: View) { val l = IntArray(2); ins.runOnMainSync { v.getLocationOnScreen(l) }; tapAt(l[0] + v.width / 2f, l[1] + v.height / 2f) }
     private fun tapAt(x: Float, y: Float) { val t = SystemClock.uptimeMillis(); send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(x, y))); SystemClock.sleep(40); send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(x, y))); SystemClock.sleep(350); ins.waitForIdleSync() }
 
+    private fun bar(open: Boolean) { if (a.bar.isShown != open) tap(a.barBtn); assertEquals(open, a.bar.isShown) }
+    private fun box(v: View) = IntArray(2).also { v.getLocationOnScreen(it) }.let { Rect(it[0], it[1], it[0] + v.width, it[1] + v.height) }
+
+    private fun noOverlap() {
+        val bs = listOf(a.openBtn, a.fitBtn, a.infoBtn, a.barBtn); val d = a.resources.displayMetrics.density
+        bs.forEach { assertTrue(box(it).width() >= 47 * d && box(it).height() >= 47 * d) }
+        for (i in bs.indices) for (j in 0 until i) assertFalse("overlap $i $j", Rect.intersects(box(bs[i]), box(bs[j])))
+        for (b in listOf(a.openBtn, a.fitBtn)) { val l = b.layout; assertEquals(1, l.lineCount); assertEquals(0, l.getEllipsisCount(0)); assertTrue("cut ${b.text}", l.getLineWidth(0) <= b.width - b.compoundPaddingLeft - b.compoundPaddingRight + 1) }
+    }
+
     @Test fun a_firstOpen() { File(ctx.filesDir, "photo").delete(); lang("th"); start(); assertTrue(a.bigBtn.isShown); assertFalse(a.fitBtn.isEnabled); shot("ft_01_first_th") }
 
     @Test fun b_twoFingers() {
@@ -78,7 +88,11 @@ class E2ETest {
         val x = a.view.pose.cx; val t = SystemClock.uptimeMillis()
         send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(500f, 900f))); for (i in 1..10) { SystemClock.sleep(12); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(500f + i * 12, 900f))) }; send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(620f, 900f)))
         assertTrue(a.view.pose.cx - x > 60f)
-        tapAt(W / 2f, H * .4f); assertFalse(a.openBtn.isShown); shot("ft_05_bar_hidden"); tapAt(W / 2f, H * .4f); assertTrue(a.openBtn.isShown)
+        assertFalse(a.bar.isShown); tapAt(W / 2f, H * .4f); assertFalse(a.bar.isShown)   // แตะรูปแล้วแถบไม่เด้ง
+        val at = box(a.barBtn); val p0 = a.view.pose.save(); tap(a.barBtn); assertTrue(a.openBtn.isShown); assertEquals(at, box(a.barBtn)); assertEquals(p0, a.view.pose.save()); shot("ft_05_bar_open")
+        noOverlap()
+        twist(15f, 1f); assertTrue(a.bar.isShown)   // หมุนต่อได้ แถบอยู่ที่เดิม
+        tap(a.barBtn); assertFalse(a.bar.isShown); assertEquals(at, box(a.barBtn)); bar(true)
         tap(a.fitBtn); until { a.view.pose.isFit }; assertFalse(a.fitBtn.isEnabled); shot("ft_06_fit_again")
     }
 
@@ -102,20 +116,30 @@ class E2ETest {
 
     @Test fun f_settings() {
         lang("th"); start(); load(pic("s.jpg", 1500, 2000)); twist(20f, 1f); val r = a.view.pose.rot
-        tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th")
+        bar(true); tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th")
         val y = IntArray(2).also { a.langBtns[1].getLocationOnScreen(it) }[1]
         tap(a.langBtns[1]); shot("ft_11_settings_en"); assertEquals(y, IntArray(2).also { a.langBtns[1].getLocationOnScreen(it) }[1]); tap(a.lookBtns[2]); shot("ft_12_settings_en_dark"); tap(a.langBtns[0]); shot("ft_13_settings_th_dark")
         assertEquals(y, IntArray(2).also { a.langBtns[1].getLocationOnScreen(it) }[1])
-        ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); lang("en"); 
+        ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); bar(false); shot("ft_14b_dark_hidden"); lang("en"); 
     }
 
     @Test fun g_englishFirst() { File(ctx.filesDir, "photo").delete(); lang("en", "dark"); start(); shot("ft_15_first_en_dark") }
+
+    /** แถบต้องพอดีบนจอแคบและตัวหนังสือใหญ่ · ไอคอนต้องเห็นบนรูปดำล้วน/ขาวล้วน */
+    @Test fun g2_narrowAndContrast() {
+        fun solid(n: String, c: Int): Uri { val f = File(ctx.cacheDir, n); f.outputStream().use { Bitmap.createBitmap(900, 2000, Bitmap.Config.ARGB_8888).apply { eraseColor(c) }.compress(Bitmap.CompressFormat.PNG, 100, it) }; return Uri.fromFile(f) }
+        lang("en"); start(); load(solid("k.png", Color.BLACK)); shot("ft_23_on_black"); load(solid("w.png", Color.WHITE)); shot("ft_24_on_white"); end()
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
+        sh("wm density 540"); try { start(); bar(true); shot("ft_25_narrow320_en")
+            noOverlap() } finally { end(); sh("wm density reset") }
+        lang("th"); sh("settings put system font_scale 1.5"); try { start(); bar(true); shot("ft_26_bigfont_th"); noOverlap() } finally { end(); sh("settings put system font_scale 1.0") }
+    }
 
     @Test fun h_landscape() {
         lang("th"); start(); load(pic("l.jpg", 3000, 2000)); twist(30f, 1f); val r = a.view.pose.rot
         ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(2500)
         assertTrue(a.view.width > a.view.height); assertEquals(r, a.view.pose.rot, 0f); shot("ft_16_landscape")
-        tap(a.infoBtn); shot("ft_17_landscape_settings"); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000)
+        bar(true); shot("ft_16b_landscape_bar"); noOverlap(); assertEquals(a.view.width, a.bar.width); tap(a.infoBtn); shot("ft_17_landscape_settings"); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000)
     }
 
     private fun node(what: (AccessibilityNodeInfo) -> Boolean): Rect? {
@@ -132,15 +156,15 @@ class E2ETest {
         press("Allow all"); until { a.pickPage.isShown && a.gallery.grid.count >= 49 }; SystemClock.sleep(2500); shot("ft_19_gallery")
         tap(a.gallery.grid.getChildAt(1)); until(15000) { a.view.bitmap != null }; assertFalse(a.pickPage.isShown); shot("ft_19b_opened")
         // เลื่อนลง ปิด เปิดใหม่ = อยู่ที่เดิม
-        tap(a.openBtn); until { a.pickPage.isShown }; ins.runOnMainSync { a.gallery.grid.setSelection(30) }; SystemClock.sleep(1500)
+        bar(true); tap(a.openBtn); until { a.pickPage.isShown }; ins.runOnMainSync { a.gallery.grid.setSelection(30) }; SystemClock.sleep(1500)
         val at = a.gallery.grid.firstVisiblePosition; assertTrue(at > 0); shot("ft_19c_scrolled")
         ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(400); assertFalse(a.pickPage.isShown); assertFalse(a.isFinishing)
-        tap(a.openBtn); SystemClock.sleep(1200); assertEquals(at, a.gallery.grid.firstVisiblePosition)
+        bar(true); tap(a.openBtn); SystemClock.sleep(1200); assertEquals(at, a.gallery.grid.firstVisiblePosition)
         // เลือกอัลบั้ม Camera (รูปกว้าง 192)
         val cam = (0 until a.gallery.albums.childCount).map { a.gallery.albums.getChildAt(it) as android.widget.TextView }.first { it.text == "Camera" }
         tap(cam); until { a.gallery.grid.count == 4 }; SystemClock.sleep(800); shot("ft_19d_album")
         tap(a.gallery.grid.getChildAt(0)); until(15000) { a.view.bitmap?.width == 192 }
-        lang("en", "dark"); end(); start(); tap(a.openBtn); SystemClock.sleep(2000); shot("ft_19e_gallery_en_dark")
+        lang("en", "dark"); end(); start(); bar(true); tap(a.openBtn); SystemClock.sleep(2000); shot("ft_19e_gallery_en_dark")
     }
 
     /** รูปทุกชนิดในคลังของเครื่อง: เปิดจริงทีละรูปแล้วจดผล */

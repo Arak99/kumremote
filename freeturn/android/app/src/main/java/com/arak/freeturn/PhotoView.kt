@@ -9,11 +9,10 @@ import android.view.ViewConfiguration
 import android.view.animation.DecelerateInterpolator
 import kotlin.math.hypot
 
-/** ผืนภาพ: สองนิ้ว = หมุน+ซูม+เลื่อนพร้อมกัน · นิ้วเดียว = เลื่อน · แตะหนึ่งที = ซ่อน/แสดงแถบปุ่ม */
+/** ผืนภาพ: สองนิ้ว = หมุน+ซูม+เลื่อนพร้อมกัน · นิ้วเดียว = เลื่อน · แตะเฉยๆ ไม่เกิดอะไร */
 class PhotoView(c: Context) : View(c) {
     val pose = Pose()
     var bitmap: Bitmap? = null; private set
-    var onTap: () -> Unit = {}
     var onPose: () -> Unit = {}
     private var pending: String? = null
     private val m = Matrix()
@@ -99,11 +98,10 @@ class PhotoView(c: Context) : View(c) {
                 x1 = nx; y1 = ny
                 if (bitmap != null) changed()
             }
-            MotionEvent.ACTION_UP -> { if (tap && e.eventTime - e.downTime < 350) performClick(); tap = false; id1 = -1; id2 = -1 }
+            MotionEvent.ACTION_UP -> { tap = false; id1 = -1; id2 = -1 }
             MotionEvent.ACTION_CANCEL -> { tap = false; id1 = -1; id2 = -1 }
         }
         return true
     }
 
-    override fun performClick(): Boolean { super.performClick(); onTap(); return true }
 }

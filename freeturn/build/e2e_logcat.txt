@@ -1,9 +1,8 @@
 --------- beginning of system
-12-24 07:02:42.152   521   615 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
-12-24 07:03:11.865   521  2422 W ActivityManager: stopServiceToken startId 12 is last, but have 1 remaining args
-12-24 07:04:06.146   521   916 E ActivityManager: Unable to freeze binder for 5766: -11
-12-24 07:04:06.211   521   541 W ActivityManager: setHasOverlayUi called on unknown pid: 5766
-12-24 07:04:06.321   521   916 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 07:04:19.137   521  2426 E ActivityManager: Unable to freeze binder for 6393: -11
-12-24 07:04:19.153   521  1959 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 07:04:19.170   521   541 W ActivityManager: setHasOverlayUi called on unknown pid: 6393
+12-24 07:39:12.639   519   608 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-24 07:40:47.540   519  1874 W ActivityManager: stopServiceToken startId 1570 is last, but have 1 remaining args
+12-24 07:41:25.852   519  2297 E ActivityManager: Unable to freeze binder for 5945: -11
+12-24 07:41:25.930   519   539 W ActivityManager: setHasOverlayUi called on unknown pid: 5945
+12-24 07:41:26.256   519  2300 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 07:41:38.997   519  1092 E ActivityManager: Unable to freeze binder for 6846: -11
+12-24 07:41:39.056   519  1092 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
