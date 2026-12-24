@@ -3,7 +3,7 @@ name: sameface-real
 on:
   push:
     branches: [sameface-dev]
-    paths: ["sameface/**", ".github/workflows/sameface-real.yml"]
+    paths: ["sameface/*", ".github/workflows/sameface-real.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
       - name: run
         shell: bash
         run: |
@@ -27,14 +29,13 @@ jobs:
             curl -sSfL -o photos/a.png $B/old_w_scratch/a.png; curl -sSfL -o photos/c.png $B/old_w_scratch/c.png
             curl -sSfL -A 'SameFaceTest/1.0 (https://github.com/Arak99/kumremote)' -o photos/g.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/Mercury_Seven_(1960).jpg?width=960" || curl -sSfL -A 'SameFaceTest/1.0 (https://github.com/Arak99/kumremote)' -o photos/g.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/Original_7_Astronauts_in_Spacesuits_-_GPN-2000-001293.jpg?width=960" || true
           fi
+          pip3 -q install "opencv-python-headless<5" numpy requests; curl -sSfL -o y.onnx https://huggingface.co/openpixels-app/browser-models/resolve/ec1d34d7c217d83d825ccaa653a17d6c0dd8339b/face_detection_yunet_2023mar.onnx; python3 ../sameface/test/mkglass.py y.onnx photos
           ls -la photos; npm init -y >/dev/null; npm i playwright >/dev/null; npx playwright install chrome 2>&1 | tail -1 || true
           cp ../sameface/test/{real.mjs,serve.mjs} .
           node serve.mjs ../sameface 8123 coi & sleep 1
           [ "$RUNNER_OS" = Linux ] && export CHROME_FLAGS="--use-webgpu-adapter=swiftshader --enable-features=Vulkan"
-          mkdir -p esr/m; grep '^esr_' ../sameface/test/models.txt | while read -r n h u; do curl -sSfL --retry 5 -o esr/m/$n "$u"; done; cp -r ../sameface/ort ../sameface/test/esr.html esr/; cp ../sameface/test/esr.mjs .
-          node serve.mjs esr 8124 coi & sleep 1
-          [ -n "${ESR:-}" ] && node esr.mjs http://localhost:8124/esr.html || true
-          node real.mjs "${SF_URL:-https://arak99.github.io/kumremote/sameface/}" photos ../out ${{ matrix.ep }}
+          export CHROME_FLAGS; [ "$RUNNER_OS" = Linux ] && CHROME_FLAGS="--use-webgpu-adapter=swiftshader --enable-features=Vulkan"
+          node real.mjs http://localhost:8123/ photos ../out ${{ matrix.ep }}
       - if: always()
         shell: bash
         env: { GH_TOKEN: "${{ github.token }}", JOB_STATUS: "${{ job.status }}" }

@@ -10,5 +10,9 @@ for(const f of fs.readdirSync(dir).sort()){const n=path.parse(f).name;const t0=D
  log(`${n}: ${Math.round((Date.now()-t0)/1000)}s ${JSON.stringify(await p.evaluate('window.__times'))} | ${await p.textContent('#status')} | ${(await p.$$eval('.steps small',x=>x.map(e=>e.textContent))).join(' / ')}`);
  if(!await p.evaluate('window.__times')){bad++;await p.screenshot({path:`${out}/${n}_fail.png`});continue}
  await p.waitForTimeout(500);await p.screenshot({path:`${out}/${n}_screen.png`});const [d]=await Promise.all([p.waitForEvent('download'),p.click('#mainBtn')]);await d.saveAs(`${out}/${n}_out.jpg`);
- const faces=(await p.$$('.vw.f')).length;if(faces&&n!=='g'){await p.click('.vw.f');await p.evaluate(()=>{document.getElementById('adv').open=true;document.querySelector('.panel').scrollTop=9999});await p.waitForTimeout(300);await p.screenshot({path:`${out}/${n}_face.png`});await p.click('.vr[data-v="100"]');await p.waitForTimeout(500);const [e]=await Promise.all([p.waitForEvent('download'),p.click('#mainBtn')]);await e.saveAs(`${out}/${n}_out100.jpg`)}}
+ const faces=(await p.$$('.vw.f')).length;
+ if(faces&&n!=='g'){await p.click('.vw.f');await p.evaluate(()=>{document.getElementById('adv').open=true;document.querySelector('.panel').scrollTop=9999});await p.waitForTimeout(300);await p.screenshot({path:`${out}/${n}_face.png`});
+  if(n==='c'){log('  กดเอาแว่นออกเอง: ก่อน='+await p.isChecked('#glass'));const t=Date.now();await p.click('#glass');await p.waitForFunction(()=>!document.getElementById('mainBtn').disabled);log('  หลัง='+await p.isChecked('#glass')+' '+(Date.now()-t)+'ms | '+await p.textContent('#status'))}
+  if(n==='b'||n==='w0'){await p.click('.sz:nth-of-type(3)');const t=Date.now();const g=p.waitForEvent('download');await p.click('#mainBtn');const e=await g;await e.saveAs(`${out}/${n}_4K.jpg`);log('  4K '+(Date.now()-t)+'ms '+e.suggestedFilename())}
+  await p.click('.vr[data-v="100"]');await p.waitForTimeout(400);await p.screenshot({path:`${out}/${n}_face100.png`})}}
 log(bad?'FAIL '+bad:'ALL OK');await b.close();process.exit(bad?1:0);
