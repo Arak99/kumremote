@@ -1,7 +1,11 @@
-﻿PASS before: running
-PASS setup exit 0
-PASS Acrobat Update Service stopped and off (Stopped/Disabled)
-PASS Creative Cloud update service untouched
-PASS setup again is fine
-PASS undo brings it back (Running/Automatic)
+﻿PASS old v1.6 installed like on Arak's PC (exit 0)
+PASS bat points to the new file
+PASS new setup exit 0
+PASS leftover closed by the new checker
+PASS Windows task has the new name only
+PASS remembered settings moved
+PASS log moved, old lines kept
+PASS no old name left in the folder
+PASS Acrobat Update Service off
+PASS undo restores everything, including what v1.6 changed (exit 0)
 DONE
