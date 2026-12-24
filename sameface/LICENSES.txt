@@ -1,0 +1,8 @@
+SameFace uses these third-party works. Model files are downloaded by the visitor's browser from Hugging Face and are not redistributed here.
+- ONNX Runtime Web 1.31.1 (ort/) — MIT, Microsoft Corporation — https://github.com/microsoft/onnxruntime
+- YuNet face detector — MIT, Shiqi Yu — https://github.com/opencv/opencv_zoo
+- Scratch detector from "Bringing Old Photos Back to Life" — MIT, Microsoft Corporation — https://github.com/microsoft/Bringing-Old-Photos-Back-to-Life
+- LaMa — Apache-2.0, Samsung Research — https://github.com/advimman/lama (ONNX export: Carve/LaMa-ONNX)
+- GFPGAN v1.4 — Apache-2.0 except third-party components; its LICENSE lists components under the NVIDIA StyleGAN2 licence and DFDNet (CC BY-NC-SA 4.0), which are non-commercial — https://github.com/TencentARC/GFPGAN
+- Real-ESRGAN — BSD-3-Clause, Xintao Wang — https://github.com/xinntao/Real-ESRGAN
+- Fonts IBM Plex Sans Thai Looped, Chonburi — SIL Open Font License 1.1
