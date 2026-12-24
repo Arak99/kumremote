@@ -1,4 +1,4 @@
-﻿# QuietApps v1.6 (ชื่อเดิม AdobeQuiet) - Arak Lab Tools
+﻿# BackgroundOff v1.6 (ชื่อเดิม AdobeQuiet) - Arak Lab Tools
 # ทำให้ Creative Cloud, Acrobat และ ACDSee ทำงานเฉพาะตอนที่ผู้ใช้เปิดเอง
 # ไม่ลบไฟล์ของ Adobe ไม่แตะระบบตรวจสิทธิ์ (AdobeGCClient / AGS) และคืนค่าเดิมได้ทุกอย่าง
 param(
@@ -7,10 +7,10 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $Version   = '1.6'
-$Title     = "QuietApps v$Version"
+$Title     = "BackgroundOff v$Version"
 $Root      = Split-Path -Parent $PSScriptRoot
-$LogFile   = Join-Path $Root 'logs\QuietApps.log'
-$StateDir  = Join-Path $env:LOCALAPPDATA 'QuietApps'
+$LogFile   = Join-Path $Root 'logs\BackgroundOff.log'
+$StateDir  = Join-Path $env:LOCALAPPDATA 'BackgroundOff'
 $OldState  = Join-Path $env:LOCALAPPDATA 'AdobeQuiet'   # ชื่อเดิมก่อน v1.6
 $PlanFile  = Join-Path $StateDir 'plan.json'
 $UserBack  = Join-Path $StateDir 'backup-user.json'
@@ -20,9 +20,9 @@ $PsExe     = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershe
 $Blocked   = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked'
 $StartRx   = 'Adobe Creative Cloud|CCXProcess|CCLibrary|CoreSync|Adobe Desktop Service|acrotray|Acrobat Assistant|AdobeCollabSync|Acrobat Synchronizer|\\ACD Systems\\|ACDSee|ACDInTouch'
 $ShellRx   = '\\CoreSyncExtension\\|\\Adobe Sync\\|CoreSync|\\Adobe OS Extension\\|AdobeExplorerExtension'
-$AutoSrc   = Join-Path $PSScriptRoot 'QuietAppsAuto.cs'
-$AutoExe   = Join-Path $StateDir "QuietAppsAuto-$Version.exe"
-$TaskName  = 'QuietApps Auto'
+$AutoSrc   = Join-Path $PSScriptRoot 'BackgroundOffAuto.cs'
+$AutoExe   = Join-Path $StateDir "BackgroundOffAuto-$Version.exe"
+$TaskName  = 'BackgroundOff Auto'
 $BgNames   = 'Creative Cloud','Creative Cloud Helper','Creative Cloud UI Helper','CoreSync','Adobe Desktop Service','CCXProcess','CCLibrary','AdobeIPCBroker','Adobe CEF Helper','AdobeNotificationClient','Acrobat','acrotray','AdobeCollabSync','AcroCEF'
 Add-Type -AssemblyName System.Windows.Forms
 
@@ -142,7 +142,7 @@ function Restart-Explorer {
   foreach ($p in $open) { Start-Process explorer.exe -ArgumentList "`"$p`"" }
 }
 
-# ---------- ปิดตัวที่ค้างเอง (QuietAppsAuto.cs) ----------
+# ---------- ปิดตัวที่ค้างเอง (BackgroundOffAuto.cs) ----------
 function Install-Auto {
   [void](New-Item -ItemType Directory -Force $StateDir)
   Remove-Auto
@@ -163,9 +163,9 @@ function Move-OldState {   # ย้ายค่าที่จำไว้จา
 }
 function Remove-Auto {
   foreach ($tn in $TaskName, 'AdobeQuiet Auto') { if (Get-ScheduledTask -TaskName $tn -ErrorAction SilentlyContinue) { Stop-ScheduledTask -TaskName $tn -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName $tn -Confirm:$false } }
-  Get-Process -Name 'QuietAppsAuto*','AdobeQuietAuto*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Get-Process -Name 'BackgroundOffAuto*','AdobeQuietAuto*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep -Milliseconds 300
-  foreach ($x in @(Get-ChildItem -LiteralPath $StateDir -Filter 'QuietAppsAuto*.exe' -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $x.FullName -Force -ErrorAction SilentlyContinue }
+  foreach ($x in @(Get-ChildItem -LiteralPath $StateDir -Filter 'BackgroundOffAuto*.exe' -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $x.FullName -Force -ErrorAction SilentlyContinue }
   Remove-Item -LiteralPath (Join-Path $StateDir 'auto-state.txt') -Force -ErrorAction SilentlyContinue
 }
 function Close-Now { if (-not (Test-Path -LiteralPath $AutoExe)) { return 0 }; $p = Start-Process $AutoExe -ArgumentList "`"$LogFile`" now" -PassThru; [void]$p.Handle; if ($p.WaitForExit(60000)) { return $p.ExitCode }; return 0 }
@@ -246,7 +246,7 @@ try {
       [void](Box $m); exit 0
     }
     'Undo' {
-      if ((Box "คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ QuietApps`nและเลิกปิดตัวที่ค้างให้เอง`n`nหน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n`nทำเลยไหม" 'YesNo' 'Question') -ne 'Yes') { exit 0 }
+      if ((Box "คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ BackgroundOff`nและเลิกปิดตัวที่ค้างให้เอง`n`nหน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n`nทำเลยไหม" 'YesNo' 'Question') -ne 'Yes') { exit 0 }
       Move-OldState
       if ((Test-Path $AdminBack) -and -not (Invoke-Admin 'AdminOff')) { [void](Box "ยังไม่ได้คืนค่า เพราะยังไม่ได้กด Yes ในหน้าต่างขออนุญาตของ Windows" 'OK' 'Warning'); exit 2 }
       Restore-Startup (Read-List $UserBack)
