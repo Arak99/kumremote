@@ -46,5 +46,12 @@ class PoseTest {
         val f = pose(); f.resize(2400f, 1080f); assertTrue(f.isFit)
         q.restore("NaN,1,2"); assertTrue(q.isFit)
     }
+    @Test fun mirrorKeepsFrameAndIsRemembered() {
+        val p = pose(); p.twoFinger(300f, 900f, 800f, 900f, 400f, 1000f, 700f, 1500f); val a = p.toImage(600f, 1200f)!!
+        p.flip = true; val b = p.toImage(600f, 1200f)!!; assertEquals(3000, a.first + b.first + 1); assertEquals(a.second, b.second)
+        val q = pose(); q.restore(p.save()); assertTrue(q.flip); assertEquals(p.rot, q.rot, .01f)
+        q.fit(); assertTrue(q.flip); assertEquals("M", q.save()); val z = pose(); z.restore("M"); assertTrue(z.flip && z.isFit); z.restore(""); assertFalse(z.flip)
+        assertNull(pose().toImage(5f, 5f))
+    }
     @Test fun versions() { assertTrue(MainActivity.isNewer("1.10", "1.9")); assertFalse(MainActivity.isNewer("1.0", "1.0")) }
 }

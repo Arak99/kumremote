@@ -1,9 +1,9 @@
 --------- beginning of system
-12-24 07:46:51.645   524   638 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
-12-24 07:49:20.741   524  1236 E ActivityManager: Unable to freeze binder for 5753: -11
-12-24 07:49:20.978   524   558 W ActivityManager: setHasOverlayUi called on unknown pid: 5753
-12-24 07:49:21.534   524  1958 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 07:49:32.485   524  1958 W ActivityManager: stopServiceToken startId 12 is last, but have 1 remaining args
-12-24 07:49:36.106   524  2434 E ActivityManager: Unable to freeze binder for 6831: -11
-12-24 07:49:36.115   524  2422 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 07:49:36.166   524   558 W ActivityManager: setHasOverlayUi called on unknown pid: 6831
+12-24 08:59:50.966   523   691 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-24 09:00:24.435   523   984 W ActivityManager: stopServiceToken startId 1471 is last, but have 1 remaining args
+12-24 09:02:48.079   523  2612 E ActivityManager: Unable to freeze binder for 5850: -11
+12-24 09:02:48.121   523   618 W ActivityManager: setHasOverlayUi called on unknown pid: 5850
+12-24 09:02:48.196   523  2904 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 09:03:01.529   523  2483 E ActivityManager: Unable to freeze binder for 6736: -11
+12-24 09:03:01.572   523   618 W ActivityManager: setHasOverlayUi called on unknown pid: 6736
+12-24 09:03:01.590   523  2483 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found

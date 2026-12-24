@@ -1,69 +1,128 @@
 package com.arak.freeturn
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.*
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewConfiguration
+import android.view.*
 import android.view.animation.DecelerateInterpolator
+import java.io.File
+import kotlin.math.abs
 import kotlin.math.hypot
 
-/** ผืนภาพ: สองนิ้ว = หมุน+ซูม+เลื่อนพร้อมกัน · นิ้วเดียว = เลื่อน · แตะเฉยๆ ไม่เกิดอะไร */
-class PhotoView(c: Context) : View(c) {
+/** รูปหนึ่งใบในชุด: จำมุม ซูม ตำแหน่ง และกลับด้านของตัวเอง */
+class Page(val file: File, private var saved: String) {
     val pose = Pose()
-    var bitmap: Bitmap? = null; private set
+    var bmp: Bitmap? = null; private set
+    var bad = false
+    private var restored = false
+    fun give(b: Bitmap) {
+        if (restored && b.width.toFloat() != pose.iw) pose.scale *= pose.iw / b.width   // เครื่องแรมน้อยได้ภาพเล็กลง ขนาดบนจอต้องเท่าเดิม
+        bmp = b; pose.iw = b.width.toFloat(); pose.ih = b.height.toFloat(); settle()
+    }
+    fun drop() { bmp = null }
+    fun size(w: Float, h: Float) { pose.resize(w, h); settle() }
+    private fun settle() { if (!restored && bmp != null && pose.ready) { pose.restore(saved); restored = true } }
+    fun state() = if (restored) pose.save() else saved
+}
+
+/** ผืนภาพ: สองนิ้ว = หมุน+ซูม+เลื่อน · นิ้วเดียว = เลื่อนรูป (รูปเดียว) หรือปัดเปลี่ยนรูป (เป็นชุด) · ล็อกแล้วรูปไม่ขยับ */
+class PhotoView(c: Context) : View(c) {
+    var pages = listOf<Page>(); private set
+    var at = 0; private set
+    private val none = Pose()
+    private val cur get() = pages.getOrNull(at)
+    val pose get() = cur?.pose ?: none
+    val bitmap get() = cur?.bmp
+    var locked = false
     var onPose: () -> Unit = {}
-    private var pending: String? = null
+    var onPage: () -> Unit = {}
+    var onLockedTouch: () -> Unit = {}
+
     private val m = Matrix()
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val slop = ViewConfiguration.get(c).scaledTouchSlop
+    private val den = resources.displayMetrics.density
     private var anim: ValueAnimator? = null
+    var slide = 0f; private set
+    private var goal = 0            // กำลังเลื่อนไปรูปถัดไปทางไหน
+    private var vel: VelocityTracker? = null
 
     private var id1 = -1; private var id2 = -1
     private var x1 = 0f; private var y1 = 0f; private var x2 = 0f; private var y2 = 0f
-    private var downX = 0f; private var downY = 0f; private var tap = false
+    private var downX = 0f; private var downY = 0f
+    private var moved = false; private var many = false; private var sliding = false; private var told = false
 
-    fun show(b: Bitmap, state: String) {
-        anim?.cancel()
-        bitmap = b
-        pose.iw = b.width.toFloat(); pose.ih = b.height.toFloat()
-        if (pose.ready) pose.restore(state) else pending = state
+    fun setPages(l: List<Page>, i: Int) {
+        stop(); pages = l; at = i.coerceIn(0, maxOf(0, l.size - 1)); slide = 0f; id1 = -1; id2 = -1
+        l.forEach { it.size(width.toFloat(), height.toFloat()) }
         changed()
     }
+    fun loaded(p: Page) { p.size(width.toFloat(), height.toFloat()); if (p in pages) changed() }
 
-    private fun changed() { invalidate(); onPose() }
+    fun changed() { invalidate(); onPose() }
+
+    /** จบภาพเคลื่อนไหวที่ค้างอยู่ให้ถึงปลายทางก่อนเริ่มท่าใหม่ */
+    private fun stop() { val a = anim; anim = null; a?.cancel(); if (goal != 0) land() else if (slide != 0f) { slide = 0f; changed() } }
+    private fun land() { at = (at + goal).coerceIn(0, maxOf(0, pages.size - 1)); goal = 0; slide = 0f; changed(); onPage() }
+
+    private fun run(ms: Long, step: (Float) -> Unit, done: () -> Unit) {
+        val a = ValueAnimator.ofFloat(0f, 1f); anim = a
+        a.duration = ms; a.interpolator = DecelerateInterpolator()
+        a.addUpdateListener { if (anim === a) step(it.animatedValue as Float) }
+        a.addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(x: Animator) { if (anim === a) { anim = null; done() } } })
+        a.start()
+    }
 
     fun fitAnimated() {
-        if (!pose.ready || pose.isFit) return
-        anim?.cancel()
-        val sx = pose.cx; val sy = pose.cy; val ss = pose.scale; val sr = pose.rot
-        anim = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 220; interpolator = DecelerateInterpolator()
-            addUpdateListener {
-                val t = it.animatedValue as Float
-                pose.cx = sx + (pose.vw / 2 - sx) * t; pose.cy = sy + (pose.vh / 2 - sy) * t
-                pose.scale = ss + (pose.fitScale - ss) * t; pose.rot = sr * (1 - t)
-                if (t >= 1f) pose.fit()
-                changed()
-            }
-            start()
-        }
+        stop(); val p = pose
+        if (!p.ready || p.isFit) return
+        val sx = p.cx; val sy = p.cy; val ss = p.scale; val sr = p.rot
+        run(220, { t ->
+            p.cx = sx + (p.vw / 2 - sx) * t; p.cy = sy + (p.vh / 2 - sy) * t; p.scale = ss + (p.fitScale - ss) * t; p.rot = sr * (1 - t); changed()
+        }) { p.fit(); changed() }
+    }
+
+    fun flip() { stop(); if (bitmap != null) { pose.flip = !pose.flip; changed() } }
+
+    /** ไปรูปก่อนหน้า (-1) หรือรูปถัดไป (1) */
+    fun go(d: Int) { stop(); if (at + d in pages.indices) slideTo(d) }
+    private fun slideTo(d: Int) {
+        goal = d; val from = slide; val to = -d * width.toFloat()
+        run(200, { t -> slide = from + (to - from) * t; invalidate() }) { if (goal != 0) land() else { slide = 0f; changed() } }
     }
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-        anim?.cancel()
-        pose.resize(w.toFloat(), h.toFloat())
-        pending?.let { if (pose.ready) { pose.restore(it); pending = null } }
+        stop(); pages.forEach { it.size(w.toFloat(), h.toFloat()) }
         if (android.os.Build.VERSION.SDK_INT >= 29) systemGestureExclusionRects = listOf(Rect(0, 0, w, h))
         changed()
     }
 
-    override fun onDraw(cv: Canvas) {
-        val b = bitmap ?: return
+    private fun one(cv: Canvas, p: Page, dx: Float) {
+        val b = p.bmp ?: return; val o = p.pose
+        if (!o.ready) return
+        cv.save(); cv.translate(dx, 0f); cv.clipRect(0f, 0f, width.toFloat(), height.toFloat())
         m.setTranslate(-b.width / 2f, -b.height / 2f)
-        m.postScale(pose.scale, pose.scale); m.postRotate(pose.rot); m.postTranslate(pose.cx, pose.cy)
-        cv.drawBitmap(b, m, paint)
+        m.postScale(if (o.flip) -o.scale else o.scale, o.scale); m.postRotate(o.rot); m.postTranslate(o.cx, o.cy)
+        cv.drawBitmap(b, m, paint); cv.restore()
+    }
+    override fun onDraw(cv: Canvas) {
+        val c = cur ?: return
+        one(cv, c, slide)
+        if (slide != 0f) pages.getOrNull(at + if (slide < 0) 1 else -1)?.let { one(cv, it, slide + if (slide < 0) width else -width) }
+    }
+
+    /** ความสว่างเฉลี่ยของรูปใต้กรอบนี้ (0 มืด – 255 สว่าง) นอกรูปคือพื้นเทากลาง */
+    fun lightUnder(r: RectF): Float {
+        val b = bitmap; var sum = 0f; val n = 6
+        for (i in 0 until n) for (j in 0 until n) {
+            val q = if (b == null) null else pose.toImage(r.left + r.width() * (i + .5f) / n, r.top + r.height() * (j + .5f) / n)
+            if (q == null || q.first >= b!!.width || q.second >= b.height) { sum += 128f; continue }
+            val c = b.getPixel(q.first, q.second); val a = Color.alpha(c) / 255f
+            sum += (Color.red(c) * .299f + Color.green(c) * .587f + Color.blue(c) * .114f) * a + 128f * (1 - a)
+        }
+        return sum / (n * n)
     }
 
     /** จำนิ้วสองนิ้วแรกที่ยังแตะอยู่ (ยก/เพิ่มนิ้วแล้วภาพไม่กระโดด) */
@@ -75,33 +134,53 @@ class PhotoView(c: Context) : View(c) {
             else if (id2 < 0) { id2 = e.getPointerId(i); x2 = e.getX(i); y2 = e.getY(i) }
         }
     }
+    private fun lockedTouch() { if (!told) { told = true; onLockedTouch() } }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { anim?.cancel(); rebase(e, -1); downX = e.x; downY = e.y; tap = true }
-            MotionEvent.ACTION_POINTER_DOWN -> { tap = false; rebase(e, -1) }
-            MotionEvent.ACTION_POINTER_UP -> rebase(e, e.actionIndex)
-            MotionEvent.ACTION_MOVE -> {
-                val i = e.findPointerIndex(id1)
-                if (i < 0) return true
-                val nx = e.getX(i); val ny = e.getY(i)
-                val j = if (id2 >= 0) e.findPointerIndex(id2) else -1
-                if (j >= 0) {
-                    val mx = e.getX(j); val my = e.getY(j)
-                    if (bitmap != null) pose.twoFinger(x1, y1, x2, y2, nx, ny, mx, my)
-                    x2 = mx; y2 = my
-                } else {
-                    if (tap && hypot(nx - downX, ny - downY) < slop) return true
-                    tap = false
-                    if (bitmap != null) pose.pan(nx - x1, ny - y1)
-                }
-                x1 = nx; y1 = ny
-                if (bitmap != null) changed()
+            MotionEvent.ACTION_DOWN -> {
+                stop(); rebase(e, -1); downX = e.x; downY = e.y; moved = false; many = false; sliding = false; told = false
+                vel?.recycle(); vel = VelocityTracker.obtain()
             }
-            MotionEvent.ACTION_UP -> { tap = false; id1 = -1; id2 = -1 }
-            MotionEvent.ACTION_CANCEL -> { tap = false; id1 = -1; id2 = -1 }
+            MotionEvent.ACTION_POINTER_DOWN -> { many = true; if (sliding) { sliding = false; back() }; rebase(e, -1) }
+            MotionEvent.ACTION_POINTER_UP -> rebase(e, e.actionIndex)
+            MotionEvent.ACTION_MOVE -> move(e)
+            MotionEvent.ACTION_UP -> { if (sliding) release(e); end() }
+            MotionEvent.ACTION_CANCEL -> { if (sliding) back(); end() }
         }
+        if (e.pointerCount == 1) vel?.addMovement(e)
         return true
     }
+    private fun end() { sliding = false; id1 = -1; id2 = -1 }
+    private fun back() { val from = slide; goal = 0; run(160, { t -> slide = from * (1 - t); invalidate() }) { slide = 0f; changed() } }
+    private fun release(e: MotionEvent) {
+        vel?.addMovement(e); vel?.computeCurrentVelocity(1000); val v = vel?.xVelocity ?: 0f
+        val d = if (slide < 0) 1 else -1
+        val far = abs(slide) > width * .25f; val fast = abs(v) > 500 * den && (v < 0) == (slide < 0) && abs(slide) > slop
+        if ((far || fast) && at + d in pages.indices) slideTo(d) else back()
+    }
 
+    private fun move(e: MotionEvent) {
+        val i = e.findPointerIndex(id1); if (i < 0) return
+        val nx = e.getX(i); val ny = e.getY(i)
+        val j = if (id2 >= 0) e.findPointerIndex(id2) else -1
+        if (j >= 0) {
+            val mx = e.getX(j); val my = e.getY(j)
+            if (locked) { if (hypot(nx - x1, ny - y1) + hypot(mx - x2, my - y2) > slop) lockedTouch(); return }
+            if (bitmap != null) { if (anim != null) stop(); pose.twoFinger(x1, y1, x2, y2, nx, ny, mx, my); changed() }
+            x1 = nx; y1 = ny; x2 = mx; y2 = my
+            return
+        }
+        if (!moved) { if (hypot(nx - downX, ny - downY) < slop) return; moved = true
+            if (pages.size > 1 && !many) { sliding = abs(nx - downX) > abs(ny - downY); if (sliding) { x1 = nx; y1 = ny } } }
+        if (pages.size > 1) {
+            if (sliding) {   // ปลายชุดแล้วรูปขยับตามแค่นิดเดียว บอกว่าไม่มีรูปต่อ
+                slide += nx - x1; val d = if (slide < 0) 1 else -1
+                if (at + d !in pages.indices) slide = slide.coerceIn(-width * .12f, width * .12f)
+                invalidate()
+            }
+        } else if (locked) lockedTouch()
+        else if (bitmap != null) { pose.pan(nx - x1, ny - y1); changed() }
+        x1 = nx; y1 = ny
+    }
 }

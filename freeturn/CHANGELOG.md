@@ -1,3 +1,11 @@
+v1.3 (24/12/2026)
+- เลือกหลายรูปเป็นชุด ติ๊ก 1 2 3 แล้วปัดเปลี่ยนรูป แต่ละรูปจำมุมของตัวเอง และเปิดชุดล่าสุดซ้ำได้
+- ไอคอนลอยไม่มีกรอบ ลากไปวางขอบไหนก็ได้ สลับดำขาวเองตามรูป ปรับความเข้มได้
+- ปุ่มพื้นใสแทนแถบทึบ เพิ่มล็อกรูป กลับด้าน และจอไม่ดับตอนดูรูป
+- Photo sets with 1 2 3 ticks, swipe between photos, recent sets
+- Floating icon you can drag, adjustable strength, see-through buttons
+- Lock, mirror, and keep the screen on
+
 v1.2 (24/12/2026)
 - แถบปุ่มย้ายไปบนสุดและซ่อนได้ ตอนดูรูปเหลือไอคอนเล็กมุมขวาบน พื้นหลังเป็นเทากลาง
 - Buttons moved to a top bar you can hide. Only a small icon stays while viewing. Neutral grey background

@@ -8,6 +8,7 @@ class Pose {
     var iw = 0f; var ih = 0f          // ขนาดภาพ
     var cx = 0f; var cy = 0f
     var scale = 1f; var rot = 0f
+    var flip = false                  // กลับซ้ายขวา: กรอบอยู่ที่เดิม เนื้อภาพกลับด้าน
 
     val ready get() = vw > 0 && vh > 0 && iw > 0 && ih > 0
     val fitScale get() = if (ready) min(vw / iw, vh / ih) else 1f
@@ -61,19 +62,28 @@ class Pose {
         if (!had || wasFit) { if (ready) fit() } else { cx = w / 2 + ox; cy = h / 2 + oy; keepInReach() }
     }
 
-    fun save(): String = if (!ready || isFit) "" else {
+    fun save(): String = (if (flip) "M" else "") + if (!ready || isFit) "" else {
         val m = min(vw, vh)
         listOf((cx - vw / 2) / m, (cy - vh / 2) / m, scale * max(iw, ih) / m, rot).joinToString(",")
     }
 
     fun restore(s: String) {
-        val p = s.split(",").mapNotNull { it.toFloatOrNull() }.filter { it.isFinite() }
+        flip = s.startsWith("M")
+        val p = s.removePrefix("M").split(",").mapNotNull { it.toFloatOrNull() }.filter { it.isFinite() }
         fit()
         if (p.size != 4 || p[2] <= 0f) return
         val m = min(vw, vh)
         cx = vw / 2 + p[0] * m; cy = vh / 2 + p[1] * m
         scale = (p[2] * m / max(iw, ih)).coerceIn(fitScale * MIN, max(fitScale * MAX, MAX_PX)); rot = norm(p[3])
         keepInReach()
+    }
+
+    /** จุดบนจอ → จุดบนภาพ (พิกเซล) หรือ null ถ้าอยู่นอกภาพ */
+    fun toImage(x: Float, y: Float): Pair<Int, Int>? {
+        if (!ready) return null
+        val r = Math.toRadians(rot.toDouble()); val c = cos(r).toFloat(); val s = sin(r).toFloat(); val dx = x - cx; val dy = y - cy
+        val lx = (dx * c + dy * s) / scale * (if (flip) -1 else 1) + iw / 2; val ly = (-dx * s + dy * c) / scale + ih / 2
+        return if (lx < 0 || ly < 0 || lx >= iw || ly >= ih) null else lx.toInt() to ly.toInt()
     }
 
     companion object {

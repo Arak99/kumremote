@@ -8,13 +8,20 @@ import kotlin.math.max
 
 /** เปิดไฟล์ภาพ: ตั้งตรงตามที่กล้องบันทึก · ภาพใหญ่มากย่อด้านยาวเหลือ 4096 จุด (มือถือวาดใหญ่กว่านี้ไม่ได้) */
 object Photos {
-    fun decode(f: File): Bitmap {
-        var limit = 4096
+    fun decode(f: File, max: Int = 4096): Bitmap {
+        var limit = max
         while (true) {
             try { return load(f, limit).also { it.setHasMipMap(true) } }
-            catch (e: OutOfMemoryError) { if (limit <= 1024) throw e; limit /= 2 }
+            catch (e: OutOfMemoryError) { if (limit <= 300) throw e; limit /= 2 }
         }
     }
+
+    fun small(c: android.content.Context, u: android.net.Uri): Bitmap? = try {
+        if (Build.VERSION.SDK_INT < 28) null else ImageDecoder.decodeBitmap(ImageDecoder.createSource(c.contentResolver, u)) { d, info, _ ->
+            d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE; d.setOnPartialImageListener { true }
+            val k = 360f / max(info.size.width, info.size.height); if (k < 1f) d.setTargetSize(max(1, (info.size.width * k).toInt()), max(1, (info.size.height * k).toInt()))
+        }
+    } catch (e: Throwable) { null }
 
     private fun load(f: File, limit: Int): Bitmap {
         if (Build.VERSION.SDK_INT >= 28) return ImageDecoder.decodeBitmap(ImageDecoder.createSource(f)) { d, info, _ ->
