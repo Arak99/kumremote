@@ -1,4 +1,4 @@
-﻿# AdobeQuiet v1.2 - Arak Lab Tools
+﻿# AdobeQuiet v1.3 - Arak Lab Tools
 # ทำให้ Adobe Creative Cloud ทำงานเฉพาะตอนที่ผู้ใช้เปิดเอง
 # ไม่ลบไฟล์ของ Adobe ไม่แตะระบบตรวจสิทธิ์ (AdobeGCClient / AGS) และคืนค่าเดิมได้ทุกอย่าง
 param(
@@ -6,7 +6,7 @@ param(
   [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
-$Version   = '1.2'
+$Version   = '1.3'
 $Title     = "AdobeQuiet v$Version"
 $Root      = Split-Path -Parent $PSScriptRoot
 $LogFile   = Join-Path $Root 'logs\AdobeQuiet.log'
@@ -15,7 +15,6 @@ $PlanFile  = Join-Path $StateDir 'plan.json'
 $UserBack  = Join-Path $StateDir 'backup-user.json'
 $AdminBack = Join-Path $StateDir 'backup-admin.json'
 $CcExe     = 'C:\Program Files\Adobe\Adobe Creative Cloud\ACC\Creative Cloud.exe'
-$SyncExe   = 'C:\Program Files (x86)\Adobe\Adobe Sync\CoreSync\CoreSync.exe'
 $PsExe     = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $Blocked   = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked'
 $StartRx   = 'Adobe Creative Cloud|CCXProcess|CCLibrary|CoreSync|Adobe Desktop Service'
@@ -101,11 +100,6 @@ function Find-ShellParts {
   } catch { Log "อ่านรายการแพ็กเกจไม่ได้: $($_.Exception.Message)" }
   return $found
 }
-# ---------- กัน Core Sync ไม่ให้เปิดขึ้นมา (ห้าม 'รัน' ไฟล์เดียว ไม่ลบ ไม่แก้ไฟล์ Adobe ยังอัปเดตทับได้) ----------
-function Test-SyncBlocked {
-  if (-not (Test-Path -LiteralPath $SyncExe)) { return $false }
-  return [bool]@((Get-Acl -LiteralPath $SyncExe).GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier]) | Where-Object { $_.AccessControlType -eq 'Deny' -and $_.IdentityReference.Value -eq 'S-1-1-0' -and ($_.FileSystemRights -band [Security.AccessControl.FileSystemRights]::ExecuteFile) }).Count
-}
 function Get-LoadedParts {
   $r = @()
   foreach ($e in @(Get-Process explorer -ErrorAction SilentlyContinue)) { try { $r += @($e.Modules | Where-Object { $_.FileName -match $ShellRx } | ForEach-Object { $_.FileName }) } catch {} }
@@ -124,8 +118,8 @@ function Restart-Explorer {
 }
 
 # ---------- ปิดตัวที่ค้าง ----------
-$CcNames     = 'Creative Cloud','Creative Cloud Helper','CreativeCloudHelper','Creative Cloud UI Helper','CoreSync'
-$HelperNames = $CcNames + @('Adobe Desktop Service','AdobeDesktopService','CCXProcess','CCLibrary','AdobeIPCBroker','Adobe CEF Helper','AdobeCEFHelper','AdobeNotificationClient')
+$CcNames     = 'Creative Cloud','Creative Cloud Helper','CreativeCloudHelper','Creative Cloud UI Helper'
+$HelperNames = $CcNames + @('CoreSync','Adobe Desktop Service','AdobeDesktopService','CCXProcess','CCLibrary','AdobeIPCBroker','Adobe CEF Helper','AdobeCEFHelper','AdobeNotificationClient')
 $BusyNames   = 'Adobe Installer','AdobeInstaller','HDHelper','Adobe Update Helper'
 function Test-Installing { return [bool]@(Get-Process -ErrorAction SilentlyContinue | Where-Object { $BusyNames -contains $_.Name -or "$($_.Path)" -match '\\Adobe Desktop Common\\HDBox\\' }).Count }
 # โปรแกรมทำงานของ Adobe: ห้ามปิดทุกตัว นับว่าเปิดอยู่แม้ไม่มีหน้าต่าง (เช่น กำลัง Render)
@@ -192,11 +186,6 @@ try {
         $done += [pscustomobject]@{ kind = 'blocked'; name = $i.id }; Save-List $AdminBack $done
         Log "explorer: ปิด $($i.id) $($i.from)"
       }
-      if ((Test-Path -LiteralPath $SyncExe) -and -not (Test-SyncBlocked)) {
-        $o = & "$env:SystemRoot\System32\icacls.exe" $SyncExe /deny '*S-1-1-0:(X)' 2>&1
-        Log "coresync: กันไม่ให้เปิด = $(Test-SyncBlocked) ($o)"
-        if (-not ($done | Where-Object { $_.kind -eq 'nosync' })) { $done += [pscustomobject]@{ kind = 'nosync'; name = $SyncExe }; Save-List $AdminBack $done }
-      }
       foreach ($t in @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.State -ne 'Disabled' -and "$($_.TaskName) $(($_.Actions | ForEach-Object { $_.Execute }) -join ' ')" -match $StartRx })) {
         [void](Disable-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath)
         $done += [pscustomobject]@{ kind = 'task'; name = $t.TaskName; path = $t.TaskPath }; Save-List $AdminBack $done
@@ -209,45 +198,34 @@ try {
       Restore-Startup $done
       foreach ($i in $done) {
         if ($i.kind -eq 'blocked') { Remove-ItemProperty -Path $Blocked -Name $i.name -ErrorAction SilentlyContinue; Log "explorer: คืนค่า $($i.name)" }
-        if ($i.kind -eq 'nosync' -and (Test-Path -LiteralPath $SyncExe)) { [void](& "$env:SystemRoot\System32\icacls.exe" $SyncExe /remove:d '*S-1-1-0' 2>&1); Log "coresync: คืนค่า (ยังกันอยู่ = $(Test-SyncBlocked))" }
         if ($i.kind -eq 'task') { [void](Enable-ScheduledTask -TaskName $i.name -TaskPath $i.path -ErrorAction SilentlyContinue); Log "task: คืนค่า $($i.name)" }
       }
       if (Test-Path $AdminBack) { Remove-Item -LiteralPath $AdminBack -Force }
       exit 0
     }
     'Setup' {
-      $q = "ปิดการทำงานเบื้องหลังของ Creative Cloud`nไม่ปิด Photoshop, Illustrator หรือโปรแกรม Adobe ตัวไหนเลย เปิดทำงานต่อได้`n`n" +
+      $q = "ตัด Creative Cloud ออกจากหน้าต่างโฟลเดอร์`nไม่ปิดโปรแกรม Adobe ตัวไหนเลย และฟอนต์ยังอยู่ครบ`n`n" +
            "กด Yes แล้วจะทำดังนี้`n" +
-           "1. ปิด Core Sync (ตัวซิงก์คลาวด์) และไม่ให้เปิดขึ้นมาอีก`n" +
-           "2. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม`n" +
-           "3. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก`n`n" +
-           "สิ่งที่จะเปลี่ยน`n" +
-           "- ฟอนต์ที่เปิดใช้จาก Adobe Fonts อาจหายไป (ฟอนต์ที่ลงเองไม่หาย)`n" +
-           "- เมนูคลิกขวาของ Adobe บางอันจะหายไป`n" +
-           "- หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`n   (ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน)`n`n" +
+           "1. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก`n    (เมนูคลิกขวาของ Adobe บางอันจะหายไป)`n" +
+           "2. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม`n`n" +
+           "ก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n`n" +
            "ทำเลยไหม"
       if ((Box $q 'YesNo' 'Question') -ne 'Yes') { Log 'ผู้ใช้ยกเลิก'; exit 0 }
       Log "ก่อนทำ: Adobe ที่ทำงานอยู่ = $((Get-Process | Where-Object { $HelperNames -contains $_.Name } | ForEach-Object { '{0}({1:N0}MB)' -f $_.Name, ($_.WorkingSet64/1MB) }) -join ', ')"
-      $lt = Join-Path $env:APPDATA 'Adobe\CoreSync\plugins\livetype'
-      if (Test-Path $lt) { Log "ก่อนทำ: ไฟล์ฟอนต์จาก Adobe Fonts = $(@(Get-ChildItem $lt -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.Length -gt 10KB }).Count)" }
       Log "ก่อนทำ: อยู่ใน File Explorer = $((Get-LoadedParts) -join ' | ')"
       $u = @(Read-List $UserBack); $u += @(Disable-Startup $UserPairs); Save-List $UserBack $u
       $parts = Find-ShellParts
       Save-List $PlanFile @($parts.Keys | ForEach-Object { [pscustomobject]@{ id = $_; from = $parts[$_] } })
       $admin = Invoke-Admin 'AdminOn'
-      $c = Close-Helpers
       if ($admin) { Restart-Explorer }
       Set-Links $true
       $still = @(Get-LoadedParts)
-      Log "หลังทำ: อยู่ใน File Explorer = $($still -join ' | ') | พบ $($parts.Count) ส่วน | admin=$admin | กัน Core Sync = $(Test-SyncBlocked)"
+      Log "หลังทำ: อยู่ใน File Explorer = $($still -join ' | ') | พบ $($parts.Count) ส่วน | admin=$admin"
       if (-not $admin) { [void](Box "ทำได้บางส่วน เพราะยังไม่ได้กด Yes ในหน้าต่างขออนุญาตของ Windows`n`nดับเบิลคลิกไฟล์เดิมอีกครั้ง แล้วกด Yes" 'OK' 'Warning'); exit 2 }
-      $m = "เรียบร้อย`n`nปิดตัวที่ค้างแล้ว $($c.count) ตัว`n"
-      if ($c.state -eq 'busy') { $m = "ตั้งค่าแล้ว`n`nAdobe กำลังติดตั้งหรืออัปเดตอยู่ จึงยังไม่ได้ปิดตัวที่ค้าง`n" }
-      if ($c.apps.Count) { $m += "$($c.apps -join ', ') ทำงานต่อได้ตามปกติ`n" }
-      if ((Test-Path -LiteralPath $SyncExe) -and -not (Test-SyncBlocked)) { $m += "ยังกัน Core Sync ไม่สำเร็จ แจ้ง Claude ได้เลย`n" }
-      if ($c.left.Count) { $m += "ยังปิดไม่ได้: $($c.left -join ', ')`n" }
+      $m = "เรียบร้อย`n`nตัด Adobe ออกจากหน้าต่างโฟลเดอร์แล้ว $($parts.Count) ส่วน`n"
+      if (-not $parts.Count) { $m = "ไม่เจอส่วนของ Adobe ในหน้าต่างโฟลเดอร์`nบอก Claude ได้เลย จะหาสาเหตุอื่นต่อ`n" }
       if ($still.Count) { $m += "ส่วนของ Adobe ในหน้าต่างโฟลเดอร์ยังอยู่ แจ้ง Claude ได้เลย`n" }
-      $m += "`nมีปุ่มใหม่บนเดสก์ท็อป 2 อัน`n- Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต`n- ปิด Adobe ที่ค้างเบื้องหลัง กดเมื่อไรก็ได้ ไม่ปิดโปรแกรมที่ทำงานอยู่"
+      $m += "`nมีปุ่มใหม่บนเดสก์ท็อป 2 อัน`n- Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต`n- ปิด Adobe ที่ค้างเบื้องหลัง ใช้ตอนปิดโปรแกรม Adobe หมดแล้ว"
       [void](Box $m); exit 0
     }
     'Undo' {
@@ -261,8 +239,8 @@ try {
     'Close' {
       $c = Close-Helpers
       if ($c.state -eq 'busy') { [void](Box "Adobe กำลังติดตั้งหรืออัปเดตอยู่ จึงยังไม่ปิดให้`nรอให้เสร็จแล้วกดใหม่" 'OK' 'Warning'); exit 3 }
-      $m = $(if ($c.count) { "ปิดแล้ว $($c.count) ตัว" } else { 'ไม่มีอะไรของ Adobe ค้างอยู่' })
-      if ($c.apps.Count) { $m += "`n`n$($c.apps -join ', ') ทำงานต่อได้ตามปกติ" }
+      $m = $(if ($c.count) { "ปิดแล้ว $($c.count) ตัว" } elseif ($c.apps.Count) { 'ยังไม่ได้ปิดอะไร' } else { 'ไม่มีอะไรของ Adobe ค้างอยู่' })
+      if ($c.apps.Count) { $m += "`n`n$($c.apps -join ', ') เปิดอยู่ จึงไม่แตะตัวที่โปรแกรมนี้ใช้`nปิดโปรแกรมนั้นเมื่อไรค่อยกดใหม่ได้" }
       if ($c.left.Count) { $m += "`n`nยังปิดไม่ได้: $($c.left -join ', ')" }
       [void](Box $m); exit 0
     }
