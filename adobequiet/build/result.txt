@@ -1,7 +1,11 @@
 == setup
 PASS setup exit 0 (got 0)
-PASS helpers closed
-PASS Adobe node closed
+PASS CoreSync + Creative Cloud closed
+PASS Photoshop still running through setup
+PASS CoreSync cannot start while Photoshop is open (This command cannot be run due to the error: Access is denied.)
+PASS CoreSync file intact and readable
+PASS an Adobe update can still replace the file
+PASS setup again after an update blocks it again
 PASS other node untouched
 PASS Adobe genuine service untouched
 PASS startup HKCU off
@@ -16,7 +20,7 @@ PASS CCX task disabled
 PASS Acrobat update task untouched
 PASS explorer restarted
 PASS open folder came back (C:\Windows\Web)
-PASS shortcuts: Creative Cloud (ปิดแล้วปิดจริง) v1.0.lnk | ปิด Adobe ที่ค้างเบื้องหลัง v1.0.lnk
+PASS shortcuts: Creative Cloud (ปิดแล้วปิดจริง) v1.1.lnk | ปิด Adobe ที่ค้างเบื้องหลัง v1.1.lnk
 == setup twice keeps original backup
 PASS second setup exit 0
 PASS no duplicate shortcuts
@@ -35,8 +39,9 @@ PASS HKCU startup restored
 PASS HKLM32 original value restored
 PASS explorer parts restored
 PASS task restored
+PASS CoreSync can start again after undo
 PASS shortcuts removed
 == real double-click of the .bat + screenshots
 PASS bat opens the question box
 PASS result box shown
-TOTAL: 35 pass, 0 fail
+TOTAL: 40 pass, 0 fail
