@@ -11,7 +11,7 @@ ol{padding-left:22px;margin:0}li{margin:6px 0}
 </style></head><body><main>
 <img src="icon-512.png" alt=""><h1>FreeTurn</h1>
 <p>แอปมือถือ Android เปิดรูป แล้วใช้สองนิ้วหมุน ซูม และเลื่อนได้อิสระ ไม่มีเครื่องมืออื่นมากวน</p>
-<a class="dl" id="apk" href="FreeTurn_v1.7.apk" download>โหลดแอป FreeTurn v1.7</a>
+<a class="dl" id="apk" href="FreeTurn_v1.8.apk" download>โหลดแอป FreeTurn v1.8</a>
 <ol><li>เปิดไฟล์ที่โหลดมา ถ้ามือถือถามเรื่องติดตั้งแอปจากแหล่งนี้ ให้กดอนุญาต แล้วกดติดตั้ง</li><li>เปิดแอป กด "เลือกรูปจากมือถือ"</li></ol>
 </main><script>
 fetch("version.json?t="+Date.now()).then(r=>r.json()).then(v=>{const a=document.getElementById("apk");a.href="FreeTurn_v"+v.android+".apk";a.textContent="โหลดแอป FreeTurn v"+v.android}).catch(()=>{});

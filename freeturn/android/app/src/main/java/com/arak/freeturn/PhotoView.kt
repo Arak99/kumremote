@@ -12,7 +12,7 @@ import kotlin.math.abs
 import kotlin.math.hypot
 
 /** รูปหนึ่งใบในชุด: จำมุม ซูม ตำแหน่ง และกลับด้านของตัวเอง */
-class Page(val file: File, private var saved: String) {
+class Page(val file: File, private var saved: String, val clip: Clip? = null) {
     val pose = Pose()
     var bmp: Bitmap? = null; private set
     var bad = false
@@ -38,6 +38,11 @@ class PhotoView(c: Context) : View(c) {
     val bitmap get() = cur?.bmp
     var locked = false
     var onPose: () -> Unit = {}
+    /** รูปขยับหรือกำลังปัด: ภาพวิดีโอที่ซ้อนอยู่ขยับตาม */
+    var onMove: () -> Unit = {}
+    var onTap: () -> Unit = {}
+    val page get() = cur
+    private fun moved() { invalidate(); onMove() }
     var onPage: () -> Unit = {}
     var onLockedTouch: () -> Unit = {}
     var back = 0xFF808080.toInt()     // สีพื้นหลังที่เลือก ใช้คิดว่าไอคอนควรเป็นดำหรือขาว
@@ -47,7 +52,7 @@ class PhotoView(c: Context) : View(c) {
     private val look = Runnable { lookCloser() }
     private fun full(p: Page): Matrix { val b = p.bmp!!; val o = p.pose; return Matrix().apply { setTranslate(-b.width / 2f, -b.height / 2f); postScale(if (o.flip) -o.scale else o.scale, o.scale); postRotate(o.rot); postTranslate(o.cx, o.cy) } }
     private fun lookCloser() {
-        val p = cur ?: return; val b = p.bmp ?: return; if (!p.pose.ready || slide != 0f || p.pose.scale < 1.02f || p.tried && p.sharp == null) return
+        val p = cur ?: return; val b = p.bmp ?: return; if (p.clip != null || !p.pose.ready || slide != 0f || p.pose.scale < 1.02f || p.tried && p.sharp == null) return
         val inv = Matrix(); if (!full(p).invert(inv)) return
         val r = RectF(0f, 0f, width.toFloat(), height.toFloat()); inv.mapRect(r); val z = p.pose.scale
         try { sharpen.execute {
@@ -80,7 +85,7 @@ class PhotoView(c: Context) : View(c) {
     }
     fun loaded(p: Page) { p.size(width.toFloat(), height.toFloat()); if (p in pages) changed() }
 
-    fun changed() { invalidate(); onPose(); removeCallbacks(look); postDelayed(look, 140) }
+    fun changed() { moved(); onPose(); removeCallbacks(look); postDelayed(look, 140) }
 
     /** จบภาพเคลื่อนไหวที่ค้างอยู่ให้ถึงปลายทางก่อนเริ่มท่าใหม่ */
     private fun stop() { val a = anim; anim = null; a?.cancel(); if (goal != 0) land() else if (slide != 0f) { slide = 0f; changed() } }
@@ -109,7 +114,7 @@ class PhotoView(c: Context) : View(c) {
     fun go(d: Int) { stop(); if (at + d in pages.indices) slideTo(d) }
     private fun slideTo(d: Int) {
         goal = d; val from = slide; val to = -d * width.toFloat()
-        run(200, { t -> slide = from + (to - from) * t; invalidate() }) { if (goal != 0) land() else { slide = 0f; changed() } }
+        run(200, { t -> slide = from + (to - from) * t; moved() }) { if (goal != 0) land() else { slide = 0f; changed() } }
     }
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
@@ -138,7 +143,7 @@ class PhotoView(c: Context) : View(c) {
         for (i in 0 until n) for (j in 0 until n) {
             val q = if (b == null) null else pose.toImage(r.left + r.width() * (i + .5f) / n, r.top + r.height() * (j + .5f) / n)
             if (q == null || q.first >= b!!.width || q.second >= b.height) { sum += out; continue }
-            val c = b.getPixel(q.first, q.second); val a = Color.alpha(c) / 255f
+            val k = cur?.clip?.peek; val c = if (k == null) b.getPixel(q.first, q.second) else k.getPixel(q.first * k.width / b.width, q.second * k.height / b.height); val a = Color.alpha(c) / 255f
             sum += (Color.red(c) * .299f + Color.green(c) * .587f + Color.blue(c) * .114f) * a + out * (1 - a)
         }
         return sum / (n * n)
@@ -164,14 +169,14 @@ class PhotoView(c: Context) : View(c) {
             MotionEvent.ACTION_POINTER_DOWN -> { many = true; if (sliding) { sliding = false; back() }; rebase(e, -1) }
             MotionEvent.ACTION_POINTER_UP -> rebase(e, e.actionIndex)
             MotionEvent.ACTION_MOVE -> move(e)
-            MotionEvent.ACTION_UP -> { if (sliding) release(e); end() }
+            MotionEvent.ACTION_UP -> { if (sliding) release(e) else if (!moved && !many && e.eventTime - e.downTime < 400) onTap(); end() }
             MotionEvent.ACTION_CANCEL -> { if (sliding) back(); end() }
         }
         if (e.pointerCount == 1) vel?.addMovement(e)
         return true
     }
     private fun end() { sliding = false; id1 = -1; id2 = -1 }
-    private fun back() { val from = slide; goal = 0; run(160, { t -> slide = from * (1 - t); invalidate() }) { slide = 0f; changed() } }
+    private fun back() { val from = slide; goal = 0; run(160, { t -> slide = from * (1 - t); moved() }) { slide = 0f; changed() } }
     private fun release(e: MotionEvent) {
         vel?.addMovement(e); vel?.computeCurrentVelocity(1000); val v = vel?.xVelocity ?: 0f
         val d = if (slide < 0) 1 else -1
@@ -196,7 +201,7 @@ class PhotoView(c: Context) : View(c) {
             if (sliding) {   // ปลายชุดแล้วรูปขยับตามแค่นิดเดียว บอกว่าไม่มีรูปต่อ
                 slide += nx - x1; val d = if (slide < 0) 1 else -1
                 if (at + d !in pages.indices) slide = slide.coerceIn(-width * .12f, width * .12f)
-                invalidate()
+                moved()
             }
         } else if (locked) lockedTouch()
         else if (bitmap != null) { pose.pan(nx - x1, ny - y1); changed() }

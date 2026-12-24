@@ -14,6 +14,8 @@ adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:
 sleep 5
 ID=$(adb shell content query --uri content://media/external/images/media --projection _id | grep -oP '_id=\K[0-9]+' | tail -1)
 echo "media id: $ID"
+# วิดีโอหลายชนิดในคลัง
+adb shell mkdir -p /sdcard/Movies/clips; adb push freeturn/android/testvideos/. /sdcard/Movies/clips/
 # อัลบั้มชื่อแบบมือถือจริง ยาวปนสั้น อัลบั้มหนึ่งรูปล่าสุดเสีย อัลบั้มหนึ่งเสียทั้งอัลบั้ม
 adb shell 'cd /sdcard/Pictures; for d in Facebook "Bualuang mBanking" Messenger "WhatsApp Images" Broken; do mkdir -p "$d"; [ "$d" = Broken ] || cp ft_test.png "$d/a.png"; done; sleep 2; echo no > "Bualuang mBanking/z.jpg"; echo no > Broken/b.jpg'
 # รูปหลายรูป 2 อัลบั้ม สำหรับทดสอบตารางเลือกรูป
@@ -27,7 +29,7 @@ sleep 5
 adb logcat -c
 adb shell am instrument -w -e class com.arak.freeturn.E2ETest -e media content://media/external/images/media/$ID com.arak.freeturn.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
 adb pull /sdcard/Android/data/com.arak.freeturn/files/shots out/ >/dev/null 2>&1 && mv out/shots/*.png out/shots/*.txt out/ 2>/dev/null
-adb logcat -d -s FT_SHARP:* > out/e2e_sharp.txt 2>&1
+adb logcat -d -s FT_SHARP:* FT_VID:* AndroidRuntime:E > out/e2e_sharp.txt 2>&1
 # ---- อัปเดตในแอปจริงทั้งเส้นทาง: การ์ดขึ้น → กดอัปเดตเลย → เปิดสวิตช์อนุญาต → กลับมาแอปทำต่อเอง → เลขรุ่นเปลี่ยน → รูปเดิมยังอยู่ ----
 P=com.arak.freeturn
 ver() { adb shell dumpsys package $P | grep -m1 versionName= | tr -d '\r ' | cut -d= -f2; }

@@ -1,3 +1,15 @@
+v1.8 (24/12/2026)
+- เปิดวิดีโอแล้วหมุน ซูม กลับด้านได้เหมือนรูป รวมชนิดเก่าอย่าง AVI WMV FLV
+- เล่น หยุด เล่นวน ถอยหรือไป 5 วินาที ตอนหยุดเลื่อนทีละเฟรม ปรับความเร็ว 0.25 ถึง 2 เท่า
+- เร่งเสียงได้ถึง 200% ปิดเสียงได้ แอปจำค่าไว้
+- วิดีโออยู่ในหน้าเลือกเดียวกับรูป และจัดชุดรวมกับรูปได้
+- แอปใหญ่ขึ้น เพราะใส่ตัวเล่นวิดีโอ VLC (libVLC สัญญาอนุญาต LGPL 2.1)
+- Open videos and turn, zoom or mirror them like photos, including old kinds such as AVI, WMV and FLV
+- Play, pause, repeat, jump 5 seconds, step one frame while paused, speed from 0.25x to 2x
+- Volume up to 200%, and mute. The app remembers your choice
+- Videos sit with your photos and can be mixed in one set
+- The app is bigger because it includes the VLC video player (libVLC, LGPL 2.1 licence)
+
 v1.7 (24/12/2026)
 - หน้าอัลบั้ม: รูปปกเรียงตรงกันทุกแถว แม้ชื่ออัลบั้มยาวสองบรรทัด
 - อัลบั้มที่รูปล่าสุดเปิดไม่ได้ ใช้รูปถัดไปเป็นปกแทนช่องว่าง

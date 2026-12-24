@@ -1,0 +1,201 @@
+package com.arak.freeturn
+
+import android.content.Context
+import android.graphics.*
+import android.media.*
+import android.media.audiofx.LoudnessEnhancer
+import android.net.Uri
+import android.os.*
+import android.util.Log
+import android.view.*
+import org.videolan.libvlc.LibVLC
+import org.videolan.libvlc.Media
+import org.videolan.libvlc.interfaces.IMedia
+import java.io.File
+import kotlin.math.*
+
+/** วิดีโอหนึ่งไฟล์ในชุด: ไฟล์อยู่ที่ไหน ขนาดเท่าไร เล่นถึงไหนแล้ว */
+class Clip(val src: Uri, var dur: Long, val w: Int, val h: Int, val frame: Float) { var at = 0L; @Volatile var peek: Bitmap? = null; var framed = true }
+
+object Videos {
+    @Volatile private var vlc: LibVLC? = null
+    /** ตัวเล่นสำรอง เปิดชนิดที่มือถือเล่นเองไม่ได้ (AVI WMV FLV ฯลฯ) */
+    @Synchronized fun lib(c: Context) = vlc ?: LibVLC(c.applicationContext, arrayListOf("--no-video-title-show", "--no-stats", "--no-spu")).also { vlc = it }
+
+    private val EXT = setOf("mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "asf", "flv", "f4v", "mpg", "mpeg", "m2v", "vob", "ts", "mts", "m2ts", "3gp", "3g2", "ogv", "rm", "rmvb", "divx")
+    fun isVideo(c: Context, u: Uri): Boolean {
+        val t = try { c.contentResolver.getType(u) } catch (e: Exception) { null }
+        return t?.startsWith("video/") == true || t?.startsWith("image/") != true && (u.lastPathSegment ?: "").substringAfterLast('.', "").lowercase() in EXT
+    }
+
+    /** VLC เปิด content:// ผ่านไฟล์ที่เปิดไว้ · คืนตัวไฟล์ให้ปิดเองทีหลัง */
+    fun media(c: Context, u: Uri): Pair<Media, ParcelFileDescriptor?> {
+        if (u.scheme == "file") return Media(lib(c), u.path!!) to null
+        val p = c.contentResolver.openFileDescriptor(u, "r") ?: throw java.io.FileNotFoundException()
+        return Media(lib(c), p.fileDescriptor) to p
+    }
+
+    /** อ่านขนาด ความยาว และภาพแรก · null = ไม่ใช่วิดีโอที่เปิดได้ */
+    fun probe(c: Context, u: Uri): Pair<Clip, Bitmap?>? {
+        var fps = 0f
+        val r = MediaMetadataRetriever()
+        try {
+            r.setDataSource(c, u); fun n(k: Int) = r.extractMetadata(k)?.toIntOrNull() ?: 0
+            var w = n(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH); var h = n(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT); val d = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            val b = if (w > 0 && h > 0) r.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC) else null
+            if (b != null) {
+                if (n(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION) % 180 != 0) { val t = w; w = h; h = t }
+                if ((w > h) != (b.width > b.height) && b.width != b.height) { w = b.width; h = b.height }
+                try { val x = MediaExtractor(); x.setDataSource(c, u, null); for (i in 0 until x.trackCount) { val f = x.getTrackFormat(i); if (f.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true && f.containsKey(MediaFormat.KEY_FRAME_RATE)) fps = f.getInteger(MediaFormat.KEY_FRAME_RATE).toFloat() }; x.release() } catch (e: Exception) {}
+                return Clip(u, d, w, h, if (fps in 5f..240f) 1000f / fps else 33.3f) to b
+            }
+        } catch (e: Throwable) { Log.i("FT_VID", "os probe: $e") } finally { try { r.release() } catch (e: Exception) {} }
+        try {
+            val (m, p) = media(c, u)
+            try {
+                if (!m.parse()) return null
+                for (i in 0 until m.trackCount) { val t = m.getTrack(i) as? IMedia.VideoTrack ?: continue
+                    var w = t.width; var h = t.height; if (w <= 0 || h <= 0) continue
+                    if (t.sarNum > 0 && t.sarDen > 0) w = (w.toLong() * t.sarNum / t.sarDen).toInt()
+                    if (t.orientation >= 4) { val q = w; w = h; h = q }
+                    if (t.frameRateNum > 0 && t.frameRateDen > 0) fps = t.frameRateNum.toFloat() / t.frameRateDen
+                    return Clip(u, max(0L, m.duration), w, h, if (fps in 5f..240f) 1000f / fps else 33.3f).apply { framed = false } to null }
+            } finally { m.release(); p?.close() }
+        } catch (e: Throwable) { Log.i("FT_VID", "vlc probe: $e") }
+        return null
+    }
+    fun time(ms: Long): String { val s = max(0L, ms) / 1000; return if (s >= 3600) "%d:%02d:%02d".format(java.util.Locale.US, s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(java.util.Locale.US, s / 60, s % 60) }
+}
+
+/** ตัวเล่นวิดีโอหนึ่งไฟล์: ใช้ตัวเล่นของมือถือก่อน เล่นไม่ได้ค่อยสลับไป VLC เอง · เรียกจากเธรดหน้าจอเท่านั้น */
+class Player(private val c: Context, val tv: TextureView, val clip: Clip, private var want: Boolean, private val changed: () -> Unit, private val shown: () -> Unit, private val failed: () -> Unit) : TextureView.SurfaceTextureListener {
+    private var os: MediaPlayer? = null; private var vlc: org.videolan.libvlc.MediaPlayer? = null
+    private var pfd: ParcelFileDescriptor? = null; private var media: Media? = null; private var boost: LoudnessEnhancer? = null
+    private var st: SurfaceTexture? = null; private var surf: Surface? = null
+    private val ui = Handler(Looper.getMainLooper()); private var dead = false
+    var ready = false; private set           // ภาพขึ้นจอแล้ว
+    private var prepared = false; private var ended = false; private var stopNext = false
+    private var seeking = false; private var next = -1L; private var goal = -1L
+    val usesVlc get() = vlc != null
+    var playing = false; private set
+    var loop = true; set(v) { field = v; try { os?.isLooping = v } catch (e: Exception) {} }
+    var speed = 1f; set(v) { field = v; if (playing) rate(); }
+    var volume = 100; set(v) { field = v; loud() }
+    var mute = false; set(v) { field = v; loud(); focus(playing) }
+    val dur get() = clip.dur
+    val pos: Long get() = if (ended) dur else if (goal >= 0) goal else try { if (!prepared) clip.at else os?.currentPosition?.toLong() ?: vlc?.time?.coerceAtLeast(0) ?: clip.at } catch (e: Exception) { clip.at }
+
+    init { tv.surfaceTextureListener = this; tv.isOpaque = true; tv.alpha = 0f; if (tv.isAvailable) onSurfaceTextureAvailable(tv.surfaceTexture!!, tv.width, tv.height) }
+
+    // ---- ผืนภาพ: แอปถูกพับไว้แล้วกลับมา ใช้ผืนเดิมต่อ ภาพไม่หาย
+    override fun onSurfaceTextureAvailable(t: SurfaceTexture, w: Int, h: Int) {
+        if (dead) return
+        val had = st; if (had != null) { if (had !== t) try { tv.setSurfaceTexture(had) } catch (e: Exception) { Log.w("FT_VID", e) }; return }
+        st = t; surf = Surface(t); open()
+    }
+    override fun onSurfaceTextureSizeChanged(t: SurfaceTexture, w: Int, h: Int) {}
+    override fun onSurfaceTextureDestroyed(t: SurfaceTexture) = false
+    override fun onSurfaceTextureUpdated(t: SurfaceTexture) {
+        if (dead || !prepared) return
+        if (stopNext) { stopNext = false; vlc?.pause(); loud() }
+        if (!ready) { ready = true; tv.alpha = 1f; shown() }
+    }
+
+    private fun open() {
+        val p = MediaPlayer(); os = p
+        try {
+            if (unplayable()) throw java.io.IOException("no decoder")
+            p.setDataSource(c, clip.src); p.setSurface(surf); p.isLooping = loop
+            p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build())
+            p.setOnPreparedListener { if (dead || os !== p) return@setOnPreparedListener
+                if (p.videoWidth <= 0) { other("no picture"); return@setOnPreparedListener }
+                prepared = true; if (p.duration > 0) clip.dur = p.duration.toLong()
+                try { boost = LoudnessEnhancer(p.audioSessionId) } catch (e: Throwable) {}
+                loud(); if (clip.at >= clip.dur - 200) clip.at = 0; seek(clip.at); if (want) play(); changed() }
+            p.setOnSeekCompleteListener { if (os === p) { seeking = false; if (next >= 0) { val n = next; next = -1; seek(n) } else goal = -1; changed() } }
+            p.setOnCompletionListener { if (os === p && !loop) { playing = false; ended = true; focus(false); changed() } }
+            p.setOnInfoListener { _, w, _ -> if (os === p && (w == 804 || w == 805)) other("info $w"); false }
+            p.setOnErrorListener { _, w, x -> if (os === p) other("error $w $x"); true }
+            p.prepareAsync()
+        } catch (e: Exception) { other("$e") }
+    }
+    /** มือถือไม่มีตัวถอดภาพหรือเสียงของไฟล์นี้: ไม่ต้องลองให้เสียเวลา */
+    private fun unplayable(): Boolean { val x = MediaExtractor()
+        return try { if (stream()) return true; x.setDataSource(c, clip.src, null); val l = MediaCodecList(MediaCodecList.REGULAR_CODECS)
+            x.trackCount == 0 || (0 until x.trackCount).any { val f = x.getTrackFormat(it); val m = f.getString(MediaFormat.KEY_MIME) ?: ""; (m.startsWith("video/") || m.startsWith("audio/") && m != "audio/raw") && l.findDecoderForFormat(MediaFormat().apply { setString(MediaFormat.KEY_MIME, m) }) == null }
+        } catch (e: Exception) { false } finally { x.release() } }
+
+    /** ไฟล์แบบสตรีม (TS M2TS MPG VOB): ตัวเล่นของมือถือเลื่อนเวลาตอนหยุดแล้วภาพไม่ตาม ใช้ตัวสำรองเลย */
+    private fun stream(): Boolean { val b = ByteArray(389); val n = c.contentResolver.openInputStream(clip.src)!!.use { i -> var g = 0; while (g < b.size) { val r = i.read(b, g, b.size - g); if (r < 0) break; g += r }; g }
+        if (n < b.size) return false; val s = 0x47.toByte()
+        return b[0] == s && b[188] == s && b[376] == s || b[4] == s && b[196] == s && b[388] == s || b[0].toInt() == 0 && b[1].toInt() == 0 && b[2].toInt() == 1 && b[3] == 0xBA.toByte() }
+
+    private fun other(why: String) {
+        Log.i("FT_VID", "vlc: $why"); val keep = if (prepared) pos else clip.at; val on = playing || want
+        os = os.let { it?.setOnErrorListener(null); try { it?.release() } catch (e: Exception) {}; null }; boost?.release(); boost = null
+        prepared = false; playing = false; ready = false; seeking = false; goal = -1; next = -1; clip.at = keep; want = on
+        try {
+            val p = org.videolan.libvlc.MediaPlayer(Videos.lib(c)); vlc = p
+            surf?.release(); surf = null; st!!.setDefaultBufferSize(clip.w, clip.h)
+            p.vlcVout.setVideoSurface(st!!); p.vlcVout.setWindowSize(clip.w, clip.h); p.vlcVout.attachViews()
+            p.setEventListener { e -> val k = e.type; ui.post { if (!dead && vlc === p) event(k) } }
+            begin()
+        } catch (e: Throwable) { Log.w("FT_VID", e); lost() }
+    }
+    private fun begin() { val p = vlc!!
+        media?.release(); pfd?.close(); val (m, f) = Videos.media(c, clip.src); media = m; pfd = f; m.setHWDecoderEnabled(true, false)
+        ended = false; p.setMedia(m); stopNext = !want; if (stopNext) p.setVolume(0); p.play() }
+    private fun event(k: Int) { val p = vlc ?: return
+        when (k) {
+            org.videolan.libvlc.MediaPlayer.Event.Playing -> if (!prepared) { prepared = true; if (p.length > 0) clip.dur = p.length
+                    playing = want; if (clip.at in 1 until max(1L, clip.dur - 200)) p.setTime(clip.at); loud(); p.setRate(speed); focus(playing); changed() } else changed()
+            org.videolan.libvlc.MediaPlayer.Event.TimeChanged -> { goal = -1; if (clip.dur <= 0 && p.length > 0) clip.dur = p.length }
+            org.videolan.libvlc.MediaPlayer.Event.EndReached -> if (loop && playing) { clip.at = 0; want = true; prepared = false; try { begin() } catch (e: Throwable) { lost() } } else { ended = true; playing = false; focus(false); changed() }
+            org.videolan.libvlc.MediaPlayer.Event.EncounteredError -> lost()
+        } }
+    private var broken = false
+    private fun lost() { if (!dead) { playing = false; prepared = false; broken = true; failed() } }
+
+    fun play() { if (dead) return
+        if (broken) { failed(); return }
+        if (!prepared && !ended) { want = true; stopNext = false; return }
+        if (!focus(true)) return
+        os?.let { if (ended) { ended = false; seek(0) }; it.start(); playing = true; rate(); changed(); return }
+        vlc?.let { if (ended) { clip.at = 0; want = true; prepared = false; ended = false; try { begin() } catch (e: Throwable) { lost() } } else { stopNext = false; it.play(); loud() }; playing = true; changed() } }
+    fun pause(keepFocus: Boolean = false) { want = false; if (!prepared) { stopNext = vlc != null; return }; if (!playing) return
+        playing = false; try { os?.pause(); if (os == null) vlc?.pause() } catch (e: Exception) {}; if (!keepFocus) focus(false); changed() }
+    fun toggle() = if (playing) pause() else play()
+
+    /** ลากเร็วๆ: ไปทีละจุด จำเฉพาะจุดล่าสุดที่อยากไป */
+    fun seek(t0: Long) { val t = t0.coerceIn(0, max(0L, dur - 1)); if (!prepared) { clip.at = t; return }
+        if (ended && vlc != null) { clip.at = t; want = false; prepared = false; ended = false; goal = -1; try { begin() } catch (e: Throwable) { lost() }; return }
+        ended = false; goal = t
+        os?.let { if (seeking) next = t else { seeking = true; try { it.seekTo(t, MediaPlayer.SEEK_CLOSEST) } catch (e: Exception) { seeking = false } } }
+        vlc?.let { it.setTime(t); ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700) }
+        changed() }
+    private val clearGoal = Runnable { goal = -1; changed() }
+    /** ทีละเฟรม (หยุดอยู่) */
+    fun step(d: Int) { if (broken) { failed(); return }; pause(); val base = if (next >= 0) next else pos; seek((base + d * clip.frame).roundToLong()) }
+
+    private fun rate() { try { os?.let { it.playbackParams = it.playbackParams.setSpeed(speed) }; vlc?.setRate(speed) } catch (e: Exception) { Log.i("FT_VID", "speed $e") } }
+    private fun loud() { val v = if (mute) 0 else volume
+        try { os?.let { val x = min(100, v) / 100f; it.setVolume(x, x); boost?.setTargetGain(max(0, v - 100) * 12); boost?.enabled = v > 100 } } catch (e: Exception) {}
+        if (!stopNext) vlc?.setVolume(v) }
+
+    // ---- เสียงกับแอปอื่น: มีสายเข้าแล้วหยุดเอง · ปิดเสียงอยู่ไม่แย่งเสียงเพลงของแอปอื่น
+    private val am = c.getSystemService(Context.AUDIO_SERVICE) as AudioManager; private var held = false
+    private val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build()).setWillPauseWhenDucked(false)
+        .setOnAudioFocusChangeListener({ k -> if (!dead && !mute && (k == AudioManager.AUDIOFOCUS_LOSS || k == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)) { held = false; pause() } }, ui).build()
+    private fun focus(on: Boolean): Boolean {
+        if (on && !mute) { if (!held) held = am.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED; return held }
+        if (held) { am.abandonAudioFocusRequest(req); held = false }; return true }
+
+    fun release() { if (dead) return
+        clip.at = if (ended) 0 else pos; dead = true; playing = false; focus(false); ui.removeCallbacksAndMessages(null)
+        try { boost?.release() } catch (e: Exception) {}
+        val o = os; val v = vlc; val m = media; val f = pfd; val s = surf; val t = st; os = null; vlc = null
+        v?.setEventListener(null)
+        Thread { try { o?.release() } catch (e: Throwable) {}   // ปิดตัวเล่นอาจช้า ไม่ให้จอค้าง
+            try { v?.stop(); v?.vlcVout?.detachViews(); v?.release(); m?.release(); f?.close() } catch (e: Throwable) { Log.w("FT_VID", e) }; s?.release(); ui.post { t?.release() } }.start()
+    }
+}

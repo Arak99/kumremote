@@ -16,16 +16,17 @@ import java.util.concurrent.RejectedExecutionException
 
 /** ตารางรูป: แตะรูป = เปิดเลย · แตะวงกลมมุมขวาบน = ติ๊กเข้าชุด 1 2 3 · 3 แท็บ: ทุกรูป · เปิดล่าสุด · อัลบั้ม */
 class Gallery(private val a: Activity, private val sets: Sets, private val face: Typeface, private val thin: Typeface, private val onPick: (Uri) -> Unit, private val onRecent: (Sets.One) -> Unit) {
-    class Photo(val id: Long, val album: Long)
+    class Photo(val id: Long, val album: Long, val date: Long = 0, val video: Boolean = false, val dur: Long = 0, val name: String = "")
+    private var vids = setOf<Long>()
     val grid = GridView(a)
     /** หน้ารวมอัลบั้ม: รูปปก ชื่อ จำนวน */
     val albumGrid = ListView(a)
-    class Album(val id: Long, val name: String, var n: Int, val covers: ArrayList<Long>)
+    class Album(val id: Long, val name: String, var n: Int, val covers: ArrayList<Long>) { var v = 0 }
     private val sp = a.getSharedPreferences("freeturn", Activity.MODE_PRIVATE)
     var ink = -1; var soft = -1
     var onChange: () -> Unit = {}
     var onFull: () -> Unit = {}
-    var countName: (Int) -> String = { "$it" }; var tickName: (Int, Int) -> String = { _, _ -> "" }; var photoName: (Int) -> String = { "" }
+    var countName: (Int, Int) -> String = { p, _ -> "$p" }; var videoName = ""; var tickName: (Int, Int) -> String = { _, _ -> "" }; var photoName: (Int, Boolean) -> String = { _, _ -> "" }
     private var all = listOf<Photo>(); private var shown = listOf<Photo>(); private var recent = listOf<Sets.One>()
     private var list = listOf<Album>()
     /** 0 ทุกรูป · 1 เปิดล่าสุด · 2 อัลบั้ม (inside = เข้าไปในอัลบั้มไหน) */
@@ -61,7 +62,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         val tick = Tick().apply { isFocusable = false; setOnClickListener { toggle(this@Cell.tag as Long) } }
         val badge = TextView(a).apply { setTextColor(-1); textSize = 12f; typeface = face; includeFontPadding = false; setBackgroundColor(0xA6000000.toInt()); val h = (7 * den).toInt(); val v = (5 * den).toInt(); setPadding(h, v, h, v) }
         /** ไม่มีรูปย่อ: ขึ้นไอคอนรูปแทนช่องว่าง */
-        fun miss(on: Boolean) { img.scaleType = if (on) ImageView.ScaleType.CENTER else ImageView.ScaleType.CENTER_CROP; if (on) img.setImageDrawable(a.getDrawable(R.drawable.ic_open)!!.mutate().apply { setTint(0xFF868E96.toInt()) }) }
+        fun miss(on: Boolean, video: Boolean = false) { img.scaleType = if (on) ImageView.ScaleType.CENTER else ImageView.ScaleType.CENTER_CROP; if (on) img.setImageDrawable(a.getDrawable(if (video) R.drawable.ic_film else R.drawable.ic_open)!!.mutate().apply { setTint(0xFF868E96.toInt()) }) }
         private val edge = Paint().apply { style = Paint.Style.STROKE; color = MAIN; strokeWidth = 6 * den }
         init {
             addView(img, LayoutParams(-1, -1)); addView(badge, LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START))
@@ -81,16 +82,16 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
             val v = old as? Cell ?: Cell()
             val key: Any = if (inRecent) "r" + recent[i].dir.name else shown[i].id
             v.tag = key; v.setBackgroundColor(blank)
-            if (inRecent) { v.tick.visibility = View.GONE; v.badge.visibility = View.VISIBLE; v.badge.text = countName(recent[i].n) }
-            else { v.tick.visibility = View.VISIBLE; v.badge.visibility = View.GONE; mark(v, i) }
-            v.contentDescription = photoName(i + 1) + if (inRecent) " " + countName(recent[i].n) else ""
+            if (inRecent) { v.tick.visibility = View.GONE; v.badge.visibility = View.VISIBLE; v.badge.text = countName(recent[i].n - recent[i].vids, recent[i].vids) }
+            else { val p = shown[i]; v.tick.visibility = View.VISIBLE; v.badge.visibility = if (p.video) View.VISIBLE else View.GONE; if (p.video) v.badge.text = if (p.dur > 0) "▶ " + Videos.time(p.dur) else videoName; mark(v, i) }
+            v.contentDescription = photoName(i + 1, !inRecent && shown[i].video) + if (inRecent) " " + countName(recent[i].n - recent[i].vids, recent[i].vids) else ""
             val hit = cache.get(key); v.miss(false); v.img.setImageBitmap(hit)
             if (hit == null) { val one = if (inRecent) recent[i] else null
                 try { pool.execute {
                     if (v.tag != key) return@execute       // เลื่อนผ่านไปแล้ว ไม่ต้องโหลด
                     val b = if (one != null) old(one) else thumb(key as Long)
                     if (b != null) cache.put(key, b)
-                    ui.post { if (v.tag == key) { if (b != null) v.img.setImageBitmap(b) else v.miss(true) } }
+                    ui.post { if (v.tag == key) { if (b != null) v.img.setImageBitmap(b) else { v.miss(true, key is Long && key in vids); shown.getOrNull(i)?.let { if (!inRecent && it.id == key && it.video && it.name != "") v.badge.text = it.name } } } }
                 } } catch (e: RejectedExecutionException) {} }
             return v
         }
@@ -114,29 +115,33 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         grid.setOnItemClickListener { _, _, i, _ -> if (inRecent) recent.getOrNull(i)?.let(onRecent) else shown.getOrNull(i)?.let { onPick(uri(it.id)) } }
     }
 
-    private fun uri(id: Long) = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+    private fun uri(id: Long) = ContentUris.withAppendedId(if (id in vids) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
     private fun old(s: Sets.One): Bitmap? = try { Photos.decode(if (s.thumb.exists()) s.thumb else s.file(0), 360) } catch (e: Throwable) { null }
 
     @Suppress("DEPRECATION")
     private fun thumb(id: Long): Bitmap? = try {
         if (Build.VERSION.SDK_INT >= 29) a.contentResolver.loadThumbnail(uri(id), Size(360, 360), null)
+        else if (id in vids) MediaStore.Video.Thumbnails.getThumbnail(a.contentResolver, id, MediaStore.Video.Thumbnails.MINI_KIND, null)
         else MediaStore.Images.Thumbnails.getThumbnail(a.contentResolver, id, MediaStore.Images.Thumbnails.MINI_KIND, null)
-    } catch (e: Throwable) { null } ?: Photos.small(a, uri(id))   // บางชนิดเครื่องไม่ทำรูปย่อให้ ย่อเอง
+    } catch (e: Throwable) { null } ?: if (id in vids) null else Photos.small(a, uri(id))   // บางชนิดเครื่องไม่ทำรูปย่อให้ ย่อเอง
 
     /** อ่านรายชื่อรูปใหม่ทุกครั้งที่เปิด มีรูปใหม่เข้ามาก็ยังอยู่ที่เดิม ไม่เด้งขึ้นบน */
     fun reload() { try { lister.execute {
         val l = ArrayList<Photo>(); val n = LinkedHashMap<Long, Album>(); var ok = true
         try {
-            a.contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                arrayOf("_id", "bucket_id", "bucket_display_name"), null, null, "date_added DESC, _id DESC")?.use { c ->
-                while (c.moveToNext()) { val b = c.getLong(1); val id = c.getLong(0); l += Photo(id, b); n.getOrPut(b) { Album(b, c.getString(2) ?: "-", 0, ArrayList()) }.let { it.n++; if (it.covers.size < 8) it.covers += id } }
+            val name = HashMap<Long, String>()
+            for (v in listOf(false, true)) a.contentResolver.query(if (v) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                arrayOf("_id", "bucket_id", "bucket_display_name", "date_added") + if (v) arrayOf("duration", "_display_name") else emptyArray(), null, null, null)?.use { c ->
+                while (c.moveToNext()) { val b = c.getLong(1); l += Photo(c.getLong(0), b, c.getLong(3), v, if (v) c.getLong(4) else 0, if (v) c.getString(5) ?: "" else ""); if (b !in name) name[b] = c.getString(2) ?: "-" }
             }
+            l.sortWith(compareByDescending<Photo> { it.date }.thenByDescending { it.id })
+            for (p in l) n.getOrPut(p.album) { Album(p.album, name[p.album] ?: "-", 0, ArrayList()) }.let { if (p.video) it.v++ else it.n++; if (it.covers.size < 8) it.covers += p.id }
         } catch (e: Exception) { ok = false }
         val rec = sets.all()
         ui.post {
             val sameR = rec.map { it.dir.name } == recent.map { it.dir.name }; recent = rec
             val same = !ok || loaded && l.size == all.size && l.indices.all { l[it].id == all[it].id }
-            if (!same) { all = l; list = n.values.toList(); val ids = l.mapTo(HashSet()) { it.id }; picked.retainAll(ids) }
+            if (!same) { all = l; vids = l.filter { it.video }.mapTo(HashSet()) { it.id }; list = n.values.toList(); val ids = l.mapTo(HashSet()) { it.id }; picked.retainAll(ids) }
             val first = !loaded; loaded = true
             if (first) refresh(true) else if (if (inRecent) !sameR else !same) refresh(false)
             onChange()
@@ -190,7 +195,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     private fun fill(v: AlbumCell, al: Album) {
         val key: Any = al.covers[0]
         v.tag = key; v.img.background = android.graphics.drawable.GradientDrawable().apply { setColor(blank); cornerRadius = 12 * den }
-        v.name.text = al.name; v.name.setTextColor(ink); v.num.text = countName(al.n); v.num.setTextColor(soft); v.contentDescription = "${al.name} ${countName(al.n)}"
+        v.name.text = al.name; v.name.setTextColor(ink); v.num.text = countName(al.n, al.v); v.num.setTextColor(soft); v.contentDescription = "${al.name} ${countName(al.n, al.v)}"
         v.setOnClickListener { go(2, al.id) }
         val hit = cache.get(key); v.miss(false); v.img.setImageBitmap(hit)
         if (hit == null) try { pool.execute { if (v.tag != key) return@execute
