@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Continue'
 [void](New-Item -ItemType Directory -Force out); $log = "$PWD\out\result.txt"
 function Ok($c, $n) { $l = $(if ($c) { "PASS $n" } else { "FAIL $n" }); $l; Add-Content $log $l -Encoding UTF8 }
 $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-Set-Content out\w.cs 'using System;using System.Windows.Forms;class P{[STAThread]static void Main(string[] a){var f=new Form{Text="Fake "+AppDomain.CurrentDomain.FriendlyName};f.FormClosing+=(s,e)=>{if(e.CloseReason==CloseReason.UserClosing){e.Cancel=true;f.Hide();}};Application.Run(f);}}'
+Set-Content out\w.cs 'using System;using System.Windows.Forms;class P{[STAThread]static void Main(string[] a){var f=new Form{Text="Fake "+AppDomain.CurrentDomain.FriendlyName};f.FormClosing+=(s,e)=>{e.Cancel=true;f.Hide();};Application.Run(f);}}'
 Set-Content out\h.cs 'class P{static void Main(){System.Threading.Thread.Sleep(-1);}}'
 & $csc /nologo /target:winexe /out:out\w.exe /r:System.Windows.Forms.dll out\w.cs; & $csc /nologo /target:winexe /out:out\h.exe out\h.cs
 $pf = 'C:\Program Files\Adobe'; $pfx = 'C:\Program Files (x86)'
