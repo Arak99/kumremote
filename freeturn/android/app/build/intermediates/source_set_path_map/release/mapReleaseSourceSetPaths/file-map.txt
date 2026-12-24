@@ -1,0 +1,7 @@
+com.arak.freeturn.app-pngs-0 /home/runner/work/kumremote/kumremote/freeturn/android/app/build/generated/res/pngs/release
+com.arak.freeturn.app-resValues-1 /home/runner/work/kumremote/kumremote/freeturn/android/app/build/generated/res/resValues/release
+com.arak.freeturn.app-packageReleaseResources-2 /home/runner/work/kumremote/kumremote/freeturn/android/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
+com.arak.freeturn.app-packageReleaseResources-3 /home/runner/work/kumremote/kumremote/freeturn/android/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
+com.arak.freeturn.app-release-4 /home/runner/work/kumremote/kumremote/freeturn/android/app/build/intermediates/merged_res/release/mergeReleaseResources
+com.arak.freeturn.app-main-5 /home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/res
+com.arak.freeturn.app-release-6 /home/runner/work/kumremote/kumremote/freeturn/android/app/src/release/res

@@ -1,0 +1,28 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.arak.freeturn.app-mergeDebugResources-2:/values/values.xml",
+            "map": [
+                {
+                    "source": "/home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/res/values/styles.xml",
+                    "from": {
+                        "startLines": "1,2",
+                        "startColumns": "4,4",
+                        "startOffsets": "16,57",
+                        "endLines": "1,5",
+                        "endColumns": "40,12",
+                        "endOffsets": "52,261"
+                    },
+                    "to": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,96",
+                        "endLines": "2,6",
+                        "endColumns": "40,12",
+                        "endOffsets": "91,300"
+                    }
+                }
+            ]
+        }
+    ]
+}

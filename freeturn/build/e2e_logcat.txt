@@ -1,0 +1,60 @@
+--------- beginning of system
+12-24 04:16:27.390   522  2157 W ActivityManager: Exception when unbinding service com.google.android.gms/.nearby.exposurenotification.WakeUpService
+12-24 04:16:27.390   522  2157 W ActivityManager: android.os.DeadObjectException
+12-24 04:16:27.390   522  2157 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 04:16:27.390   522  2157 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-24 04:16:27.390   522  2157 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+12-24 04:16:27.390   522  2157 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+12-24 04:16:27.390   522  2157 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)
+12-24 04:16:27.390   522  2157 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)
+12-24 04:16:27.390   522  2157 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)
+12-24 04:16:27.390   522  2157 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)
+12-24 04:16:27.390   522  2157 W ActivityManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1583)
+12-24 04:16:27.390   522  2157 W ActivityManager: 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
+12-24 04:16:27.390   522  2157 W ActivityManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 1000ms for start-requested
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 11000ms for start-requested
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 21000ms for connection
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 31000ms for start-requested
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 41000ms for start-requested
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 51000ms for start-requested
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 61000ms for start-requested
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 71000ms for start-requested
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.lockbox.service.LockboxBrokerService in 81000ms for connection
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 90999ms for connection
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 100999ms for start-requested
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 110999ms for start-requested
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 120999ms for start-requested
+12-24 04:16:27.393   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 130999ms for start-requested
+12-24 04:16:27.394   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 140999ms for start-requested
+12-24 04:16:27.394   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 150999ms for connection
+12-24 04:16:27.394   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 160999ms for connection
+12-24 04:16:27.394   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 170999ms for start-requested
+12-24 04:16:27.394   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 180999ms for start-requested
+12-24 04:16:27.394   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 190999ms for connection
+12-24 04:16:27.394   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService in 200999ms for start-requested
+12-24 04:16:27.394   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 210999ms for connection
+12-24 04:16:27.394   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 220999ms for connection
+12-24 04:16:27.394   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 230999ms for start-requested
+12-24 04:16:27.394   522  2157 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 240998ms for connection
+12-24 04:16:27.406   522  2178 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 250986ms for start-requested
+12-24 04:16:27.406   522  2178 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 260986ms for start-requested
+12-24 04:16:27.406   522  2178 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.AppIndexingService in 270986ms for connection
+12-24 04:16:27.407   522  2178 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.IndexWorkerService in 280986ms for start-requested
+12-24 04:16:27.407   522  2178 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 290986ms for connection
+12-24 04:16:27.407   522  2178 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 300986ms for connection
+12-24 04:16:27.432   522   549 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 975ms for other
+12-24 04:16:27.432   522   549 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 13341ms for other
+12-24 04:16:27.432   522   549 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.icing.service.AppIndexingService in 23341ms for other
+12-24 04:16:27.432   522   549 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.icing.service.IndexWorkerService in 33341ms for other
+12-24 04:16:27.432   522   549 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 43341ms for other
+12-24 04:16:27.432   522   549 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 53341ms for other
+12-24 04:16:30.770   522   594 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 1000ms for start-requested
+12-24 04:16:31.704   522  2518 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+12-24 04:16:31.705   522  2518 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@934f58f
+12-24 04:16:46.145   522   617 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-24 04:17:58.633   522   550 W ActivityManager: Slow operation: 54ms so far, now at startProcess: starting to update pids map
+12-24 04:17:58.633   522   550 W ActivityManager: Slow operation: 54ms so far, now at startProcess: done updating pids map
+12-24 04:18:18.253   522  1889 E ActivityManager: Unable to freeze binder for 5374: -11
+12-24 04:18:18.365   522   542 W ActivityManager: setHasOverlayUi called on unknown pid: 5374
+12-24 04:18:18.537   522  2244 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found

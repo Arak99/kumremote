@@ -1,0 +1,3 @@
+v1.0 (24/12/2026)
+- รุ่นแรก: เปิดรูปจากมือถือ แล้วใช้สองนิ้วหมุน ซูม เลื่อน ได้อิสระ
+- First version: open a photo, then turn, zoom and move it freely with two fingers

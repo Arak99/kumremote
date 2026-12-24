@@ -1,0 +1,65 @@
+# แอป Android FreeTurn (เปิดรูป หมุนอิสระ) — สร้าง, ทดสอบในเครื่องจำลอง, ผ่านแล้วค่อยเอาไฟล์ใส่ freeturn/ ให้โหลด
+name: freeturn-build
+on:
+  push:
+    branches: [main, freeturn-dev]
+    paths: ["freeturn/android/**", ".github/workflows/freeturn.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "freeturn-${{ github.ref }}", cancel-in-progress: false }
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: build
+        shell: bash
+        run: |
+          mkdir -p out; set -o pipefail
+          gradle -p freeturn/android --no-daemon :app:testReleaseUnitTest :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee out/build_log.txt
+          V=$(grep -oP 'versionName = "\K[^"]+' freeturn/android/app/build.gradle.kts)
+          cp freeturn/android/app/build/outputs/apk/release/app-release.apk "out/FreeTurn_v$V.apk"
+          cat freeturn/android/app/build/test-results/testReleaseUnitTest/*.xml | grep -E "<testsuite|<testcase|<failure" > out/unit_tests.txt || true
+      - name: emulator test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
+          profile: pixel_6
+          disable-animations: false
+          script: bash freeturn/android/e2e.sh
+      - name: commit results
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p out; mv out /tmp/out
+          REF=${GITHUB_REF#refs/heads/}
+          git config user.name "app-build"; git config user.email "actions@users.noreply.github.com"
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin $REF && git reset -q --hard origin/$REF
+            rm -rf freeturn/build; mkdir -p freeturn/build; cp /tmp/out/*.txt /tmp/out/*.png freeturn/build/ 2>/dev/null || true
+            echo "job=${{ job.status }} run=${{ github.run_id }} sha=${{ github.sha }}" > freeturn/build/result.txt
+            if [ "${{ job.status }}" = "success" ] && grep -q "^OK (" /tmp/out/e2e_instrument.txt; then
+              V=$(ls /tmp/out/*.apk | grep -oP 'FreeTurn_v\K[0-9.]+(?=\.apk)')
+              rm -f freeturn/*.apk; cp /tmp/out/*.apk freeturn/
+              git show ${{ github.sha }}:freeturn/android/app/src/main/assets/CHANGELOG.md > freeturn/CHANGELOG.md
+              echo "{\"android\":\"$V\"}" > freeturn/version.json
+              echo "released v$V" >> freeturn/build/result.txt
+            else echo "NOT released (build or e2e failed)" >> freeturn/build/result.txt; fi
+            git add freeturn; git commit -q -m "FreeTurn: ไฟล์ที่สร้างเสร็จ + ผลทดสอบ (${{ github.sha }})" && git push -q origin HEAD:$REF && { ok=1; break; }
+            sleep $((i * 4))
+          done
+          [ $ok = 1 ]

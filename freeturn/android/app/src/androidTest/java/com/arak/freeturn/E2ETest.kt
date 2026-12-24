@@ -1,0 +1,150 @@
+package com.arak.freeturn
+import android.app.Activity
+import android.app.Instrumentation
+import android.content.*
+import android.graphics.*
+import android.media.ExifInterface
+import android.net.Uri
+import android.os.SystemClock
+import android.view.*
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runners.MethodSorters
+import java.io.File
+import kotlin.math.*
+
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class E2ETest {
+    private val ins = InstrumentationRegistry.getInstrumentation()
+    private val ctx get() = ins.targetContext
+    private val ua get() = ins.uiAutomation
+    private lateinit var a: MainActivity
+    private var W = 0; private var H = 0
+
+    private fun start(i: Intent = Intent(Intent.ACTION_MAIN)) {
+        i.setClassName(ctx, "com.arak.freeturn.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        a = ins.startActivitySync(i) as MainActivity; SystemClock.sleep(1500); W = a.view.width; H = a.view.height
+    }
+    private fun lang(l: String, look: String = "light") = ctx.getSharedPreferences("freeturn", 0).edit().putString("lang", l).putString("look", look).commit()
+    @After fun end() { if (::a.isInitialized) { ins.runOnMainSync { a.finish() }; SystemClock.sleep(600) } }
+    private fun shot(n: String): Bitmap { ins.waitForIdleSync(); SystemClock.sleep(350)
+        val b = ua.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
+        val d = File(ctx.getExternalFilesDir(null), "shots").apply { mkdirs() }
+        File(d, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }; return b }
+    private fun until(ms: Long = 8000, f: () -> Boolean) { val e = SystemClock.uptimeMillis() + ms
+        while (SystemClock.uptimeMillis() < e) { var r = false; ins.runOnMainSync { r = f() }; if (r) return; SystemClock.sleep(80) }; fail("timeout") }
+
+    /** ภาพทดสอบ: พื้นขาว แถบแดงด้านบน จุดน้ำเงินมุมซ้ายบน */
+    private fun pic(name: String, w: Int, h: Int, exif: Int = 1): Uri {
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(b); val p = Paint(1); c.drawColor(-1)
+        p.color = Color.RED; c.drawRect(0f, 0f, w.toFloat(), h * .15f, p); p.color = Color.BLUE; c.drawCircle(w * .15f, h * .3f, w * .07f, p)
+        p.color = 0xFF2B8A3E.toInt(); p.style = Paint.Style.STROKE; p.strokeWidth = w * .01f
+        for (k in 1..6) c.drawCircle(w * .55f, h * .6f, w * .06f * k, p)
+        val f = File(ctx.cacheDir, name); f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+        if (exif != 1) ExifInterface(f.path).apply { setAttribute(ExifInterface.TAG_ORIENTATION, "$exif"); saveAttributes() }
+        return Uri.fromFile(f)
+    }
+    private fun load(u: Uri) { val old = a.view.bitmap; ins.runOnMainSync { a.open(u) }; until(20000) { a.view.bitmap != null && a.view.bitmap !== old }; SystemClock.sleep(300) }
+
+    private fun send(act: Int, t0: Long, pts: List<FloatArray>) {
+        val pp = Array(pts.size) { MotionEvent.PointerProperties().apply { id = it; toolType = MotionEvent.TOOL_TYPE_FINGER } }
+        val pc = Array(pts.size) { MotionEvent.PointerCoords().apply { x = pts[it][0]; y = pts[it][1]; pressure = 1f; size = 1f } }
+        val e = MotionEvent.obtain(t0, SystemClock.uptimeMillis(), act, pts.size, pp, pc, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+        ua.injectInputEvent(e, true); e.recycle()
+    }
+    /** สองนิ้วจริงผ่านระบบสัมผัส: หมุน deg องศา ซูม z เท่า */
+    private fun twist(deg: Float, z: Float, dx: Float = 0f, dy: Float = 0f, n: Int = 24) {
+        val cx = W / 2f; val cy = H * .45f; val r0 = W * .2f
+        fun at(t: Float): List<FloatArray> { val g = Math.toRadians((deg * t).toDouble()); val r = r0 * (1 + (z - 1) * t); val x = cx + dx * t; val y = cy + dy * t
+            return listOf(floatArrayOf(x - r * cos(g).toFloat(), y - r * sin(g).toFloat()), floatArrayOf(x + r * cos(g).toFloat(), y + r * sin(g).toFloat())) }
+        val t0 = SystemClock.uptimeMillis(); val s = at(0f)
+        send(MotionEvent.ACTION_DOWN, t0, s.take(1)); send(MotionEvent.ACTION_POINTER_DOWN or (1 shl 8), t0, s)
+        for (i in 1..n) { SystemClock.sleep(12); send(MotionEvent.ACTION_MOVE, t0, at(i / n.toFloat())) }
+        val e = at(1f); send(MotionEvent.ACTION_POINTER_UP or (1 shl 8), t0, e); send(MotionEvent.ACTION_UP, t0, e.take(1)); ins.waitForIdleSync()
+    }
+    private fun tap(v: View) { val l = IntArray(2); ins.runOnMainSync { v.getLocationOnScreen(l) }; tapAt(l[0] + v.width / 2f, l[1] + v.height / 2f) }
+    private fun tapAt(x: Float, y: Float) { val t = SystemClock.uptimeMillis(); send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(x, y))); SystemClock.sleep(40); send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(x, y))); SystemClock.sleep(350); ins.waitForIdleSync() }
+
+    @Test fun a_firstOpen() { File(ctx.filesDir, "photo").delete(); lang("th"); start(); assertTrue(a.bigBtn.isShown); assertFalse(a.fitBtn.isEnabled); shot("ft_01_first_th") }
+
+    @Test fun b_twoFingers() {
+        lang("th"); start(); load(pic("a.jpg", 3000, 4000)); shot("ft_02_opened"); assertFalse(a.fitBtn.isEnabled)
+        val s0 = a.view.pose.scale
+        twist(37f, 1f); assertEquals(37f, a.view.pose.rot, .6f); assertEquals(s0, a.view.pose.scale, s0 * .02f); assertTrue(a.fitBtn.isEnabled); shot("ft_03_turned37")
+        twist(80f, 1.8f, 60f, 90f); assertEquals(117f, a.view.pose.rot, 1f); assertEquals(1.8f, a.view.pose.scale / s0, .04f); shot("ft_04_turned_zoomed")
+        twist(-160f, .5f); assertEquals(-43f, a.view.pose.rot, 1.5f)
+        val x = a.view.pose.cx; val t = SystemClock.uptimeMillis()
+        send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(500f, 900f))); for (i in 1..10) { SystemClock.sleep(12); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(500f + i * 12, 900f))) }; send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(620f, 900f)))
+        assertTrue(a.view.pose.cx - x > 60f)
+        tapAt(W / 2f, H * .4f); assertFalse(a.openBtn.isShown); shot("ft_05_bar_hidden"); tapAt(W / 2f, H * .4f); assertTrue(a.openBtn.isShown)
+        tap(a.fitBtn); until { a.view.pose.isFit }; assertFalse(a.fitBtn.isEnabled); shot("ft_06_fit_again")
+    }
+
+    @Test fun c_remembers() {
+        start(); load(pic("b.jpg", 2400, 1600)); twist(25f, 1.4f); val r = a.view.pose.rot; val s = a.view.pose.scale; val x = a.view.pose.cx; assertEquals(25f, r, .6f)
+        ins.runOnMainSync { a.finish() }; SystemClock.sleep(1200); start(); until { a.view.bitmap != null }
+        assertEquals(r, a.view.pose.rot, .01f); assertEquals(s, a.view.pose.scale, 1e-3f); assertEquals(x, a.view.pose.cx, 1f); shot("ft_07_reopened_same")
+    }
+
+    @Test fun d_cameraRotationAndHuge() {
+        start(); load(pic("exif.jpg", 1600, 1200, 6)); assertEquals(1200, a.view.bitmap!!.width); assertEquals(1600, a.view.bitmap!!.height)
+        load(pic("huge.jpg", 9000, 6000)); assertEquals(4096, a.view.bitmap!!.width); twist(60f, 3f); shot("ft_08_huge")
+        load(pic("long.jpg", 600, 8000)); assertEquals(4096, a.view.bitmap!!.height)
+    }
+
+    @Test fun e_badFileKeepsOld() {
+        lang("th"); start(); load(pic("ok.jpg", 1000, 1000)); val old = a.view.bitmap
+        val f = File(ctx.cacheDir, "bad.jpg").apply { writeText("not a photo") }
+        ins.runOnMainSync { a.open(Uri.fromFile(f)) }; SystemClock.sleep(1200); assertSame(old, a.view.bitmap); shot("ft_09_bad_file")
+    }
+
+    @Test fun f_settings() {
+        lang("th"); start(); load(pic("s.jpg", 1500, 2000)); twist(20f, 1f); val r = a.view.pose.rot
+        tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th")
+        val y = IntArray(2).also { a.langBtns[1].getLocationOnScreen(it) }[1]
+        tap(a.langBtns[1]); shot("ft_11_settings_en"); assertEquals(y, IntArray(2).also { a.langBtns[1].getLocationOnScreen(it) }[1]); tap(a.lookBtns[2]); shot("ft_12_settings_en_dark"); tap(a.langBtns[0]); shot("ft_13_settings_th_dark")
+        assertEquals(y, IntArray(2).also { a.langBtns[1].getLocationOnScreen(it) }[1])
+        ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); lang("en"); 
+    }
+
+    @Test fun g_englishFirst() { File(ctx.filesDir, "photo").delete(); lang("en", "dark"); start(); shot("ft_15_first_en_dark") }
+
+    @Test fun h_landscape() {
+        lang("th"); start(); load(pic("l.jpg", 3000, 2000)); twist(30f, 1f); val r = a.view.pose.rot
+        ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(2500)
+        assertTrue(a.view.width > a.view.height); assertEquals(r, a.view.pose.rot, 0f); shot("ft_16_landscape")
+        tap(a.infoBtn); shot("ft_17_landscape_settings"); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000)
+    }
+
+    /** กดปุ่มจริง → หน้าเลือกรูปของ Android → แตะรูป → ขึ้นในแอป (รูปถูกใส่ไว้ก่อนโดย e2e.sh) */
+    @Test fun i_realPicker() {
+        File(ctx.filesDir, "photo").delete(); lang("th"); start(); tap(a.bigBtn); SystemClock.sleep(5000); shot("ft_18_picker")
+        fun find(n: AccessibilityNodeInfo?): AccessibilityNodeInfo? { n ?: return null
+            val d = "${n.contentDescription ?: ""}"; if (d.startsWith("Photo taken") || d.startsWith("Media taken")) return n
+            for (k in 0 until n.childCount) find(n.getChild(k))?.let { return it }; return null }
+        var hit: AccessibilityNodeInfo? = null; for (k in 1..15) { hit = find(ua.rootInActiveWindow); if (hit != null) break; SystemClock.sleep(1000) }
+        assertNotNull("no photo in picker", hit); val r = Rect(); hit!!.getBoundsInScreen(r); tapAt(r.exactCenterX(), r.exactCenterY())
+        until(15000) { a.view.bitmap != null }; SystemClock.sleep(1500); shot("ft_19_picked")
+    }
+
+    /** กดแชร์มาที่แอป + แชร์รูปใหม่ทับตอนแอปเปิดอยู่ */
+    @Test fun j_share() {
+        fun i(u: Uri) = Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, u)
+        File(ctx.filesDir, "photo").delete(); android.os.StrictMode.setVmPolicy(android.os.StrictMode.VmPolicy.LAX)
+        start(i(pic("s1.jpg", 1200, 900))); until(15000) { a.view.bitmap?.width == 1200 }
+        ins.runOnMainSync { a.startActivity(i(pic("s2.jpg", 700, 900)).setClassName(ctx, "com.arak.freeturn.MainActivity")) }
+        until(15000) { a.view.bitmap?.width == 700 }; shot("ft_20_shared")
+    }
+
+    /** แอปอื่น (คนละเจ้าของ) สั่งเปิดรูปจากคลังรูปจริง พร้อมสิทธิ์อ่านเฉพาะรูปนั้น */
+    @Test fun k_openFromOtherApp() {
+        val u = InstrumentationRegistry.getArguments().getString("media") ?: ""; assertTrue(u, u.matches(Regex(".*/[0-9]+")))
+        File(ctx.filesDir, "photo").delete()
+        val m = ins.addMonitor("com.arak.freeturn.MainActivity", null, false)
+        val out = android.os.ParcelFileDescriptor.AutoCloseInputStream(ua.executeShellCommand("am start -a android.intent.action.VIEW -t image/png -d $u --grant-read-uri-permission -n com.arak.freeturn/.MainActivity")).bufferedReader().readText()
+        val x = ins.waitForMonitorWithTimeout(m, 15000); assertNotNull(out, x); a = x as MainActivity
+        until(15000) { a.view.bitmap?.width == 512 }; shot("ft_21_from_gallery")
+    }
+}
