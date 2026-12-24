@@ -72,8 +72,8 @@ function Dlg { $A::RootElement.FindAll($T::Descendants, (New-Object Windows.Auto
 function DlgText { $d = Dlg; if ($d) { (@($d.FindAll($T::Descendants, [Windows.Automation.Condition]::TrueCondition)) | ForEach-Object { $_.Current.Name }) -join ' ' } }
 function Press($n) { $d = Dlg; if ($d) { $b = $d.FindFirst($T::Descendants, (New-Object Windows.Automation.PropertyCondition($A::NameProperty,$n))); if ($b) { $c = $b.Current.BoundingRectangle; [void][M]::SetCursorPos([int]($c.X+$c.Width/2),[int]($c.Y+$c.Height/2)); Start-Sleep -Milliseconds 300; [M]::mouse_event(2,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 80; [M]::mouse_event(4,0,0,0,[IntPtr]::Zero); return $true } }; return $false }
 Ok ((DlgText) -match 'ทำเลยไหม') 'bat opens the question box'; Ok (Press 'Yes') 'Yes button pressed'
-for ($i=0; $i -lt 40 -and (DlgText) -notmatch 'เรียบร้อย'; $i++) { Start-Sleep 1 }
-Shot 'setup_done.png'; $dt = DlgText; Ok ($dt -match 'เรียบร้อย' -and $dt -match 'Photoshop ทำงานต่อได้' -and $dt -notmatch 'ไม่สำเร็จ|ยังปิดไม่ได้') 'result box shown after the real click'; [void](Press 'OK')
+for ($i=0; $i -lt 40 -and "$(DlgText)" -notmatch 'เรียบร้อย'; $i++) { Start-Sleep 1 }
+Shot 'setup_done.png'; $dt = "$(DlgText)"; Ok ($dt -match 'เรียบร้อย' -and $dt -match 'Photoshop ทำงานต่อได้' -and $dt -notmatch 'ไม่สำเร็จ|ยังปิดไม่ได้') 'result box shown after the real click'; [void](Press 'OK')
 Ok ((Names) -contains 'Photoshop') 'Photoshop still open at the end'
 Copy-Item $lab out\AdobeQuiet_full.log
 $f = (Select-String $log -Pattern '^FAIL').Count; $q = (Select-String $log -Pattern '^PASS').Count; Add-Content $log "TOTAL: $q pass, $f fail"; Get-Content $log
