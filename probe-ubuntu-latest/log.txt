@@ -1,0 +1,46 @@
++ bash ../sameface/test/get_models.sh models
++ tee ../out/models.txt
+OK gfpgan.onnx 170305678
+OK esr_general.onnx 4866422
+OK esr_dn50.onnx 4866422
+OK esr_plus.onnx 33724311
+OK yunet.onnx 232589
+OK scratch.onnx 75378775
+OK lama.onnx 106291403
+OK lama_web256.onnx 205073300
++ pip -q install onnx
++ python -
++ cp names.json ../out/names.txt
++ npm init -y
++ npm i playwright onnxruntime-web@1.31.1
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   protobufjs@7.6.6 (postinstall: node scripts/postinstall)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
++ npx playwright install chrome
++ mkdir ort
++ cp node_modules/onnxruntime-web/dist/ort.webgpu.min.mjs node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.mjs node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm ort/
++ cp ../sameface/test/probe.html ../sameface/test/probe.mjs ../sameface/test/serve.mjs .
++ sleep 1
++ node serve.mjs . 8123 coi
+up 8123
++ '[' Linux = Linux ']'
++ export 'CHROME_FLAGS=--use-webgpu-adapter=swiftshader --enable-features=Vulkan'
++ CHROME_FLAGS='--use-webgpu-adapter=swiftshader --enable-features=Vulkan'
++ node probe.mjs http://localhost:8123/probe.html ../out/probe.txt names.json
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost:8123/probe.html
+Call log:
+  - navigating to "http://localhost:8123/probe.html", waiting until "load"
+
+    at /home/runner/work/kumremote/kumremote/w/probe.mjs:6:9 {
+  log: [
+    '  - navigating to "http://localhost:8123/probe.html", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v24.24.0
