@@ -16,38 +16,38 @@ Daemon will be stopped at the end of the build
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
 > Task :app:preReleaseUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileReleaseUnitTest
-> Task :app:javaPreCompileRelease
-> Task :app:mergeReleaseJniLibFolders
 > Task :app:processReleaseManifestForPackage
+> Task :app:javaPreCompileRelease
+> Task :app:javaPreCompileReleaseUnitTest
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:processReleaseResources
 > Task :app:checkReleaseDuplicateClasses
 > Task :app:mergeReleaseNativeLibs
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
-> Task :app:processReleaseResources
 
 > Task :app:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libvlc.so, libvlcjni.so.
 
-> Task :app:extractReleaseNativeSymbolTables
 > Task :app:mergeReleaseArtProfile
-> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:mergeReleaseShaders
+> Task :app:extractReleaseNativeSymbolTables
 > Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseAssets
-> Task :app:extractReleaseVersionControlInfo
 > Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
 > Task :app:collectReleaseDependencies
 > Task :app:sdkReleaseDependencyData
-> Task :app:optimizeReleaseResources
 > Task :app:validateSigningRelease
+> Task :app:optimizeReleaseResources
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:checkDebugAarMetadata
 > Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
@@ -60,14 +60,14 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
-> Task :app:processDebugManifestForPackage
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
 > Task :app:desugarDebugFileDependencies
+> Task :app:processDebugManifestForPackage
 > Task :app:checkDebugDuplicateClasses
-> Task :app:mergeDebugStartupProfile
 > Task :app:compressDebugAssets
+> Task :app:mergeDebugStartupProfile
 > Task :app:processDebugResources
 > Task :app:mergeLibDexDebug
 > Task :app:mergeExtDexDebug
@@ -109,14 +109,15 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:324:24 Parameter 'box' is never used
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:644:156 'scaledDensity: Float' is deprecated. Deprecated in Java
 
-> Task :app:compileReleaseJavaWithJavac NO-SOURCE
-
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:86:24 Name shadowed: p
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:161:26 Extension is shadowed by a member: public open fun setSelectionFromTop(p0: Int, p1: Int): Unit
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:324:24 Parameter 'box' is never used
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:644:156 'scaledDensity: Float' is deprecated. Deprecated in Java
 
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebug
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
 > Task :app:bundleReleaseClassesToRuntimeJar
 > Task :app:bundleReleaseClassesToCompileJar
 > Task :app:processReleaseJavaRes
@@ -126,16 +127,14 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 > Task :app:processReleaseUnitTestJavaRes
 > Task :app:testReleaseUnitTest
 > Task :app:mergeReleaseGlobalSynthetics
-> Task :app:compileDebugJavaWithJavac NO-SOURCE
-> Task :app:mergeReleaseJavaResource
-> Task :app:dexBuilderDebug
 > Task :app:mergeDebugGlobalSynthetics
 > Task :app:processDebugJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeDebugJavaResource
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeProjectDexDebug
 > Task :app:mergeDexRelease
 > Task :app:compileReleaseArtProfile
-> Task :app:mergeProjectDexDebug
-> Task :app:bundleDebugClassesToCompileJar
-> Task :app:mergeDebugJavaResource
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
@@ -152,7 +151,7 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798124022620.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798125141987.json
 
-BUILD SUCCESSFUL in 1m 30s
+BUILD SUCCESSFUL in 1m 4s
 113 actionable tasks: 113 executed
