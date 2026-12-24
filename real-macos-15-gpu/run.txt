@@ -1,0 +1,28 @@
+curl: (56) The requested URL returned error: 404
+total 2888
+drwxr-xr-x  7 runner  staff     224 Dec 24 10:12 .
+drwxr-xr-x  3 runner  staff      96 Dec 24 10:12 ..
+-rw-r--r--  1 runner  staff  627502 Dec 24 10:12 a.png
+-rw-r--r--  1 runner  staff  132096 Dec 24 10:12 b.png
+-rw-r--r--  1 runner  staff  173441 Dec 24 10:12 c.png
+-rw-r--r--  1 runner  staff  216622 Dec 24 10:12 d.png
+-rw-r--r--  1 runner  staff  316072 Dec 24 10:12 g.jpg
+FFmpeg (playwright ffmpeg v1013) downloaded to /Users/runner/Library/Caches/ms-playwright/ffmpeg-1013
+up 8123
+chrome 159.0.8154.113 coi=true gpu={"v":"apple","a":"","fb":false}
+  [error] [0;93m2026-12-24 10:13:18.532740 [W:onnxruntime:, session_state.cc:1598 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+  [error] [0;93m2026-12-24 10:13:18.536620 [W:onnxruntime:, session_state.cc:1600 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+  [error] [0;93m2026-12-24 10:13:29.810535 [W:onnxruntime:, session_state.cc:1598 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+  [error] [0;93m2026-12-24 10:13:29.811614 [W:onnxruntime:, session_state.cc:1600 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+  [info] SameFace esr gpu run: Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/framework/op_kernel.cc:87 virtual OrtValue *onnxruntime::OpKernelContext::OutputMLValue(int, const TensorShape &) [ONNXRuntimeError] : 1 : FAIL : Shape mismatch attempting to re-use buffer. {1,256,256,3} != {1,1024,1024,3}. Validate usage of dim_value (values should b
+  [info] SameFace {"times":{"faces":2149,"find":6464,"clean":27387,"sharp":31515,"face":39091,"total":106608},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"wasm","gfpgan":"webgpu"},"faces":1,"spots":204,"eye":[68]}
+a: 108s {"times":{"faces":2149,"find":6464,"clean":27387,"sharp":31515,"face":39091,"total":106608},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"wasm","gfpgan":"webgpu"},"faces":1,"spots":204,"eye":[68]} | เสร็จแล้ว ได้รูปขนาด 1984 × 2496 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 204 จุด / ลบแล้ว / ได้ขนาด 1984 × 2496 / ซ่อมแล้ว 1 หน้า
+  [info] SameFace {"times":{"faces":224,"find":2567,"clean":2509,"sharp":3092,"face":1144,"total":9536},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"wasm","gfpgan":"webgpu"},"faces":1,"spots":25,"eye":[36]}
+b: 10s {"times":{"faces":224,"find":2567,"clean":2509,"sharp":3092,"face":1144,"total":9536},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"wasm","gfpgan":"webgpu"},"faces":1,"spots":25,"eye":[36]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 25 จุด / ลบแล้ว / ได้ขนาด 1024 × 1024 / ซ่อมแล้ว 1 หน้า
+  [info] SameFace {"times":{"faces":209,"find":1828,"clean":2335,"sharp":6141,"face":952,"total":11465},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"wasm","gfpgan":"webgpu"},"faces":1,"spots":8,"eye":[32]}
+c: 12s {"times":{"faces":209,"find":1828,"clean":2335,"sharp":6141,"face":952,"total":11465},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"wasm","gfpgan":"webgpu"},"faces":1,"spots":8,"eye":[32]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1344 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 8 จุด / ลบแล้ว / ได้ขนาด 1024 × 1344 / ซ่อมแล้ว 1 หน้า
+  [info] SameFace {"times":{"faces":64,"find":1133,"clean":2237,"sharp":6630,"face":30252,"total":40315},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"wasm","gfpgan":"webgpu"},"faces":2,"spots":58,"eye":[36,35]}
+d: 41s {"times":{"faces":64,"find":1133,"clean":2237,"sharp":6630,"face":30252,"total":40315},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"wasm","gfpgan":"webgpu"},"faces":2,"spots":58,"eye":[36,35]} | เสร็จแล้ว ได้รูปขนาด 1600 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 58 จุด / ลบแล้ว / ได้ขนาด 1600 × 1024 / ซ่อมแล้ว 2 หน้า
+  [info] SameFace {"times":{"faces":882,"find":9951,"clean":16271,"sharp":95926,"face":7863,"total":130895},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"wasm","gfpgan":"webgpu"},"faces":8,"spots":30,"eye":[29,27,27,28,28,26,26,13]}
+g: 131s {"times":{"faces":882,"find":9951,"clean":16271,"sharp":95926,"face":7863,"total":130895},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"wasm","gfpgan":"webgpu"},"faces":8,"spots":30,"eye":[29,27,27,28,28,26,26,13]} | เสร็จแล้ว แต่บางหน้าในรูปเดิมเล็กมาก AI ต้องเดาบางส่วน เทียบกับรูปเดิมก่อนใช้ | พบรอย 30 จุด / ลบแล้ว / ได้ขนาด 3197 × 4096 / ซ่อมแล้ว 8 หน้า
+ALL OK
