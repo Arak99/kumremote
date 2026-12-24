@@ -161,6 +161,7 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
         ui.removeCallbacks(stuck); if (!ready) ui.postDelayed(stuck, 15_000) }
     private val stuck = Runnable { if (!dead && !ready && !broken) lost() }   // เปิดนานแล้วภาพไม่ขึ้นสักที บอกตรงๆ ไม่ปล่อยค้าง
     private fun event(k: Int) { val p = vlc ?: return
+        if (k != org.videolan.libvlc.MediaPlayer.Event.TimeChanged && k != org.videolan.libvlc.MediaPlayer.Event.PositionChanged && k != org.videolan.libvlc.MediaPlayer.Event.Buffering) Log.d("FT_VID", "ev ${Integer.toHexString(k)} prepared=$prepared playing=$playing want=$want ended=$ended")
         when (k) {
             org.videolan.libvlc.MediaPlayer.Event.Playing -> if (!prepared) { prepared = true; if (p.length > 0) clip.dur = p.length
                     playing = want; if (clip.at in 1 until max(1L, clip.dur - 200)) p.setTime(clip.at); loud(); p.setRate(speed); focus(playing); changed() } else changed()
@@ -173,7 +174,7 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
 
     fun play() { if (dead) return
         if (broken) { failed(); return }
-        if (!prepared && !ended) { want = true; stopNext = false; return }
+        if (!prepared && !ended) { want = true; stopNext = false; if (ready && !playing) { playing = true; focus(true); changed() }; return }   // กำลังวนกลับต้น: ถือว่าเล่นอยู่
         if (!focus(true)) return
         os?.let { if (ended) { ended = false; seek(0) }; it.start(); playing = true; rate(); changed(); return }
         vlc?.let { if (ended) { clip.at = 0; want = true; prepared = false; ended = false; try { begin() } catch (e: Throwable) { lost() } } else { stopNext = false; it.play(); loud() }; playing = true; changed() } }
