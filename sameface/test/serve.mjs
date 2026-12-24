@@ -1,7 +1,7 @@
 // เซิร์ฟเวอร์ทดสอบ: node serve.mjs <root> <port> [coi]
 import http from 'http';import fs from 'fs';import path from 'path';
-const [root,port,coi]=process.argv.slice(2);const T={html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',css:'text/css',wasm:'application/wasm',json:'application/json',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',woff2:'font/woff2',onnx:'application/octet-stream',webmanifest:'application/manifest+json',txt:'text/plain; charset=utf-8',md:'text/plain; charset=utf-8'};
-http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!p.startsWith(path.resolve(root))){r.writeHead(403).end();return}
+const [rt,port,coi]=process.argv.slice(2),root=path.resolve(rt);const T={html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',css:'text/css',wasm:'application/wasm',json:'application/json',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',woff2:'font/woff2',onnx:'application/octet-stream',webmanifest:'application/manifest+json',txt:'text/plain; charset=utf-8',md:'text/plain; charset=utf-8'};
+http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!p.startsWith(root)){r.writeHead(403).end();return}
 if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p+='/index.html';if(!fs.existsSync(p)){r.writeHead(404).end();return}
 const st=fs.statSync(p),h={'content-type':T[p.split('.').pop()]||'application/octet-stream','access-control-allow-origin':'*','accept-ranges':'bytes','cache-control':'no-cache'};
 if(coi){h['cross-origin-opener-policy']='same-origin';h['cross-origin-embedder-policy']='require-corp';h['cross-origin-resource-policy']='cross-origin'}
