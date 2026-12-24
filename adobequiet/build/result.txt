@@ -1,0 +1,42 @@
+== setup
+PASS setup exit 0 (got 0)
+PASS helpers closed
+PASS Adobe node closed
+PASS other node untouched
+PASS Adobe genuine service untouched
+PASS startup HKCU off
+PASS startup HKLM off
+PASS startup HKLM32 off
+PASS LINE startup untouched
+PASS GCInvoker untouched
+PASS CoreSync overlay blocked
+PASS Adobe OS Extension blocked
+PASS other extension untouched
+PASS CCX task disabled
+PASS Acrobat update task untouched
+PASS explorer restarted
+PASS open folder came back (C:\Windows\Web)
+PASS shortcuts: Creative Cloud (ปิดแล้วปิดจริง) v1.0.lnk | ปิด Adobe ที่ค้างเบื้องหลัง v1.0.lnk
+== setup twice keeps original backup
+PASS second setup exit 0
+PASS no duplicate shortcuts
+== close
+PASS Photoshop open: CoreSync closed, needed helper + Photoshop kept
+PASS Photoshop closed: all closed
+PASS installing: nothing closed
+== open wrapper
+PASS CC open, waiter alive
+PASS nothing closed while window is open
+FAIL fake CC hides in background like the real one
+PASS window closed: everything really closed, waiter gone
+== undo
+PASS undo exit 0 (got 0)
+PASS HKCU startup restored
+PASS HKLM32 original value restored
+PASS explorer parts restored
+PASS task restored
+PASS shortcuts removed
+== real double-click of the .bat + screenshots
+PASS bat opens the question box
+PASS result box shown
+TOTAL: 34 pass, 1 fail

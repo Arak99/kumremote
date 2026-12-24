@@ -1,0 +1,46 @@
+﻿2026-12-24 09:45:45  [Setup] BOX: ให้ Creative Cloud ทำงานเฉพาะตอนที่คุณเปิดเอง / กด Yes แล้วจะทำดังนี้ / 1. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม / 2. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก / (เมนูคลิกขวาของ Adobe บางอันจะหายไป) / 3. ปิดตัวที่ค้างอยู่ตอนนี้ / ก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
+2026-12-24 09:45:45  [Setup] ก่อนทำ: Adobe ที่ทำงานอยู่ = Adobe Desktop Service(13MB), CCXProcess(13MB), CoreSync(13MB), Creative Cloud(24MB)
+2026-12-24 09:45:46  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 09:45:46  [Setup] startup: ปิด 'CCXProcess'
+2026-12-24 09:45:49  [AdminOn] startup: ปิด 'Adobe CCXProcess'
+2026-12-24 09:45:49  [AdminOn] startup: ปิด 'Adobe Creative Cloud'
+2026-12-24 09:45:49  [AdminOn] explorer: ปิด {22222222-BBBB-4BBB-8BBB-222222222222} SOFTWARE\Classes\*\shellex\ContextMenuHandlers\AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
+2026-12-24 09:45:49  [AdminOn] explorer: ปิด {11111111-AAAA-4AAA-8AAA-111111111111} SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers\   AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll
+2026-12-24 09:45:50  [AdminOn] task: ปิด \Launch Adobe CCXProcess
+2026-12-24 09:45:53  [Setup] ปิดแล้ว 5 ตัว: Adobe Desktop Service, CCXProcess, CoreSync, Creative Cloud, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
+2026-12-24 09:45:53  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
+2026-12-24 09:45:57  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True
+2026-12-24 09:45:57  [Setup] BOX: เรียบร้อย / ปิดตัวที่ค้างแล้ว 5 ตัว / มีปุ่มใหม่บนเดสก์ท็อป 2 อัน / - Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต / - ปิด Adobe ที่ค้างเบื้องหลัง ใช้หลังปิด Photoshop
+2026-12-24 09:46:03  [Setup] BOX: ให้ Creative Cloud ทำงานเฉพาะตอนที่คุณเปิดเอง / กด Yes แล้วจะทำดังนี้ / 1. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม / 2. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก / (เมนูคลิกขวาของ Adobe บางอันจะหายไป) / 3. ปิดตัวที่ค้างอยู่ตอนนี้ / ก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
+2026-12-24 09:46:03  [Setup] ก่อนทำ: Adobe ที่ทำงานอยู่ = 
+2026-12-24 09:46:03  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 09:46:03  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
+2026-12-24 09:46:04  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
+2026-12-24 09:46:04  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
+2026-12-24 09:46:04  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
+2026-12-24 09:46:04  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 09:46:07  [Setup] ปิดแล้ว 0 ตัว:  | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
+2026-12-24 09:46:07  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
+2026-12-24 09:46:11  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True
+2026-12-24 09:46:11  [Setup] BOX: เรียบร้อย / ปิดตัวที่ค้างแล้ว 0 ตัว / มีปุ่มใหม่บนเดสก์ท็อป 2 อัน / - Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต / - ปิด Adobe ที่ค้างเบื้องหลัง ใช้หลังปิด Photoshop
+2026-12-24 09:46:17  [Close] ปิดแล้ว 1 ตัว: CoreSync | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: Photoshop
+2026-12-24 09:46:17  [Close] BOX: ปิดแล้ว 1 ตัว / เปิด Photoshop อยู่ จึงเหลือตัวที่โปรแกรมนี้ต้องใช้ไว้ / อยากปิดให้หมด ให้ปิดโปรแกรมนั้นก่อนแล้วกดใหม่
+2026-12-24 09:46:21  [Close] ปิดแล้ว 3 ตัว: Adobe Desktop Service, CCXProcess, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
+2026-12-24 09:46:21  [Close] BOX: ปิดแล้ว 3 ตัว
+2026-12-24 09:46:24  [Close] กำลังติดตั้ง/อัปเดต ไม่ปิด
+2026-12-24 09:46:24  [Close] BOX: Adobe กำลังติดตั้งหรืออัปเดตอยู่ จึงยังไม่ปิดให้ / รอให้เสร็จแล้วกดใหม่
+2026-12-24 09:46:27  [Close] ปิดแล้ว 4 ตัว: Adobe Desktop Service, CCXProcess, CoreSync, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
+2026-12-24 09:46:27  [Close] BOX: ปิดแล้ว 4 ตัว
+2026-12-24 09:46:27  [Open] เปิด Creative Cloud
+2026-12-24 09:46:28  [Open] เห็นหน้าต่างแล้ว รอผู้ใช้ปิด
+2026-12-24 09:46:55  [Open] ผู้ใช้ปิดหน้าต่างแล้ว
+2026-12-24 09:46:57  [Open] ปิดแล้ว 4 ตัว: Adobe Desktop Service, CCXProcess, CoreSync, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
+2026-12-24 09:46:58  [Undo] BOX: คืนค่า Adobe กลับเป็นเหมือนก่อนใช้ AdobeQuiet / และลบปุ่ม 2 อันบนเดสก์ท็อป / หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
+2026-12-24 09:46:59  [AdminOff] startup: คืนค่า 'Adobe CCXProcess'
+2026-12-24 09:46:59  [AdminOff] startup: คืนค่า 'Adobe Creative Cloud'
+2026-12-24 09:46:59  [AdminOff] explorer: คืนค่า {22222222-BBBB-4BBB-8BBB-222222222222}
+2026-12-24 09:46:59  [AdminOff] explorer: คืนค่า {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 09:47:00  [AdminOff] task: คืนค่า Launch Adobe CCXProcess
+2026-12-24 09:47:00  [Undo] startup: คืนค่า 'CCXProcess'
+2026-12-24 09:47:01  [Undo] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
+2026-12-24 09:47:04  [Undo] BOX: คืนค่าเดิมครบแล้ว
