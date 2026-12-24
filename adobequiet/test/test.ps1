@@ -65,11 +65,12 @@ Ok ($null -eq (Val "$cu\Explorer\StartupApproved\Run" 'CCXProcess')) 'HKCU start
 Ok ((Get-ScheduledTask 'Launch Adobe CCXProcess').State -ne 'Disabled') 'task restored'; Start-Process $fake.core -EA 0; Start-Sleep 1; Ok ((Names) -contains 'CoreSync') 'CoreSync can start again after undo'; Ok (-not (Get-ChildItem $desk -Filter *.lnk | Where-Object Name -match 'ปิดแล้วปิดจริง|ที่ค้างเบื้องหลัง')) 'shortcuts removed'
 "== real double-click of the .bat + screenshots" | Add-Content $log
 Start-Process $fake.ps; Start-Sleep 2; Copy-Item $lab out\AdobeQuiet.log; Get-ChildItem $dir -Filter '1 *.bat' | ForEach-Object { Start-Process $_.FullName }; Start-Sleep 8; Shot 'setup_question.png'
+Add-Type 'using System;using System.Runtime.InteropServices;public class M{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);}'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $A = [Windows.Automation.AutomationElement]; $T = [Windows.Automation.TreeScope]
 function Dlg { $A::RootElement.FindAll($T::Descendants, (New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($A::NameProperty,'AdobeQuiet v1.1')),(New-Object Windows.Automation.PropertyCondition($A::ClassNameProperty,'#32770'))))) | Select-Object -First 1 }
 function DlgText { $d = Dlg; if ($d) { (@($d.FindAll($T::Descendants, [Windows.Automation.Condition]::TrueCondition)) | ForEach-Object { $_.Current.Name }) -join ' ' } }
-function Press($n) { $d = Dlg; if ($d) { $b = $d.FindFirst($T::Descendants, (New-Object Windows.Automation.PropertyCondition($A::NameProperty,$n))); if ($b) { $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); return $true } }; return $false }
+function Press($n) { $d = Dlg; if ($d) { $b = $d.FindFirst($T::Descendants, (New-Object Windows.Automation.PropertyCondition($A::NameProperty,$n))); if ($b) { $c = $b.Current.BoundingRectangle; [void][M]::SetCursorPos([int]($c.X+$c.Width/2),[int]($c.Y+$c.Height/2)); Start-Sleep -Milliseconds 300; [M]::mouse_event(2,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 80; [M]::mouse_event(4,0,0,0,[IntPtr]::Zero); return $true } }; return $false }
 Ok ((DlgText) -match 'ทำเลยไหม') 'bat opens the question box'; Ok (Press 'Yes') 'Yes button pressed'
 for ($i=0; $i -lt 40 -and (DlgText) -notmatch 'เรียบร้อย'; $i++) { Start-Sleep 1 }
 Shot 'setup_done.png'; $dt = DlgText; Ok ($dt -match 'เรียบร้อย' -and $dt -match 'Photoshop ทำงานต่อได้' -and $dt -notmatch 'ไม่สำเร็จ|ยังปิดไม่ได้') 'result box shown after the real click'; [void](Press 'OK')
