@@ -1,11 +1,15 @@
 --------- beginning of system
-12-24 12:57:23.017   519  1812 W ActivityManager: Slow operation: 160ms so far, now at attachApplicationLocked: immediately before bindApplication
-12-24 12:57:23.018   519  1812 W ActivityManager: Slow operation: 162ms so far, now at attachApplicationLocked: immediately after bindApplication
-12-24 12:57:23.019   519  1812 W ActivityManager: Slow operation: 162ms so far, now at attachApplicationLocked: after updateLruProcessLocked
-12-24 12:57:30.079   519  1808 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 12:57:36.416   519   591 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 12:57:41.193   519   539 W ActivityManager: setHasOverlayUi called on unknown pid: 7129
-12-24 12:57:49.634   519   539 W ActivityManager: setHasOverlayUi called on unknown pid: 7291
-12-24 12:58:08.060   519  2206 E ActivityManager: Unable to freeze binder for 7509: -11
-12-24 12:58:08.127   519   539 W ActivityManager: setHasOverlayUi called on unknown pid: 7509
-12-24 12:58:08.155   519  1800 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 13:28:54.074   521  1688 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 13:29:00.305   521  1695 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 13:29:05.280   521   550 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating battery stats
+12-24 13:29:05.280   521   550 W ActivityManager: Slow operation: 63ms so far, now at startProcess: building log message
+12-24 13:29:05.280   521   550 W ActivityManager: Slow operation: 63ms so far, now at startProcess: starting to update pids map
+12-24 13:29:05.280   521   550 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating pids map
+12-24 13:29:05.509   521   541 W ActivityManager: setHasOverlayUi called on unknown pid: 7147
+12-24 13:29:11.782   521   541 W ActivityManager: setHasOverlayUi called on unknown pid: 7299
+12-24 13:29:13.212   521   550 W ActivityManager: Slow operation: 60ms so far, now at startProcess: done updating battery stats
+12-24 13:29:13.212   521   550 W ActivityManager: Slow operation: 60ms so far, now at startProcess: building log message
+12-24 13:29:13.212   521   550 W ActivityManager: Slow operation: 60ms so far, now at startProcess: starting to update pids map
+12-24 13:29:13.212   521   550 W ActivityManager: Slow operation: 60ms so far, now at startProcess: done updating pids map
+12-24 13:29:21.079   521   899 W ActivityManager: stopServiceToken startId 38 is last, but have 1 remaining args
+12-24 13:29:26.120   521  1652 E ActivityManager: Unable to freeze binder for 7488: -11
