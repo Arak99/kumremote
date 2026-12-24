@@ -1,12 +1,7 @@
 --------- beginning of system
-12-24 10:29:12.188   521   553 W ActivityManager: Slow operation: 80ms so far, now at startProcess: done updating battery stats
-12-24 10:29:12.188   521   553 W ActivityManager: Slow operation: 80ms so far, now at startProcess: building log message
-12-24 10:29:12.189   521   553 W ActivityManager: Slow operation: 81ms so far, now at startProcess: starting to update pids map
-12-24 10:29:12.274   521   553 W ActivityManager: Slow operation: 166ms so far, now at startProcess: done updating pids map
-12-24 10:29:19.587   521  1880 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 10:29:25.832   521   925 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 10:29:30.364   521   543 W ActivityManager: setHasOverlayUi called on unknown pid: 6994
-12-24 10:29:37.920   521   543 W ActivityManager: setHasOverlayUi called on unknown pid: 7248
-12-24 10:29:51.547   521   891 E ActivityManager: Unable to freeze binder for 7432: -11
-12-24 10:29:51.596   521   543 W ActivityManager: setHasOverlayUi called on unknown pid: 7432
-12-24 10:29:51.626   521   599 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 10:39:29.774   519  1899 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 10:39:36.074   519  1897 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 10:39:40.863   519   539 W ActivityManager: setHasOverlayUi called on unknown pid: 6874
+12-24 10:39:48.479   519   539 W ActivityManager: setHasOverlayUi called on unknown pid: 7024
+12-24 10:40:02.686   519   908 E ActivityManager: Unable to freeze binder for 7231: -11
+12-24 10:40:02.784   519   539 W ActivityManager: setHasOverlayUi called on unknown pid: 7231
