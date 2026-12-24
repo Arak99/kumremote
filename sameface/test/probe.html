@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><script type=module>
+import * as ort from './ort/ort.webgpu.min.mjs';
+ort.env.wasm.wasmPaths=new URL('./ort/',location.href).href;
+const rnd=(n,lo,hi)=>{let s=7;const a=new Float32Array(n);for(let i=0;i<n;i++){s=(s*16807)%2147483647;a[i]=lo+(hi-lo)*(s/2147483647)}return a};
+// smooth deterministic image so results are meaningful
+const img=(c,h,w,lo,hi)=>{const a=new Float32Array(c*h*w);let i=0;for(let k=0;k<c;k++)for(let y=0;y<h;y++)for(let x=0;x<w;x++)a[i++]=lo+(hi-lo)*(.5+.25*Math.sin(x/17+k)+.25*Math.cos(y/23-k));return a};
+window.gpu=async()=>{const a=await navigator.gpu?.requestAdapter();return a?{info:{v:a.info?.vendor,a:a.info?.architecture,d:a.info?.description},f16:a.features.has('shader-f16'),buf:a.limits.maxStorageBufferBindingSize}:null};
+window.probe=async(file,feeds,ep)=>{
+  const out={ep};let t=performance.now();
+  try{
+    const s=await ort.InferenceSession.create('./models/'+file,{executionProviders:[ep],graphOptimizationLevel:'all'});
+    out.load=Math.round(performance.now()-t);
+    const f={};for(const [n,[kind,dims,lo,hi]] of Object.entries(feeds)){
+      let d; if(kind==='mask'){d=new Float32Array(dims[2]*dims[3]);for(let y=200;y<230;y++)for(let x=100;x<400;x++)d[y*dims[3]+x]=1}else d=img(dims[1],dims[2],dims[3],lo,hi);
+      f[n]=new ort.Tensor('float32',d,dims)}
+    if(f.mask){const m=f.mask.data,im=f.image.data;for(let i=0;i<m.length;i++)if(m[i])for(let c=0;c<3;c++)im[c*m.length+i]=0}
+    out.names=[s.inputNames,s.outputNames];
+    t=performance.now();let r=await s.run(f);const o=r[s.outputNames[0]];const d=await o.getData();out.run1=Math.round(performance.now()-t);
+    t=performance.now();r=await s.run(f);await r[s.outputNames[0]].getData();out.run2=Math.round(performance.now()-t);
+    out.dims=o.dims;let mn=1e9,mx=-1e9;for(const v of d){if(v<mn)mn=v;if(v>mx)mx=v}out.min=mn;out.max=mx;
+    const key=file;window.ref=window.ref||{};if(window.ref[key]){let m=0,s2=0;const q=window.ref[key];for(let i=0;i<d.length;i++){const e=Math.abs(d[i]-q[i]);if(e>m)m=e;s2+=e}out.maxdiff=m;out.meandiff=s2/d.length}else window.ref[key]=Float32Array.from(d);
+    await s.release();
+  }catch(e){out.err=String(e).slice(0,400)}
+  return out};
+window.ready=1;
+</script>
