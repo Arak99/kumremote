@@ -1,0 +1,27 @@
+# SameFace — ห้องทดลองหาค่ากันหน้าเปลี่ยน (guard.py) · ผลอยู่สาขา sameface-build
+name: sameface-lab
+on:
+  push:
+    branches: [sameface-dev]
+    paths: ["sameface/test/guard.py", ".github/workflows/sameface-lab.yml"]
+permissions:
+  contents: write
+concurrency: { group: sameface-lab, cancel-in-progress: true }
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - shell: bash
+        run: |
+          mkdir -p out w; cd w; bash ../sameface/test/get_models.sh models
+          curl -sSfL -o models/sface.onnx https://huggingface.co/opencv/face_recognition_sface/resolve/main/face_recognition_sface_2021dec.onnx
+          pip -q install onnxruntime "opencv-python-headless<5" numpy requests
+          python ../sameface/test/guard.py models ../out 2>&1 | tee ../out/log.txt
+      - if: always()
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}", JOB_STATUS: "${{ job.status }}" }
+        run: mkdir -p out; bash sameface/test/publish.sh lab out
