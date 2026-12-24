@@ -1,9 +1,12 @@
 --------- beginning of system
-12-24 08:59:50.966   523   691 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
-12-24 09:00:24.435   523   984 W ActivityManager: stopServiceToken startId 1471 is last, but have 1 remaining args
-12-24 09:02:48.079   523  2612 E ActivityManager: Unable to freeze binder for 5850: -11
-12-24 09:02:48.121   523   618 W ActivityManager: setHasOverlayUi called on unknown pid: 5850
-12-24 09:02:48.196   523  2904 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 09:03:01.529   523  2483 E ActivityManager: Unable to freeze binder for 6736: -11
-12-24 09:03:01.572   523   618 W ActivityManager: setHasOverlayUi called on unknown pid: 6736
-12-24 09:03:01.590   523  2483 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 09:08:23.919   522   615 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-24 09:13:08.511   522  2017 E ActivityManager: Unable to freeze binder for 5903: -11
+12-24 09:13:08.548   522   544 W ActivityManager: setHasOverlayUi called on unknown pid: 5903
+12-24 09:13:09.041   522  2347 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 09:13:17.630   522   553 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-24 09:13:17.631   522   553 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating battery stats
+12-24 09:13:17.631   522   553 W ActivityManager: Slow operation: 51ms so far, now at startProcess: building log message
+12-24 09:13:17.631   522   553 W ActivityManager: Slow operation: 51ms so far, now at startProcess: starting to update pids map
+12-24 09:13:17.631   522   553 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating pids map
+12-24 09:13:22.219   522  2343 E ActivityManager: Unable to freeze binder for 7043: -11
+12-24 09:13:22.330   522  2343 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
