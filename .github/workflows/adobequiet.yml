@@ -1,0 +1,25 @@
+# AdobeQuiet (12 Lab) — ทดสอบบน Windows จริงด้วย Adobe ปลอม แล้วเอาผลใส่ adobequiet/build
+name: adobequiet
+on:
+  push:
+    branches: [adobequiet-dev]
+    paths: ["adobequiet/src/**", "adobequiet/test/**", ".github/workflows/adobequiet.yml"]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: test
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File adobequiet\test\test.ps1
+      - name: commit result
+        if: always()
+        shell: bash
+        run: |
+          rm -rf adobequiet/build && mkdir -p adobequiet/build
+          cp out/*.txt out/*.log out/*.png adobequiet/build/ || true
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A adobequiet/build && git commit -m "adobequiet test result" && git push
