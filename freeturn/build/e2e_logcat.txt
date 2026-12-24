@@ -1,14 +1,7 @@
 --------- beginning of system
-12-24 09:37:29.667   523   594 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 09:37:35.950   523  2627 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 09:37:40.825   523   551 W ActivityManager: Slow operation: 95ms so far, now at startProcess: asking zygote to start proc
-12-24 09:37:40.831   523   551 W ActivityManager: Slow operation: 100ms so far, now at startProcess: returned from zygote!
-12-24 09:37:40.831   523   551 W ActivityManager: Slow operation: 101ms so far, now at startProcess: done updating battery stats
-12-24 09:37:40.831   523   551 W ActivityManager: Slow operation: 101ms so far, now at startProcess: building log message
-12-24 09:37:40.831   523   551 W ActivityManager: Slow operation: 101ms so far, now at startProcess: starting to update pids map
-12-24 09:37:40.855   523   551 W ActivityManager: Slow operation: 124ms so far, now at startProcess: done updating pids map
-12-24 09:37:40.983   523   543 W ActivityManager: setHasOverlayUi called on unknown pid: 6888
-12-24 09:37:48.086   523   543 W ActivityManager: setHasOverlayUi called on unknown pid: 7063
-12-24 09:38:01.668   523  1000 E ActivityManager: Unable to freeze binder for 7257: -11
-12-24 09:38:01.683   523  2634 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 09:38:01.717   523   543 W ActivityManager: setHasOverlayUi called on unknown pid: 7257
+12-24 09:47:12.739   518  2137 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 09:47:18.954   518   909 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 09:47:23.615   518   541 W ActivityManager: setHasOverlayUi called on unknown pid: 7064
+12-24 09:47:31.030   518   541 W ActivityManager: setHasOverlayUi called on unknown pid: 7339
+12-24 09:47:40.085   518  2217 W ActivityManager: stopServiceToken startId 30 is last, but have 4 remaining args
+12-24 09:47:44.529   518   533 E ActivityManager: Unable to freeze binder for 7502: -11
