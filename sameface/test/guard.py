@@ -11,11 +11,24 @@ def face(im):
 def gfp(a):
     y=g.run(None,{gi:(a[:,:,::-1].astype('f4')/127.5-1).transpose(2,0,1)[None]})[0][0];return np.clip((y.transpose(1,2,0)[:,:,::-1]+1)*127.5,0,255).astype('f4')
 lp=lambda a,s:cv2.GaussianBlur(a,(0,0),s); Y=lambda a:a@np.float32([.114,.587,.299])
-def guard(I,G,sg,t0,t1,close):   # ตรงไหนที่ AI เปลี่ยนความสว่าง "ในระดับที่รูปเดิมมองเห็นได้" มากเกินไป = ของที่เติมเอง → ใช้รูปเดิม
-    d=Y(G)-Y(I); d=d-lp(d,40); m=np.abs(lp(d,sg)); w=np.clip((m-t0)/(t1-t0),0,1)
-    if close: w=cv2.dilate(w,np.ones((close,close)))
-    w=lp(w.astype('f4'),3); return np.clip(1-w,0,1)
-res={};rows=[];rng=np.random.default_rng(2)
+EY=((193,240),(319,240))
+def bh(y,k=13): return cv2.morphologyEx(y.astype('f4'),cv2.MORPH_BLACKHAT,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k)))
+def score(img):   # เส้นบางสีเข้มต่อเนื่องที่สันจมูก (คานแว่น) + ใต้ตา (ขอบล่าง)
+    y=lp(Y(img),1.0); b=bh(y); br=np.median(b[222:264,240:272].max(0)); lo=[np.percentile(b[264:312,cx-32:cx+33].max(0),35) for cx,_ in EY]
+    return float(br),float(max(lo)),float(min(lo))
+def zone():
+    z=np.zeros((512,512),'f4')
+    for cx,cy in EY: cv2.ellipse(z,(cx,cy+10),(78,62),0,0,360,1,-1)
+    cv2.rectangle(z,(225,222),(287,268),1,-1); cv2.rectangle(z,(95,222),(150,268),1,-1); cv2.rectangle(z,(362,222),(417,268),1,-1)
+    z[:221]=0
+    for cx,cy in EY: cv2.ellipse(z,(cx,cy),(43,19),0,0,360,0,-1)
+    return z
+ZH=zone(); ZS=lp(ZH,5)
+def flat(I,k):   # เกลี่ยเงารอบตาให้เรียบ (คงตากับคิ้วไว้) ก่อนส่งให้ AI
+    m=np.ones((512,512),'f4')-ZH; m[:215]=0
+    for cx,cy in EY: cv2.ellipse(m,(cx,cy),(56,30),0,0,360,0,-1)
+    S=lp(I*m[...,None],22)/(lp(m,22)[...,None]+1e-3); return I+(S-I)*ZS[...,None]*k
+SC=[];res={};rows=[];rng=np.random.default_rng(2)
 for n in P:
   try:
     j=requests.get('https://en.wikipedia.org/w/api.php',params=dict(action='query',titles=n,prop='pageimages',piprop='thumbnail',pithumbsize=1000,format='json',redirects=1),headers=UA,timeout=30).json()
@@ -34,13 +47,19 @@ for n in P:
         if mode!='plain': b*=1-(.38 if mode=='socket' else .22)*lp(mk,9 if mode=='socket' else 3)[...,None]
         s=lp(cv2.resize(b,(size,size),interpolation=cv2.INTER_AREA),.8)+rng.normal(0,5,(size,size,3)); s=np.clip(s,0,255).astype('u1'); s=cv2.cvtColor(cv2.cvtColor(s,6),8)
         I=cv2.resize(s,(512,512),interpolation=cv2.INTER_CUBIC).astype('f4');G=gfp(I); dY=(Y(G)-Y(I))[...,None]
-        V={'orig':I,'t50':I+.5*dY,'t100':I+dY}; tile=[cv2.cvtColor(cv2.cvtColor(gt,6),8),I,V['t50'],V['t100']]
-        px=512/size
-        for nm,(k,a,c,cl) in {'g1':(.8,10,22,0),'g2':(.8,7,16,9),'g3':(1.3,6,14,9)}.items():
-            w=guard(I,G,max(2,k*px),a,c,cl)[...,None]; V[nm+'_50']=I+.5*w*dY; V[nm+'_100']=I+w*dY; tile+=[V[nm+'_100']] if nm!='g2' else [V[nm+'_50'],V[nm+'_100']]
-            res.setdefault(nm+'_keep',{}).setdefault((mode,size),[]).append(float(w[150:400,120:392].mean()))
+        V={'orig':I,'t50':I+.5*dY,'t100':I+dY}; sc=score(G); T1=[cv2.cvtColor(cv2.cvtColor(gt,6),8),I,G]; so=score(I); lab=[None,so,sc]
+        for nm,k in (('f10',1.),('f7',.7)):
+            I2=flat(I,k);G2=gfp(I2);d2=(Y(G2)-Y(I2))[...,None];V[nm+'_50']=I+.5*d2;V[nm+'_100']=I+d2;T1+=[I2,G2] if nm=='f10' else [G2];lab+=[None,score(G2)] if nm=='f10' else [score(G2)]
+        T1+=[V['t50'],V['f10_50'],V['f7_50']];lab+=[None]*3
+        SC.append((n,mode,size,[round(v,1) for v in so],[round(v,1) for v in sc],[round(v,1) for v in lab[4]],[round(v,1) for v in lab[5]]))
         for k,x in V.items(): res.setdefault(k,{}).setdefault((mode,size),[]).append(float(rec.match(F,feat(x),0)))
-        if size==90 or (size==56 and mode=='socket'): rows.append((mode,np.hstack([np.clip(t,0,255).astype('u1')[130:430,90:420] for t in tile])))
+        if size in (56,90):
+            R=[]
+            for t,l in zip(T1,lab):
+                t=np.clip(t,0,255).astype('u1')[130:430,90:420].copy()
+                if l: cv2.putText(t,'%d/%d/%d'%l,(4,292),0,1.0,(0,0,255),3)
+                R.append(t)
+            rows.append((mode,np.hstack(R)))
     print(n,flush=True)
   except Exception as e: print('ERR',n,repr(e)[:200])
 ks=sorted(next(iter(res.values())));print('%-9s'%'',*['%s%d'%(m[:4],s) for m,s in ks])
@@ -48,3 +67,5 @@ for k,v in res.items(): print('%-9s'%k,*['%8.3f'%np.mean(v[q]) for q in ks],' me
 for m in ('plain','socket','ring'):
     r=[x for q,x in rows if q==m]
     for i in range(0,len(r),8): cv2.imwrite(f'{O}/{m}_{i//8}.jpg',cv2.resize(np.vstack(r[i:i+8]),None,fx=.6,fy=.6,interpolation=cv2.INTER_AREA),[1,85])
+
+for r in SC: print(*r)
