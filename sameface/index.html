@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="th" data-ver="1.0">
+<html lang="th" data-ver="1.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SameFace v1.0 — ฟื้นฟูรูปเก่า</title>
+<title>SameFace v1.1 — ฟื้นฟูรูปเก่า</title>
 <meta name="description" content="ฟื้นฟูรูปเก่าให้ชัดขึ้น โดยหน้ายังเป็นคนเดิม ทำงานในเครื่องของคุณ รูปไม่ถูกส่งไปไหน">
 <meta name="theme-color" content="#DCE3E7">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,13 +12,13 @@
 <link rel="preload" href="fonts/plex-thai-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chonburi-thai.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{const s=JSON.parse(localStorage.getItem('sameface')||'{}'),d=document.documentElement;d.dataset.theme=s.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');if(s.lang)d.lang=s.lang;else if(!/^th/.test(navigator.language||'th'))d.lang='en'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="style_v1.0.css">
-<script type="module" src="app_v1.0.js"></script>
+<link rel="stylesheet" href="style_v1.1.css">
+<script type="module" src="app_v1.1.js"></script>
 </head>
 <body>
 <header class="top">
   <h1 class="brand"><span translate="no">SameFace</span></h1>
-  <button type="button" class="ver" id="verBtn" translate="no">v1.0</button>
+  <button type="button" class="ver" id="verBtn" translate="no">v1.1</button>
   <span class="grow"></span>
   <button type="button" class="tbtn" id="langBtn"></button>
   <button type="button" class="tbtn" id="themeBtn"></button>
@@ -52,6 +52,7 @@
   <aside class="panel">
     <button type="button" class="btn main" id="mainBtn"><span class="fill" id="fill"></span><span class="txt" id="mainTxt"></span></button>
     <div class="row2"><button type="button" class="btn second" id="b1"></button><button type="button" class="btn second" id="b2"></button></div>
+    <div class="size" role="radiogroup" id="size" aria-labelledby="sizeT"><span id="sizeT" data-t="size"></span></div>
     <p class="status" id="status" role="status" aria-live="polite"></p>
     <ol class="steps" id="steps"></ol>
     <details class="adv" id="adv">
@@ -60,8 +61,9 @@
         <h3 id="poT" data-t="pickOne"></h3>
         <div class="variants" id="variants" role="radiogroup" aria-labelledby="poT"></div>
         <p class="note" data-t="vnote"></p>
-        <label class="sl"><span class="slh"><b data-t="face"></b><output id="tOut"></output></span>
+        <label class="sl"><span class="slh"><b id="tLab"></b><output id="tOut"></output></span>
           <input type="range" id="tR" min="0" max="100" step="5"><span class="ends"><span data-t="same"></span><span data-t="sharp"></span></span></label>
+        <label class="chk gl"><input type="checkbox" id="glass"><span id="glLab"></span></label>
         <label class="sl"><span class="slh"><b data-t="mix"></b><output id="mOut"></output></span>
           <input type="range" id="mR" min="0" max="100" step="5"><span class="ends"><span data-t="mix0"></span><span data-t="mix100"></span></span></label>
         <label class="chk"><input type="checkbox" id="scr"><span data-t="scr"></span></label>
