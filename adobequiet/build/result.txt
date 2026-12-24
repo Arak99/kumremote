@@ -27,7 +27,7 @@ PASS installing: nothing closed
 == open wrapper
 PASS CC open, waiter alive
 PASS nothing closed while window is open
-FAIL fake CC hides in background like the real one
+PASS fake CC hides in background like the real one
 PASS window closed: everything really closed, waiter gone
 == undo
 PASS undo exit 0 (got 0)
@@ -39,4 +39,4 @@ PASS shortcuts removed
 == real double-click of the .bat + screenshots
 PASS bat opens the question box
 PASS result box shown
-TOTAL: 34 pass, 1 fail
+TOTAL: 35 pass, 0 fail
