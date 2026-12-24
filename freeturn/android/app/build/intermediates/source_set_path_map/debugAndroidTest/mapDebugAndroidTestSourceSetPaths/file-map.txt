@@ -1,5 +1,0 @@
-com.arak.freeturn.test.app-tracing-1.1.0-0 /home/runner/.gradle/caches/8.9/transforms/0ea83ab85ecf399c502704a49ab31448/transformed/tracing-1.1.0/res
-com.arak.freeturn.test.app-androidTest-1 /home/runner/work/kumremote/kumremote/freeturn/android/app/build/generated/res/resValues/androidTest/debug
-com.arak.freeturn.test.app-mergeDebugAndroidTestResources-2 /home/runner/work/kumremote/kumremote/freeturn/android/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
-com.arak.freeturn.test.app-mergeDebugAndroidTestResources-3 /home/runner/work/kumremote/kumremote/freeturn/android/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
-com.arak.freeturn.test.app-debugAndroidTest-4 /home/runner/work/kumremote/kumremote/freeturn/android/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources

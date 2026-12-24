@@ -1,8 +1,0 @@
-com.arak.freeturn:style/App = 0x7f040000
-com.arak.freeturn:drawable/ic_open = 0x7f020004
-com.arak.freeturn:mipmap/ic_launcher = 0x7f030000
-com.arak.freeturn:drawable/ic_fit = 0x7f020002
-com.arak.freeturn:drawable/ic_info = 0x7f020003
-com.arak.freeturn:drawable/ic_fg = 0x7f020001
-com.arak.freeturn:drawable/ic_bg = 0x7f020000
-com.arak.freeturn:color/canvas = 0x7f010000

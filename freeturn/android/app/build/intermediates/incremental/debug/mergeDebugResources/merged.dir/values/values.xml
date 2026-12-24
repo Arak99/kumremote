@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="canvas">#D6D8DD</color>
-    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/canvas</item>
-        <item name="android:colorAccent">#3B5BDB</item>
-    </style>
-</resources>
