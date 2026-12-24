@@ -27,5 +27,10 @@ Ok (-not (Test-Path "$env:LOCALAPPDATA\AdobeQuiet") -and (Test-Path "$env:LOCALA
 Ok (-not (Test-Path "$dir\logs\AdobeQuiet.log") -and (Get-Content "$dir\logs\BackgroundOff.log" -Raw -Encoding UTF8) -match 'AccExtIco1') 'log moved, old lines kept'
 Ok (-not (Get-ChildItem $dir -Recurse | Where-Object Name -match 'AdobeQuiet')) 'no old name left in the folder'
 Ok ((Get-Service AdobeARMservice).StartType -eq 'Disabled') 'Acrobat Update Service off'
+[void](Disable-ScheduledTask 'BackgroundOff Auto'); $exe = "$env:LOCALAPPDATA\BackgroundOff\BackgroundOffAuto-1.8.exe"
+function Tick { $p = Start-Process $exe "`"$dir\logs\BackgroundOff.log`"" -PassThru; [void]$p.WaitForExit(60000) }
+foreach ($x in 'C:\Program Files\Adobe\Adobe Photoshop 2027\Photoshop.exe','C:\Program Files\Common Files\Adobe\CCH\Creative Cloud Helper.exe','C:\Program Files\Adobe\Adobe Creative Cloud\ACC\Creative Cloud.exe') { [void](New-Item -ItemType Directory -Force (Split-Path $x)); Copy-Item out\h.exe $x; Start-Process $x }; Start-Sleep 1
+Tick; Tick; Tick; Ok ((Get-Process 'Creative Cloud Helper' -EA 0) -and (Get-Process Photoshop -EA 0) -and -not (Get-Process 'Creative Cloud' -EA 0)) 'Photoshop open: its helper is left alone, Creative Cloud itself closed'
+Get-Process Photoshop | Stop-Process -Force; Start-Sleep 1; Tick; Tick; Tick; Ok (-not (Get-Process 'Creative Cloud Helper' -EA 0)) 'Photoshop closed: helper closes by itself'
 $r = Run 'BackgroundOff.ps1' Undo; Ok ($r -eq 0 -and -not (Blk) -and (Get-Service AdobeARMservice).StartType -eq 'Automatic' -and -not (Get-ScheduledTask 'BackgroundOff Auto' -EA 0)) "undo restores everything, including what v1.6 changed (exit $r)"
 Copy-Item "$dir\logs\BackgroundOff.log" out\quick.log; Add-Content $log 'DONE'

@@ -21,8 +21,8 @@ static class Auto {
   class G { public string Name; public Func<P, bool> Mine; public Func<P, bool> Main; public bool Ask; }
   class S { public int Streak, Back; public string Last = "none"; public DateTime Seen = DateTime.MinValue, Pause = DateTime.MinValue; }
 
-  static readonly string[] CcUi = { "Creative Cloud", "Creative Cloud Helper", "CreativeCloudHelper", "Creative Cloud UI Helper" };
-  static readonly string[] CcHelp = { "CoreSync", "Adobe Desktop Service", "AdobeDesktopService", "CCXProcess", "CCLibrary", "AdobeIPCBroker", "Adobe CEF Helper", "AdobeCEFHelper", "AdobeNotificationClient" };
+  static readonly string[] CcUi = { "Creative Cloud", "Creative Cloud UI Helper" };
+  static readonly string[] CcHelp = { "Creative Cloud Helper", "CreativeCloudHelper", "CoreSync", "Adobe Desktop Service", "AdobeDesktopService", "CCXProcess", "CCLibrary", "AdobeIPCBroker", "Adobe CEF Helper", "AdobeCEFHelper", "AdobeNotificationClient" };
   static readonly string[] Inst = { "Adobe Installer", "AdobeInstaller", "HDHelper", "Adobe Update Helper" };
   static readonly string[] AcroMain = { "Acrobat", "AcroRd32", "acrodist" };
   static readonly string[] AcroHelp = { "acrotray", "AdobeCollabSync", "AcrobatNotificationClient", "FullTrustNotifier", "AcroCEF", "RdrCEF" };
