@@ -1,6 +1,6 @@
 == setup
 PASS setup exit 0 (got 0)
-PASS setup closes nothing: Photoshop, CoreSync and helpers all still running
+PASS setup with Photoshop + Creative Cloud open closes nothing
 PASS CoreSync file permissions untouched
 PASS other node untouched
 PASS Adobe genuine service untouched
@@ -16,7 +16,9 @@ PASS CCX task disabled
 PASS Acrobat update task untouched
 PASS explorer restarted
 PASS open folder came back (C:\Windows\Web)
-PASS shortcuts: Creative Cloud (ปิดแล้วปิดจริง) v1.4.lnk | ปิดตัวที่ค้างเบื้องหลัง (Adobe + ACDSee) v1.4.lnk
+PASS old extra desktop buttons removed
+PASS auto task registered: every 2 min, not admin
+PASS our checker is not left running
 PASS Acrobat startup off (2)
 PASS ACDSee startup off (registry + Startup folder)
 PASS other Startup shortcut untouched
@@ -32,7 +34,7 @@ PASS setup itself closes leftovers
 PASS folders not restarted when already set up (Arak PC case)
 == setup twice keeps original backup
 PASS second setup exit 0
-PASS no duplicate shortcuts
+PASS one task, one checker file
 == close
 PASS Photoshop open: CoreSync, helper and Photoshop all kept
 PASS Photoshop closed: all closed
@@ -56,12 +58,18 @@ PASS lightroom (window): stays open, its helper and CoreSync kept
 PASS lightroom (no window): stays open, its helper and CoreSync kept
 PASS Acrobat (window): stays open, its helper and CoreSync kept
 PASS setup with all 9 programs open: none closed
-== open wrapper
-PASS CC open, waiter alive
-PASS nothing closed while window is open
-PASS fake CC hides in background like the real one
-PASS window closed: everything really closed, waiter gone
-PASS CC window closed while Photoshop open: only Creative Cloud closed
+== two sightings, downloads, respawn
+PASS Creative Cloud window open: 3 checks, nothing closed
+PASS window closed: 1st check only notes it
+PASS window closed: closed by itself on the next checks
+PASS still downloading after window closed: not closed
+PASS Photoshop open: Creative Cloud itself closes, helpers stay
+PASS after Photoshop is closed: helpers close by themselves
+PASS something keeps coming back: stops fighting it
+== really automatic: nobody presses anything
+PASS 2.5 min with windows open: Windows ran the checker, nothing closed
+PASS all leftovers of all 3 programs closed by themselves in 140 seconds
+PASS checker not left in background
 == undo
 PASS undo exit 0 (got 0)
 PASS HKCU startup restored
@@ -71,9 +79,10 @@ PASS task restored
 PASS Acrobat + ACDSee restored
 PASS CoreSync can start again after undo
 PASS shortcuts removed
+PASS auto task and checker removed
 == real double-click of the .bat + screenshots
 PASS bat opens the question box
 PASS Yes button pressed
 PASS result box shown after the real click
 PASS Photoshop still open at the end
-TOTAL: 70 pass, 0 fail
+TOTAL: 78 pass, 0 fail
