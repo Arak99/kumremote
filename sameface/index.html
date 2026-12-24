@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="th" data-ver="1.0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SameFace v1.0 — ฟื้นฟูรูปเก่า</title>
+<meta name="description" content="ฟื้นฟูรูปเก่าให้ชัดขึ้น โดยหน้ายังเป็นคนเดิม ทำงานในเครื่องของคุณ รูปไม่ถูกส่งไปไหน">
+<meta name="theme-color" content="#DCE3E7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/plex-thai-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/chonburi-thai.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{const s=JSON.parse(localStorage.getItem('sameface')||'{}'),d=document.documentElement;d.dataset.theme=s.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');if(s.lang)d.lang=s.lang;else if(!/^th/.test(navigator.language||'th'))d.lang='en'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="stylesheet" href="style_v1.0.css">
+<script type="module" src="app_v1.0.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1 class="brand"><span translate="no">SameFace</span></h1>
+  <button type="button" class="ver" id="verBtn" translate="no">v1.0</button>
+  <span class="grow"></span>
+  <button type="button" class="tbtn" id="langBtn"></button>
+  <button type="button" class="tbtn" id="themeBtn"></button>
+</header>
+
+<main class="desk">
+  <section class="left" aria-labelledby="stageT">
+    <h2 class="sr" id="stageT" data-t="stage"></h2>
+    <div class="stage" id="stage">
+      <div class="mount" id="mount">
+        <i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>
+        <div class="pic" id="pic" hidden>
+          <div class="zoom" id="zoom"><canvas id="after"></canvas><canvas id="before"></canvas></div>
+          <div class="bar" id="bar" hidden><button type="button" class="knob" id="knob" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></button></div>
+        </div>
+        <div class="empty" id="empty">
+          <p class="big" data-t="emptyBig"></p>
+          <p data-t="emptySub"></p>
+          <button type="button" class="btn second" id="pickBtn" data-t="pick"></button>
+          <p class="hint" id="hint"></p>
+        </div>
+      </div>
+    </div>
+    <div class="under" id="under">
+      <span class="lab" id="labB"></span>
+      <div class="views" id="views" role="group"></div>
+      <span class="lab r" id="labA"></span>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <button type="button" class="btn main" id="mainBtn"><span class="fill" id="fill"></span><span class="txt" id="mainTxt"></span></button>
+    <div class="row2"><button type="button" class="btn second" id="b1"></button><button type="button" class="btn second" id="b2"></button></div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <ol class="steps" id="steps"></ol>
+    <details class="adv" id="adv">
+      <summary data-t="adv"></summary>
+      <div class="advin">
+        <h3 id="poT" data-t="pickOne"></h3>
+        <div class="variants" id="variants" role="radiogroup" aria-labelledby="poT"></div>
+        <p class="note" data-t="vnote"></p>
+        <label class="sl"><span class="slh"><b data-t="face"></b><output id="tOut"></output></span>
+          <input type="range" id="tR" min="0" max="100" step="5"><span class="ends"><span data-t="same"></span><span data-t="sharp"></span></span></label>
+        <label class="sl"><span class="slh"><b data-t="mix"></b><output id="mOut"></output></span>
+          <input type="range" id="mR" min="0" max="100" step="5"><span class="ends"><span data-t="mix0"></span><span data-t="mix100"></span></span></label>
+        <label class="chk"><input type="checkbox" id="scr"><span data-t="scr"></span></label>
+        <div class="again"><button type="button" class="btn second" id="againBtn" data-t="again"></button><button type="button" class="link" id="resetBtn" data-t="reset"></button></div>
+      </div>
+    </details>
+    <p class="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span data-t="priv"></span></p>
+    <p class="gpu" id="gpu"></p>
+    <p class="links"><button type="button" class="link" id="aboutBtn" data-t="about"></button></p>
+  </aside>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT" data-t="about"></h2>
+  <div class="dbody">
+    <p id="verLine"></p>
+    <p class="drow"><button type="button" class="btn second" id="updBtn"></button><span id="updMsg" role="status"></span></p>
+    <h3 data-t="howT"></h3><ol id="how"></ol>
+    <h3 data-t="storeT"></h3><p id="storeTxt"></p><p class="drow"><button type="button" class="btn second" id="wipeBtn" data-t="wipe"></button><span id="wipeMsg" role="status"></span></p>
+    <h3 data-t="histT"></h3><div id="hist"></div>
+    <h3 data-t="credT"></h3><p id="cred"></p>
+  </div>
+  <form method="dialog"><button class="btn main small" data-t="close"></button></form>
+</dialog>
+<div class="toast" id="upd" hidden><span id="updTxt"></span><button type="button" class="btn second" id="updGo"></button></div>
+<input type="file" id="file" accept="image/*" hidden>
+</body>
+</html>

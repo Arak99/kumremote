@@ -88,24 +88,18 @@ export function blur(src, w, h, sigma) {
   return a;
 }
 
-// ---------- หน้า: เก็บ "ความต่าง" ระหว่างหน้าที่ AI ซ่อมกับหน้าเดิม แยกเป็น 2 ส่วน ----------
-//   ละเอียด (ขนตา ขอบปาก ผิว) = ทำให้ชัด · โครง (รูปหน้า เงา) = ส่วนที่ทำให้หน้าเปลี่ยนเป็นคนอื่น
-//   ใช้เฉพาะความสว่าง สีผิวมาจากรูปเดิมเสมอ
+// ---------- หน้า: เก็บ "ความต่าง" ระหว่างหน้าที่ AI ซ่อมกับหน้าเดิม ----------
+//   ใช้เฉพาะความสว่าง สีผิวมาจากรูปเดิมเสมอ · แถบ "เหมือนเดิม ↔ ชัด" = ใส่ความต่างนี้กี่ %
+//   ผลวัดกับรูปหน้าจริง 16 คน (test/identity.py): ใส่เต็ม 100% ชัดสุดแต่เหมือนน้อยสุด · 50% ชัดขึ้นมากและยังเหมือนใกล้รูปเดิม → ใช้เป็นค่าเริ่มต้น
+export const DEFAULT_T = 50;
 export function faceDiff(o, g, S) {
-  const n = S * S, d = new Float32Array(n);
-  for (let i = 0, j = 0; i < n; i++, j += 4) d[i] = 0.299 * (g[j] - o[j]) + 0.587 * (g[j + 1] - o[j + 1]) + 0.114 * (g[j + 2] - o[j + 2]);
-  const l = blur(d, S, S, 8 * S / 512), low = new Int16Array(n), high = new Int16Array(n);
-  for (let i = 0; i < n; i++) { low[i] = Math.round(l[i] * 64); high[i] = Math.round((d[i] - l[i]) * 64); }
-  return { low, high };
+  const n = S * S, d = new Int16Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) d[i] = Math.round((0.299 * (g[j] - o[j]) + 0.587 * (g[j + 1] - o[j + 1]) + 0.114 * (g[j + 2] - o[j + 2])) * 64);
+  return d;
 }
-// แถบ 0 = เหมือนเดิม … 100 = ชัด → [น้ำหนักส่วนละเอียด, น้ำหนักโครง]
-export const strength = (t) => [Math.min(1, t / 50), Math.max(0, (t - 50) / 50)];
-export function mixFace(o, low, high, feather, t, out) {
-  const [kh, kl] = strength(t), a = kh / 64, b = kl / 64;
-  for (let i = 0, j = 0; i < low.length; i++, j += 4) {
-    const v = high[i] * a + low[i] * b;
-    out[j] = o[j] + v; out[j + 1] = o[j + 1] + v; out[j + 2] = o[j + 2] + v; out[j + 3] = feather[i];
-  }
+export function mixFace(o, d, feather, t, out) {
+  const k = t / 6400;
+  for (let i = 0, j = 0; i < d.length; i++, j += 4) { const v = d[i] * k; out[j] = o[j] + v; out[j + 1] = o[j + 1] + v; out[j + 2] = o[j + 2] + v; out[j + 3] = feather[i]; }
   return out;
 }
 export function featherMask(S) {   // กลืนขอบหน้าเข้ากับรูป

@@ -1,0 +1,38 @@
+# SameFace (เว็บฟื้นฟูรูปเก่า) — ฟื้นฟูรูปจริงด้วยโมเดลจริงใน Chrome · ผลอยู่สาขา sameface-build
+name: sameface-real
+on:
+  push:
+    branches: [sameface-dev]
+    paths: ["sameface/**", ".github/workflows/sameface-real.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: sameface-real, cancel-in-progress: true }
+jobs:
+  real:
+    strategy:
+      fail-fast: false
+      matrix: { include: [ { os: ubuntu-latest, ep: cpu }, { os: ubuntu-latest, ep: gpu }, { os: macos-15, ep: gpu } ] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: run
+        shell: bash
+        run: |
+          mkdir -p out w/photos; cd w; exec > >(tee ../out/run.txt) 2>&1
+          B=https://raw.githubusercontent.com/microsoft/Bringing-Old-Photos-Back-to-Life/master/test_images
+          curl -sSfL -o photos/b.png $B/old_w_scratch/b.png; curl -sSfL -o photos/d.png $B/old_w_scratch/d.png
+          if [ "${{ matrix.ep }}" = cpu ] || [ "$RUNNER_OS" = macOS ]; then
+            curl -sSfL -o photos/a.png $B/old_w_scratch/a.png; curl -sSfL -o photos/c.png $B/old_w_scratch/c.png
+            curl -sSfL -A 'SameFaceTest/1.0 (https://github.com/Arak99/kumremote)' -o photos/g.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/Mercury_Seven_(1960).jpg?width=960" || curl -sSfL -A 'SameFaceTest/1.0 (https://github.com/Arak99/kumremote)' -o photos/g.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/Original_7_Astronauts_in_Spacesuits_-_GPN-2000-001293.jpg?width=960" || true
+          fi
+          ls -la photos; npm init -y >/dev/null; npm i playwright >/dev/null; npx playwright install chrome 2>&1 | tail -1 || true
+          cp ../sameface/test/{real.mjs,serve.mjs} .
+          node serve.mjs ../sameface 8123 coi & sleep 1
+          [ "$RUNNER_OS" = Linux ] && export CHROME_FLAGS="--use-webgpu-adapter=swiftshader --enable-features=Vulkan"
+          node real.mjs http://localhost:8123/ photos ../out ${{ matrix.ep }}
+      - if: always()
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}", JOB_STATUS: "${{ job.status }}" }
+        run: mkdir -p out; bash sameface/test/publish.sh real-${{ matrix.os }}-${{ matrix.ep }} out
