@@ -1,6 +1,6 @@
-﻿// AdobeQuiet - ตัวเช็กอัตโนมัติ (Task Scheduler เรียกทุก 2 นาที เช็กเสร็จแล้วจบ ไม่ค้างเบื้องหลัง)
+﻿// QuietApps - ตัวเช็กอัตโนมัติ (Task Scheduler เรียกทุก 2 นาที เช็กเสร็จแล้วจบ ไม่ค้างเบื้องหลัง)
 // ปิดเฉพาะตัวที่ "ค้าง": ไม่มีหน้าต่างเปิดอยู่ + ไม่ได้กำลังทำงาน + เจอแบบนี้ 2 รอบติดกัน
-// ใช้: AdobeQuietAuto.exe <ไฟล์บันทึก> [now]   (now = ปิดเลยไม่รอรอบสอง, exit code = จำนวนที่ปิด)
+// ใช้: QuietAppsAuto.exe <ไฟล์บันทึก> [now]   (now = ปิดเลยไม่รอรอบสอง, exit code = จำนวนที่ปิด)
 using System; using System.Collections.Generic; using System.Diagnostics; using System.Globalization; using System.IO;
 using System.Linq; using System.Runtime.InteropServices; using System.Text; using System.Text.RegularExpressions; using System.Threading;
 
@@ -96,7 +96,7 @@ static class Auto {
   [STAThread] static int Main(string[] args) {
     Dir = Path.GetDirectoryName(typeof(Auto).Assembly.Location); LogPath = args.Length > 0 ? args[0] : Path.Combine(Dir, "auto.log");
     bool now = args.Contains("now"), made; int closed = 0;
-    using (var mx = new Mutex(true, "Local\\AdobeQuietAuto", out made)) {
+    using (var mx = new Mutex(true, "Local\\QuietAppsAuto", out made)) {
       if (!made && !(now && mx.WaitOne(15000))) return 0;
       try { closed = Work(now); } catch (Exception e) { Log("ผิดพลาด: " + e.Message); return 0; } finally { mx.ReleaseMutex(); }
     }
