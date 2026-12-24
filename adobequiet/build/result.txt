@@ -16,7 +16,20 @@ PASS CCX task disabled
 PASS Acrobat update task untouched
 PASS explorer restarted
 PASS open folder came back (C:\Windows\Web)
-PASS shortcuts: Creative Cloud (ปิดแล้วปิดจริง) v1.3.lnk | ปิด Adobe ที่ค้างเบื้องหลัง v1.3.lnk
+PASS shortcuts: Creative Cloud (ปิดแล้วปิดจริง) v1.4.lnk | ปิดตัวที่ค้างเบื้องหลัง (Adobe + ACDSee) v1.4.lnk
+PASS Acrobat startup off (2)
+PASS ACDSee startup off (registry + Startup folder)
+PASS other Startup shortcut untouched
+PASS ACDSee task disabled
+== Acrobat and ACDSee
+PASS both open with windows: nothing closed
+PASS fake Acrobat lingers after its window is closed
+PASS Acrobat leftovers closed, open ACDSee kept
+PASS ACDSee leftovers closed, open Acrobat kept
+PASS no window but working (printing/converting): not closed
+PASS both programs still open normally afterwards
+PASS setup itself closes leftovers
+PASS folders not restarted when already set up (Arak PC case)
 == setup twice keeps original backup
 PASS second setup exit 0
 PASS no duplicate shortcuts
@@ -42,7 +55,6 @@ PASS Bridge (no window): stays open, its helper and CoreSync kept
 PASS lightroom (window): stays open, its helper and CoreSync kept
 PASS lightroom (no window): stays open, its helper and CoreSync kept
 PASS Acrobat (window): stays open, its helper and CoreSync kept
-PASS Acrobat (no window): stays open, its helper and CoreSync kept
 PASS setup with all 9 programs open: none closed
 == open wrapper
 PASS CC open, waiter alive
@@ -56,6 +68,7 @@ PASS HKCU startup restored
 PASS HKLM32 original value restored
 PASS explorer parts restored
 PASS task restored
+PASS Acrobat + ACDSee restored
 PASS CoreSync can start again after undo
 PASS shortcuts removed
 == real double-click of the .bat + screenshots
@@ -63,4 +76,4 @@ PASS bat opens the question box
 PASS Yes button pressed
 PASS result box shown after the real click
 PASS Photoshop still open at the end
-TOTAL: 58 pass, 0 fail
+TOTAL: 70 pass, 0 fail
