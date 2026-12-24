@@ -1,0 +1,44 @@
+[0;93m2026-12-24 09:40:28.353103738 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+Akihiko Hoshide (1657, 1280, 3) eye px 227
+Soichi Noguchi (1428, 1280, 3) eye px 204
+Koichi Wakata (1785, 1280, 3) eye px 218
+Naoko Yamazaki (1707, 1280, 3) eye px 111
+Kimiya Yui (1920, 1280, 3) eye px 169
+Norishige Kanai (1508, 1280, 3) eye px 148
+Eileen Collins (1600, 1280, 3) eye px 109
+Jessica Watkins (1792, 1280, 3) eye px 165
+Victor J. Glover (1706, 1280, 3) eye px 223
+Sunita Williams (1707, 1280, 3) eye px 119
+Kalpana Chawla (1600, 1280, 3) eye px 136
+Ellen Ochoa (1601, 1280, 3) eye px 97
+Edward Lu (1600, 1280, 3) eye px 117
+Leroy Chiao (1601, 1280, 3) eye px 153
+Christina Koch (1707, 1280, 3) eye px 206
+Daniel M. Tani (1298, 1280, 3) eye px 85
+
+cosine↑             48      72     112     176    mean  worst
+mix20            0.613   0.776   0.916   0.923   0.807  0.500
+original         0.626   0.764   0.908   0.917   0.804  0.499
+mix35            0.598   0.770   0.914   0.925   0.802  0.495
+freq s32 k50     0.592   0.762   0.908   0.924   0.796  0.488
+freq s16 k50     0.590   0.763   0.909   0.924   0.796  0.482
+emix35           0.593   0.760   0.907   0.925   0.796  0.487
+mix50            0.591   0.762   0.908   0.924   0.796  0.490
+emix50           0.597   0.758   0.904   0.923   0.796  0.504
+freq s8 k50      0.577   0.765   0.910   0.924   0.794  0.457
+freq s4 k50      0.569   0.764   0.913   0.925   0.793  0.451
+emix65           0.593   0.751   0.896   0.920   0.790  0.496
+emix20           0.574   0.755   0.905   0.924   0.790  0.456
+mix65            0.584   0.752   0.899   0.920   0.789  0.489
+freq s4 k75      0.557   0.757   0.906   0.923   0.786  0.448
+freq s8 k75      0.567   0.753   0.898   0.920   0.785  0.452
+freq s32 k75     0.579   0.747   0.893   0.918   0.784  0.491
+freq s16 k75     0.576   0.748   0.895   0.918   0.784  0.482
+emix80           0.582   0.742   0.886   0.914   0.781  0.491
+mix80            0.574   0.742   0.888   0.915   0.780  0.490
+freq s4 k100     0.552   0.750   0.897   0.918   0.779  0.438
+freq s8 k100     0.556   0.738   0.883   0.912   0.772  0.446
+freq s16 k100    0.561   0.729   0.875   0.908   0.768  0.476
+freq s32 k100    0.562   0.727   0.872   0.908   0.767  0.482
+esr              0.526   0.727   0.893   0.920   0.766  0.404
+gfpgan100        0.559   0.726   0.870   0.906   0.765  0.474

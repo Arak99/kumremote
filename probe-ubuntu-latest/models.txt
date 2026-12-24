@@ -1,0 +1,8 @@
+OK gfpgan.onnx 170305678
+OK esr_general.onnx 4866422
+OK esr_dn50.onnx 4866422
+OK esr_plus.onnx 33724311
+OK yunet.onnx 232589
+OK scratch.onnx 75378775
+OK lama.onnx 106291403
+OK lama_web256.onnx 205073300

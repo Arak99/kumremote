@@ -1,0 +1,1 @@
+{"gfpgan.onnx": ["input"], "scratch.onnx": ["input"], "esr_dn50.onnx": ["input"], "lama_web256.onnx": ["image", "mask"], "lama.onnx": ["image", "mask"], "yunet.onnx": ["input"], "esr_plus.onnx": ["input"], "esr_general.onnx": ["input"]}
