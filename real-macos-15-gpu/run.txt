@@ -1,33 +1,24 @@
 curl: (56) The requested URL returned error: 404
 total 2888
-drwxr-xr-x  7 runner  staff     224 Dec 24 10:31 .
-drwxr-xr-x  3 runner  staff      96 Dec 24 10:31 ..
--rw-r--r--  1 runner  staff  627502 Dec 24 10:31 a.png
--rw-r--r--  1 runner  staff  132096 Dec 24 10:31 b.png
--rw-r--r--  1 runner  staff  173441 Dec 24 10:31 c.png
--rw-r--r--  1 runner  staff  216622 Dec 24 10:31 d.png
--rw-r--r--  1 runner  staff  316072 Dec 24 10:31 g.jpg
+drwxr-xr-x  7 runner  staff     224 Dec 24 10:57 .
+drwxr-xr-x  3 runner  staff      96 Dec 24 10:57 ..
+-rw-r--r--  1 runner  staff  627502 Dec 24 10:57 a.png
+-rw-r--r--  1 runner  staff  132096 Dec 24 10:57 b.png
+-rw-r--r--  1 runner  staff  173441 Dec 24 10:57 c.png
+-rw-r--r--  1 runner  staff  216622 Dec 24 10:57 d.png
+-rw-r--r--  1 runner  staff  316072 Dec 24 10:57 g.jpg
 FFmpeg (playwright ffmpeg v1013) downloaded to /Users/runner/Library/Caches/ms-playwright/ffmpeg-1013
 up 8123
 up 8124
-ESR esr_dn50.onnx wasm {"load":764,"meta":[["batch",3,"height","width"],["batch",3,"height","width"]],"r":[3615,3084,2563,3167],"d":[1,3,1024,1024],"mean":0.4899196058883106}
-ESR esr_dn50.onnx nhwc {"load":290,"meta":[["batch",3,"height","width"],["batch",3,"height","width"]],"r":[],"err":"Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/framework/op_kernel.cc:87 virtual OrtValue *onnxruntime::OpKernelContext::OutputMLValue(int, const TensorShape &) [ONNXRuntimeError] : 1 : FAIL : Shape mismatch attempting to re-use buffer. "}
-ESR esr_dn50.onnx nchw {"load":525,"meta":[["batch",3,"height","width"],["batch",3,"height","width"]],"r":[739,485,479,477],"d":[1,3,1024,1024],"mean":0.4899196057940749}
-ESR esr_dn50.onnx nopattern {"load":46,"meta":[["batch",3,"height","width"],["batch",3,"height","width"]],"r":[],"err":"Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/framework/op_kernel.cc:87 virtual OrtValue *onnxruntime::OpKernelContext::OutputMLValue(int, const TensorShape &) [ONNXRuntimeError] : 1 : FAIL : Shape mismatch attempting to re-use buffer. "}
-ESR esr_dn50.onnx basic {"load":82,"meta":[["batch",3,"height","width"],["batch",3,"height","width"]],"r":[],"err":"Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/framework/op_kernel.cc:87 virtual OrtValue *onnxruntime::OpKernelContext::OutputMLValue(int, const TensorShape &) [ONNXRuntimeError] : 1 : FAIL : Shape mismatch attempting to re-use buffer. "}
-ESR esr_plus.onnx nhwc {"load":1678,"meta":[["batch",3,"height","width"],["batch",3,"height","width"]],"r":[],"err":"Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/framework/op_kernel.cc:87 virtual OrtValue *onnxruntime::OpKernelContext::OutputMLValue(int, const TensorShape &) [ONNXRuntimeError] : 1 : FAIL : Shape mismatch attempting to re-use buffer. "}
-ESR esr_plus.onnx nchw {"load":1352,"meta":[["batch",3,"height","width"],["batch",3,"height","width"]],"r":[11914,7149,7098,7042],"d":[1,3,1024,1024],"mean":0.47476771045507604}
-ESR esr_plus.onnx nopattern {"load":1499,"meta":[["batch",3,"height","width"],["batch",3,"height","width"]],"r":[],"err":"Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/framework/op_kernel.cc:87 virtual OrtValue *onnxruntime::OpKernelContext::OutputMLValue(int, const TensorShape &) [ONNXRuntimeError] : 1 : FAIL : Shape mismatch attempting to re-use buffer. "}
-ESR esr_plus.onnx basic {"load":1630,"meta":[["batch",3,"height","width"],["batch",3,"height","width"]],"r":[],"err":"Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/framework/op_kernel.cc:87 virtual OrtValue *onnxruntime::OpKernelContext::OutputMLValue(int, const TensorShape &) [ONNXRuntimeError] : 1 : FAIL : Shape mismatch attempting to re-use buffer. "}
-chrome 159.0.8154.113 coi=true gpu={"v":"apple","a":"","fb":false}
-  [info] SameFace {"times":{"faces":2358,"find":8009,"clean":30315,"sharp":6397,"face":17488,"total":64568},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":204,"eye":[68]}
-a: 66s {"times":{"faces":2358,"find":8009,"clean":30315,"sharp":6397,"face":17488,"total":64568},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":204,"eye":[68]} | เสร็จแล้ว ได้รูปขนาด 1984 × 2496 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 204 จุด / ลบแล้ว / ได้ขนาด 1984 × 2496 / ซ่อมแล้ว 1 หน้า
-  [info] SameFace {"times":{"faces":204,"find":3776,"clean":2834,"sharp":1503,"face":1461,"total":9778},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":25,"eye":[36]}
-b: 10s {"times":{"faces":204,"find":3776,"clean":2834,"sharp":1503,"face":1461,"total":9778},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":25,"eye":[36]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 25 จุด / ลบแล้ว / ได้ขนาด 1024 × 1024 / ซ่อมแล้ว 1 หน้า
-  [info] SameFace {"times":{"faces":131,"find":3225,"clean":2767,"sharp":2165,"face":1012,"total":9301},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":8,"eye":[32]}
-c: 10s {"times":{"faces":131,"find":3225,"clean":2767,"sharp":2165,"face":1012,"total":9301},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":8,"eye":[32]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1344 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 8 จุด / ลบแล้ว / ได้ขนาด 1024 × 1344 / ซ่อมแล้ว 1 หน้า
-  [info] SameFace {"times":{"faces":109,"find":2233,"clean":3382,"sharp":2833,"face":6598,"total":15155},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":2,"spots":58,"eye":[36,35]}
-d: 16s {"times":{"faces":109,"find":2233,"clean":3382,"sharp":2833,"face":6598,"total":15155},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":2,"spots":58,"eye":[36,35]} | เสร็จแล้ว ได้รูปขนาด 1600 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 58 จุด / ลบแล้ว / ได้ขนาด 1600 × 1024 / ซ่อมแล้ว 2 หน้า
-  [info] SameFace {"times":{"faces":844,"find":11165,"clean":16367,"sharp":17513,"face":7477,"total":53367},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":7,"spots":30,"eye":[29,27,27,28,28,26,26]}
-g: 54s {"times":{"faces":844,"find":11165,"clean":16367,"sharp":17513,"face":7477,"total":53367},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":7,"spots":30,"eye":[29,27,27,28,28,26,26]} | เสร็จแล้ว ได้รูปขนาด 3197 × 4096 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 30 จุด / ลบแล้ว / ได้ขนาด 3197 × 4096 / ซ่อมแล้ว 7 หน้า
+chrome 159.0.8154.113 coi=false gpu={"v":"apple","a":"","fb":false}
+  [info] SameFace {"times":{"faces":3050,"find":9611,"clean":34148,"sharp":6296,"face":17969,"total":71075},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":204,"eye":[68]}
+a: 73s {"times":{"faces":3050,"find":9611,"clean":34148,"sharp":6296,"face":17969,"total":71075},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":204,"eye":[68]} | เสร็จแล้ว ได้รูปขนาด 1984 × 2496 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 204 จุด / ลบแล้ว / ได้ขนาด 1984 × 2496 / ซ่อมแล้ว 1 หน้า
+  [info] SameFace {"times":{"faces":273,"find":2801,"clean":3436,"sharp":1649,"face":1322,"total":9481},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":25,"eye":[36]}
+b: 10s {"times":{"faces":273,"find":2801,"clean":3436,"sharp":1649,"face":1322,"total":9481},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":25,"eye":[36]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 25 จุด / ลบแล้ว / ได้ขนาด 1024 × 1024 / ซ่อมแล้ว 1 หน้า
+  [info] SameFace {"times":{"faces":148,"find":2455,"clean":3331,"sharp":1919,"face":1105,"total":8959},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":8,"eye":[32]}
+c: 9s {"times":{"faces":148,"find":2455,"clean":3331,"sharp":1919,"face":1105,"total":8959},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":1,"spots":8,"eye":[32]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1344 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 8 จุด / ลบแล้ว / ได้ขนาด 1024 × 1344 / ซ่อมแล้ว 1 หน้า
+  [info] SameFace {"times":{"faces":174,"find":2138,"clean":2867,"sharp":1503,"face":8258,"total":14939},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":2,"spots":58,"eye":[36,35]}
+d: 15s {"times":{"faces":174,"find":2138,"clean":2867,"sharp":1503,"face":8258,"total":14939},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":2,"spots":58,"eye":[36,35]} | เสร็จแล้ว ได้รูปขนาด 1600 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 58 จุด / ลบแล้ว / ได้ขนาด 1600 × 1024 / ซ่อมแล้ว 2 หน้า
+  [info] SameFace {"times":{"faces":580,"find":11297,"clean":16451,"sharp":16136,"face":7197,"total":51661},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":7,"spots":30,"eye":[29,27,27,28,28,26,26]}
+g: 52s {"times":{"faces":580,"find":11297,"clean":16451,"sharp":16136,"face":7197,"total":51661},"eps":{"yunet":"webgpu","scratch":"webgpu","lama":"webgpu","esr":"webgpu","gfpgan":"webgpu"},"faces":7,"spots":30,"eye":[29,27,27,28,28,26,26]} | เสร็จแล้ว ได้รูปขนาด 3197 × 4096 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 30 จุด / ลบแล้ว / ได้ขนาด 3197 × 4096 / ซ่อมแล้ว 7 หน้า
 ALL OK
