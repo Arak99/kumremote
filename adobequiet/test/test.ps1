@@ -53,6 +53,16 @@ Get-Process Photoshop -EA 0 | Stop-Process -Force; Start-Sleep 1; [void](Run Clo
 StartAll; Start-Process $fake.ps; Start-Sleep 2; $r = Run Close; $n = Names; Ok ($r -eq 0 -and $n -notcontains 'CoreSync' -and $n -contains 'Adobe Desktop Service' -and $n -contains 'Photoshop') 'Photoshop open: CoreSync closed, needed helper + Photoshop kept'
 Get-Process Photoshop -EA 0 | Stop-Process -Force; Start-Sleep 1; $r = Run Close; Ok ((Names) -notcontains 'Adobe Desktop Service') 'Photoshop closed: all closed'
 StartAll; Start-Process $fake.inst; Start-Sleep 1; $r = Run Close; Ok ($r -eq 3 -and (Names) -contains 'CoreSync') 'installing: nothing closed'; Get-Process Setup -EA 0 | Stop-Process -Force; [void](Run Close)
+"== every Adobe program stays open" | Add-Content $log
+$all = [ordered]@{ 'Photoshop'="$pf\Adobe Photoshop 2027\Photoshop.exe"; 'Illustrator'="$pf\Adobe Illustrator 2027\Support Files\Contents\Windows\Illustrator.exe"; 'AfterFX'="$pf\Adobe After Effects 2027\Support Files\AfterFX.exe"; 'Adobe Premiere Pro'="$pf\Adobe Premiere Pro 2027\Adobe Premiere Pro.exe"; 'Adobe Premiere Pro (Beta)'="$pf\Adobe Premiere Pro (Beta)\Adobe Premiere Pro (Beta).exe"; 'Adobe Media Encoder'="$pf\Adobe Media Encoder 2027\Adobe Media Encoder.exe"; 'Bridge'="$pf\Adobe Bridge 2027\Bridge.exe"; 'lightroom'="$pf\Adobe Lightroom CC\lightroom.exe"; 'Acrobat'="$pf\Acrobat DC\Acrobat\Acrobat.exe" }
+foreach ($k in $all.Keys) { foreach ($src in 'w','h') {   # w = มีหน้าต่าง, h = ไม่มีหน้าต่าง (กำลัง Render)
+  [void](New-Item -ItemType Directory -Force (Split-Path $all[$k])); Copy-Item "out\$src.exe" $all[$k] -Force
+  Start-Process $all[$k]; StartAll; Start-Sleep 2; [void](Run Close); $n = Names
+  Ok ($n -contains $k -and $n -contains 'Adobe Desktop Service' -and $n -notcontains 'CoreSync') "$k ($(if($src -eq 'w'){'window'}else{'no window'})): stays open, its helper kept, CoreSync closed"
+  Get-Process $k -EA 0 | Stop-Process -Force; Start-Sleep 1 } }
+[void](Run Close); Copy-Item out\w.exe $fake.ps -Force
+foreach ($k in $all.Keys) { Copy-Item out\w.exe $all[$k] -Force; Start-Process $all[$k] }; Start-Sleep 3; [void](Run Setup); $n = Names; Ok (-not ($all.Keys | Where-Object { $n -notcontains $_ })) 'setup with all 9 programs open: none closed'
+foreach ($k in $all.Keys) { Get-Process $k -EA 0 | Stop-Process -Force }; [void](icacls $fake.core /remove:d '*S-1-1-0'); [void](Run Close)
 "== open wrapper" | Add-Content $log
 $p = Run Open -NoWait; Start-Sleep 8; StartAll; Ok ((Names) -contains 'Creative Cloud' -and -not $p.HasExited) 'CC open, waiter alive'
 Start-Sleep 12; Ok ((Names) -contains 'CoreSync') 'nothing closed while window is open'
@@ -68,7 +78,7 @@ Start-Process $fake.ps; Start-Sleep 2; Copy-Item $lab out\AdobeQuiet.log; Get-Ch
 Add-Type 'using System;using System.Runtime.InteropServices;public class M{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);}'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $A = [Windows.Automation.AutomationElement]; $T = [Windows.Automation.TreeScope]
-function Dlg { $A::RootElement.FindAll($T::Descendants, (New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($A::NameProperty,'AdobeQuiet v1.1')),(New-Object Windows.Automation.PropertyCondition($A::ClassNameProperty,'#32770'))))) | Select-Object -First 1 }
+function Dlg { $A::RootElement.FindAll($T::Descendants, (New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($A::NameProperty,'AdobeQuiet v1.2')),(New-Object Windows.Automation.PropertyCondition($A::ClassNameProperty,'#32770'))))) | Select-Object -First 1 }
 function DlgText { $d = Dlg; if ($d) { (@($d.FindAll($T::Descendants, [Windows.Automation.Condition]::TrueCondition)) | ForEach-Object { $_.Current.Name }) -join ' ' } }
 function Press($n) { $d = Dlg; if ($d) { $b = $d.FindFirst($T::Descendants, (New-Object Windows.Automation.PropertyCondition($A::NameProperty,$n))); if ($b) { $c = $b.Current.BoundingRectangle; [void][M]::SetCursorPos([int]($c.X+$c.Width/2),[int]($c.Y+$c.Height/2)); Start-Sleep -Milliseconds 300; [M]::mouse_event(2,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 80; [M]::mouse_event(4,0,0,0,[IntPtr]::Zero); return $true } }; return $false }
 Ok ((DlgText) -match 'ทำเลยไหม') 'bat opens the question box'; Ok (Press 'Yes') 'Yes button pressed'

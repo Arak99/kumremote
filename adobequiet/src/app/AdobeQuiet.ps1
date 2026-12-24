@@ -1,4 +1,4 @@
-﻿# AdobeQuiet v1.1 - Arak Lab Tools
+﻿# AdobeQuiet v1.2 - Arak Lab Tools
 # ทำให้ Adobe Creative Cloud ทำงานเฉพาะตอนที่ผู้ใช้เปิดเอง
 # ไม่ลบไฟล์ของ Adobe ไม่แตะระบบตรวจสิทธิ์ (AdobeGCClient / AGS) และคืนค่าเดิมได้ทุกอย่าง
 param(
@@ -6,7 +6,7 @@ param(
   [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
-$Version   = '1.1'
+$Version   = '1.2'
 $Title     = "AdobeQuiet v$Version"
 $Root      = Split-Path -Parent $PSScriptRoot
 $LogFile   = Join-Path $Root 'logs\AdobeQuiet.log'
@@ -128,7 +128,20 @@ $CcNames     = 'Creative Cloud','Creative Cloud Helper','CreativeCloudHelper','C
 $HelperNames = $CcNames + @('Adobe Desktop Service','AdobeDesktopService','CCXProcess','CCLibrary','AdobeIPCBroker','Adobe CEF Helper','AdobeCEFHelper','AdobeNotificationClient')
 $BusyNames   = 'Adobe Installer','AdobeInstaller','HDHelper','Adobe Update Helper'
 function Test-Installing { return [bool]@(Get-Process -ErrorAction SilentlyContinue | Where-Object { $BusyNames -contains $_.Name -or "$($_.Path)" -match '\\Adobe Desktop Common\\HDBox\\' }).Count }
-function Get-OpenAdobeApps { return @(Get-Process -ErrorAction SilentlyContinue | Where-Object { "$($_.Path)" -match '^C:\\Program Files\\Adobe\\' -and "$($_.Path)" -notmatch '\\Adobe Creative Cloud|\\Acrobat DC\\' -and $_.MainWindowHandle -ne 0 } | ForEach-Object { $_.Name } | Sort-Object -Unique) }
+# โปรแกรมทำงานของ Adobe: ห้ามปิดทุกตัว นับว่าเปิดอยู่แม้ไม่มีหน้าต่าง (เช่น กำลัง Render)
+$AppNames = [ordered]@{ '^Photoshop' = 'Photoshop'; '^Illustrator' = 'Illustrator'; '^(AfterFX|aerender)' = 'After Effects'; '^Adobe Premiere Pro' = 'Premiere Pro'; '^Adobe Media Encoder' = 'Media Encoder'; '^Bridge$|^Adobe Bridge' = 'Bridge'; '^Lightroom' = 'Lightroom'; '^(Acrobat|AcroRd32)$' = 'Acrobat'; '^InDesign' = 'InDesign'; '^Adobe Audition' = 'Audition'; '^(Animate|Dreamweaver|Character Animator|InCopy|XD)$' = '' }
+function Get-OpenAdobeApps {
+  $r = @()
+  foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
+    if ($HelperNames -contains $p.Name -or $BusyNames -contains $p.Name) { continue }
+    $path = "$($p.Path)"
+    if ($path -and $path -notmatch '\\Adobe') { continue }
+    $hit = $AppNames.Keys | Where-Object { $p.Name -match $_ } | Select-Object -First 1
+    if ($hit) { $r += $(if ($AppNames[$hit]) { $AppNames[$hit] } else { $p.Name }) }
+    elseif ($p.MainWindowHandle -ne 0 -and $path -match '^C:\\Program Files( \(x86\))?\\Adobe\\' -and $path -notmatch '\\Adobe Creative Cloud|\\Adobe Sync\\|\\Acrobat') { $r += $p.Name }
+  }
+  return @($r | Sort-Object -Unique)
+}
 function Close-Helpers {
   if (Test-Installing) { Log 'กำลังติดตั้ง/อัปเดต ไม่ปิด'; return @{ state = 'busy'; count = 0; left = @(); apps = @() } }
   $apps = @(Get-OpenAdobeApps)
@@ -203,7 +216,7 @@ try {
       exit 0
     }
     'Setup' {
-      $q = "ปิดการทำงานเบื้องหลังของ Creative Cloud`nPhotoshop เปิดทำงานต่อได้ ไม่ต้องปิด`n`n" +
+      $q = "ปิดการทำงานเบื้องหลังของ Creative Cloud`nไม่ปิด Photoshop, Illustrator หรือโปรแกรม Adobe ตัวไหนเลย เปิดทำงานต่อได้`n`n" +
            "กด Yes แล้วจะทำดังนี้`n" +
            "1. ปิด Core Sync (ตัวซิงก์คลาวด์) และไม่ให้เปิดขึ้นมาอีก`n" +
            "2. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม`n" +
@@ -234,7 +247,7 @@ try {
       if ((Test-Path -LiteralPath $SyncExe) -and -not (Test-SyncBlocked)) { $m += "ยังกัน Core Sync ไม่สำเร็จ แจ้ง Claude ได้เลย`n" }
       if ($c.left.Count) { $m += "ยังปิดไม่ได้: $($c.left -join ', ')`n" }
       if ($still.Count) { $m += "ส่วนของ Adobe ในหน้าต่างโฟลเดอร์ยังอยู่ แจ้ง Claude ได้เลย`n" }
-      $m += "`nมีปุ่มใหม่บนเดสก์ท็อป 2 อัน`n- Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต`n- ปิด Adobe ที่ค้างเบื้องหลัง กดเมื่อไรก็ได้ ไม่ปิด Photoshop"
+      $m += "`nมีปุ่มใหม่บนเดสก์ท็อป 2 อัน`n- Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต`n- ปิด Adobe ที่ค้างเบื้องหลัง กดเมื่อไรก็ได้ ไม่ปิดโปรแกรมที่ทำงานอยู่"
       [void](Box $m); exit 0
     }
     'Undo' {
