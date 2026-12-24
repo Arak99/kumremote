@@ -7,5 +7,7 @@ PASS remembered settings moved
 PASS log moved, old lines kept
 PASS no old name left in the folder
 PASS Acrobat Update Service off
+PASS Photoshop open: its helper is left alone, Creative Cloud itself closed
+PASS Photoshop closed: helper closes by itself
 PASS undo restores everything, including what v1.6 changed (exit 0)
 DONE

@@ -1,29 +1,34 @@
-﻿2026-12-24 14:40:02  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / 4. ตัด Creative Cloud ออกจากหน้าต่างโฟลเดอร์ / ก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
-2026-12-24 14:40:02  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = 
-2026-12-24 14:40:03  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 14:40:03  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll
-2026-12-24 14:40:03  [Setup] สำรวจ: explorer โหลด 265 ไฟล์ ที่ไม่ใช่ของ Windows = C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MpOav.dll
-2026-12-24 14:40:03  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = desktop.ini=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
-2026-12-24 14:40:03  [Setup] สำรวจ: บริการ = AdobeARMservice [Running]
-2026-12-24 14:40:04  [AdminOn] explorer: ปิด {11111111-AAAA-4AAA-8AAA-111111111111} SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers\   AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll
-2026-12-24 14:40:06  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 0 อัน)
-2026-12-24 14:40:13  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 1 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
-2026-12-24 14:40:13  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / 
-2026-12-24 14:40:15  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม และปิดตัวอัปเดตเบื้องหลังของ Acrobat / (ต่อไปอัปเดต Acrobat เองจาก Creative Cloud) / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / ทำเลยไหม
-2026-12-24 14:40:16  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = acrotray(13MB)
-2026-12-24 14:40:16  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 14:40:18  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll
-2026-12-24 14:40:18  [Setup] สำรวจ: explorer โหลด 245 ไฟล์ ที่ไม่ใช่ของ Windows = 
-2026-12-24 14:40:18  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = desktop.ini=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
-2026-12-24 14:40:18  [Setup] สำรวจ: บริการ = AdobeARMservice [Running]
-2026-12-24 14:40:19  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
-2026-12-24 14:40:20  [AdminOn] service: ปิด AdobeARMservice = Stopped
-2026-12-24 14:40:25  [Auto] Acrobat: ค้างอยู่ acrotray
-2026-12-24 14:40:27  [Auto] Acrobat: ปิดตัวที่ค้างแล้ว 1 ตัว (acrotray)
-2026-12-24 14:40:28  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 1 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
-2026-12-24 14:40:28  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / ตอนนี้ปิดตัวที่ค้างไปแล้ว 1 ตัว / 
-2026-12-24 14:40:29  [Undo] BOX: คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ BackgroundOff / และเลิกปิดตัวที่ค้างให้เอง / หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
-2026-12-24 14:40:29  [AdminOff] explorer: คืนค่า {11111111-AAAA-4AAA-8AAA-111111111111}
-2026-12-24 14:40:30  [AdminOff] service: คืนค่า AdobeARMservice
-2026-12-24 14:40:32  [Undo] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 0 อัน)
-2026-12-24 14:40:35  [Undo] BOX: คืนค่าเดิมครบแล้ว
+﻿2026-12-24 14:41:20  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / 4. ตัด Creative Cloud ออกจากหน้าต่างโฟลเดอร์ / ก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
+2026-12-24 14:41:20  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = 
+2026-12-24 14:41:20  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 14:41:20  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll
+2026-12-24 14:41:21  [Setup] สำรวจ: explorer โหลด 268 ไฟล์ ที่ไม่ใช่ของ Windows = C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MpOav.dll
+2026-12-24 14:41:21  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = desktop.ini=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
+2026-12-24 14:41:21  [Setup] สำรวจ: บริการ = AdobeARMservice [Running]
+2026-12-24 14:41:22  [AdminOn] explorer: ปิด {11111111-AAAA-4AAA-8AAA-111111111111} SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers\   AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll
+2026-12-24 14:41:24  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 0 อัน)
+2026-12-24 14:41:29  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 1 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
+2026-12-24 14:41:29  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / 
+2026-12-24 14:41:33  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม และปิดตัวอัปเดตเบื้องหลังของ Acrobat / (ต่อไปอัปเดต Acrobat เองจาก Creative Cloud) / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / ทำเลยไหม
+2026-12-24 14:41:34  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = acrotray(13MB)
+2026-12-24 14:41:34  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 14:41:35  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll
+2026-12-24 14:41:35  [Setup] สำรวจ: explorer โหลด 245 ไฟล์ ที่ไม่ใช่ของ Windows = 
+2026-12-24 14:41:35  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = desktop.ini=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
+2026-12-24 14:41:35  [Setup] สำรวจ: บริการ = AdobeARMservice [Running]
+2026-12-24 14:41:36  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 14:41:37  [AdminOn] service: ปิด AdobeARMservice = Stopped
+2026-12-24 14:41:42  [Auto] Acrobat: ค้างอยู่ acrotray
+2026-12-24 14:41:44  [Auto] Acrobat: ปิดตัวที่ค้างแล้ว 1 ตัว (acrotray)
+2026-12-24 14:41:44  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 1 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
+2026-12-24 14:41:44  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / ตอนนี้ปิดตัวที่ค้างไปแล้ว 1 ตัว / 
+2026-12-24 14:41:51  [Auto] Creative Cloud: ค้างอยู่ Creative Cloud
+2026-12-24 14:41:51  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ Creative Cloud Helper
+2026-12-24 14:41:57  [Auto] Creative Cloud: ปิดตัวที่ค้างแล้ว 1 ตัว (Creative Cloud)
+2026-12-24 14:42:03  [Auto] ตัวช่วย Adobe: ค้างอยู่ Creative Cloud Helper
+2026-12-24 14:42:09  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 1 ตัว (Creative Cloud Helper)
+2026-12-24 14:42:09  [Undo] BOX: คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ BackgroundOff / และเลิกปิดตัวที่ค้างให้เอง / หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
+2026-12-24 14:42:10  [AdminOff] explorer: คืนค่า {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 14:42:10  [AdminOff] service: คืนค่า AdobeARMservice
+2026-12-24 14:42:12  [Undo] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 0 อัน)
+2026-12-24 14:42:15  [Undo] BOX: คืนค่าเดิมครบแล้ว
