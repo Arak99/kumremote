@@ -44,6 +44,6 @@ PASS shortcuts removed
 == real double-click of the .bat + screenshots
 PASS bat opens the question box
 PASS Yes button pressed
-FAIL result box shown after the real click
+PASS result box shown after the real click
 PASS Photoshop still open at the end
-TOTAL: 41 pass, 1 fail
+TOTAL: 42 pass, 0 fail

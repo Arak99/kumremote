@@ -1,76 +1,76 @@
-﻿2026-12-24 10:11:56  [Setup] BOX: ปิดการทำงานเบื้องหลังของ Creative Cloud / Photoshop เปิดทำงานต่อได้ ไม่ต้องปิด / กด Yes แล้วจะทำดังนี้ / 1. ปิด Core Sync (ตัวซิงก์คลาวด์) และไม่ให้เปิดขึ้นมาอีก / 2. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม / 3. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก / สิ่งที่จะเปลี่ยน / - ฟอนต์ที่เปิดใช้จาก Adobe Fonts อาจหายไป (ฟอนต์ที่ลงเองไม่หาย) / - เมนูคลิกขวาของ Adobe บางอันจะหายไป / - หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / (ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน) / ทำเลยไหม
-2026-12-24 10:11:56  [Setup] ก่อนทำ: Adobe ที่ทำงานอยู่ = Adobe Desktop Service(13MB), CCXProcess(13MB), CoreSync(13MB), Creative Cloud(24MB)
-2026-12-24 10:11:56  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 10:11:56  [Setup] startup: ปิด 'CCXProcess'
-2026-12-24 10:11:58  [AdminOn] startup: ปิด 'Adobe CCXProcess'
-2026-12-24 10:11:58  [AdminOn] startup: ปิด 'Adobe Creative Cloud'
-2026-12-24 10:11:59  [AdminOn] explorer: ปิด {22222222-BBBB-4BBB-8BBB-222222222222} SOFTWARE\Classes\*\shellex\ContextMenuHandlers\AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
-2026-12-24 10:11:59  [AdminOn] explorer: ปิด {11111111-AAAA-4AAA-8AAA-111111111111} SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers\   AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll
-2026-12-24 10:11:59  [AdminOn] coresync: กันไม่ให้เปิด = True (processed file: C:\Program Files (x86)\Adobe\Adobe Sync\CoreSync\CoreSync.exe Successfully processed 1 files; Failed processing 0 files)
-2026-12-24 10:12:00  [AdminOn] task: ปิด \Launch Adobe CCXProcess
-2026-12-24 10:12:03  [Setup] ปิดแล้ว 2 ตัว: CoreSync, Creative Cloud | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: Photoshop
-2026-12-24 10:12:03  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
-2026-12-24 10:12:07  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | กัน Core Sync = True
-2026-12-24 10:12:07  [Setup] BOX: เรียบร้อย / ปิดตัวที่ค้างแล้ว 2 ตัว / Photoshop ทำงานต่อได้ตามปกติ / มีปุ่มใหม่บนเดสก์ท็อป 2 อัน / - Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต / - ปิด Adobe ที่ค้างเบื้องหลัง กดเมื่อไรก็ได้ ไม่ปิด Photoshop
-2026-12-24 10:12:08  [Setup] BOX: ปิดการทำงานเบื้องหลังของ Creative Cloud / Photoshop เปิดทำงานต่อได้ ไม่ต้องปิด / กด Yes แล้วจะทำดังนี้ / 1. ปิด Core Sync (ตัวซิงก์คลาวด์) และไม่ให้เปิดขึ้นมาอีก / 2. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม / 3. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก / สิ่งที่จะเปลี่ยน / - ฟอนต์ที่เปิดใช้จาก Adobe Fonts อาจหายไป (ฟอนต์ที่ลงเองไม่หาย) / - เมนูคลิกขวาของ Adobe บางอันจะหายไป / - หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / (ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน) / ทำเลยไหม
-2026-12-24 10:12:08  [Setup] ก่อนทำ: Adobe ที่ทำงานอยู่ = Adobe Desktop Service(13MB), CCXProcess(13MB)
-2026-12-24 10:12:08  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 10:12:08  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
-2026-12-24 10:12:09  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
-2026-12-24 10:12:09  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
-2026-12-24 10:12:09  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
-2026-12-24 10:12:09  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
-2026-12-24 10:12:09  [AdminOn] coresync: กันไม่ให้เปิด = True (processed file: C:\Program Files (x86)\Adobe\Adobe Sync\CoreSync\CoreSync.exe Successfully processed 1 files; Failed processing 0 files)
-2026-12-24 10:12:12  [Setup] ปิดแล้ว 0 ตัว:  | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: Photoshop
-2026-12-24 10:12:12  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
-2026-12-24 10:12:16  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | กัน Core Sync = True
-2026-12-24 10:12:16  [Setup] BOX: เรียบร้อย / ปิดตัวที่ค้างแล้ว 0 ตัว / Photoshop ทำงานต่อได้ตามปกติ / มีปุ่มใหม่บนเดสก์ท็อป 2 อัน / - Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต / - ปิด Adobe ที่ค้างเบื้องหลัง กดเมื่อไรก็ได้ ไม่ปิด Photoshop
-2026-12-24 10:12:22  [Setup] BOX: ปิดการทำงานเบื้องหลังของ Creative Cloud / Photoshop เปิดทำงานต่อได้ ไม่ต้องปิด / กด Yes แล้วจะทำดังนี้ / 1. ปิด Core Sync (ตัวซิงก์คลาวด์) และไม่ให้เปิดขึ้นมาอีก / 2. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม / 3. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก / สิ่งที่จะเปลี่ยน / - ฟอนต์ที่เปิดใช้จาก Adobe Fonts อาจหายไป (ฟอนต์ที่ลงเองไม่หาย) / - เมนูคลิกขวาของ Adobe บางอันจะหายไป / - หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / (ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน) / ทำเลยไหม
-2026-12-24 10:12:22  [Setup] ก่อนทำ: Adobe ที่ทำงานอยู่ = Adobe Desktop Service(13MB), CCXProcess(13MB)
-2026-12-24 10:12:22  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 10:12:22  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
-2026-12-24 10:12:23  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
-2026-12-24 10:12:23  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
-2026-12-24 10:12:23  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
-2026-12-24 10:12:23  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
-2026-12-24 10:12:26  [Setup] ปิดแล้ว 0 ตัว:  | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: Photoshop
-2026-12-24 10:12:26  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
-2026-12-24 10:12:30  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | กัน Core Sync = True
-2026-12-24 10:12:30  [Setup] BOX: เรียบร้อย / ปิดตัวที่ค้างแล้ว 0 ตัว / Photoshop ทำงานต่อได้ตามปกติ / มีปุ่มใหม่บนเดสก์ท็อป 2 อัน / - Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต / - ปิด Adobe ที่ค้างเบื้องหลัง กดเมื่อไรก็ได้ ไม่ปิด Photoshop
-2026-12-24 10:12:34  [Close] ปิดแล้ว 3 ตัว: Adobe Desktop Service, CCXProcess, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
-2026-12-24 10:12:34  [Close] BOX: ปิดแล้ว 3 ตัว
-2026-12-24 10:12:40  [Close] ปิดแล้ว 1 ตัว: CoreSync | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: Photoshop
-2026-12-24 10:12:40  [Close] BOX: ปิดแล้ว 1 ตัว / Photoshop ทำงานต่อได้ตามปกติ
-2026-12-24 10:12:44  [Close] ปิดแล้ว 3 ตัว: Adobe Desktop Service, CCXProcess, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
-2026-12-24 10:12:44  [Close] BOX: ปิดแล้ว 3 ตัว
-2026-12-24 10:12:47  [Close] กำลังติดตั้ง/อัปเดต ไม่ปิด
-2026-12-24 10:12:47  [Close] BOX: Adobe กำลังติดตั้งหรืออัปเดตอยู่ จึงยังไม่ปิดให้ / รอให้เสร็จแล้วกดใหม่
-2026-12-24 10:12:49  [Close] ปิดแล้ว 4 ตัว: Adobe Desktop Service, CCXProcess, CoreSync, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
-2026-12-24 10:12:50  [Close] BOX: ปิดแล้ว 4 ตัว
-2026-12-24 10:12:50  [Open] เปิด Creative Cloud
-2026-12-24 10:12:51  [Open] เห็นหน้าต่างแล้ว รอผู้ใช้ปิด
-2026-12-24 10:13:19  [Open] ผู้ใช้ปิดหน้าต่างแล้ว
-2026-12-24 10:13:21  [Open] ปิดแล้ว 5 ตัว: Adobe Desktop Service, CCXProcess, CoreSync, Creative Cloud, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
-2026-12-24 10:13:22  [Setup] BOX: ปิดการทำงานเบื้องหลังของ Creative Cloud / Photoshop เปิดทำงานต่อได้ ไม่ต้องปิด / กด Yes แล้วจะทำดังนี้ / 1. ปิด Core Sync (ตัวซิงก์คลาวด์) และไม่ให้เปิดขึ้นมาอีก / 2. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม / 3. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก / สิ่งที่จะเปลี่ยน / - ฟอนต์ที่เปิดใช้จาก Adobe Fonts อาจหายไป (ฟอนต์ที่ลงเองไม่หาย) / - เมนูคลิกขวาของ Adobe บางอันจะหายไป / - หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / (ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน) / ทำเลยไหม
-2026-12-24 10:13:22  [Setup] ก่อนทำ: Adobe ที่ทำงานอยู่ = 
-2026-12-24 10:13:22  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 10:13:22  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
-2026-12-24 10:13:23  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
-2026-12-24 10:13:23  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
-2026-12-24 10:13:23  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
-2026-12-24 10:13:23  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
-2026-12-24 10:13:23  [AdminOn] coresync: กันไม่ให้เปิด = True (processed file: C:\Program Files (x86)\Adobe\Adobe Sync\CoreSync\CoreSync.exe Successfully processed 1 files; Failed processing 0 files)
-2026-12-24 10:13:25  [Setup] ปิดแล้ว 0 ตัว:  | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
-2026-12-24 10:13:26  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
-2026-12-24 10:13:30  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | กัน Core Sync = True
-2026-12-24 10:13:30  [Setup] BOX: เรียบร้อย / ปิดตัวที่ค้างแล้ว 0 ตัว / มีปุ่มใหม่บนเดสก์ท็อป 2 อัน / - Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต / - ปิด Adobe ที่ค้างเบื้องหลัง กดเมื่อไรก็ได้ ไม่ปิด Photoshop
-2026-12-24 10:13:31  [Undo] BOX: คืนค่า Adobe กลับเป็นเหมือนก่อนใช้ AdobeQuiet / และลบปุ่ม 2 อันบนเดสก์ท็อป / หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
-2026-12-24 10:13:31  [AdminOff] startup: คืนค่า 'Adobe CCXProcess'
-2026-12-24 10:13:31  [AdminOff] startup: คืนค่า 'Adobe Creative Cloud'
-2026-12-24 10:13:31  [AdminOff] explorer: คืนค่า {22222222-BBBB-4BBB-8BBB-222222222222}
-2026-12-24 10:13:31  [AdminOff] explorer: คืนค่า {11111111-AAAA-4AAA-8AAA-111111111111}
-2026-12-24 10:13:31  [AdminOff] coresync: คืนค่า (ยังกันอยู่ = False)
-2026-12-24 10:13:31  [AdminOff] task: คืนค่า Launch Adobe CCXProcess
-2026-12-24 10:13:32  [Undo] startup: คืนค่า 'CCXProcess'
-2026-12-24 10:13:32  [Undo] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
-2026-12-24 10:13:35  [Undo] BOX: คืนค่าเดิมครบแล้ว
+﻿2026-12-24 10:14:38  [Setup] BOX: ปิดการทำงานเบื้องหลังของ Creative Cloud / Photoshop เปิดทำงานต่อได้ ไม่ต้องปิด / กด Yes แล้วจะทำดังนี้ / 1. ปิด Core Sync (ตัวซิงก์คลาวด์) และไม่ให้เปิดขึ้นมาอีก / 2. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม / 3. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก / สิ่งที่จะเปลี่ยน / - ฟอนต์ที่เปิดใช้จาก Adobe Fonts อาจหายไป (ฟอนต์ที่ลงเองไม่หาย) / - เมนูคลิกขวาของ Adobe บางอันจะหายไป / - หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / (ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน) / ทำเลยไหม
+2026-12-24 10:14:38  [Setup] ก่อนทำ: Adobe ที่ทำงานอยู่ = Adobe Desktop Service(13MB), CCXProcess(13MB), CoreSync(13MB), Creative Cloud(22MB)
+2026-12-24 10:14:39  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 10:14:39  [Setup] startup: ปิด 'CCXProcess'
+2026-12-24 10:14:42  [AdminOn] startup: ปิด 'Adobe CCXProcess'
+2026-12-24 10:14:42  [AdminOn] startup: ปิด 'Adobe Creative Cloud'
+2026-12-24 10:14:42  [AdminOn] explorer: ปิด {22222222-BBBB-4BBB-8BBB-222222222222} SOFTWARE\Classes\*\shellex\ContextMenuHandlers\AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
+2026-12-24 10:14:42  [AdminOn] explorer: ปิด {11111111-AAAA-4AAA-8AAA-111111111111} SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers\   AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll
+2026-12-24 10:14:42  [AdminOn] coresync: กันไม่ให้เปิด = True (processed file: C:\Program Files (x86)\Adobe\Adobe Sync\CoreSync\CoreSync.exe Successfully processed 1 files; Failed processing 0 files)
+2026-12-24 10:14:43  [AdminOn] task: ปิด \Launch Adobe CCXProcess
+2026-12-24 10:14:46  [Setup] ปิดแล้ว 2 ตัว: CoreSync, Creative Cloud | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: Photoshop
+2026-12-24 10:14:46  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
+2026-12-24 10:14:50  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | กัน Core Sync = True
+2026-12-24 10:14:50  [Setup] BOX: เรียบร้อย / ปิดตัวที่ค้างแล้ว 2 ตัว / Photoshop ทำงานต่อได้ตามปกติ / มีปุ่มใหม่บนเดสก์ท็อป 2 อัน / - Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต / - ปิด Adobe ที่ค้างเบื้องหลัง กดเมื่อไรก็ได้ ไม่ปิด Photoshop
+2026-12-24 10:14:51  [Setup] BOX: ปิดการทำงานเบื้องหลังของ Creative Cloud / Photoshop เปิดทำงานต่อได้ ไม่ต้องปิด / กด Yes แล้วจะทำดังนี้ / 1. ปิด Core Sync (ตัวซิงก์คลาวด์) และไม่ให้เปิดขึ้นมาอีก / 2. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม / 3. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก / สิ่งที่จะเปลี่ยน / - ฟอนต์ที่เปิดใช้จาก Adobe Fonts อาจหายไป (ฟอนต์ที่ลงเองไม่หาย) / - เมนูคลิกขวาของ Adobe บางอันจะหายไป / - หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / (ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน) / ทำเลยไหม
+2026-12-24 10:14:52  [Setup] ก่อนทำ: Adobe ที่ทำงานอยู่ = Adobe Desktop Service(13MB), CCXProcess(13MB)
+2026-12-24 10:14:52  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 10:14:52  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
+2026-12-24 10:14:52  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
+2026-12-24 10:14:52  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
+2026-12-24 10:14:52  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
+2026-12-24 10:14:52  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 10:14:53  [AdminOn] coresync: กันไม่ให้เปิด = True (processed file: C:\Program Files (x86)\Adobe\Adobe Sync\CoreSync\CoreSync.exe Successfully processed 1 files; Failed processing 0 files)
+2026-12-24 10:14:55  [Setup] ปิดแล้ว 0 ตัว:  | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: Photoshop
+2026-12-24 10:14:55  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
+2026-12-24 10:14:59  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | กัน Core Sync = True
+2026-12-24 10:14:59  [Setup] BOX: เรียบร้อย / ปิดตัวที่ค้างแล้ว 0 ตัว / Photoshop ทำงานต่อได้ตามปกติ / มีปุ่มใหม่บนเดสก์ท็อป 2 อัน / - Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต / - ปิด Adobe ที่ค้างเบื้องหลัง กดเมื่อไรก็ได้ ไม่ปิด Photoshop
+2026-12-24 10:15:05  [Setup] BOX: ปิดการทำงานเบื้องหลังของ Creative Cloud / Photoshop เปิดทำงานต่อได้ ไม่ต้องปิด / กด Yes แล้วจะทำดังนี้ / 1. ปิด Core Sync (ตัวซิงก์คลาวด์) และไม่ให้เปิดขึ้นมาอีก / 2. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม / 3. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก / สิ่งที่จะเปลี่ยน / - ฟอนต์ที่เปิดใช้จาก Adobe Fonts อาจหายไป (ฟอนต์ที่ลงเองไม่หาย) / - เมนูคลิกขวาของ Adobe บางอันจะหายไป / - หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / (ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน) / ทำเลยไหม
+2026-12-24 10:15:05  [Setup] ก่อนทำ: Adobe ที่ทำงานอยู่ = Adobe Desktop Service(13MB), CCXProcess(13MB)
+2026-12-24 10:15:05  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 10:15:06  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
+2026-12-24 10:15:06  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
+2026-12-24 10:15:06  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
+2026-12-24 10:15:06  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
+2026-12-24 10:15:06  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 10:15:09  [Setup] ปิดแล้ว 0 ตัว:  | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: Photoshop
+2026-12-24 10:15:09  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
+2026-12-24 10:15:13  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | กัน Core Sync = True
+2026-12-24 10:15:13  [Setup] BOX: เรียบร้อย / ปิดตัวที่ค้างแล้ว 0 ตัว / Photoshop ทำงานต่อได้ตามปกติ / มีปุ่มใหม่บนเดสก์ท็อป 2 อัน / - Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต / - ปิด Adobe ที่ค้างเบื้องหลัง กดเมื่อไรก็ได้ ไม่ปิด Photoshop
+2026-12-24 10:15:17  [Close] ปิดแล้ว 3 ตัว: Adobe Desktop Service, CCXProcess, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
+2026-12-24 10:15:17  [Close] BOX: ปิดแล้ว 3 ตัว
+2026-12-24 10:15:23  [Close] ปิดแล้ว 1 ตัว: CoreSync | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: Photoshop
+2026-12-24 10:15:23  [Close] BOX: ปิดแล้ว 1 ตัว / Photoshop ทำงานต่อได้ตามปกติ
+2026-12-24 10:15:27  [Close] ปิดแล้ว 3 ตัว: Adobe Desktop Service, CCXProcess, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
+2026-12-24 10:15:27  [Close] BOX: ปิดแล้ว 3 ตัว
+2026-12-24 10:15:30  [Close] กำลังติดตั้ง/อัปเดต ไม่ปิด
+2026-12-24 10:15:30  [Close] BOX: Adobe กำลังติดตั้งหรืออัปเดตอยู่ จึงยังไม่ปิดให้ / รอให้เสร็จแล้วกดใหม่
+2026-12-24 10:15:33  [Close] ปิดแล้ว 4 ตัว: Adobe Desktop Service, CCXProcess, CoreSync, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
+2026-12-24 10:15:33  [Close] BOX: ปิดแล้ว 4 ตัว
+2026-12-24 10:15:33  [Open] เปิด Creative Cloud
+2026-12-24 10:15:34  [Open] เห็นหน้าต่างแล้ว รอผู้ใช้ปิด
+2026-12-24 10:16:02  [Open] ผู้ใช้ปิดหน้าต่างแล้ว
+2026-12-24 10:16:05  [Open] ปิดแล้ว 5 ตัว: Adobe Desktop Service, CCXProcess, CoreSync, Creative Cloud, node | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
+2026-12-24 10:16:05  [Setup] BOX: ปิดการทำงานเบื้องหลังของ Creative Cloud / Photoshop เปิดทำงานต่อได้ ไม่ต้องปิด / กด Yes แล้วจะทำดังนี้ / 1. ปิด Core Sync (ตัวซิงก์คลาวด์) และไม่ให้เปิดขึ้นมาอีก / 2. ไม่ให้ Creative Cloud เปิดเองตอนเปิดคอม / 3. เอาส่วนของ Adobe ที่ฝังอยู่ในหน้าต่างโฟลเดอร์ออก / สิ่งที่จะเปลี่ยน / - ฟอนต์ที่เปิดใช้จาก Adobe Fonts อาจหายไป (ฟอนต์ที่ลงเองไม่หาย) / - เมนูคลิกขวาของ Adobe บางอันจะหายไป / - หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / (ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน) / ทำเลยไหม
+2026-12-24 10:16:05  [Setup] ก่อนทำ: Adobe ที่ทำงานอยู่ = 
+2026-12-24 10:16:05  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 10:16:05  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
+2026-12-24 10:16:06  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
+2026-12-24 10:16:06  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
+2026-12-24 10:16:06  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
+2026-12-24 10:16:06  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 10:16:06  [AdminOn] coresync: กันไม่ให้เปิด = True (processed file: C:\Program Files (x86)\Adobe\Adobe Sync\CoreSync\CoreSync.exe Successfully processed 1 files; Failed processing 0 files)
+2026-12-24 10:16:09  [Setup] ปิดแล้ว 0 ตัว:  | ยังเหลือ:  | โปรแกรม Adobe ที่เปิดอยู่: 
+2026-12-24 10:16:09  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
+2026-12-24 10:16:13  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | กัน Core Sync = True
+2026-12-24 10:16:13  [Setup] BOX: เรียบร้อย / ปิดตัวที่ค้างแล้ว 0 ตัว / มีปุ่มใหม่บนเดสก์ท็อป 2 อัน / - Creative Cloud (ปิดแล้วปิดจริง) ใช้เปิดตอนจะอัปเดต / - ปิด Adobe ที่ค้างเบื้องหลัง กดเมื่อไรก็ได้ ไม่ปิด Photoshop
+2026-12-24 10:16:14  [Undo] BOX: คืนค่า Adobe กลับเป็นเหมือนก่อนใช้ AdobeQuiet / และลบปุ่ม 2 อันบนเดสก์ท็อป / หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
+2026-12-24 10:16:14  [AdminOff] startup: คืนค่า 'Adobe CCXProcess'
+2026-12-24 10:16:14  [AdminOff] startup: คืนค่า 'Adobe Creative Cloud'
+2026-12-24 10:16:14  [AdminOff] explorer: คืนค่า {22222222-BBBB-4BBB-8BBB-222222222222}
+2026-12-24 10:16:14  [AdminOff] explorer: คืนค่า {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 10:16:14  [AdminOff] coresync: คืนค่า (ยังกันอยู่ = False)
+2026-12-24 10:16:15  [AdminOff] task: คืนค่า Launch Adobe CCXProcess
+2026-12-24 10:16:16  [Undo] startup: คืนค่า 'CCXProcess'
+2026-12-24 10:16:16  [Undo] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
+2026-12-24 10:16:19  [Undo] BOX: คืนค่าเดิมครบแล้ว
