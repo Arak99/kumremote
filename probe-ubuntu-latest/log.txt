@@ -28,19 +28,25 @@ up 8123
 + export 'CHROME_FLAGS=--use-webgpu-adapter=swiftshader --enable-features=Vulkan'
 + CHROME_FLAGS='--use-webgpu-adapter=swiftshader --enable-features=Vulkan'
 + node probe.mjs http://localhost:8123/probe.html ../out/probe.txt names.json
-node:internal/modules/run_main:107
-    triggerUncaughtException(
-    ^
-
-page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost:8123/probe.html
-Call log:
-  - navigating to "http://localhost:8123/probe.html", waiting until "load"
-
-    at /home/runner/work/kumremote/kumremote/w/probe.mjs:6:9 {
-  log: [
-    '  - navigating to "http://localhost:8123/probe.html", waiting until "load"'
-  ],
-  name: 'Error'
-}
-
-Node.js v24.24.0
+  console:Failed to load resource: the server responded with a status of 404 (Not Found)
+chrome 159.0.8154.112 coi=true cores=4 gpu={"info":{"v":"google","a":"swiftshader","d":""},"f16":false,"buf":1073741824}
+yunet.onnx {"ep":"wasm","load":870,"names":[["input"],["cls_8","cls_16","cls_32","obj_8","obj_16","obj_32","bbox_8","bbox_16","bbox_32","kps_8","kps_16","kps_32"]],"run1":228,"run2":48,"dims":[1,6400,1],"min":0.4713838994503021,"max":0.8105039596557617}
+yunet.onnx {"ep":"webgpu","load":760,"names":[["input"],["cls_8","cls_16","cls_32","obj_8","obj_16","obj_32","bbox_8","bbox_16","bbox_32","kps_8","kps_16","kps_32"]],"run1":10975,"run2":9840,"dims":[1,6400,1],"min":0.4713839292526245,"max":0.8105040192604065,"maxdiff":4.76837158203125e-7,"meandiff":6.353016942739487e-8}
+esr_general.onnx {"ep":"wasm","load":63,"names":[["input"],["output"]],"run1":2174,"run2":2137,"dims":[1,3,768,768],"min":-0.004617767874151468,"max":1.0162838697433472}
+esr_general.onnx {"ep":"webgpu","load":119,"names":[["input"],["output"]],"err":"Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/framework/op_kernel.cc:87 virtual OrtValue *onnxruntime::OpKernelContext::OutputMLValue(int, const TensorShape &) [ONNXRuntimeError] : 1 : FAIL : Shape mismatch attempting to re-use buffer. {1,192,192,3} != {1,768,768,3}. Validate usage of dim_value (values should be > 0) and dim_param (al"}
+esr_plus.onnx {"ep":"wasm","load":2945,"names":[["input"],["output"]],"run1":32132,"run2":31352,"dims":[1,3,512,512],"min":-0.014346431940793991,"max":1.0358353853225708}
+esr_plus.onnx {"ep":"webgpu","load":1276,"names":[["input"],["output"]],"err":"Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/framework/op_kernel.cc:87 virtual OrtValue *onnxruntime::OpKernelContext::OutputMLValue(int, const TensorShape &) [ONNXRuntimeError] : 1 : FAIL : Shape mismatch attempting to re-use buffer. {1,128,128,3} != {1,512,512,3}. Validate usage of dim_value (values should be > 0) and dim_param (al"}
+scratch.onnx {"ep":"wasm","load":809,"names":[["input"],["prob"]],"run1":31041,"run2":30010,"dims":[1,1,512,512],"min":5.960464477539063e-8,"max":0.3188345432281494}
+  console:[0;93m2026-12-24 09:59:14.421589 [W:onnxruntime:, session_state.cc:1598 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf
+  console:[0;93m2026-12-24 09:59:14.423454 [W:onnxruntime:, session_state.cc:1600 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+scratch.onnx {"ep":"webgpu","err":"timeout 15m"}
+lama.onnx {"ep":"wasm","load":35195,"names":[["image","mask"],["output"]],"run1":32250,"run2":34012,"dims":[1,3,512,512],"min":0.0031216496136039495,"max":254.99981689453125}
+  console:[0;93m2026-12-24 10:16:05.495438 [W:onnxruntime:, session_state.cc:1598 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf
+  console:[0;93m2026-12-24 10:16:05.496309 [W:onnxruntime:, session_state.cc:1600 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+lama.onnx {"ep":"webgpu","err":"timeout 15m"}
+  console:[0;93m2026-12-24 10:30:57.061099 [W:onnxruntime:, graph.cc:5777 CleanUnusedInitializersAndNodeArgs] Removing initializer '_v_18360'. It is not used by any node and should be removed from the model.[m
+lama_web256.onnx {"ep":"wasm","load":2150,"names":[["image","mask"],["output"]],"run1":5609,"run2":8618,"dims":[1,3,256,256],"min":0.0038147696759551764,"max":254.99029541015625}
+  console:[0;93m2026-12-24 10:31:13.553978 [W:onnxruntime:, graph.cc:5777 CleanUnusedInitializersAndNodeArgs] Removing initializer '_v_18360'. It is not used by any node and should be removed from the model.[m
+lama_web256.onnx {"ep":"webgpu","load":2830,"names":[["image","mask"],["output"]],"err":"Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/providers/webgpu/buffer_manager.cc:669 void onnxruntime::webgpu::BufferManager::Download(CommandRecordingState &, WGPUBuffer, void *, size_t) const map_async_result.status == wgpu::MapAsyncStatus::Success was false. Failed to download data from buffer. wgpu::MapAsyncStatus value: 0, messag"}
+gfpgan.onnx {"ep":"wasm","load":1078,"names":[["input"],["output"]],"run1":20056,"run2":21067,"dims":[1,3,512,512],"min":-1.3905034065246582,"max":1.4116861820220947}
+gfpgan.onnx {"ep":"webgpu","err":"timeout 15m"}
