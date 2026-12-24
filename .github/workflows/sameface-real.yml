@@ -33,8 +33,8 @@ jobs:
           [ "$RUNNER_OS" = Linux ] && export CHROME_FLAGS="--use-webgpu-adapter=swiftshader --enable-features=Vulkan"
           mkdir -p esr/m; grep '^esr_' ../sameface/test/models.txt | while read -r n h u; do curl -sSfL --retry 5 -o esr/m/$n "$u"; done; cp -r ../sameface/ort ../sameface/test/esr.html esr/; cp ../sameface/test/esr.mjs .
           node serve.mjs esr 8124 coi & sleep 1
-          [ "$RUNNER_OS" = macOS ] && node esr.mjs http://localhost:8124/esr.html || true
-          node real.mjs http://localhost:8123/ photos ../out ${{ matrix.ep }}
+          [ -n "${ESR:-}" ] && node esr.mjs http://localhost:8124/esr.html || true
+          node real.mjs "${SF_URL:-https://arak99.github.io/kumremote/sameface/}" photos ../out ${{ matrix.ep }}
       - if: always()
         shell: bash
         env: { GH_TOKEN: "${{ github.token }}", JOB_STATUS: "${{ job.status }}" }
