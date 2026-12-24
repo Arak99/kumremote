@@ -1,7 +1,12 @@
 --------- beginning of system
-12-24 09:47:12.739   518  2137 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 09:47:18.954   518   909 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 09:47:23.615   518   541 W ActivityManager: setHasOverlayUi called on unknown pid: 7064
-12-24 09:47:31.030   518   541 W ActivityManager: setHasOverlayUi called on unknown pid: 7339
-12-24 09:47:40.085   518  2217 W ActivityManager: stopServiceToken startId 30 is last, but have 4 remaining args
-12-24 09:47:44.529   518   533 E ActivityManager: Unable to freeze binder for 7502: -11
+12-24 10:29:12.188   521   553 W ActivityManager: Slow operation: 80ms so far, now at startProcess: done updating battery stats
+12-24 10:29:12.188   521   553 W ActivityManager: Slow operation: 80ms so far, now at startProcess: building log message
+12-24 10:29:12.189   521   553 W ActivityManager: Slow operation: 81ms so far, now at startProcess: starting to update pids map
+12-24 10:29:12.274   521   553 W ActivityManager: Slow operation: 166ms so far, now at startProcess: done updating pids map
+12-24 10:29:19.587   521  1880 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 10:29:25.832   521   925 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 10:29:30.364   521   543 W ActivityManager: setHasOverlayUi called on unknown pid: 6994
+12-24 10:29:37.920   521   543 W ActivityManager: setHasOverlayUi called on unknown pid: 7248
+12-24 10:29:51.547   521   891 E ActivityManager: Unable to freeze binder for 7432: -11
+12-24 10:29:51.596   521   543 W ActivityManager: setHasOverlayUi called on unknown pid: 7432
+12-24 10:29:51.626   521   599 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found

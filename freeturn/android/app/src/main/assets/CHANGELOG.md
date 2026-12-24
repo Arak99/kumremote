@@ -1,3 +1,9 @@
+v1.5 (24/12/2026)
+- หน้าตั้งค่าจัดใหม่ ทุกแถวหน้าตาเดียวกัน แบ่งเป็นกลุ่ม ตัวอย่างความเข้มใช้รูปที่เปิดอยู่จริง
+- แถบปุ่มเหลือบรรทัดเดียว ห่างเท่ากันทุกปุ่ม กดล็อกแล้วไม่เบียดกัน
+- New settings page with matching rows. The strength preview uses your own photo
+- Button bar is one line with even spacing, and nothing moves when you lock
+
 v1.4 (24/12/2026)
 - อัปเดตในแอปได้เลย มีรุ่นใหม่แอปบอกเอง กดปุ่มเดียวโหลดและติดตั้งให้ รูปและค่าที่ตั้งไว้อยู่ครบ
 - Update inside the app: it tells you when a new version is out, one button downloads and installs it

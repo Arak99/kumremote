@@ -82,15 +82,24 @@ class E2ETest {
     private fun bar(open: Boolean) { if (a.bar.isShown != open) tap(a.barBtn); assertEquals(open, a.bar.isShown) }
     private fun box(v: View) = IntArray(2).also { v.getLocationOnScreen(it) }.let { Rect(it[0], it[1], it[0] + v.width, it[1] + v.height) }
 
+    /** ตรวจความเรียบร้อยของแถบปุ่มทุกครั้ง: อยู่ในจอ ไม่ทับ ระดับเดียวกัน ห่างเท่ากัน ใหญ่พอให้นิ้วกด */
     private fun noOverlap() {
-        val bs = listOf(a.openBtn, a.fitBtn, a.flipBtn, a.lockBtn, a.infoBtn, a.barBtn); val d = a.resources.displayMetrics.density
-        bs.forEach { assertTrue(box(it).width() >= 47 * d && box(it).height() >= 47 * d) }
-        for (i in bs.indices) for (j in 0 until i) assertFalse("overlap $i $j", Rect.intersects(box(bs[i]), box(bs[j])))
-        assertTrue(Rect(0, 0, a.view.width, a.view.height).contains(box(a.bar))); if (a.counter.isShown) assertFalse(Rect.intersects(box(a.bar), box(a.counter)))
-        for (b in listOf(a.openBtn, a.fitBtn, a.flipBtn, a.lockBtn, a.infoBtn)) { val l = b.layout; assertTrue("tiny ${b.text} ${b.textSize / d}", b.textSize / d >= 9f); assertEquals(1, l.lineCount); assertEquals(0, l.getEllipsisCount(0)); assertTrue("cut ${b.text}", l.getLineWidth(0) <= b.width - b.compoundPaddingLeft - b.compoundPaddingRight + 1) }
+        val bs = listOf(a.openBtn, a.fitBtn, a.flipBtn, a.lockBtn, a.infoBtn, a.barBtn).map { box(it) }.sortedBy { it.left }; val d = a.resources.displayMetrics.density
+        bs.forEach { assertTrue("$it", it.width() >= 47 * d && it.height() >= 47 * d) }
+        for (i in 1 until bs.size) { assertFalse(Rect.intersects(bs[i], bs[i - 1])); assertTrue("ระดับ $bs", abs(bs[i].exactCenterY() - bs[0].exactCenterY()) <= 2f) }
+        val g = (1 until bs.size).map { bs[it].exactCenterX() - bs[it - 1].exactCenterX() }; assertTrue("ระยะ $g", g.max() - g.min() <= 3f)
+        val t = box(a.bar); assertTrue(Rect(0, 0, a.view.width, a.view.height).contains(t)); assertTrue(t.contains(box(a.barBtn).apply { inset(2, 2) })); if (a.counter.isShown) assertFalse(Rect.intersects(t, box(a.counter)))
+        for (v in listOf<View>(a.tip, a.names)) if (v.isShown) { assertFalse(Rect.intersects(t, box(v))); assertTrue(Rect(0, 0, a.view.width, a.view.height).contains(box(v))) }
     }
+    /** ทุกข้อความบนหน้าที่เห็นอยู่ต้องไม่ถูกตัด และไม่มี … */
+    private fun wholeTexts(v: View) { if (!v.isShown) return
+        if (v is android.widget.TextView && v !is android.widget.Switch && v.layout != null && v.text.isNotEmpty()) { val l = v.layout; val room = v.width - v.compoundPaddingLeft - v.compoundPaddingRight + 2
+            for (i in 0 until l.lineCount) { assertEquals("…? ${v.text}", 0, l.getEllipsisCount(i)); assertTrue("ตัด? ${v.text}", l.getLineMax(i) <= room) }
+            if (v.maxLines == 1) { assertEquals("${v.text}", 1, l.lineCount); assertTrue("เตี้ย? ${v.text}", l.height <= v.height + 2) } }
+        if (v is ViewGroup) for (i in 0 until v.childCount) wholeTexts(v.getChildAt(i)) }
+    private fun check(v: View) = ins.runOnMainSync { wholeTexts(v) }
 
-    @Test fun a_firstOpen() { wipe(); lang("th"); start(); assertTrue(a.bigBtn.isShown); assertFalse(a.fitBtn.isEnabled); shot("ft_01_first_th") }
+    @Test fun a_firstOpen() { wipe(); lang("th"); start(); assertTrue(a.bigBtn.isShown); assertFalse(a.fitBtn.isEnabled); check(a.window.decorView); shot("ft_01_first_th") }
 
     @Test fun b_twoFingers() {
         lang("th"); start(); load(pic("a.jpg", 3000, 4000)); shot("ft_02_opened"); assertFalse(a.fitBtn.isEnabled)
@@ -102,7 +111,7 @@ class E2ETest {
         send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(500f, 900f))); for (i in 1..10) { SystemClock.sleep(12); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(500f + i * 12, 900f))) }; send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(620f, 900f)))
         assertTrue(a.view.pose.cx - x > 60f)
         assertFalse(a.bar.isShown); tapAt(W / 2f, H * .4f); assertFalse(a.bar.isShown)   // แตะรูปแล้วแถบไม่เด้ง
-        val at = box(a.barBtn); val p0 = a.view.pose.save(); tap(a.barBtn); assertTrue(a.openBtn.isShown); assertEquals(at, box(a.barBtn)); assertEquals(p0, a.view.pose.save()); shot("ft_05_bar_open")
+        val at = box(a.barBtn); val p0 = a.view.pose.save(); pref { remove("names") }; tap(a.barBtn); assertTrue(a.names.isShown); shot("ft_05a_names"); assertTrue(a.openBtn.isShown); assertEquals(at, box(a.barBtn)); assertEquals(p0, a.view.pose.save()); shot("ft_05_bar_open")
         noOverlap()
         twist(15f, .9f); assertTrue(a.bar.isShown)   // หมุนต่อได้ แถบอยู่ที่เดิม
         tap(a.barBtn); assertFalse(a.bar.isShown); assertEquals(at, box(a.barBtn)); bar(true)
@@ -129,17 +138,17 @@ class E2ETest {
 
     @Test fun f_settings() {
         lang("th"); start(); load(pic("s.jpg", 1500, 2000)); twist(20f, 1f); val r = a.view.pose.rot
-        bar(true); tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th")
+        bar(true); tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th"); check(a.sheet); val rowsH = listOf<View>(a.langBtn, a.lookBtn, a.resetBtn, a.updBtn, a.howRow, a.logRow).map { box(it).height() }; assertTrue("$rowsH", rowsH.max() - rowsH.min() <= 2)
         val y = box(a.langBtn)
-        tap(a.langBtn); assertEquals("ไทย", a.langBtn.text.toString()); shot("ft_11_settings_en"); assertEquals(y, box(a.langBtn)); tap(a.lookBtn); shot("ft_12_settings_en_dark"); tap(a.langBtn); shot("ft_13_settings_th_dark"); assertEquals(y, box(a.langBtn))
+        tap(a.langBtn); assertEquals("English", a.langBtn.value.text.toString()); check(a.sheet); shot("ft_11_settings_en"); assertEquals(y, box(a.langBtn)); tap(a.lookBtn); shot("ft_12_settings_en_dark"); tap(a.langBtn); shot("ft_13_settings_th_dark"); assertEquals(y, box(a.langBtn))
         // เลื่อนลงแล้วสลับภาษา ต้องอยู่ที่เดิม · แถบเลื่อนมีผลทันทีและจำค่า
         ins.runOnMainSync { a.iconBar.progress = 5; a.backBar.progress = 0 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
-        ins.runOnMainSync { a.scroll.scrollTo(0, 500) }; val sy = a.scroll.scrollY; assertTrue(sy > 100); shot("ft_13c_settings_scrolled"); ins.runOnMainSync { a.langBtn.performClick() }; SystemClock.sleep(300); assertEquals(sy, a.scroll.scrollY); ins.runOnMainSync { a.langBtn.performClick() }
+        ins.runOnMainSync { a.howRow.performClick(); a.logRow.performClick() }; SystemClock.sleep(400); check(a.sheet); ins.runOnMainSync { a.scroll.scrollTo(0, 500) }; val sy = a.scroll.scrollY; assertTrue(sy > 100); shot("ft_13c_settings_scrolled"); ins.runOnMainSync { a.langBtn.performClick() }; SystemClock.sleep(300); assertEquals(sy, a.scroll.scrollY); ins.runOnMainSync { a.langBtn.performClick() }
         assertTrue(a.view.keepScreenOn); ins.runOnMainSync { a.awakeRow.performClick() }; assertFalse(a.view.keepScreenOn); ins.runOnMainSync { a.awakeRow.performClick() }
         ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); ins.runOnMainSync { a.resetBtn.performClick() }; bar(false); assertEquals(75 * 255 / 100, a.barBtn.imageAlpha); assertEquals(55 - 0, a.backBar.progress); shot("ft_14b_dark_hidden"); lang("en"); 
     }
 
-    @Test fun g_englishFirst() { wipe(); lang("en", "dark"); start(); shot("ft_15_first_en_dark") }
+    @Test fun g_englishFirst() { wipe(); lang("en", "dark"); start(); check(a.window.decorView); shot("ft_15_first_en_dark") }
 
     /** แถบต้องพอดีบนจอแคบและตัวหนังสือใหญ่ · ไอคอนต้องเห็นบนรูปดำล้วน/ขาวล้วน */
     @Test fun g2_narrowAndContrast() {
@@ -148,9 +157,9 @@ class E2ETest {
         assertTrue("white icon on black", mid(k1, true) > 130); assertTrue("dark icon on white", mid(k2, false) < 130)
         load(art("art.png")); bar(true); shot("ft_27_tray_on_art"); pref { putInt("backA", 0) }; end(); start(); bar(true); shot("ft_28_tray_no_back"); pref { putInt("backA", 55) }; end()
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
-        sh("wm density 540"); try { start(); bar(true); shot("ft_25_narrow320_en")
+        sh("wm density 540"); try { start(); bar(true); shot("ft_25_narrow320_en"); tap(a.infoBtn); check(a.sheet); shot("ft_25b_narrow_settings"); ins.runOnMainSync { a.closeSheet() }; tap(a.openBtn); SystemClock.sleep(1500); if (a.pickPage.isShown) { check(a.pickPage); shot("ft_25c_narrow_pick") }; ins.runOnMainSync { a.closeGallery() }; SystemClock.sleep(300); bar(true)
             noOverlap() } finally { end(); sh("wm density reset") }
-        lang("th"); sh("settings put system font_scale 1.5"); try { start(); bar(true); shot("ft_26_bigfont_th"); noOverlap() } finally { end(); sh("settings put system font_scale 1.0") }
+        lang("th"); sh("settings put system font_scale 1.5"); try { start(); bar(true); shot("ft_26_bigfont_th"); tap(a.infoBtn); check(a.sheet); shot("ft_26b_bigfont_settings"); ins.runOnMainSync { a.closeSheet() }; noOverlap() } finally { end(); sh("settings put system font_scale 1.0") }
     }
 
     /** ชุดรูป: ปัดเปลี่ยน แต่ละรูปจำท่า ล็อก กลับด้าน เปิดแอปใหม่อยู่ที่เดิม */
@@ -164,8 +173,8 @@ class E2ETest {
         val t = SystemClock.uptimeMillis(); send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(W * .8f, H * .5f))); for (k in 1..8) { SystemClock.sleep(14); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(W * (.8f - .06f * k), H * .5f))) }; shot("ft_32_mid_swipe")
         send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(W * .32f, H * .5f))); SystemClock.sleep(600); assertEquals(1, a.view.at)
         bar(true); noOverlap(); shot("ft_33_tray_counter"); tap(a.nextBtn); SystemClock.sleep(400); assertEquals(2, a.view.at); assertFalse(a.nextBtn.isEnabled); tap(a.prevBtn); SystemClock.sleep(400); assertEquals(1, a.view.at)
-        val r1 = a.view.pose.rot; tap(a.lockBtn); assertTrue(a.view.locked); shot("ft_34_locked"); twist(40f, 1.5f); assertEquals(r1, a.view.pose.rot, 0f); tap(a.flipBtn); assertFalse(a.view.pose.flip); shot("ft_35_locked_says"); swipe(-W * .6f); assertEquals(2, a.view.at); swipe(W * .6f)
-        bar(false); shot("ft_36_locked_icon"); bar(true); tap(a.lockBtn); assertFalse(a.view.locked); tap(a.flipBtn); assertTrue(a.view.pose.flip); assertEquals(r1, a.view.pose.rot, 0f); shot("ft_37_mirrored")
+        val r1 = a.view.pose.rot; val spots = { listOf(a.openBtn, a.fitBtn, a.flipBtn, a.lockBtn, a.infoBtn, a.barBtn, a.bar).map { box(it) } }; val s0 = spots(); tap(a.lockBtn); assertTrue(a.view.locked); assertEquals("ล็อกแล้วปุ่มขยับ", s0, spots()); assertTrue(a.tip.isShown); noOverlap(); shot("ft_34_locked"); twist(40f, 1.5f); assertEquals(r1, a.view.pose.rot, 0f); tap(a.flipBtn); assertFalse(a.view.pose.flip); shot("ft_35_locked_says"); swipe(-W * .6f); assertEquals(2, a.view.at); swipe(W * .6f)
+        bar(false); assertFalse(a.tip.isShown); shot("ft_36_locked_icon"); bar(true); tap(a.lockBtn); assertFalse(a.view.locked); tap(a.flipBtn); assertTrue(a.view.pose.flip); assertEquals(r1, a.view.pose.rot, 0f); shot("ft_37_mirrored")
         // ปัดรัวๆ ต้องไม่ค้างและไม่หลุดชุด
         for (k in 1..12) { val q = SystemClock.uptimeMillis(); val d = if (k % 4 < 2) -1 else 1; send(MotionEvent.ACTION_DOWN, q, listOf(floatArrayOf(W / 2f, 900f))); for (j in 1..4) { SystemClock.sleep(8); send(MotionEvent.ACTION_MOVE, q, listOf(floatArrayOf(W / 2f + d * j * 90, 900f))) }; send(MotionEvent.ACTION_UP, q, listOf(floatArrayOf(W / 2f + d * 360, 900f))) }
         SystemClock.sleep(900); assertEquals(0f, a.view.slide, 0f); until { a.view.bitmap != null }
@@ -224,7 +233,7 @@ class E2ETest {
         // ติ๊ก 1 2 3 → เอาออก → เลขเรียงใหม่ → เผลอแตะรูปแล้วที่ติ๊กยังอยู่ → เปิดชุด
         fun cell(i: Int) = a.gallery.grid.getChildAt(i) as Gallery.Cell
         bar(true); tap(a.openBtn); SystemClock.sleep(1000); tap(a.gallery.albums.getChildAt(0)); SystemClock.sleep(1200); val n0 = box(a.pickClose); tap(cell(4).tick); tap(cell(1).tick); tap(cell(8).tick); assertTrue(a.pickPage.isShown)
-        assertEquals(listOf(1, 2, 3), listOf(4, 1, 8).map { cell(it).tick.n }); assertEquals(n0, box(a.pickClose)); shot("ft_50_ticked"); tap(cell(4).tick); assertEquals(listOf(0, 1, 2), listOf(4, 1, 8).map { cell(it).tick.n }); tap(cell(4).tick)
+        assertEquals(listOf(1, 2, 3), listOf(4, 1, 8).map { cell(it).tick.n }); assertEquals(n0, box(a.pickClose)); check(a.pickPage); shot("ft_50_ticked"); tap(cell(4).tick); assertEquals(listOf(0, 1, 2), listOf(4, 1, 8).map { cell(it).tick.n }); tap(cell(4).tick)
         tap(cell(6).img); until(15000) { !a.pickPage.isShown && a.view.pages.size == 1 }; SystemClock.sleep(900); bar(true); tap(a.openBtn); SystemClock.sleep(1200); assertEquals(3, a.gallery.picked.size); assertEquals(3, cell(4).tick.n)
         tap(a.pickClose); until(15000) { a.view.pages.size == 3 && a.view.bitmap != null }; assertTrue(a.gallery.picked.isEmpty()); shot("ft_51_set_from_ticks"); swipe(-W * .6f); twist(25f, 1f); assertEquals(1, a.view.at)
         load(pic("other.jpg", 640, 480)); SystemClock.sleep(500)
@@ -247,7 +256,7 @@ class E2ETest {
             bar(true); assertFalse(Rect.intersects(box(a.bar), box(a.offerBox))); bar(false)
             tap(a.offerGo); until(20000) { Updater.state == Updater.S.FAILED }; assertEquals(d.second, Updater.why); shot("ft_61_fail_${d.first}"); assertEquals("ลองใหม่", a.offerGo.text.toString())
             tap(a.offerLater); assertFalse(a.offerBox.isShown); end() }
-            start(); SystemClock.sleep(1500); bar(true); tap(a.infoBtn); assertFalse(a.offerBox.isShown); shot("ft_62_settings_update"); assertTrue(a.updBtn.isShown); assertFalse(a.counter.isShown)
+            start(); SystemClock.sleep(1500); bar(true); tap(a.infoBtn); assertFalse(a.offerBox.isShown); check(a.sheet); shot("ft_62_settings_update"); assertTrue(a.updBtn.isShown); assertFalse(a.counter.isShown)
         } finally { pref { remove("base"); remove("laterV"); putLong("asked", System.currentTimeMillis()) } }
     }
 

@@ -31,21 +31,22 @@ class MainActivity : Activity() {
 
     lateinit var view: PhotoView
     /** bar = ปุ่มพื้นใสที่ยืดออกมา · barBtn = ไอคอนลอย */
-    lateinit var bar: LinearLayout; lateinit var barBtn: ImageView
-    lateinit var openBtn: TextView; lateinit var fitBtn: TextView; lateinit var flipBtn: TextView; lateinit var lockBtn: TextView; lateinit var infoBtn: TextView
+    lateinit var bar: LinearLayout; lateinit var barBtn: Fab
+    lateinit var openBtn: ImageView; lateinit var fitBtn: ImageView; lateinit var flipBtn: ImageView; lateinit var lockBtn: ImageView; lateinit var infoBtn: ImageView
+    lateinit var tip: TextView; lateinit var names: LinearLayout
     private lateinit var root: FrameLayout; private lateinit var empty: LinearLayout; private lateinit var emptyTop: LinearLayout
     private lateinit var emptyTitle: TextView; private lateinit var emptyHint: TextView; lateinit var bigBtn: TextView
     lateinit var emptyLang: TextView; lateinit var emptyLook: TextView; private lateinit var emptyInfo: TextView
     private lateinit var floaters: LinearLayout; private lateinit var note: TextView
     lateinit var counter: LinearLayout; lateinit var prevBtn: ImageView; lateinit var nextBtn: ImageView; lateinit var countText: TextView
     lateinit var sheet: FrameLayout; private lateinit var card: LinearLayout; lateinit var scroll: ScrollView; private lateinit var dot: View
-    private lateinit var tTitle: TextView; private lateinit var tHowHead: TextView; private lateinit var tHow: TextView; private lateinit var tLogHead: TextView; private lateinit var tLog: TextView
-    lateinit var langBtn: TextView; lateinit var lookBtn: TextView
-    lateinit var awakeRow: Switch; private lateinit var demo: Demo; private lateinit var tIcon: TextView; private lateinit var tBack: TextView
-    lateinit var iconBar: SeekBar; lateinit var backBar: SeekBar; lateinit var resetBtn: TextView
-    lateinit var updBtn: TextView; lateinit var updMsg: TextView; private lateinit var updBar: ProgressBar
+    private lateinit var tTitle: TextView; private lateinit var tHow: LinearLayout; private lateinit var tLog: TextView; lateinit var closeBtn: ImageView
+    lateinit var langBtn: Row; lateinit var lookBtn: Row; private lateinit var awakeLine: Row; lateinit var awakeRow: Switch
+    lateinit var demo: Demo; private lateinit var tIcon: TextView; private lateinit var tBack: TextView; private lateinit var vIcon: TextView; private lateinit var vBack: TextView
+    lateinit var iconBar: SeekBar; lateinit var backBar: SeekBar; lateinit var resetBtn: Row
+    lateinit var updBtn: Row; private lateinit var updBar: ProgressBar; lateinit var howRow: Row; lateinit var logRow: Row
+    private val heads = ArrayList<TextView>(); private val groups = ArrayList<LinearLayout>(); private val rows = ArrayList<Row>()
     lateinit var offerBox: LinearLayout; lateinit var offerText: TextView; lateinit var offerGo: TextView; lateinit var offerLater: TextView; private lateinit var offerRow: LinearLayout; private lateinit var offerBar: ProgressBar
-    private lateinit var closeBtn: TextView
     lateinit var pickPage: LinearLayout; lateinit var gallery: Gallery; lateinit var otherBtn: TextView; lateinit var pickClose: TextView
     private lateinit var pickTitle: TextView; private lateinit var pickEmpty: TextView; private lateinit var partBtn: TextView
 
@@ -248,8 +249,9 @@ class MainActivity : Activity() {
         }
         val k = "$barOpen${view.locked}$light$iconA"
         if (k == fabKey) return
-        fabKey = k; val ic = if (view.locked) R.drawable.ic_lock else R.drawable.ic_bar
-        barBtn.setImageDrawable(if (barOpen) edged(ic, -1) else tinted(ic, if (light) 0xFF15171A.toInt() else -1))
+        fabKey = k; val tone = if (light) 0xFF15171A.toInt() else -1
+        barBtn.setImageDrawable(if (barOpen) edged(R.drawable.ic_bar, -1) else tinted(R.drawable.ic_bar, tone))
+        barBtn.badge(view.locked && !barOpen, tone, if (light) AMBER else 0xFF15171A.toInt(), maxOf(60, iconA) * 255 / 100)
         barBtn.imageAlpha = if (barOpen) 255 else iconA * 255 / 100
         barBtn.contentDescription = (if (view.locked) s("รูปล็อกอยู่ ", "Photo locked. ") else "") + if (barOpen) s("ซ่อนปุ่ม", "Hide buttons") else s("แสดงปุ่ม", "Show buttons")
     }
@@ -264,8 +266,8 @@ class MainActivity : Activity() {
     fun setBar(open: Boolean) {
         if (open == barOpen) return
         barOpen = open; bar.animate().cancel()
-        if (open) { place(); bar.visibility = View.VISIBLE; bar.alpha = 0f; bar.scaleX = .9f; bar.animate().alpha(1f).scaleX(1f).setDuration(130).withEndAction(null).start(); showCount(0) }
-        else { bar.animate().alpha(0f).scaleX(.9f).setDuration(110).withEndAction { bar.visibility = View.INVISIBLE }.start(); showCount(1200) }
+        if (open) { place(); firstNames(); bar.visibility = View.VISIBLE; bar.alpha = 0f; bar.scaleX = .9f; bar.animate().alpha(1f).scaleX(1f).setDuration(130).withEndAction(null).start(); showCount(0) }
+        else { hideTip(); bar.animate().alpha(0f).scaleX(.9f).setDuration(110).withEndAction { bar.visibility = View.INVISIBLE }.start(); showCount(1200) }
         sync()
     }
 
@@ -277,12 +279,13 @@ class MainActivity : Activity() {
     private fun place() {
         val w = root.width; if (w == 0) return
         val y = topY() + (botY() - topY()) * fabY.coerceIn(0f, 1f); val b = dp(52)
+        (sheet.tag as View).let { v -> val q = v.layoutParams; val mw = if (w > dp(520)) dp(480) else -1; if (q.width != mw) { q.width = mw; v.layoutParams = q } }
         barBtn.animate().cancel(); barBtn.scaleX = 1f; barBtn.scaleY = 1f; barBtn.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - b).toFloat(); barBtn.y = y
-        val bw = minOf(w - cutL - cutR - dp(8), dp(5 * 62 + 60))
+        val bw = minOf(w - cutL - cutR - dp(8), 6 * b)
         val q = bar.layoutParams; if (q.width != bw) { q.width = bw; bar.layoutParams = q }
-        bar.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - bw).toFloat(); bar.y = y - dp(6)
-        bar.setPadding(if (fabLeft) b else dp(6), 0, if (fabLeft) dp(6) else b, 0)
-        bar.pivotX = if (fabLeft) 0f else bw.toFloat(); bar.pivotY = dp(32).toFloat()
+        bar.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - bw).toFloat(); bar.y = y
+        bar.setPadding(if (fabLeft) b else 0, 0, if (fabLeft) 0 else b, 0)
+        bar.pivotX = if (fabLeft) 0f else bw.toFloat(); bar.pivotY = dp(26).toFloat()
         // ข้อความและตัวนับอยู่ครึ่งจอตรงข้ามไอคอน ไม่ทับปุ่ม
         val up = y > root.height / 2f && pickPage.visibility != View.VISIBLE; val f = floaters.layoutParams as FrameLayout.LayoutParams
         val g = (if (up) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL
@@ -329,13 +332,32 @@ class MainActivity : Activity() {
     }
 
     private fun toggleLock() { view.locked = !view.locked; lockLook(); sync(); keep()
-        say(if (view.locked) s("ล็อกแล้ว รูปจะไม่ขยับ", "Locked. The photo will not move") else s("ปลดล็อกแล้ว หมุนรูปได้", "Unlocked. You can turn the photo")) }
+        tell(lockBtn, if (view.locked) s("ล็อกแล้ว รูปไม่ขยับ", "Locked. The photo stays still") else s("ปลดล็อกแล้ว", "Unlocked")) }
     private fun lockLook() {
-        val on = view.locked; lockBtn.text = if (on) s("ปลดล็อก", "Unlock") else s("ล็อก", "Lock"); lockBtn.setTextColor(if (on) AMBER else -1)
-        lockBtn.setCompoundDrawablesWithIntrinsicBounds(null, edged(if (on) R.drawable.ic_lock else R.drawable.ic_unlock, if (on) AMBER else -1), null, null)
-        val f = view.pose.flip; flipBtn.isSelected = f; flipBtn.setTextColor(if (f) AMBER else -1); flipBtn.setCompoundDrawablesWithIntrinsicBounds(null, edged(R.drawable.ic_flip, if (f) AMBER else -1), null, null)
+        val on = view.locked; lockBtn.setImageDrawable(edged(if (on) R.drawable.ic_lock else R.drawable.ic_unlock, if (on) AMBER else -1)); name(lockBtn, if (on) s("ปลดล็อก", "Unlock") else s("ล็อก", "Lock"))
+        flipBtn.setImageDrawable(edged(R.drawable.ic_flip, if (view.pose.flip) AMBER else -1))
     }
-    private fun free(f: () -> Unit) { if (view.locked) say(s("รูปล็อกอยู่ กดปลดล็อกก่อน", "The photo is locked. Press Unlock first")) else f() }
+    private fun name(b: View, n: String) { b.contentDescription = n; b.tooltipText = n }   // กดค้างที่ปุ่มไหน ชื่อปุ่มนั้นขึ้น
+    private fun free(b: View, f: () -> Unit) { if (view.locked) tell(b, s("รูปล็อกอยู่ กดแม่กุญแจก่อน", "Photo locked. Press the lock first")) else f() }
+
+    private val tipOff = Runnable { hideTip() }
+    private fun hideTip() { ui.removeCallbacks(tipOff); tip.visibility = View.GONE; names.visibility = View.GONE }
+    private fun beside(v: View, h: Int) { v.y = if (barBtn.y > root.height / 2f) bar.y - h - dp(8) else bar.y + bar.height + dp(8) }
+    /** ข้อความสั้นข้างปุ่มที่เพิ่งกด แล้วหายไปเอง */
+    private fun tell(b: View, t: String) {
+        hideTip(); tip.text = t; tip.measure(View.MeasureSpec.makeMeasureSpec(root.width - dp(16), View.MeasureSpec.AT_MOST), 0)
+        val mid = bar.x + b.x + b.width / 2f; val w = tip.measuredWidth
+        tip.x = (mid - w / 2f).coerceIn(dp(8).toFloat(), maxOf(dp(8), root.width - w - dp(8)).toFloat()); beside(tip, tip.measuredHeight); tip.visibility = View.VISIBLE
+        ui.postDelayed(tipOff, 1300L + t.length * 45)
+    }
+    /** ครั้งแรกที่เปิดปุ่ม บอกชื่อทุกปุ่มให้ดูครั้งเดียว */
+    private fun firstNames() {
+        if (sp.getBoolean("names", false)) return
+        sp.edit().putBoolean("names", true).apply(); hush()
+        val l = listOf(s("เปิดรูป", "Open"), s("ตั้งตรง", "Straight"), s("กลับด้าน", "Mirror"), s("ล็อก", "Lock"), s("ตั้งค่า", "Settings")); val all = if (fabLeft) listOf(s("ซ่อน", "Hide")) + l else l + s("ซ่อน", "Hide")
+        all.forEachIndexed { i, n -> (names.getChildAt(i) as TextView).text = n }
+        names.layoutParams = names.layoutParams.apply { width = bar.layoutParams.width }; names.x = bar.x; bar.post { beside(names, dp(30)) }; beside(names, dp(30)); names.visibility = View.VISIBLE; ui.postDelayed(tipOff, 7000)
+    }
 
     private fun firstHint() {
         val k = if (view.pages.size > 1) "hintSet" else "hint13"
@@ -367,24 +389,65 @@ class MainActivity : Activity() {
     private fun TextView.shrink(max: Float, min: Float = 7f): TextView { maxLines = 1
         val top = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, max, resources.displayMetrics), dp(max * 1.25f).toFloat()).toInt()
         setAutoSizeTextTypeUniformWithConfiguration(minOf(dp(min), top - 1), top, 1, TypedValue.COMPLEX_UNIT_PX); return this }
-    private fun tool(press: () -> Unit) = button(12f, press).apply { shrink(12f, 8f); setPadding(dp(1), dp(6), dp(1), dp(4)); compoundDrawablePadding = dp(1); setShadowLayer(dp(2).toFloat(), 0f, 0f, 0xE6000000.toInt()); background = round(0, 16, 0x55FFFFFF) }
+    private fun tool(press: () -> Unit) = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press() }
+        background = InsetDrawable(StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_pressed), round(0x40FFFFFF, 22)); addState(intArrayOf(android.R.attr.state_focused), round(0x33FFFFFF, 22)) }, dp(4)) }
 
-    /** ตัวอย่างในหน้าตั้งค่า: เห็นผลของแถบเลื่อนทันทีบนพื้นเทา ขาว ดำ และลาย */
+    /** ไอคอนลอย มีแม่กุญแจเล็กที่มุมเมื่อรูปล็อกอยู่ */
+    inner class Fab : ImageView(this) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG); private var on = false; private var lock: Drawable? = null
+        fun badge(o: Boolean, disc: Int, ink: Int, a: Int) { on = o; p.color = disc; p.alpha = a; lock = if (o) tinted(R.drawable.ic_lock, ink) else null; invalidate() }
+        override fun onDraw(c: Canvas) { super.onDraw(c); if (!on) return
+            val x = width / 2f + dp(11); val y = height / 2f + dp(9); c.drawCircle(x, y, dp(8.5f).toFloat(), p); val h = dp(5.5f); lock?.apply { setBounds((x - h).toInt(), (y - h).toInt(), (x + h).toInt(), (y + h).toInt()); draw(c) } }
+    }
+
+    /** แถวในหน้าตั้งค่า หน้าตาเดียวกันทุกแถว: ไอคอน · ชื่อ · ค่าตอนนี้ */
+    inner class Row(ic: Int, end: Int, press: () -> Unit) : LinearLayout(this) {
+        val icon = ImageView(context).apply { setImageResource(ic) }; val label = text(15f).shrink(15f, 9f); val value = text(14f).shrink(14f, 9f); val tail = ImageView(context)
+        var hot = false
+        init {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, dp(14), 0); isClickable = true; isFocusable = true; setOnClickListener { press() }
+            addView(icon, LayoutParams(dp(22), dp(22))); label.gravity = Gravity.CENTER_VERTICAL; value.gravity = Gravity.CENTER_VERTICAL or Gravity.END
+            addView(label, LayoutParams(0, dp(52), 1f).apply { leftMargin = dp(14) }); addView(value, LayoutParams(0, dp(52), 1.1f).apply { leftMargin = dp(8) })
+            if (end != 0) { tail.setImageResource(end); addView(tail, LayoutParams(dp(18), dp(18)).apply { leftMargin = dp(8) }) }
+            rows += this
+        }
+        fun paint(ink: Int, soft: Int, link: Int) { label.setTextColor(ink); value.setTextColor(if (hot) link else soft); value.typeface = if (hot) bold else reg; for (v in listOf(icon, tail)) v.imageTintList = ColorStateList.valueOf(soft); background = round(0, 0, 0x33808080) }
+        fun say(n: String, v: String = "") { label.text = n; if (value.text.toString() != v) value.text = v; value.visibility = if (v == "") View.GONE else View.VISIBLE; contentDescription = if (v == "") n else "$n $v" }
+    }
+    private fun group(vararg v: View) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE; clipToOutline = true; v.forEach { addView(it, LinearLayout.LayoutParams(-1, -2)) }; groups += this }
+    private fun head() = text(13f).shrink(13f, 9f).apply { heads += this; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, 0, 0) }
+
+    /** ตัวอย่างความเข้ม: ใช้รูปที่เปิดอยู่จริงเป็นพื้น ปุ่มซ้าย ไอคอนขวา ขนาดเท่าของจริง ลากซ้ายขวาเพื่อดูส่วนมืดส่วนสว่าง */
     inner class Demo : View(this) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val clip = Path()
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG); private val clip = Path(); private val m = Matrix(); private var off = 0f; private var lastX = 0f; private var x0 = 0f; private var y0 = 0f; private var drag = false
+        private var art: Bitmap? = null; private var white = false
+        private fun pic(): Bitmap = view.bitmap ?: art ?: drawArt().also { art = it }
+        /** ยังไม่ได้เปิดรูป: ลายเส้นขาวดำแทน */
+        private fun drawArt(): Bitmap { val b = Bitmap.createBitmap(1000, 420, Bitmap.Config.ARGB_8888); val c = Canvas(b); val q = Paint(Paint.ANTI_ALIAS_FLAG); c.drawColor(0xFFF5F5F5.toInt()); q.color = 0xFF1A1A1A.toInt()
+            c.drawPath(Path().apply { moveTo(520f, 420f); cubicTo(560f, 240f, 680f, 90f, 1000f, 40f); lineTo(1000f, 420f); close() }, q); q.style = Paint.Style.STROKE; q.strokeWidth = 6f; q.strokeCap = Paint.Cap.ROUND
+            for (k in 0..5) { c.drawPath(Path().apply { moveTo(20f, 380f - k * 34); cubicTo(150f, 180f - k * 26, 300f, 340f - k * 40, 560f - k * 14, 250f - k * 34) }, q) }
+            q.color = -1; for (k in 0..4) c.drawPath(Path().apply { moveTo(680f + k * 26, 400f - k * 56); cubicTo(760f, 340f - k * 50, 840f, 420f - k * 60, 980f, 330f - k * 52) }, q); return b }
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { lastX = e.x; x0 = e.x; y0 = e.y; drag = false }
+                MotionEvent.ACTION_MOVE -> { if (!drag && abs(e.x - x0) > dp(8) && abs(e.x - x0) > abs(e.y - y0)) { drag = true; lastX = e.x; parent.requestDisallowInterceptTouchEvent(true) }
+                    if (drag) { off += e.x - lastX; lastX = e.x; invalidate() } }
+            }
+            return true
+        }
         override fun onDraw(c: Canvas) {
-            val w = width.toFloat(); val h = height.toFloat(); val a = w * .42f; val k = a / 3
-            clip.reset(); clip.addRoundRect(0f, 0f, w, h, dp(14).toFloat(), dp(14).toFloat(), Path.Direction.CW); c.save(); c.clipPath(clip)
-            for ((i, q) in listOf(MID, -1, 0xFF000000.toInt()).withIndex()) { p.color = q; c.drawRect(k * i, 0f, k * (i + 1), h, p)
-                val s = dp(24); val x = (k * i + (k - s) / 2).toInt(); val y = ((h - s) / 2).toInt()
-                tinted(R.drawable.ic_bar, if (i == 2) -1 else 0xFF15171A.toInt()).apply { setBounds(x, y, x + s, y + s); alpha = iconA * 255 / 100; draw(c) } }
-            p.color = -1; c.drawRect(a, 0f, w, h, p); p.color = 0xFF1A1A1A.toInt(); p.strokeWidth = dp(9).toFloat()
-            c.save(); c.clipRect(a, 0f, w, h); var x = a - h; while (x < w + h) { c.drawLine(x, h, x + h * .7f, 0f, p); x += dp(24) }; c.restore()
-            val bw = minOf(w - a - dp(20), dp(150).toFloat()); val bh = dp(48).toFloat(); val l = a + (w - a - bw) / 2; val t = (h - bh) / 2
-            p.color = backA * 255 / 100 shl 24; c.drawRoundRect(l, t, l + bw, t + bh, bh / 2, bh / 2, p)
-            for ((i, ic) in listOf(R.drawable.ic_open, R.drawable.ic_fit, R.drawable.ic_flip).withIndex()) { val s = dp(24); val u = (l + bw * (i + .5f) / 3 - s / 2).toInt(); val v = (t + (bh - s) / 2).toInt()
-                edged(ic, -1).apply { setBounds(u, v, u + s, v + s); draw(c) } }
-            c.restore()
+            val w = width.toFloat(); val h = height.toFloat(); val b = pic(); val k = maxOf(w * 1.7f / b.width, h / b.height); val room = (b.width * k - w) / 2; off = off.coerceIn(-room, room)
+            clip.reset(); clip.addRoundRect(0f, 0f, w, h, dp(12).toFloat(), dp(12).toFloat(), Path.Direction.CW); c.save(); c.clipPath(clip); c.drawColor(MID)
+            m.setScale(k, k); m.postTranslate((w - b.width * k) / 2 + off, (h - b.height * k) / 2); c.drawBitmap(b, m, p)
+            val s = dp(52).toFloat(); val t = (h - s) / 2; val l = dp(8).toFloat(); val q = Paint(Paint.ANTI_ALIAS_FLAG); q.color = backA * 255 / 100 shl 24; c.drawRoundRect(l, t, l + 3 * s, t + s, s / 2, s / 2, q)
+            val z = dp(24)
+            for ((i, ic) in listOf(R.drawable.ic_open, R.drawable.ic_fit, R.drawable.ic_unlock).withIndex()) { val u = (l + s * (i + .5f) - z / 2).toInt(); val v = ((h - z) / 2).toInt(); edged(ic, -1).apply { setBounds(u, v, u + z, v + z); draw(c) } }
+            val ix = w - s / 2 - dp(4); var sum = 0f; val inv = Matrix(); m.invert(inv)
+            for (i in 0 until 5) for (j in 0 until 5) { val f = floatArrayOf(ix + (i - 2) * z / 5f, h / 2 + (j - 2) * z / 5f); inv.mapPoints(f); val a = f[0].toInt(); val d = f[1].toInt()
+                sum += if (a !in 0 until b.width || d !in 0 until b.height) 128f else b.getPixel(a, d).let { g -> val o = Color.alpha(g) / 255f; (Color.red(g) * .299f + Color.green(g) * .587f + Color.blue(g) * .114f) * o + 128f * (1 - o) } }
+            white = if (white) sum / 25 < 122 else sum / 25 <= 95
+            tinted(R.drawable.ic_bar, if (white) -1 else 0xFF15171A.toInt()).apply { setBounds((ix - z / 2).toInt(), ((h - z) / 2).toInt(), (ix + z / 2).toInt(), ((h + z) / 2).toInt()); alpha = iconA * 255 / 100; draw(c) }
+            c.restore(); q.style = Paint.Style.STROKE; q.strokeWidth = dp(1).toFloat(); q.color = 0x33808080; c.drawPath(clip, q)   // ขอบบาง รูปขาวไม่กลืนกับการ์ดขาว
         }
     }
 
@@ -404,17 +467,22 @@ class MainActivity : Activity() {
         root.addView(empty, lp(-1, -2, Gravity.CENTER).apply { leftMargin = dp(28); rightMargin = dp(28); bottomMargin = dp(40) })
         emptyLang = button(14f) { flipLang() }; emptyLook = button(14f) { flipLook() }; emptyInfo = button(14f) { openSheet() }
         emptyTop = LinearLayout(this).apply { gravity = Gravity.END; visibility = View.GONE }
-        for (b in listOf(emptyLang, emptyLook, emptyInfo)) { b.shrink(14f, 9f); b.setPadding(dp(8), 0, dp(8), 0); emptyTop.addView(b, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(8) }) }
+        for (b in listOf(emptyLang, emptyLook, emptyInfo)) { b.maxLines = 1; b.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(14 * resources.displayMetrics.scaledDensity, dp(16).toFloat())); b.setPadding(dp(12), 0, dp(14), 0); b.compoundDrawablePadding = dp(8); emptyTop.addView(b, LinearLayout.LayoutParams(-2, dp(48)).apply { leftMargin = dp(8) }) }
         root.addView(emptyTop, lp(-1, -2, Gravity.TOP))
 
         bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; isClickable = true; visibility = View.INVISIBLE }
-        openBtn = tool { pick() }; fitBtn = tool { free { view.fitAnimated() } }; flipBtn = tool { free { view.flip(); lockLook(); keep() } }; lockBtn = tool { toggleLock() }; infoBtn = tool { openSheet() }
-        for (b in listOf(openBtn, fitBtn, flipBtn, lockBtn)) bar.addView(b, LinearLayout.LayoutParams(0, dp(60), 1f))
+        openBtn = tool { pick() }; fitBtn = tool { free(fitBtn) { view.fitAnimated(); tell(fitBtn, s("ตั้งตรงแล้ว", "Straightened")) } }; flipBtn = tool { free(flipBtn) { view.flip(); lockLook(); keep(); tell(flipBtn, if (view.pose.flip) s("กลับซ้ายขวาแล้ว", "Mirrored") else s("กลับเป็นปกติแล้ว", "Back to normal")) } }; lockBtn = tool { toggleLock() }; infoBtn = tool { openSheet() }
+        for (b in listOf(openBtn, fitBtn, flipBtn, lockBtn)) bar.addView(b, LinearLayout.LayoutParams(0, dp(52), 1f))
         dot = View(this).apply { background = round(0xFFFA5252.toInt(), 5); visibility = View.GONE }
-        bar.addView(FrameLayout(this).apply { addView(infoBtn, lp(-1, -1)); addView(dot, lp(dp(10), dp(10), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(5); leftMargin = dp(14) }) }, LinearLayout.LayoutParams(0, dp(60), 1f))
-        root.addView(bar, lp(dp(200), dp(64)))
-        barBtn = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; visibility = View.GONE; isClickable = true; isFocusable = true; setOnClickListener { setBar(!barOpen) }; setOnTouchListener(drag) }
+        bar.addView(FrameLayout(this).apply { addView(infoBtn, lp(-1, -1)); addView(dot, lp(dp(10), dp(10), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(9); leftMargin = dp(13) }) }, LinearLayout.LayoutParams(0, dp(52), 1f))
+        root.addView(bar, lp(dp(200), dp(52)))
+        barBtn = Fab().apply { scaleType = ImageView.ScaleType.CENTER; visibility = View.GONE; isClickable = true; isFocusable = true; setOnClickListener { setBar(!barOpen) }; setOnTouchListener(drag) }
         root.addView(barBtn, lp(dp(52), dp(52)))
+
+        tip = text(14f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1); setPadding(dp(14), dp(9), dp(14), dp(9)); background = round(SMOKE, 18); visibility = View.GONE; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        root.addView(tip, lp(-2, -2))
+        names = LinearLayout(this).apply { background = round(SMOKE, 15); visibility = View.GONE; for (k in 0 until 6) addView(text(11f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1) }.shrink(11f), LinearLayout.LayoutParams(0, dp(30), 1f)) }
+        root.addView(names, lp(dp(200), dp(30)))
 
         // หน้าเลือกรูป
         gallery = Gallery(this, sets, bold, { closeGallery(); open(it) }, { resume(it) })
@@ -437,36 +505,39 @@ class MainActivity : Activity() {
 
         // หน้าตั้งค่า
         sheet = FrameLayout(this).apply { setBackgroundColor(0x99000000.toInt()); visibility = View.GONE; elevation = dp(8).toFloat(); setOnClickListener { closeSheet() } }
-        card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(22), dp(22), dp(22)); isClickable = true }
-        tTitle = text(22f, bold); tHowHead = text(16f, bold); tHow = text(15f); tLogHead = text(16f, bold); tLog = text(14f)
-        langBtn = button(15f) { flipLang() }; lookBtn = button(15f) { flipLook() }
-        for (b in listOf(langBtn, lookBtn)) { b.shrink(15f, 9f); b.setPadding(dp(8), 0, dp(8), 0) }
-        awakeRow = Switch(this).apply { textSize = 15f; typeface = reg; includeFontPadding = false; minHeight = dp(52); isChecked = awake; setOnCheckedChangeListener { _, on -> sp.edit().putBoolean("awake", on).apply(); sync() } }
-        demo = Demo(); tIcon = text(15f).apply { minLines = 1 }; tBack = text(15f)
-        fun slider(lo: Int, key: String, now: Int, after: () -> Unit) = SeekBar(this).apply { max = 100 - lo; progress = now - lo; setPadding(dp(16), 0, dp(16), 0)
+        card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, dp(14), dp(18)); isClickable = true }
+        tTitle = text(20f, bold); tLog = text(14f); tHow = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        closeBtn = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageResource(R.drawable.ic_x); isFocusable = true; setOnClickListener { closeSheet() } }
+        langBtn = Row(R.drawable.ic_globe, R.drawable.ic_swap) { flipLang() }; lookBtn = Row(R.drawable.ic_moon, R.drawable.ic_swap) { flipLook() }
+        awakeRow = Switch(this).apply { isChecked = awake; setOnCheckedChangeListener { _, on -> sp.edit().putBoolean("awake", on).apply(); sync() } }
+        awakeLine = Row(R.drawable.ic_phone, 0) { awakeRow.toggle() }.apply { addView(awakeRow, LinearLayout.LayoutParams(-2, dp(48))) }
+        demo = Demo()
+        fun small() = text(14f).shrink(14f, 9f).apply { gravity = Gravity.CENTER_VERTICAL }
+        tIcon = small(); tBack = small(); vIcon = small().apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END }; vBack = small().apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END }
+        fun slider(lo: Int, key: String, now: Int, after: () -> Unit) = SeekBar(this).apply { max = 100 - lo; progress = now - lo; setPadding(dp(10), 0, dp(10), 0)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(b: SeekBar, v: Int, u: Boolean) { sp.edit().putInt(key, v + lo).apply(); after() }
                 override fun onStartTrackingTouch(b: SeekBar) {}; override fun onStopTrackingTouch(b: SeekBar) {} }) }
         iconBar = slider(MIN_ICON, "iconA", iconA) { levels() }; backBar = slider(0, "backA", backA) { levels() }
-        resetBtn = button(15f) { sp.edit().putBoolean("fabL", false).putFloat("fabY", 0f).apply(); iconBar.progress = D_ICON - MIN_ICON; backBar.progress = 55; place() }.apply { shrink(15f, 9f); setPadding(dp(8), 0, dp(8), 0) }
+        fun side(t: TextView, v: TextView, b: SeekBar) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
+            addView(LinearLayout(context).apply { setPadding(dp(4), 0, dp(4), 0); addView(t, LinearLayout.LayoutParams(0, dp(24), 1f)); addView(v, LinearLayout.LayoutParams(dp(44), dp(24))) }); addView(b, LinearLayout.LayoutParams(-1, dp(44))) }
+        val levelsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(2))
+            addView(demo, LinearLayout.LayoutParams(-1, dp(132)))
+            addView(LinearLayout(context).apply { addView(side(tBack, vBack, backBar), LinearLayout.LayoutParams(0, -2, 1.5f)); addView(side(tIcon, vIcon, iconBar), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(16) }) }, row(12)) }
+        resetBtn = Row(R.drawable.ic_reset, 0) { sp.edit().putBoolean("fabL", false).putFloat("fabY", 0f).apply(); iconBar.progress = D_ICON - MIN_ICON; backBar.progress = 55; place(); say(s("คืนค่าเริ่มต้นแล้ว", "Back to the defaults")) }
+        fun fold(r: Row, v: View) { val on = v.visibility != View.VISIBLE; v.visibility = if (on) View.VISIBLE else View.GONE; r.tail.animate().rotation(if (on) 90f else 0f).setDuration(120).start(); (v.parent as View).visibility = v.visibility }
+        howRow = Row(R.drawable.ic_help, R.drawable.ic_right) { fold(howRow, tHow) }; logRow = Row(R.drawable.ic_clock, R.drawable.ic_right) { fold(logRow, tLog) }
+        fun inside(v: View) = FrameLayout(this).apply { v.visibility = View.GONE; visibility = View.GONE; setPadding(dp(14), dp(12), dp(14), dp(14)); addView(v, lp(-1, -2)) }
         fun bar3() = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; visibility = View.INVISIBLE }
-        updBtn = button(15f) { update() }.apply { shrink(15f, 9f); setPadding(dp(8), 0, dp(8), 0) }
-        updMsg = text(14f).apply { minLines = 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; updBar = bar3()
-        closeBtn = button(16f) { closeSheet() }
-        card.addView(tTitle, row(0))   // ปุ่มอยู่บนสุด: สลับภาษาแล้วปุ่มไม่ขยับ
-        card.addView(LinearLayout(this).apply { addView(langBtn, LinearLayout.LayoutParams(0, dp(50), 1f)); addView(lookBtn, LinearLayout.LayoutParams(0, dp(50), 1f).apply { leftMargin = dp(8) }) }, row(18))
-        card.addView(updBtn, row(10, -1, dp(50))); card.addView(updBar, row(4, -1, dp(6))); card.addView(updMsg, row(4))
-        card.addView(awakeRow, row(6))
-        card.addView(demo, row(10, -1, dp(76)))
-        card.addView(tIcon, row(14)); card.addView(iconBar, row(0, -1, dp(48)))
-        card.addView(tBack, row(4)); card.addView(backBar, row(0, -1, dp(48)))
-        card.addView(resetBtn, row(6, -1, dp(48)))
-        card.addView(tHowHead, row(24)); card.addView(tHow, row(6))
-        card.addView(tLogHead, row(20)); card.addView(tLog, row(6))
+        updBtn = Row(R.drawable.ic_down, 0) { update() }; updBar = bar3()
+        val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, dp(52))); addView(updBar, lp(-1, dp(4), Gravity.BOTTOM)) }
+        card.addView(head(), row(0, -1, dp(22))); card.addView(group(langBtn, lookBtn, awakeLine), row(5))
+        card.addView(head(), row(15, -1, dp(22))); card.addView(group(levelsBox, resetBtn), row(5))
+        card.addView(head(), row(15, -1, dp(22))); card.addView(group(updLine, howRow, inside(tHow), logRow, inside(tLog)), row(5))
         scroll = ScrollView(this).apply { addView(card); isVerticalScrollBarEnabled = false }
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isClickable = true }
-        box.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f)); box.addView(closeBtn, row(8, -1, dp(52)).apply { leftMargin = dp(22); rightMargin = dp(22); bottomMargin = dp(18) })
-        sheet.addView(box, lp(-1, -1, Gravity.CENTER)); sheet.tag = box
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isClickable = true; clipToOutline = true }
+        box.addView(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(28), dp(6), dp(8), dp(2)); addView(tTitle, LinearLayout.LayoutParams(0, -2, 1f)); addView(closeBtn, LinearLayout.LayoutParams(dp(52), dp(52))) }, LinearLayout.LayoutParams(-1, -2))
+        box.addView(scroll, LinearLayout.LayoutParams(-1, -2)); sheet.addView(box, lp(-1, -2, Gravity.CENTER)); sheet.tag = box
         root.addView(sheet, lp(-1, -1))
 
         // ข้อความและตัวนับ อยู่บนสุดเสมอ
@@ -499,12 +570,16 @@ class MainActivity : Activity() {
     private fun flipLang() { sp.edit().putString("lang", if (th) "en" else "th").apply(); texts() }
     /** กดทีเดียวสลับสว่าง/มืด ถ้าตรงกับที่เครื่องตั้งไว้ก็กลับไปตามเครื่อง */
     private fun flipLook() { val d = !dark; sp.edit().putString("look", if (d == phoneDark) "" else if (d) "dark" else "light").apply(); paint(); lookText() }
-    private fun lookText() { val t = if (dark) s("เปลี่ยนเป็นสว่าง", "Switch to light") else s("เปลี่ยนเป็นมืด", "Switch to dark"); lookBtn.text = t; emptyLook.text = t }
+    private fun lookText() {
+        val v = if (dark) s("มืด", "Dark") else s("สว่าง", "Light"); lookBtn.say(s("โหมดหน้าจอ", "Appearance"), v); lookBtn.icon.setImageResource(if (dark) R.drawable.ic_moon else R.drawable.ic_sun)
+        emptyLook.text = v; emptyLook.contentDescription = lookBtn.contentDescription; emptyIcons()
+    }
+    private fun emptyIcons() { val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()
+        for ((b, ic) in listOf(emptyLang to R.drawable.ic_globe, emptyLook to if (dark) R.drawable.ic_moon else R.drawable.ic_sun, emptyInfo to R.drawable.ic_set)) b.setCompoundDrawablesWithIntrinsicBounds(tinted(ic, ink), null, null, null) }
     private fun levels() {
-        tIcon.text = s("ความเข้มของไอคอนลอย $iconA%", "Floating icon strength $iconA%")
-        tBack.text = s("ความเข้มของพื้นหลังปุ่ม $backA%", "Button background strength $backA%")
-        iconBar.contentDescription = tIcon.text; backBar.contentDescription = tBack.text
-        bar.background = round(backA * 255 / 100 shl 24, 32); demo.invalidate(); fab()
+        tIcon.text = s("ไอคอน", "Icon"); vIcon.text = "$iconA%"; tBack.text = s("พื้นหลังปุ่ม", "Buttons"); vBack.text = "$backA%"
+        iconBar.contentDescription = s("ความเข้มของไอคอนลอย", "Floating icon strength"); backBar.contentDescription = s("ความเข้มของพื้นหลังปุ่ม", "Button background strength")
+        bar.background = round(backA * 255 / 100 shl 24, 26); demo.invalidate(); fab()
     }
 
     /** สี — แก้ในที่ ไม่สร้างหน้าใหม่ จอไม่กระพริบ */
@@ -519,22 +594,23 @@ class MainActivity : Activity() {
         emptyTitle.setTextColor(ink); emptyHint.setTextColor(soft)
         bigBtn.setTextColor(-1); bigBtn.background = round(main, 28, 0x55FFFFFF)
         for (t in listOf(emptyLang, emptyLook, emptyInfo)) { t.setTextColor(ink); t.background = round(if (d) chip else 0xFFEDEFF2.toInt(), 14, rip) }
-        for ((b, ic) in listOf(openBtn to R.drawable.ic_open, fitBtn to R.drawable.ic_fit, infoBtn to R.drawable.ic_set)) { b.setTextColor(-1); b.setCompoundDrawablesWithIntrinsicBounds(null, edged(ic, -1), null, null) }
+        for ((b, ic) in listOf(openBtn to R.drawable.ic_open, fitBtn to R.drawable.ic_fit, infoBtn to R.drawable.ic_set)) b.setImageDrawable(edged(ic, -1))
         lockLook()
         pickPage.setBackgroundColor(if (d) canvas() else 0xFFF8F9FA.toInt()); pickTitle.setTextColor(ink); pickEmpty.setTextColor(soft)
         partBtn.setTextColor(ink); partBtn.background = round(chip, 14, rip)
         gallery.blank = chip
         gallery.paintChip = { t, on -> t.setTextColor(if (on) -1 else ink); t.background = round(if (on) main else chip, 22, rip) }
         gallery.repaint(); pickBar()
-        (sheet.tag as View).background = round(face, 24)
-        for (t in listOf(tTitle, tHowHead, tLogHead, tIcon, tBack, awakeRow)) t.setTextColor(ink)
-        for (t in listOf(tHow, tLog, updMsg)) t.setTextColor(soft)
-        for (t in listOf(langBtn, lookBtn, resetBtn)) { t.setTextColor(ink); t.background = round(chip, 14, rip) }
+        val link = if (d) 0xFF91A7FF.toInt() else main
+        (sheet.tag as View).background = round(if (d) 0xFF1E1F23.toInt() else 0xFFEEF0F3.toInt(), 24)
+        for (g in groups) { g.background = round(face, 16); g.dividerDrawable = InsetDrawable(GradientDrawable().apply { setColor(if (d) 0xFF3F424A.toInt() else 0xFFE3E6EA.toInt()); setSize(1, maxOf(1, dp(1) / 2)) }, dp(50), 0, 0, 0) }
+        for (q in rows) q.paint(ink, soft, link)
+        for (t in listOf(tTitle, tIcon, tBack)) t.setTextColor(ink); for (t in heads + listOf(vIcon, vBack, tLog)) t.setTextColor(soft)
+        closeBtn.imageTintList = ColorStateList.valueOf(ink); closeBtn.background = round(0, 26, rip); howText()
         val tone = if (d) 0xFF91A7FF.toInt() else main
         for (b in listOf(iconBar, backBar)) { b.progressTintList = ColorStateList.valueOf(tone); b.thumbTintList = ColorStateList.valueOf(tone); b.progressBackgroundTintList = ColorStateList.valueOf(soft) }
         val st = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
         awakeRow.thumbTintList = ColorStateList(st, intArrayOf(tone, if (d) 0xFFCED4DA.toInt() else 0xFF868E96.toInt())); awakeRow.trackTintList = ColorStateList(st, intArrayOf(tone, soft))
-        closeBtn.setTextColor(-1); closeBtn.background = round(main, 14, 0x55FFFFFF)
         for (b in listOf(updBar, offerBar)) { b.progressTintList = ColorStateList.valueOf(0xFF91A7FF.toInt()); b.indeterminateTintList = ColorStateList.valueOf(0xFF91A7FF.toInt()) }
         levels(); updTexts()
     }
@@ -543,7 +619,7 @@ class MainActivity : Activity() {
         emptyTitle.text = s("เปิดรูป แล้วหมุนได้อิสระ", "Open a photo, turn it freely")
         emptyHint.text = s("ใช้สองนิ้วหมุน ซูม และเลื่อนรูปไปพร้อมกัน", "Turn, zoom and move it with two fingers")
         bigBtn.text = s("เลือกรูปจากมือถือ", "Choose a photo")
-        openBtn.text = s("เปิดรูป", "Open"); fitBtn.text = s("ตั้งตรง", "Straight"); flipBtn.text = s("กลับด้าน", "Mirror"); infoBtn.text = s("ตั้งค่า", "Settings"); lockLook()
+        name(openBtn, s("เปิดรูป", "Open")); name(fitBtn, s("ตั้งตรง", "Straight")); name(flipBtn, s("กลับด้าน", "Mirror")); name(infoBtn, s("ตั้งค่า", "Settings")); lockLook()
         prevBtn.contentDescription = s("รูปก่อนหน้า", "Previous photo"); nextBtn.contentDescription = s("รูปถัดไป", "Next photo")
         pickEmpty.text = s("ยังไม่เจอรูปในมือถือเครื่องนี้", "No photos found on this phone")
         partBtn.text = s("ตอนนี้เห็นแค่บางรูปที่อนุญาตไว้\nแตะที่นี่เพื่ออนุญาตทุกรูป", "Only the photos you allowed are shown.\nTap here to allow all photos")
@@ -551,20 +627,33 @@ class MainActivity : Activity() {
         gallery.photoName = { s("รูปที่ $it", "Photo $it") }
         gallery.tickName = { i, n -> if (n > 0) s("รูปที่ $i อยู่ในชุดลำดับ $n แตะเพื่อเอาออก", "Photo $i is number $n in the set. Tap to remove") else s("เอารูปที่ $i เข้าชุด", "Add photo $i to the set") }
         gallery.words(); pickBar()
-        val l = if (th) "English" else "ไทย"; langBtn.text = l; emptyLang.text = l; lookText(); emptyInfo.text = s("ตั้งค่า", "Settings")
-        tTitle.text = "FreeTurn v$ver"
-        awakeRow.text = s("จอไม่ดับเองตอนดูรูป (ใช้แบตมากขึ้น)", "Keep the screen on while viewing (uses more battery)")
-        resetBtn.text = s("คืนค่าไอคอนและปุ่มเป็นแบบเดิม", "Reset icon and buttons")
-        tHowHead.text = s("วิธีใช้", "How to use")
-        tHow.text = s("• แตะรูป: เปิดเลย\n• แตะวงกลมมุมรูป: ติ๊กเข้าชุด 1 2 3 แล้วกดเปิดชุดนี้\n• สองนิ้ว: หมุน ซูม เลื่อนรูปพร้อมกัน\n• นิ้วเดียว: เลื่อนรูป ถ้าเปิดเป็นชุดจะเป็นการปัดเปลี่ยนรูป\n• ไอคอนลอย: กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบไหนก็ได้\n• ตั้งตรง: รูปกลับมาตรงและพอดีจอ\n• กลับด้าน: กลับซ้ายขวาแบบกระจก\n• ล็อก: รูปไม่ขยับแม้มือโดนจอ แต่ยังปัดเปลี่ยนรูปได้\n• เปิดล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด\n• จากแกลเลอรี: เลือกรูปเดียวหรือหลายรูป กดแชร์ แล้วเลือก FreeTurn\n• รุ่นใหม่: แอปบอกเอง กดอัปเดตเลยปุ่มเดียว\n• รูปต้นฉบับในมือถือไม่ถูกแก้ไข",
-            "• Tap a photo: it opens\n• Tap the circle on a photo: tick it 1 2 3 into a set, then open the set\n• Two fingers: turn, zoom and move the photo together\n• One finger: move the photo. In a set, swipe to change photo\n• Floating icon: press to show or hide the buttons, drag it to any edge\n• Straight: the photo goes back upright and fits the screen\n• Mirror: flips left and right\n• Lock: the photo stays still when touched. You can still swipe\n• Recent: go back to a set with every photo as you left it. 12 sets are kept\n• From your gallery: share one or more photos and choose FreeTurn\n• New versions: the app tells you, press Update now\n• The original photos on your phone are never changed")
-        tLogHead.text = s("ประวัติเวอร์ชัน", "Version history")
-        tLog.text = assets.open("CHANGELOG.md").bufferedReader().readText().trim()
-        closeBtn.text = s("ปิดหน้านี้", "Close this page")
+        val l = if (th) "ไทย" else "English"; langBtn.say(s("ภาษา", "Language"), l); emptyLang.text = l; emptyLang.contentDescription = langBtn.contentDescription; lookText(); emptyInfo.text = s("ตั้งค่า", "Settings")
+        tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
+        listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icon and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
+        awakeLine.say(s("จอไม่ดับตอนดูรูป", "Keep the screen on")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        howText(); tLog.text = assets.open("CHANGELOG.md").bufferedReader().readText().trim()
         fabKey = ""; levels(); updTexts()
     }
 
-    fun openSheet() { hush(); scroll.scrollTo(0, 0); sheet.visibility = View.VISIBLE; counter.visibility = View.GONE; updTexts() }
+    /** วิธีใช้: ไอคอนจริงคู่กับคำอธิบาย จะได้รู้ว่าปุ่มไหนคืออะไร */
+    private fun howText() {
+        val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(); val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt()
+        val l = listOf(R.drawable.ic_bar to s("ไอคอนลอย กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบไหนก็ได้", "Floating icon. Press to show or hide the buttons, drag it to any edge"),
+            R.drawable.ic_open to s("เปิดรูป แตะรูปเปิดเลย หรือติ๊กวงกลมเพื่อจัดเป็นชุด 1 2 3", "Open. Tap a photo to open it, or tick circles to make a set 1 2 3"),
+            R.drawable.ic_fit to s("ตั้งตรง รูปกลับมาตรงและพอดีจอ", "Straight. The photo goes back upright and fits the screen"),
+            R.drawable.ic_flip to s("กลับด้าน กลับซ้ายขวาแบบกระจก", "Mirror. Flips left and right"),
+            R.drawable.ic_lock to s("ล็อก รูปไม่ขยับแม้มือโดนจอ แต่ยังปัดเปลี่ยนรูปได้", "Lock. The photo stays still when touched. You can still swipe"),
+            0 to s("สองนิ้ว: หมุน ซูม และเลื่อนรูปพร้อมกัน", "Two fingers: turn, zoom and move the photo together"),
+            0 to s("นิ้วเดียว: เลื่อนรูป ถ้าเปิดเป็นชุดจะเป็นการปัดเปลี่ยนรูป", "One finger: move the photo. In a set, swipe to change photo"),
+            0 to s("เปิดล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด", "Recent: go back to a set with every photo as you left it. 12 sets are kept"),
+            0 to s("จากแกลเลอรี: เลือกรูปเดียวหรือหลายรูป กดแชร์ แล้วเลือก FreeTurn", "From your gallery: share one or more photos and choose FreeTurn"),
+            0 to s("จอไม่ดับตอนดูรูปใช้แบตมากขึ้น ปิดได้ในกลุ่มทั่วไป", "Keeping the screen on uses more battery. Turn it off under General"),
+            0 to s("รูปต้นฉบับในมือถือไม่ถูกแก้ไข", "The original photos on your phone are never changed"))
+        if (tHow.childCount == 0) l.forEach { tHow.addView(LinearLayout(this).apply { addView(ImageView(context), LinearLayout.LayoutParams(dp(22), dp(22))); addView(text(14f), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(14) }) }, row(if (tHow.childCount == 0) 0 else 12)) }
+        l.forEachIndexed { i, (ic, t) -> val r = tHow.getChildAt(i) as LinearLayout; (r.getChildAt(0) as ImageView).setImageDrawable(if (ic == 0) InsetDrawable(round(soft, 3), dp(8)) else tinted(ic, ink)); (r.getChildAt(1) as TextView).apply { text = t; setTextColor(soft) } }
+    }
+
+    fun openSheet() { hush(); hideTip(); demo.invalidate(); scroll.scrollTo(0, 0); sheet.visibility = View.VISIBLE; counter.visibility = View.GONE; updTexts() }
     fun closeSheet() { if (sheet.visibility != View.GONE) { sheet.visibility = View.GONE; updTexts(); if (barOpen) showCount(0) } }
 
     // ---------- รุ่นใหม่ ----------
@@ -592,22 +681,25 @@ class MainActivity : Activity() {
         if (System.currentTimeMillis() - t > 10 * 60_000L) return
         if (Updater.newer != "") startUpdate() else { goOn = true; Updater.ask(this, true) }
     }
-    private var goOn = false
+    private var goOn = false; private var lastUpd = ""
 
     private fun updTexts() {
         if (goOn && Updater.state == Updater.S.NEWER) { goOn = false; startUpdate(); return }
         val v = Updater.newer; val st = Updater.state
-        updBtn.text = when (st) {
+        val hot = v != "" && st != Updater.S.LATEST && st != Updater.S.OFFLINE
+        updBtn.hot = hot; updBtn.say(s("อัปเดตแอป", "App update"), when (st) {
             Updater.S.ASKING -> s("กำลังเช็กรุ่นใหม่", "Checking")
-            Updater.S.NEWER -> s("อัปเดตเป็น v$v เลย", "Update to v$v now")
-            Updater.S.PERM -> s("เปิดสวิตช์แล้วอัปเดตเป็น v$v", "Allow, then update to v$v")
-            Updater.S.LOADING -> s("กำลังโหลด v$v  ${Updater.pct}%", "Downloading v$v  ${Updater.pct}%")
+            Updater.S.LATEST -> s("v$ver ล่าสุดแล้ว", "v$ver is the latest")
+            Updater.S.OFFLINE -> s("เช็กไม่ได้ แตะลองใหม่", "Could not check. Try again")
+            Updater.S.NEWER -> s("แตะเพื่ออัปเดตเป็น v$v", "Tap to get v$v")
+            Updater.S.PERM -> s("เปิดสวิตช์อนุญาตก่อน", "Allow it first")
+            Updater.S.LOADING -> s("กำลังโหลด ${Updater.pct}%", "Downloading ${Updater.pct}%")
             Updater.S.INSTALLING -> s("กำลังติดตั้ง v$v", "Installing v$v")
-            Updater.S.FAILED -> s("ลองอัปเดตเป็น v$v อีกครั้ง", "Try updating to v$v again")
-            else -> s("เช็กอัปเดต", "Check for updates") }
+            Updater.S.FAILED -> s("ไม่สำเร็จ แตะลองใหม่", "Did not work. Try again")
+            else -> s("v$ver แตะเพื่อเช็ก", "v$ver. Tap to check") })
+        val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt(); updBtn.paint(if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(), soft, if (dark) 0xFF91A7FF.toInt() else Gallery.MAIN)
         val m = when (st) {
-            Updater.S.LATEST -> s("v$ver เป็นรุ่นล่าสุดแล้ว", "v$ver is the latest version")
-            Updater.S.OFFLINE -> s("เช็กไม่ได้ ลองดูว่ามือถือต่อเน็ตอยู่ไหม แล้วกดใหม่", "Could not check. See if the phone is online, then try again.")
+            Updater.S.OFFLINE -> s("เช็กรุ่นใหม่ไม่ได้\nลองดูว่ามือถือต่อเน็ตอยู่ไหม", "Could not check for updates.\nSee if the phone is online.")
             Updater.S.NEWER -> s("มีรุ่นใหม่ v$v\nรูปและค่าที่ตั้งไว้อยู่ครบ", "v$v is out.\nYour photos and settings stay.")
             Updater.S.PERM -> s("เปิดสวิตช์อนุญาตครั้งแรกครั้งเดียว\nแล้วกลับมา แอปจะทำต่อเอง", "Turn on the switch, just this once.\nThen come back and it carries on.")
             Updater.S.LOADING -> s("เสร็จแล้วติดตั้งให้เอง ไม่ต้องกดอะไรเพิ่ม", "It installs by itself when done")
@@ -617,10 +709,8 @@ class MainActivity : Activity() {
                 "cancel" -> s("ยกเลิกการติดตั้งแล้ว\nยังใช้รุ่นเดิมต่อได้", "The install was cancelled. You can keep using this version.")
                 else -> s("ติดตั้งไม่สำเร็จ\nยังใช้รุ่นเดิมต่อได้", "The install did not work. This version still works, and you can try again.") }
             else -> "" }
-        if (updMsg.text.toString() != m) updMsg.text = m
-        val hot = v != "" && st != Updater.S.LATEST && st != Updater.S.OFFLINE
-        val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()
-        updBtn.setTextColor(if (hot) -1 else ink); updBtn.background = round(if (hot) Gallery.MAIN else if (dark) 0xFF3A3D45.toInt() else 0xFFE9ECEF.toInt(), 14, 0x33808080); dim(updBtn, !Updater.busy)
+        val note1 = "$st${Updater.why}"   // รายละเอียดเต็มขึ้นเป็นข้อความลอย แถวในหน้าตั้งค่าไม่ยืดไม่ขยับ
+        if (note1 != lastUpd) { if (lastUpd != "" && sheet.visibility == View.VISIBLE && m != "" && st != Updater.S.LOADING) say(m); lastUpd = note1 }
         updBar.visibility = if (st == Updater.S.LOADING || st == Updater.S.INSTALLING) View.VISIBLE else View.INVISIBLE
         updBar.isIndeterminate = st == Updater.S.INSTALLING; updBar.progress = Updater.pct
         dot.visibility = if (hot) View.VISIBLE else View.GONE
@@ -632,7 +722,7 @@ class MainActivity : Activity() {
         val show = hot && (!later || st != Updater.S.NEWER) && sheet.visibility != View.VISIBLE && pickPage.visibility != View.VISIBLE
         val w = if (show) View.VISIBLE else View.GONE; if (offerBox.visibility != w) offerBox.visibility = w
         if (!show) return
-        offerText.text = when (st) { Updater.S.LOADING -> "${updBtn.text}\n$m"; Updater.S.INSTALLING -> "${updBtn.text}\n$m"; else -> m }
+        offerText.text = when (st) { Updater.S.LOADING, Updater.S.INSTALLING -> "${updBtn.value.text}\n$m"; else -> m }
         offerGo.text = if (st == Updater.S.FAILED) s("ลองใหม่", "Try again") else s("อัปเดตเลย", "Update now"); offerLater.text = s("ไว้ก่อน", "Later")
         offerRow.visibility = if (Updater.busy) View.GONE else View.VISIBLE
         offerBar.visibility = if (Updater.busy) View.VISIBLE else View.GONE; offerBar.isIndeterminate = st == Updater.S.INSTALLING; offerBar.progress = Updater.pct
