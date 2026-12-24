@@ -1,201 +1,199 @@
-﻿2026-12-24 13:07:50  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / 4. ตัด Creative Cloud ออกจากหน้าต่างโฟลเดอร์ / ก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
-2026-12-24 13:07:50  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = ACDSeeInTouch2(13MB), Adobe Desktop Service(13MB), CCXProcess(13MB), CoreSync(13MB), Creative Cloud(22MB)
-2026-12-24 13:07:50  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 13:07:50  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
-2026-12-24 13:07:50  [Setup] สำรวจ: explorer โหลด 267 ไฟล์ ที่ไม่ใช่ของ Windows = C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MpOav.dll
-2026-12-24 13:07:51  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=เปิด, LINE=เปิด, Adobe Acrobat Synchronizer=เปิด, ACDSeeCommanderUltimate18=เปิด, desktop.ini=เปิด, Helper.lnk=เปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=เปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=เปิด, Acrobat Assistant 8.0=เปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
-2026-12-24 13:07:51  [Setup] สำรวจ: บริการ = 
-2026-12-24 13:07:51  [Setup] startup: ปิด 'CCXProcess'
-2026-12-24 13:07:51  [Setup] startup: ปิด 'Adobe Acrobat Synchronizer'
-2026-12-24 13:07:51  [Setup] startup: ปิด 'ACDSeeCommanderUltimate18'
-2026-12-24 13:07:51  [Setup] startup: ปิด 'Helper.lnk'
-2026-12-24 13:07:55  [AdminOn] startup: ปิด 'Adobe CCXProcess'
-2026-12-24 13:07:55  [AdminOn] startup: ปิด 'Adobe Creative Cloud'
-2026-12-24 13:07:55  [AdminOn] startup: ปิด 'Acrobat Assistant 8.0'
-2026-12-24 13:07:55  [AdminOn] explorer: ปิด {22222222-BBBB-4BBB-8BBB-222222222222} SOFTWARE\Classes\*\shellex\ContextMenuHandlers\AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
-2026-12-24 13:07:55  [AdminOn] explorer: ปิด {11111111-AAAA-4AAA-8AAA-111111111111} SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers\   AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll
-2026-12-24 13:07:57  [AdminOn] task: ปิด \ACDSee Helper
-2026-12-24 13:07:57  [AdminOn] task: ปิด \Launch Adobe CCXProcess
-2026-12-24 13:07:58  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
-2026-12-24 13:08:06  [Auto] Creative Cloud: ใช้งานอยู่ Creative Cloud*
-2026-12-24 13:08:06  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ node, Adobe Desktop Service, CoreSync, CCXProcess
-2026-12-24 13:08:06  [Auto] ACDSee: ค้างอยู่ ACDSeeInTouch2
-2026-12-24 13:08:09  [Auto] ACDSee: ปิดตัวที่ค้างแล้ว 1 ตัว (ACDSeeInTouch2)
-2026-12-24 13:08:09  [Setup] เอาปุ่มเสริมออกจากเดสก์ท็อป 2 อัน
-2026-12-24 13:08:09  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
-2026-12-24 13:08:09  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / ตอนนี้ปิดตัวที่ค้างไปแล้ว 1 ตัว / 
-2026-12-24 13:08:19  [Auto] Creative Cloud: ไม่มี 
-2026-12-24 13:08:19  [Auto] ตัวช่วย Adobe: ค้างอยู่ node, Adobe Desktop Service, CoreSync, CCXProcess
-2026-12-24 13:08:19  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (node, Adobe Desktop Service, CoreSync, CCXProcess)
-2026-12-24 13:08:21  [Auto] Acrobat: ใช้งานอยู่ AcroCEF, Acrobat*, acrotray, AdobeCollabSync
-2026-12-24 13:08:21  [Auto] ACDSee: ใช้งานอยู่ ACDSeeUltimate18*, ACDSeeInTouch2
-2026-12-24 13:08:26  [Auto] Acrobat: ค้างอยู่ AcroCEF, Acrobat, acrotray, AdobeCollabSync
-2026-12-24 13:08:29  [Auto] Acrobat: ปิดตัวที่ค้างแล้ว 4 ตัว (AcroCEF, Acrobat, acrotray, AdobeCollabSync)
-2026-12-24 13:08:36  [Auto] Acrobat: ใช้งานอยู่ Acrobat*
-2026-12-24 13:08:36  [Auto] ACDSee: ค้างอยู่ ACDSeeUltimate18, ACDSeeInTouch2
-2026-12-24 13:08:38  [Auto] ACDSee: ปิดตัวที่ค้างแล้ว 2 ตัว (ACDSeeUltimate18, ACDSeeInTouch2)
-2026-12-24 13:08:44  [Auto] Acrobat: ไม่มีหน้าต่างแต่กำลังทำงาน AcroCEF, Acrobat
-2026-12-24 13:08:44  [Auto] ACDSee: ไม่มีหน้าต่างแต่กำลังทำงาน ACDSeeUltimate18
-2026-12-24 13:08:54  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / ทำเลยไหม
-2026-12-24 13:08:55  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = ACDSeeInTouch2(12MB), acrotray(12MB), AdobeCollabSync(12MB)
-2026-12-24 13:08:55  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 13:08:55  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
-2026-12-24 13:08:55  [Setup] สำรวจ: explorer โหลด 247 ไฟล์ ที่ไม่ใช่ของ Windows = 
-2026-12-24 13:08:55  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=ปิด, LINE=เปิด, Adobe Acrobat Synchronizer=ปิด, ACDSeeCommanderUltimate18=ปิด, desktop.ini=เปิด, Helper.lnk=ปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=ปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=ปิด, Acrobat Assistant 8.0=ปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
-2026-12-24 13:08:55  [Setup] สำรวจ: บริการ = 
-2026-12-24 13:08:55  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
-2026-12-24 13:08:55  [Setup] startup: 'Adobe Acrobat Synchronizer' ปิดอยู่แล้ว
-2026-12-24 13:08:55  [Setup] startup: 'ACDSeeCommanderUltimate18' ปิดอยู่แล้ว
-2026-12-24 13:08:55  [Setup] startup: 'Helper.lnk' ปิดอยู่แล้ว
-2026-12-24 13:08:56  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
-2026-12-24 13:08:56  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
-2026-12-24 13:08:56  [AdminOn] startup: 'Acrobat Assistant 8.0' ปิดอยู่แล้ว
-2026-12-24 13:08:56  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
-2026-12-24 13:08:56  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
-2026-12-24 13:09:02  [Auto] Acrobat: ค้างอยู่ AdobeCollabSync, acrotray
-2026-12-24 13:09:05  [Auto] Acrobat: ปิดตัวที่ค้างแล้ว 2 ตัว (AdobeCollabSync, acrotray)
-2026-12-24 13:09:05  [Auto] ACDSee: ค้างอยู่ ACDSeeInTouch2
-2026-12-24 13:09:07  [Auto] ACDSee: ปิดตัวที่ค้างแล้ว 1 ตัว (ACDSeeInTouch2)
-2026-12-24 13:09:07  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
-2026-12-24 13:09:07  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / ตอนนี้ปิดตัวที่ค้างไปแล้ว 3 ตัว / 
-2026-12-24 13:09:08  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / ทำเลยไหม
-2026-12-24 13:09:09  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = 
-2026-12-24 13:09:09  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 13:09:09  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
-2026-12-24 13:09:09  [Setup] สำรวจ: explorer โหลด 247 ไฟล์ ที่ไม่ใช่ของ Windows = 
-2026-12-24 13:09:09  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=ปิด, LINE=เปิด, Adobe Acrobat Synchronizer=ปิด, ACDSeeCommanderUltimate18=ปิด, desktop.ini=เปิด, Helper.lnk=ปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=ปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=ปิด, Acrobat Assistant 8.0=ปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
-2026-12-24 13:09:09  [Setup] สำรวจ: บริการ = 
-2026-12-24 13:09:09  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
-2026-12-24 13:09:09  [Setup] startup: 'Adobe Acrobat Synchronizer' ปิดอยู่แล้ว
-2026-12-24 13:09:09  [Setup] startup: 'ACDSeeCommanderUltimate18' ปิดอยู่แล้ว
-2026-12-24 13:09:09  [Setup] startup: 'Helper.lnk' ปิดอยู่แล้ว
-2026-12-24 13:09:10  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
-2026-12-24 13:09:10  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
-2026-12-24 13:09:10  [AdminOn] startup: 'Acrobat Assistant 8.0' ปิดอยู่แล้ว
-2026-12-24 13:09:10  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
-2026-12-24 13:09:10  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
-2026-12-24 13:09:13  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
-2026-12-24 13:09:13  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / 
-2026-12-24 13:09:18  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ node, CoreSync, Adobe Desktop Service, CCXProcess
-2026-12-24 13:09:22  [Auto] ตัวช่วย Adobe: ค้างอยู่ node, CoreSync, Adobe Desktop Service, CCXProcess
-2026-12-24 13:09:23  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (node, CoreSync, Adobe Desktop Service, CCXProcess)
-2026-12-24 13:09:25  [Auto] ตัวช่วย Adobe: ไม่มีหน้าต่างแต่กำลังทำงาน CoreSync, CCXProcess, Adobe Desktop Service, node
-2026-12-24 13:09:28  [Auto] ตัวช่วย Adobe: ค้างอยู่ CoreSync, CCXProcess, Adobe Desktop Service, node
-2026-12-24 13:09:29  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (CoreSync, CCXProcess, Adobe Desktop Service, node)
-2026-12-24 13:09:32  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ Adobe Desktop Service, node, CCXProcess, CoreSync
-2026-12-24 13:10:38  [Auto] Acrobat: ใช้งานอยู่ Acrobat*
-2026-12-24 13:10:42  [Auto] ตัวช่วย Adobe: ค้างอยู่ node, CCXProcess, Adobe Desktop Service, CoreSync
-2026-12-24 13:10:43  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 68 ตัว (node, CCXProcess, Adobe Desktop Service, CoreSync)
-2026-12-24 13:10:43  [Auto] Acrobat: ไม่มี 
-2026-12-24 13:10:47  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / ทำเลยไหม
-2026-12-24 13:10:47  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = Acrobat(24MB)
-2026-12-24 13:10:47  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 13:10:47  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
-2026-12-24 13:10:47  [Setup] สำรวจ: explorer โหลด 253 ไฟล์ ที่ไม่ใช่ของ Windows = 
-2026-12-24 13:10:48  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=ปิด, LINE=เปิด, Adobe Acrobat Synchronizer=ปิด, ACDSeeCommanderUltimate18=ปิด, desktop.ini=เปิด, Helper.lnk=ปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=ปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=ปิด, Acrobat Assistant 8.0=ปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
-2026-12-24 13:10:48  [Setup] สำรวจ: บริการ = 
-2026-12-24 13:10:48  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
-2026-12-24 13:10:48  [Setup] startup: 'Adobe Acrobat Synchronizer' ปิดอยู่แล้ว
-2026-12-24 13:10:48  [Setup] startup: 'ACDSeeCommanderUltimate18' ปิดอยู่แล้ว
-2026-12-24 13:10:48  [Setup] startup: 'Helper.lnk' ปิดอยู่แล้ว
-2026-12-24 13:10:48  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
-2026-12-24 13:10:48  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
-2026-12-24 13:10:48  [AdminOn] startup: 'Acrobat Assistant 8.0' ปิดอยู่แล้ว
-2026-12-24 13:10:48  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
-2026-12-24 13:10:48  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
-2026-12-24 13:10:51  [Auto] Acrobat: ใช้งานอยู่ Acrobat*
-2026-12-24 13:10:52  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
-2026-12-24 13:10:52  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / 
-2026-12-24 13:10:52  [Auto] Acrobat: ไม่มี 
-2026-12-24 13:10:56  [Auto] Creative Cloud: ใช้งานอยู่ Creative Cloud*
-2026-12-24 13:10:56  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ CoreSync, node, CCXProcess, Adobe Desktop Service
-2026-12-24 13:11:04  [Auto] Creative Cloud: ค้างอยู่ Creative Cloud
-2026-12-24 13:11:04  [Auto] ตัวช่วย Adobe: ค้างอยู่ CoreSync, node, CCXProcess, Adobe Desktop Service
-2026-12-24 13:11:09  [Auto] Creative Cloud: ปิดตัวที่ค้างแล้ว 1 ตัว (Creative Cloud)
-2026-12-24 13:11:10  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (CoreSync, node, CCXProcess, Adobe Desktop Service)
-2026-12-24 13:11:18  [Auto] Creative Cloud: ไม่มีหน้าต่างแต่กำลังทำงาน Creative Cloud
-2026-12-24 13:11:18  [Auto] ตัวช่วย Adobe: ไม่มีหน้าต่างแต่กำลังทำงาน Adobe Desktop Service
-2026-12-24 13:11:38  [Auto] Creative Cloud: ค้างอยู่ Creative Cloud
-2026-12-24 13:11:38  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ CoreSync, node, Adobe Desktop Service, CCXProcess
-2026-12-24 13:11:43  [Auto] Creative Cloud: ปิดตัวที่ค้างแล้ว 1 ตัว (Creative Cloud)
-2026-12-24 13:11:50  [Auto] ตัวช่วย Adobe: ค้างอยู่ CoreSync, node, Adobe Desktop Service, CCXProcess
-2026-12-24 13:11:55  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (CoreSync, node, Adobe Desktop Service, CCXProcess)
-2026-12-24 13:12:01  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess
-2026-12-24 13:12:07  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 1 ตัว (CCXProcess)
-2026-12-24 13:12:13  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess
-2026-12-24 13:12:19  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 1 ตัว (CCXProcess)
-2026-12-24 13:12:25  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess
-2026-12-24 13:12:31  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 1 ตัว (CCXProcess)
-2026-12-24 13:12:37  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess
-2026-12-24 13:12:43  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 1 ตัว (CCXProcess)
-2026-12-24 13:12:49  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess
-2026-12-24 13:12:49  [Auto] ตัวช่วย Adobe: กลับมาเองหลังปิดหลายรอบ พักไว้ 1 ชั่วโมง
-2026-12-24 13:13:52  [Auto] Creative Cloud: ใช้งานอยู่ Creative Cloud*
-2026-12-24 13:13:52  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ CoreSync, CCXProcess, Adobe Desktop Service, node
-2026-12-24 13:13:52  [Auto] Acrobat: ใช้งานอยู่ AcroCEF, Acrobat*, acrotray
-2026-12-24 13:13:52  [Auto] ACDSee: ใช้งานอยู่ ACDSeeUltimate18*, ACDSeeInTouch2
-2026-12-24 13:15:57  [Auto] Creative Cloud: ค้างอยู่ Creative Cloud
-2026-12-24 13:15:57  [Auto] ตัวช่วย Adobe: ค้างอยู่ CoreSync, CCXProcess, Adobe Desktop Service, node
-2026-12-24 13:15:57  [Auto] Acrobat: ค้างอยู่ AcroCEF, Acrobat, acrotray
-2026-12-24 13:15:57  [Auto] ACDSee: ค้างอยู่ ACDSeeUltimate18, ACDSeeInTouch2
-2026-12-24 13:17:58  [Auto] Creative Cloud: ปิดตัวที่ค้างแล้ว 1 ตัว (Creative Cloud)
-2026-12-24 13:17:59  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (CoreSync, CCXProcess, Adobe Desktop Service, node)
-2026-12-24 13:18:01  [Auto] Acrobat: ปิดตัวที่ค้างแล้ว 3 ตัว (AcroCEF, Acrobat, acrotray)
-2026-12-24 13:18:04  [Auto] ACDSee: ปิดตัวที่ค้างแล้ว 2 ตัว (ACDSeeUltimate18, ACDSeeInTouch2)
-2026-12-24 13:18:12  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / ทำเลยไหม
-2026-12-24 13:18:12  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = 
-2026-12-24 13:18:12  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 13:18:12  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
-2026-12-24 13:18:13  [Setup] สำรวจ: explorer โหลด 246 ไฟล์ ที่ไม่ใช่ของ Windows = 
-2026-12-24 13:18:13  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=ปิด, LINE=เปิด, Adobe Acrobat Synchronizer=ปิด, ACDSeeCommanderUltimate18=ปิด, desktop.ini=เปิด, Helper.lnk=ปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=ปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=ปิด, Acrobat Assistant 8.0=ปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
-2026-12-24 13:18:13  [Setup] สำรวจ: บริการ = 
-2026-12-24 13:18:13  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
-2026-12-24 13:18:13  [Setup] startup: 'Adobe Acrobat Synchronizer' ปิดอยู่แล้ว
-2026-12-24 13:18:13  [Setup] startup: 'ACDSeeCommanderUltimate18' ปิดอยู่แล้ว
-2026-12-24 13:18:13  [Setup] startup: 'Helper.lnk' ปิดอยู่แล้ว
-2026-12-24 13:18:13  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
-2026-12-24 13:18:13  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
-2026-12-24 13:18:13  [AdminOn] startup: 'Acrobat Assistant 8.0' ปิดอยู่แล้ว
-2026-12-24 13:18:13  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
-2026-12-24 13:18:13  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
-2026-12-24 13:18:19  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
-2026-12-24 13:18:19  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / 
-2026-12-24 13:18:19  [Undo] BOX: คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ AdobeQuiet / และเลิกปิดตัวที่ค้างให้เอง / หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
-2026-12-24 13:18:20  [AdminOff] startup: คืนค่า 'Adobe CCXProcess'
-2026-12-24 13:18:20  [AdminOff] startup: คืนค่า 'Adobe Creative Cloud'
-2026-12-24 13:18:20  [AdminOff] startup: คืนค่า 'Acrobat Assistant 8.0'
-2026-12-24 13:18:20  [AdminOff] explorer: คืนค่า {22222222-BBBB-4BBB-8BBB-222222222222}
-2026-12-24 13:18:20  [AdminOff] explorer: คืนค่า {11111111-AAAA-4AAA-8AAA-111111111111}
-2026-12-24 13:18:20  [AdminOff] task: คืนค่า ACDSee Helper
-2026-12-24 13:18:20  [AdminOff] task: คืนค่า Launch Adobe CCXProcess
-2026-12-24 13:18:21  [Undo] startup: คืนค่า 'CCXProcess'
-2026-12-24 13:18:21  [Undo] startup: คืนค่า 'Adobe Acrobat Synchronizer'
-2026-12-24 13:18:21  [Undo] startup: คืนค่า 'ACDSeeCommanderUltimate18'
-2026-12-24 13:18:21  [Undo] startup: คืนค่า 'Helper.lnk'
-2026-12-24 13:18:23  [Undo] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
-2026-12-24 13:18:27  [Undo] BOX: คืนค่าเดิมครบแล้ว
-2026-12-24 13:18:33  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / 4. ตัด Creative Cloud ออกจากหน้าต่างโฟลเดอร์ / ก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
-2026-12-24 13:18:44  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = ACDSeeInTouch2(12MB), ACDSeeUltimate18(24MB), acrotray(12MB), CoreSync(12MB)
-2026-12-24 13:18:44  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
-2026-12-24 13:18:44  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
-2026-12-24 13:18:44  [Setup] สำรวจ: explorer โหลด 170 ไฟล์ ที่ไม่ใช่ของ Windows = 
-2026-12-24 13:18:44  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=เปิด, LINE=เปิด, Adobe Acrobat Synchronizer=เปิด, ACDSeeCommanderUltimate18=เปิด, desktop.ini=เปิด, Helper.lnk=เปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=เปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=เปิด, Acrobat Assistant 8.0=เปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
-2026-12-24 13:18:44  [Setup] สำรวจ: บริการ = 
-2026-12-24 13:18:44  [Setup] startup: ปิด 'CCXProcess'
-2026-12-24 13:18:44  [Setup] startup: ปิด 'Adobe Acrobat Synchronizer'
-2026-12-24 13:18:44  [Setup] startup: ปิด 'ACDSeeCommanderUltimate18'
-2026-12-24 13:18:44  [Setup] startup: ปิด 'Helper.lnk'
-2026-12-24 13:18:45  [AdminOn] startup: ปิด 'Adobe CCXProcess'
-2026-12-24 13:18:45  [AdminOn] startup: ปิด 'Adobe Creative Cloud'
-2026-12-24 13:18:45  [AdminOn] startup: ปิด 'Acrobat Assistant 8.0'
-2026-12-24 13:18:45  [AdminOn] explorer: ปิด {22222222-BBBB-4BBB-8BBB-222222222222} SOFTWARE\Classes\*\shellex\ContextMenuHandlers\AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
-2026-12-24 13:18:45  [AdminOn] explorer: ปิด {11111111-AAAA-4AAA-8AAA-111111111111} SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers\   AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll
-2026-12-24 13:18:46  [AdminOn] task: ปิด \ACDSee Helper
-2026-12-24 13:18:46  [AdminOn] task: ปิด \Launch Adobe CCXProcess
-2026-12-24 13:18:47  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
-2026-12-24 13:18:55  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ CoreSync
-2026-12-24 13:18:55  [Auto] Acrobat: ค้างอยู่ acrotray
-2026-12-24 13:18:58  [Auto] Acrobat: ปิดตัวที่ค้างแล้ว 1 ตัว (acrotray)
-2026-12-24 13:18:58  [Auto] ACDSee: ใช้งานอยู่ ACDSeeInTouch2, ACDSeeUltimate18*
-2026-12-24 13:18:58  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
-2026-12-24 13:18:58  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / ตอนนี้ปิดตัวที่ค้างไปแล้ว 1 ตัว / 
+﻿2026-12-24 13:19:45  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / 4. ตัด Creative Cloud ออกจากหน้าต่างโฟลเดอร์ / ก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
+2026-12-24 13:19:46  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = Adobe Desktop Service(13MB), CCXProcess(13MB), CoreSync(13MB), Creative Cloud(22MB)
+2026-12-24 13:19:46  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 13:19:46  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
+2026-12-24 13:19:46  [Setup] สำรวจ: explorer โหลด 267 ไฟล์ ที่ไม่ใช่ของ Windows = C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MpOav.dll
+2026-12-24 13:19:47  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=เปิด, LINE=เปิด, Adobe Acrobat Synchronizer=เปิด, ACDSeeCommanderUltimate18=เปิด, desktop.ini=เปิด, Helper.lnk=เปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=เปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=เปิด, Acrobat Assistant 8.0=เปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
+2026-12-24 13:19:47  [Setup] สำรวจ: บริการ = 
+2026-12-24 13:19:47  [Setup] startup: ปิด 'CCXProcess'
+2026-12-24 13:19:47  [Setup] startup: ปิด 'Adobe Acrobat Synchronizer'
+2026-12-24 13:19:47  [Setup] startup: ปิด 'ACDSeeCommanderUltimate18'
+2026-12-24 13:19:47  [Setup] startup: ปิด 'Helper.lnk'
+2026-12-24 13:19:49  [AdminOn] startup: ปิด 'Adobe CCXProcess'
+2026-12-24 13:19:49  [AdminOn] startup: ปิด 'Adobe Creative Cloud'
+2026-12-24 13:19:49  [AdminOn] startup: ปิด 'Acrobat Assistant 8.0'
+2026-12-24 13:19:50  [AdminOn] explorer: ปิด {22222222-BBBB-4BBB-8BBB-222222222222} SOFTWARE\Classes\*\shellex\ContextMenuHandlers\AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
+2026-12-24 13:19:50  [AdminOn] explorer: ปิด {11111111-AAAA-4AAA-8AAA-111111111111} SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers\   AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll
+2026-12-24 13:19:52  [AdminOn] task: ปิด \ACDSee Helper
+2026-12-24 13:19:52  [AdminOn] task: ปิด \Launch Adobe CCXProcess
+2026-12-24 13:19:53  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
+2026-12-24 13:19:58  [Auto] Creative Cloud: ใช้งานอยู่ Creative Cloud*
+2026-12-24 13:19:58  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ CCXProcess, node, CoreSync, Adobe Desktop Service
+2026-12-24 13:19:59  [Setup] เอาปุ่มเสริมออกจากเดสก์ท็อป 2 อัน
+2026-12-24 13:19:59  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
+2026-12-24 13:19:59  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / 
+2026-12-24 13:20:08  [Auto] Creative Cloud: ไม่มี 
+2026-12-24 13:20:08  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess, node, CoreSync, Adobe Desktop Service
+2026-12-24 13:20:09  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (CCXProcess, node, CoreSync, Adobe Desktop Service)
+2026-12-24 13:20:11  [Auto] Acrobat: ใช้งานอยู่ Acrobat*, acrotray, AdobeCollabSync, AcroCEF
+2026-12-24 13:20:11  [Auto] ACDSee: ใช้งานอยู่ ACDSeeInTouch2, ACDSeeUltimate18*
+2026-12-24 13:20:16  [Auto] Acrobat: ค้างอยู่ Acrobat, acrotray, AdobeCollabSync, AcroCEF
+2026-12-24 13:20:19  [Auto] Acrobat: ปิดตัวที่ค้างแล้ว 4 ตัว (Acrobat, acrotray, AdobeCollabSync, AcroCEF)
+2026-12-24 13:20:26  [Auto] Acrobat: ใช้งานอยู่ Acrobat*
+2026-12-24 13:20:26  [Auto] ACDSee: ค้างอยู่ ACDSeeInTouch2, ACDSeeUltimate18
+2026-12-24 13:20:28  [Auto] ACDSee: ปิดตัวที่ค้างแล้ว 2 ตัว (ACDSeeInTouch2, ACDSeeUltimate18)
+2026-12-24 13:20:34  [Auto] Acrobat: ไม่มีหน้าต่างแต่กำลังทำงาน Acrobat, AcroCEF
+2026-12-24 13:20:34  [Auto] ACDSee: ไม่มีหน้าต่างแต่กำลังทำงาน ACDSeeUltimate18
+2026-12-24 13:20:44  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / ทำเลยไหม
+2026-12-24 13:20:44  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = ACDSeeInTouch2(12MB), acrotray(12MB), AdobeCollabSync(12MB)
+2026-12-24 13:20:45  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 13:20:45  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
+2026-12-24 13:20:45  [Setup] สำรวจ: explorer โหลด 247 ไฟล์ ที่ไม่ใช่ของ Windows = 
+2026-12-24 13:20:45  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=ปิด, LINE=เปิด, Adobe Acrobat Synchronizer=ปิด, ACDSeeCommanderUltimate18=ปิด, desktop.ini=เปิด, Helper.lnk=ปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=ปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=ปิด, Acrobat Assistant 8.0=ปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
+2026-12-24 13:20:45  [Setup] สำรวจ: บริการ = 
+2026-12-24 13:20:45  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
+2026-12-24 13:20:45  [Setup] startup: 'Adobe Acrobat Synchronizer' ปิดอยู่แล้ว
+2026-12-24 13:20:45  [Setup] startup: 'ACDSeeCommanderUltimate18' ปิดอยู่แล้ว
+2026-12-24 13:20:45  [Setup] startup: 'Helper.lnk' ปิดอยู่แล้ว
+2026-12-24 13:20:45  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
+2026-12-24 13:20:45  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
+2026-12-24 13:20:45  [AdminOn] startup: 'Acrobat Assistant 8.0' ปิดอยู่แล้ว
+2026-12-24 13:20:45  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
+2026-12-24 13:20:45  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 13:20:52  [Auto] Acrobat: ค้างอยู่ acrotray, AdobeCollabSync
+2026-12-24 13:20:54  [Auto] Acrobat: ปิดตัวที่ค้างแล้ว 2 ตัว (acrotray, AdobeCollabSync)
+2026-12-24 13:20:54  [Auto] ACDSee: ค้างอยู่ ACDSeeInTouch2
+2026-12-24 13:20:56  [Auto] ACDSee: ปิดตัวที่ค้างแล้ว 1 ตัว (ACDSeeInTouch2)
+2026-12-24 13:20:57  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
+2026-12-24 13:20:57  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / ตอนนี้ปิดตัวที่ค้างไปแล้ว 3 ตัว / 
+2026-12-24 13:20:57  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / ทำเลยไหม
+2026-12-24 13:20:58  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = 
+2026-12-24 13:20:58  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 13:20:58  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
+2026-12-24 13:20:58  [Setup] สำรวจ: explorer โหลด 247 ไฟล์ ที่ไม่ใช่ของ Windows = 
+2026-12-24 13:20:58  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=ปิด, LINE=เปิด, Adobe Acrobat Synchronizer=ปิด, ACDSeeCommanderUltimate18=ปิด, desktop.ini=เปิด, Helper.lnk=ปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=ปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=ปิด, Acrobat Assistant 8.0=ปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
+2026-12-24 13:20:58  [Setup] สำรวจ: บริการ = 
+2026-12-24 13:20:58  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
+2026-12-24 13:20:58  [Setup] startup: 'Adobe Acrobat Synchronizer' ปิดอยู่แล้ว
+2026-12-24 13:20:58  [Setup] startup: 'ACDSeeCommanderUltimate18' ปิดอยู่แล้ว
+2026-12-24 13:20:58  [Setup] startup: 'Helper.lnk' ปิดอยู่แล้ว
+2026-12-24 13:20:59  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
+2026-12-24 13:20:59  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
+2026-12-24 13:20:59  [AdminOn] startup: 'Acrobat Assistant 8.0' ปิดอยู่แล้ว
+2026-12-24 13:20:59  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
+2026-12-24 13:20:59  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 13:21:02  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
+2026-12-24 13:21:02  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / 
+2026-12-24 13:21:07  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ CoreSync, node, Adobe Desktop Service, CCXProcess
+2026-12-24 13:21:11  [Auto] ตัวช่วย Adobe: ค้างอยู่ CoreSync, node, Adobe Desktop Service, CCXProcess
+2026-12-24 13:21:12  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (CoreSync, node, Adobe Desktop Service, CCXProcess)
+2026-12-24 13:21:14  [Auto] ตัวช่วย Adobe: ไม่มีหน้าต่างแต่กำลังทำงาน node, CoreSync, CCXProcess, Adobe Desktop Service
+2026-12-24 13:21:17  [Auto] ตัวช่วย Adobe: ค้างอยู่ node, CoreSync, CCXProcess, Adobe Desktop Service
+2026-12-24 13:21:18  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (node, CoreSync, CCXProcess, Adobe Desktop Service)
+2026-12-24 13:21:21  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ Adobe Desktop Service, node, CoreSync, CCXProcess
+2026-12-24 13:22:27  [Auto] Acrobat: ใช้งานอยู่ Acrobat*
+2026-12-24 13:22:31  [Auto] ตัวช่วย Adobe: ค้างอยู่ Adobe Desktop Service, CCXProcess, node, CoreSync
+2026-12-24 13:22:32  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 68 ตัว (Adobe Desktop Service, CCXProcess, node, CoreSync)
+2026-12-24 13:22:32  [Auto] Acrobat: ไม่มี 
+2026-12-24 13:22:35  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / ทำเลยไหม
+2026-12-24 13:22:36  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = Acrobat(24MB)
+2026-12-24 13:22:36  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 13:22:36  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
+2026-12-24 13:22:36  [Setup] สำรวจ: explorer โหลด 253 ไฟล์ ที่ไม่ใช่ของ Windows = 
+2026-12-24 13:22:36  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=ปิด, LINE=เปิด, Adobe Acrobat Synchronizer=ปิด, ACDSeeCommanderUltimate18=ปิด, desktop.ini=เปิด, Helper.lnk=ปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=ปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=ปิด, Acrobat Assistant 8.0=ปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
+2026-12-24 13:22:36  [Setup] สำรวจ: บริการ = 
+2026-12-24 13:22:36  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
+2026-12-24 13:22:36  [Setup] startup: 'Adobe Acrobat Synchronizer' ปิดอยู่แล้ว
+2026-12-24 13:22:36  [Setup] startup: 'ACDSeeCommanderUltimate18' ปิดอยู่แล้ว
+2026-12-24 13:22:36  [Setup] startup: 'Helper.lnk' ปิดอยู่แล้ว
+2026-12-24 13:22:37  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
+2026-12-24 13:22:37  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
+2026-12-24 13:22:37  [AdminOn] startup: 'Acrobat Assistant 8.0' ปิดอยู่แล้ว
+2026-12-24 13:22:37  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
+2026-12-24 13:22:37  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 13:22:40  [Auto] Acrobat: ใช้งานอยู่ Acrobat*
+2026-12-24 13:22:41  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
+2026-12-24 13:22:41  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / 
+2026-12-24 13:22:41  [Auto] Acrobat: ไม่มี 
+2026-12-24 13:22:45  [Auto] Creative Cloud: ใช้งานอยู่ Creative Cloud*
+2026-12-24 13:22:45  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ CCXProcess, CoreSync, node, Adobe Desktop Service
+2026-12-24 13:22:52  [Auto] Creative Cloud: ค้างอยู่ Creative Cloud
+2026-12-24 13:22:52  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess, CoreSync, node, Adobe Desktop Service
+2026-12-24 13:22:58  [Auto] Creative Cloud: ปิดตัวที่ค้างแล้ว 1 ตัว (Creative Cloud)
+2026-12-24 13:22:59  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (CCXProcess, CoreSync, node, Adobe Desktop Service)
+2026-12-24 13:23:07  [Auto] Creative Cloud: ไม่มีหน้าต่างแต่กำลังทำงาน Creative Cloud
+2026-12-24 13:23:07  [Auto] ตัวช่วย Adobe: ไม่มีหน้าต่างแต่กำลังทำงาน Adobe Desktop Service
+2026-12-24 13:23:26  [Auto] Creative Cloud: ค้างอยู่ Creative Cloud
+2026-12-24 13:23:26  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ Adobe Desktop Service, node, CoreSync, CCXProcess
+2026-12-24 13:23:32  [Auto] Creative Cloud: ปิดตัวที่ค้างแล้ว 1 ตัว (Creative Cloud)
+2026-12-24 13:23:38  [Auto] ตัวช่วย Adobe: ค้างอยู่ Adobe Desktop Service, node, CoreSync, CCXProcess
+2026-12-24 13:23:44  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (Adobe Desktop Service, node, CoreSync, CCXProcess)
+2026-12-24 13:23:50  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess
+2026-12-24 13:23:56  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 1 ตัว (CCXProcess)
+2026-12-24 13:24:02  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess
+2026-12-24 13:24:08  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 1 ตัว (CCXProcess)
+2026-12-24 13:24:14  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess
+2026-12-24 13:24:20  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 1 ตัว (CCXProcess)
+2026-12-24 13:24:26  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess
+2026-12-24 13:24:31  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 1 ตัว (CCXProcess)
+2026-12-24 13:24:38  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess
+2026-12-24 13:24:38  [Auto] ตัวช่วย Adobe: กลับมาเองหลังปิดหลายรอบ พักไว้ 1 ชั่วโมง
+2026-12-24 13:25:41  [Auto] Creative Cloud: ใช้งานอยู่ Creative Cloud*
+2026-12-24 13:25:41  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ Adobe Desktop Service, CCXProcess, node, CoreSync
+2026-12-24 13:25:41  [Auto] Acrobat: ใช้งานอยู่ AcroCEF, Acrobat*, acrotray
+2026-12-24 13:25:41  [Auto] ACDSee: ใช้งานอยู่ ACDSeeInTouch2, ACDSeeUltimate18*
+2026-12-24 13:27:46  [Auto] Creative Cloud: ค้างอยู่ Creative Cloud
+2026-12-24 13:27:46  [Auto] ตัวช่วย Adobe: ค้างอยู่ CCXProcess, node, CoreSync, Adobe Desktop Service
+2026-12-24 13:27:46  [Auto] Acrobat: ค้างอยู่ AcroCEF, Acrobat, acrotray
+2026-12-24 13:27:46  [Auto] ACDSee: ค้างอยู่ ACDSeeInTouch2, ACDSeeUltimate18
+2026-12-24 13:29:47  [Auto] Creative Cloud: ปิดตัวที่ค้างแล้ว 1 ตัว (Creative Cloud)
+2026-12-24 13:29:48  [Auto] ตัวช่วย Adobe: ปิดตัวที่ค้างแล้ว 4 ตัว (CCXProcess, node, CoreSync, Adobe Desktop Service)
+2026-12-24 13:29:50  [Auto] Acrobat: ปิดตัวที่ค้างแล้ว 3 ตัว (AcroCEF, Acrobat, acrotray)
+2026-12-24 13:29:52  [Auto] ACDSee: ปิดตัวที่ค้างแล้ว 2 ตัว (ACDSeeUltimate18, ACDSeeInTouch2)
+2026-12-24 13:30:00  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / ทำเลยไหม
+2026-12-24 13:30:01  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = 
+2026-12-24 13:30:01  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 13:30:01  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
+2026-12-24 13:30:01  [Setup] สำรวจ: explorer โหลด 246 ไฟล์ ที่ไม่ใช่ของ Windows = 
+2026-12-24 13:30:01  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=ปิด, LINE=เปิด, Adobe Acrobat Synchronizer=ปิด, ACDSeeCommanderUltimate18=ปิด, desktop.ini=เปิด, Helper.lnk=ปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=ปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=ปิด, Acrobat Assistant 8.0=ปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
+2026-12-24 13:30:01  [Setup] สำรวจ: บริการ = 
+2026-12-24 13:30:01  [Setup] startup: 'CCXProcess' ปิดอยู่แล้ว
+2026-12-24 13:30:01  [Setup] startup: 'Adobe Acrobat Synchronizer' ปิดอยู่แล้ว
+2026-12-24 13:30:01  [Setup] startup: 'ACDSeeCommanderUltimate18' ปิดอยู่แล้ว
+2026-12-24 13:30:01  [Setup] startup: 'Helper.lnk' ปิดอยู่แล้ว
+2026-12-24 13:30:02  [AdminOn] startup: 'Adobe CCXProcess' ปิดอยู่แล้ว
+2026-12-24 13:30:02  [AdminOn] startup: 'Adobe Creative Cloud' ปิดอยู่แล้ว
+2026-12-24 13:30:02  [AdminOn] startup: 'Acrobat Assistant 8.0' ปิดอยู่แล้ว
+2026-12-24 13:30:02  [AdminOn] explorer: ปิดอยู่แล้ว {22222222-BBBB-4BBB-8BBB-222222222222}
+2026-12-24 13:30:02  [AdminOn] explorer: ปิดอยู่แล้ว {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 13:30:07  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
+2026-12-24 13:30:07  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / 
+2026-12-24 13:30:07  [Undo] BOX: คืนค่า Creative Cloud, Acrobat และ ACDSee กลับเป็นเหมือนก่อนใช้ AdobeQuiet / และเลิกปิดตัวที่ค้างให้เอง / หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
+2026-12-24 13:30:08  [AdminOff] startup: คืนค่า 'Adobe CCXProcess'
+2026-12-24 13:30:08  [AdminOff] startup: คืนค่า 'Adobe Creative Cloud'
+2026-12-24 13:30:08  [AdminOff] startup: คืนค่า 'Acrobat Assistant 8.0'
+2026-12-24 13:30:08  [AdminOff] explorer: คืนค่า {22222222-BBBB-4BBB-8BBB-222222222222}
+2026-12-24 13:30:08  [AdminOff] explorer: คืนค่า {11111111-AAAA-4AAA-8AAA-111111111111}
+2026-12-24 13:30:08  [AdminOff] task: คืนค่า ACDSee Helper
+2026-12-24 13:30:08  [AdminOff] task: คืนค่า Launch Adobe CCXProcess
+2026-12-24 13:30:09  [Undo] startup: คืนค่า 'CCXProcess'
+2026-12-24 13:30:09  [Undo] startup: คืนค่า 'Adobe Acrobat Synchronizer'
+2026-12-24 13:30:09  [Undo] startup: คืนค่า 'ACDSeeCommanderUltimate18'
+2026-12-24 13:30:09  [Undo] startup: คืนค่า 'Helper.lnk'
+2026-12-24 13:30:11  [Undo] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
+2026-12-24 13:30:15  [Undo] BOX: คืนค่าเดิมครบแล้ว
+2026-12-24 13:30:21  [Setup] BOX: ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ / กดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก / กด Yes แล้วจะเป็นแบบนี้ / 1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม / 2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที / (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ) / 3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม / 4. ตัด Creative Cloud ออกจากหน้าต่างโฟลเดอร์ / ก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง / ถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน / ทำเลยไหม
+2026-12-24 13:30:37  [Setup] ก่อนทำ: ตัวที่ทำงานอยู่ = ACDSeeInTouch2(12MB), ACDSeeUltimate18(24MB), acrotray(12MB), CoreSync(12MB)
+2026-12-24 13:30:38  [Setup] ก่อนทำ: อยู่ใน File Explorer = 
+2026-12-24 13:30:38  [Setup] สำรวจ: ตัวที่ฝังในหน้าต่างโฟลเดอร์ (ไม่ใช่ของ Windows) = OtherIco -> C:\other\drive.dll | AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll | 7-Zip -> C:\Program Files\7-Zip\7-zip.dll | AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
+2026-12-24 13:30:38  [Setup] สำรวจ: explorer โหลด 170 ไฟล์ ที่ไม่ใช่ของ Windows = 
+2026-12-24 13:30:38  [Setup] สำรวจ: รายการเปิดเองตอนเปิดคอม = CCXProcess=เปิด, LINE=เปิด, Adobe Acrobat Synchronizer=เปิด, ACDSeeCommanderUltimate18=เปิด, desktop.ini=เปิด, Helper.lnk=เปิด, Mine.lnk=เปิด, AzureArcSetup=เปิด, SecurityHealth=เปิด, Adobe CCXProcess=เปิด, AdobeGCInvoker-1.0=เปิด, Adobe Creative Cloud=เปิด, Acrobat Assistant 8.0=เปิด, desktop.ini=เปิด, Service Fabric Local Cluster Manager.lnk=เปิด
+2026-12-24 13:30:38  [Setup] สำรวจ: บริการ = 
+2026-12-24 13:30:38  [Setup] startup: ปิด 'CCXProcess'
+2026-12-24 13:30:38  [Setup] startup: ปิด 'Adobe Acrobat Synchronizer'
+2026-12-24 13:30:38  [Setup] startup: ปิด 'ACDSeeCommanderUltimate18'
+2026-12-24 13:30:38  [Setup] startup: ปิด 'Helper.lnk'
+2026-12-24 13:30:38  [AdminOn] startup: ปิด 'Adobe CCXProcess'
+2026-12-24 13:30:38  [AdminOn] startup: ปิด 'Adobe Creative Cloud'
+2026-12-24 13:30:38  [AdminOn] startup: ปิด 'Acrobat Assistant 8.0'
+2026-12-24 13:30:39  [AdminOn] explorer: ปิด {22222222-BBBB-4BBB-8BBB-222222222222} SOFTWARE\Classes\*\shellex\ContextMenuHandlers\AdobeExt -> C:\Program Files\Common Files\Adobe\Adobe OS Extension\AdobeExplorerExtension.dll
+2026-12-24 13:30:39  [AdminOn] explorer: ปิด {11111111-AAAA-4AAA-8AAA-111111111111} SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers\   AccExtIco1 -> C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x64.dll
+2026-12-24 13:30:40  [AdminOn] task: ปิด \ACDSee Helper
+2026-12-24 13:30:40  [AdminOn] task: ปิด \Launch Adobe CCXProcess
+2026-12-24 13:30:40  [Setup] เปิด File Explorer ใหม่ (โฟลเดอร์ที่เปิดอยู่ 1 อัน)
+2026-12-24 13:30:49  [Auto] ตัวช่วย Adobe: ใช้งานอยู่ CoreSync
+2026-12-24 13:30:49  [Auto] Acrobat: ค้างอยู่ acrotray
+2026-12-24 13:30:51  [Auto] Acrobat: ปิดตัวที่ค้างแล้ว 1 ตัว (acrotray)
+2026-12-24 13:30:51  [Auto] ACDSee: ใช้งานอยู่ ACDSeeUltimate18*, ACDSeeInTouch2
+2026-12-24 13:30:52  [Setup] หลังทำ: อยู่ใน File Explorer =  | พบ 2 ส่วน | admin=True | ปิดเองอัตโนมัติ=True
+2026-12-24 13:30:52  [Setup] BOX: เรียบร้อย / 3 โปรแกรมนี้จะไม่เปิดเองตอนเปิดคอมแล้ว / ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างจะปิดเอง ไม่ต้องกดอะไรอีก / ตอนนี้ปิดตัวที่ค้างไปแล้ว 1 ตัว / 
