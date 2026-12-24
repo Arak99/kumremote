@@ -25,6 +25,11 @@ object Updater {
     /** สาเหตุที่ไม่สำเร็จ: net โหลดไม่ได้ · file ไฟล์ไม่ถูกต้อง · install ติดตั้งไม่ได้ · cancel ผู้ใช้กดยกเลิก */
     @Volatile var why = ""; private set
     var onChange: () -> Unit = {}
+    var owner: Any? = null
+    @Volatile private var session = -1; @Volatile private var asking = false
+    /** กลับมาที่แอปทั้งที่หน้ายืนยันติดตั้งยังไม่ได้กด: เลิกรอบนั้น ปุ่มกลับมากดใหม่ได้ */
+    fun back(c: Context) { if (state != S.INSTALLING || !asking) return; val id = session
+        ui.postDelayed({ if (state == S.INSTALLING && asking && id == session) { asking = false; try { c.applicationContext.packageManager.packageInstaller.abandonSession(id) } catch (e: Exception) {}; to(S.FAILED, "cancel") } }, 1500) }
     var confirm: ((Intent) -> Unit)? = null
     private val ui = Handler(Looper.getMainLooper())
     val busy get() = state == S.ASKING || state == S.LOADING || state == S.INSTALLING
@@ -86,7 +91,8 @@ object Updater {
         val pi = c.packageManager.packageInstaller
         val q = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply { setAppPackageName(c.packageName)
             if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED) }
-        pi.openSession(pi.createSession(q)).use { s ->
+        try { pi.mySessions.forEach { pi.abandonSession(it.sessionId) } } catch (e: Exception) {}
+        asking = false; session = pi.createSession(q); pi.openSession(session).use { s ->
             s.openWrite("base.apk", 0, f.length()).use { o -> f.inputStream().use { it.copyTo(o) }; s.fsync(o) }
             val fl = PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
             s.commit(PendingIntent.getBroadcast(c, 41, Intent(c, InstallResult::class.java), fl).intentSender)
@@ -94,12 +100,13 @@ object Updater {
     }
 
     fun result(st: Int, i: Intent) {
+        val id = i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1); if (id != -1 && session != -1 && id != session) return   // ผลของรอบเก่าที่เลิกไปแล้ว
         android.util.Log.i("FT_UPD", "result $st ${i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
         when (st) {
             PackageInstaller.STATUS_SUCCESS -> {}
             PackageInstaller.STATUS_PENDING_USER_ACTION -> { @Suppress("DEPRECATION") val q = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT); val f = confirm
-                if (q == null || f == null) to(S.FAILED, "install") else f(q) }
-            PackageInstaller.STATUS_FAILURE_ABORTED -> to(S.FAILED, "cancel")
+                if (q == null || f == null) to(S.FAILED, "install") else { asking = true; f(q) } }
+            PackageInstaller.STATUS_FAILURE_ABORTED -> { asking = false; if (state == S.INSTALLING) to(S.FAILED, "cancel") }
             else -> to(S.FAILED, "install")
         }
     }

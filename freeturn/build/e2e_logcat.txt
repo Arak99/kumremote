@@ -1,7 +1,8 @@
 --------- beginning of system
-12-24 10:39:29.774   519  1899 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 10:39:36.074   519  1897 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 10:39:40.863   519   539 W ActivityManager: setHasOverlayUi called on unknown pid: 6874
-12-24 10:39:48.479   519   539 W ActivityManager: setHasOverlayUi called on unknown pid: 7024
-12-24 10:40:02.686   519   908 E ActivityManager: Unable to freeze binder for 7231: -11
-12-24 10:40:02.784   519   539 W ActivityManager: setHasOverlayUi called on unknown pid: 7231
+12-24 12:14:40.176   525  2461 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 12:14:46.570   525   608 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 12:14:51.489   525   545 W ActivityManager: setHasOverlayUi called on unknown pid: 6935
+12-24 12:15:00.089   525   545 W ActivityManager: setHasOverlayUi called on unknown pid: 7072
+12-24 12:15:15.368   525   539 E ActivityManager: Unable to freeze binder for 7266: -11
+12-24 12:15:15.451   525   545 W ActivityManager: setHasOverlayUi called on unknown pid: 7266
+12-24 12:15:15.467   525   539 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found

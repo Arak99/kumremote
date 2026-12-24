@@ -1,12 +1,12 @@
-before 1.5
+before 1.6
 1
 Starting: Intent { cmp=com.arak.freeturn/.MainActivity }
 after 9.9
 Starting: Intent { cmp=com.arak.freeturn/.MainActivity }
 UPDATE-IN-APP PASS
 --------- beginning of main
-12-24 10:39:23.440  6874  6898 I FT_UPD  : NEWER 9.9 
-12-24 10:39:30.633  6874  6874 I FT_UPD  : PERM 9.9 
-12-24 10:39:38.994  6874  6874 I FT_UPD  : LOADING 9.9 
-12-24 10:39:39.949  6874  6989 I FT_UPD  : INSTALLING 9.9 
-12-24 10:39:41.724  7024  7024 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+12-24 12:14:34.635  6935  6958 I FT_UPD  : NEWER 9.9 
+12-24 12:14:41.021  6935  6935 I FT_UPD  : PERM 9.9 
+12-24 12:14:49.457  6935  6935 I FT_UPD  : LOADING 9.9 
+12-24 12:14:50.277  6935  7048 I FT_UPD  : INSTALLING 9.9 
+12-24 12:14:52.667  7072  7072 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed

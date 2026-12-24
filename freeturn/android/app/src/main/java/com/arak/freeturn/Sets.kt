@@ -28,25 +28,32 @@ class Sets(private val c: Context) {
         } catch (e: Exception) {}
     }
 
+    var full = false; private set       // รอบล่าสุดไม่สำเร็จเพราะพื้นที่เครื่องเต็ม
+    var needFree = 40L shl 20
+    private fun noRoom(e: Throwable?) = home.usableSpace < needFree || generateSequence(e) { it.cause }.any { it is android.system.ErrnoException && it.errno == android.system.OsConstants.ENOSPC }
+
     /** คัดลอกและลองเปิดทุกรูปก่อน รูปที่เปิดไม่ได้ข้ามไป · คืน (ชุด, จำนวนที่เปิดไม่ได้) */
     fun make(uris: List<Uri>, alive: () -> Boolean, step: (Int) -> Unit): Pair<One?, Int> {
+        full = false
         home.listFiles()?.filter { it.name.startsWith("tmp") }?.forEach { it.deleteRecursively() }
         val now = System.currentTimeMillis(); val d = File(home, "tmp$now").apply { mkdirs() }
         var n = 0; var bad = 0; val good = ArrayList<Uri>()
         for ((i, u) in uris.withIndex()) {
             if (!alive()) { d.deleteRecursively(); return null to 0 }
             step(i + 1); val f = File(d, "$n")
+            if (noRoom(null)) { full = true; bad += uris.size - i; break }
             try {
                 c.contentResolver.openInputStream(u)!!.use { a -> f.outputStream().use { a.copyTo(it) } }
                 val t = Photos.decode(f, 360)
                 if (n == 0) File(d, "thumb.jpg").outputStream().use { t.compress(Bitmap.CompressFormat.JPEG, 85, it) }
                 n++; good += u
-            } catch (e: Throwable) { f.delete(); bad++ }
+            } catch (e: Throwable) { if (noRoom(e)) full = true; f.delete(); bad++ }
         }
         val id = "$now"
         if (n == 0 || !d.renameTo(File(home, id))) { d.deleteRecursively(); return null to bad }
-        val key = good.joinToString("|"); all().filter { it.key == key }.forEach { it.dir.deleteRecursively() }   // ชุดเดิมซ้ำ เหลืออันใหม่
-        save(id, List(n) { "" }, 0, false, key, now); trim(id)
+        val key = good.joinToString("|"); val same = all().filter { it.key == key }; val poses = same.firstOrNull { it.n == n }?.poses ?: List(n) { "" }   // เปิดรูปเดิมซ้ำ มุมที่จัดไว้ยังอยู่
+        same.forEach { it.dir.deleteRecursively() }
+        save(id, poses, 0, false, key, now); trim(id)
         return get(id) to bad
     }
 

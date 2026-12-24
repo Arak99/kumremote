@@ -21,7 +21,8 @@ class Page(val file: File, private var saved: String) {
         if (restored && b.width.toFloat() != pose.iw) pose.scale *= pose.iw / b.width   // เครื่องแรมน้อยได้ภาพเล็กลง ขนาดบนจอต้องเท่าเดิม
         bmp = b; pose.iw = b.width.toFloat(); pose.ih = b.height.toFloat(); settle()
     }
-    fun drop() { bmp = null }
+    var tile: Sharp.Tile? = null; var sharp: Sharp? = null; var tried = false
+    fun drop() { bmp = null; tile = null }
     fun size(w: Float, h: Float) { pose.resize(w, h); settle() }
     private fun settle() { if (!restored && bmp != null && pose.ready) { pose.restore(saved); restored = true } }
     fun state() = if (restored) pose.save() else saved
@@ -39,6 +40,23 @@ class PhotoView(c: Context) : View(c) {
     var onPose: () -> Unit = {}
     var onPage: () -> Unit = {}
     var onLockedTouch: () -> Unit = {}
+    var back = 0xFF808080.toInt()     // สีพื้นหลังที่เลือก ใช้คิดว่าไอคอนควรเป็นดำหรือขาว
+
+    // ---- ซูมลึกแล้วยังคม: หยุดนิ้วแล้วโหลดเฉพาะส่วนที่เห็นแบบเต็มความละเอียด
+    private val sharpen = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val look = Runnable { lookCloser() }
+    private fun full(p: Page): Matrix { val b = p.bmp!!; val o = p.pose; return Matrix().apply { setTranslate(-b.width / 2f, -b.height / 2f); postScale(if (o.flip) -o.scale else o.scale, o.scale); postRotate(o.rot); postTranslate(o.cx, o.cy) } }
+    private fun lookCloser() {
+        val p = cur ?: return; val b = p.bmp ?: return; if (!p.pose.ready || slide != 0f || p.pose.scale < 1.02f || p.tried && p.sharp == null) return
+        val inv = Matrix(); if (!full(p).invert(inv)) return
+        val r = RectF(0f, 0f, width.toFloat(), height.toFloat()); inv.mapRect(r); val z = p.pose.scale
+        try { sharpen.execute {
+            if (!p.tried) { p.tried = true; p.sharp = Sharp.open(p.file, b) }
+            val t = try { p.sharp?.tile(r, z) } catch (e: Throwable) { null } ?: return@execute
+            post { if (p.bmp === b) { p.tile = t; invalidate() } }
+        } } catch (e: java.util.concurrent.RejectedExecutionException) {}
+    }
+    fun close() { removeCallbacks(look); val l = pages; try { sharpen.execute { l.forEach { it.sharp?.close(); it.sharp = null } } } catch (e: Exception) {}; sharpen.shutdown() }
 
     private val m = Matrix()
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
@@ -55,13 +73,14 @@ class PhotoView(c: Context) : View(c) {
     private var moved = false; private var many = false; private var sliding = false; private var told = false
 
     fun setPages(l: List<Page>, i: Int) {
-        stop(); pages = l; at = i.coerceIn(0, maxOf(0, l.size - 1)); slide = 0f; id1 = -1; id2 = -1
+        stop(); val gone = pages; if (gone.isNotEmpty()) try { sharpen.execute { gone.forEach { it.sharp?.close(); it.sharp = null } } } catch (e: Exception) {}
+        pages = l; at = i.coerceIn(0, maxOf(0, l.size - 1)); slide = 0f; id1 = -1; id2 = -1
         l.forEach { it.size(width.toFloat(), height.toFloat()) }
         changed()
     }
     fun loaded(p: Page) { p.size(width.toFloat(), height.toFloat()); if (p in pages) changed() }
 
-    fun changed() { invalidate(); onPose() }
+    fun changed() { invalidate(); onPose(); removeCallbacks(look); postDelayed(look, 140) }
 
     /** จบภาพเคลื่อนไหวที่ค้างอยู่ให้ถึงปลายทางก่อนเริ่มท่าใหม่ */
     private fun stop() { val a = anim; anim = null; a?.cancel(); if (goal != 0) land() else if (slide != 0f) { slide = 0f; changed() } }
@@ -103,9 +122,9 @@ class PhotoView(c: Context) : View(c) {
         val b = p.bmp ?: return; val o = p.pose
         if (!o.ready) return
         cv.save(); cv.translate(dx, 0f); cv.clipRect(0f, 0f, width.toFloat(), height.toFloat())
-        m.setTranslate(-b.width / 2f, -b.height / 2f)
-        m.postScale(if (o.flip) -o.scale else o.scale, o.scale); m.postRotate(o.rot); m.postTranslate(o.cx, o.cy)
-        cv.drawBitmap(b, m, paint); cv.restore()
+        m.set(full(p)); cv.drawBitmap(b, m, paint)
+        if (o.scale >= 1.02f) p.tile?.let { t -> val q = Matrix(t.m); q.postConcat(m); cv.drawBitmap(t.bmp, q, paint) }
+        cv.restore()
     }
     override fun onDraw(cv: Canvas) {
         val c = cur ?: return
@@ -115,12 +134,12 @@ class PhotoView(c: Context) : View(c) {
 
     /** ความสว่างเฉลี่ยของรูปใต้กรอบนี้ (0 มืด – 255 สว่าง) นอกรูปคือพื้นเทากลาง */
     fun lightUnder(r: RectF): Float {
-        val b = bitmap; var sum = 0f; val n = 6
+        val b = bitmap; var sum = 0f; val n = 6; val out = Color.red(back) * .299f + Color.green(back) * .587f + Color.blue(back) * .114f
         for (i in 0 until n) for (j in 0 until n) {
             val q = if (b == null) null else pose.toImage(r.left + r.width() * (i + .5f) / n, r.top + r.height() * (j + .5f) / n)
-            if (q == null || q.first >= b!!.width || q.second >= b.height) { sum += 128f; continue }
+            if (q == null || q.first >= b!!.width || q.second >= b.height) { sum += out; continue }
             val c = b.getPixel(q.first, q.second); val a = Color.alpha(c) / 255f
-            sum += (Color.red(c) * .299f + Color.green(c) * .587f + Color.blue(c) * .114f) * a + 128f * (1 - a)
+            sum += (Color.red(c) * .299f + Color.green(c) * .587f + Color.blue(c) * .114f) * a + out * (1 - a)
         }
         return sum / (n * n)
     }

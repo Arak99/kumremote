@@ -1,3 +1,13 @@
+v1.6 (24/12/2026)
+- หน้าเลือกรูปเหลือ 3 แท็บ อัลบั้มเป็นตารางมีรูปปก ไม่ต้องไถหาชื่อ
+- เลือกสีพื้นหลังได้ เทา ขาว ดำ หรือสีอื่น ปุ่มอยู่ในแถบ แถบปุ่มอยู่กลางจอพอดี
+- รูปความละเอียดสูงซูมลึกแล้วยังคม ล็อกแล้วจอไม่พลิก เปิดรูปเดิมมุมที่จัดไว้ยังอยู่
+- แก้ปุ่มอัปเดตค้าง การ์ดรุ่นใหม่ไม่ขึ้น หน้าเลือกรูปเด้งขึ้นบน และบอกตรงๆ เมื่อเครื่องเต็ม
+- Three tabs for choosing photos, albums shown with covers
+- Background color: grey, white, black or your own. The button bar is centered
+- Big photos stay sharp when zoomed. Lock also stops screen rotation. A photo you reopen keeps its angle
+- Fixed: stuck update button, missing update card, photo list jumping to the top, wrong message when storage is full
+
 v1.5 (24/12/2026)
 - หน้าตั้งค่าจัดใหม่ ทุกแถวหน้าตาเดียวกัน แบ่งเป็นกลุ่ม ตัวอย่างความเข้มใช้รูปที่เปิดอยู่จริง
 - แถบปุ่มเหลือบรรทัดเดียว ห่างเท่ากันทุกปุ่ม กดล็อกแล้วไม่เบียดกัน

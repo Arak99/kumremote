@@ -25,6 +25,7 @@ sleep 5
 adb logcat -c
 adb shell am instrument -w -e class com.arak.freeturn.E2ETest -e media content://media/external/images/media/$ID com.arak.freeturn.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
 adb pull /sdcard/Android/data/com.arak.freeturn/files/shots out/ >/dev/null 2>&1 && mv out/shots/*.png out/shots/*.txt out/ 2>/dev/null
+adb logcat -d -s FT_SHARP:* > out/e2e_sharp.txt 2>&1
 # ---- อัปเดตในแอปจริงทั้งเส้นทาง: การ์ดขึ้น → กดอัปเดตเลย → เปิดสวิตช์อนุญาต → กลับมาแอปทำต่อเอง → เลขรุ่นเปลี่ยน → รูปเดิมยังอยู่ ----
 P=com.arak.freeturn
 ver() { adb shell dumpsys package $P | grep -m1 versionName= | tr -d '\r ' | cut -d= -f2; }
@@ -46,7 +47,7 @@ adb uninstall $P; adb install -r /tmp/now.apk
 adb shell am instrument -w -e class com.arak.freeturn.DeniedTest com.arak.freeturn.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_denied.txt 2>&1
 grep -q "^OK (" out/e2e_denied.txt || { sed -i 's/^OK (/was OK (/' out/e2e_instrument.txt; echo "FAILED: denied test" >> out/e2e_instrument.txt; }
 cat out/e2e_denied.txt
-adb logcat -d -s AndroidRuntime:E ActivityManager:W > out/e2e_logcat.txt 2>&1
+adb logcat -d -s AndroidRuntime:E ActivityManager:W FT_SHARP:* > out/e2e_logcat.txt 2>&1
 adb pull /sdcard/Android/data/com.arak.freeturn/files/shots out/ >/dev/null 2>&1 && mv out/shots/*.png out/shots/*.txt out/ 2>/dev/null
 cat out/e2e_instrument.txt
 exit 0

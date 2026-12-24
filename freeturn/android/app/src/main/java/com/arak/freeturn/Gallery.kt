@@ -14,22 +14,29 @@ import android.widget.*
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
-/** ตารางรูป: แตะรูป = เปิดเลย · แตะวงกลมมุมขวาบน = ติ๊กเข้าชุด 1 2 3 · แท็บ "เปิดล่าสุด" = ชุดที่เคยเปิด */
+/** ตารางรูป: แตะรูป = เปิดเลย · แตะวงกลมมุมขวาบน = ติ๊กเข้าชุด 1 2 3 · 3 แท็บ: ทุกรูป · เปิดล่าสุด · อัลบั้ม */
 class Gallery(private val a: Activity, private val sets: Sets, private val face: Typeface, private val onPick: (Uri) -> Unit, private val onRecent: (Sets.One) -> Unit) {
     class Photo(val id: Long, val album: Long)
     val grid = GridView(a)
-    val albums = LinearLayout(a)
+    /** หน้ารวมอัลบั้ม: รูปปก ชื่อ จำนวน */
+    val albumGrid = GridView(a)
+    class Album(val id: Long, val name: String, var n: Int, val cover: Long)
+    private val sp = a.getSharedPreferences("freeturn", Activity.MODE_PRIVATE)
+    var ink = -1; var soft = -1
     var onChange: () -> Unit = {}
     var onFull: () -> Unit = {}
-    var makeChip: (String, () -> Unit) -> TextView = { _, _ -> TextView(a) }
-    var paintChip: (TextView, Boolean) -> Unit = { _, _ -> }
-    var allName = ""; var recentName = ""; var countName: (Int) -> String = { "$it" }; var tickName: (Int, Int) -> String = { _, _ -> "" }; var photoName: (Int) -> String = { "" }
+    var countName: (Int) -> String = { "$it" }; var tickName: (Int, Int) -> String = { _, _ -> "" }; var photoName: (Int) -> String = { "" }
     private var all = listOf<Photo>(); private var shown = listOf<Photo>(); private var recent = listOf<Sets.One>()
-    private var names = listOf<Pair<Long, String>>()
-    private var album = 0L                      // 0 = ทุกรูป, RECENT = เปิดล่าสุด
+    private var list = listOf<Album>()
+    /** 0 ทุกรูป · 1 เปิดล่าสุด · 2 อัลบั้ม (inside = เข้าไปในอัลบั้มไหน) */
+    var tab = sp.getInt("tab", 0).coerceIn(0, 2); private set
+    private var inside = sp.getLong("album", NONE)
+    val album get() = if (tab == 2) list.firstOrNull { it.id == inside } else null
+    val inAlbums get() = tab == 2 && album == null
     val picked = ArrayList<Long>()
-    val inRecent get() = album == RECENT
-    val size get() = if (inRecent) recent.size else shown.size
+    val inRecent get() = tab == 1
+    val size get() = if (inRecent) recent.size else if (inAlbums) list.size else shown.size
+    private val cells get() = if (inRecent) recent.size else shown.size
     var loaded = false; private set
     private val ui = Handler(Looper.getMainLooper())
     private val lister = Executors.newSingleThreadExecutor()
@@ -65,8 +72,8 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         override fun hasOverlappingRendering() = false
     }
 
-    private val adapter = object : BaseAdapter() {
-        override fun getCount() = size
+    private val adapter: BaseAdapter = object : BaseAdapter() {
+        override fun getCount() = cells
         override fun getItem(i: Int): Any = if (inRecent) recent[i] else shown[i]
         override fun getItemId(i: Int) = if (inRecent) recent[i].time else shown[i].id
         override fun hasStableIds() = true
@@ -116,40 +123,73 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         else MediaStore.Images.Thumbnails.getThumbnail(a.contentResolver, id, MediaStore.Images.Thumbnails.MINI_KIND, null)
     } catch (e: Throwable) { null } ?: Photos.small(a, uri(id))   // บางชนิดเครื่องไม่ทำรูปย่อให้ ย่อเอง
 
-    /** อ่านรายชื่อรูปใหม่ทุกครั้งที่เปิด (รูปที่เพิ่งถ่ายต้องเห็น) ถ้าไม่มีอะไรเปลี่ยนจะอยู่ที่เดิม */
+    /** อ่านรายชื่อรูปใหม่ทุกครั้งที่เปิด มีรูปใหม่เข้ามาก็ยังอยู่ที่เดิม ไม่เด้งขึ้นบน */
     fun reload() { try { lister.execute {
-        val l = ArrayList<Photo>(); val n = LinkedHashMap<Long, String>(); var ok = true
+        val l = ArrayList<Photo>(); val n = LinkedHashMap<Long, Album>(); var ok = true
         try {
             a.contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                 arrayOf("_id", "bucket_id", "bucket_display_name"), null, null, "date_added DESC, _id DESC")?.use { c ->
-                while (c.moveToNext()) { val b = c.getLong(1); l += Photo(c.getLong(0), b); if (b !in n) n[b] = c.getString(2) ?: "-" }
+                while (c.moveToNext()) { val b = c.getLong(1); val id = c.getLong(0); l += Photo(id, b); n.getOrPut(b) { Album(b, c.getString(2) ?: "-", 0, id) }.n++ }
             }
         } catch (e: Exception) { ok = false }
         val rec = sets.all()
         ui.post {
             val sameR = rec.map { it.dir.name } == recent.map { it.dir.name }; recent = rec
-            val same = !ok || l.size == all.size && l.indices.all { l[it].id == all[it].id }
-            if (!same) { all = l; names = n.toList(); val ids = l.mapTo(HashSet()) { it.id }; picked.retainAll(ids) }
-            val lost = if (inRecent) rec.isEmpty() else album != 0L && names.none { it.first == album }
-            if (lost) album = 0L
-            if (lost || !loaded || (if (inRecent) !sameR else !same)) filter(true)
-            loaded = true; chips(); onChange()
+            val same = !ok || loaded && l.size == all.size && l.indices.all { l[it].id == all[it].id }
+            if (!same) { all = l; list = n.values.toList(); val ids = l.mapTo(HashSet()) { it.id }; picked.retainAll(ids) }
+            val first = !loaded; loaded = true
+            if (first) refresh(true) else if (if (inRecent) !sameR else !same) refresh(false)
+            onChange()
         }
     } } catch (e: RejectedExecutionException) {} }
 
-    private fun filter(top: Boolean) { shown = if (album == 0L) all else all.filter { it.album == album }; adapter.notifyDataSetChanged(); if (top) grid.setSelection(0) }
-
-    fun chips() {
-        val want = listOf(0L to allName) + (if (recent.isEmpty()) emptyList() else listOf(RECENT to recentName)) + names
-        if (albums.childCount != want.size || want.indices.any { albums.getChildAt(it).tag != want[it] }) {
-            albums.removeAllViews()
-            want.forEach { w -> albums.addView(makeChip(w.second) { if (album != w.first) { album = w.first; filter(true); repaint(); onChange() } }.apply { tag = w }) }
-        }
-        repaint()
+    /** top = เริ่มจากบนสุด ไม่งั้นรูปที่เห็นอยู่บนสุดของจอยังอยู่ตรงเดิม */
+    private fun refresh(top: Boolean) {
+        val pos = grid.firstVisiblePosition; val key = if (inRecent) null else shown.getOrNull(pos)?.id; val off = grid.getChildAt(0)?.top ?: 0
+        val was = pos > 0 || off < 0
+        shown = album?.let { al -> all.filter { it.album == al.id } } ?: all
+        grid.visibility = if (inAlbums) View.GONE else View.VISIBLE; albumGrid.visibility = if (inAlbums) View.VISIBLE else View.GONE
+        adapter.notifyDataSetChanged(); albumAdapter.notifyDataSetChanged()
+        if (top) grid.setSelection(0)
+        else if (was && key != null) { val i = shown.indexOfFirst { it.id == key }; if (i >= 0) grid.setSelectionFromTop(i, off) }
     }
-    fun repaint() { for (i in 0 until albums.childCount) { val t = albums.getChildAt(i) as TextView; val on = (t.tag as Pair<*, *>).first == album; t.isSelected = on; paintChip(t, on) } }
-    /** สลับภาษา: เปลี่ยนคำบนช่องที่เห็นอยู่ */
-    fun words() { chips(); adapter.notifyDataSetChanged() }
+    private fun GridView.setSelectionFromTop(i: Int, off: Int) { setSelection(i); post { val c = getChildAt(0); if (c != null) scrollListBy(c.top - off) } }
+
+    fun go(t: Int, al: Long = NONE) {
+        if (t == tab && al == inside && t != 2) return
+        tab = t; inside = if (t == 2) al else NONE; sp.edit().putInt("tab", tab).putLong("album", inside).apply(); refresh(true); onChange()
+    }
+    /** ปุ่มย้อนกลับ: อยู่ในอัลบั้ม = กลับไปหน้ารวมอัลบั้ม */
+    fun back(): Boolean { if (album == null) return false; go(2); return true }
+
+    private inner class AlbumCell : LinearLayout(a) {
+        val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true }
+        val name = TextView(a).apply { typeface = face; includeFontPadding = false; maxLines = 2; textSize = 13f }; val num = TextView(a).apply { includeFontPadding = false; textSize = 12f }
+        init { orientation = VERTICAL; val g = (6 * den).toInt()
+            addView(object : FrameLayout(a) { override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec((MeasureSpec.getSize(w) * .86f).toInt(), MeasureSpec.EXACTLY)) }.apply { addView(img, FrameLayout.LayoutParams(-1, -1)) }, LayoutParams(-1, -2))
+            addView(name, LayoutParams(-1, -2).apply { topMargin = g }); addView(num, LayoutParams(-1, -2).apply { topMargin = (2 * den).toInt() }) }
+    }
+    private val albumAdapter: BaseAdapter = object : BaseAdapter() {
+        override fun getCount() = list.size
+        override fun getItem(i: Int) = list[i]
+        override fun getItemId(i: Int) = list[i].id
+        override fun getView(i: Int, old: View?, p: ViewGroup): View {
+            val v = old as? AlbumCell ?: AlbumCell(); val al = list[i]; val key: Any = al.cover
+            v.tag = key; v.img.background = android.graphics.drawable.GradientDrawable().apply { setColor(blank); cornerRadius = 12 * den }
+            v.name.text = al.name; v.name.setTextColor(ink); v.num.text = countName(al.n); v.num.setTextColor(soft); v.contentDescription = "${al.name} ${countName(al.n)}"
+            val hit = cache.get(key); v.img.setImageBitmap(hit)
+            if (hit == null) try { pool.execute { if (v.tag != key) return@execute; val b = thumb(al.cover) ?: return@execute; cache.put(key, b); ui.post { if (v.tag == key) v.img.setImageBitmap(b) } } } catch (e: RejectedExecutionException) {}
+            return v
+        }
+    }
+    init {
+        val g = (14 * den).toInt()
+        albumGrid.numColumns = GridView.AUTO_FIT; albumGrid.columnWidth = (92 * den).toInt(); albumGrid.stretchMode = GridView.STRETCH_COLUMN_WIDTH; albumGrid.horizontalSpacing = (12 * den).toInt(); albumGrid.verticalSpacing = g
+        albumGrid.setPadding((18 * den).toInt(), 0, (18 * den).toInt(), g); albumGrid.clipToPadding = false; albumGrid.selector = ColorDrawable(0x22808080); albumGrid.adapter = albumAdapter; albumGrid.visibility = View.GONE
+        albumGrid.setOnItemClickListener { _, _, i, _ -> list.getOrNull(i)?.let { go(2, it.id) } }
+    }
+    /** สลับภาษาหรือสี: วาดช่องที่เห็นใหม่ ตำแหน่งเดิม */
+    fun words() { adapter.notifyDataSetChanged(); albumAdapter.notifyDataSetChanged() }
     fun close() { lister.shutdown(); pool.shutdown() }
-    companion object { const val RECENT = -9L; const val MAX = 12; const val MAIN = 0xFF3B5BDB.toInt() }
+    companion object { const val NONE = Long.MIN_VALUE; const val MAX = 12; const val MAIN = 0xFF3B5BDB.toInt() }
 }
