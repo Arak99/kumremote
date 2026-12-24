@@ -1,7 +1,7 @@
-﻿FAIL before: running
+﻿PASS before: running
 PASS setup exit 0
-FAIL Acrobat Update Service stopped and off ()
-FAIL Creative Cloud update service untouched
-FAIL setup again is fine
-FAIL undo brings it back ()
+PASS Acrobat Update Service stopped and off (Stopped/Disabled)
+PASS Creative Cloud update service untouched
+PASS setup again is fine
+PASS undo brings it back (Running/Automatic)
 DONE
