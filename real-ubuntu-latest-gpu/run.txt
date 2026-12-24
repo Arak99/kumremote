@@ -1,0 +1,12 @@
+total 352
+drwxr-xr-x 2 runner runner   4096 Dec 24 10:02 .
+drwxr-xr-x 3 runner runner   4096 Dec 24 10:02 ..
+-rw-r--r-- 1 runner runner 132096 Dec 24 10:02 b.png
+-rw-r--r-- 1 runner runner 216622 Dec 24 10:02 d.png
+FFmpeg (playwright ffmpeg v1013) downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1013
+up 8123
+chrome 159.0.8154.112 coi=true gpu={"v":"google","a":"swiftshader","fb":true}
+  [error] [0;93m2026-12-24 10:03:27.891510 [W:onnxruntime:, session_state.cc:1598 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+  [error] [0;93m2026-12-24 10:03:27.898855 [W:onnxruntime:, session_state.cc:1600 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+  [error] [0;93m2026-12-24 10:13:48.264880 [W:onnxruntime:, session_state.cc:1598 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+  [error] [0;93m2026-12-24 10:13:48.265390 [W:onnxruntime:, session_state.cc:1600 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
