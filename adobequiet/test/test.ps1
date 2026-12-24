@@ -31,10 +31,13 @@ function Shot($f) { Add-Type -AssemblyName System.Drawing,System.Windows.Forms; 
 "== setup" | Add-Content $log
 if (-not (Get-Process explorer -EA 0)) { Start-Process explorer.exe; Start-Sleep 5 }
 Start-Process explorer.exe 'C:\Windows\Web'; Start-Sleep 5
-StartAll; Start-Process $fake.cc; Start-Sleep 2; $ex0 = @(Get-Process explorer -EA 0).Id
+StartAll; Start-Process $fake.cc; Start-Process $fake.ps; Start-Sleep 2; $ex0 = @(Get-Process explorer -EA 0).Id
 $r = Run Setup; Ok ($r -eq 0) "setup exit 0 (got $r)"
-$n = Names; Ok (-not ($n | Where-Object { $_ -in 'CoreSync','CCXProcess','Adobe Desktop Service','Creative Cloud' })) 'helpers closed'
-Ok (-not (Get-Process node -EA 0 | Where-Object { $_.Path -like '*Adobe*' })) 'Adobe node closed'; Ok ([bool](Get-Process node -EA 0 | Where-Object { $_.Path -like 'C:\othernode*' })) 'other node untouched'; Ok ($n -contains 'AGSService') 'Adobe genuine service untouched'
+$n = Names; Ok (-not ($n | Where-Object { $_ -in 'CoreSync','Creative Cloud' })) 'CoreSync + Creative Cloud closed'; Ok ($n -contains 'Photoshop') 'Photoshop still running through setup'
+$err = ''; try { Start-Process $fake.core -EA Stop } catch { $err = "$_" }; Start-Sleep 1; Ok ($err -and (Names) -notcontains 'CoreSync') "CoreSync cannot start while Photoshop is open ($err)"
+Ok ((Get-Item $fake.core).Length -gt 0 -and [IO.File]::ReadAllBytes($fake.core).Length -gt 0) 'CoreSync file intact and readable'
+$tmpx = "$($fake.core).new"; Copy-Item out\h.exe $tmpx; Move-Item $tmpx $fake.core -Force; Ok ($?) 'an Adobe update can still replace the file'; $r = Run Setup; $err=''; try { Start-Process $fake.core -EA Stop } catch { $err = "$_" }; Ok ($r -eq 0 -and $err) 'setup again after an update blocks it again'
+Ok ([bool](Get-Process node -EA 0 | Where-Object { $_.Path -like 'C:\othernode*' })) 'other node untouched'; Ok ($n -contains 'AGSService') 'Adobe genuine service untouched'
 Ok ((Val "$cu\Explorer\StartupApproved\Run" 'CCXProcess')[0] -eq 3) 'startup HKCU off'; Ok ((Val "$lm\Explorer\StartupApproved\Run" 'Adobe CCXProcess')[0] -eq 3) 'startup HKLM off'; Ok ((Val $ap 'Adobe Creative Cloud')[0] -eq 3) 'startup HKLM32 off'
 Ok ($null -eq (Val "$cu\Explorer\StartupApproved\Run" 'LINE')) 'LINE startup untouched'; Ok ($null -eq (Val "$lm\Explorer\StartupApproved\Run" 'AdobeGCInvoker-1.0')) 'GCInvoker untouched'
 $bl = "$lm\Shell Extensions\Blocked"; $bn = (Get-Item $bl).GetValueNames(); Ok ($bn -contains $idA) 'CoreSync overlay blocked'; Ok ($bn -contains $idB) 'Adobe OS Extension blocked'; Ok ($bn -notcontains $idX) 'other extension untouched'
@@ -45,6 +48,8 @@ $desk = [Environment]::GetFolderPath('DesktopDirectory'); $lnk = @(Get-ChildItem
 "== setup twice keeps original backup" | Add-Content $log
 $r = Run Setup; Ok ($r -eq 0) 'second setup exit 0'; Ok (@(Get-ChildItem $desk -Filter *.lnk | Where-Object Name -match 'Adobe|Creative').Count -eq 2) 'no duplicate shortcuts'
 "== close" | Add-Content $log
+[void](icacls $fake.core /remove:d '*S-1-1-0')
+Get-Process Photoshop -EA 0 | Stop-Process -Force; Start-Sleep 1; [void](Run Close)
 StartAll; Start-Process $fake.ps; Start-Sleep 2; $r = Run Close; $n = Names; Ok ($r -eq 0 -and $n -notcontains 'CoreSync' -and $n -contains 'Adobe Desktop Service' -and $n -contains 'Photoshop') 'Photoshop open: CoreSync closed, needed helper + Photoshop kept'
 Get-Process Photoshop -EA 0 | Stop-Process -Force; Start-Sleep 1; $r = Run Close; Ok ((Names) -notcontains 'Adobe Desktop Service') 'Photoshop closed: all closed'
 StartAll; Start-Process $fake.inst; Start-Sleep 1; $r = Run Close; Ok ($r -eq 3 -and (Names) -contains 'CoreSync') 'installing: nothing closed'; Get-Process Setup -EA 0 | Stop-Process -Force; [void](Run Close)
@@ -54,11 +59,12 @@ Start-Sleep 12; Ok ((Names) -contains 'CoreSync') 'nothing closed while window i
 [void](Get-Process 'Creative Cloud').CloseMainWindow(); Start-Sleep 3; Ok ((Names) -contains 'Creative Cloud') 'fake CC hides in background like the real one'
 [void]$p.WaitForExit(40000); $n = Names; Ok ($p.HasExited -and $n -notcontains 'Creative Cloud' -and $n -notcontains 'CoreSync' -and $n -notcontains 'Adobe Desktop Service') 'window closed: everything really closed, waiter gone'
 "== undo" | Add-Content $log
+[void](Run Setup)
 $r = Run Undo; Ok ($r -eq 0) "undo exit 0 (got $r)"
 Ok ($null -eq (Val "$cu\Explorer\StartupApproved\Run" 'CCXProcess')) 'HKCU startup restored'; Ok ((Val $ap 'Adobe Creative Cloud')[0] -eq 2) 'HKLM32 original value restored'; $bn = (Get-Item $bl).GetValueNames(); Ok ($bn -notcontains $idA -and $bn -notcontains $idB) 'explorer parts restored'
-Ok ((Get-ScheduledTask 'Launch Adobe CCXProcess').State -ne 'Disabled') 'task restored'; Ok (-not (Get-ChildItem $desk -Filter *.lnk | Where-Object Name -match 'ปิดแล้วปิดจริง|ที่ค้างเบื้องหลัง')) 'shortcuts removed'
+Ok ((Get-ScheduledTask 'Launch Adobe CCXProcess').State -ne 'Disabled') 'task restored'; Start-Process $fake.core -EA 0; Start-Sleep 1; Ok ((Names) -contains 'CoreSync') 'CoreSync can start again after undo'; Ok (-not (Get-ChildItem $desk -Filter *.lnk | Where-Object Name -match 'ปิดแล้วปิดจริง|ที่ค้างเบื้องหลัง')) 'shortcuts removed'
 "== real double-click of the .bat + screenshots" | Add-Content $log
-Copy-Item $lab out\AdobeQuiet.log; Get-ChildItem $dir -Filter '1 *.bat' | ForEach-Object { Start-Process $_.FullName }; Start-Sleep 8; Shot 'setup_question.png'
-$sh = New-Object -ComObject WScript.Shell; $act = $sh.AppActivate('AdobeQuiet v1.0'); Ok $act 'bat opens the question box'; $sh.SendKeys('y'); Start-Sleep 25; Shot 'setup_done.png'; Ok ($sh.AppActivate('AdobeQuiet v1.0')) 'result box shown'; $sh.SendKeys('{ENTER}')
+Start-Process $fake.ps; Start-Sleep 2; Copy-Item $lab out\AdobeQuiet.log; Get-ChildItem $dir -Filter '1 *.bat' | ForEach-Object { Start-Process $_.FullName }; Start-Sleep 8; Shot 'setup_question.png'
+$sh = New-Object -ComObject WScript.Shell; $act = $sh.AppActivate('AdobeQuiet v1.1'); Ok $act 'bat opens the question box'; $sh.SendKeys('y'); Start-Sleep 25; Shot 'setup_done.png'; Ok ($sh.AppActivate('AdobeQuiet v1.1')) 'result box shown'; $sh.SendKeys('{ENTER}')
 Copy-Item $lab out\AdobeQuiet_full.log
 $f = (Select-String $log -Pattern '^FAIL').Count; $q = (Select-String $log -Pattern '^PASS').Count; Add-Content $log "TOTAL: $q pass, $f fail"; Get-Content $log
