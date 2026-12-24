@@ -121,6 +121,13 @@ function makeWorker() {
 const gpuReady = (async () => {
   let ok = false; try { const a = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' }); ok = !!a && !(a.info?.isFallbackAdapter ?? a.isFallbackAdapter); if (DEV && qs.get('ep')) ok = qs.get('ep') === 'gpu'; } catch { /* */ }
   S.gpu = ok; set($('gpu'), ok ? T.gpu1 : T.gpu0);
+  // ไม่มีการ์ดจอ → เปิดใช้ตัวประมวลผลหลายแกน (ต้องเปิดหน้าใหม่ 1 ครั้ง ทำก่อนที่คนใช้จะใส่รูปเท่านั้น)
+  if (!ok && !crossOriginIsolated && 'serviceWorker' in navigator && isSecureContext) {
+    try {
+      const r = await navigator.serviceWorker.register('coi-sw.js', { scope: './' }), w = r.installing || r.waiting; if (w) await new Promise((q) => { w.addEventListener('statechange', () => w.state === 'activated' && q()); setTimeout(q, 3000); });
+      if (S.mode === 'empty' && !sessionStorage.getItem('sf-coi')) { sessionStorage.setItem('sf-coi', '1'); location.reload(); }
+    } catch { /* ใช้แกนเดียวต่อไป */ }
+  }
 })();
 async function start() {
   if (S.mode !== 'ready' && S.mode !== 'done') return;

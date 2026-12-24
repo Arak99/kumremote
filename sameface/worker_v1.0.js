@@ -48,7 +48,8 @@ async function session(name, step, forceCpu) {
   const bytes = await modelBytes(name, step);
   post({ t: 'step', step, state: 'prep' });
   const gpu = useGpu && !forceCpu && only[name] !== 'wasm'; let s;
-  const make = (ep) => ort.InferenceSession.create(bytes, { executionProviders: [ep], graphOptimizationLevel: 'all' });
+  // Real-ESRGAN: ชื่อขนาดเข้า/ออกในไฟล์ซ้ำกัน ทำให้การ์ดจอใช้ที่เก็บผิดขนาด → ใช้การเรียงข้อมูลแบบ NCHW
+  const make = (ep) => ort.InferenceSession.create(bytes, { executionProviders: [ep === 'webgpu' && name === 'esr' ? { name: ep, preferredLayout: 'NCHW' } : ep], graphOptimizationLevel: 'all', logSeverityLevel: 3 });
   if (gpu) { try { s = await make('webgpu'); s.ep = 'webgpu'; } catch (e) { post({ t: 'note', text: name + ' gpu create: ' + e }); } }
   if (!s) { try { s = await make('wasm'); s.ep = 'wasm'; } catch (e) { throw new Fail('memory', String(e)); } }
   return (live[name] = s);
@@ -78,7 +79,7 @@ async function findFaces(W, w, h) {
     x.fillStyle = '#000'; x.fillRect(0, 0, S, S); x.drawImage(W, -ox * k, -oy * k, w * k, h * k);
     const p = x.getImageData(0, 0, S, S).data, d = new Float32Array(3 * S * S), n = S * S;
     for (let a = 0, j = 0; a < n; a++, j += 4) { d[a] = p[j + 2]; d[n + a] = p[j + 1]; d[2 * n + a] = p[j]; }
-    for (const f of C.yunetDecode(await run('yunet', 'find', { input: [d, [1, 3, S, S]] }), S, 0.6)) all.push({ x: f.x / k + ox, y: f.y / k + oy, w: f.w / k, h: f.h / k, score: f.score, pts: f.pts.map(([a, b]) => [a / k + ox, b / k + oy]) });
+    for (const f of C.yunetDecode(await run('yunet', 'find', { input: [d, [1, 3, S, S]] }), S, i ? 0.8 : 0.65)) all.push({ x: f.x / k + ox, y: f.y / k + oy, w: f.w / k, h: f.h / k, score: f.score, pts: f.pts.map(([a, b]) => [a / k + ox, b / k + oy]) });
     prog('find', 0.25 * (i + 1) / views.length);
   }
   await drop('yunet');
@@ -97,7 +98,7 @@ async function findScratches(px, w, h, faces) {
   }
   await drop('scratch');
   const m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = prob[i] / wt[i] >= 0.4 ? 1 : 0;
-  const c = C.cleanMask(m, w, h, faces, 6); c.mask = C.dilate(c.mask, w, h, Math.max(2, Math.round(Math.max(w, h) / 500))); return c;
+  const c = C.cleanMask(m, w, h, faces, 6); c.mask = C.dilate(c.mask, w, h, Math.max(1, Math.round(Math.max(w, h) / 500))); return c;
 }
 async function fillScratches(px, mask, w, h) {
   const T = 512, m = 64, xs = C.windows(w, T, T - 2 * m), ys = C.windows(h, T, T - 2 * m), left = Uint8Array.from(mask), jobs = [];

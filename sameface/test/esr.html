@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><script type=module>
+import * as ort from './ort/ort.webgpu.min.mjs';ort.env.wasm.wasmPaths=new URL('./ort/',location.href).href;
+window.go=async(file,opt,T)=>{const o={};try{let t=performance.now();const s=await ort.InferenceSession.create('./m/'+file,opt);o.load=Math.round(performance.now()-t);o.meta=s.inputMetadata?.map?.(m=>m.shape)?.concat(s.outputMetadata.map(m=>m.shape));o.r=[];
+for(let k=0;k<4;k++){const d=new Float32Array(3*T*T);for(let i=0;i<d.length;i++)d[i]=.5+.4*Math.sin(i/37);t=performance.now();const r=await s.run({[s.inputNames[0]]:new ort.Tensor('float32',d,[1,3,T,T])});const x=r[s.outputNames[0]];o.r.push(Math.round(performance.now()-t));o.d=x.dims;let m=0;for(const v of x.data)m+=v;o.mean=m/x.data.length}await s.release()}catch(e){o.err=String(e).slice(0,300)}return o};window.ready=1
+</script>
