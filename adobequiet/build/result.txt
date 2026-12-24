@@ -20,7 +20,7 @@ PASS CCX task disabled
 PASS Acrobat update task untouched
 PASS explorer restarted
 PASS open folder came back (C:\Windows\Web)
-PASS shortcuts: Creative Cloud (ปิดแล้วปิดจริง) v1.1.lnk | ปิด Adobe ที่ค้างเบื้องหลัง v1.1.lnk
+PASS shortcuts: Creative Cloud (ปิดแล้วปิดจริง) v1.2.lnk | ปิด Adobe ที่ค้างเบื้องหลัง v1.2.lnk
 == setup twice keeps original backup
 PASS second setup exit 0
 PASS no duplicate shortcuts
@@ -28,6 +28,26 @@ PASS no duplicate shortcuts
 PASS Photoshop open: CoreSync closed, needed helper + Photoshop kept
 PASS Photoshop closed: all closed
 PASS installing: nothing closed
+== every Adobe program stays open
+PASS Photoshop (window): stays open, its helper kept, CoreSync closed
+PASS Photoshop (no window): stays open, its helper kept, CoreSync closed
+PASS Illustrator (window): stays open, its helper kept, CoreSync closed
+PASS Illustrator (no window): stays open, its helper kept, CoreSync closed
+PASS AfterFX (window): stays open, its helper kept, CoreSync closed
+PASS AfterFX (no window): stays open, its helper kept, CoreSync closed
+PASS Adobe Premiere Pro (window): stays open, its helper kept, CoreSync closed
+PASS Adobe Premiere Pro (no window): stays open, its helper kept, CoreSync closed
+PASS Adobe Premiere Pro (Beta) (window): stays open, its helper kept, CoreSync closed
+PASS Adobe Premiere Pro (Beta) (no window): stays open, its helper kept, CoreSync closed
+PASS Adobe Media Encoder (window): stays open, its helper kept, CoreSync closed
+PASS Adobe Media Encoder (no window): stays open, its helper kept, CoreSync closed
+PASS Bridge (window): stays open, its helper kept, CoreSync closed
+PASS Bridge (no window): stays open, its helper kept, CoreSync closed
+PASS lightroom (window): stays open, its helper kept, CoreSync closed
+PASS lightroom (no window): stays open, its helper kept, CoreSync closed
+PASS Acrobat (window): stays open, its helper kept, CoreSync closed
+PASS Acrobat (no window): stays open, its helper kept, CoreSync closed
+PASS setup with all 9 programs open: none closed
 == open wrapper
 PASS CC open, waiter alive
 PASS nothing closed while window is open
@@ -46,4 +66,4 @@ PASS bat opens the question box
 PASS Yes button pressed
 PASS result box shown after the real click
 PASS Photoshop still open at the end
-TOTAL: 42 pass, 0 fail
+TOTAL: 61 pass, 0 fail
