@@ -30,7 +30,7 @@ Reg $idA 'C:\Program Files (x86)\Common Files\Adobe\CoreSyncExtension\CoreSync_x
 $ov = "$lm\Explorer\ShellIconOverlayIdentifiers"; [void](New-Item "$ov\   AccExtIco1" -Force -Value $idA); [void](New-Item "$ov\ OtherIco" -Force -Value $idX)
 $hk = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey('SOFTWARE\Classes\*\shellex\ContextMenuHandlers\AdobeExt'); $hk.SetValue('', $idB); $hk.Close()
 function Run($m, [switch]$NoWait) { $a = "-NoProfile -ExecutionPolicy Bypass -File `"$ps1`" -Mode $m -Quiet"; if ($NoWait) { return Start-Process powershell.exe $a -PassThru -WindowStyle Hidden }; $p = Start-Process powershell.exe $a -PassThru -WindowStyle Hidden; if (-not $p.WaitForExit(120000)) { $p.Kill(); return 'timeout' }; return $p.ExitCode }
-$exe = "$env:LOCALAPPDATA\AdobeQuiet\AdobeQuietAuto-1.6.exe"; $tk = 'AdobeQuiet Auto'
+$exe = "$env:LOCALAPPDATA\AdobeQuiet\AdobeQuietAuto-1.7.exe"; $tk = 'AdobeQuiet Auto'
 function Auto { $p = Start-Process $exe "`"$lab`" now" -PassThru; [void]$p.Handle; [void]$p.WaitForExit(60000); return $p.ExitCode }
 function Tick { $p = Start-Process $exe "`"$lab`"" -PassThru; [void]$p.WaitForExit(60000) }
 function Names { @(Get-Process | ForEach-Object { $_.Name }) }
@@ -50,7 +50,7 @@ Ok ([bool](Get-Process node -EA 0 | Where-Object { $_.Path -like 'C:\othernode*'
 Ok ((Val "$cu\Explorer\StartupApproved\Run" 'CCXProcess')[0] -eq 3) 'startup HKCU off'; Ok ((Val "$lm\Explorer\StartupApproved\Run" 'Adobe CCXProcess')[0] -eq 3) 'startup HKLM off'; Ok ((Val $ap 'Adobe Creative Cloud')[0] -eq 3) 'startup HKLM32 off'
 Ok ($null -eq (Val "$cu\Explorer\StartupApproved\Run" 'LINE')) 'LINE startup untouched'; Ok ($null -eq (Val "$lm\Explorer\StartupApproved\Run" 'AdobeGCInvoker-1.0')) 'GCInvoker untouched'
 $bl = "$lm\Shell Extensions\Blocked"; $bn = (Get-Item $bl).GetValueNames(); Ok ($bn -contains $idA) 'CoreSync overlay blocked'; Ok ($bn -contains $idB) 'Adobe OS Extension blocked'; Ok ($bn -notcontains $idX) 'other extension untouched'
-Ok ((Get-ScheduledTask 'Launch Adobe CCXProcess').State -eq 'Disabled') 'CCX task disabled'; Ok ((Get-ScheduledTask 'Adobe Acrobat Update Task').State -ne 'Disabled') 'Acrobat update task untouched'
+Ok ((Get-ScheduledTask 'Launch Adobe CCXProcess').State -eq 'Disabled') 'CCX task disabled'; Ok ((Get-ScheduledTask 'Adobe Acrobat Update Task').State -eq 'Disabled') 'Acrobat update task off'
 $ex1 = @(Get-Process explorer -EA 0).Id; Ok ($ex1.Count -gt 0 -and -not ($ex1 | Where-Object { $_ -in $ex0 })) 'explorer restarted'
 Start-Sleep 4; $w = @((New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Document.Folder.Self.Path }); Ok ($w -contains 'C:\Windows\Web') "open folder came back ($($w -join ','))"
 $lnk = @(Get-ChildItem $desk -Filter *.lnk | ForEach-Object Name); Ok (-not ($lnk -match 'ปิดแล้วปิดจริง|ที่ค้างเบื้องหลัง')) 'old extra desktop buttons removed'
@@ -108,7 +108,7 @@ Start-Process $fake.ps; Start-Process $x.tray; Start-Process $x.intouch; Start-P
 Add-Type 'using System;using System.Runtime.InteropServices;public class M{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);}'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $A = [Windows.Automation.AutomationElement]; $T = [Windows.Automation.TreeScope]
-function Dlg { $A::RootElement.FindAll($T::Descendants, (New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($A::NameProperty,'BackgroundOff v1.6')),(New-Object Windows.Automation.PropertyCondition($A::ClassNameProperty,'#32770'))))) | Select-Object -First 1 }
+function Dlg { $A::RootElement.FindAll($T::Descendants, (New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($A::NameProperty,'BackgroundOff v1.7')),(New-Object Windows.Automation.PropertyCondition($A::ClassNameProperty,'#32770'))))) | Select-Object -First 1 }
 function DlgText { $d = Dlg; if ($d) { (@($d.FindAll($T::Descendants, [Windows.Automation.Condition]::TrueCondition)) | ForEach-Object { $_.Current.Name }) -join ' ' } }
 function Press($n) { $d = Dlg; if ($d) { $b = $d.FindFirst($T::Descendants, (New-Object Windows.Automation.PropertyCondition($A::NameProperty,$n))); if ($b) { $c = $b.Current.BoundingRectangle; [void][M]::SetCursorPos([int]($c.X+$c.Width/2),[int]($c.Y+$c.Height/2)); Start-Sleep -Milliseconds 300; [M]::mouse_event(2,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 80; [M]::mouse_event(4,0,0,0,[IntPtr]::Zero); return $true } }; return $false }
 Ok ((DlgText) -match 'ทำเลยไหม') 'bat opens the question box'; Ok (Press 'Yes') 'Yes button pressed'

@@ -6,7 +6,7 @@ param(
   [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
-$Version   = '1.6'
+$Version   = '1.7'
 $Title     = "BackgroundOff v$Version"
 $Root      = Split-Path -Parent $PSScriptRoot
 $LogFile   = Join-Path $Root 'logs\AdobeQuiet.log'
@@ -17,7 +17,7 @@ $AdminBack = Join-Path $StateDir 'backup-admin.json'
 $CcExe     = 'C:\Program Files\Adobe\Adobe Creative Cloud\ACC\Creative Cloud.exe'
 $PsExe     = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $Blocked   = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked'
-$StartRx   = 'Adobe Creative Cloud|CCXProcess|CCLibrary|CoreSync|Adobe Desktop Service|acrotray|Acrobat Assistant|AdobeCollabSync|Acrobat Synchronizer|\\ACD Systems\\|ACDSee|ACDInTouch'
+$StartRx   = 'Adobe Creative Cloud|CCXProcess|CCLibrary|CoreSync|Adobe Desktop Service|acrotray|Acrobat Assistant|AdobeCollabSync|Acrobat Synchronizer|\\ACD Systems\\|ACDSee|ACDInTouch|Adobe Acrobat Update Task'
 $ShellRx   = '\\CoreSyncExtension\\|\\Adobe Sync\\|CoreSync|\\Adobe OS Extension\\|AdobeExplorerExtension'
 $AutoSrc   = Join-Path $PSScriptRoot 'AdobeQuietAuto.cs'
 $AutoExe   = Join-Path $StateDir "AdobeQuietAuto-$Version.exe"
@@ -190,6 +190,14 @@ try {
         $done += [pscustomobject]@{ kind = 'task'; name = $t.TaskName; path = $t.TaskPath }; Save-List $AdminBack $done
         Log "task: ปิด $($t.TaskPath)$($t.TaskName)"
       }
+      # Adobe Acrobat Update Service: ตัวอัปเดตเบื้องหลังของ Acrobat (ผู้ใช้อัปเดตเองจาก Creative Cloud)
+      $sv = Get-Service -Name 'AdobeARMservice' -ErrorAction SilentlyContinue
+      if ($sv -and "$($sv.StartType)" -ne 'Disabled') {
+        $done += [pscustomobject]@{ kind = 'service'; name = $sv.Name; start = "$($sv.StartType)" }; Save-List $AdminBack $done
+        Set-Service -Name $sv.Name -StartupType Disabled
+        Stop-Service -Name $sv.Name -Force -ErrorAction SilentlyContinue
+        Log "service: ปิด $($sv.DisplayName) = $((Get-Service $sv.Name).Status)"
+      }
       exit 0
     }
     'AdminOff' {
@@ -198,6 +206,7 @@ try {
       foreach ($i in $done) {
         if ($i.kind -eq 'blocked') { Remove-ItemProperty -Path $Blocked -Name $i.name -ErrorAction SilentlyContinue; Log "explorer: คืนค่า $($i.name)" }
         if ($i.kind -eq 'task') { [void](Enable-ScheduledTask -TaskName $i.name -TaskPath $i.path -ErrorAction SilentlyContinue); Log "task: คืนค่า $($i.name)" }
+        if ($i.kind -eq 'service') { Set-Service -Name $i.name -StartupType $i.start -ErrorAction SilentlyContinue; if ($i.start -eq 'Automatic') { Start-Service -Name $i.name -ErrorAction SilentlyContinue }; Log "service: คืนค่า $($i.name)" }
       }
       if (Test-Path $AdminBack) { Remove-Item -LiteralPath $AdminBack -Force }
       exit 0
@@ -208,7 +217,7 @@ try {
       $fresh = @($parts.Keys | Where-Object { $have -notcontains $_ })
       $q = "ให้ Creative Cloud, Acrobat และ ACDSee ปิดจริงหลังใช้เสร็จ`nกดครั้งนี้ครั้งเดียว แล้วไม่ต้องกดอะไรอีก`n`n" +
            "กด Yes แล้วจะเป็นแบบนี้`n" +
-           "1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม`n" +
+           "1. 3 โปรแกรมนี้ไม่เปิดเองตอนเปิดคอม และปิดตัวอัปเดตเบื้องหลังของ Acrobat`n    (ต่อไปอัปเดต Acrobat เองจาก Creative Cloud)`n" +
            "2. ปิดหน้าต่างโปรแกรมแล้ว ตัวที่ค้างเบื้องหลังจะปิดเองในไม่กี่นาที`n    (ถ้าเปิดใช้อยู่ หรือกำลังโหลด พิมพ์ แปลงไฟล์ จะไม่แตะ)`n" +
            "3. เปิดจากไอคอนเดิมของโปรแกรมได้เลย ไม่ต้องใช้ปุ่มเสริม`n"
       if ($fresh.Count) { $q += "4. ตัด Creative Cloud ออกจากหน้าต่างโฟลเดอร์`n`nก่อนกด: หน้าต่างโฟลเดอร์จะปิดแล้วเปิดใหม่ 1 ครั้ง`nถ้ากำลังก๊อปไฟล์อยู่ ให้รอก๊อปเสร็จก่อน`n" }
