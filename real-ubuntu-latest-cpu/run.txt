@@ -1,24 +1,22 @@
 curl: (22) The requested URL returned error: 404
 total 1452
-drwxr-xr-x 2 runner runner   4096 Dec 24 10:57 .
-drwxr-xr-x 3 runner runner   4096 Dec 24 10:57 ..
--rw-r--r-- 1 runner runner 627502 Dec 24 10:57 a.png
--rw-r--r-- 1 runner runner 132096 Dec 24 10:57 b.png
--rw-r--r-- 1 runner runner 173441 Dec 24 10:57 c.png
--rw-r--r-- 1 runner runner 216622 Dec 24 10:57 d.png
--rw-r--r-- 1 runner runner 316072 Dec 24 10:57 g.jpg
+drwxr-xr-x 2 runner runner   4096 Dec 24 11:26 .
+drwxr-xr-x 3 runner runner   4096 Dec 24 11:25 ..
+-rw-r--r-- 1 runner runner 627502 Dec 24 11:26 a.png
+-rw-r--r-- 1 runner runner 132096 Dec 24 11:25 b.png
+-rw-r--r-- 1 runner runner 173441 Dec 24 11:26 c.png
+-rw-r--r-- 1 runner runner 216622 Dec 24 11:25 d.png
+-rw-r--r-- 1 runner runner 316072 Dec 24 11:26 g.jpg
 FFmpeg (playwright ffmpeg v1013) downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1013
 up 8123
 up 8124
-chrome 159.0.8154.112 coi=false gpu={"v":"google","a":"swiftshader","fb":true}
-  [info] SameFace {"times":{"faces":1904,"find":43791,"clean":57855,"sharp":51866,"face":16914,"total":172329},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":204,"eye":[68]}
-a: 173s {"times":{"faces":1904,"find":43791,"clean":57855,"sharp":51866,"face":16914,"total":172329},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":204,"eye":[68]} | เสร็จแล้ว ได้รูปขนาด 1984 × 2496 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 204 จุด / ลบแล้ว / ได้ขนาด 1984 × 2496 / ซ่อมแล้ว 1 หน้า
-  [info] SameFace {"times":{"faces":61,"find":20539,"clean":20604,"sharp":5548,"face":14757,"total":61510},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":25,"eye":[36]}
-b: 62s {"times":{"faces":61,"find":20539,"clean":20604,"sharp":5548,"face":14757,"total":61510},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":25,"eye":[36]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 25 จุด / ลบแล้ว / ได้ขนาด 1024 × 1024 / ซ่อมแล้ว 1 หน้า
-  [info] SameFace {"times":{"faces":55,"find":20526,"clean":20528,"sharp":10954,"face":14603,"total":66666},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":8,"eye":[32]}
-c: 67s {"times":{"faces":55,"find":20526,"clean":20528,"sharp":10954,"face":14603,"total":66666},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":8,"eye":[32]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1344 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 8 จุด / ลบแล้ว / ได้ขนาด 1024 × 1344 / ซ่อมแล้ว 1 หน้า
-  [info] SameFace {"times":{"faces":55,"find":20376,"clean":20487,"sharp":10983,"face":29362,"total":81262},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":2,"spots":58,"eye":[36,35]}
-d: 82s {"times":{"faces":55,"find":20376,"clean":20487,"sharp":10983,"face":29362,"total":81262},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":2,"spots":58,"eye":[36,35]} | เสร็จแล้ว ได้รูปขนาด 1600 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 58 จุด / ลบแล้ว / ได้ขนาด 1600 × 1024 / ซ่อมแล้ว 2 หน้า
-  [info] SameFace {"times":{"faces":75,"find":81539,"clean":82066,"sharp":65758,"face":102231,"total":331668},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":7,"spots":22,"eye":[25,22,20,22,22,21,21]}
-g: 332s {"times":{"faces":75,"find":81539,"clean":82066,"sharp":65758,"face":102231,"total":331668},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":7,"spots":22,"eye":[25,22,20,22,22,21,21]} | เสร็จแล้ว ได้รูปขนาด 2808 × 3600 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 22 จุด / ลบแล้ว / ได้ขนาด 2808 × 3600 / ซ่อมแล้ว 7 หน้า
-ALL OK
+  [warning] Error while trying to use the following icon from the Manifest: https://arak99.github.io/kumremote/sameface/icon-192.png (Download error or resource isn't a valid image)
+chrome 159.0.8154.112 coi=true gpu={"v":"google","a":"swiftshader","fb":true}
+  [info] SameFace {"times":{"faces":2913,"find":26555,"clean":43818,"sharp":30193,"face":10808,"total":114287},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":204,"eye":[68]}
+a: 115s {"times":{"faces":2913,"find":26555,"clean":43818,"sharp":30193,"face":10808,"total":114287},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":204,"eye":[68]} | เสร็จแล้ว ได้รูปขนาด 1984 × 2496 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 204 จุด / ลบแล้ว / ได้ขนาด 1984 × 2496 / ซ่อมแล้ว 1 หน้า
+  [info] SameFace {"times":{"faces":53,"find":11940,"clean":12224,"sharp":3396,"face":8519,"total":36133},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":25,"eye":[36]}
+b: 37s {"times":{"faces":53,"find":11940,"clean":12224,"sharp":3396,"face":8519,"total":36133},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":25,"eye":[36]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 25 จุด / ลบแล้ว / ได้ขนาด 1024 × 1024 / ซ่อมแล้ว 1 หน้า
+  [info] SameFace {"times":{"faces":43,"find":11976,"clean":12400,"sharp":6722,"face":8541,"total":39682},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":8,"eye":[32]}
+c: 40s {"times":{"faces":43,"find":11976,"clean":12400,"sharp":6722,"face":8541,"total":39682},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":1,"spots":8,"eye":[32]} | เสร็จแล้ว ได้รูปขนาด 1024 × 1344 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 8 จุด / ลบแล้ว / ได้ขนาด 1024 × 1344 / ซ่อมแล้ว 1 หน้า
+  [info] SameFace {"times":{"faces":43,"find":11926,"clean":12236,"sharp":6620,"face":16895,"total":47720},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":2,"spots":58,"eye":[36,35]}
+d: 48s {"times":{"faces":43,"find":11926,"clean":12236,"sharp":6620,"face":16895,"total":47720},"eps":{"yunet":"wasm","scratch":"wasm","lama":"wasm","esr":"wasm","gfpgan":"wasm"},"faces":2,"spots":58,"eye":[36,35]} | เสร็จแล้ว ได้รูปขนาด 1600 × 1024 ลากเส้นบนรูปเพื่อเทียบก่อนกับหลัง | พบรอย 58 จุด / ลบแล้ว / ได้ขนาด 1600 × 1024 / ซ่อมแล้ว 2 หน้า
