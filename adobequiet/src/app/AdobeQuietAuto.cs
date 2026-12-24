@@ -127,7 +127,7 @@ static class Auto {
       if (r != s.Last && !(r == "none" && s.Last == "closed")) Log(g.Name + ": " + (r == "none" ? "ไม่มี" : r == "open" ? "ใช้งานอยู่" : r == "working" ? "ไม่มีหน้าต่างแต่กำลังทำงาน" : "ค้างอยู่") + " " + string.Join(", ", a.Where(g.Mine).Select(p => p.Name + (p.Win ? "*" : "")).Distinct()));
       if (r == "open") s.Back = 0;
       if (r != "leftover") { s.Streak = 0; if (!(r == "none" && s.Last == "closed")) s.Last = r; s.Seen = t; continue; }
-      s.Streak = (t - s.Seen).TotalMinutes < 15 && s.Last != "none" || s.Streak > 0 ? s.Streak + 1 : 1; s.Seen = t;
+      s.Streak = (t - s.Seen).TotalMinutes < 15 ? s.Streak + 1 : 1; s.Seen = t;
       if (s.Last == "closed") { s.Back++; if (s.Back >= 4) { s.Back = 0; s.Pause = t.AddHours(1); Log(g.Name + ": กลับมาเองหลังปิดหลายรอบ พักไว้ 1 ชั่วโมง"); } }
       s.Last = "leftover";
       if (!now && (s.Streak < 2 || t < s.Pause)) continue;
