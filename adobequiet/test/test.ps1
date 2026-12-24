@@ -65,6 +65,14 @@ Ok ($null -eq (Val "$cu\Explorer\StartupApproved\Run" 'CCXProcess')) 'HKCU start
 Ok ((Get-ScheduledTask 'Launch Adobe CCXProcess').State -ne 'Disabled') 'task restored'; Start-Process $fake.core -EA 0; Start-Sleep 1; Ok ((Names) -contains 'CoreSync') 'CoreSync can start again after undo'; Ok (-not (Get-ChildItem $desk -Filter *.lnk | Where-Object Name -match 'ปิดแล้วปิดจริง|ที่ค้างเบื้องหลัง')) 'shortcuts removed'
 "== real double-click of the .bat + screenshots" | Add-Content $log
 Start-Process $fake.ps; Start-Sleep 2; Copy-Item $lab out\AdobeQuiet.log; Get-ChildItem $dir -Filter '1 *.bat' | ForEach-Object { Start-Process $_.FullName }; Start-Sleep 8; Shot 'setup_question.png'
-$sh = New-Object -ComObject WScript.Shell; $act = $sh.AppActivate('AdobeQuiet v1.1'); Ok $act 'bat opens the question box'; $sh.SendKeys('y'); Start-Sleep 25; Shot 'setup_done.png'; Ok ($sh.AppActivate('AdobeQuiet v1.1')) 'result box shown'; $sh.SendKeys('{ENTER}')
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+$A = [Windows.Automation.AutomationElement]; $T = [Windows.Automation.TreeScope]
+function Dlg { $A::RootElement.FindAll($T::Descendants, (New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($A::NameProperty,'AdobeQuiet v1.1')),(New-Object Windows.Automation.PropertyCondition($A::ClassNameProperty,'#32770'))))) | Select-Object -First 1 }
+function DlgText { $d = Dlg; if ($d) { (@($d.FindAll($T::Descendants, [Windows.Automation.Condition]::TrueCondition)) | ForEach-Object { $_.Current.Name }) -join ' ' } }
+function Press($n) { $d = Dlg; if ($d) { $b = $d.FindFirst($T::Descendants, (New-Object Windows.Automation.PropertyCondition($A::NameProperty,$n))); if ($b) { $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); return $true } }; return $false }
+Ok ((DlgText) -match 'ทำเลยไหม') 'bat opens the question box'; Ok (Press 'Yes') 'Yes button pressed'
+for ($i=0; $i -lt 40 -and (DlgText) -notmatch 'เรียบร้อย'; $i++) { Start-Sleep 1 }
+Shot 'setup_done.png'; $dt = DlgText; Ok ($dt -match 'เรียบร้อย' -and $dt -match 'Photoshop ทำงานต่อได้' -and $dt -notmatch 'ไม่สำเร็จ|ยังปิดไม่ได้') 'result box shown after the real click'; [void](Press 'OK')
+Ok ((Names) -contains 'Photoshop') 'Photoshop still open at the end'
 Copy-Item $lab out\AdobeQuiet_full.log
 $f = (Select-String $log -Pattern '^FAIL').Count; $q = (Select-String $log -Pattern '^PASS').Count; Add-Content $log "TOTAL: $q pass, $f fail"; Get-Content $log
