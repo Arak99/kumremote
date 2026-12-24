@@ -27,8 +27,16 @@ jobs:
         run: |
           mkdir -p out; set -o pipefail
           gradle -p freeturn/android --no-daemon :app:testReleaseUnitTest :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee out/build_log.txt
-          V=$(grep -oP 'versionName = "\K[^"]+' freeturn/android/app/build.gradle.kts)
+          V=$(grep -oP 'versionName = .*"\K[0-9.]+(?=")' freeturn/android/app/build.gradle.kts)
           cp freeturn/android/app/build/outputs/apk/release/app-release.apk "out/FreeTurn_v$V.apk"
+          # รุ่นหลอก 9.9 สำหรับทดสอบอัปเดตในแอป + กรณีไฟล์หาย/ไฟล์เสีย
+          cp freeturn/android/app/build/outputs/apk/debug/app-debug.apk /tmp/now.apk
+          gradle -p freeturn/android --no-daemon :app:assembleDebug -Pvc=99 -Pvn=9.9 > out/build_next_log.txt 2>&1
+          mkdir -p /tmp/upd/good /tmp/upd/missing /tmp/upd/bad
+          for d in good missing bad; do echo '{"android":"9.9"}' > /tmp/upd/$d/version.json; done
+          cp freeturn/android/app/build/outputs/apk/debug/app-debug.apk /tmp/upd/good/FreeTurn_v9.9.apk; head -c 300000 /dev/urandom > /tmp/upd/bad/FreeTurn_v9.9.apk
+          cp /tmp/now.apk freeturn/android/app/build/outputs/apk/debug/app-debug.apk
+          nohup python3 -m http.server 8765 -d /tmp/upd > /dev/null 2>&1 &
           cat freeturn/android/app/build/test-results/testReleaseUnitTest/*.xml | grep -E "<testsuite|<testcase|<failure" > out/unit_tests.txt || true
       - name: emulator test
         uses: reactivecircus/android-emulator-runner@v2

@@ -238,6 +238,19 @@ class E2ETest {
         lang("en", "dark"); end(); start(); bar(true); tap(a.openBtn); SystemClock.sleep(2000); shot("ft_19e_gallery_en_dark")
     }
 
+    /** รุ่นใหม่: การ์ดขึ้นเอง · ไว้ก่อน · โหลดไม่ได้ · ไฟล์เสียต้องไม่ติดตั้ง */
+    @Test fun i_y_updateFaults() {
+        val ok = ua.executeShellCommand("appops set com.arak.freeturn REQUEST_INSTALL_PACKAGES allow"); ok.close(); SystemClock.sleep(500)
+        try { for (d in listOf("missing" to "net", "bad" to "file")) {
+            pref { putString("base", "http://10.0.2.2:8765/${d.first}/"); remove("asked"); remove("laterV") }; lang("th"); start(); if (a.view.pages.isEmpty()) load(pic("u.jpg", 1000, 1400))
+            until(15000) { a.offerBox.isShown }; if (d.first == "missing") shot("ft_60_offer"); assertTrue(a.offerText.text.contains("9.9"))
+            bar(true); assertFalse(Rect.intersects(box(a.bar), box(a.offerBox))); bar(false)
+            tap(a.offerGo); until(20000) { Updater.state == Updater.S.FAILED }; assertEquals(d.second, Updater.why); shot("ft_61_fail_${d.first}"); assertEquals("ลองใหม่", a.offerGo.text.toString())
+            tap(a.offerLater); assertFalse(a.offerBox.isShown); end() }
+            start(); SystemClock.sleep(1500); bar(true); tap(a.infoBtn); assertFalse(a.offerBox.isShown); shot("ft_62_settings_update"); assertTrue(a.updBtn.isShown); assertFalse(a.counter.isShown)
+        } finally { pref { remove("base"); remove("laterV"); putLong("asked", System.currentTimeMillis()) } }
+    }
+
     /** รูปทุกชนิดในคลังของเครื่อง: เปิดจริงทีละรูปแล้วจดผล */
     @Test fun i_z_everyKind() {
         start(); val bad = ArrayList<String>(); val log = StringBuilder()

@@ -1,12 +1,14 @@
 --------- beginning of system
-12-24 09:08:23.919   522   615 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
-12-24 09:13:08.511   522  2017 E ActivityManager: Unable to freeze binder for 5903: -11
-12-24 09:13:08.548   522   544 W ActivityManager: setHasOverlayUi called on unknown pid: 5903
-12-24 09:13:09.041   522  2347 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 09:13:17.630   522   553 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
-12-24 09:13:17.631   522   553 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating battery stats
-12-24 09:13:17.631   522   553 W ActivityManager: Slow operation: 51ms so far, now at startProcess: building log message
-12-24 09:13:17.631   522   553 W ActivityManager: Slow operation: 51ms so far, now at startProcess: starting to update pids map
-12-24 09:13:17.631   522   553 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating pids map
-12-24 09:13:22.219   522  2343 E ActivityManager: Unable to freeze binder for 7043: -11
-12-24 09:13:22.330   522  2343 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 09:37:29.667   523   594 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 09:37:35.950   523  2627 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 09:37:40.825   523   551 W ActivityManager: Slow operation: 95ms so far, now at startProcess: asking zygote to start proc
+12-24 09:37:40.831   523   551 W ActivityManager: Slow operation: 100ms so far, now at startProcess: returned from zygote!
+12-24 09:37:40.831   523   551 W ActivityManager: Slow operation: 101ms so far, now at startProcess: done updating battery stats
+12-24 09:37:40.831   523   551 W ActivityManager: Slow operation: 101ms so far, now at startProcess: building log message
+12-24 09:37:40.831   523   551 W ActivityManager: Slow operation: 101ms so far, now at startProcess: starting to update pids map
+12-24 09:37:40.855   523   551 W ActivityManager: Slow operation: 124ms so far, now at startProcess: done updating pids map
+12-24 09:37:40.983   523   543 W ActivityManager: setHasOverlayUi called on unknown pid: 6888
+12-24 09:37:48.086   523   543 W ActivityManager: setHasOverlayUi called on unknown pid: 7063
+12-24 09:38:01.668   523  1000 E ActivityManager: Unable to freeze binder for 7257: -11
+12-24 09:38:01.683   523  2634 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 09:38:01.717   523   543 W ActivityManager: setHasOverlayUi called on unknown pid: 7257

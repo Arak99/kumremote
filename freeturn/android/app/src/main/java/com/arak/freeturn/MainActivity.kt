@@ -14,10 +14,7 @@ import android.os.*
 import android.util.TypedValue
 import android.view.*
 import android.widget.*
-import org.json.JSONObject
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import kotlin.math.abs
@@ -46,7 +43,9 @@ class MainActivity : Activity() {
     lateinit var langBtn: TextView; lateinit var lookBtn: TextView
     lateinit var awakeRow: Switch; private lateinit var demo: Demo; private lateinit var tIcon: TextView; private lateinit var tBack: TextView
     lateinit var iconBar: SeekBar; lateinit var backBar: SeekBar; lateinit var resetBtn: TextView
-    private lateinit var updBtn: TextView; private lateinit var updMsg: TextView; private lateinit var closeBtn: TextView
+    lateinit var updBtn: TextView; lateinit var updMsg: TextView; private lateinit var updBar: ProgressBar
+    lateinit var offerBox: LinearLayout; lateinit var offerText: TextView; lateinit var offerGo: TextView; lateinit var offerLater: TextView; private lateinit var offerRow: LinearLayout; private lateinit var offerBar: ProgressBar
+    private lateinit var closeBtn: TextView
     lateinit var pickPage: LinearLayout; lateinit var gallery: Gallery; lateinit var otherBtn: TextView; lateinit var pickClose: TextView
     private lateinit var pickTitle: TextView; private lateinit var pickEmpty: TextView; private lateinit var partBtn: TextView
 
@@ -55,8 +54,6 @@ class MainActivity : Activity() {
     private var barOpen = false; private var light = true; private var fabKey = ""
     private var cutL = 0; private var cutT = 0; private var cutR = 0
     private var clearing = false
-    private var newer = ""
-    private var updState = 0   // 0 ยังไม่ถาม 1 กำลังถาม 2 ล่าสุดแล้ว 3 มีรุ่นใหม่ 4 ถามไม่ได้
 
     private val th get() = when (sp.getString("lang", "")) { "th" -> true; "en" -> false; else -> resources.configuration.locales[0].language == "th" }
     private val phoneDark get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
@@ -72,11 +69,13 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
         build(); paint(); texts()
+        Updater.onChange = { if (!isDestroyed) updTexts() }; Updater.confirm = { q -> try { startActivity(q) } catch (e: Exception) {} }
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         val sent = if (b == null && !fromHistory) sentPhotos(intent) else emptyList()
         sets.adopt(File(filesDir, "photo"), sp.getString("pose", "") ?: "")?.let { sp.edit().putString("cur", it).remove("pose").apply() }
         if (sent.isNotEmpty()) openAll(sent) else { val o = sets.get(sp.getString("cur", "") ?: ""); if (o != null) enter(o, false) else sync() }
-        if (System.currentTimeMillis() - sp.getLong("asked", 0) > 86_400_000L) askUpdate(false)
+        val was = sp.getString("ran", null); if (was != ver) { sp.edit().putString("ran", ver).apply(); File(cacheDir, "upd").deleteRecursively()
+            if (was != null) say(s("อัปเดตเป็น v$ver แล้ว", "Updated to v$ver")) }
     }
 
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); val l = sentPhotos(i); if (l.isNotEmpty()) { closeSheet(); closeGallery(); openAll(l) } }
@@ -90,8 +89,8 @@ class MainActivity : Activity() {
     /** จำท่าของทุกรูปในชุด */
     private fun keep() { if (cur != "" && view.pages.isNotEmpty()) sets.save(cur, view.pages.map { it.state() }, view.at, view.locked, curKey, curTime) }
     override fun onPause() { super.onPause(); keep() }
-    override fun onDestroy() { super.onDestroy(); job++; work.shutdown(); gallery.close() }
-    override fun onResume() { super.onResume(); near(); if (pickPage.visibility == View.VISIBLE) { if (allPhotos || somePhotos) showGallery() else closeGallery() } }
+    override fun onDestroy() { super.onDestroy(); if (isFinishing) { Updater.onChange = {}; Updater.confirm = null }; job++; work.shutdown(); gallery.close() }
+    override fun onResume() { super.onResume(); near(); continueUpdate(); checkUpdate(); if (pickPage.visibility == View.VISIBLE) { if (allPhotos || somePhotos) showGallery() else closeGallery() } }
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) fullScreen() }
     override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); paint(); texts() }
     override fun onTrimMemory(l: Int) { super.onTrimMemory(l); view.pages.forEachIndexed { i, p -> if (i != view.at) p.drop() } }
@@ -126,9 +125,9 @@ class MainActivity : Activity() {
     private fun showGallery() {
         partBtn.visibility = if (allPhotos) View.GONE else View.VISIBLE
         keep(); clearing = false; setBar(false); counter.visibility = View.GONE
-        pickPage.visibility = View.VISIBLE; place(); pickBar(); gallery.reload()
+        pickPage.visibility = View.VISIBLE; place(); pickBar(); gallery.reload(); updTexts()
     }
-    fun closeGallery() { if (pickPage.visibility != View.GONE) { hush(); pickPage.visibility = View.GONE; place() } }
+    fun closeGallery() { if (pickPage.visibility != View.GONE) { hush(); pickPage.visibility = View.GONE; place(); updTexts() } }
 
     /** ปุ่มล่างของหน้าเลือกรูป เปลี่ยนตามว่ากำลังทำอะไร ขนาดและที่เดิมเสมอ */
     private fun pickBar() {
@@ -323,7 +322,7 @@ class MainActivity : Activity() {
     /** ตัวนับ ‹ 1 / 3 › โผล่ตอนเปลี่ยนรูปแล้วหายไปเอง ค้างไว้ตอนเปิดปุ่มอยู่ (ms = 0) */
     private fun showCount(ms: Long) {
         ui.removeCallbacks(hideCount); val n = view.pages.size
-        if (n < 2 || pickPage.visibility == View.VISIBLE) { counter.visibility = View.GONE; return }
+        if (n < 2 || pickPage.visibility == View.VISIBLE || sheet.visibility == View.VISIBLE) { counter.visibility = View.GONE; return }
         countText.text = "${view.at + 1} / $n"; countText.contentDescription = s("รูปที่ ${view.at + 1} จาก $n", "Photo ${view.at + 1} of $n")
         prevBtn.isEnabled = view.at > 0; nextBtn.isEnabled = view.at < n - 1; dim(prevBtn, view.at > 0); dim(nextBtn, view.at < n - 1)
         counter.visibility = View.VISIBLE; if (ms > 0 && !barOpen) ui.postDelayed(hideCount, ms)
@@ -350,7 +349,7 @@ class MainActivity : Activity() {
     private fun hush() { ui.removeCallbacks(hushLater); note.visibility = View.GONE }
     private fun say(t: String, stay: Boolean = false) {
         ui.removeCallbacks(hushLater); note.text = t; note.visibility = View.VISIBLE
-        if (!stay) ui.postDelayed(hushLater, 2200L + t.length * 45)
+        if (!stay) ui.postDelayed(hushLater, 3000L + t.length * 45)
     }
 
     // ---------- หน้าจอ ----------
@@ -450,18 +449,19 @@ class MainActivity : Activity() {
                 override fun onStartTrackingTouch(b: SeekBar) {}; override fun onStopTrackingTouch(b: SeekBar) {} }) }
         iconBar = slider(MIN_ICON, "iconA", iconA) { levels() }; backBar = slider(0, "backA", backA) { levels() }
         resetBtn = button(15f) { sp.edit().putBoolean("fabL", false).putFloat("fabY", 0f).apply(); iconBar.progress = D_ICON - MIN_ICON; backBar.progress = 55; place() }.apply { shrink(15f, 9f); setPadding(dp(8), 0, dp(8), 0) }
-        updBtn = button(15f) { if (updState == 3) web("${BASE}FreeTurn_v$newer.apk") else askUpdate(true) }
-        updMsg = text(14f).apply { minLines = 2 }
+        fun bar3() = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; visibility = View.INVISIBLE }
+        updBtn = button(15f) { update() }.apply { shrink(15f, 9f); setPadding(dp(8), 0, dp(8), 0) }
+        updMsg = text(14f).apply { minLines = 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; updBar = bar3()
         closeBtn = button(16f) { closeSheet() }
         card.addView(tTitle, row(0))   // ปุ่มอยู่บนสุด: สลับภาษาแล้วปุ่มไม่ขยับ
         card.addView(LinearLayout(this).apply { addView(langBtn, LinearLayout.LayoutParams(0, dp(50), 1f)); addView(lookBtn, LinearLayout.LayoutParams(0, dp(50), 1f).apply { leftMargin = dp(8) }) }, row(18))
-        card.addView(awakeRow, row(10))
+        card.addView(updBtn, row(10, -1, dp(50))); card.addView(updBar, row(4, -1, dp(6))); card.addView(updMsg, row(4))
+        card.addView(awakeRow, row(6))
         card.addView(demo, row(10, -1, dp(76)))
         card.addView(tIcon, row(14)); card.addView(iconBar, row(0, -1, dp(48)))
         card.addView(tBack, row(4)); card.addView(backBar, row(0, -1, dp(48)))
         card.addView(resetBtn, row(6, -1, dp(48)))
-        card.addView(updBtn, row(18, -1, dp(48))); card.addView(updMsg, row(8))
-        card.addView(tHowHead, row(12)); card.addView(tHow, row(6))
+        card.addView(tHowHead, row(24)); card.addView(tHow, row(6))
         card.addView(tLogHead, row(20)); card.addView(tLog, row(6))
         scroll = ScrollView(this).apply { addView(card); isVerticalScrollBarEnabled = false }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isClickable = true }
@@ -475,7 +475,14 @@ class MainActivity : Activity() {
         prevBtn = arrow(R.drawable.ic_left, -1); nextBtn = arrow(R.drawable.ic_right, 1); countText = text(15f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1); minWidth = dp(56) }
         counter = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); visibility = View.GONE; addView(prevBtn, LinearLayout.LayoutParams(dp(52), dp(48))); addView(countText, LinearLayout.LayoutParams(-2, -2)); addView(nextBtn, LinearLayout.LayoutParams(dp(52), dp(48))) }
         floaters = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; elevation = dp(10).toFloat(); outlineProvider = null }
-        floaters.addView(note, LinearLayout.LayoutParams(-2, -2)); floaters.addView(counter, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8); bottomMargin = dp(8) })
+        offerText = text(15f).apply { setTextColor(-1); gravity = Gravity.CENTER; minLines = 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; offerBar = bar3()
+        offerLater = button(15f) { sp.edit().putString("laterV", Updater.newer).putLong("laterT", System.currentTimeMillis()).apply(); offerBox.visibility = View.GONE }; offerGo = button(15f) { startUpdate() }
+        offerLater.setTextColor(-1); offerLater.background = round(0x33FFFFFF, 14, 0x55FFFFFF); offerGo.setTextColor(-1); offerGo.background = round(Gallery.MAIN, 14, 0x55FFFFFF)
+        offerRow = LinearLayout(this).apply { addView(offerLater, LinearLayout.LayoutParams(0, dp(48), 1f)); addView(offerGo, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(8) }) }
+        offerBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = round(SMOKE, 20); isClickable = true; visibility = View.GONE; setPadding(dp(16), dp(16), dp(16), dp(14)) }
+        offerBox.addView(offerText, row(0)); offerBox.addView(offerRow, row(12)); offerBox.addView(offerBar.apply { visibility = View.GONE }, row(18, -1, dp(6)).apply { bottomMargin = dp(24) })
+        floaters.addView(offerBox, LinearLayout.LayoutParams(dp(300), -2))
+        floaters.addView(note, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8) }); floaters.addView(counter, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8); bottomMargin = dp(8) })
         root.addView(floaters, lp(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { leftMargin = dp(20); rightMargin = dp(20) })
 
         root.setOnApplyWindowInsetsListener { _, i ->   // ไม่ให้อะไรไปอยู่ใต้รูกล้องหน้า
@@ -522,13 +529,14 @@ class MainActivity : Activity() {
         (sheet.tag as View).background = round(face, 24)
         for (t in listOf(tTitle, tHowHead, tLogHead, tIcon, tBack, awakeRow)) t.setTextColor(ink)
         for (t in listOf(tHow, tLog, updMsg)) t.setTextColor(soft)
-        for (t in listOf(langBtn, lookBtn, resetBtn, updBtn)) { t.setTextColor(ink); t.background = round(chip, 14, rip) }
+        for (t in listOf(langBtn, lookBtn, resetBtn)) { t.setTextColor(ink); t.background = round(chip, 14, rip) }
         val tone = if (d) 0xFF91A7FF.toInt() else main
         for (b in listOf(iconBar, backBar)) { b.progressTintList = ColorStateList.valueOf(tone); b.thumbTintList = ColorStateList.valueOf(tone); b.progressBackgroundTintList = ColorStateList.valueOf(soft) }
         val st = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
         awakeRow.thumbTintList = ColorStateList(st, intArrayOf(tone, if (d) 0xFFCED4DA.toInt() else 0xFF868E96.toInt())); awakeRow.trackTintList = ColorStateList(st, intArrayOf(tone, soft))
         closeBtn.setTextColor(-1); closeBtn.background = round(main, 14, 0x55FFFFFF)
-        levels()
+        for (b in listOf(updBar, offerBar)) { b.progressTintList = ColorStateList.valueOf(0xFF91A7FF.toInt()); b.indeterminateTintList = ColorStateList.valueOf(0xFF91A7FF.toInt()) }
+        levels(); updTexts()
     }
 
     private fun texts() {
@@ -548,53 +556,90 @@ class MainActivity : Activity() {
         awakeRow.text = s("จอไม่ดับเองตอนดูรูป (ใช้แบตมากขึ้น)", "Keep the screen on while viewing (uses more battery)")
         resetBtn.text = s("คืนค่าไอคอนและปุ่มเป็นแบบเดิม", "Reset icon and buttons")
         tHowHead.text = s("วิธีใช้", "How to use")
-        tHow.text = s("• แตะรูป: เปิดเลย\n• แตะวงกลมมุมรูป: ติ๊กเข้าชุด 1 2 3 แล้วกดเปิดชุดนี้\n• สองนิ้ว: หมุน ซูม เลื่อนรูปพร้อมกัน\n• นิ้วเดียว: เลื่อนรูป ถ้าเปิดเป็นชุดจะเป็นการปัดเปลี่ยนรูป\n• ไอคอนลอย: กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบไหนก็ได้\n• ตั้งตรง: รูปกลับมาตรงและพอดีจอ\n• กลับด้าน: กลับซ้ายขวาแบบกระจก\n• ล็อก: รูปไม่ขยับแม้มือโดนจอ แต่ยังปัดเปลี่ยนรูปได้\n• เปิดล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด\n• จากแกลเลอรี: เลือกรูปเดียวหรือหลายรูป กดแชร์ แล้วเลือก FreeTurn\n• รูปต้นฉบับในมือถือไม่ถูกแก้ไข",
-            "• Tap a photo: it opens\n• Tap the circle on a photo: tick it 1 2 3 into a set, then open the set\n• Two fingers: turn, zoom and move the photo together\n• One finger: move the photo. In a set, swipe to change photo\n• Floating icon: press to show or hide the buttons, drag it to any edge\n• Straight: the photo goes back upright and fits the screen\n• Mirror: flips left and right\n• Lock: the photo stays still when touched. You can still swipe\n• Recent: go back to a set with every photo as you left it. 12 sets are kept\n• From your gallery: share one or more photos and choose FreeTurn\n• The original photos on your phone are never changed")
+        tHow.text = s("• แตะรูป: เปิดเลย\n• แตะวงกลมมุมรูป: ติ๊กเข้าชุด 1 2 3 แล้วกดเปิดชุดนี้\n• สองนิ้ว: หมุน ซูม เลื่อนรูปพร้อมกัน\n• นิ้วเดียว: เลื่อนรูป ถ้าเปิดเป็นชุดจะเป็นการปัดเปลี่ยนรูป\n• ไอคอนลอย: กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบไหนก็ได้\n• ตั้งตรง: รูปกลับมาตรงและพอดีจอ\n• กลับด้าน: กลับซ้ายขวาแบบกระจก\n• ล็อก: รูปไม่ขยับแม้มือโดนจอ แต่ยังปัดเปลี่ยนรูปได้\n• เปิดล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด\n• จากแกลเลอรี: เลือกรูปเดียวหรือหลายรูป กดแชร์ แล้วเลือก FreeTurn\n• รุ่นใหม่: แอปบอกเอง กดอัปเดตเลยปุ่มเดียว\n• รูปต้นฉบับในมือถือไม่ถูกแก้ไข",
+            "• Tap a photo: it opens\n• Tap the circle on a photo: tick it 1 2 3 into a set, then open the set\n• Two fingers: turn, zoom and move the photo together\n• One finger: move the photo. In a set, swipe to change photo\n• Floating icon: press to show or hide the buttons, drag it to any edge\n• Straight: the photo goes back upright and fits the screen\n• Mirror: flips left and right\n• Lock: the photo stays still when touched. You can still swipe\n• Recent: go back to a set with every photo as you left it. 12 sets are kept\n• From your gallery: share one or more photos and choose FreeTurn\n• New versions: the app tells you, press Update now\n• The original photos on your phone are never changed")
         tLogHead.text = s("ประวัติเวอร์ชัน", "Version history")
         tLog.text = assets.open("CHANGELOG.md").bufferedReader().readText().trim()
         closeBtn.text = s("ปิดหน้านี้", "Close this page")
         fabKey = ""; levels(); updTexts()
     }
 
-    fun openSheet() { hush(); scroll.scrollTo(0, 0); sheet.visibility = View.VISIBLE }
-    fun closeSheet() { sheet.visibility = View.GONE }
+    fun openSheet() { hush(); scroll.scrollTo(0, 0); sheet.visibility = View.VISIBLE; counter.visibility = View.GONE; updTexts() }
+    fun closeSheet() { if (sheet.visibility != View.GONE) { sheet.visibility = View.GONE; updTexts(); if (barOpen) showCount(0) } }
 
     // ---------- รุ่นใหม่ ----------
+    private fun checkUpdate() { if (System.currentTimeMillis() - sp.getLong("asked", 0) > 30 * 60_000L || Updater.state == Updater.S.IDLE && sp.getString("base", null) != null) Updater.ask(this, true) }
+
+    /** ปุ่มเดียวจบ: ยังไม่รู้ = ถามรุ่น · มีรุ่นใหม่ = โหลดและติดตั้งให้ */
+    private fun update() {
+        when (Updater.state) {
+            Updater.S.NEWER, Updater.S.PERM, Updater.S.FAILED -> startUpdate()
+            Updater.S.ASKING, Updater.S.LOADING, Updater.S.INSTALLING -> {}
+            else -> Updater.ask(this, false)
+        }
+    }
+    private fun startUpdate() {
+        if (Updater.newer == "") { Updater.ask(this, false); return }
+        if (Updater.allowed(this)) { sp.edit().remove("updWait").apply(); keep(); Updater.install(this); return }
+        // Android ให้เจ้าของเครื่องเปิดสวิตช์นี้เองครั้งแรกครั้งเดียว เปิดแล้วกลับมาแอปทำต่อเอง
+        Updater.needPermission(); sp.edit().putLong("updWait", System.currentTimeMillis()).apply()
+        try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) } catch (e: ActivityNotFoundException) {}
+    }
+    /** กลับจากหน้าอนุญาตแล้วทำต่อเอง (Android บางรุ่นปิดแอปตอนเปิดสวิตช์ จึงจำไว้ด้วย) */
+    private fun continueUpdate() {
+        val t = sp.getLong("updWait", 0); if (t == 0L || !Updater.allowed(this)) return
+        sp.edit().remove("updWait").apply()
+        if (System.currentTimeMillis() - t > 10 * 60_000L) return
+        if (Updater.newer != "") startUpdate() else { goOn = true; Updater.ask(this, true) }
+    }
+    private var goOn = false
+
     private fun updTexts() {
-        updBtn.text = if (updState == 3) s("โหลด FreeTurn v$newer", "Download FreeTurn v$newer") else s("เช็กอัปเดต", "Check for updates")
-        updMsg.text = when (updState) {
-            1 -> s("กำลังถามว่ามีรุ่นใหม่ไหม", "Asking if there is a newer version")
-            2 -> s("v$ver เป็นรุ่นล่าสุดแล้ว", "v$ver is the latest version")
-            3 -> s("มีรุ่นใหม่ กดโหลดแล้วเปิดไฟล์เพื่อติดตั้งทับ รูปที่เปิดไว้ยังอยู่", "A newer version is ready. Download it, then open the file to install over this one.")
-            4 -> s("เช็กไม่ได้ ลองดูว่ามือถือต่อเน็ตอยู่ไหม แล้วกดใหม่", "Could not check. See if the phone is online, then try again.")
+        if (goOn && Updater.state == Updater.S.NEWER) { goOn = false; startUpdate(); return }
+        val v = Updater.newer; val st = Updater.state
+        updBtn.text = when (st) {
+            Updater.S.ASKING -> s("กำลังเช็กรุ่นใหม่", "Checking")
+            Updater.S.NEWER -> s("อัปเดตเป็น v$v เลย", "Update to v$v now")
+            Updater.S.PERM -> s("เปิดสวิตช์แล้วอัปเดตเป็น v$v", "Allow, then update to v$v")
+            Updater.S.LOADING -> s("กำลังโหลด v$v  ${Updater.pct}%", "Downloading v$v  ${Updater.pct}%")
+            Updater.S.INSTALLING -> s("กำลังติดตั้ง v$v", "Installing v$v")
+            Updater.S.FAILED -> s("ลองอัปเดตเป็น v$v อีกครั้ง", "Try updating to v$v again")
+            else -> s("เช็กอัปเดต", "Check for updates") }
+        val m = when (st) {
+            Updater.S.LATEST -> s("v$ver เป็นรุ่นล่าสุดแล้ว", "v$ver is the latest version")
+            Updater.S.OFFLINE -> s("เช็กไม่ได้ ลองดูว่ามือถือต่อเน็ตอยู่ไหม แล้วกดใหม่", "Could not check. See if the phone is online, then try again.")
+            Updater.S.NEWER -> s("มีรุ่นใหม่ v$v\nรูปและค่าที่ตั้งไว้อยู่ครบ", "v$v is out.\nYour photos and settings stay.")
+            Updater.S.PERM -> s("เปิดสวิตช์อนุญาตครั้งแรกครั้งเดียว\nแล้วกลับมา แอปจะทำต่อเอง", "Turn on the switch, just this once.\nThen come back and it carries on.")
+            Updater.S.LOADING -> s("เสร็จแล้วติดตั้งให้เอง ไม่ต้องกดอะไรเพิ่ม", "It installs by itself when done")
+            Updater.S.INSTALLING -> s("แอปจะปิดไปครู่เดียว แล้วเปิดใหม่ได้เลย\nถ้ามือถือถาม ให้กดอัปเดต", "The app closes for a moment, then open it again.\nIf the phone asks, press Update.")
+            Updater.S.FAILED -> when (Updater.why) { "net" -> s("โหลดไม่สำเร็จ ยังใช้รุ่นเดิมต่อได้\nลองดูว่ามือถือต่อเน็ตอยู่ไหม", "The download failed. This version still works.\nSee if the phone is online.")
+                "file" -> s("ไฟล์ที่โหลดมาไม่สมบูรณ์ จึงไม่ได้ติดตั้ง\nยังใช้รุ่นเดิมต่อได้", "The downloaded file was not right.\nNothing was installed.")
+                "cancel" -> s("ยกเลิกการติดตั้งแล้ว\nยังใช้รุ่นเดิมต่อได้", "The install was cancelled. You can keep using this version.")
+                else -> s("ติดตั้งไม่สำเร็จ\nยังใช้รุ่นเดิมต่อได้", "The install did not work. This version still works, and you can try again.") }
             else -> "" }
-        dot.visibility = if (updState == 3) View.VISIBLE else View.GONE
+        if (updMsg.text.toString() != m) updMsg.text = m
+        val hot = v != "" && st != Updater.S.LATEST && st != Updater.S.OFFLINE
+        val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()
+        updBtn.setTextColor(if (hot) -1 else ink); updBtn.background = round(if (hot) Gallery.MAIN else if (dark) 0xFF3A3D45.toInt() else 0xFFE9ECEF.toInt(), 14, 0x33808080); dim(updBtn, !Updater.busy)
+        updBar.visibility = if (st == Updater.S.LOADING || st == Updater.S.INSTALLING) View.VISIBLE else View.INVISIBLE
+        updBar.isIndeterminate = st == Updater.S.INSTALLING; updBar.progress = Updater.pct
+        dot.visibility = if (hot) View.VISIBLE else View.GONE
+        offer(hot, st, m)
     }
-
-    private fun askUpdate(show: Boolean) {
-        if (updState == 1) return
-        if (show) { updState = 1; updTexts() }
-        Thread {
-            val v = try {
-                val c = URL("${BASE}version.json?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
-                c.connectTimeout = 8000; c.readTimeout = 8000
-                try { JSONObject(c.inputStream.bufferedReader().readText()).getString("android") } finally { c.disconnect() }
-            } catch (e: Exception) { null }
-            ui.post {
-                if (isDestroyed) return@post
-                if (v != null) sp.edit().putLong("asked", System.currentTimeMillis()).apply()
-                if (v != null && isNewer(v, ver)) { newer = v; updState = 3 } else if (show) updState = if (v == null) 4 else 2
-                updTexts()
-            }
-        }.start()
+    /** การ์ดบอกรุ่นใหม่บนหน้ารูป กด "ไว้ก่อน" แล้วรุ่นนั้นไม่เด้งอีก 1 วัน (จุดแดงที่ปุ่มตั้งค่ายังอยู่) */
+    private fun offer(hot: Boolean, st: Updater.S, m: String) {
+        val later = sp.getString("laterV", "") == Updater.newer && System.currentTimeMillis() - sp.getLong("laterT", 0) < 86_400_000L
+        val show = hot && (!later || st != Updater.S.NEWER) && sheet.visibility != View.VISIBLE && pickPage.visibility != View.VISIBLE
+        val w = if (show) View.VISIBLE else View.GONE; if (offerBox.visibility != w) offerBox.visibility = w
+        if (!show) return
+        offerText.text = when (st) { Updater.S.LOADING -> "${updBtn.text}\n$m"; Updater.S.INSTALLING -> "${updBtn.text}\n$m"; else -> m }
+        offerGo.text = if (st == Updater.S.FAILED) s("ลองใหม่", "Try again") else s("อัปเดตเลย", "Update now"); offerLater.text = s("ไว้ก่อน", "Later")
+        offerRow.visibility = if (Updater.busy) View.GONE else View.VISIBLE
+        offerBar.visibility = if (Updater.busy) View.VISIBLE else View.GONE; offerBar.isIndeterminate = st == Updater.S.INSTALLING; offerBar.progress = Updater.pct
     }
-
-    private fun web(u: String) { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } catch (e: ActivityNotFoundException) {
-        updMsg.text = s("เปิดเบราว์เซอร์ไม่ได้ ไปโหลดเองที่ $BASE", "Could not open a browser. Download it at $BASE") } }
 
     companion object {
         const val AMBER = 0xFFFFD43B.toInt(); const val SMOKE = 0xD9141517.toInt(); const val MIN_ICON = 15; const val D_ICON = 75
-        const val BASE = "https://arak99.github.io/kumremote/freeturn/"
         private const val MID = 0xFF808080.toInt()   // เทากลาง ดูรูปขาวดำง่าย
         private const val IMAGES = "android.permission.READ_MEDIA_IMAGES"
         private const val SELECTED = "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"

@@ -25,7 +25,24 @@ sleep 5
 adb logcat -c
 adb shell am instrument -w -e class com.arak.freeturn.E2ETest -e media content://media/external/images/media/$ID com.arak.freeturn.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
 adb pull /sdcard/Android/data/com.arak.freeturn/files/shots out/ >/dev/null 2>&1 && mv out/shots/*.png out/shots/*.txt out/ 2>/dev/null
-adb shell pm clear com.arak.freeturn
+# ---- อัปเดตในแอปจริงทั้งเส้นทาง: การ์ดขึ้น → กดอัปเดตเลย → เปิดสวิตช์อนุญาต → กลับมาแอปทำต่อเอง → เลขรุ่นเปลี่ยน → รูปเดิมยังอยู่ ----
+P=com.arak.freeturn
+ver() { adb shell dumpsys package $P | grep -m1 versionName= | tr -d '\r ' | cut -d= -f2; }
+where() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "$1" | head -1 | grep -oP 'bounds="\[\K[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | tr '][,' '   ' ; }
+hit() { for k in $(seq 1 12); do set -- "$1" $(where "$1"); [ -n "$5" ] && { adb shell input tap $((($2+$4)/2)) $((($3+$5)/2)); return 0; }; sleep 1; done; echo "not found: $1"; return 1; }
+{ echo "before $(ver)"
+adb shell run-as $P sh -c "'cd shared_prefs; sed -i \"s#</map>#<string name=\\\"base\\\">http://10.0.2.2:8765/good/</string><string name=\\\"lang\\\">th</string></map>#\" freeturn.xml; sed -i /laterV/d freeturn.xml'"
+adb shell run-as $P cat shared_prefs/freeturn.xml | grep -c 10.0.2.2
+adb shell appops set $P REQUEST_INSTALL_PACKAGES default
+adb logcat -c; adb shell am start -n $P/.MainActivity; sleep 6; adb exec-out screencap -p > out/ft_70_offer.png
+hit 'text="อัปเดตเลย"'; sleep 4; adb exec-out screencap -p > out/ft_71_allow_switch.png
+hit 'Allow from this source'; sleep 2; adb shell input keyevent BACK; sleep 1; adb exec-out screencap -p > out/ft_72_going_on.png
+for k in $(seq 1 40); do [ "$(ver)" = 9.9 ] && break; sleep 1; done; sleep 3; adb exec-out screencap -p > out/ft_73_after.png
+echo "after $(ver)"; adb shell am start -n $P/.MainActivity; sleep 2; adb exec-out screencap -p > out/ft_74_new_version.png
+if [ "$(ver)" = 9.9 ] && adb shell run-as $P ls files/sets | grep -q '^[0-9]'; then echo "UPDATE-IN-APP PASS"; else echo "UPDATE-IN-APP FAIL"; fi; } > out/e2e_update.txt 2>&1
+adb logcat -d -s FT_UPD:* AndroidRuntime:E >> out/e2e_update.txt 2>&1; cat out/e2e_update.txt
+grep -q "UPDATE-IN-APP PASS" out/e2e_update.txt || { sed -i 's/^OK (/was OK (/' out/e2e_instrument.txt; echo "FAILED: in-app update" >> out/e2e_instrument.txt; }
+adb uninstall $P; adb install -r /tmp/now.apk
 adb shell am instrument -w -e class com.arak.freeturn.DeniedTest com.arak.freeturn.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_denied.txt 2>&1
 grep -q "^OK (" out/e2e_denied.txt || { sed -i 's/^OK (/was OK (/' out/e2e_instrument.txt; echo "FAILED: denied test" >> out/e2e_instrument.txt; }
 cat out/e2e_denied.txt
