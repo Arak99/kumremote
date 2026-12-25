@@ -2,57 +2,10 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-......
-Error in g2_narrowAndContrast(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: ทับ [Rect(39, 142 - 164, 318), Rect(164, 142 - 289, 318), Rect(289, 142 - 414, 318), Rect(414, 142 - 539, 318), Rect(540, 142 - 665, 318), Rect(665, 142 - 790, 318), Rect(790, 142 - 915, 318), Rect(890, 142 - 1066, 318)]
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertFalse(Assert.java:65)
-	at com.arak.freeturn.E2ETest.noOverlap(E2ETest.kt:89)
-	at com.arak.freeturn.E2ETest.g2_narrowAndContrast(E2ETest.kt:166)
-........
-Error in g92_videoMixed(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: ทับ [Rect(39, 142 - 164, 318), Rect(164, 142 - 289, 318), Rect(289, 142 - 414, 318), Rect(414, 142 - 539, 318), Rect(540, 142 - 665, 318), Rect(665, 142 - 790, 318), Rect(790, 142 - 915, 318), Rect(890, 142 - 1066, 318)]
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertFalse(Assert.java:65)
-	at com.arak.freeturn.E2ETest.noOverlap(E2ETest.kt:89)
-	at com.arak.freeturn.E2ETest.g92_videoMixed(E2ETest.kt:288)
-..
-Error in g95_takeOut(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: ทับ [Rect(39, 142 - 164, 318), Rect(164, 142 - 289, 318), Rect(289, 142 - 414, 318), Rect(414, 142 - 539, 318), Rect(540, 142 - 665, 318), Rect(665, 142 - 790, 318), Rect(790, 142 - 915, 318), Rect(890, 142 - 1066, 318)]
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertFalse(Assert.java:65)
-	at com.arak.freeturn.E2ETest.noOverlap(E2ETest.kt:89)
-	at com.arak.freeturn.E2ETest.g95_takeOut(E2ETest.kt:364)
-.........
+............................
 
-Time: 921.965
-There were 3 failures:
-1) g2_narrowAndContrast(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: ทับ [Rect(39, 142 - 164, 318), Rect(164, 142 - 289, 318), Rect(289, 142 - 414, 318), Rect(414, 142 - 539, 318), Rect(540, 142 - 665, 318), Rect(665, 142 - 790, 318), Rect(790, 142 - 915, 318), Rect(890, 142 - 1066, 318)]
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertFalse(Assert.java:65)
-	at com.arak.freeturn.E2ETest.noOverlap(E2ETest.kt:89)
-	at com.arak.freeturn.E2ETest.g2_narrowAndContrast(E2ETest.kt:166)
-2) g92_videoMixed(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: ทับ [Rect(39, 142 - 164, 318), Rect(164, 142 - 289, 318), Rect(289, 142 - 414, 318), Rect(414, 142 - 539, 318), Rect(540, 142 - 665, 318), Rect(665, 142 - 790, 318), Rect(790, 142 - 915, 318), Rect(890, 142 - 1066, 318)]
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertFalse(Assert.java:65)
-	at com.arak.freeturn.E2ETest.noOverlap(E2ETest.kt:89)
-	at com.arak.freeturn.E2ETest.g92_videoMixed(E2ETest.kt:288)
-3) g95_takeOut(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: ทับ [Rect(39, 142 - 164, 318), Rect(164, 142 - 289, 318), Rect(289, 142 - 414, 318), Rect(414, 142 - 539, 318), Rect(540, 142 - 665, 318), Rect(665, 142 - 790, 318), Rect(790, 142 - 915, 318), Rect(890, 142 - 1066, 318)]
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertFalse(Assert.java:65)
-	at com.arak.freeturn.E2ETest.noOverlap(E2ETest.kt:89)
-	at com.arak.freeturn.E2ETest.g95_takeOut(E2ETest.kt:364)
+Time: 977.079
 
-FAILURES!!!
-Tests run: 28,  Failures: 3
+OK (28 tests)
 
 
