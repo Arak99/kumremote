@@ -283,6 +283,7 @@ class MainActivity : Activity() {
         if (empty.visibility != e || barBtn.visibility == e) {
             empty.visibility = e; emptyTop.visibility = e; barBtn.visibility = if (has) View.VISIBLE else View.GONE
             root.setBackgroundColor(if (has) bg else canvas())
+            if (has) barBtn.post { place() }   // ไอคอนเพิ่งโผล่: รู้ขนาดแล้วค่อยเลือกสีดำ/ขาวตามรูปข้างใต้
         }
         view.keepScreenOn = has && (awake || player?.playing == true)
         // ล็อกรูป = ล็อกทิศจอด้วย วางมือถือเอียงแล้วจอไม่พลิก
