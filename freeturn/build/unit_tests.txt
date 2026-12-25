@@ -1,8 +1,8 @@
-<testsuite name="com.arak.freeturn.PoseTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T14:15:51" hostname="ip-10-0-130-216" time="0.03">
-  <testcase name="startsFit" classname="com.arak.freeturn.PoseTest" time="0.001"/>
-  <testcase name="versions" classname="com.arak.freeturn.PoseTest" time="0.022"/>
-  <testcase name="neverLost" classname="com.arak.freeturn.PoseTest" time="0.002"/>
-  <testcase name="mirrorKeepsFrameAndIsRemembered" classname="com.arak.freeturn.PoseTest" time="0.004"/>
+<testsuite name="com.arak.freeturn.PoseTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T14:40:59" hostname="runnervmee2he" time="0.088">
+  <testcase name="startsFit" classname="com.arak.freeturn.PoseTest" time="0.003"/>
+  <testcase name="versions" classname="com.arak.freeturn.PoseTest" time="0.061"/>
+  <testcase name="neverLost" classname="com.arak.freeturn.PoseTest" time="0.008"/>
+  <testcase name="mirrorKeepsFrameAndIsRemembered" classname="com.arak.freeturn.PoseTest" time="0.008"/>
   <testcase name="rememberAndTurnPhone" classname="com.arak.freeturn.PoseTest" time="0.0"/>
-  <testcase name="anyAngleNoSnap" classname="com.arak.freeturn.PoseTest" time="0.0"/>
+  <testcase name="anyAngleNoSnap" classname="com.arak.freeturn.PoseTest" time="0.004"/>
   <testcase name="pointsStickToFingers" classname="com.arak.freeturn.PoseTest" time="0.001"/>
