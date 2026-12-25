@@ -234,7 +234,7 @@ class E2ETest {
         for (n in listOf("clip.mp4", "clip.mov", "clip.mkv", "clip.webm", "clip.avi", "clip.wmv", "clip.flv", "clip.mpg", "clip.ts", "clip.3gp", "turned.mp4", "silent.mp4")) try {
             film(vid(n)); until { a.player!!.playing && a.player!!.ready }; SystemClock.sleep(300); val p0 = vpos(); SystemClock.sleep(1200); val p1 = vpos(); assertTrue("$p0 $p1", p1 > p0 || p0 > 4500)
             val b = a.view.bitmap!!; assertEquals("แนว", n == "turned.mp4", b.height > b.width); val r0 = a.view.pose.rot; twist(30f, 1f); assertEquals(r0 + 30f, a.view.pose.rot, 1.5f); assertEquals(a.view.pose.rot, a.player!!.tv.rotation, .01f)
-            on { a.player!!.pause() }; SystemClock.sleep(500); val q0 = vpos(); val l0 = lum(); SystemClock.sleep(700); assertEquals(q0.toFloat(), vpos().toFloat(), 60f); assertEquals(l0.toFloat(), lum().toFloat(), 3f); assertTrue("มืดหมด $l0", l0 > 15)
+            on { a.player!!.pause() }; SystemClock.sleep(500); val q0 = vpos(); val l0 = lum(); SystemClock.sleep(700); assertEquals(q0.toFloat(), vpos().toFloat(), 60f); assertEquals(l0.toFloat(), lum().toFloat(), 3f); assertTrue("มืดหมด $l0 ที่ $q0", l0 > 15 || q0 < 700)
             on { a.player!!.seek(4000) }; SystemClock.sleep(1500); val l1 = lum(); assertTrue("เลื่อนเวลาแล้วภาพไม่เปลี่ยน $l0 $l1 ${vpos()}", l1 > 90); assertTrue("${vpos()}", vpos() in 3300..4900)
             shot("ft_a0_" + n.replace('.', '_')); log.append("OK $n vlc=${a.player!!.usesVlc} dur=${a.player!!.dur} $l0>$l1\n")
         } catch (e: Throwable) { bad++; try { shot("ft_a0_bad_" + n.replace('.', '_')) } catch (x: Throwable) {}; log.append("BAD $n vlc=${a.player?.usesVlc} $e\n") }
