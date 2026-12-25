@@ -264,14 +264,22 @@ class MainActivity : Activity() {
     /** หมดเวลาเอากลับ (หรือเปิดอย่างอื่นแล้ว): ลบสำเนาที่ไม่ใช้ */
     private fun forget() { ui.removeCallbacks(undoOver); if (::undoBox.isInitialized) undoBox.visibility = View.GONE; back = null; val k = sweep ?: return; sweep = null; try { work.execute { sets.sweep(k) } } catch (e: RejectedExecutionException) {} }
     /** เอาไฟล์ที่ดูอยู่ออกจากจอ · เป็นชุดก็เอาออกเฉพาะไฟล์นี้ · ไฟล์จริงในมือถือไม่ถูกลบ */
-    private fun takeOut() {
+    private fun takeOut(all: Boolean = false) {
         val ps = view.pages; if (ps.isEmpty()) return; val i = view.at; val p = ps[i]; val id = cur; val key = curKey; hush(); hideTip(); dropScrub(); keep(); forget(); ++job
-        val video = p.clip != null; undoText.text = if (video) s("นำวิดีโอออกแล้ว", "Taken out") else s("นำรูปออกแล้ว", "Taken out")
-        if (ps.size == 1) { cur = ""; curKey = ""; sp.edit().remove("cur").apply(); setBar(false); view.locked = false; view.setPages(emptyList(), 0); film(false); lockLook(); sync(); showCount(0)
+        val video = p.clip != null; undoText.text = if (all && ps.size > 1) s("นำออกทั้งหมดแล้ว", "All taken out") else if (video) s("นำวิดีโอออกแล้ว", "Taken out") else s("นำรูปออกแล้ว", "Taken out")
+        if (all || ps.size == 1) { cur = ""; curKey = ""; sp.edit().remove("cur").apply(); setBar(false); view.locked = false; view.setPages(emptyList(), 0); film(false); lockLook(); sync(); showCount(0)
             back = { sets.get(id)?.let { resume(it) } ?: say(s("เอากลับมาไม่ได้แล้ว ลองเปิดไฟล์ใหม่", "It can no longer be brought back. Open the file again.")) } }
         else { swap(ps.filter { it !== p }, minOf(i, ps.size - 2), key.split("|").let { k -> if (k.size == ps.size) k.filterIndexed { n, _ -> n != i }.joinToString("|") else key }); sweep = id
             back = { if (cur == id) { sweep = null; swap(view.pages.toMutableList().apply { add(minOf(i, size), p) }, i, key) } } }
         undoBox.visibility = View.VISIBLE; ui.postDelayed(undoOver, 8000)
+    }
+    /** เปิดหลายไฟล์อยู่: ให้เลือกว่าเอาออกแค่ไฟล์นี้หรือทั้งชุด */
+    lateinit var outBox: LinearLayout; lateinit var outOne: TextView; lateinit var outAll: TextView
+    private fun askOut() {
+        val was = outBox.visibility == View.VISIBLE; hideTip(); if (was) return
+        val n = view.pages.size; outOne.text = s("นำออกไฟล์นี้", "Take out this file"); outAll.text = s("นำออกทั้งหมด $n ไฟล์", "Take out all $n files")
+        outBox.measure(View.MeasureSpec.makeMeasureSpec(bar.layoutParams.width, View.MeasureSpec.AT_MOST), 0); val w = outBox.measuredWidth
+        outBox.x = (bar.x + outBtn.x + outBtn.width / 2f - w / 2f).coerceIn(bar.x, bar.x + bar.layoutParams.width - w); beside(outBox, outBox.measuredHeight); outBox.visibility = View.VISIBLE; showCount(0)
     }
     private fun bringBack() { val f = back; back = null; f?.invoke(); forget() }
     private fun swap(l: List<Page>, at: Int, key: String) { curKey = key; view.setPages(l, at); film(false); lockLook(); near(); sync(); keep(); showCount(if (barOpen) 0 else 1600); val k = cur; try { work.execute { sets.cover(k) } } catch (e: RejectedExecutionException) {} }
@@ -416,8 +424,8 @@ class MainActivity : Activity() {
     private fun free(b: View, f: () -> Unit) { if (view.locked) tell(b, s("รูปล็อกอยู่ กดแม่กุญแจก่อน", "Photo locked. Press the lock first")) else f() }
 
     private val tipOff = Runnable { hideTip() }
-    private fun hideTip() { ui.removeCallbacks(tipOff); tip.visibility = View.GONE; names.visibility = View.GONE; colorBox.visibility = View.GONE; volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE; if (barOpen) showCount(0) }
-    private val popOpen get() = listOf(colorBox, volBox, rateBox, lightPop).any { it.visibility == View.VISIBLE }
+    private fun hideTip() { ui.removeCallbacks(tipOff); tip.visibility = View.GONE; names.visibility = View.GONE; outBox.visibility = View.GONE; colorBox.visibility = View.GONE; volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE; if (barOpen) showCount(0) }
+    private val popOpen get() = listOf(outBox, colorBox, volBox, rateBox, lightPop).any { it.visibility == View.VISIBLE }
     private fun beside(v: View, h: Int) { v.y = if (barBtn.y > root.height / 2f) bar.y - h - dp(HAT + 3) else bar.y + bar.height + dp(8) }
     /** ข้อความสั้นข้างปุ่มที่เพิ่งกด แล้วหายไปเอง */
     private fun tell(b: View, t: String) {
@@ -795,7 +803,7 @@ class MainActivity : Activity() {
         root.addView(emptyTop, lp(-1, -2, Gravity.TOP))
 
         bar = FrameLayout(this).apply { isClickable = true; visibility = View.INVISIBLE }
-        openBtn = tool { pick() }; outBtn = tool { free(outBtn) { takeOut() } }; fitBtn = tool { free(fitBtn) { view.fitAnimated(); tell(fitBtn, s("ตั้งตรงแล้ว", "Straightened")) } }; flipBtn = tool { free(flipBtn) { view.flip(); lockLook(); keep(); tell(flipBtn, if (view.pose.flip) s("กลับซ้ายขวาแล้ว", "Mirrored") else s("กลับเป็นปกติแล้ว", "Back to normal")) } }; lockBtn = tool { toggleLock() }; infoBtn = tool { openSheet() }
+        openBtn = tool { pick() }; outBtn = tool { free(outBtn) { if (view.pages.size > 1) askOut() else takeOut() } }; fitBtn = tool { free(fitBtn) { view.fitAnimated(); tell(fitBtn, s("ตั้งตรงแล้ว", "Straightened")) } }; flipBtn = tool { free(flipBtn) { view.flip(); lockLook(); keep(); tell(flipBtn, if (view.pose.flip) s("กลับซ้ายขวาแล้ว", "Mirrored") else s("กลับเป็นปกติแล้ว", "Back to normal")) } }; lockBtn = tool { toggleLock() }; infoBtn = tool { openSheet() }
         bgBtn = tool { toggleColors() }
         for (b in listOf(openBtn, outBtn, fitBtn, flipBtn, lockBtn, bgBtn)) bar.addView(b, lp(dp(52), dp(52)))
         dot = View(this).apply { background = round(0xFFFA5252.toInt(), 5); visibility = View.GONE }
@@ -809,6 +817,12 @@ class MainActivity : Activity() {
         root.addView(tip, lp(-2, -2))
         names = FrameLayout(this).apply { background = round(SMOKE, 15); visibility = View.GONE; for (k in 0 until 8) addView(text(11f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1) }.shrink(11f), lp(dp(48), dp(30))) }
         root.addView(names, lp(dp(200), dp(30)))
+
+        fun choice(ic: Int, press: () -> Unit) = text(16f, bold).apply { gravity = Gravity.CENTER_VERTICAL; setTextColor(-1); setPadding(dp(18), 0, dp(24), 0); compoundDrawablePadding = dp(14); isClickable = true; isFocusable = true; background = round(0, 22, 0x40FFFFFF)
+            setCompoundDrawables(tinted(ic, -1).apply { setBounds(0, 0, dp(24), dp(24)) }, null, null, null); setOnClickListener { press() } }
+        outOne = choice(R.drawable.ic_one) { takeOut() }; outAll = choice(R.drawable.ic_all) { takeOut(true) }
+        outBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = round(SMOKE, 26); visibility = View.GONE; isClickable = true; setPadding(dp(4), dp(4), dp(4), dp(4)); for (b in listOf(outOne, outAll)) addView(b, LinearLayout.LayoutParams(-1, dp(50))) }
+        root.addView(outBox, lp(-2, -2))
 
         picker = Picker(); swatches = (0..3).map { Swatch(it) }
         lightRow = LightRow()

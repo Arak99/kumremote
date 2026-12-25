@@ -2,9 +2,11 @@ v2.5 (26/12/2026)
 - ไอคอนในเมนูและแผงเล่นวิดีโอใหญ่ขึ้น เห็นชัดขึ้น
 - สัญลักษณ์รูปหรือวิดีโอบนหัวไอคอนลอยใหญ่ขึ้น ดูออกง่าย แตะหรือลากได้เหมือนไอคอน
 - ปุ่มดูเฉพาะรูปกับวิดีโอในหน้าเลือกไฟล์ใหญ่เท่ากัน
+- กดนำออกตอนเปิดหลายไฟล์ เลือกได้ว่านำออกไฟล์นี้หรือนำออกทั้งหมด
 - Bigger icons in the menu and the video controls
 - The photo or video mark above the floating icon is bigger and clearer, and can be tapped or dragged like the icon
 - The photo and video filter buttons are the same size
+- With several files open, choose to take out this file or take out all of them
 
 v2.4 (25/12/2026)
 - ไอคอนแอปใหม่ เห็นทั้งรูปและวิดีโอ
