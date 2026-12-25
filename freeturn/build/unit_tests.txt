@@ -1,8 +1,0 @@
-<testsuite name="com.arak.freeturn.PoseTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:21:21" hostname="runnervmee2he" time="0.064">
-  <testcase name="startsFit" classname="com.arak.freeturn.PoseTest" time="0.002"/>
-  <testcase name="versions" classname="com.arak.freeturn.PoseTest" time="0.048"/>
-  <testcase name="neverLost" classname="com.arak.freeturn.PoseTest" time="0.004"/>
-  <testcase name="mirrorKeepsFrameAndIsRemembered" classname="com.arak.freeturn.PoseTest" time="0.004"/>
-  <testcase name="rememberAndTurnPhone" classname="com.arak.freeturn.PoseTest" time="0.001"/>
-  <testcase name="anyAngleNoSnap" classname="com.arak.freeturn.PoseTest" time="0.001"/>
-  <testcase name="pointsStickToFingers" classname="com.arak.freeturn.PoseTest" time="0.001"/>
