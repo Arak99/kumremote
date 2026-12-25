@@ -1,3 +1,7 @@
+v2.1 (25/12/2026)
+- ปุ่มนำออกอยู่ในแถบเมนูแล้ว ถัดจากปุ่มเปิดไฟล์ กดครั้งเดียวออกเลย กดพลาดเอากลับมาได้
+- Take out is now a button in the menu, next to Open. One tap, and you can undo it
+
 v2.0 (25/12/2026)
 - กางเมนูแล้วเห็นแค่เมนู ปุ่มนำออกย้ายไปอยู่บนสุดของหน้าตั้งค่า
 - The menu shows only the menu. Take out moved to the top of Settings
