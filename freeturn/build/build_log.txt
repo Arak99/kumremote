@@ -21,13 +21,13 @@ Daemon will be stopped at the end of the build
 > Task :app:javaPreCompileReleaseUnitTest
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:desugarReleaseFileDependencies
-> Task :app:checkReleaseDuplicateClasses
 > Task :app:mergeReleaseStartupProfile
-> Task :app:processReleaseResources
-> Task :app:mergeReleaseNativeLibs
+> Task :app:checkReleaseDuplicateClasses
 > Task :app:mergeReleaseArtProfile
 > Task :app:mergeReleaseShaders
+> Task :app:processReleaseResources
 > Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:mergeReleaseNativeLibs
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseAssets
 > Task :app:compressReleaseAssets
@@ -53,8 +53,8 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:packageDebugResources
 > Task :app:parseDebugLocalResources
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:mergeDebugResources
 > Task :app:extractDeepLinksDebug
+> Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug
@@ -94,55 +94,53 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 
 > Task :app:mergeDebugAndroidTestAssets
 > Task :app:desugarDebugAndroidTestFileDependencies
-> Task :app:checkDebugAndroidTestDuplicateClasses
 > Task :app:compressDebugAndroidTestAssets
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:mergeDebugAndroidTestJniLibFolders
 > Task :app:mergeExtDexDebugAndroidTest
 > Task :app:mergeLibDexDebugAndroidTest
-> Task :app:mergeDebugAndroidTestJniLibFolders
 > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebugAndroidTest
 > Task :app:writeDebugAndroidTestSigningConfigVersions
 > Task :app:compileReleaseKotlin
-
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:86:24 Name shadowed: p
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:161:26 Extension is shadowed by a member: public open fun setSelectionFromTop(p0: Int, p1: Int): Unit
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:344:24 Parameter 'box' is never used
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:510:30 Variable 'p' is never used
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:726:156 'scaledDensity: Float' is deprecated. Deprecated in Java
-
-> Task :app:compileDebugJavaWithJavac NO-SOURCE
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:508:30 Variable 'p' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:724:156 'scaledDensity: Float' is deprecated. Deprecated in Java
 
 > Task :app:compileReleaseKotlin
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:86:24 Name shadowed: p
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:161:26 Extension is shadowed by a member: public open fun setSelectionFromTop(p0: Int, p1: Int): Unit
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:344:24 Parameter 'box' is never used
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:510:30 Variable 'p' is never used
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:726:156 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:508:30 Variable 'p' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:724:156 'scaledDensity: Float' is deprecated. Deprecated in Java
 
-> Task :app:dexBuilderDebug
 > Task :app:compileReleaseJavaWithJavac NO-SOURCE
 > Task :app:bundleReleaseClassesToCompileJar
 > Task :app:bundleReleaseClassesToRuntimeJar
 > Task :app:processReleaseJavaRes
-> Task :app:dexBuilderRelease
-> Task :app:mergeReleaseGlobalSynthetics
-> Task :app:mergeDebugGlobalSynthetics
-> Task :app:processDebugJavaRes
-> Task :app:mergeReleaseJavaResource
-> Task :app:mergeDebugJavaResource
-> Task :app:mergeProjectDexDebug
-> Task :app:bundleDebugClassesToCompileJar
-> Task :app:mergeDexRelease
-> Task :app:compileReleaseArtProfile
-> Task :app:packageDebug
-> Task :app:createDebugApkListingFileRedirect
-> Task :app:assembleDebug
 > Task :app:compileReleaseUnitTestKotlin
+> Task :app:dexBuilderRelease
 > Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processReleaseUnitTestJavaRes
 > Task :app:testReleaseUnitTest
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeDexRelease
+> Task :app:dexBuilderDebug
+> Task :app:compileReleaseArtProfile
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
@@ -156,7 +154,7 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798160884416.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798169749183.json
 
-BUILD SUCCESSFUL in 1m
+BUILD SUCCESSFUL in 1m 26s
 113 actionable tasks: 113 executed

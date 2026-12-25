@@ -1,580 +1,607 @@
 --------- beginning of main
-12-25 01:12:04.520  5943  5963 I TestRunner: run started: 28 tests
-12-25 01:12:04.521  5943  5963 I TestRunner: started: a_firstOpen(com.arak.freeturn.E2ETest)
-12-25 01:12:11.034  5943  5963 I TestRunner: finished: a_firstOpen(com.arak.freeturn.E2ETest)
-12-25 01:12:11.901  5943  5963 I TestRunner: started: b_twoFingers(com.arak.freeturn.E2ETest)
-12-25 01:12:28.203  5943  5963 I TestRunner: finished: b_twoFingers(com.arak.freeturn.E2ETest)
-12-25 01:12:29.103  5943  5963 I TestRunner: started: c_remembers(com.arak.freeturn.E2ETest)
-12-25 01:12:40.221  5943  5963 I TestRunner: finished: c_remembers(com.arak.freeturn.E2ETest)
-12-25 01:12:40.593  5943  5963 I TestRunner: started: d_cameraRotationAndHuge(com.arak.freeturn.E2ETest)
-12-25 01:12:48.310  5943  5963 I TestRunner: finished: d_cameraRotationAndHuge(com.arak.freeturn.E2ETest)
-12-25 01:12:48.980  5943  5963 I TestRunner: started: e_badFileKeepsOld(com.arak.freeturn.E2ETest)
-12-25 01:12:55.805  5943  5963 I TestRunner: finished: e_badFileKeepsOld(com.arak.freeturn.E2ETest)
-12-25 01:12:56.282  5943  5963 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
-12-25 01:13:15.905  5943  5963 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
-12-25 01:13:16.187  5943  5963 I TestRunner: started: g2_narrowAndContrast(com.arak.freeturn.E2ETest)
-12-25 01:13:51.876  5943  5963 I TestRunner: finished: g2_narrowAndContrast(com.arak.freeturn.E2ETest)
-12-25 01:13:51.877  5943  5963 I TestRunner: started: g3_set(com.arak.freeturn.E2ETest)
-12-25 01:14:23.363  5943  5963 I TestRunner: finished: g3_set(com.arak.freeturn.E2ETest)
-12-25 01:14:23.369  5943  5963 I TestRunner: started: g4_dragIcon(com.arak.freeturn.E2ETest)
-12-25 01:14:50.977  5943  5963 I TestRunner: finished: g4_dragIcon(com.arak.freeturn.E2ETest)
-12-25 01:14:51.029  5943  5963 I TestRunner: started: g5_upgrade(com.arak.freeturn.E2ETest)
-12-25 01:14:54.561  5943  5963 I TestRunner: finished: g5_upgrade(com.arak.freeturn.E2ETest)
-12-25 01:14:54.562  5943  5963 I TestRunner: started: g6_background(com.arak.freeturn.E2ETest)
-12-25 01:15:15.834  5943  5963 I TestRunner: finished: g6_background(com.arak.freeturn.E2ETest)
-12-25 01:15:15.859  5943  5963 I TestRunner: started: g7_sharpZoom(com.arak.freeturn.E2ETest)
-12-25 01:15:19.655  5943  6652 I FT_SHARP: turn 1 differ 2.14181
-12-25 01:15:20.921  5943  6652 I FT_SHARP: turn 6 differ 2.1015763
-12-25 01:15:22.185  5943  6652 I FT_SHARP: turn 3 differ 2.0901124
-12-25 01:15:23.296  5943  5963 I TestRunner: finished: g7_sharpZoom(com.arak.freeturn.E2ETest)
-12-25 01:15:23.298  5943  5963 I TestRunner: started: g8_fixes(com.arak.freeturn.E2ETest)
-12-25 01:15:36.456  5943  5963 I TestRunner: finished: g8_fixes(com.arak.freeturn.E2ETest)
-12-25 01:15:36.457  5943  5963 I TestRunner: started: g90_videoKinds(com.arak.freeturn.E2ETest)
-12-25 01:16:16.514  5943  6676 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
-12-25 01:16:16.607  5943  5943 I FT_VID  : vlc: error 1 -2147483648
-12-25 01:16:16.624  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:16:16.624  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:16:16.624  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:16:16.624  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:16.624  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:16.625  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:16.625  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:16:16.625  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:16:16.625  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:16:16.625  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:16:16.625  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:16:16.625  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:16:16.625  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:16:16.661  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:16.664  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:16.665  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
-12-25 01:16:16.889  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:16:20.840  5943  6854 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
-12-25 01:16:20.880  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:16:25.192  5943  6676 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
-12-25 01:16:25.301  5943  5943 I FT_VID  : vlc: error 1 -2147483648
-12-25 01:16:25.317  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:16:25.325  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:16:25.327  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:16:25.327  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:25.328  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:25.330  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:25.330  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:16:25.330  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:16:25.330  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:16:25.330  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:16:25.331  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:16:25.331  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:16:25.331  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:16:25.338  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:25.340  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:25.340  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
-12-25 01:16:25.499  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:16:29.885  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:16:29.921  5943  6870 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
-12-25 01:16:34.371  5943  6676 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
-12-25 01:16:34.507  5943  5943 I FT_VID  : vlc: error 1 -2147483648
-12-25 01:16:34.523  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:16:34.525  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:16:34.543  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:16:34.546  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:34.546  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:34.546  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:34.546  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:16:34.546  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:16:34.546  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:16:34.546  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:16:34.546  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:16:34.546  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:16:34.546  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:16:34.547  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:34.547  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:16:34.547  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
-12-25 01:16:34.639  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:16:39.572  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:16:39.575  5943  6888 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
-12-25 01:16:43.936  5943  6676 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
-12-25 01:16:44.019  5943  5943 I FT_VID  : vlc: java.io.IOException: no decoder
-12-25 01:16:44.051  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:16:44.054  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:16:44.054  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:16:44.055  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:16:44.055  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:16:44.055  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
-12-25 01:16:44.103  5943  5943 D FT_VID  : ev 111 prepared=true playing=true want=true ended=false
-12-25 01:16:44.103  5943  5943 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
-12-25 01:16:44.103  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:16:44.104  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:16:44.104  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:16:44.104  5943  5943 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
-12-25 01:16:44.104  5943  5943 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
-12-25 01:16:44.104  5943  5943 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
-12-25 01:16:44.109  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:16:44.109  5943  5943 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
-12-25 01:16:44.109  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:16:44.185  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:16:49.095  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:16:49.095  5943  6912 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
-12-25 01:16:54.113  5943  5943 I FT_VID  : vlc: java.io.IOException: no decoder
-12-25 01:16:54.141  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:16:54.159  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:16:54.184  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:16:54.184  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:16:54.184  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:16:54.185  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
-12-25 01:16:54.206  5943  5943 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
-12-25 01:16:54.208  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:16:54.208  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:16:54.208  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:16:54.208  5943  5943 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
-12-25 01:16:54.208  5943  5943 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
-12-25 01:16:54.208  5943  5943 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
-12-25 01:16:54.209  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:16:54.209  5943  5943 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
-12-25 01:16:54.238  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:16:54.238  5943  5943 D FT_VID  : ev 111 prepared=true playing=true want=true ended=false
-12-25 01:16:54.398  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:16:55.009  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:16:55.014  5943  5943 D FT_VID  : ev 111 prepared=true playing=true want=true ended=false
-12-25 01:16:59.759  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:17:31.515  5943  6676 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
-12-25 01:17:31.528  5943  6676 W FT_VID  : add
-12-25 01:17:31.528  5943  6676 W FT_VID  : java.io.IOException: not a video
-12-25 01:17:31.528  5943  6676 W FT_VID  : 	at com.arak.freeturn.Sets.video(Sets.kt:52)
-12-25 01:17:31.528  5943  6676 W FT_VID  : 	at com.arak.freeturn.Sets.make(Sets.kt:73)
-12-25 01:17:31.528  5943  6676 W FT_VID  : 	at com.arak.freeturn.MainActivity.openAll$lambda$19(MainActivity.kt:197)
-12-25 01:17:31.528  5943  6676 W FT_VID  : 	at com.arak.freeturn.MainActivity.$r8$lambda$a49QE7iK5Quhwq8dDmS5NcRFfvI(Unknown Source:0)
-12-25 01:17:31.528  5943  6676 W FT_VID  : 	at com.arak.freeturn.MainActivity$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
-12-25 01:17:31.528  5943  6676 W FT_VID  : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-25 01:17:31.528  5943  6676 W FT_VID  : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-25 01:17:31.528  5943  6676 W FT_VID  : 	at java.lang.Thread.run(Thread.java:1012)
-12-25 01:17:33.218  5943  5943 I FT_VID  : vlc: info 805
-12-25 01:17:33.265  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:17:33.274  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:17:33.274  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:17:33.274  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:17:33.274  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:17:33.274  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:17:33.274  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:17:33.274  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:17:33.274  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:17:33.275  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:17:33.278  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:17:33.278  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:17:33.278  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:17:33.589  5943  5943 D FT_VID  : ev 112 prepared=false playing=false want=false ended=false
-12-25 01:17:33.659  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
-12-25 01:17:33.662  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
-12-25 01:17:33.662  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=false ended=false
-12-25 01:17:33.920  5943  5963 I TestRunner: finished: g90_videoKinds(com.arak.freeturn.E2ETest)
-12-25 01:17:34.662  5943  5963 I TestRunner: started: g91_videoControls(com.arak.freeturn.E2ETest)
-12-25 01:18:04.022  5943  7187 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
-12-25 01:18:04.156  5943  5943 I FT_VID  : vlc: error 1 -2147483648
-12-25 01:18:04.163  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:18:04.172  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:18:04.172  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:18:04.172  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:18:04.172  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:18:04.172  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:18:04.172  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:18:04.173  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:18:04.173  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:18:04.173  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:18:04.173  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:18:04.173  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:18:04.173  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:18:04.173  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:18:04.173  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:18:04.173  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
-12-25 01:18:04.323  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:18:05.467  5943  5943 D FT_VID  : ev 109 prepared=true playing=true want=true ended=false
-12-25 01:18:05.533  5943  5943 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
-12-25 01:18:05.535  5943  5943 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
-12-25 01:18:05.535  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:05.535  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:05.535  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:05.535  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:05.535  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:05.536  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:05.536  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:18:05.536  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:18:05.536  5943  5943 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
-12-25 01:18:05.536  5943  5943 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
-12-25 01:18:05.536  5943  5943 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
-12-25 01:18:05.536  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:05.536  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:05.536  5943  5943 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
-12-25 01:18:05.564  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:18:05.668  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:18:05.679  5943  7247 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
-12-25 01:18:07.582  5943  5943 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
-12-25 01:18:09.854  5943  5943 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
-12-25 01:18:09.882  5943  5943 D FT_VID  : ev 112 prepared=false playing=true want=true ended=false
-12-25 01:18:09.883  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:09.883  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:09.883  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:09.883  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:09.883  5943  5943 D FT_VID  : ev 106 prepared=false playing=true want=true ended=false
-12-25 01:18:09.885  5943  5943 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
-12-25 01:18:09.888  5943  5943 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
-12-25 01:18:09.888  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:09.888  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:09.888  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:09.889  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:09.889  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:09.889  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:09.889  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:18:09.889  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:18:09.889  5943  5943 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
-12-25 01:18:09.889  5943  5943 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
-12-25 01:18:09.889  5943  5943 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
-12-25 01:18:09.889  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:09.889  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:09.889  5943  5943 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
-12-25 01:18:09.949  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:18:10.187  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:18:12.142  5943  5943 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
-12-25 01:18:14.467  5943  5943 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
-12-25 01:18:14.495  5943  5943 D FT_VID  : ev 112 prepared=false playing=true want=true ended=false
-12-25 01:18:14.495  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:14.496  5943  5943 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
-12-25 01:18:14.497  5943  5943 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
-12-25 01:18:14.497  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:14.502  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:14.503  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:14.503  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:14.503  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:14.504  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:14.506  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:18:14.506  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:18:14.506  5943  5943 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
-12-25 01:18:14.506  5943  5943 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
-12-25 01:18:14.506  5943  5943 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
-12-25 01:18:14.506  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:14.506  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:14.567  5943  5943 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
-12-25 01:18:14.587  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:18:14.999  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:18:16.919  5943  5943 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
-12-25 01:18:19.169  5943  5943 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
-12-25 01:18:19.174  5943  5943 D FT_VID  : ev 112 prepared=false playing=true want=true ended=false
-12-25 01:18:19.174  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:19.210  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:19.210  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:19.210  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:19.212  5943  5943 D FT_VID  : ev 106 prepared=false playing=true want=true ended=false
-12-25 01:18:19.212  5943  5943 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
-12-25 01:18:19.224  5943  5943 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
-12-25 01:18:19.230  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:19.230  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:19.230  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:19.230  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:19.230  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:19.230  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:18:19.239  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:18:19.239  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:18:19.239  5943  5943 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
-12-25 01:18:19.240  5943  5943 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
-12-25 01:18:19.240  5943  5943 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
-12-25 01:18:19.240  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:19.240  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:18:19.240  5943  5943 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
-12-25 01:18:19.255  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:18:19.392  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:18:19.443  5943  5943 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
-12-25 01:18:19.655  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:18:19.753  5943  5943 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
-12-25 01:18:19.910  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:18:20.033  5943  5943 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
-12-25 01:18:20.190  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:18:22.300  5943  5943 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
-12-25 01:19:15.468  5943  5963 I TestRunner: finished: g91_videoControls(com.arak.freeturn.E2ETest)
-12-25 01:19:15.511  5943  5963 I TestRunner: started: g92_videoMixed(com.arak.freeturn.E2ETest)
-12-25 01:19:18.387  5943  7375 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
-12-25 01:19:20.014  5943  5943 I FT_VID  : vlc: error 1 -2147483648
-12-25 01:19:20.084  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:19:20.085  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:19:20.085  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:19:20.086  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:19:20.086  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:19:20.086  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:19:20.086  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:19:20.090  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:19:20.091  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:19:20.091  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:19:20.091  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:19:20.091  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:19:20.091  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:19:20.091  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:19:20.091  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:19:20.092  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
-12-25 01:19:20.162  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:19:22.124  5943  7398 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
-12-25 01:19:22.174  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:19:23.407  5943  5943 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
-12-25 01:19:25.408  5943  5943 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
-12-25 01:19:25.415  5943  5943 D FT_VID  : ev 112 prepared=false playing=true want=true ended=false
-12-25 01:19:25.415  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:25.415  5943  5943 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
-12-25 01:19:25.416  5943  5943 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
-12-25 01:19:25.416  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:25.417  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:25.417  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:25.417  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:25.419  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:25.419  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:25.420  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:19:25.420  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:19:25.420  5943  5943 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
-12-25 01:19:25.422  5943  5943 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
-12-25 01:19:25.422  5943  5943 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
-12-25 01:19:25.423  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:25.423  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:25.423  5943  5943 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
-12-25 01:19:25.476  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:19:28.608  5943  5943 D FT_VID  : ev 109 prepared=true playing=true want=true ended=false
-12-25 01:19:28.609  5943  5943 D FT_VID  : ev 112 prepared=false playing=true want=true ended=false
-12-25 01:19:28.609  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:28.610  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:28.656  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:28.656  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:28.656  5943  5943 D FT_VID  : ev 106 prepared=false playing=true want=true ended=false
-12-25 01:19:28.656  5943  5943 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
-12-25 01:19:28.662  5943  5943 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
-12-25 01:19:28.662  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:28.662  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:28.663  5943  5943 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
-12-25 01:19:28.669  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:19:30.762  5943  5943 D FT_VID  : ev 109 prepared=true playing=true want=true ended=false
-12-25 01:19:30.806  5943  5943 D FT_VID  : ev 112 prepared=true playing=false want=true ended=true
-12-25 01:19:30.811  5943  5943 D FT_VID  : ev 116 prepared=true playing=false want=true ended=true
-12-25 01:19:30.814  5943  5943 D FT_VID  : ev 116 prepared=true playing=false want=true ended=true
-12-25 01:19:30.814  5943  5943 D FT_VID  : ev 115 prepared=true playing=false want=true ended=true
-12-25 01:19:30.814  5943  5943 D FT_VID  : ev 115 prepared=true playing=false want=true ended=true
-12-25 01:19:30.814  5943  5943 D FT_VID  : ev 106 prepared=true playing=false want=true ended=true
-12-25 01:19:30.838  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=false ended=false
-12-25 01:19:30.838  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=false ended=false
-12-25 01:19:30.839  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
-12-25 01:19:30.839  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
-12-25 01:19:30.840  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
-12-25 01:19:30.840  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
-12-25 01:19:30.840  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
-12-25 01:19:30.840  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
-12-25 01:19:30.840  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=false ended=false
-12-25 01:19:30.840  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=false ended=false
-12-25 01:19:30.841  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=false ended=false
-12-25 01:19:30.841  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=false ended=false
-12-25 01:19:30.841  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=false ended=false
-12-25 01:19:30.841  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
-12-25 01:19:30.842  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
-12-25 01:19:30.842  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=false ended=false
-12-25 01:19:30.895  5943  5943 D FT_VID  : ev 112 prepared=true playing=false want=false ended=false
-12-25 01:19:31.020  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:19:32.929  5943  5943 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
-12-25 01:19:35.430  5943  5943 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
-12-25 01:19:35.471  5943  5943 D FT_VID  : ev 112 prepared=false playing=true want=true ended=false
-12-25 01:19:35.471  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:35.472  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:35.472  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:35.473  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:35.473  5943  5943 D FT_VID  : ev 106 prepared=false playing=true want=true ended=false
-12-25 01:19:35.473  5943  5943 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
-12-25 01:19:35.473  5943  5943 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
-12-25 01:19:35.473  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:35.473  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:35.473  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:35.474  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:35.474  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:35.474  5943  5943 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
-12-25 01:19:35.475  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:19:35.475  5943  5943 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
-12-25 01:19:35.475  5943  5943 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
-12-25 01:19:35.475  5943  5943 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
-12-25 01:19:35.475  5943  5943 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
-12-25 01:19:35.475  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:35.475  5943  5943 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
-12-25 01:19:35.475  5943  5943 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
-12-25 01:19:35.549  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:19:40.325  5943  5943 I FT_VID  : vlc: error 1 -2147483648
-12-25 01:19:40.355  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:19:40.355  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:19:40.355  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:19:40.355  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:19:40.355  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:19:40.357  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:19:40.357  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:19:40.357  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:19:40.357  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:19:40.357  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:19:40.357  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:19:40.357  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:19:40.358  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:19:40.358  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:19:40.358  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:19:40.358  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
-12-25 01:19:40.445  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:20:29.892  5943  5963 I TestRunner: finished: g92_videoMixed(com.arak.freeturn.E2ETest)
-12-25 01:20:30.162  5943  5963 I TestRunner: started: g93_scrub(com.arak.freeturn.E2ETest)
-12-25 01:21:41.772  5943  5943 I FT_VID  : vlc: java.io.IOException: no decoder
-12-25 01:21:41.805  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:21:41.805  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:21:41.805  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:21:41.805  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:21:41.805  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:21:41.806  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
-12-25 01:21:41.820  5943  5943 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
-12-25 01:21:41.820  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:21:41.820  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:21:41.820  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:21:41.820  5943  5943 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
-12-25 01:21:41.820  5943  5943 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
-12-25 01:21:41.820  5943  5943 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
-12-25 01:21:41.820  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:21:41.820  5943  5943 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
-12-25 01:21:41.820  5943  5943 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
-12-25 01:21:41.820  5943  5943 D FT_VID  : ev 111 prepared=true playing=true want=true ended=false
-12-25 01:21:41.886  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:21:42.336  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:21:42.336  5943  5943 D FT_VID  : ev 111 prepared=true playing=true want=true ended=false
-12-25 01:21:43.957  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:21:49.329  5943  7770 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
-12-25 01:21:49.427  5943  5943 I FT_VID  : vlc: error 1 -2147483648
-12-25 01:21:49.447  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:21:49.448  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:21:49.448  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:21:49.448  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:21:49.448  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:21:49.448  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:21:49.448  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:21:49.449  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:21:49.449  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:21:49.449  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:21:49.449  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:21:49.449  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:21:49.449  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:21:49.450  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:21:49.450  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:21:49.450  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
-12-25 01:21:49.535  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:21:50.384  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:21:50.391  5943  8045 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
-12-25 01:21:56.191  5943  7770 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
-12-25 01:21:56.278  5943  5943 I FT_VID  : vlc: error 1 -2147483648
-12-25 01:21:56.292  5943  5943 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
-12-25 01:21:56.292  5943  5943 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
-12-25 01:21:56.293  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:21:56.293  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:21:56.293  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:21:56.293  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:21:56.293  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:21:56.293  5943  5943 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
-12-25 01:21:56.293  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:21:56.293  5943  5943 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
-12-25 01:21:56.294  5943  5943 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
-12-25 01:21:56.294  5943  5943 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
-12-25 01:21:56.294  5943  5943 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
-12-25 01:21:56.294  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:21:56.295  5943  5943 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
-12-25 01:21:56.295  5943  5943 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
-12-25 01:21:56.523  5943  5943 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
-12-25 01:21:57.029  5943  8062 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
-12-25 01:21:57.042  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:22:00.371  5943  5943 D FT_VID  : ev 104 prepared=true playing=false want=false ended=false
-12-25 01:22:00.669  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:22:01.110  5943  5943 D FT_VID  : ev 104 prepared=true playing=false want=false ended=false
-12-25 01:22:01.505  5943  5943 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
-12-25 01:22:16.745  5943  5963 I TestRunner: finished: g93_scrub(com.arak.freeturn.E2ETest)
-12-25 01:22:16.870  5943  5963 I TestRunner: started: g94_light(com.arak.freeturn.E2ETest)
-12-25 01:22:46.253  5943  5963 I TestRunner: finished: g94_light(com.arak.freeturn.E2ETest)
-12-25 01:22:46.281  5943  5963 I TestRunner: started: g95_takeOut(com.arak.freeturn.E2ETest)
-12-25 01:23:56.626  5943  5963 I TestRunner: finished: g95_takeOut(com.arak.freeturn.E2ETest)
-12-25 01:23:56.627  5943  5963 I TestRunner: started: g_englishFirst(com.arak.freeturn.E2ETest)
-12-25 01:24:00.277  5943  5963 I TestRunner: finished: g_englishFirst(com.arak.freeturn.E2ETest)
-12-25 01:24:00.278  5943  5963 I TestRunner: started: h_landscape(com.arak.freeturn.E2ETest)
-12-25 01:24:11.985  5943  5963 I TestRunner: finished: h_landscape(com.arak.freeturn.E2ETest)
-12-25 01:24:12.195  5943  5963 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
-12-25 01:25:34.984  5943  5963 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
-12-25 01:25:35.334  5943  5963 I TestRunner: started: i_w_videoFromPhone(com.arak.freeturn.E2ETest)
-12-25 01:25:52.723  5943  5943 I FT_VID  : vlc: java.io.IOException: setDataSource failed.: status=0x80000000
-12-25 01:25:52.740  5943  5943 W FT_VID  : java.io.FileNotFoundException: java.io.FileNotFoundException: No item at content://media/external/video/media/99999999
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.database.DatabaseUtils.readExceptionWithFileNotFoundExceptionFromParcel(DatabaseUtils.java:151)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.content.ContentProviderProxy.openTypedAssetFile(ContentProviderNative.java:814)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.content.ContentResolver.openTypedAssetFileDescriptor(ContentResolver.java:2043)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.content.ContentResolver.openAssetFileDescriptor(ContentResolver.java:1858)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.content.ContentResolver.openFileDescriptor(ContentResolver.java:1689)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.content.ContentResolver.openFileDescriptor(ContentResolver.java:1635)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at com.arak.freeturn.Videos.media(Video.kt:34)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at com.arak.freeturn.Player.begin(Video.kt:159)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at com.arak.freeturn.Player.other(Video.kt:155)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at com.arak.freeturn.Player.open(Video.kt:133)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at com.arak.freeturn.Player.onSurfaceTextureAvailable(Video.kt:107)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.TextureView.getTextureLayer(TextureView.java:470)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.TextureView.draw(TextureView.java:419)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22756)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.draw(View.java:23620)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewGroup.drawChild(ViewGroup.java:4556)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewGroup.dispatchDraw(ViewGroup.java:4317)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22747)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.draw(View.java:23620)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewGroup.drawChild(ViewGroup.java:4556)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewGroup.dispatchDraw(ViewGroup.java:4317)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.draw(View.java:23892)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22756)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.draw(View.java:23620)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewGroup.drawChild(ViewGroup.java:4556)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewGroup.dispatchDraw(ViewGroup.java:4317)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22747)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.draw(View.java:23620)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewGroup.drawChild(ViewGroup.java:4556)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewGroup.dispatchDraw(ViewGroup.java:4317)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22747)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.draw(View.java:23620)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewGroup.drawChild(ViewGroup.java:4556)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewGroup.dispatchDraw(ViewGroup.java:4317)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.draw(View.java:23892)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at com.android.internal.policy.DecorView.draw(DecorView.java:809)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22756)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ThreadedRenderer.updateViewTreeDisplayList(ThreadedRenderer.java:694)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ThreadedRenderer.updateRootDisplayList(ThreadedRenderer.java:700)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ThreadedRenderer.draw(ThreadedRenderer.java:798)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewRootImpl.draw(ViewRootImpl.java:4939)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewRootImpl.performDraw(ViewRootImpl.java:4643)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:3822)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:2465)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:9305)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1339)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.Choreographer.doFrame(Choreographer.java:882)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.os.Handler.handleCallback(Handler.java:958)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.os.Looper.loopOnce(Looper.java:205)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.os.Looper.loop(Looper.java:294)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at java.lang.reflect.Method.invoke(Native Method)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-12-25 01:25:52.740  5943  5943 W FT_VID  : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-12-25 01:26:05.365  5943  5963 I TestRunner: finished: i_w_videoFromPhone(com.arak.freeturn.E2ETest)
-12-25 01:26:05.366  5943  5963 I TestRunner: started: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
-12-25 01:26:51.041  5943  5963 I TestRunner: finished: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
-12-25 01:26:51.042  5943  5963 I TestRunner: started: i_y_updateFaults(com.arak.freeturn.E2ETest)
-12-25 01:27:13.022  5943  5963 I TestRunner: finished: i_y_updateFaults(com.arak.freeturn.E2ETest)
-12-25 01:27:13.369  5943  5963 I TestRunner: started: i_z_everyKind(com.arak.freeturn.E2ETest)
-12-25 01:27:22.601  5943  5963 I TestRunner: finished: i_z_everyKind(com.arak.freeturn.E2ETest)
-12-25 01:27:22.806  5943  5963 I TestRunner: started: j_share(com.arak.freeturn.E2ETest)
-12-25 01:27:28.178  5943  5963 I TestRunner: finished: j_share(com.arak.freeturn.E2ETest)
-12-25 01:27:28.445  5943  5963 I TestRunner: started: k_openFromOtherApp(com.arak.freeturn.E2ETest)
-12-25 01:27:31.526  5943  5963 I TestRunner: finished: k_openFromOtherApp(com.arak.freeturn.E2ETest)
-12-25 01:27:31.859  5943  5963 I TestRunner: run finished: 28 tests, 0 failed, 0 ignored
+12-25 03:40:10.047  5723  5764 I TestRunner: run started: 28 tests
+12-25 03:40:10.048  5723  5764 I TestRunner: started: a_firstOpen(com.arak.freeturn.E2ETest)
+12-25 03:40:16.846  5723  5764 I TestRunner: finished: a_firstOpen(com.arak.freeturn.E2ETest)
+12-25 03:40:17.986  5723  5764 I TestRunner: started: b_twoFingers(com.arak.freeturn.E2ETest)
+12-25 03:40:36.623  5723  5764 I TestRunner: finished: b_twoFingers(com.arak.freeturn.E2ETest)
+12-25 03:40:37.467  5723  5764 I TestRunner: started: c_remembers(com.arak.freeturn.E2ETest)
+12-25 03:40:50.678  5723  5764 I TestRunner: finished: c_remembers(com.arak.freeturn.E2ETest)
+12-25 03:40:51.345  5723  5764 I TestRunner: started: d_cameraRotationAndHuge(com.arak.freeturn.E2ETest)
+12-25 03:40:59.886  5723  5764 I TestRunner: finished: d_cameraRotationAndHuge(com.arak.freeturn.E2ETest)
+12-25 03:41:00.464  5723  5764 I TestRunner: started: e_badFileKeepsOld(com.arak.freeturn.E2ETest)
+12-25 03:41:07.669  5723  5764 I TestRunner: finished: e_badFileKeepsOld(com.arak.freeturn.E2ETest)
+12-25 03:41:08.120  5723  5764 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
+12-25 03:41:31.834  5723  5764 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
+12-25 03:41:32.418  5723  5764 I TestRunner: started: g2_narrowAndContrast(com.arak.freeturn.E2ETest)
+12-25 03:42:11.238  5723  5764 I TestRunner: finished: g2_narrowAndContrast(com.arak.freeturn.E2ETest)
+12-25 03:42:11.239  5723  5764 I TestRunner: started: g3_set(com.arak.freeturn.E2ETest)
+12-25 03:42:43.842  5723  5764 I TestRunner: finished: g3_set(com.arak.freeturn.E2ETest)
+12-25 03:42:43.847  5723  5764 I TestRunner: started: g4_dragIcon(com.arak.freeturn.E2ETest)
+12-25 03:43:12.323  5723  5764 I TestRunner: finished: g4_dragIcon(com.arak.freeturn.E2ETest)
+12-25 03:43:12.426  5723  5764 I TestRunner: started: g5_upgrade(com.arak.freeturn.E2ETest)
+12-25 03:43:16.034  5723  5764 I TestRunner: finished: g5_upgrade(com.arak.freeturn.E2ETest)
+12-25 03:43:16.037  5723  5764 I TestRunner: started: g6_background(com.arak.freeturn.E2ETest)
+12-25 03:43:37.991  5723  5764 I TestRunner: finished: g6_background(com.arak.freeturn.E2ETest)
+12-25 03:43:37.993  5723  5764 I TestRunner: started: g7_sharpZoom(com.arak.freeturn.E2ETest)
+12-25 03:43:41.993  5723  6628 I FT_SHARP: turn 1 differ 2.14181
+12-25 03:43:43.376  5723  6628 I FT_SHARP: turn 6 differ 2.1015763
+12-25 03:43:44.677  5723  6628 I FT_SHARP: turn 3 differ 2.0901124
+12-25 03:43:45.824  5723  5764 I TestRunner: finished: g7_sharpZoom(com.arak.freeturn.E2ETest)
+12-25 03:43:45.827  5723  5764 I TestRunner: started: g8_fixes(com.arak.freeturn.E2ETest)
+12-25 03:43:59.894  5723  5764 I TestRunner: finished: g8_fixes(com.arak.freeturn.E2ETest)
+12-25 03:43:59.897  5723  5764 I TestRunner: started: g90_videoKinds(com.arak.freeturn.E2ETest)
+12-25 03:44:39.133  5723  6663 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-25 03:44:39.253  5723  5723 I FT_VID  : vlc: error 1 -2147483648
+12-25 03:44:39.281  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-25 03:44:39.284  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-25 03:44:39.284  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:44:39.284  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:39.284  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:39.284  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:39.284  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:44:39.284  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:44:39.284  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:44:39.284  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:44:39.284  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-25 03:44:39.285  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-25 03:44:39.285  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-25 03:44:39.317  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:39.317  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:39.317  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-25 03:44:39.505  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:44:43.832  5723  6816 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
+12-25 03:44:43.868  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:44:48.535  5723  6663 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-25 03:44:48.678  5723  5723 I FT_VID  : vlc: error 1 -2147483648
+12-25 03:44:48.723  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-25 03:44:48.731  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-25 03:44:48.735  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:44:48.735  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:48.735  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:48.735  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:48.736  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:44:48.736  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:44:48.736  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:44:48.737  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:44:48.737  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-25 03:44:48.738  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-25 03:44:48.738  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-25 03:44:48.738  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:48.739  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:48.739  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-25 03:44:48.895  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:44:52.873  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:44:52.882  5723  6832 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
+12-25 03:44:57.426  5723  6663 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-25 03:44:57.605  5723  5723 I FT_VID  : vlc: error 1 -2147483648
+12-25 03:44:57.630  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-25 03:44:57.630  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-25 03:44:57.631  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:44:57.632  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:57.632  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:57.632  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:57.632  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:44:57.632  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:44:57.633  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:44:57.633  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:44:57.633  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-25 03:44:57.633  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-25 03:44:57.633  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-25 03:44:57.633  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:57.633  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:44:57.633  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-25 03:44:57.866  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:45:01.922  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:45:01.954  5723  6850 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
+12-25 03:45:06.585  5723  6663 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-25 03:45:06.867  5723  5723 I FT_VID  : vlc: java.io.IOException: no decoder
+12-25 03:45:06.908  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-25 03:45:06.909  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-25 03:45:06.909  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-25 03:45:06.909  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-25 03:45:06.909  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-25 03:45:06.909  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-25 03:45:06.944  5723  5723 D FT_VID  : ev 111 prepared=true playing=true want=true ended=false
+12-25 03:45:06.945  5723  5723 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
+12-25 03:45:06.945  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:45:06.945  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:45:06.945  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:45:06.946  5723  5723 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
+12-25 03:45:06.946  5723  5723 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
+12-25 03:45:06.946  5723  5723 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
+12-25 03:45:06.947  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:45:06.947  5723  5723 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
+12-25 03:45:06.947  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:45:07.136  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:45:11.356  5723  6888 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
+12-25 03:45:11.361  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:45:16.178  5723  5723 I FT_VID  : vlc: java.io.IOException: no decoder
+12-25 03:45:16.206  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-25 03:45:16.206  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-25 03:45:16.206  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-25 03:45:16.206  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-25 03:45:16.206  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-25 03:45:16.206  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-25 03:45:16.222  5723  5723 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
+12-25 03:45:16.222  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:45:16.222  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:45:16.222  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:45:16.222  5723  5723 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
+12-25 03:45:16.223  5723  5723 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
+12-25 03:45:16.223  5723  5723 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
+12-25 03:45:16.223  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:45:16.223  5723  5723 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
+12-25 03:45:16.244  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:45:16.244  5723  5723 D FT_VID  : ev 111 prepared=true playing=true want=true ended=false
+12-25 03:45:16.420  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:45:16.875  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:45:16.876  5723  5723 D FT_VID  : ev 111 prepared=true playing=true want=true ended=false
+12-25 03:45:22.189  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:45:57.215  5723  6663 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-25 03:45:57.220  5723  6663 W FT_VID  : add
+12-25 03:45:57.220  5723  6663 W FT_VID  : java.io.IOException: not a video
+12-25 03:45:57.220  5723  6663 W FT_VID  : 	at com.arak.freeturn.Sets.video(Sets.kt:52)
+12-25 03:45:57.220  5723  6663 W FT_VID  : 	at com.arak.freeturn.Sets.make(Sets.kt:73)
+12-25 03:45:57.220  5723  6663 W FT_VID  : 	at com.arak.freeturn.MainActivity.openAll$lambda$19(MainActivity.kt:197)
+12-25 03:45:57.220  5723  6663 W FT_VID  : 	at com.arak.freeturn.MainActivity.$r8$lambda$a49QE7iK5Quhwq8dDmS5NcRFfvI(Unknown Source:0)
+12-25 03:45:57.220  5723  6663 W FT_VID  : 	at com.arak.freeturn.MainActivity$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-25 03:45:57.220  5723  6663 W FT_VID  : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-25 03:45:57.220  5723  6663 W FT_VID  : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-25 03:45:57.220  5723  6663 W FT_VID  : 	at java.lang.Thread.run(Thread.java:1012)
+12-25 03:45:59.278  5723  5723 I FT_VID  : vlc: info 805
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=false ended=false
+12-25 03:45:59.471  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=false ended=false
+12-25 03:45:59.708  5723  5764 I TestRunner: finished: g90_videoKinds(com.arak.freeturn.E2ETest)
+12-25 03:46:00.079  5723  5764 I TestRunner: started: g91_videoControls(com.arak.freeturn.E2ETest)
+12-25 03:46:29.630  5723  7044 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-25 03:46:29.798  5723  5723 I FT_VID  : vlc: error 1 -2147483648
+12-25 03:46:29.823  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-25 03:46:29.823  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-25 03:46:29.824  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:46:29.824  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:46:29.826  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:46:29.826  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:46:29.826  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:46:29.826  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:46:29.827  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:46:29.828  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:46:29.828  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-25 03:46:29.828  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-25 03:46:29.828  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-25 03:46:29.828  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:46:29.828  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:46:29.828  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-25 03:46:30.181  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:46:31.618  5723  5723 D FT_VID  : ev 109 prepared=true playing=true want=true ended=false
+12-25 03:46:31.683  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=false ended=false
+12-25 03:46:31.684  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=false ended=false
+12-25 03:46:31.684  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-25 03:46:31.684  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:46:31.686  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:46:31.686  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:46:31.687  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-25 03:46:31.687  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-25 03:46:31.687  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=false ended=false
+12-25 03:46:31.687  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=false ended=false
+12-25 03:46:31.687  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=false ended=false
+12-25 03:46:31.687  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=false ended=false
+12-25 03:46:31.688  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=false ended=false
+12-25 03:46:31.688  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:46:31.688  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:46:31.689  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=false ended=false
+12-25 03:46:31.695  5723  7098 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
+12-25 03:46:31.721  5723  5723 D FT_VID  : ev 112 prepared=true playing=false want=false ended=false
+12-25 03:46:31.758  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:46:33.669  5723  5723 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-25 03:46:36.116  5723  5723 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
+12-25 03:46:36.173  5723  5723 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-25 03:46:36.181  5723  5723 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-25 03:46:36.181  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:46:36.181  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:36.181  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:36.182  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:36.182  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:46:36.182  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:46:36.182  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:46:36.183  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:46:36.183  5723  5723 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-25 03:46:36.183  5723  5723 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-25 03:46:36.183  5723  5723 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-25 03:46:36.184  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:36.184  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:36.184  5723  5723 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-25 03:46:36.218  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:46:36.473  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:46:38.377  5723  5723 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-25 03:46:40.570  5723  5723 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
+12-25 03:46:40.641  5723  5723 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-25 03:46:40.641  5723  5723 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-25 03:46:40.641  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:46:40.641  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:40.641  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:40.641  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:40.641  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:46:40.641  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:46:40.642  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:46:40.642  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:46:40.642  5723  5723 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-25 03:46:40.642  5723  5723 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-25 03:46:40.642  5723  5723 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-25 03:46:40.642  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:40.642  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:40.642  5723  5723 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-25 03:46:40.720  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:46:41.207  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:46:43.104  5723  5723 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-25 03:46:45.386  5723  5723 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
+12-25 03:46:45.432  5723  5723 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-25 03:46:45.433  5723  5723 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-25 03:46:45.433  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:46:45.433  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:45.433  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:45.433  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:45.433  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:46:45.433  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:46:45.433  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:46:45.433  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:46:45.433  5723  5723 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-25 03:46:45.433  5723  5723 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-25 03:46:45.434  5723  5723 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-25 03:46:45.434  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:45.434  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:46:45.434  5723  5723 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-25 03:46:45.521  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:46:45.569  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:46:45.763  5723  5723 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-25 03:46:45.949  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:46:46.114  5723  5723 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-25 03:46:46.304  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:46:46.465  5723  5723 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-25 03:46:46.649  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:46:48.779  5723  5723 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-25 03:47:44.100  5723  5764 I TestRunner: finished: g91_videoControls(com.arak.freeturn.E2ETest)
+12-25 03:47:44.102  5723  5764 I TestRunner: started: g92_videoMixed(com.arak.freeturn.E2ETest)
+12-25 03:47:47.203  5723  7218 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-25 03:47:48.844  5723  5723 I FT_VID  : vlc: error 1 -2147483648
+12-25 03:47:48.924  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-25 03:47:48.943  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-25 03:47:48.943  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:47:48.943  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:47:48.943  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:47:48.943  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:47:48.944  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:47:48.944  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:47:48.944  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:47:48.949  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:47:48.949  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-25 03:47:48.949  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-25 03:47:48.949  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-25 03:47:48.949  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:47:48.949  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:47:48.949  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-25 03:47:49.026  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:47:51.727  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:47:51.729  5723  7241 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
+12-25 03:47:53.057  5723  5723 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-25 03:47:55.037  5723  5723 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
+12-25 03:47:55.038  5723  5723 D FT_VID  : ev 112 prepared=false playing=true want=true ended=false
+12-25 03:47:55.038  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:55.038  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:55.038  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:47:55.038  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:47:55.038  5723  5723 D FT_VID  : ev 106 prepared=false playing=true want=true ended=false
+12-25 03:47:55.038  5723  5723 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-25 03:47:55.079  5723  5723 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-25 03:47:55.079  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:47:55.079  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:55.081  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:55.081  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:55.082  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:47:55.082  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:47:55.082  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:47:55.083  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:47:55.083  5723  5723 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-25 03:47:55.084  5723  5723 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-25 03:47:55.084  5723  5723 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-25 03:47:55.084  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:55.084  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:55.084  5723  5723 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-25 03:47:55.167  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:47:57.531  5723  5723 D FT_VID  : ev 109 prepared=true playing=true want=true ended=false
+12-25 03:47:57.539  5723  5723 D FT_VID  : ev 112 prepared=false playing=true want=true ended=false
+12-25 03:47:57.539  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:57.558  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:57.558  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:47:57.558  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:47:57.558  5723  5723 D FT_VID  : ev 106 prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-25 03:47:57.565  5723  5723 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-25 03:47:57.566  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:57.566  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:47:57.566  5723  5723 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-25 03:47:57.601  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:48:00.401  5723  5723 D FT_VID  : ev 109 prepared=true playing=true want=true ended=false
+12-25 03:48:00.447  5723  5723 D FT_VID  : ev 112 prepared=true playing=false want=true ended=true
+12-25 03:48:00.447  5723  5723 D FT_VID  : ev 116 prepared=true playing=false want=true ended=true
+12-25 03:48:00.447  5723  5723 D FT_VID  : ev 116 prepared=true playing=false want=true ended=true
+12-25 03:48:00.447  5723  5723 D FT_VID  : ev 115 prepared=true playing=false want=true ended=true
+12-25 03:48:00.447  5723  5723 D FT_VID  : ev 115 prepared=true playing=false want=true ended=true
+12-25 03:48:00.447  5723  5723 D FT_VID  : ev 106 prepared=true playing=false want=true ended=true
+12-25 03:48:00.448  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=false ended=false
+12-25 03:48:00.457  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=false ended=false
+12-25 03:48:00.457  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-25 03:48:00.457  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:48:00.457  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:48:00.458  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:48:00.458  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-25 03:48:00.459  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-25 03:48:00.459  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=false ended=false
+12-25 03:48:00.459  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=false ended=false
+12-25 03:48:00.460  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=false ended=false
+12-25 03:48:00.460  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=false ended=false
+12-25 03:48:00.460  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=false ended=false
+12-25 03:48:00.462  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:48:00.462  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-25 03:48:00.463  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=false ended=false
+12-25 03:48:00.489  5723  5723 D FT_VID  : ev 112 prepared=true playing=false want=false ended=false
+12-25 03:48:00.580  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:48:02.566  5723  5723 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-25 03:48:05.192  5723  5723 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
+12-25 03:48:05.201  5723  5723 D FT_VID  : ev 112 prepared=false playing=true want=true ended=false
+12-25 03:48:05.201  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:48:05.247  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:48:05.247  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:48:05.247  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:48:05.247  5723  5723 D FT_VID  : ev 106 prepared=false playing=true want=true ended=false
+12-25 03:48:05.287  5723  5723 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-25 03:48:05.287  5723  5723 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-25 03:48:05.288  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:48:05.288  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:48:05.288  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:48:05.288  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:48:05.288  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:48:05.289  5723  5723 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-25 03:48:05.289  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:48:05.289  5723  5723 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-25 03:48:05.289  5723  5723 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-25 03:48:05.289  5723  5723 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-25 03:48:05.289  5723  5723 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-25 03:48:05.290  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:48:05.290  5723  5723 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-25 03:48:05.290  5723  5723 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-25 03:48:05.342  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:48:10.698  5723  5723 I FT_VID  : vlc: error 1 -2147483648
+12-25 03:48:10.728  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-25 03:48:10.728  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-25 03:48:10.728  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:48:10.728  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:48:10.728  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:48:10.728  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:48:10.728  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:48:10.728  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:48:10.729  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:48:10.729  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:48:10.729  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-25 03:48:10.729  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-25 03:48:10.729  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-25 03:48:10.729  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:48:10.729  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:48:10.729  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-25 03:48:10.892  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:49:05.275  5723  5764 I TestRunner: finished: g92_videoMixed(com.arak.freeturn.E2ETest)
+12-25 03:49:05.597  5723  5764 I TestRunner: started: g93_scrub(com.arak.freeturn.E2ETest)
+12-25 03:50:23.361  5723  5723 I FT_VID  : vlc: java.io.IOException: no decoder
+12-25 03:50:23.442  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-25 03:50:23.442  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-25 03:50:23.442  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-25 03:50:23.442  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-25 03:50:23.442  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-25 03:50:23.442  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-25 03:50:23.451  5723  5723 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
+12-25 03:50:23.451  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:50:23.451  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:50:23.451  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:50:23.451  5723  5723 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
+12-25 03:50:23.451  5723  5723 D FT_VID  : ev 115 prepared=true playing=true want=true ended=false
+12-25 03:50:23.451  5723  5723 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
+12-25 03:50:23.451  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:50:23.451  5723  5723 D FT_VID  : ev 114 prepared=true playing=true want=true ended=false
+12-25 03:50:23.451  5723  5723 D FT_VID  : ev 116 prepared=true playing=true want=true ended=false
+12-25 03:50:23.452  5723  5723 D FT_VID  : ev 111 prepared=true playing=true want=true ended=false
+12-25 03:50:23.568  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:50:24.261  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:50:24.261  5723  5723 D FT_VID  : ev 111 prepared=true playing=true want=true ended=false
+12-25 03:50:25.653  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:50:31.480  5723  7648 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-25 03:50:31.628  5723  5723 I FT_VID  : vlc: error 1 -2147483648
+12-25 03:50:31.640  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-25 03:50:31.641  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-25 03:50:31.642  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:50:31.642  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:50:31.642  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:50:31.642  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:50:31.642  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:50:31.643  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:50:31.643  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:50:31.643  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:50:31.643  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-25 03:50:31.643  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-25 03:50:31.644  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-25 03:50:31.644  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:50:31.645  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:50:31.645  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-25 03:50:31.894  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:50:32.809  5723  7885 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
+12-25 03:50:32.836  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:50:38.930  5723  7648 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-25 03:50:39.060  5723  5723 I FT_VID  : vlc: error 1 -2147483648
+12-25 03:50:39.076  5723  5723 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-25 03:50:39.076  5723  5723 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-25 03:50:39.076  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:50:39.077  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:50:39.077  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:50:39.080  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:50:39.082  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:50:39.082  5723  5723 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-25 03:50:39.083  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:50:39.083  5723  5723 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-25 03:50:39.083  5723  5723 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-25 03:50:39.083  5723  5723 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-25 03:50:39.083  5723  5723 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-25 03:50:39.083  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:50:39.083  5723  5723 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-25 03:50:39.084  5723  5723 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-25 03:50:39.281  5723  5723 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-25 03:50:40.164  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:50:40.209  5723  7901 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
+12-25 03:50:43.404  5723  5723 D FT_VID  : ev 104 prepared=true playing=false want=false ended=false
+12-25 03:50:43.912  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:50:44.095  5723  5723 D FT_VID  : ev 104 prepared=true playing=false want=false ended=false
+12-25 03:50:44.670  5723  5723 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-25 03:51:00.247  5723  5764 I TestRunner: finished: g93_scrub(com.arak.freeturn.E2ETest)
+12-25 03:51:00.455  5723  5764 I TestRunner: started: g94_light(com.arak.freeturn.E2ETest)
+12-25 03:51:32.391  5723  5764 I TestRunner: finished: g94_light(com.arak.freeturn.E2ETest)
+12-25 03:51:32.397  5723  5764 I TestRunner: started: g95_takeOut(com.arak.freeturn.E2ETest)
+12-25 03:52:41.480  5723  5764 E TestRunner: failed: g95_takeOut(com.arak.freeturn.E2ETest)
+12-25 03:52:41.488  5723  5764 E TestRunner: ----- begin exception -----
+12-25 03:52:41.488  5723  5764 E TestRunner: java.lang.AssertionError
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.Assert.fail(Assert.java:87)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:53)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at com.arak.freeturn.E2ETest.g95_takeOut(E2ETest.kt:364)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+12-25 03:52:41.488  5723  5764 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-25 03:52:41.488  5723  5764 E TestRunner: ----- end exception -----
+12-25 03:52:41.492  5723  5764 I TestRunner: finished: g95_takeOut(com.arak.freeturn.E2ETest)
+12-25 03:52:41.688  5723  5764 I TestRunner: started: g_englishFirst(com.arak.freeturn.E2ETest)
+12-25 03:52:46.263  5723  5764 I TestRunner: finished: g_englishFirst(com.arak.freeturn.E2ETest)
+12-25 03:52:46.315  5723  5764 I TestRunner: started: h_landscape(com.arak.freeturn.E2ETest)
+12-25 03:52:58.300  5723  5764 I TestRunner: finished: h_landscape(com.arak.freeturn.E2ETest)
+12-25 03:52:58.523  5723  5764 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
+12-25 03:54:24.351  5723  5764 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
+12-25 03:54:24.669  5723  5764 I TestRunner: started: i_w_videoFromPhone(com.arak.freeturn.E2ETest)
+12-25 03:54:42.492  5723  5723 I FT_VID  : vlc: java.io.IOException: setDataSource failed.: status=0x80000000
+12-25 03:54:42.504  5723  5723 W FT_VID  : java.io.FileNotFoundException: java.io.FileNotFoundException: No item at content://media/external/video/media/99999999
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.database.DatabaseUtils.readExceptionWithFileNotFoundExceptionFromParcel(DatabaseUtils.java:151)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.content.ContentProviderProxy.openTypedAssetFile(ContentProviderNative.java:814)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.content.ContentResolver.openTypedAssetFileDescriptor(ContentResolver.java:2043)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.content.ContentResolver.openAssetFileDescriptor(ContentResolver.java:1858)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.content.ContentResolver.openFileDescriptor(ContentResolver.java:1689)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.content.ContentResolver.openFileDescriptor(ContentResolver.java:1635)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at com.arak.freeturn.Videos.media(Video.kt:34)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at com.arak.freeturn.Player.begin(Video.kt:159)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at com.arak.freeturn.Player.other(Video.kt:155)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at com.arak.freeturn.Player.open(Video.kt:133)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at com.arak.freeturn.Player.onSurfaceTextureAvailable(Video.kt:107)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.TextureView.getTextureLayer(TextureView.java:470)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.TextureView.draw(TextureView.java:419)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22756)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.draw(View.java:23620)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewGroup.drawChild(ViewGroup.java:4556)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewGroup.dispatchDraw(ViewGroup.java:4317)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22747)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.draw(View.java:23620)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewGroup.drawChild(ViewGroup.java:4556)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewGroup.dispatchDraw(ViewGroup.java:4317)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.draw(View.java:23892)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22756)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.draw(View.java:23620)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewGroup.drawChild(ViewGroup.java:4556)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewGroup.dispatchDraw(ViewGroup.java:4317)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22747)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.draw(View.java:23620)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewGroup.drawChild(ViewGroup.java:4556)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewGroup.dispatchDraw(ViewGroup.java:4317)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22747)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.draw(View.java:23620)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewGroup.drawChild(ViewGroup.java:4556)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewGroup.dispatchDraw(ViewGroup.java:4317)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.draw(View.java:23892)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at com.android.internal.policy.DecorView.draw(DecorView.java:809)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.View.updateDisplayListIfDirty(View.java:22756)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ThreadedRenderer.updateViewTreeDisplayList(ThreadedRenderer.java:694)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ThreadedRenderer.updateRootDisplayList(ThreadedRenderer.java:700)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ThreadedRenderer.draw(ThreadedRenderer.java:798)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewRootImpl.draw(ViewRootImpl.java:4939)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewRootImpl.performDraw(ViewRootImpl.java:4643)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:3822)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:2465)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:9305)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1339)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.Choreographer.doFrame(Choreographer.java:882)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.os.Looper.loop(Looper.java:294)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at java.lang.reflect.Method.invoke(Native Method)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-25 03:54:42.504  5723  5723 W FT_VID  : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-25 03:54:54.654  5723  5764 I TestRunner: finished: i_w_videoFromPhone(com.arak.freeturn.E2ETest)
+12-25 03:54:54.655  5723  5764 I TestRunner: started: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
+12-25 03:55:42.323  5723  5764 I TestRunner: finished: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
+12-25 03:55:42.325  5723  5764 I TestRunner: started: i_y_updateFaults(com.arak.freeturn.E2ETest)
+12-25 03:56:05.818  5723  5764 I TestRunner: finished: i_y_updateFaults(com.arak.freeturn.E2ETest)
+12-25 03:56:06.218  5723  5764 I TestRunner: started: i_z_everyKind(com.arak.freeturn.E2ETest)
+12-25 03:56:15.901  5723  5764 I TestRunner: finished: i_z_everyKind(com.arak.freeturn.E2ETest)
+12-25 03:56:16.156  5723  5764 I TestRunner: started: j_share(com.arak.freeturn.E2ETest)
+12-25 03:56:21.921  5723  5764 I TestRunner: finished: j_share(com.arak.freeturn.E2ETest)
+12-25 03:56:22.278  5723  5764 I TestRunner: started: k_openFromOtherApp(com.arak.freeturn.E2ETest)
+12-25 03:56:26.237  5723  5764 I TestRunner: finished: k_openFromOtherApp(com.arak.freeturn.E2ETest)
+12-25 03:56:26.487  5723  5764 I TestRunner: run finished: 28 tests, 1 failed, 0 ignored
