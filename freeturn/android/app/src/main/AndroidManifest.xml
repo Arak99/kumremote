@@ -11,6 +11,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- อัปเดตให้เอง: ให้ตารางเช็กรายวันยังอยู่หลังปิดเปิดเครื่อง -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application
         android:label="FreeTurn"
         android:icon="@mipmap/ic_launcher"
