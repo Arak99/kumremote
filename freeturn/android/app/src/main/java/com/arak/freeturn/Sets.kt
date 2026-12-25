@@ -9,32 +9,37 @@ import java.io.File
 
 /** ชุดรูปที่เคยเปิด เก็บสำเนาไว้ในแอป เปิดซ้ำได้พร้อมท่าเดิมของทุกรูป (รูปเดียวก็เป็นชุดที่มี 1 รูป) */
 class Sets(private val c: Context) {
-    class One(val dir: File, val n: Int, val at: Int, val locked: Boolean, val poses: List<String>, val key: String, val time: Long, val times: List<Long> = emptyList()) { val vids by lazy { (0 until n).count { File(dir, "$it.src").exists() } }; val thumb get() = File(dir, "thumb.jpg"); fun file(i: Int) = File(dir, "$i") }
+    class One(val dir: File, val n: Int, val at: Int, val locked: Boolean, val poses: List<String>, val key: String, val time: Long, val times: List<Long> = emptyList(), val ids: List<Int> = (0 until n).toList(), val lights: List<Int> = emptyList()) { val vids by lazy { ids.count { File(dir, "$it.src").exists() } }; val thumb get() = File(dir, "thumb.jpg"); fun file(i: Int) = File(dir, "${ids[i]}") }
     private val home = File(c.filesDir, "sets").apply { mkdirs() }
 
+    private fun ints(j: JSONObject, k: String) = j.optJSONArray(k)?.let { v -> (0 until v.length()).map { v.optInt(it) } }
     fun get(id: String): One? = try {
         val d = File(home, id); val j = JSONObject(File(d, "meta").readText()); val p = j.getJSONArray("pose")
-        One(d, p.length(), j.optInt("at"), j.optBoolean("lock"), (0 until p.length()).map { p.getString(it) }, j.optString("key"), j.optLong("t"), j.optJSONArray("vt")?.let { v -> (0 until v.length()).map { v.optLong(it) } } ?: emptyList())
+        One(d, p.length(), j.optInt("at"), j.optBoolean("lock"), (0 until p.length()).map { p.getString(it) }, j.optString("key"), j.optLong("t"), j.optJSONArray("vt")?.let { v -> (0 until v.length()).map { v.optLong(it) } } ?: emptyList(), ints(j, "ids") ?: (0 until p.length()).toList(), ints(j, "li") ?: emptyList())
             .takeIf { s -> s.n > 0 && (0 until s.n).all { s.file(it).exists() } }
     } catch (e: Exception) { null }
 
     fun all(): List<One> = (home.list() ?: emptyArray()).filter { !it.startsWith("tmp") }.mapNotNull { get(it) }.sortedByDescending { it.time }
 
-    fun save(id: String, poses: List<String>, at: Int, locked: Boolean, key: String, time: Long, times: List<Long> = emptyList()) {
+    fun save(id: String, poses: List<String>, at: Int, locked: Boolean, key: String, time: Long, times: List<Long> = emptyList(), lights: List<Int> = emptyList(), ids: List<Int> = poses.indices.toList()) {
         val d = File(home, id); if (!d.isDirectory) return
         try {
             val t = File(d, "meta.new")
-            t.writeText(JSONObject().put("t", time).put("key", key).put("at", at).put("lock", locked).put("pose", JSONArray(poses)).put("vt", JSONArray(times)).toString()); t.renameTo(File(d, "meta"))
+            t.writeText(JSONObject().put("t", time).put("key", key).put("at", at).put("lock", locked).put("pose", JSONArray(poses)).put("vt", JSONArray(times)).put("li", JSONArray(lights)).put("ids", JSONArray(ids)).toString()); t.renameTo(File(d, "meta"))
         } catch (e: Exception) {}
     }
 
     /** วิดีโอของหน้าที่ i (null = เป็นรูป) */
-    fun clip(o: One, i: Int): Clip? { val f = File(o.dir, "$i.src"); if (!f.exists()) return null
-        return try { val j = JSONObject(f.readText()); Clip(if (j.has("u")) Uri.parse(j.getString("u")) else Uri.fromFile(File(o.dir, "$i.vid")), j.optLong("d"), j.getInt("w"), j.getInt("h"), j.optDouble("f", 33.3).toFloat()).apply { at = o.times.getOrElse(i) { 0L }; framed = j.optBoolean("ok", true) } } catch (e: Exception) { null } }
+    fun clip(o: One, i: Int): Clip? { val f = File(o.dir, "${o.ids[i]}.src"); if (!f.exists()) return null
+        return try { val j = JSONObject(f.readText()); Clip(if (j.has("u")) Uri.parse(j.getString("u")) else Uri.fromFile(File(o.dir, "${o.ids[i]}.vid")), j.optLong("d"), j.getInt("w"), j.getInt("h"), j.optDouble("f", 33.3).toFloat()).apply { at = o.times.getOrElse(i) { 0L }; framed = j.optBoolean("ok", true) } } catch (e: Exception) { null } }
     /** ภาพแรกของวิดีโอที่ต้องเล่นก่อนถึงจะเห็น เก็บไว้เป็นรูปปก */
-    fun poster(dir: File, i: Int, b: Bitmap) { try {
+    fun poster(dir: File, i: Int, b: Bitmap, cover: Boolean) { try {
         val f = File(dir, "$i.src"); val j = JSONObject(f.readText()); val t = File(dir, "$i.new"); t.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }; t.renameTo(File(dir, "$i")); f.writeText(j.put("ok", true).toString())
-        if (i == 0) thumb(dir, b) } catch (e: Exception) {} }
+        if (cover) thumb(dir, b) } catch (e: Exception) {} }
+    /** ไฟล์แรกของชุดเปลี่ยนไป รูปปกต้องเปลี่ยนตาม */
+    fun cover(id: String) { try { val o = get(id) ?: return; thumb(o.dir, Photos.decode(o.file(0), 360)) } catch (e: Throwable) {} }
+    /** ไฟล์ที่นำออกจากชุดไปแล้ว ลบสำเนาในแอปทิ้ง (ต้นฉบับในมือถืออยู่ครบ) */
+    fun sweep(id: String) { val o = get(id) ?: return; o.dir.listFiles()?.forEach { f -> val k = f.name.substringBefore('.').toIntOrNull(); if (k != null && k !in o.ids) f.delete() } }
     private fun thumb(d: File, b: Bitmap) { val k = 360f / maxOf(b.width, b.height); val t = if (k < 1f) Bitmap.createScaledBitmap(b, maxOf(1, (b.width * k).toInt()), maxOf(1, (b.height * k).toInt()), true) else b
         File(d, "thumb.jpg").outputStream().use { t.compress(Bitmap.CompressFormat.JPEG, 85, it) } }
     /** วิดีโอในคลังของมือถือไม่ต้องคัดลอก (ไฟล์ใหญ่) จำแค่ว่าอยู่ที่ไหน · ที่แอปอื่นแชร์มาให้ชั่วคราวต้องคัดลอก */
@@ -79,7 +84,7 @@ class Sets(private val c: Context) {
         if (n == 0 || !d.renameTo(File(home, id))) { d.deleteRecursively(); return null to bad }
         val key = good.joinToString("|"); val same = all().filter { it.key == key }; val poses = same.firstOrNull { it.n == n }?.poses ?: List(n) { "" }   // เปิดรูปเดิมซ้ำ มุมที่จัดไว้ยังอยู่
         same.forEach { it.dir.deleteRecursively() }
-        save(id, poses, 0, false, key, now, same.firstOrNull { it.n == n }?.times ?: emptyList()); trim(id)
+        val old = same.firstOrNull { it.n == n }; save(id, poses, 0, false, key, now, old?.times ?: emptyList(), old?.lights ?: emptyList()); trim(id)
         return get(id) to bad
     }
 

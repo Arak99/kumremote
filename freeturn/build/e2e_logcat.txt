@@ -1,28 +1,7 @@
 --------- beginning of system
-12-24 16:34:19.936   519  2235 W ActivityManager: Slow operation: 116ms so far, now at attachApplicationLocked: immediately before bindApplication
-12-24 16:34:19.936   519  2235 W ActivityManager: Slow operation: 117ms so far, now at attachApplicationLocked: immediately after bindApplication
-12-24 16:34:19.994   519  2235 W ActivityManager: Slow operation: 175ms so far, now at attachApplicationLocked: after updateLruProcessLocked
-12-24 16:34:27.148   519   532 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 16:34:33.349   519   532 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-24 16:34:41.755   519   549 W ActivityManager: Slow operation: 90ms so far, now at startProcess: returned from zygote!
-12-24 16:34:41.755   519   549 W ActivityManager: Slow operation: 90ms so far, now at startProcess: done updating battery stats
-12-24 16:34:41.755   519   549 W ActivityManager: Slow operation: 90ms so far, now at startProcess: building log message
-12-24 16:34:41.755   519   549 W ActivityManager: Slow operation: 90ms so far, now at startProcess: starting to update pids map
-12-24 16:34:41.755   519   549 W ActivityManager: Slow operation: 91ms so far, now at startProcess: done updating pids map
-12-24 16:34:43.013   519   519 W ActivityManager: Slow operation: 59ms so far, now at startProcess: done starting proc!
-12-24 16:34:43.021   519   549 W ActivityManager: Slow operation: 52ms so far, now at startProcess: returned from zygote!
-12-24 16:34:43.121   519   549 W ActivityManager: Slow operation: 151ms so far, now at startProcess: done updating battery stats
-12-24 16:34:43.121   519   549 W ActivityManager: Slow operation: 151ms so far, now at startProcess: building log message
-12-24 16:34:43.121   519   549 W ActivityManager: Slow operation: 151ms so far, now at startProcess: starting to update pids map
-12-24 16:34:43.126   519   549 W ActivityManager: Slow operation: 157ms so far, now at startProcess: done updating pids map
-12-24 16:34:43.366   519   590 W ActivityManager: Slow operation: 93ms so far, now at attachApplicationLocked: immediately before bindApplication
-12-24 16:34:43.374   519   590 W ActivityManager: Slow operation: 101ms so far, now at attachApplicationLocked: immediately after bindApplication
-12-24 16:34:43.388   519   590 W ActivityManager: Slow operation: 114ms so far, now at attachApplicationLocked: after updateLruProcessLocked
-12-24 16:34:43.398   519   541 W ActivityManager: setHasOverlayUi called on unknown pid: 8147
-12-24 16:34:50.697   519   541 W ActivityManager: setHasOverlayUi called on unknown pid: 8332
-12-24 16:34:50.841   519   549 W ActivityManager: Slow operation: 129ms so far, now at startProcess: done updating battery stats
-12-24 16:34:50.841   519   549 W ActivityManager: Slow operation: 129ms so far, now at startProcess: building log message
-12-24 16:34:50.841   519   549 W ActivityManager: Slow operation: 130ms so far, now at startProcess: starting to update pids map
-12-24 16:34:50.841   519   549 W ActivityManager: Slow operation: 130ms so far, now at startProcess: done updating pids map
-12-24 16:35:04.594   519  2347 E ActivityManager: Unable to freeze binder for 8651: -11
-12-24 16:35:04.659   519   541 W ActivityManager: setHasOverlayUi called on unknown pid: 8651
+12-24 17:32:42.932   526  1801 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 17:32:49.222   526   596 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-24 17:33:00.351   526   546 W ActivityManager: setHasOverlayUi called on unknown pid: 8994
+12-24 17:33:08.300   526   546 W ActivityManager: setHasOverlayUi called on unknown pid: 9155
+12-24 17:33:22.951   526   888 E ActivityManager: Unable to freeze binder for 9472: -11
+12-24 17:33:23.030   526   546 W ActivityManager: setHasOverlayUi called on unknown pid: 9472

@@ -185,12 +185,16 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     /** ลากเร็วๆ: ไปทีละจุด จำเฉพาะจุดล่าสุดที่อยากไป */
     fun seek(t0: Long) { val t = t0.coerceIn(0, max(0L, dur - 1)); if (!prepared) { clip.at = t; return }
         if (ended && vlc != null) { clip.at = t; want = false; prepared = false; ended = false; goal = -1; try { begin() } catch (e: Throwable) { lost() }; return }
-        ended = false; goal = t
+        ended = false; goal = t; moved = SystemClock.uptimeMillis(); mark = frames
         os?.let { if (seeking) next = t else { seeking = true; try { it.seekTo(t, MediaPlayer.SEEK_CLOSEST) } catch (e: Exception) { seeking = false } } }
-        vlc?.let { it.setTime(t); ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700)
+        vlc?.let { val wait = 90 - (moved - sent); if (wait > 0) { next = t; ui.removeCallbacks(late); ui.postDelayed(late, wait); return@let }; sent = moved; next = -1; it.setTime(t); ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700)
             // หยุดอยู่แล้วภาพยังไม่เปลี่ยนตาม: เดินไปหนึ่งเฟรมแบบไม่มีเสียงแล้วหยุด
             if (!playing) { val f = frames; ui.postDelayed({ if (!dead && vlc === it && !playing && prepared && !ended && frames == f) { stopNext = true; it.setVolume(0); it.play() } }, 350) } }
         changed() }
+    private var sent = 0L; private var moved = 0L; private var mark = 0
+    private val late = Runnable { if (!dead && next >= 0) { val n = next; next = -1; seek(n) } }   // ลากเร็ว: ตัวสำรองรับได้ทีละจุด
+    /** ภาพของจุดที่เลื่อนไปขึ้นจอแล้ว */
+    val settled get() = prepared && !seeking && next < 0 && SystemClock.uptimeMillis() - moved > (if (os != null) 60 else 260) && (os != null || frames != mark || SystemClock.uptimeMillis() - moved > 1500)
     private val clearGoal = Runnable { goal = -1; changed() }
     /** ทีละเฟรม (หยุดอยู่) */
     fun step(d: Int) { if (broken) { failed(); return }; pause(); val base = if (next >= 0) next else pos; seek((base + d * clip.frame).roundToLong()) }

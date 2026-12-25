@@ -1,3 +1,11 @@
+v1.9 (25/12/2026)
+- ลากวิดีโอแล้วภาพเดินตามนิ้ว ไม่กระโดดข้าม และมีแถบขีดสำหรับเลื่อนทีละเฟรม
+- ปรับความสว่างของรูปและวิดีโอได้ อยู่ในปุ่มหยดน้ำ แต่ละไฟล์จำค่าของตัวเอง
+- ปุ่มนำออก เอาไฟล์ออกจากจอหรือจากชุด กดพลาดเอากลับมาได้ ไฟล์จริงไม่ถูกลบ
+- The picture follows your finger when you drag a video, and a ruler moves it frame by frame
+- Brightness for photos and videos, under the drop button. Each file keeps its own
+- Take out removes a file from the screen or the set. You can bring it back, and the real file is not deleted
+
 v1.8 (24/12/2026)
 - เปิดวิดีโอแล้วหมุน ซูม กลับด้านได้เหมือนรูป รวมชนิดเก่าอย่าง AVI WMV FLV
 - เล่น หยุด เล่นวน ถอยหรือไป 5 วินาที ตอนหยุดเลื่อนทีละเฟรม ปรับความเร็ว 0.25 ถึง 2 เท่า

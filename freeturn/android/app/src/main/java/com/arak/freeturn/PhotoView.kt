@@ -10,9 +10,10 @@ import android.view.animation.DecelerateInterpolator
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.min
 
 /** รูปหนึ่งใบในชุด: จำมุม ซูม ตำแหน่ง และกลับด้านของตัวเอง */
-class Page(val file: File, private var saved: String, val clip: Clip? = null) {
+class Page(val file: File, private var saved: String, val clip: Clip? = null, var light: Int = 0) {
     val pose = Pose()
     var bmp: Bitmap? = null; private set
     var bad = false
@@ -42,6 +43,7 @@ class PhotoView(c: Context) : View(c) {
     var onMove: () -> Unit = {}
     var onTap: () -> Unit = {}
     val page get() = cur
+    fun setLight(v: Int) { cur?.light = v.coerceIn(-100, 100); changed() }
     private fun moved() { invalidate(); onMove() }
     var onPage: () -> Unit = {}
     var onLockedTouch: () -> Unit = {}
@@ -65,6 +67,7 @@ class PhotoView(c: Context) : View(c) {
 
     private val m = Matrix()
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+    private val glow = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SCREEN) }
     private val slop = ViewConfiguration.get(c).scaledTouchSlop
     private val den = resources.displayMetrics.density
     private var anim: ValueAnimator? = null
@@ -78,7 +81,7 @@ class PhotoView(c: Context) : View(c) {
     private var moved = false; private var many = false; private var sliding = false; private var told = false
 
     fun setPages(l: List<Page>, i: Int) {
-        stop(); val gone = pages; if (gone.isNotEmpty()) try { sharpen.execute { gone.forEach { it.sharp?.close(); it.sharp = null } } } catch (e: Exception) {}
+        stop(); val gone = pages; if (gone.isNotEmpty()) try { sharpen.execute { gone.forEach { it.sharp?.close(); it.sharp = null; it.tried = false } } } catch (e: Exception) {}
         pages = l; at = i.coerceIn(0, maxOf(0, l.size - 1)); slide = 0f; id1 = -1; id2 = -1
         l.forEach { it.size(width.toFloat(), height.toFloat()) }
         changed()
@@ -127,8 +130,13 @@ class PhotoView(c: Context) : View(c) {
         val b = p.bmp ?: return; val o = p.pose
         if (!o.ready) return
         cv.save(); cv.translate(dx, 0f); cv.clipRect(0f, 0f, width.toFloat(), height.toFloat())
-        m.set(full(p)); cv.drawBitmap(b, m, paint)
-        if (o.scale >= 1.02f) p.tile?.let { t -> val q = Matrix(t.m); q.postConcat(m); cv.drawBitmap(t.bmp, q, paint) }
+        m.set(full(p)); val t = if (o.scale >= 1.02f) p.tile else null; val q = Matrix(); if (t != null) { q.set(t.m); q.postConcat(m) }
+        paint.colorFilter = if (p.light < 0) Light.dim(p.light) else null
+        cv.drawBitmap(b, m, paint); if (t != null) cv.drawBitmap(t.bmp, q, paint)
+        // สว่างขึ้น: ซ้อนภาพตัวเองแบบเพิ่มแสง ส่วนมืดขึ้นเยอะ ส่วนที่ขาวอยู่แล้วไม่ล้น
+        for (a in Light.passes(p.light)) { glow.alpha = (a * 255).toInt()
+            if (t == null) cv.drawBitmap(b, m, glow) else { val r = Path().apply { addRect(0f, 0f, t.bmp.width.toFloat(), t.bmp.height.toFloat(), Path.Direction.CW); transform(q) }
+                cv.save(); cv.clipOutPath(r); cv.drawBitmap(b, m, glow); cv.restore(); cv.drawBitmap(t.bmp, q, glow) } }
         cv.restore()
     }
     override fun onDraw(cv: Canvas) {
@@ -144,7 +152,7 @@ class PhotoView(c: Context) : View(c) {
             val q = if (b == null) null else pose.toImage(r.left + r.width() * (i + .5f) / n, r.top + r.height() * (j + .5f) / n)
             if (q == null || q.first >= b!!.width || q.second >= b.height) { sum += out; continue }
             val k = cur?.clip?.peek; val c = if (k == null) b.getPixel(q.first, q.second) else k.getPixel(q.first * k.width / b.width, q.second * k.height / b.height); val a = Color.alpha(c) / 255f
-            sum += (Color.red(c) * .299f + Color.green(c) * .587f + Color.blue(c) * .114f) * a + out * (1 - a)
+            sum += Light.on(Color.red(c) * .299f + Color.green(c) * .587f + Color.blue(c) * .114f, cur?.light ?: 0) * a + out * (1 - a)
         }
         return sum / (n * n)
     }
@@ -207,4 +215,19 @@ class PhotoView(c: Context) : View(c) {
         else if (bitmap != null) { pose.pan(nx - x1, ny - y1); changed() }
         x1 = nx; y1 = ny
     }
+}
+
+/** ความสว่างของภาพ -100 ถึง 100 (0 = ตามต้นฉบับ) เปลี่ยนแค่ตอนดู ไม่แตะไฟล์ */
+object Light {
+    fun passes(v: Int): List<Float> = if (v <= 0) emptyList() else listOfNotNull(min(1f, v / 50f), if (v > 50) (v - 50) / 50f else null)
+    private fun gain(v: Int) = 1f + v * .008f
+    fun dim(v: Int) = ColorMatrixColorFilter(ColorMatrix().apply { val k = gain(v); setScale(k, k, k, 1f) })
+    /** ค่าความสว่างหลังปรับ ใช้เลือกสีไอคอน */
+    fun on(l: Float, v: Int): Float { if (v < 0) return l * gain(v); var x = l / 255f; for (a in passes(v)) x += a * x * (1 - x); return x * 255f }
+    /** ใช้กับภาพวิดีโอทั้งแผ่น */
+    fun effect(v: Int): RenderEffect? { if (v == 0) return null
+        if (v < 0) return RenderEffect.createColorFilterEffect(dim(v))
+        fun part(a: Float) = RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(ColorMatrix().apply { setScale(a, a, a, 1f) }))
+        var e = part(1f); for (a in passes(v)) { val b = e; e = RenderEffect.createBlendModeEffect(b, RenderEffect.createChainEffect(part(a), b), BlendMode.SCREEN) }
+        return e }
 }

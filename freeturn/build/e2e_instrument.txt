@@ -2,10 +2,68 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-.........................
+................
+Error in g93_scrub(com.arak.freeturn.E2ETest):
+java.lang.AssertionError: clip.mp4
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.freeturn.E2ETest.g93_scrub(E2ETest.kt:326)
+.
+Error in g95_takeOut(com.arak.freeturn.E2ETest):
+java.lang.AssertionError: Take out expected:<1> but was:<2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:100)
+	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:101)
+	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:101)
+	at com.arak.freeturn.E2ETest.check$lambda$22(E2ETest.kt:102)
+	at com.arak.freeturn.E2ETest.$r8$lambda$y2zFsXSX0QDaD9VwwBMLbfhhgo8(Unknown Source:0)
+	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda37.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
+	at android.os.Handler.handleCallback(Handler.java:958)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:205)
+	at android.os.Looper.loop(Looper.java:294)
+	at android.app.ActivityThread.main(ActivityThread.java:8177)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+.........
 
-Time: 700.202
+Time: 891.102
+There were 2 failures:
+1) g93_scrub(com.arak.freeturn.E2ETest)
+java.lang.AssertionError: clip.mp4
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.freeturn.E2ETest.g93_scrub(E2ETest.kt:326)
+2) g95_takeOut(com.arak.freeturn.E2ETest)
+java.lang.AssertionError: Take out expected:<1> but was:<2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:100)
+	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:101)
+	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:101)
+	at com.arak.freeturn.E2ETest.check$lambda$22(E2ETest.kt:102)
+	at com.arak.freeturn.E2ETest.$r8$lambda$y2zFsXSX0QDaD9VwwBMLbfhhgo8(Unknown Source:0)
+	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda37.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
+	at android.os.Handler.handleCallback(Handler.java:958)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:205)
+	at android.os.Looper.loop(Looper.java:294)
+	at android.app.ActivityThread.main(ActivityThread.java:8177)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
 
-OK (25 tests)
+FAILURES!!!
+Tests run: 28,  Failures: 2
 
 
