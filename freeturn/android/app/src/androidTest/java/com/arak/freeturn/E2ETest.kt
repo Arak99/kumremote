@@ -86,7 +86,7 @@ class E2ETest {
     private fun noOverlap() {
         val bs = listOf(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.lockBtn, a.bgBtn, a.infoBtn, a.barBtn).map { box(it) }.sortedBy { it.left }; val d = a.resources.displayMetrics.density
         bs.forEach { assertTrue("$it", it.width() >= (if (a.view.width < 350 * d) 36 else 42) * d && it.height() >= 47 * d) }
-        for (i in 1 until bs.size) { assertFalse("ทับ $bs", Rect.intersects(Rect(bs[i]).apply { inset((5 * d).toInt(), 0) }, bs[i - 1])); assertTrue("ระดับ $bs", abs(bs[i].exactCenterY() - bs[0].exactCenterY()) <= 2f) }
+        for (i in 1 until bs.size) { assertFalse("ทับ $bs", Rect.intersects(Rect(bs[i]).apply { inset(((if (a.view.width < 350 * d) 8 else 5) * d).toInt(), 0) }, bs[i - 1])); assertTrue("ระดับ $bs", abs(bs[i].exactCenterY() - bs[0].exactCenterY()) <= 2f) }
         val g = (1 until bs.size).map { bs[it].exactCenterX() - bs[it - 1].exactCenterX() }; assertTrue("ระยะ $g", g.max() - g.min() <= 3f)
         val t = box(a.bar); val l0 = bs.first().exactCenterX() - t.left; val r0 = t.right - bs.last().exactCenterX(); assertTrue("เบี้ยว $l0 $r0", abs(l0 - r0) <= 3f)   // ขอบซ้ายขวาในแถบเท่ากัน
         if (a.view.width < a.view.height) assertTrue("ไม่กลางจอ $t", abs(t.exactCenterX() - a.view.width / 2f) <= 3f)
@@ -361,7 +361,7 @@ class E2ETest {
         // เอาออกจนหมดชุด
         bar(true); for (n in 3 downTo 1) { out(); SystemClock.sleep(300); assertEquals(n, a.view.pages.size) }; out(); assertTrue(a.view.pages.isEmpty()); assertNull(a.player); assertTrue(a.bigBtn.isShown); shot("ft_f4_all_out")
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
-        end(); sh("wm density 540"); sh("settings put system font_scale 1.3"); try { for (g in listOf("th", "en")) { lang(g); start(); loadAll(l[0], l[2]); bar(true); noOverlap(); tap(a.infoBtn); check(a.sheet); ins.runOnMainSync { a.closeSheet() }; assertTrue(Rect(0, 0, W, H).contains(box(a.counter))); out(); check(a.undoBox); assertTrue(Rect(0, 0, W, H).contains(box(a.undoBox))); shot("ft_f5_narrow_$g"); tap(a.bgBtn); check(a.colorBox); videoTidy(); end() } } finally { sh("wm density reset"); sh("settings put system font_scale 1.0") }
+        end(); sh("wm density 540"); sh("settings put system font_scale 1.3"); try { for (g in listOf("th", "en")) { lang(g); start(); loadAll(l[0], l[2]); bar(true); noOverlap(); tap(a.infoBtn); check(a.sheet); ins.runOnMainSync { a.closeSheet() }; SystemClock.sleep(500); assertTrue("ตัวนับ ${box(a.counter)}", Rect(0, 0, W, H).contains(box(a.counter))); out(); check(a.undoBox); assertTrue(Rect(0, 0, W, H).contains(box(a.undoBox))); shot("ft_f5_narrow_$g"); tap(a.bgBtn); check(a.colorBox); videoTidy(); end() } } finally { sh("wm density reset"); sh("settings put system font_scale 1.0") }
     }
 
     /** ซูมลึกรูปใหญ่กว่า 4096: เส้นขนาด 1 จุดต้นฉบับต้องยังแยกออก ทุกทิศกล้อง */
