@@ -21,14 +21,18 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     val grid = GridView(a)
     /** หน้ารวมอัลบั้ม: รูปปก ชื่อ จำนวน */
     val albumGrid = ListView(a)
-    class Album(val id: Long, val name: String, var n: Int, val covers: ArrayList<Long>) { var v = 0 }
+    class Album(val id: Long, val name: String, var n: Int, val covers: ArrayList<Long>) { var v = 0; val coversP = ArrayList<Long>(); val coversV = ArrayList<Long>() }
     private val sp = a.getSharedPreferences("freeturn", Activity.MODE_PRIVATE)
     var ink = -1; var soft = -1
     var onChange: () -> Unit = {}
     var onFull: () -> Unit = {}
     var countName: (Int, Int) -> String = { p, _ -> "$p" }; var videoName = ""; var tickName: (Int, Int) -> String = { _, _ -> "" }; var photoName: (Int, Boolean) -> String = { _, _ -> "" }
-    private var all = listOf<Photo>(); private var shown = listOf<Photo>(); private var recent = listOf<Sets.One>()
-    private var list = listOf<Album>()
+    private var all = listOf<Photo>(); private var shown = listOf<Photo>(); private var recent = listOf<Sets.One>(); private var recAll = listOf<Sets.One>()
+    /** ตัวกรอง: 0 ทุกชนิด · 1 เฉพาะรูป · 2 เฉพาะวิดีโอ */
+    var kind = 0; private set
+    fun only(k: Int) { if (k == kind) return; kind = k; refresh(true); onChange() }
+    fun count(al: Album) = when (kind) { 1 -> countName(al.n, 0); 2 -> if (al.v > 0) countName(0, al.v) else videoName + " 0"; else -> countName(al.n, al.v) }
+    private var list = listOf<Album>(); private val seen get() = when (kind) { 1 -> list.filter { it.n > 0 }; 2 -> list.filter { it.v > 0 }; else -> list }; private var albums = listOf<Album>()
     /** 0 ทุกรูป · 1 เปิดล่าสุด · 2 อัลบั้ม (inside = เข้าไปในอัลบั้มไหน) */
     var tab = sp.getInt("tab", 0).coerceIn(0, 2); private set
     private var inside = sp.getLong("album", NONE)
@@ -36,7 +40,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     val inAlbums get() = tab == 2 && album == null
     val picked = ArrayList<Long>()
     val inRecent get() = tab == 1
-    val size get() = if (inRecent) recent.size else if (inAlbums) list.size else shown.size
+    val size get() = if (inRecent) recent.size else if (inAlbums) albums.size else shown.size
     private val cells get() = if (inRecent) recent.size else shown.size
     var loaded = false; private set
     private val ui = Handler(Looper.getMainLooper())
@@ -135,11 +139,11 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
                 while (c.moveToNext()) { val b = c.getLong(1); l += Photo(c.getLong(0), b, c.getLong(3), v, if (v) c.getLong(4) else 0, if (v) c.getString(5) ?: "" else ""); if (b !in name) name[b] = c.getString(2) ?: "-" }
             }
             l.sortWith(compareByDescending<Photo> { it.date }.thenByDescending { it.id })
-            for (p in l) n.getOrPut(p.album) { Album(p.album, name[p.album] ?: "-", 0, ArrayList()) }.let { if (p.video) it.v++ else it.n++; if (it.covers.size < 8) it.covers += p.id }
+            for (p in l) n.getOrPut(p.album) { Album(p.album, name[p.album] ?: "-", 0, ArrayList()) }.let { if (p.video) it.v++ else it.n++; if (it.covers.size < 8) it.covers += p.id; val q = if (p.video) it.coversV else it.coversP; if (q.size < 8) q += p.id }
         } catch (e: Exception) { ok = false }
         val rec = sets.all()
         ui.post {
-            val sameR = rec.map { it.dir.name } == recent.map { it.dir.name }; recent = rec
+            val sameR = rec.map { it.dir.name } == recAll.map { it.dir.name }; recAll = rec
             val same = !ok || loaded && l.size == all.size && l.indices.all { l[it].id == all[it].id }
             if (!same) { all = l; vids = l.filter { it.video }.mapTo(HashSet()) { it.id }; list = n.values.toList(); val ids = l.mapTo(HashSet()) { it.id }; picked.retainAll(ids) }
             val first = !loaded; loaded = true
@@ -152,10 +156,11 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     private fun refresh(top: Boolean) {
         val pos = grid.firstVisiblePosition; val key = if (inRecent) null else shown.getOrNull(pos)?.id; val off = grid.getChildAt(0)?.top ?: 0
         val was = pos > 0 || off < 0
-        shown = album?.let { al -> all.filter { it.album == al.id } } ?: all
+        val al = album; shown = if (al == null && kind == 0) all else all.filter { (al == null || it.album == al.id) && (kind == 0 || it.video == (kind == 2)) }
+        recent = when (kind) { 1 -> recAll.filter { it.n > it.vids }; 2 -> recAll.filter { it.vids > 0 }; else -> recAll }; albums = seen
         grid.visibility = if (inAlbums) View.GONE else View.VISIBLE; albumGrid.visibility = if (inAlbums) View.VISIBLE else View.GONE
         adapter.notifyDataSetChanged(); albumAdapter.notifyDataSetChanged()
-        if (top) grid.setSelection(0)
+        if (top) { grid.setSelection(0); albumGrid.setSelection(0) }
         else if (was && key != null) { val i = shown.indexOfFirst { it.id == key }; if (i >= 0) grid.setSelectionFromTop(i, off) }
     }
     private fun GridView.setSelectionFromTop(i: Int, off: Int) { setSelection(i); post { val c = getChildAt(0); if (c != null) scrollListBy(c.top - off) } }
@@ -180,7 +185,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         override fun onMeasure(w: Int, h: Int) { coverH = ((MeasureSpec.getSize(w) / cols - (12 * den).toInt()) * .86f).toInt(); super.onMeasure(w, h) } }   // ทุกปกสูงเท่ากันพอดี
     private var cols = 3; private var coverH = 0
     private val albumAdapter: BaseAdapter = object : BaseAdapter() {
-        override fun getCount() = (list.size + cols - 1) / cols
+        override fun getCount() = (albums.size + cols - 1) / cols
         override fun getItem(i: Int) = i
         override fun getItemId(i: Int) = i.toLong()
         override fun areAllItemsEnabled() = false
@@ -188,18 +193,18 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         override fun getView(i: Int, old: View?, p: ViewGroup): View {
             val row = (old as? AlbumRow)?.takeIf { it.childCount == cols } ?: AlbumRow().apply { val g = (6 * den).toInt()
                 for (k in 0 until cols) addView(AlbumCell(), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = g; rightMargin = g }) }
-            for (k in 0 until cols) { val v = row.getChildAt(k) as AlbumCell; val al = list.getOrNull(i * cols + k); v.visibility = if (al == null) View.INVISIBLE else View.VISIBLE; if (al != null) fill(v, al) else v.tag = null }
+            for (k in 0 until cols) { val v = row.getChildAt(k) as AlbumCell; val al = albums.getOrNull(i * cols + k); v.visibility = if (al == null) View.INVISIBLE else View.VISIBLE; if (al != null) fill(v, al) else v.tag = null }
             return row
         }
     }
     private fun fill(v: AlbumCell, al: Album) {
-        val key: Any = al.covers[0]
+        val covers = when (kind) { 1 -> al.coversP; 2 -> al.coversV; else -> al.covers }; val key: Any = covers[0]
         v.tag = key; v.img.background = android.graphics.drawable.GradientDrawable().apply { setColor(blank); cornerRadius = 12 * den }
-        v.name.text = al.name; v.name.setTextColor(ink); v.num.text = countName(al.n, al.v); v.num.setTextColor(soft); v.contentDescription = "${al.name} ${countName(al.n, al.v)}"
+        v.name.text = al.name; v.name.setTextColor(ink); v.num.text = count(al); v.num.setTextColor(soft); v.contentDescription = "${al.name} ${count(al)}"
         v.setOnClickListener { go(2, al.id) }
         val hit = cache.get(key); v.miss(false); v.img.setImageBitmap(hit)
         if (hit == null) try { pool.execute { if (v.tag != key) return@execute
-            var b: Bitmap? = null; for (id in al.covers) { b = thumb(id); if (b != null) break }     // รูปล่าสุดเปิดไม่ได้ ใช้รูปถัดไปเป็นปก
+            var b: Bitmap? = null; for (id in covers) { b = thumb(id); if (b != null) break }     // รูปล่าสุดเปิดไม่ได้ ใช้รูปถัดไปเป็นปก
             if (b != null) cache.put(key, b)
             ui.post { if (v.tag == key) { if (b != null) v.img.setImageBitmap(b) else v.miss(true) } } } } catch (e: RejectedExecutionException) {}
     }

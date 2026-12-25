@@ -42,6 +42,7 @@ class PhotoView(c: Context) : View(c) {
     /** รูปขยับหรือกำลังปัด: ภาพวิดีโอที่ซ้อนอยู่ขยับตาม */
     var onMove: () -> Unit = {}
     var onTap: () -> Unit = {}
+    var onDown: () -> Unit = {}
     val page get() = cur
     fun setLight(v: Int) { cur?.light = v.coerceIn(-100, 100); changed() }
     private fun moved() { invalidate(); onMove() }
@@ -171,7 +172,7 @@ class PhotoView(c: Context) : View(c) {
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                stop(); rebase(e, -1); downX = e.x; downY = e.y; moved = false; many = false; sliding = false; told = false
+                onDown(); stop(); rebase(e, -1); downX = e.x; downY = e.y; moved = false; many = false; sliding = false; told = false
                 vel?.recycle(); vel = VelocityTracker.obtain()
             }
             MotionEvent.ACTION_POINTER_DOWN -> { many = true; if (sliding) { sliding = false; back() }; rebase(e, -1) }

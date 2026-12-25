@@ -114,10 +114,21 @@ object Updater {
 
 /** อัปเดตเสร็จ: เปิดแอปกลับมาให้เอง ถ้า Android รุ่นนั้นยอม */
 class Replaced : BroadcastReceiver() {
+    companion object { const val ID = 7 }
+    /** Android รุ่นใหม่ไม่ให้แอปเด้งขึ้นมาเอง จึงแจ้งเตือนให้แตะเปิด (เฉพาะคนที่อนุญาตไว้) */
+    private fun notice(c: Context) { try {
+        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        val l = c.getSharedPreferences("freeturn", Context.MODE_PRIVATE).getString("lang", ""); val th = if (l == "") c.resources.configuration.locales[0].language == "th" else l == "th"
+        val m = c.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        m.createNotificationChannel(android.app.NotificationChannel("update", if (th) "อัปเดตแอป" else "App updates", android.app.NotificationManager.IMPORTANCE_HIGH))
+        val go = PendingIntent.getActivity(c, 7, Intent(c, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        m.notify(ID, android.app.Notification.Builder(c, "update").setSmallIcon(R.drawable.ic_reset).setContentTitle("FreeTurn").setContentText(if (th) "อัปเดตแล้ว แตะเพื่อเปิด" else "Updated. Tap to open").setContentIntent(go).setAutoCancel(true).setColor(Gallery.MAIN).build())
+    } catch (e: Exception) { android.util.Log.w("FT_UPD", "notice", e) } }
     override fun onReceive(c: Context, i: Intent) {
         if (i.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         val p = c.getSharedPreferences("freeturn", Context.MODE_PRIVATE); val t = p.getLong("updAt", 0); p.edit().remove("updAt").apply()
         if (System.currentTimeMillis() - t > 120_000L) return
+        notice(c)
         try { c.startActivity(Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
     }
 }
