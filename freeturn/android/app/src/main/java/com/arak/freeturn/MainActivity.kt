@@ -34,7 +34,7 @@ class MainActivity : Activity() {
     lateinit var bar: FrameLayout; lateinit var barBtn: Fab
     lateinit var openBtn: ImageView; lateinit var fitBtn: ImageView; lateinit var flipBtn: ImageView; lateinit var lockBtn: ImageView; lateinit var infoBtn: ImageView; lateinit var bgBtn: ImageView; private lateinit var infoBox: FrameLayout
     lateinit var colorBox: LinearLayout; lateinit var swatches: List<Swatch>; lateinit var picker: Picker; lateinit var lightRow: LinearLayout; lateinit var sunBtn: ImageView; lateinit var lightBar: SeekBar; lateinit var lightText: TextView
-    lateinit var wheel: Wheel; lateinit var strip: ImageView; var scrub: Scrub? = null; lateinit var outBtn: LinearLayout; private lateinit var outText: TextView; private lateinit var outIcon: ImageView; private lateinit var outLine: View
+    lateinit var wheel: Wheel; lateinit var strip: ImageView; var scrub: Scrub? = null; lateinit var outRow: Row
     lateinit var undoBox: LinearLayout; private lateinit var undoText: TextView; lateinit var undoBtn: TextView
     lateinit var tabs: List<TextView>; private lateinit var tabBox: LinearLayout; lateinit var backBtn: ImageView
     lateinit var tip: TextView; lateinit var names: FrameLayout
@@ -376,12 +376,10 @@ class MainActivity : Activity() {
     private val hideCount = Runnable { counter.visibility = View.GONE }
     /** ตัวนับ ‹ 1 / 3 › โผล่ตอนเปลี่ยนรูปแล้วหายไปเอง ค้างไว้ตอนเปิดปุ่มอยู่ (ms = 0) */
     private fun showCount(ms: Long) {
-        if (!::outBtn.isInitialized) return
+        if (!::outRow.isInitialized) return
         ui.removeCallbacks(hideCount); val n = view.pages.size
-        // ตอนเปิดแถบปุ่มมี "นำออก" ต่อท้ายตัวนับ · มีกล่องเล็กเปิดอยู่ก็หลบให้ก่อน
-        val out = barOpen && n > 0; val many = n > 1; for (v in listOf<View>(prevBtn, countText, nextBtn)) v.visibility = if (many) View.VISIBLE else View.GONE
-        outBtn.visibility = if (out) View.VISIBLE else View.GONE; outLine.visibility = if (out && many) View.VISIBLE else View.GONE
-        if (!many && !out || pickPage.visibility == View.VISIBLE || sheet.visibility == View.VISIBLE || popOpen) { counter.visibility = View.GONE; return }
+        // เปิดไฟล์เดียวไม่มีตัวนับ · มีกล่องเล็กเปิดอยู่ก็หลบให้ก่อน
+        if (n < 2 || pickPage.visibility == View.VISIBLE || sheet.visibility == View.VISIBLE || popOpen) { counter.visibility = View.GONE; return }
         countText.text = "${view.at + 1} / $n"; countText.contentDescription = s("ไฟล์ที่ ${view.at + 1} จาก $n", "File ${view.at + 1} of $n")
         prevBtn.isEnabled = view.at > 0; nextBtn.isEnabled = view.at < n - 1; dim(prevBtn, view.at > 0); dim(nextBtn, view.at < n - 1)
         counter.visibility = View.VISIBLE; if (ms > 0 && !barOpen) ui.postDelayed(hideCount, ms)
@@ -800,12 +798,13 @@ class MainActivity : Activity() {
             } }
         logMore = button(14f) { allLog = !allLog; logText() }.apply { gravity = Gravity.CENTER; setPadding(dp(8), 0, dp(8), 0) }
         val logBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(tLog, row(0)); addView(logMore, row(10, -1, dp(48))) }
+        outRow = Row(R.drawable.ic_out, 0) { closeSheet(); takeOut() }
         howRow = Row(R.drawable.ic_help, R.drawable.ic_right) { fold(howRow, tHow) }; logRow = Row(R.drawable.ic_clock, R.drawable.ic_right) { fold(logRow, logBox) }
         fun inside(v: View) = FrameLayout(this).apply { v.visibility = View.GONE; visibility = View.GONE; setPadding(dp(14), dp(12), dp(14), dp(14)); addView(v, lp(-1, -2)) }
         fun bar3() = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; visibility = View.INVISIBLE }
         updBtn = Row(R.drawable.ic_down, 0) { update() }; updBar = bar3()
         val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, dp(52))); addView(updBar, lp(-1, dp(4), Gravity.BOTTOM)) }
-        card.addView(head(), row(0, -1, dp(22))); card.addView(group(langBtn, lookBtn, awakeLine), row(5))
+        card.addView(group(outRow), row(0)); card.addView(head(), row(15, -1, dp(22))); card.addView(group(langBtn, lookBtn, awakeLine), row(5))
         card.addView(head(), row(15, -1, dp(22))); card.addView(group(levelsBox, resetBtn), row(5))
         card.addView(head(), row(15, -1, dp(22))); card.addView(group(updLine, howRow, inside(tHow), logRow, inside(logBox)), row(5))
         scroll = ScrollView(this).apply { addView(card); isVerticalScrollBarEnabled = false }
@@ -819,10 +818,6 @@ class MainActivity : Activity() {
         fun arrow(ic: Int, d: Int) = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageDrawable(tinted(ic, -1)); background = round(0, 24, 0x55FFFFFF); setOnClickListener { view.go(d) } }
         prevBtn = arrow(R.drawable.ic_left, -1); nextBtn = arrow(R.drawable.ic_right, 1); countText = text(15f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1); minWidth = dp(48) }
         counter = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); visibility = View.GONE; addView(prevBtn, LinearLayout.LayoutParams(dp(48), dp(48))); addView(countText, LinearLayout.LayoutParams(-2, -2)); addView(nextBtn, LinearLayout.LayoutParams(dp(48), dp(48))) }
-        outLine = View(this).apply { setBackgroundColor(0x4DFFFFFF) }; counter.addView(outLine, LinearLayout.LayoutParams(dp(1), dp(22)))
-        outText = text(14f, bold).apply { setTextColor(-1); maxLines = 1 }; outIcon = ImageView(this).apply { setImageDrawable(tinted(R.drawable.ic_out, -1)) }
-        outBtn = LinearLayout(this).apply { gravity = Gravity.CENTER; isClickable = true; isFocusable = true; background = round(0, 24, 0x55FFFFFF); setPadding(dp(11), 0, dp(15), 0); addView(outIcon, LinearLayout.LayoutParams(dp(20), dp(20))); addView(outText, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(6) }); setOnClickListener { takeOut() } }
-        counter.addView(outBtn, LinearLayout.LayoutParams(-2, dp(48)))
         undoText = text(15f).apply { setTextColor(-1); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; undoBtn = button(15f) { bringBack() }.apply { gravity = Gravity.CENTER; setTextColor(AMBER); setPadding(dp(14), 0, dp(14), 0); background = round(0, 22, 0x55FFFFFF); maxLines = 1; compoundDrawablePadding = dp(8) }
         undoBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); isClickable = true; visibility = View.GONE; setPadding(dp(18), dp(2), dp(4), dp(2)); addView(undoText, LinearLayout.LayoutParams(-2, -2)); addView(undoBtn, LinearLayout.LayoutParams(-2, dp(48)).apply { leftMargin = dp(6) }) }
         floaters = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; elevation = dp(10).toFloat(); outlineProvider = null }
@@ -901,7 +896,7 @@ class MainActivity : Activity() {
         name(openBtn, s("เปิดไฟล์", "Open")); name(fitBtn, s("ตั้งตรง", "Straight")); name(flipBtn, s("กลับด้าน", "Mirror")); name(infoBtn, s("ตั้งค่า", "Settings")); name(bgBtn, s("สีพื้นและความสว่าง", "Background and brightness")); listOf(s("สีเทา", "Grey"), s("สีขาว", "White"), s("สีดำ", "Black"), s("เลือกสีเอง", "Pick a color")).forEachIndexed { i, t -> swatches[i].contentDescription = t }; lockLook()
         prevBtn.contentDescription = s("ไฟล์ก่อนหน้า", "Previous file"); nextBtn.contentDescription = s("ไฟล์ถัดไป", "Next file")
         partBtn.text = s("ตอนนี้เห็นแค่บางไฟล์ที่อนุญาตไว้\nแตะที่นี่เพื่ออนุญาตทั้งหมด", "Only the files you allowed are shown.\nTap here to allow all")
-        gallery.countName = { p, v -> listOfNotNull(if (p > 0 || v == 0) s("$p รูป", if (p == 1) "1 photo" else "$p photos") else null, if (v > 0) s("$v วิดีโอ", if (v == 1) "1 video" else "$v videos") else null).joinToString(" ") }; gallery.videoName = s("วิดีโอ", "Video"); vtexts(); outText.text = s("นำออก", "Take out"); undoBtn.text = s("เอากลับมา", "Undo"); name(sunBtn, s("ความสว่างเท่าเดิม", "Original brightness")); lightBar.contentDescription = s("ความสว่างของภาพ", "Picture brightness"); if (barOpen) showCount(0)
+        gallery.countName = { p, v -> listOfNotNull(if (p > 0 || v == 0) s("$p รูป", if (p == 1) "1 photo" else "$p photos") else null, if (v > 0) s("$v วิดีโอ", if (v == 1) "1 video" else "$v videos") else null).joinToString(" ") }; gallery.videoName = s("วิดีโอ", "Video"); vtexts(); outLook(); undoBtn.text = s("เอากลับมา", "Undo"); name(sunBtn, s("ความสว่างเท่าเดิม", "Original brightness")); lightBar.contentDescription = s("ความสว่างของภาพ", "Picture brightness"); if (barOpen) showCount(0)
         gallery.photoName = { i, v -> if (v) s("วิดีโอ ลำดับที่ $i", "Video $i") else s("รูปที่ $i", "Photo $i") }
         gallery.tickName = { i, n -> if (n > 0) s("รูปที่ $i อยู่ในชุดลำดับ $n แตะเพื่อเอาออก", "Photo $i is number $n in the set. Tap to remove") else s("เอารูปที่ $i เข้าชุด", "Add photo $i to the set") }
         gallery.words(); pickBar()
@@ -930,7 +925,7 @@ class MainActivity : Activity() {
             R.drawable.ic_flip to s("กลับด้าน กลับซ้ายขวาแบบกระจก", "Mirror. Flips left and right"),
             R.drawable.ic_lock to s("ล็อก รูปไม่ขยับและจอไม่พลิก แต่ยังปัดเปลี่ยนรูปได้", "Lock. The photo stays still and the screen does not rotate. You can still swipe"),
             R.drawable.ic_drop to s("สีพื้นหลังและความสว่างของภาพ แต่ละไฟล์จำความสว่างของตัวเอง แตะดวงอาทิตย์เพื่อกลับเท่าเดิม", "Background and picture brightness. Each file keeps its own brightness. Tap the sun to go back"),
-            R.drawable.ic_out to s("นำออก เอาไฟล์นี้ออกจากจอหรือจากชุด ไฟล์จริงในมือถือไม่ถูกลบ", "Take out. Removes this file from the screen or the set. The real file on your phone is not deleted"),
+            R.drawable.ic_out to s("นำไฟล์นี้ออก อยู่บนสุดของหน้านี้ เอาออกจากจอหรือจากชุด ไฟล์จริงในมือถือไม่ถูกลบ", "Take out this file, at the top of this page. Removes it from the screen or the set. The real file on your phone is not deleted"),
             R.drawable.ic_film to s("วิดีโอ แตะที่ภาพเพื่อเปิดหรือซ่อนแถบเล่น ตอนหยุดอยู่ ลากแถบขีดหรือกดปุ่มข้างปุ่มเล่นเพื่อเลื่อนทีละเฟรม", "Video. Tap the picture to show or hide the controls. While paused, drag the ruler or press the buttons beside Play to move one frame at a time"),
             R.drawable.ic_vol to s("เสียง ลากเร่งได้ถึง 200% ช่วงสีเหลืองเสียงอาจแตก", "Volume. Goes up to 200%. In the yellow part the sound may distort"),
             0 to s("สองนิ้ว: หมุน ซูม และเลื่อนรูปพร้อมกัน", "Two fingers: turn, zoom and move the photo together"),
@@ -943,7 +938,9 @@ class MainActivity : Activity() {
         l.forEachIndexed { i, (ic, t) -> val r = tHow.getChildAt(i) as LinearLayout; (r.getChildAt(0) as ImageView).setImageDrawable(if (ic == 0) InsetDrawable(round(soft, 3), dp(8)) else tinted(ic, ink)); (r.getChildAt(1) as TextView).apply { text = t; setTextColor(soft) } }
     }
 
-    fun openSheet() { hush(); hideTip(); demo.invalidate(); scroll.scrollTo(0, 0); sheet.visibility = View.VISIBLE; counter.visibility = View.GONE; updTexts() }
+    /** นำออก: กดได้เฉพาะตอนมีไฟล์เปิดอยู่ บอกด้วยว่าเป็นไฟล์ไหนในชุด */
+    private fun outLook() { val n = view.pages.size; outRow.say(s("นำไฟล์นี้ออก", "Take out this file"), if (n == 0) s("ยังไม่ได้เปิดไฟล์", "No file open") else if (n > 1) s("ไฟล์ที่ ${view.at + 1} จาก $n", "File ${view.at + 1} of $n") else ""); outRow.isEnabled = n > 0; outRow.alpha = if (n > 0) 1f else .45f }
+    fun openSheet() { hush(); hideTip(); outLook(); demo.invalidate(); scroll.scrollTo(0, 0); sheet.visibility = View.VISIBLE; counter.visibility = View.GONE; updTexts() }
     fun closeSheet() { if (sheet.visibility != View.GONE) { sheet.visibility = View.GONE; updTexts(); if (barOpen) showCount(0) } }
 
     // ---------- รุ่นใหม่ ----------
