@@ -1,3 +1,13 @@
+v2.3 (25/12/2026)
+- แอปอัปเดตให้เองเงียบๆ ตอนต่อ Wi-Fi และไม่ได้ใช้แอป ปิดได้ในหน้าตั้งค่า
+- ปัดกลับมาที่วิดีโอแล้วเป็นเหมือนที่ทิ้งไว้ หยุดอยู่ก็ยังหยุด ไม่เล่นเอง
+- ภาพตัวอย่างในหน้าตั้งค่าเป็นตารางหมากฮอสตอนยังไม่มีไฟล์เปิด
+- ปุ่มดูเฉพาะรูปหรือวิดีโอเรียบขึ้น
+- The app updates itself on Wi-Fi while you are not using it. You can turn this off in Settings
+- Swipe back to a video and it is as you left it. A paused video stays paused
+- The preview in Settings is a checkerboard when no file is open
+- Cleaner photo and video filter buttons
+
 v2.2 (25/12/2026)
 - แตะวิดีโอ 2 ที เล่นหรือหยุด แตะ 1 ที ซ่อนหรือแสดงแผงเล่น เมนูบนไม่กางตามแล้ว
 - แถบขีดอยู่นิ่งตอนเล่น ปุ่มความสว่างอยู่ในแผงเล่น และมีปุ่มกลับเท่าเดิม

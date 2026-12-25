@@ -9,8 +9,8 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- บอกว่าอัปเดตเสร็จแล้วอย่างเดียว -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- อัปเดตให้เอง: ให้ตารางเช็กรายวันยังอยู่หลังปิดเปิดเครื่อง -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
         android:label="FreeTurn"
         android:icon="@mipmap/ic_launcher"
@@ -39,6 +39,7 @@
                 <data android:scheme="content" android:mimeType="video/*" />
             </intent-filter>
         </activity>
+        <service android:name=".AutoUpdate" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
         <receiver android:name=".InstallResult" android:exported="false" />
         <receiver android:name=".Replaced" android:exported="false"><intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter></receiver>
     </application>

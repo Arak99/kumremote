@@ -50,7 +50,7 @@ class MainActivity : Activity() {
     lateinit var counter: LinearLayout; lateinit var prevBtn: ImageView; lateinit var nextBtn: ImageView; lateinit var countText: TextView
     lateinit var sheet: FrameLayout; private lateinit var card: LinearLayout; lateinit var scroll: ScrollView; private lateinit var dot: View
     private lateinit var tTitle: TextView; private lateinit var tHow: LinearLayout; lateinit var tLog: TextView; lateinit var closeBtn: ImageView
-    lateinit var langBtn: Row; lateinit var lookBtn: Row; private lateinit var awakeLine: Row; lateinit var awakeRow: Switch
+    lateinit var langBtn: Row; lateinit var lookBtn: Row; private lateinit var awakeLine: Row; lateinit var awakeRow: Switch; lateinit var autoLine: Row; lateinit var autoRow: Switch
     lateinit var demo: Demo; private lateinit var tIcon: TextView; private lateinit var tBack: TextView; private lateinit var vIcon: TextView; private lateinit var vBack: TextView
     lateinit var iconBar: SeekBar; lateinit var backBar: SeekBar; lateinit var resetBtn: Row
     lateinit var updBtn: Row; private lateinit var updBar: ProgressBar; lateinit var howRow: Row; lateinit var logRow: Row
@@ -87,12 +87,10 @@ class MainActivity : Activity() {
         sets.adopt(File(filesDir, "photo"), sp.getString("pose", "") ?: "")?.let { sp.edit().putString("cur", it).remove("pose").apply() }
         if (sent.isNotEmpty()) openAll(sent) else { val o = sets.get(sp.getString("cur", "") ?: ""); if (o != null) enter(o, false) else sync() }
         val was = sp.getString("ran", null); if (was != ver) { sp.edit().putString("ran", ver).apply(); File(cacheDir, "upd").deleteRecursively()
-            if (was != null) { say(s("อัปเดตเป็น v$ver แล้ว", "Updated to v$ver")); askNotice() } }
-        (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager).cancel(Replaced.ID)
+            if (was != null) { say(s("อัปเดตเป็น v$ver แล้ว", "Updated to v$ver")) }
+            File(cacheDir, "updauto").deleteRecursively(); (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager).deleteNotificationChannel("update") }
+        AutoUpdate.plan(this)
     }
-
-    /** ขอแจ้งเตือนครั้งเดียว ใช้บอกว่าอัปเดตเสร็จแล้ว ไม่อนุญาตก็ยังอัปเดตได้เหมือนเดิม */
-    private fun askNotice() { if (Build.VERSION.SDK_INT < 33 || has(NOTICE) || sp.getBoolean("askedNotice", false)) return; sp.edit().putBoolean("askedNotice", true).apply(); requestPermissions(arrayOf(NOTICE), 3) }
 
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); val l = sentPhotos(i); if (l.isNotEmpty()) { closeSheet(); closeGallery(); openAll(l) } }
 
@@ -104,8 +102,12 @@ class MainActivity : Activity() {
 
     /** จำท่าของทุกรูปในชุด */
     private fun keep() { if (cur != "" && view.pages.isNotEmpty()) { player?.let { it.clip.at = it.pos }; sets.save(cur, view.pages.map { it.state() }, view.at, view.locked, curKey, curTime, view.pages.map { it.clip?.at ?: 0L }, view.pages.map { it.light }, view.pages.map { it.file.name.toInt() }) } }
+    /** ไปหน้าเลือกไฟล์ของมือถือ = ยังใช้แอปอยู่ ห้ามอัปเดตแทรก */
+    private var outside = false
+    override fun onStart() { super.onStart(); outside = false; Updater.live += this }
+    override fun onStop() { super.onStop(); if (!outside) Updater.leave(this) }
     override fun onPause() { super.onPause(); dropScrub(); player?.pause(); keep() }
-    override fun onDestroy() { super.onDestroy(); dropScrub(); player?.release(); player = null; ui.removeCallbacks(clock); if (Updater.owner === this) { Updater.onChange = {}; Updater.confirm = null; Updater.owner = null }; job++; work.shutdown(); gallery.close(); view.close() }
+    override fun onDestroy() { super.onDestroy(); Updater.leave(this); dropScrub(); player?.release(); player = null; ui.removeCallbacks(clock); if (Updater.owner === this) { Updater.onChange = {}; Updater.confirm = null; Updater.owner = null }; job++; work.shutdown(); gallery.close(); view.close() }
     override fun onResume() { super.onResume(); near(); Updater.back(this); continueUpdate(); checkUpdate(); if (pickPage.visibility == View.VISIBLE) { if (allPhotos || somePhotos) showGallery() else closeGallery() } }
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) fullScreen() }
     override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); paint(); texts() }
@@ -154,7 +156,7 @@ class MainActivity : Activity() {
         val n = gallery.picked.size; val rec = gallery.inRecent
         val al = gallery.album; backBtn.visibility = if (al != null) View.VISIBLE else View.GONE; (pickTitle.layoutParams as LinearLayout.LayoutParams).let { val m = if (al != null) dp(2) else dp(18); if (it.leftMargin != m) { it.leftMargin = m; pickTitle.layoutParams = it } }
         val kind = gallery.kind
-        pickTitle.text = if (al != null) "${al.name}  ${gallery.count(al)}" else if (kind == 1) s("เฉพาะรูป", "Photos only") else if (kind == 2) s("เฉพาะวิดีโอ", "Videos only") else if (gallery.inAlbums) s("เลือกอัลบั้ม", "Choose an album") else if (rec) s("แตะชุดที่จะเปิดต่อ", "Tap a set to continue") else s("เลือกไฟล์", "Choose files")
+        pickTitle.text = if (al != null) "${al.name}  ${gallery.count(al)}".trim() else if (kind == 1) s("เฉพาะรูป", "Photos only") else if (kind == 2) s("เฉพาะวิดีโอ", "Videos only") else if (gallery.inAlbums) s("เลือกอัลบั้ม", "Choose an album") else if (rec) s("แตะชุดที่จะเปิดต่อ", "Tap a set to continue") else s("เลือกไฟล์", "Choose files")
         onlyPhoto.look(kind == 1, if (kind == 1) s("กำลังดูเฉพาะรูป แตะเพื่อดูทั้งหมด", "Photos only. Tap to show all") else s("ดูเฉพาะรูป", "Show photos only")); onlyVideo.look(kind == 2, if (kind == 2) s("กำลังดูเฉพาะวิดีโอ แตะเพื่อดูทั้งหมด", "Videos only. Tap to show all") else s("ดูเฉพาะวิดีโอ", "Show videos only"))
         otherBtn.text = if (rec && kind != 0) s("ดูทั้งหมด", "Show all") else if (rec) (if (clearing) s("แตะอีกครั้งเพื่อลบ", "Tap again to clear") else s("ล้างรายการนี้", "Clear this list")) else if (n > 0) s("ล้างที่ติ๊กไว้", "Untick all") else s("เลือกจากที่อื่น", "Other places")
         val go = !rec && n > 0
@@ -184,7 +186,7 @@ class MainActivity : Activity() {
     @Suppress("DEPRECATION")
     private fun pickElsewhere() {
         for (i in listOf(Intent.ACTION_OPEN_DOCUMENT, Intent.ACTION_GET_CONTENT)) try {
-            startActivityForResult(Intent(i).setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION).addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 1); return } catch (e: ActivityNotFoundException) {}
+            outside = true; startActivityForResult(Intent(i).setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION).addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 1); return } catch (e: ActivityNotFoundException) {}
         say(s("มือถือเครื่องนี้ไม่มีแอปสำหรับเลือกรูป", "This phone has no app for choosing photos"))
     }
 
@@ -493,7 +495,7 @@ class MainActivity : Activity() {
     private fun film(start: Boolean) {
         val p = view.page; val old = player
         if (old != null && old.clip === p?.clip) return
-        dropScrub(); old?.release(); player = null; vbox.removeAllViews(); ui.removeCallbacks(clock); stepIcons = ""
+        old?.let { it.clip.on = it.playing || scrubAt >= 0 && resumeAfter }; dropScrub(); old?.release(); player = null; vbox.removeAllViews(); ui.removeCallbacks(clock); stepIcons = ""
         val k = p?.clip; if (k == null) { vlook(); return }
         val i = p.file.name.toInt(); val dir = p.file.parentFile!!; val t = TextureView(this).apply { isClickable = false; pivotX = 0f; pivotY = 0f; alpha = 0f }
         vbox.addView(t, FrameLayout.LayoutParams(2, 2)); strip = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_XY; visibility = View.GONE; pivotX = 0f; pivotY = 0f }; vbox.addView(strip, FrameLayout.LayoutParams(2, 2)); vboxLight = Int.MIN_VALUE
@@ -692,7 +694,7 @@ class MainActivity : Activity() {
             val x = width / 2f + dp(11); val y = height / 2f + dp(9); c.drawCircle(x, y, dp(8.5f).toFloat(), p); val h = dp(5.5f); lock?.apply { setBounds((x - h).toInt(), (y - h).toInt(), (x + h).toInt(), (y + h).toInt()); draw(c) } }
     }
 
-    /** ปุ่มกรองกลมในหน้าเลือกไฟล์: กดอยู่ = พื้นน้ำเงิน มีกากบาทเล็กบอกว่ากดซ้ำเพื่อเลิก */
+    /** ปุ่มกรองกลมในหน้าเลือกไฟล์: กดอยู่ = พื้นน้ำเงิน กดซ้ำ = เลิกกรอง */
     inner class Only(private val ic: Int, press: () -> Unit) : View(this) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG); var on = false; private set
         init { isClickable = true; isFocusable = true; setOnClickListener { press() } }
@@ -701,7 +703,7 @@ class MainActivity : Activity() {
         override fun onDraw(c: Canvas) { val x = width / 2f; val y = height / 2f; val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()
             p.color = if (on) Gallery.MAIN else if (dark) 0xFF3A3D45.toInt() else 0xFFE9ECEF.toInt(); c.drawCircle(x, y, dp(20).toFloat(), p); if (isPressed || isFocused) { p.color = 0x33808080; c.drawCircle(x, y, dp(20).toFloat(), p) }
             val h = dp(11); tinted(ic, if (on) -1 else ink).apply { setBounds((x - h).toInt(), (y - h).toInt(), (x + h).toInt(), (y + h).toInt()); draw(c) }
-            if (on) { val a = x + dp(14); val b = y - dp(14); p.color = ink; c.drawCircle(a, b, dp(8).toFloat(), p); val k = dp(5.5f); tinted(R.drawable.ic_x, if (dark) 0xFF212529.toInt() else -1).apply { setBounds((a - k).toInt(), (b - k).toInt(), (a + k).toInt(), (b + k).toInt()); draw(c) } } }
+        }
     }
 
     /** แถวในหน้าตั้งค่า หน้าตาเดียวกันทุกแถว: ไอคอน · ชื่อ · ค่าตอนนี้ */
@@ -724,13 +726,10 @@ class MainActivity : Activity() {
     /** ตัวอย่างความเข้ม: ใช้รูปที่เปิดอยู่จริงเป็นพื้น ปุ่มซ้าย ไอคอนขวา ขนาดเท่าของจริง ลากซ้ายขวาเพื่อดูส่วนมืดส่วนสว่าง */
     inner class Demo : View(this) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG); private val clip = Path(); private val m = Matrix(); private var off = 0f; private var lastX = 0f; private var x0 = 0f; private var y0 = 0f; private var drag = false
-        private var art: Bitmap? = null; private var white = false
-        private fun pic(): Bitmap = view.bitmap ?: art ?: drawArt().also { art = it }
-        /** ยังไม่ได้เปิดรูป: ลายเส้นขาวดำแทน */
-        private fun drawArt(): Bitmap { val b = Bitmap.createBitmap(1000, 420, Bitmap.Config.ARGB_8888); val c = Canvas(b); val q = Paint(Paint.ANTI_ALIAS_FLAG); c.drawColor(0xFFF5F5F5.toInt()); q.color = 0xFF1A1A1A.toInt()
-            c.drawPath(Path().apply { moveTo(520f, 420f); cubicTo(560f, 240f, 680f, 90f, 1000f, 40f); lineTo(1000f, 420f); close() }, q); q.style = Paint.Style.STROKE; q.strokeWidth = 6f; q.strokeCap = Paint.Cap.ROUND
-            for (k in 0..5) { c.drawPath(Path().apply { moveTo(20f, 380f - k * 34); cubicTo(150f, 180f - k * 26, 300f, 340f - k * 40, 560f - k * 14, 250f - k * 34) }, q) }
-            q.color = -1; for (k in 0..4) c.drawPath(Path().apply { moveTo(680f + k * 26, 400f - k * 56); cubicTo(760f, 340f - k * 50, 840f, 420f - k * 60, 980f, 330f - k * 52) }, q); return b }
+        private var white = false
+        /** ยังไม่ได้เปิดรูป: ตารางหมากฮอสแบบโปรแกรมแต่งรูป ครึ่งอ่อนครึ่งเข้ม เห็นปุ่มบนทั้งสองพื้น */
+        private fun squares(c: Canvas, w: Float, h: Float) { val z = dp(22).toFloat(); val q = Paint(); var i = 0
+            while (i * z < w) { var k = 0; while (k * z < h) { val a = (i + k) % 2 == 0; q.color = if (i < 4) (if (a) 0xFFD0D0D0.toInt() else -1) else if (a) 0xFF444444.toInt() else 0xFF2B2B2B.toInt(); c.drawRect(i * z, k * z, (i + 1) * z, (k + 1) * z, q); k++ }; i++ } }
         override fun onTouchEvent(e: MotionEvent): Boolean {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { lastX = e.x; x0 = e.x; y0 = e.y; drag = false }
@@ -740,16 +739,16 @@ class MainActivity : Activity() {
             return true
         }
         override fun onDraw(c: Canvas) {
-            val w = width.toFloat(); val h = height.toFloat(); val b = pic(); val k = maxOf(w * 1.7f / b.width, h / b.height); val room = (b.width * k - w) / 2; off = off.coerceIn(-room, room)
+            val w = width.toFloat(); val h = height.toFloat(); val b = view.bitmap; val k = if (b == null) 1f else maxOf(w * 1.7f / b.width, h / b.height); val room = if (b == null) 0f else (b.width * k - w) / 2; off = off.coerceIn(-room, room)
             clip.reset(); clip.addRoundRect(0f, 0f, w, h, dp(12).toFloat(), dp(12).toFloat(), Path.Direction.CW); c.save(); c.clipPath(clip); c.drawColor(bg)
-            m.setScale(k, k); m.postTranslate((w - b.width * k) / 2 + off, (h - b.height * k) / 2); c.drawBitmap(b, m, p)
+            if (b == null) squares(c, w, h) else { m.setScale(k, k); m.postTranslate((w - b.width * k) / 2 + off, (h - b.height * k) / 2); c.drawBitmap(b, m, p) }
             val s = dp(52).toFloat(); val t = (h - s) / 2; val l = dp(8).toFloat(); val q = Paint(Paint.ANTI_ALIAS_FLAG); q.color = backA * 255 / 100 shl 24; c.drawRoundRect(l, t, l + 3 * s, t + s, s / 2, s / 2, q)
             val z = dp(24)
             for ((i, ic) in listOf(R.drawable.ic_open, R.drawable.ic_fit, R.drawable.ic_unlock).withIndex()) { val u = (l + s * (i + .5f) - z / 2).toInt(); val v = ((h - z) / 2).toInt(); edged(ic, -1).apply { setBounds(u, v, u + z, v + z); draw(c) } }
             val ix = w - s / 2 - dp(4); var sum = 0f; val inv = Matrix(); m.invert(inv)
-            for (i in 0 until 5) for (j in 0 until 5) { val f = floatArrayOf(ix + (i - 2) * z / 5f, h / 2 + (j - 2) * z / 5f); inv.mapPoints(f); val a = f[0].toInt(); val d = f[1].toInt()
+            if (b != null) for (i in 0 until 5) for (j in 0 until 5) { val f = floatArrayOf(ix + (i - 2) * z / 5f, h / 2 + (j - 2) * z / 5f); inv.mapPoints(f); val a = f[0].toInt(); val d = f[1].toInt()
                 sum += if (a !in 0 until b.width || d !in 0 until b.height) 128f else b.getPixel(a, d).let { g -> val o = Color.alpha(g) / 255f; (Color.red(g) * .299f + Color.green(g) * .587f + Color.blue(g) * .114f) * o + 128f * (1 - o) } }
-            white = if (white) sum / 25 < 122 else sum / 25 <= 95
+            white = if (b == null) true else if (white) sum / 25 < 122 else sum / 25 <= 95
             tinted(R.drawable.ic_bar, if (white) -1 else 0xFF15171A.toInt()).apply { setBounds((ix - z / 2).toInt(), ((h - z) / 2).toInt(), (ix + z / 2).toInt(), ((h + z) / 2).toInt()); alpha = iconA * 255 / 100; draw(c) }
             c.restore(); q.style = Paint.Style.STROKE; q.strokeWidth = dp(1).toFloat(); q.color = 0x33808080; c.drawPath(clip, q)   // ขอบบาง รูปขาวไม่กลืนกับการ์ดขาว
         }
@@ -759,7 +758,7 @@ class MainActivity : Activity() {
         root = FrameLayout(this)
         view = PhotoView(this)
         view.onPose = { sync() }
-        view.onPage = { hideTip(); film(true); if (view.page?.clip != null && !sp.getBoolean("hintVid", false)) firstHint(); showCount(1600); lockLook(); near(); keep() }
+        view.onPage = { hideTip(); film(view.page?.clip?.on ?: false); if (view.page?.clip != null && !sp.getBoolean("hintVid", false)) firstHint(); showCount(1600); lockLook(); near(); keep() }
         view.onMove = { follow() }; view.onTap = { tapped() }; view.onDown = { tapDown() }
         view.onLockedTouch = { barBtn.animate().cancel(); barBtn.scaleX = 1.45f; barBtn.scaleY = 1.45f; barBtn.animate().scaleX(1f).scaleY(1f).setDuration(260).start() }
         root.addView(view, lp(-1, -1)); vbox = FrameLayout(this).apply { clipChildren = true; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(vbox, lp(-1, -1)); volumeControlStream = android.media.AudioManager.STREAM_MUSIC
@@ -826,6 +825,8 @@ class MainActivity : Activity() {
         langBtn = Row(R.drawable.ic_globe, R.drawable.ic_swap) { flipLang() }; lookBtn = Row(R.drawable.ic_moon, R.drawable.ic_swap) { flipLook() }
         awakeRow = Switch(this).apply { isChecked = awake; setOnCheckedChangeListener { _, on -> sp.edit().putBoolean("awake", on).apply(); sync() } }
         awakeLine = Row(R.drawable.ic_phone, 0) { awakeRow.toggle() }.apply { addView(awakeRow, LinearLayout.LayoutParams(-2, dp(48))) }
+        autoRow = Switch(this).apply { isChecked = sp.getBoolean("auto", true); setOnCheckedChangeListener { _, on -> sp.edit().putBoolean("auto", on).apply(); AutoUpdate.plan(this@MainActivity); updTexts() } }
+        autoLine = Row(R.drawable.ic_loop, 0) { autoRow.toggle() }.apply { addView(autoRow, LinearLayout.LayoutParams(-2, dp(48))); if (Build.VERSION.SDK_INT < 31) visibility = View.GONE }   // Android 11 ลงไปติดตั้งเงียบไม่ได้
         demo = Demo()
         fun small() = text(14f).shrink(14f, 9f).apply { gravity = Gravity.CENTER_VERTICAL }
         tIcon = small(); tBack = small(); vIcon = small().apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END }; vBack = small().apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END }
@@ -856,7 +857,7 @@ class MainActivity : Activity() {
         val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, dp(52))); addView(updBar, lp(-1, dp(4), Gravity.BOTTOM)) }
         card.addView(head(), row(0, -1, dp(22))); card.addView(group(langBtn, lookBtn, awakeLine), row(5))
         card.addView(head(), row(15, -1, dp(22))); card.addView(group(levelsBox, resetBtn), row(5))
-        card.addView(head(), row(15, -1, dp(22))); card.addView(group(updLine, howRow, inside(tHow), logRow, inside(logBox)), row(5))
+        card.addView(head(), row(15, -1, dp(22))); card.addView(group(updLine, autoLine, howRow, inside(tHow), logRow, inside(logBox)), row(5))
         scroll = ScrollView(this).apply { addView(card); isVerticalScrollBarEnabled = false }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isClickable = true; clipToOutline = true }
         box.addView(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(28), dp(6), dp(8), dp(2)); addView(tTitle, LinearLayout.LayoutParams(0, -2, 1f)); addView(closeBtn, LinearLayout.LayoutParams(dp(52), dp(52))) }, LinearLayout.LayoutParams(-1, -2))
@@ -934,7 +935,7 @@ class MainActivity : Activity() {
         val tone = if (d) 0xFF91A7FF.toInt() else main
         for (b in listOf(iconBar, backBar)) { b.progressTintList = ColorStateList.valueOf(tone); b.thumbTintList = ColorStateList.valueOf(tone); b.progressBackgroundTintList = ColorStateList.valueOf(soft) }
         val st = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        awakeRow.thumbTintList = ColorStateList(st, intArrayOf(tone, if (d) 0xFFCED4DA.toInt() else 0xFF868E96.toInt())); awakeRow.trackTintList = ColorStateList(st, intArrayOf(tone, soft))
+        for (w in listOf(awakeRow, autoRow)) { w.thumbTintList = ColorStateList(st, intArrayOf(tone, if (d) 0xFFCED4DA.toInt() else 0xFF868E96.toInt())); w.trackTintList = ColorStateList(st, intArrayOf(tone, soft)) }
         for (b in listOf(updBar, offerBar)) { b.progressTintList = ColorStateList.valueOf(0xFF91A7FF.toInt()); b.indeterminateTintList = ColorStateList.valueOf(0xFF91A7FF.toInt()) }
         levels(); updTexts()
     }
@@ -953,7 +954,7 @@ class MainActivity : Activity() {
         val l = if (th) "ไทย" else "English"; langBtn.say(s("ภาษา", "Language"), l); emptyLang.text = l; emptyLang.contentDescription = langBtn.contentDescription; lookText(); emptyInfo.text = s("ตั้งค่า", "Settings")
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icon and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("จอไม่ดับตอนดูรูป", "Keep the screen on")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("จอไม่ดับตอนดูรูป", "Keep the screen on")); autoLine.say(s("อัปเดตให้เอง", "Update by itself")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
@@ -983,6 +984,7 @@ class MainActivity : Activity() {
             0 to s("เปิดล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด", "Recent: go back to a set with every photo as you left it. 12 sets are kept"),
             0 to s("จากแอปรูปภาพของมือถือ: เลือกรูปเดียวหรือหลายรูป กดแชร์ แล้วเลือก FreeTurn", "From your phone's photo app: share one or more photos and choose FreeTurn"),
             0 to s("จอไม่ดับตอนดูรูปใช้แบตมากขึ้น ปิดได้ในกลุ่มทั่วไป", "Keeping the screen on uses more battery. Turn it off under General"),
+            0 to s("อัปเดตให้เอง: โหลดตอนต่อ Wi-Fi และติดตั้งตอนไม่ได้ใช้แอป ปิดได้ในกลุ่มแอป", "Update by itself: downloads on Wi-Fi and installs while you are not using the app. Turn it off under App"),
             0 to s("รูปต้นฉบับในมือถือไม่ถูกแก้ไข", "The original photos on your phone are never changed"))
         if (tHow.childCount == 0) l.forEach { tHow.addView(LinearLayout(this).apply { addView(ImageView(context), LinearLayout.LayoutParams(dp(22), dp(22))); addView(text(14f), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(14) }) }, row(if (tHow.childCount == 0) 0 else 12)) }
         l.forEachIndexed { i, (ic, t) -> val r = tHow.getChildAt(i) as LinearLayout; (r.getChildAt(0) as ImageView).setImageDrawable(if (ic == 0) InsetDrawable(round(soft, 3), dp(8)) else tinted(ic, ink)); (r.getChildAt(1) as TextView).apply { text = t; setTextColor(soft) } }
@@ -1048,8 +1050,9 @@ class MainActivity : Activity() {
         if (note1 != lastUpd) { if (lastUpd != "" && sheet.visibility == View.VISIBLE && m != "" && st != Updater.S.LOADING) say(m); lastUpd = note1 }
         updBar.visibility = if (st == Updater.S.LOADING || st == Updater.S.INSTALLING) View.VISIBLE else View.INVISIBLE
         updBar.isIndeterminate = st == Updater.S.INSTALLING; updBar.progress = Updater.pct
-        dot.visibility = if (hot) View.VISIBLE else View.GONE
-        offer(hot, st, m)
+        val wait = st == Updater.S.NEWER && Updater.hold(this)   // จะอัปเดตให้เองอยู่แล้ว ไม่ต้องกวน
+        dot.visibility = if (hot && !wait) View.VISIBLE else View.GONE
+        offer(hot && !wait, st, m)
     }
     /** การ์ดบอกรุ่นใหม่บนหน้ารูป กด "ไว้ก่อน" แล้วรุ่นนั้นไม่เด้งอีก 1 วัน (จุดแดงที่ปุ่มตั้งค่ายังอยู่) */
     private fun offer(hot: Boolean, st: Updater.S, m: String) {
@@ -1067,7 +1070,6 @@ class MainActivity : Activity() {
         const val AMBER = 0xFFFFD43B.toInt(); const val SMOKE = 0xD9141517.toInt(); const val MIN_ICON = 15; const val D_ICON = 75
         private const val MID = 0xFF808080.toInt()   // เทากลาง ดูรูปขาวดำง่าย
         private const val IMAGES = "android.permission.READ_MEDIA_IMAGES"; private const val VIDEO = "android.permission.READ_MEDIA_VIDEO"
-        private const val NOTICE = "android.permission.POST_NOTIFICATIONS"
         const val V_H = 140   // ความสูงแถบเล่นวิดีโอ
         val RATES = listOf(.25f, .5f, 1f, 1.5f, 2f)
         private const val SELECTED = "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"

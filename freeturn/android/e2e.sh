@@ -38,18 +38,27 @@ hit() { for k in $(seq 1 12); do set -- "$1" $(where "$1"); [ -n "$5" ] && { adb
 { echo "before $(ver)"
 adb shell run-as $P sh -c "'cd shared_prefs; sed -i \"s#</map>#<string name=\\\"base\\\">http://10.0.2.2:8765/good/</string><string name=\\\"lang\\\">th</string></map>#\" freeturn.xml; sed -i /laterV/d freeturn.xml'"
 adb shell run-as $P cat shared_prefs/freeturn.xml | grep -c 10.0.2.2
-adb shell appops set $P REQUEST_INSTALL_PACKAGES default; adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+adb shell appops set $P REQUEST_INSTALL_PACKAGES default
 adb logcat -c; adb shell am start -n $P/.MainActivity; sleep 6; adb exec-out screencap -p > out/ft_70_offer.png
 hit 'text="อัปเดตเลย"'; sleep 4; adb exec-out screencap -p > out/ft_71_allow_switch.png
 hit 'Allow from this source'; sleep 2; adb shell input keyevent BACK; sleep 1; adb exec-out screencap -p > out/ft_72_going_on.png
 for k in $(seq 1 40); do [ "$(ver)" = 9.9 ] && break; sleep 1; done; sleep 3; adb exec-out screencap -p > out/ft_73_after.png
-note() { adb shell dumpsys notification --noredact | grep -q "pkg=$P "; }
-for k in $(seq 1 20); do note && break; sleep 1; done; NOTE=no; note && NOTE=yes; adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > out/ft_73b_notice.png; adb shell cmd statusbar collapse; sleep 1; echo "notice $NOTE"
 echo "after $(ver)"; adb shell am start -n $P/.MainActivity; sleep 2; adb exec-out screencap -p > out/ft_74_new_version.png
-note && echo "notice still there after open"
-if [ "$(ver)" = 9.9 ] && [ $NOTE = yes ] && adb shell run-as $P ls files/sets | grep -q '^[0-9]'; then echo "UPDATE-IN-APP PASS"; else echo "UPDATE-IN-APP FAIL"; fi; } > out/e2e_update.txt 2>&1
+if [ "$(ver)" = 9.9 ] && adb shell run-as $P ls files/sets | grep -q '^[0-9]'; then echo "UPDATE-IN-APP PASS"; else echo "UPDATE-IN-APP FAIL"; fi; } > out/e2e_update.txt 2>&1
 adb logcat -d -s FT_UPD:* AndroidRuntime:E >> out/e2e_update.txt 2>&1; cat out/e2e_update.txt
 grep -q "UPDATE-IN-APP PASS" out/e2e_update.txt || { sed -i 's/^OK (/was OK (/' out/e2e_instrument.txt; echo "FAILED: in-app update" >> out/e2e_instrument.txt; }
+# ---- อัปเดตให้เอง: เปิดแอปไม่มีการ์ดกวน → ออกจากแอป → ติดตั้งเงียบ → เปิดมาเป็นรุ่นใหม่ · ตอนใช้แอปอยู่ต้องไม่ติดตั้ง
+adb uninstall $P; adb install -r /tmp/now.apk; adb logcat -c
+{ adb shell appops set $P REQUEST_INSTALL_PACKAGES allow; adb shell am start -n $P/.MainActivity; sleep 6; adb shell am force-stop $P
+adb shell run-as $P sh -c "'cd shared_prefs; sed -i \"s#</map>#<string name=\\\"base\\\">http://10.0.2.2:8765/good/</string><string name=\\\"lang\\\">th</string></map>#\" freeturn.xml'"
+adb shell am start -a android.intent.action.VIEW -t image/png -d content://media/external/images/media/$ID --grant-read-uri-permission -n $P/.MainActivity; sleep 9; adb exec-out screencap -p > out/ft_75_auto_quiet.png
+echo "card: [$(where 'text="อัปเดตเลย"')]"; CARD=$(where 'text="อัปเดตเลย"')
+adb shell cmd jobscheduler run -f $P 2; sleep 12; IN=$(ver); echo "in use $IN"
+adb shell input keyevent HOME; sleep 66; for t in 1 2 3; do adb shell cmd jobscheduler run -f $P 2 || adb shell cmd jobscheduler run -f $P 1; for k in $(seq 1 15); do [ "$(ver)" = 9.9 ] && break 2; sleep 1; done; done
+adb exec-out screencap -p > out/ft_76_auto_home.png; echo "after $(ver)"; adb shell am start -n $P/.MainActivity; sleep 3; adb exec-out screencap -p > out/ft_77_auto_opened.png
+if [ "$(ver)" = 9.9 ] && [ "$IN" != 9.9 ] && [ -z "$CARD" ] && adb shell run-as $P ls files/sets | grep -q '^[0-9]'; then echo "AUTO-UPDATE PASS"; else echo "AUTO-UPDATE FAIL"; fi; } > out/e2e_auto.txt 2>&1
+adb logcat -d -s FT_UPD:* AndroidRuntime:E >> out/e2e_auto.txt 2>&1; cat out/e2e_auto.txt
+grep -q "AUTO-UPDATE PASS" out/e2e_auto.txt || { sed -i 's/^OK (/was OK (/' out/e2e_instrument.txt; echo "FAILED: auto update" >> out/e2e_instrument.txt; }
 adb uninstall $P; adb install -r /tmp/now.apk
 adb shell am instrument -w -e class com.arak.freeturn.DeniedTest com.arak.freeturn.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_denied.txt 2>&1
 grep -q "^OK (" out/e2e_denied.txt || { sed -i 's/^OK (/was OK (/' out/e2e_instrument.txt; echo "FAILED: denied test" >> out/e2e_instrument.txt; }

@@ -31,7 +31,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     /** ตัวกรอง: 0 ทุกชนิด · 1 เฉพาะรูป · 2 เฉพาะวิดีโอ */
     var kind = 0; private set
     fun only(k: Int) { if (k == kind) return; kind = k; refresh(true); onChange() }
-    fun count(al: Album) = when (kind) { 1 -> countName(al.n, 0); 2 -> if (al.v > 0) countName(0, al.v) else videoName + " 0"; else -> countName(al.n, al.v) }
+    fun count(al: Album) = when (kind) { 1 -> if (al.n > 0) countName(al.n, 0) else ""; 2 -> if (al.v > 0) countName(0, al.v) else ""; else -> countName(al.n, al.v) }
     private var list = listOf<Album>(); private val seen get() = when (kind) { 1 -> list.filter { it.n > 0 }; 2 -> list.filter { it.v > 0 }; else -> list }; private var albums = listOf<Album>()
     /** 0 ทุกรูป · 1 เปิดล่าสุด · 2 อัลบั้ม (inside = เข้าไปในอัลบั้มไหน) */
     var tab = sp.getInt("tab", 0).coerceIn(0, 2); private set

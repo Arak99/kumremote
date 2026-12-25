@@ -101,7 +101,11 @@ class E2ETest {
         if (v is ViewGroup) for (i in 0 until v.childCount) wholeTexts(v.getChildAt(i)) }
     private fun check(v: View) = ins.runOnMainSync { wholeTexts(v) }
 
-    @Test fun a_firstOpen() { wipe(); lang("th"); start(); assertTrue(a.bigBtn.isShown); assertFalse(a.fitBtn.isEnabled); check(a.window.decorView); shot("ft_01_first_th") }
+    @Test fun a_firstOpen() { wipe(); lang("th"); start(); assertTrue(a.bigBtn.isShown); assertFalse(a.fitBtn.isEnabled); check(a.window.decorView); shot("ft_01_first_th")
+        ins.runOnMainSync { a.openSheet() }; val im = shot("ft_01b_settings_empty"); val b = box(a.demo); val d = a.resources.displayMetrics.density; fun g(x: Float, y: Float) = Color.green(im.getPixel((b.left + x * d).toInt(), (b.top + y * d).toInt()))
+        assertTrue(abs(g(33f, 11f) - 255) < 4 && abs(g(55f, 11f) - 0xD0) < 4 && g(121f, 11f) < 0x50); check(a.sheet); assertTrue(a.autoRow.isChecked)
+        assertNotNull(jobs().getPendingJob(AutoUpdate.DAILY)); ins.runOnMainSync { a.autoLine.performClick() }; assertNull("ปิดแล้วต้องไม่ทำเอง", jobs().getPendingJob(AutoUpdate.DAILY)); ins.runOnMainSync { a.autoLine.performClick() }; assertNotNull(jobs().getPendingJob(AutoUpdate.DAILY)) }
+    private fun jobs() = ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE) as android.app.job.JobScheduler
 
     @Test fun b_twoFingers() {
         lang("th"); start(); load(pic("a.jpg", 3000, 4000)); shot("ft_02_opened"); assertFalse(a.fitBtn.isEnabled)
@@ -140,14 +144,14 @@ class E2ETest {
 
     @Test fun f_settings() {
         lang("th"); start(); load(pic("s.jpg", 1500, 2000)); twist(20f, 1f); val r = a.view.pose.rot
-        bar(true); tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th"); check(a.sheet); val rowsH = listOf<View>(a.langBtn, a.lookBtn, a.resetBtn, a.updBtn, a.howRow, a.logRow).map { box(it).height() }; assertTrue("$rowsH", rowsH.max() - rowsH.min() <= 2)
+        bar(true); tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th"); check(a.sheet); val rowsH = listOf<View>(a.langBtn, a.lookBtn, a.resetBtn, a.updBtn, a.autoLine, a.howRow, a.logRow).map { box(it).height() }; assertTrue("$rowsH", rowsH.max() - rowsH.min() <= 2)
         val y = box(a.langBtn)
         tap(a.langBtn); assertEquals("English", a.langBtn.value.text.toString()); check(a.sheet); shot("ft_11_settings_en"); assertEquals(y, box(a.langBtn)); tap(a.lookBtn); shot("ft_12_settings_en_dark"); tap(a.langBtn); shot("ft_13_settings_th_dark"); assertEquals(y, box(a.langBtn))
         // เลื่อนลงแล้วสลับภาษา ต้องอยู่ที่เดิม · แถบเลื่อนมีผลทันทีและจำค่า
         ins.runOnMainSync { a.iconBar.progress = 5; a.backBar.progress = 0 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
         // เปิดหัวข้อท้ายหน้า: เลื่อนให้หัวข้อกับเนื้อหาเห็น · ปิด: กลับที่เดิม
         ins.runOnMainSync { a.scroll.scrollTo(0, 99999) }; SystemClock.sleep(200); val y0 = a.scroll.scrollY; ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); val top = box(a.logRow).top - box(a.scroll).top; check(a.sheet); shot("ft_13d_history_open"); assertTrue("$top", top >= 0 && (top <= 200 || box(a.tLog).bottom <= box(a.scroll).bottom))
-        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.2")); assertFalse(log, log.contains("Double tap")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
+        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.3")); assertFalse(log, log.contains("updates itself")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
         ins.runOnMainSync { a.howRow.performClick() }; SystemClock.sleep(900); shot("ft_13e_how_open"); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); check(a.sheet); ins.runOnMainSync { a.scroll.scrollTo(0, 500) }; val sy = a.scroll.scrollY; assertTrue(sy > 100); shot("ft_13c_settings_scrolled"); ins.runOnMainSync { a.langBtn.performClick() }; SystemClock.sleep(300); assertEquals(sy, a.scroll.scrollY); ins.runOnMainSync { a.langBtn.performClick() }
         assertTrue(a.view.keepScreenOn); ins.runOnMainSync { a.awakeRow.performClick() }; assertFalse(a.view.keepScreenOn); ins.runOnMainSync { a.awakeRow.performClick() }
         ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); ins.runOnMainSync { a.resetBtn.performClick() }; bar(false); assertEquals(75 * 255 / 100, a.barBtn.imageAlpha); assertEquals(55 - 0, a.backBar.progress); shot("ft_14b_dark_hidden"); lang("en"); 
@@ -288,7 +292,10 @@ class E2ETest {
     @Test fun g92_videoMixed() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         lang("en", "dark"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); remove("rate"); remove("loop"); putBoolean("names8", true); putBoolean("hintVid", true) }; start(); loadAll(pic("m1.jpg", 1000, 1400), vid("clip.avi"), vid("clip.mp4"), pic("m2.jpg", 900, 900)); assertNull(a.player)
-        swipe(-W * .6f, H * .3f); until(15000) { a.player?.ready == true }; assertTrue(a.player!!.usesVlc); assertTrue(a.player!!.playing); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); SystemClock.sleep(400); videoTidy(); shot("ft_b1_set_en"); bar(true); noOverlap(); videoTidy(); bar(false)
+        swipe(-W * .6f, H * .3f); until(15000) { a.player?.ready == true }; assertTrue(a.player!!.usesVlc); assertFalse("ปัดมาเจอครั้งแรกต้องหยุดรอ", a.player!!.playing); assertTrue(a.vbar.isShown); tap(a.playBtn); SystemClock.sleep(900); assertTrue(a.player!!.playing)
+        // ทิ้งไว้ยังไงกลับมาเป็นอย่างนั้น: เล่นอยู่ = เล่นต่อ · หยุดอยู่ = หยุดที่เดิม
+        swipe(W * .6f, H * .3f); assertNull(a.player); swipe(-W * .6f, H * .3f); until(15000) { a.player?.ready == true }; SystemClock.sleep(900); assertTrue("เล่นอยู่ต้องเล่นต่อ", a.player!!.playing); swipe(-W * .6f, H * .3f); until(15000) { a.player?.ready == true && a.view.at == 2 }; assertFalse(a.player!!.playing); on { a.player!!.seek(3000) }; SystemClock.sleep(900); val stay = vpos()
+        swipe(-W * .6f, H * .3f); assertNull(a.player); swipe(W * .6f, H * .3f); until(15000) { a.player?.ready == true && a.view.at == 2 }; SystemClock.sleep(1500); assertFalse("หยุดอยู่ต้องไม่เล่นเอง", a.player!!.playing); assertEquals(stay.toFloat(), vpos().toFloat(), 80f); swipe(W * .6f, H * .3f); until(15000) { a.player?.ready == true && a.view.at == 1 }; SystemClock.sleep(900); assertTrue(a.player!!.playing); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); SystemClock.sleep(400); videoTidy(); shot("ft_b1_set_en"); bar(true); noOverlap(); videoTidy(); bar(false)
         tap(a.playBtn); SystemClock.sleep(400); assertFalse("ไม่หยุด", a.player!!.playing); on { a.player!!.volume = 170; a.player!!.speed = 2f }; tap(a.playBtn); SystemClock.sleep(600); assertTrue("ไม่เล่นต่อ", a.player!!.playing); on { a.player!!.seek(5300) }; SystemClock.sleep(2500); assertTrue("วน", a.player!!.playing); val seen = (1..12).map { SystemClock.sleep(150); vpos() }; assertTrue("วนแล้วไม่เดิน $seen", seen.distinct().size > 4)
         tap(a.loopBtn); on { a.player!!.seek(5300) }; until { !a.player!!.playing }; on { a.player!!.seek(1000) }; SystemClock.sleep(1500); assertFalse(a.player!!.playing); assertTrue("${vpos()}", vpos() in 500..1700); tap(a.playBtn); SystemClock.sleep(900); assertTrue(a.player!!.playing); tap(a.loopBtn)
         swipe(-W * .6f, H * .3f); until(15000) { a.player?.ready == true && a.view.at == 2 }; assertFalse(a.player!!.usesVlc); swipe(-W * .6f, H * .3f); SystemClock.sleep(500); assertNull(a.player); assertFalse(a.vbar.isShown); repeat(3) { swipe(W * .7f, H * .3f, 2) }; SystemClock.sleep(1200); assertEquals(0, a.view.at); assertNull(a.player)
@@ -496,13 +503,13 @@ class E2ETest {
     @Test fun i_y_updateFaults() {
         val ok = ua.executeShellCommand("appops set com.arak.freeturn REQUEST_INSTALL_PACKAGES allow"); ok.close(); SystemClock.sleep(500)
         try { for (d in listOf("missing" to "net", "bad" to "file")) {
-            pref { putString("base", "http://10.0.2.2:8765/${d.first}/"); remove("asked"); remove("laterV") }; lang("th"); start(); if (a.view.pages.isEmpty()) load(pic("u.jpg", 1000, 1400))
+            pref { putString("base", "http://10.0.2.2:8765/${d.first}/"); remove("asked"); remove("laterV"); putBoolean("auto", false) }; lang("th"); start(); if (a.view.pages.isEmpty()) load(pic("u.jpg", 1000, 1400))
             until(15000) { a.offerBox.isShown }; if (d.first == "missing") shot("ft_60_offer"); assertTrue(a.offerText.text.contains("9.9"))
             bar(true); assertFalse(Rect.intersects(box(a.bar), box(a.offerBox))); bar(false)
             tap(a.offerGo); until(20000) { Updater.state == Updater.S.FAILED }; assertEquals(d.second, Updater.why); shot("ft_61_fail_${d.first}"); assertEquals("ลองใหม่", a.offerGo.text.toString())
             tap(a.offerLater); assertFalse(a.offerBox.isShown); end() }
             start(); SystemClock.sleep(1500); bar(true); tap(a.infoBtn); assertFalse(a.offerBox.isShown); check(a.sheet); shot("ft_62_settings_update"); assertTrue(a.updBtn.isShown); assertFalse(a.counter.isShown)
-        } finally { pref { remove("base"); remove("laterV"); putLong("asked", System.currentTimeMillis()) } }
+        } finally { pref { remove("base"); remove("laterV"); remove("auto"); putLong("asked", System.currentTimeMillis()) } }
     }
 
     /** รูปทุกชนิดในคลังของเครื่อง: เปิดจริงทีละรูปแล้วจดผล */
