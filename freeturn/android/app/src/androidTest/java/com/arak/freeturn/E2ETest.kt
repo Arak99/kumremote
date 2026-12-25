@@ -323,7 +323,7 @@ class E2ETest {
         val n = a.gallery.grid.count; assertEquals(setOf(true, false), kinds()); check(a.pickPage)
         val p = box(a.onlyPhoto); val v = box(a.onlyVideo); val t = box(a.tabs[2]); val d = a.resources.displayMetrics.density; assertTrue(p.width() >= 47 * d && v.width() >= 47 * d && p.right <= v.left && v.right <= W && v.bottom <= t.top); val g0 = box(a.gallery.grid)
         tap((a.gallery.grid.getChildAt(1) as Gallery.Cell).tick); assertEquals(1, a.gallery.picked.size)
-        tap(a.onlyVideo); SystemClock.sleep(1500); assertEquals(setOf(true), kinds()); assertTrue(a.onlyVideo.on); assertEquals("ตารางขยับ", g0, box(a.gallery.grid)); check(a.pickPage); shot("ft_g0_only_video"); assertEquals(1, a.gallery.picked.size); tap((a.gallery.grid.getChildAt(0) as Gallery.Cell).tick); assertEquals(2, a.gallery.picked.size); val nv = a.gallery.grid.count
+        tap(a.onlyVideo); SystemClock.sleep(1500); assertEquals(setOf(true), kinds()); assertTrue(a.onlyVideo.on); assertEquals("ตารางขยับ", g0, box(a.gallery.grid)); check(a.pickPage); shot("ft_g0_only_video"); assertEquals(1, a.gallery.picked.size); tap((0 until a.gallery.grid.childCount).map { a.gallery.grid.getChildAt(it) as Gallery.Cell }.first { "${it.badge.text}".contains("0:06") }.tick); assertEquals(2, a.gallery.picked.size); val nv = a.gallery.grid.count
         tap(a.onlyPhoto); SystemClock.sleep(1000); assertEquals(setOf(false), kinds()); assertFalse(a.onlyVideo.on); shot("ft_g1_only_photo"); assertEquals(n, nv + a.gallery.grid.count); assertEquals(2, a.gallery.picked.size)
         tap(a.tabs[2]); SystemClock.sleep(1500); assertTrue(albumCells().flatten().none { it.name.text == "clips" }); tap(a.onlyVideo); SystemClock.sleep(1500); val al = albumCells().flatten(); assertTrue("${al.map { it.name.text }}", al.any { it.name.text == "clips" } && al.all { it.num.text.contains("วิดีโอ") && !it.num.text.contains("รูป") }); check(a.pickPage); shot("ft_g2_albums_video")
         tap(a.tabs[1]); SystemClock.sleep(1000); assertEquals(1, a.gallery.grid.count); shot("ft_g3_recent_video"); assertEquals("ดูทั้งหมด", a.otherBtn.text.toString()); tap(a.otherBtn); assertEquals(2, a.gallery.grid.count); assertEquals(2, a.sets.all().size); assertFalse(a.onlyVideo.on)
@@ -331,6 +331,17 @@ class E2ETest {
         // อัลบั้มที่ไม่มีวิดีโอ: บอกตรงๆ ไม่ปล่อยว่าง
         tap(a.tabs[2]); SystemClock.sleep(1000); tap(albumCells().flatten().first { it.name.text == "Camera" }.name); until { a.gallery.album?.name == "Camera" }; SystemClock.sleep(500); tap(a.onlyVideo); SystemClock.sleep(500); assertEquals(0, a.gallery.grid.count); check(a.pickPage); shot("ft_g4_none")
         tap(a.tabs[0]); SystemClock.sleep(500); tap(a.pickClose); until(20000) { a.view.pages.size == 2 }; bar(true); tap(a.openBtn); SystemClock.sleep(1200); assertEquals("เปิดใหม่ต้องเห็นทั้งหมด", n, a.gallery.grid.count); lang("en", "dark"); end(); start(); bar(true); tap(a.openBtn); SystemClock.sleep(1800); tap(a.onlyPhoto); check(a.pickPage); shot("ft_g5_en_dark"); end(); wipe(); pref { putInt("tab", 0) }
+    }
+
+    /** วิดีโอทุกชนิดจากคลังของมือถือจริง (ไม่ใช่ไฟล์ตรงๆ): เปิดได้ เดินจริง เลื่อนได้ */
+    @Test fun i_w_z_everyVideoFromPhone() {
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("fabL", false); putFloat("fabY", 0f); remove("rate"); remove("loop") }; start(); val log = StringBuilder(); var bad = 0; val l = ArrayList<Pair<String, Long>>()
+        ctx.contentResolver.query(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, arrayOf("_id", "_display_name"), "bucket_display_name='clips'", null, "_display_name")!!.use { c -> while (c.moveToNext()) l += c.getString(1) to c.getLong(0) }
+        for ((n, id) in l) { if (n == "junk.mp4" || n == "cut.mp4") continue
+            try { film(ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)); until { a.player!!.playing && a.player!!.ready }; val p0 = vpos(); SystemClock.sleep(1300); val p1 = vpos(); assertTrue("$p0 $p1", p1 > p0 || p0 > 4500)
+                on { a.player!!.pause(); a.player!!.seek(4000) }; SystemClock.sleep(1800); if (n != "sparse.mp4") assertTrue("ภาพ ${lum()} ${vpos()}", lum() > 90); log.append("OK $n vlc=${a.player!!.usesVlc} from=${a.player!!.clip.src.scheme}\n")
+            } catch (e: Throwable) { bad++; log.append("BAD $n $e ${a.noteText()}\n") } }
+        File(ctx.getExternalFilesDir(null), "shots/video_gallery.txt").writeText("$log"); assertTrue("$log", l.size > 12); assertEquals("$log", 0, bad); end(); wipe()
     }
 
     private fun touch(act: Int, t: Long, x: Float, y: Float) = send(act, t, listOf(floatArrayOf(x, y)))

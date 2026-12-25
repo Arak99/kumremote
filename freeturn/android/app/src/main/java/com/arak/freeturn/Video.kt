@@ -55,7 +55,7 @@ object Videos {
         try {
             val (m, p) = media(c, u)
             try {
-                val ok = m.parse()
+                val ok = m.parse(1)   // 1 = ParseNetwork: ไฟล์จากคลังเปิดผ่าน fd ถ้าไม่บอก VLC จะข้ามไม่อ่าน (WMV FLV)
                 if (ok) for (i in 0 until m.trackCount) { val t = m.getTrack(i) as? IMedia.VideoTrack ?: continue
                     var w = t.width; var h = t.height; if (w <= 0 || h <= 0) continue
                     if (t.sarNum > 0 && t.sarDen > 0) w = (w.toLong() * t.sarNum / t.sarDen).toInt()

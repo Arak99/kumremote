@@ -48,8 +48,10 @@ class Sets(private val c: Context) {
         val p = if (android.os.Build.VERSION.SDK_INT >= 33) "android.permission.READ_MEDIA_VIDEO" else android.Manifest.permission.READ_EXTERNAL_STORAGE
         return u.authority == "media" && u.lastPathSegment?.toLongOrNull() != null && c.checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED }
     private fun video(u: Uri, d: File, n: Int) {
-        val v = File(d, "$n.vid"); val link = stays(u); if (!link) c.contentResolver.openInputStream(u)!!.use { a -> v.outputStream().use { a.copyTo(it) } }
-        val (k, b0) = Videos.probe(c, if (link) u else Uri.fromFile(v)) ?: throw java.io.IOException("not a video")
+        val v = File(d, "$n.vid"); var link = stays(u); fun copy() = c.contentResolver.openInputStream(u)!!.use { a -> v.outputStream().use { a.copyTo(it) } }
+        if (!link) copy()
+        val got = Videos.probe(c, if (link) u else Uri.fromFile(v)) ?: if (link) { copy(); link = false; Videos.probe(c, Uri.fromFile(v)) } else null   // อ่านจากคลังตรงๆ ไม่ได้ ลองสำเนา
+        val (k, b0) = got ?: throw java.io.IOException("not a video")
         val s = minOf(1f, 1920f / maxOf(k.w, k.h)); val w = maxOf(2, (k.w * s).toInt()); val h = maxOf(2, (k.h * s).toInt())
         val b = if (b0 != null) Bitmap.createScaledBitmap(b0, w, h, true) else Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565)
         File(d, "$n").outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }; if (n == 0) thumb(d, b)
