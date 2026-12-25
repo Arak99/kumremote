@@ -181,7 +181,7 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
         os?.let { if (ended) { ended = false; seek(0) }; it.start(); playing = true; rate(); changed(); return }
         vlc?.let { if (ended) { clip.at = 0; want = true; prepared = false; ended = false; try { begin() } catch (e: Throwable) { lost() } } else { stopNext = false; it.play(); loud() }; playing = true; changed() } }
     fun pause(keepFocus: Boolean = false) { want = false; if (!prepared) { stopNext = vlc != null; if (playing) { playing = false; if (!keepFocus) focus(false); changed() }; return }; if (!playing) return
-        playing = false; try { os?.pause(); if (os == null) vlc?.pause() } catch (e: Exception) {}; if (!keepFocus) focus(false); changed() }
+        playing = false; halted = SystemClock.uptimeMillis(); try { os?.pause(); if (os == null) vlc?.pause() } catch (e: Exception) {}; if (!keepFocus) focus(false); changed() }
     fun toggle() = if (playing) pause() else play()
 
     /** ลากเร็วๆ: ไปทีละจุด จำเฉพาะจุดล่าสุดที่อยากไป */
@@ -191,9 +191,10 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
         os?.let { if (seeking) next = t else { seeking = true; try { it.seekTo(t, MediaPlayer.SEEK_CLOSEST) } catch (e: Exception) { seeking = false } } }
         vlc?.let { val wait = 90 - (moved - sent); if (wait > 0) { next = t; ui.removeCallbacks(late); ui.postDelayed(late, wait); return@let }; sent = moved; next = -1; it.setTime(t); ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700)
             // หยุดอยู่แล้วภาพยังไม่เปลี่ยนตาม: เดินไปหนึ่งเฟรมแบบไม่มีเสียงแล้วหยุด
-            if (!playing) { val f = frames; ui.postDelayed({ if (!dead && vlc === it && !playing && prepared && !ended && frames == f) { stopNext = true; it.setVolume(0); it.play() } }, 350) } }
+            if (!playing) { val f = frames; val mine = moved; val justNow = moved - halted < 400   // เพิ่งกดหยุด: เฟรมที่ค้างท่อยังไหลออกมา นับเป็นภาพของจุดใหม่ไม่ได้
+                ui.postDelayed({ if (!dead && vlc === it && !playing && prepared && !ended && moved == mine && (justNow || frames == f)) { stopNext = true; it.setVolume(0); it.play() } }, 350) } }
         changed() }
-    private var sent = 0L; private var moved = 0L; private var mark = 0
+    private var sent = 0L; private var moved = 0L; private var halted = 0L; private var mark = 0
     private val late = Runnable { if (!dead && next >= 0) { val n = next; next = -1; seek(n) } }   // ลากเร็ว: ตัวสำรองรับได้ทีละจุด
     /** ภาพของจุดที่เลื่อนไปขึ้นจอแล้ว */
     val settled get() = prepared && !seeking && next < 0 && SystemClock.uptimeMillis() - moved > (if (os != null) 60 else 260) && (os != null || frames != mark || SystemClock.uptimeMillis() - moved > 1500)
