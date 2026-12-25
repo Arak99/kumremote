@@ -1,13 +1,13 @@
 OK clip.3gp vlc=false from=content
-BAD clip.avi java.lang.AssertionError: ภาพ 65 4000 
-BAD clip.flv java.lang.AssertionError: ภาพ 65 4000 
+OK clip.avi vlc=true from=file
+OK clip.flv vlc=true from=file
 OK clip.mkv vlc=false from=content
 OK clip.mov vlc=false from=content
 OK clip.mp4 vlc=false from=content
-BAD clip.mpg java.lang.AssertionError: ภาพ 50 4000 
-BAD clip.ts java.lang.AssertionError: ภาพ 60 4000 
+OK clip.mpg vlc=true from=content
+OK clip.ts vlc=true from=content
 OK clip.webm vlc=false from=content
-BAD clip.wmv java.lang.AssertionError: ภาพ 66 4000 
+OK clip.wmv vlc=true from=file
 OK silent.mp4 vlc=false from=content
 OK sparse.mp4 vlc=false from=content
 OK turned.mp4 vlc=false from=content

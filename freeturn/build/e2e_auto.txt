@@ -8,8 +8,8 @@ after 9.9
 Starting: Intent { cmp=com.arak.freeturn/.MainActivity }
 AUTO-UPDATE PASS
 --------- beginning of main
-12-25 15:03:38.199 10090 10114 I FT_UPD  : NEWER 9.9 
-12-25 15:03:43.024 10090 10122 I FT_UPD  : auto waits 9.9
-12-25 15:03:49.702 10090 10178 I FT_UPD  : auto waits 9.9
-12-25 15:05:07.810 10090 10199 I FT_UPD  : auto install 9.9
-12-25 15:05:08.699 10212 10212 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+12-25 15:30:55.435 10200 10224 I FT_UPD  : NEWER 9.9 
+12-25 15:30:59.589 10200 10232 I FT_UPD  : auto waits 9.9
+12-25 15:31:07.801 10200 10288 I FT_UPD  : auto waits 9.9
+12-25 15:32:25.905 10200 10309 I FT_UPD  : auto install 9.9
+12-25 15:32:26.905 10326 10326 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
