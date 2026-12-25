@@ -1,18 +1,8 @@
 --------- beginning of system
-12-25 14:10:45.086   520   551 W ActivityManager: Slow operation: 67ms so far, now at startProcess: returned from zygote!
-12-25 14:10:45.087   520   551 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating battery stats
-12-25 14:10:45.087   520   551 W ActivityManager: Slow operation: 68ms so far, now at startProcess: building log message
-12-25 14:10:45.087   520   551 W ActivityManager: Slow operation: 69ms so far, now at startProcess: starting to update pids map
-12-25 14:10:45.091   520   551 W ActivityManager: Slow operation: 72ms so far, now at startProcess: done updating pids map
-12-25 14:10:51.452   520   551 W ActivityManager: Slow operation: 146ms so far, now at startProcess: returned from zygote!
-12-25 14:10:51.452   520   551 W ActivityManager: Slow operation: 147ms so far, now at startProcess: done updating battery stats
-12-25 14:10:51.452   520   551 W ActivityManager: Slow operation: 147ms so far, now at startProcess: building log message
-12-25 14:10:51.452   520   551 W ActivityManager: Slow operation: 147ms so far, now at startProcess: starting to update pids map
-12-25 14:10:51.453   520   551 W ActivityManager: Slow operation: 147ms so far, now at startProcess: done updating pids map
-12-25 14:10:51.453   520   542 W ActivityManager: setHasOverlayUi called on unknown pid: 9786
-12-25 14:11:01.789   520   595 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-25 14:11:03.731   520   595 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-25 14:13:13.041   520   542 W ActivityManager: setHasOverlayUi called on unknown pid: 9850
-12-25 14:13:27.662   520  2164 E ActivityManager: Unable to freeze binder for 10273: -11
-12-25 14:13:27.722   520  2163 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-25 14:13:27.737   520   542 W ActivityManager: setHasOverlayUi called on unknown pid: 10273
+12-25 14:36:01.975   520   545 W ActivityManager: setHasOverlayUi called on unknown pid: 9270
+12-25 14:36:12.279   520  2230 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-25 14:36:14.251   520   825 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-25 14:37:34.235   520   545 W ActivityManager: setHasOverlayUi called on unknown pid: 9333
+12-25 14:37:39.327   520   545 W ActivityManager: setHasOverlayUi called on unknown pid: 9463
+12-25 14:37:54.039   520  2274 E ActivityManager: Unable to freeze binder for 9689: -11
+12-25 14:37:54.069   520   545 W ActivityManager: setHasOverlayUi called on unknown pid: 9689

@@ -1,96 +1,15 @@
 Starting: Intent { cmp=com.arak.freeturn/.MainActivity }
 Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=image/png flg=0x1 cmp=com.arak.freeturn/.MainActivity }
 card: []
-Could not find job 2 in package com.arak.freeturn / user 0
+Running job [FORCED]
 in use 2.3
-Could not find job 2 in package com.arak.freeturn / user 0
-Could not find job 1 in package com.arak.freeturn / user 0
-Could not find job 2 in package com.arak.freeturn / user 0
-Could not find job 1 in package com.arak.freeturn / user 0
-Could not find job 2 in package com.arak.freeturn / user 0
-Could not find job 1 in package com.arak.freeturn / user 0
-after 2.3
+Running job [FORCED]
+after 9.9
 Starting: Intent { cmp=com.arak.freeturn/.MainActivity }
-Warning: Activity not started, its current task has been brought to the front
-AUTO-UPDATE FAIL
+AUTO-UPDATE PASS
 --------- beginning of main
-12-25 14:10:46.388  9786  9786 W FT_UPD  : plan
-12-25 14:10:46.388  9786  9786 W FT_UPD  : java.lang.SecurityException: android.permission.ACCESS_NETWORK_STATE required for jobs with a connectivity constraint
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.os.Parcel.createException(Parcel.java:3041)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.os.Parcel.readException(Parcel.java:3024)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.os.Parcel.readException(Parcel.java:2966)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.job.IJobScheduler$Stub$Proxy.schedule(IJobScheduler.java:438)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.JobSchedulerImpl.schedule(JobSchedulerImpl.java:87)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at com.arak.freeturn.AutoUpdate$Companion.plan(Updater.kt:173)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at com.arak.freeturn.MainActivity.onCreate(MainActivity.kt:92)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.Activity.performCreate(Activity.java:8595)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.Activity.performCreate(Activity.java:8573)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.os.Handler.dispatchMessage(Handler.java:106)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.os.Looper.loopOnce(Looper.java:205)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.os.Looper.loop(Looper.java:294)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at java.lang.reflect.Method.invoke(Native Method)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : Caused by: android.os.RemoteException: Remote stack trace:
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.enforceValidJobRequest(JobSchedulerService.java:4308)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.schedule(JobSchedulerService.java:4486)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.app.job.IJobScheduler$Stub.onTransact(IJobScheduler.java:227)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.os.Binder.execTransactInternal(Binder.java:1339)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 	at android.os.Binder.execTransact(Binder.java:1275)
-12-25 14:10:46.388  9786  9786 W FT_UPD  : 
-12-25 14:10:52.590  9850  9850 W FT_UPD  : plan
-12-25 14:10:52.590  9850  9850 W FT_UPD  : java.lang.SecurityException: android.permission.ACCESS_NETWORK_STATE required for jobs with a connectivity constraint
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.os.Parcel.createException(Parcel.java:3041)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.os.Parcel.readException(Parcel.java:3024)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.os.Parcel.readException(Parcel.java:2966)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.job.IJobScheduler$Stub$Proxy.schedule(IJobScheduler.java:438)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.JobSchedulerImpl.schedule(JobSchedulerImpl.java:87)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at com.arak.freeturn.AutoUpdate$Companion.plan(Updater.kt:173)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at com.arak.freeturn.MainActivity.onCreate(MainActivity.kt:92)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.Activity.performCreate(Activity.java:8595)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.Activity.performCreate(Activity.java:8573)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.os.Handler.dispatchMessage(Handler.java:106)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.os.Looper.loopOnce(Looper.java:205)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.os.Looper.loop(Looper.java:294)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at java.lang.reflect.Method.invoke(Native Method)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : Caused by: android.os.RemoteException: Remote stack trace:
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.enforceValidJobRequest(JobSchedulerService.java:4308)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.schedule(JobSchedulerService.java:4486)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.app.job.IJobScheduler$Stub.onTransact(IJobScheduler.java:227)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.os.Binder.execTransactInternal(Binder.java:1339)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 	at android.os.Binder.execTransact(Binder.java:1275)
-12-25 14:10:52.590  9850  9850 W FT_UPD  : 
-12-25 14:10:53.255  9850  9873 I FT_UPD  : NEWER 9.9 
-12-25 14:10:53.279  9850  9873 W FT_UPD  : soon
-12-25 14:10:53.279  9850  9873 W FT_UPD  : java.lang.SecurityException: android.permission.ACCESS_NETWORK_STATE required for jobs with a connectivity constraint
-12-25 14:10:53.279  9850  9873 W FT_UPD  : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
-12-25 14:10:53.279  9850  9873 W FT_UPD  : 	at android.os.Parcel.createException(Parcel.java:3041)
-12-25 14:10:53.279  9850  9873 W FT_UPD  : 	at android.os.Parcel.readException(Parcel.java:3024)
-12-25 14:10:53.279  9850  9873 W FT_UPD  : 	at android.os.Parcel.readException(Parcel.java:2966)
-12-25 14:10:53.279  9850  9873 W FT_UPD  : 	at android.app.job.IJobScheduler$Stub$Proxy.schedule(IJobScheduler.java:438)
-12-25 14:10:53.279  9850  9873 W FT_UPD  : 	at android.app.JobSchedulerImpl.schedule(JobSchedulerImpl.java:87)
-12-25 14:10:53.279  9850  9873 W FT_UPD  : 	at com.arak.freeturn.AutoUpdate$Companion.soon(Updater.kt:174)
-12-25 14:10:53.279  9850  9873 W FT_UPD  : 	at com.arak.freeturn.Updater.ask$lambda$3(Updater.kt:61)
-12-25 14:10:53.279  9850  9873 W FT_UPD  : 	at com.arak.freeturn.Updater.$r8$lambda$8fsPl0DNNiTVvcrfBkyvnjhtXPo(Unknown Source:0)
-12-25 14:10:53.279  9850  9873 W FT_UPD  : 	at com.arak.freeturn.Updater$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
-12-25 14:10:53.279  9850  9873 W FT_UPD  : 	at java.lang.Thread.run(Thread.java:1012)
+12-25 14:36:03.670  9333  9355 I FT_UPD  : NEWER 9.9 
+12-25 14:36:05.797  9333  9364 I FT_UPD  : auto waits 9.9
+12-25 14:36:15.578  9333  9421 I FT_UPD  : auto waits 9.9
+12-25 14:37:33.687  9333  9451 I FT_UPD  : auto install 9.9
+12-25 14:37:34.522  9463  9463 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
