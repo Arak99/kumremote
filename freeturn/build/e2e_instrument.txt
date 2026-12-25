@@ -2,10 +2,28 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-.............................
 
-Time: 970.267
+Error in a_firstOpen(com.arak.freeturn.E2ETest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at org.junit.Assert.assertNotNull(Assert.java:723)
+	at com.arak.freeturn.E2ETest.a_firstOpen(E2ETest.kt:107)
+............................
 
-OK (29 tests)
+Time: 954.828
+There was 1 failure:
+1) a_firstOpen(com.arak.freeturn.E2ETest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at org.junit.Assert.assertNotNull(Assert.java:723)
+	at com.arak.freeturn.E2ETest.a_firstOpen(E2ETest.kt:107)
+
+FAILURES!!!
+Tests run: 29,  Failures: 1
 
 
+FAILED: auto update
