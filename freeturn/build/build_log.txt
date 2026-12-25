@@ -57,17 +57,17 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:javaPreCompileDebug
 > Task :app:processDebugManifestForPackage
+> Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
+> Task :app:mergeExtDexRelease
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :app:processDebugResources
-> Task :app:mergeExtDexRelease
-> Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies
+> Task :app:processDebugResources
 > Task :app:checkDebugDuplicateClasses
+> Task :app:compressDebugAssets
 > Task :app:mergeDebugStartupProfile
 > Task :app:mergeExtDexDebug
 > Task :app:mergeLibDexDebug
@@ -105,25 +105,23 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:writeDebugAndroidTestSigningConfigVersions
 > Task :app:compileReleaseKotlin
 > Task :app:compileDebugKotlin
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:90:24 Name shadowed: p
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:166:26 Extension is shadowed by a member: public open fun setSelectionFromTop(p0: Int, p1: Int): Unit
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:358:24 Parameter 'box' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:530:30 Variable 'p' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:787:156 'scaledDensity: Float' is deprecated. Deprecated in Java
 
 > Task :app:compileReleaseKotlin
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:90:24 Name shadowed: p
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:166:26 Extension is shadowed by a member: public open fun setSelectionFromTop(p0: Int, p1: Int): Unit
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:356:24 Parameter 'box' is never used
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:528:30 Variable 'p' is never used
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:774:156 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:358:24 Parameter 'box' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:530:30 Variable 'p' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:787:156 'scaledDensity: Float' is deprecated. Deprecated in Java
 
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:compileReleaseJavaWithJavac NO-SOURCE
-
-> Task :app:compileDebugKotlin
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:90:24 Name shadowed: p
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:166:26 Extension is shadowed by a member: public open fun setSelectionFromTop(p0: Int, p1: Int): Unit
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:356:24 Parameter 'box' is never used
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:528:30 Variable 'p' is never used
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:774:156 'scaledDensity: Float' is deprecated. Deprecated in Java
-
-> Task :app:bundleReleaseClassesToCompileJar
 > Task :app:bundleReleaseClassesToRuntimeJar
+> Task :app:bundleReleaseClassesToCompileJar
 > Task :app:processReleaseJavaRes
 > Task :app:compileReleaseUnitTestKotlin
 > Task :app:dexBuilderRelease
@@ -131,7 +129,6 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 > Task :app:processReleaseUnitTestJavaRes
 > Task :app:testReleaseUnitTest
 > Task :app:mergeReleaseGlobalSynthetics
-> Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:mergeReleaseJavaResource
 > Task :app:mergeDexRelease
 > Task :app:dexBuilderDebug
@@ -139,8 +136,8 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 > Task :app:mergeDebugGlobalSynthetics
 > Task :app:processDebugJavaRes
 > Task :app:bundleDebugClassesToCompileJar
-> Task :app:mergeDebugJavaResource
 > Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
@@ -157,7 +154,7 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798211223405.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798214238615.json
 
-BUILD SUCCESSFUL in 1m 20s
+BUILD SUCCESSFUL in 1m 6s
 113 actionable tasks: 113 executed
