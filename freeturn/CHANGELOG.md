@@ -1,10 +1,18 @@
+v2.2 (25/12/2026)
+- แตะวิดีโอ 2 ที เล่นหรือหยุด แตะ 1 ที ซ่อนหรือแสดงแผงเล่น เมนูบนไม่กางตามแล้ว
+- แถบขีดอยู่นิ่งตอนเล่น ปุ่มความสว่างอยู่ในแผงเล่น และมีปุ่มกลับเท่าเดิม
+- หน้าเลือกไฟล์ดูเฉพาะรูปหรือเฉพาะวิดีโอได้
+- ล็อกอยู่แล้วกดนำออกไม่ได้ กันมือโดน
+- อัปเดตเสร็จแล้วมีแจ้งเตือน แตะเพื่อเปิด (ถ้าอนุญาตไว้)
+- Double tap a video to play or pause, tap once to hide or show the controls. The menu stays closed
+- The ruler stays still while playing. Brightness is in the video controls, with a button to go back to the original
+- Show only photos or only videos when choosing files
+- A locked file can no longer be taken out by accident
+- A notification tells you when an update is done, if you allow it
+
 v2.1 (25/12/2026)
 - ปุ่มนำออกอยู่ในแถบเมนูแล้ว ถัดจากปุ่มเปิดไฟล์ กดครั้งเดียวออกเลย กดพลาดเอากลับมาได้
 - Take out is now a button in the menu, next to Open. One tap, and you can undo it
-
-v2.0 (25/12/2026)
-- กางเมนูแล้วเห็นแค่เมนู ปุ่มนำออกย้ายไปอยู่บนสุดของหน้าตั้งค่า
-- The menu shows only the menu. Take out moved to the top of Settings
 
 v1.9 (25/12/2026)
 - ลากวิดีโอแล้วภาพเดินตามนิ้ว ไม่กระโดดข้าม และมีแถบขีดสำหรับเลื่อนทีละเฟรม
