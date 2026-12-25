@@ -312,7 +312,8 @@ class E2ETest {
     /** ตัวกรองรูป/วิดีโอ: ทั้งสามแท็บ ติ๊กไว้ไม่หาย กดซ้ำเห็นทั้งหมด เปิดหน้าใหม่เริ่มที่ทั้งหมด */
     @Test fun i_v_filter() {
         lang("th"); wipe(); pref { putInt("tab", 0); remove("album"); putBoolean("hintPick", true) }; start(); loadAll(pic("f1.jpg", 800, 800), vid("clip.mp4")); load(pic("f2.jpg", 700, 700)); bar(true); tap(a.openBtn); until { a.pickPage.isShown && a.gallery.grid.count >= 49 }; SystemClock.sleep(1200)
-        fun kinds() = (0 until a.gallery.grid.count).map { (a.gallery.grid.getItemAtPosition(it) as Gallery.Photo).video }.toSet(); val n = a.gallery.grid.count; assertEquals(setOf(true, false), kinds()); check(a.pickPage)
+        fun kinds() = (0 until a.gallery.grid.count).map { (a.gallery.grid.getItemAtPosition(it) as Gallery.Photo).video }.toSet()
+        val n = a.gallery.grid.count; assertEquals(setOf(true, false), kinds()); check(a.pickPage)
         val p = box(a.onlyPhoto); val v = box(a.onlyVideo); val t = box(a.tabs[2]); val d = a.resources.displayMetrics.density; assertTrue(p.width() >= 47 * d && v.width() >= 47 * d && p.right <= v.left && v.right <= W && v.bottom <= t.top); val g0 = box(a.gallery.grid)
         tap((a.gallery.grid.getChildAt(1) as Gallery.Cell).tick); assertEquals(1, a.gallery.picked.size)
         tap(a.onlyVideo); SystemClock.sleep(1500); assertEquals(setOf(true), kinds()); assertTrue(a.onlyVideo.on); assertEquals("ตารางขยับ", g0, box(a.gallery.grid)); check(a.pickPage); shot("ft_g0_only_video"); assertEquals(1, a.gallery.picked.size); tap((a.gallery.grid.getChildAt(0) as Gallery.Cell).tick); assertEquals(2, a.gallery.picked.size); val nv = a.gallery.grid.count
