@@ -102,6 +102,7 @@ class E2ETest {
     private fun check(v: View) = ins.runOnMainSync { wholeTexts(v) }
 
     @Test fun a_firstOpen() { wipe(); lang("th"); start(); assertTrue(a.bigBtn.isShown); assertFalse(a.fitBtn.isEnabled); check(a.window.decorView); shot("ft_01_first_th")
+        run { val g = a.emptyTop; val l = box(g.getChildAt(0)).left; val e = W - box(g.getChildAt(2)).right; assertTrue("ปุ่มบนไม่อยู่กลาง $l $e", abs(l - e) <= 3); assertEquals(2, a.emptyTitle.lineCount) }
         ins.runOnMainSync { a.openSheet() }; val im = shot("ft_01b_settings_empty"); val b = box(a.demo); val d = a.resources.displayMetrics.density; fun g(x: Float, y: Float) = Color.green(im.getPixel((b.left + x * d).toInt(), (b.top + y * d).toInt()))
         assertTrue(abs(g(33f, 11f) - 255) < 4 && abs(g(55f, 11f) - 0xD0) < 4 && g(121f, 11f) < 0x50); check(a.sheet); assertTrue(a.autoRow.isChecked)
         assertNotNull(jobs().getPendingJob(AutoUpdate.DAILY)); ins.runOnMainSync { a.autoLine.performClick() }; assertNull("ปิดแล้วต้องไม่ทำเอง", jobs().getPendingJob(AutoUpdate.DAILY)); ins.runOnMainSync { a.autoLine.performClick() }; assertNotNull(jobs().getPendingJob(AutoUpdate.DAILY)) }
@@ -151,7 +152,7 @@ class E2ETest {
         ins.runOnMainSync { a.iconBar.progress = 5; a.backBar.progress = 0 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
         // เปิดหัวข้อท้ายหน้า: เลื่อนให้หัวข้อกับเนื้อหาเห็น · ปิด: กลับที่เดิม
         ins.runOnMainSync { a.scroll.scrollTo(0, 99999) }; SystemClock.sleep(200); val y0 = a.scroll.scrollY; ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); val top = box(a.logRow).top - box(a.scroll).top; check(a.sheet); shot("ft_13d_history_open"); assertTrue("$top", top >= 0 && (top <= 200 || box(a.tLog).bottom <= box(a.scroll).bottom))
-        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.3")); assertFalse(log, log.contains("updates itself")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
+        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.4")); assertFalse(log, log.contains("stay as you left")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
         ins.runOnMainSync { a.howRow.performClick() }; SystemClock.sleep(900); shot("ft_13e_how_open"); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); check(a.sheet); ins.runOnMainSync { a.scroll.scrollTo(0, 500) }; val sy = a.scroll.scrollY; assertTrue(sy > 100); shot("ft_13c_settings_scrolled"); ins.runOnMainSync { a.langBtn.performClick() }; SystemClock.sleep(300); assertEquals(sy, a.scroll.scrollY); ins.runOnMainSync { a.langBtn.performClick() }
         assertTrue(a.view.keepScreenOn); ins.runOnMainSync { a.awakeRow.performClick() }; assertFalse(a.view.keepScreenOn); ins.runOnMainSync { a.awakeRow.performClick() }
         ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); ins.runOnMainSync { a.resetBtn.performClick() }; bar(false); assertEquals(75 * 255 / 100, a.barBtn.imageAlpha); assertEquals(55 - 0, a.backBar.progress); shot("ft_14b_dark_hidden"); lang("en"); 
@@ -316,7 +317,7 @@ class E2ETest {
         end(); val n = File(ctx.filesDir, "sets").walk().first { it.name == "0.src" }; n.writeText(n.readText().replace(Regex("media\\\\?/[0-9]+\""), "media/99999999\"")); start(); until(15000) { a.noteText().contains("ถูกลบหรือย้าย") }; shot("ft_c4_gone"); SystemClock.sleep(7000); assertFalse(a.noteText().isEmpty()); bar(true); tap(a.playBtn); assertFalse(a.player!!.playing); shot("ft_c5_gone_play"); assertTrue(pick.video); end(); wipe(); pref { putInt("tab", 0) }
     }
 
-    /** ตัวกรองรูป/วิดีโอ: ทั้งสามแท็บ ติ๊กไว้ไม่หาย กดซ้ำเห็นทั้งหมด เปิดหน้าใหม่เริ่มที่ทั้งหมด */
+    /** ตัวกรองรูป/วิดีโอ: ทั้งสามแท็บ ติ๊กไว้ไม่หาย กดซ้ำเห็นทั้งหมด ค้างตลอดที่ใช้แอป ปิดแอปเปิดใหม่เริ่มที่ทั้งหมด */
     @Test fun i_v_filter() {
         lang("th"); wipe(); pref { putInt("tab", 0); remove("album"); putBoolean("hintPick", true) }; start(); loadAll(pic("f1.jpg", 800, 800), vid("clip.mp4")); load(pic("f2.jpg", 700, 700)); bar(true); tap(a.openBtn); until { a.pickPage.isShown && a.gallery.grid.count >= 49 }; SystemClock.sleep(1200)
         fun kinds() = (0 until a.gallery.grid.count).map { (a.gallery.grid.getItemAtPosition(it) as Gallery.Photo).video }.toSet()
@@ -330,7 +331,8 @@ class E2ETest {
         tap(a.onlyVideo); tap(a.tabs[0]); SystemClock.sleep(600); assertEquals(setOf(true), kinds()); tap(a.onlyVideo); SystemClock.sleep(600); assertEquals(n, a.gallery.grid.count); tap(a.onlyPhoto); tap(a.tabs[0]); SystemClock.sleep(500); assertEquals(n, a.gallery.grid.count)
         // อัลบั้มที่ไม่มีวิดีโอ: บอกตรงๆ ไม่ปล่อยว่าง
         tap(a.tabs[2]); SystemClock.sleep(1000); tap(albumCells().flatten().first { it.name.text == "Camera" }.name); until { a.gallery.album?.name == "Camera" }; SystemClock.sleep(500); tap(a.onlyVideo); SystemClock.sleep(500); assertEquals(0, a.gallery.grid.count); check(a.pickPage); shot("ft_g4_none")
-        tap(a.tabs[0]); SystemClock.sleep(500); tap(a.pickClose); until(20000) { a.view.pages.size == 2 }; bar(true); tap(a.openBtn); SystemClock.sleep(1200); assertEquals("เปิดใหม่ต้องเห็นทั้งหมด", n, a.gallery.grid.count); lang("en", "dark"); end(); start(); bar(true); tap(a.openBtn); SystemClock.sleep(1800); tap(a.onlyPhoto); check(a.pickPage); shot("ft_g5_en_dark"); end(); wipe(); pref { putInt("tab", 0) }
+        tap(a.tabs[0]); SystemClock.sleep(500); tap(a.pickClose); until(20000) { a.view.pages.size == 2 }; bar(true); tap(a.openBtn); SystemClock.sleep(1200); assertTrue("ตัวกรองต้องค้าง", a.onlyVideo.on); assertEquals(setOf(true), kinds()); shot("ft_g4b_filter_kept"); ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(400); tap(a.openBtn); SystemClock.sleep(1000); assertTrue(a.onlyVideo.on)
+        lang("en", "dark"); end(); start(); bar(true); tap(a.openBtn); SystemClock.sleep(1800); assertFalse(a.onlyVideo.on); assertEquals("ปิดแอปเปิดใหม่ต้องเห็นทั้งหมด", n, a.gallery.grid.count); tap(a.onlyPhoto); check(a.pickPage); shot("ft_g5_en_dark"); end(); wipe(); pref { putInt("tab", 0) }
     }
 
     /** วิดีโอทุกชนิดจากคลังของมือถือจริง (ไม่ใช่ไฟล์ตรงๆ): เปิดได้ เดินจริง เลื่อนได้ */
@@ -405,6 +407,22 @@ class E2ETest {
         bar(true); for (n in 3 downTo 1) { out(); SystemClock.sleep(300); assertEquals(n, a.view.pages.size) }; out(); assertTrue(a.view.pages.isEmpty()); assertNull(a.player); assertTrue(a.bigBtn.isShown); shot("ft_f4_all_out")
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         end(); sh("wm density 540"); sh("settings put system font_scale 1.3"); try { for (g in listOf("th", "en")) { lang(g); start(); loadAll(l[0], l[2]); bar(true); noOverlap(); tap(a.infoBtn); check(a.sheet); ins.runOnMainSync { a.closeSheet() }; SystemClock.sleep(500); assertTrue("ตัวนับ ${box(a.counter)}", Rect(0, 0, W, H).contains(box(a.counter))); out(); check(a.undoBox); assertTrue(Rect(0, 0, W, H).contains(box(a.undoBox))); shot("ft_f5_narrow_$g"); tap(a.bgBtn); check(a.colorBox); videoTidy(); end() } } finally { sh("wm density reset"); sh("settings put system font_scale 1.0") }
+    }
+
+    /** เมนูบนกับแผงเล่นค้างตามที่ซ่อนหรือโชว์ไว้ แยกกัน · สัญลักษณ์บนหัวไอคอนบอกรูป/วิดีโอตลอด */
+    @Test fun g96_staysAsLeft() {
+        lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); remove("iconA"); putBoolean("names8", true); putBoolean("hintVid", true); putBoolean("hintSet", true); putBoolean("hint13", true) }; start(); val d = a.resources.displayMetrics.density
+        fun disc(b: Bitmap): Int { val q = box(a.barBtn); return Color.green(b.getPixel((q.exactCenterX() - 6.4f * d).toInt(), (q.exactCenterY() - 22.5f * d).toInt())) }
+        load(solid("k2.png", Color.BLACK)); assertFalse(a.barBtn.film); assertTrue("บนรูปดำต้องขาว", disc(shot("ft_h0_photo_mark")) > 120); load(solid("w2.png", Color.WHITE)); assertTrue("บนรูปขาวต้องเข้ม", disc(shot("ft_h1_photo_mark_white")) < 130)
+        loadAll(pic("h1.jpg", 1000, 1400), vid("clip.mp4"), pic("h2.jpg", 900, 900)); bar(true); noOverlap(); shot("ft_h2_photo_menu")
+        swipe(-W * .6f, H * .3f); until(15000) { a.player?.ready == true }; assertTrue("ปัดแล้วเมนูต้องยังกาง", a.bar.isShown); assertTrue(a.barBtn.film); assertTrue(a.vbar.isShown); shot("ft_h3_video_menu")
+        tapAt(W / 2f, H * .5f); assertFalse(a.vbar.isShown); assertTrue(a.barBtn.film); swipe(-W * .6f, H * .3f); assertFalse(a.barBtn.film); swipe(W * .6f, H * .3f); until(15000) { a.player?.ready == true }; assertFalse("ซ่อนแผงไว้ต้องไม่เด้งเอง", a.vbar.isShown); assertTrue(a.barBtn.film); bar(false); assertTrue(a.barBtn.film); shot("ft_h4_video_all_hidden"); tap(a.barBtn)
+        film(vid("clip.avi")); assertTrue("เปิดไฟล์ใหม่เมนูต้องยังกาง", a.bar.isShown); assertFalse("เปิดไฟล์ใหม่แผงต้องยังซ่อน", a.vbar.isShown); tapAt(W / 2f, H * .5f); assertTrue(a.vbar.isShown); bar(false); film(vid("clip.mp4")); assertFalse(a.bar.isShown); assertTrue(a.vbar.isShown); bar(true); tap(a.lockBtn); bar(false); shot("ft_h4b_video_locked"); bar(true); tap(a.lockBtn)
+        // ลากไอคอนตอนเมนูกาง วางแล้วเมนูกลับมา · นำออกแล้วเอากลับมาก็ยังกาง
+        bar(true); dragIcon(W * .1f, H * .7f); SystemClock.sleep(400); assertTrue("ลากแล้วเมนูต้องกลับมา", a.bar.isShown); noOverlap(); videoTidy(); shot("ft_h5_dragged"); dragIcon(W * .95f, 0f); SystemClock.sleep(400); val q = box(a.barBtn); assertTrue("สัญลักษณ์ตกขอบจอ $q", q.exactCenterY() - 31 * d >= 0); shot("ft_h6_top_edge")
+        out(); assertTrue(a.view.pages.isEmpty()); assertFalse(a.bar.isShown); tap(a.undoBtn); until(15000) { a.view.bitmap != null }; SystemClock.sleep(500); assertTrue(a.bar.isShown)
+        // ปิดแอปเปิดใหม่ = ค่าเริ่มต้น
+        if (a.vbar.isShown) tapAt(W / 2f, H * .5f); end(); start(); until(15000) { a.player?.ready == true }; assertFalse(a.bar.isShown); assertTrue(a.vbar.isShown); pref { putFloat("fabY", 0f); putBoolean("fabL", false) }; end(); wipe()
     }
 
     /** ซูมลึกรูปใหญ่กว่า 4096: เส้นขนาด 1 จุดต้นฉบับต้องยังแยกออก ทุกทิศกล้อง */

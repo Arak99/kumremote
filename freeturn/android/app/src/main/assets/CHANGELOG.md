@@ -1,3 +1,15 @@
+v2.4 (25/12/2026)
+- เมนูบนและแผงเล่นวิดีโอค้างตามที่ซ่อนหรือโชว์ไว้ ไม่หุบและไม่เด้งเอง
+- มีสัญลักษณ์บนหัวไอคอนลอย บอกว่าไฟล์นี้เป็นรูปหรือวิดีโอ
+- ปุ่มดูเฉพาะรูปหรือวิดีโอค้างอันที่เลือกล่าสุด จนกว่าจะปิดแอป
+- ปุ่มเปิดไฟล์เป็นไอคอนโฟลเดอร์
+- หน้าแรกจัดปุ่มบนและข้อความให้อยู่กลาง
+- The menu and the video controls stay as you left them, shown or hidden
+- A mark above the floating icon tells you if the file is a photo or a video
+- The photo or video filter stays on until you close the app
+- The Open button is now a folder
+- The buttons and title on the first page are centered
+
 v2.3 (25/12/2026)
 - แอปอัปเดตให้เองเงียบๆ ตอนต่อ Wi-Fi และไม่ได้ใช้แอป ปิดได้ในหน้าตั้งค่า
 - ปัดกลับมาที่วิดีโอแล้วเป็นเหมือนที่ทิ้งไว้ หยุดอยู่ก็ยังหยุด ไม่เล่นเอง
