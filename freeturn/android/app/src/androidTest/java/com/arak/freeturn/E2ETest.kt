@@ -429,8 +429,10 @@ class E2ETest {
     /** หน้าจอไม่ดับทั้งโทรศัพท์: ขออนุญาต เปลี่ยนเวลาดับจอจริง แจ้งเตือน คืนค่าเดิม แบตต่ำ และกล่องอยู่กลาง */
     @Test fun g98_awake() {
         fun sh(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ua.executeShellCommand(c)).bufferedReader().readText().trim()
-        fun time() = sh("settings get system screen_off_timeout"); fun setTime(v: String) { sh("settings put system screen_off_timeout $v") }
-        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager; fun note() = nm.activeNotifications.any { it.id == Awake.NOTE }; val pm = ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        fun time() = sh("settings get system screen_off_timeout")
+        fun setTime(v: String) { sh("settings put system screen_off_timeout $v") }
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager; fun note() = nm.activeNotifications.any { it.id == Awake.NOTE }
+        val pm = ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
         val first = time(); val P = ctx.packageName; val max = Int.MAX_VALUE.toString()
         try {
             lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); putBoolean("names9", true); putBoolean("hintVid", true); remove("awMode"); remove("awOld"); remove("awNote"); putBoolean("askNote", true) }
