@@ -1,6 +1,8 @@
 v2.11 (26/12/2026)
 - ปุ่มเลือก ปกติ / เฉพาะแอปนี้ / ทั้งโทรศัพท์ ตัวหนังสือไม่เบียดขอบแล้ว แม้ตั้งตัวหนังสือมือถือใหญ่
+- คำอธิบายใต้สวิตช์แสดงแจ้งเตือน อ่านเข้าใจง่ายขึ้น
 - The Normal / This app / Whole phone buttons no longer crowd their edges, even with large phone text
+- Clearer note under the Show notification switch
 
 v2.10 (26/12/2026)
 - แถบเลื่อนวิดีโอ ส่วนที่ยังเล่นไม่ถึงจางลงชัดเจน ดูออกทันทีว่าเล่นถึงไหน
