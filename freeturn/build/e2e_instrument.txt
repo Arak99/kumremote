@@ -4,7 +4,7 @@ s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
 .
 Error in g99_choiceAir(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: เล็กไป 10.37037
+java.lang.AssertionError: เล็กไป 10.074074
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
 	at com.arak.freeturn.E2ETest.g99_choiceAir$air$lambda$116(E2ETest.kt:474)
@@ -23,10 +23,10 @@ java.lang.AssertionError: เล็กไป 10.37037
 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
 .
 
-Time: 122.871
+Time: 153.144
 There was 1 failure:
 1) g99_choiceAir(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: เล็กไป 10.37037
+java.lang.AssertionError: เล็กไป 10.074074
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
 	at com.arak.freeturn.E2ETest.g99_choiceAir$air$lambda$116(E2ETest.kt:474)
