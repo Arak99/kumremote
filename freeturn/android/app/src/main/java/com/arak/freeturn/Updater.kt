@@ -148,7 +148,7 @@ object Updater {
 class Replaced : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         if (i.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
-        AutoUpdate.plan(c)
+        AutoUpdate.plan(c); Awake.notice(c)
         val p = c.getSharedPreferences("freeturn", Context.MODE_PRIVATE); val t = p.getLong("updAt", 0); p.edit().remove("updAt").apply()
         if (System.currentTimeMillis() - t > 120_000L) return
         try { c.startActivity(Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
