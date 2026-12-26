@@ -1,0 +1,16 @@
+OPEN a.avif 640x480
+OPEN a.bmp 640x480
+OPEN a.heic 640x480
+OPEN a.jpg 640x480
+OPEN a.png 640x480
+FAIL a.tif 
+OPEN a.webp 640x480
+OPEN anim.gif 640x480
+OPEN cmyk.jpg 640x480
+OPEN cut.jpg 640x480
+OPEN cut.png 640x480
+OPEN deep16.png 640x480
+OPEN gray.jpg 640x480
+OPEN pal.png 640x480
+OPEN progressive.jpg 640x480
+OPEN ชื่อไทย มีช่องว่าง (1).jpg 640x480

@@ -1,3 +1,15 @@
+v2.9 (26/12/2026)
+- หน้าจอไม่ดับ เลือกได้ว่าเฉพาะแอปนี้หรือทั้งโทรศัพท์ กดจากหลอดไฟในเมนูหรือในหน้าตั้งค่า
+- ใช้กับทั้งโทรศัพท์อยู่ หลอดไฟเป็นสีเหลือง มีแจ้งเตือนเงียบให้กดปิด และแบตเหลือ 15% จะกลับเป็นปกติเอง
+- กล่องที่โผล่จากเมนูและแผงเล่นอยู่กลางเหมือนกันทุกกล่อง
+- แม่กุญแจตอนซ่อนเมนูเป็นสีเหลืองไม่มีวงกลม
+- ปุ่มความเร็ว 1x ขนาดเข้ากับไอคอนอื่น ไม่โตตามขนาดตัวหนังสือของมือถือ
+- Keep the screen on in this app only or for the whole phone, from the bulb in the menu or in Settings
+- While it is on for the whole phone the bulb is yellow, a silent notification lets you turn it off, and it goes back to normal by itself at 15% battery
+- Every box that opens from the menu or the video controls is now centered
+- With the menu hidden, the lock mark is a plain yellow lock without a circle
+- The 1x speed button matches the other icons and no longer grows with the phone's text size
+
 v2.8 (26/12/2026)
 - ไอคอนทุกตัวในเมนู แผงเล่นวิดีโอ และไอคอนลอยเล็กลงเล็กน้อย พื้นที่กดเท่าเดิม
 - ตัวอย่างความจางในหน้าตั้งค่าโชว์ไอคอนครบทุกตัว เรียงเหมือนเมนูจริง
