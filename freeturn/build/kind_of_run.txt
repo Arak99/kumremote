@@ -1,0 +1,1 @@
+quick=1 com.arak.freeturn.E2ETest#a_firstOpen,com.arak.freeturn.E2ETest#f_settings,com.arak.freeturn.E2ETest#g2_narrowAndContrast,com.arak.freeturn.E2ETest#g4_dragIcon,com.arak.freeturn.E2ETest#g91_videoControls,com.arak.freeturn.E2ETest#g96_staysAsLeft,com.arak.freeturn.E2ETest#g97_lockShakes,com.arak.freeturn.E2ETest#k_openFromOtherApp
