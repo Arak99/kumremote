@@ -1,3 +1,17 @@
+v2.6 (26/12/2026)
+- ลากนิ้วเดียวเลื่อนรูปได้เสมอ ปัดเร็วซ้ายขวาเพื่อเปลี่ยนไฟล์ เหมือนกันทั้งเปิดไฟล์เดียวและเปิดเป็นชุด
+- เมนูและแผงเล่นวิดีโอไม่มีแผ่นดำรองหลัง เห็นภาพเต็มขึ้น
+- แถบไอคอนในหน้าตั้งค่าปรับความจางได้เท่ากันทั้งตอนซ่อนและตอนแสดงเมนู ไม่เกี่ยวกับแผงเล่นวิดีโอ
+- ไอคอนเป็นสีขาวมีเส้นดำเสมอ เห็นได้บนทุกรูป
+- เส้นไอคอนไม่ทะลุแม่กุญแจ
+- ตัวบอกชุดอยู่ที่เดิม ไม่เลื่อนขึ้นลงตอนปัดสลับรูปกับวิดีโอ
+- Drag with one finger to move the photo, flick left or right to change file. It works the same with one file or many
+- No dark plate behind the menu and the video controls
+- The Icon slider in Settings now fades the icons equally with the menu shown or hidden. The video controls are not affected
+- Icons are always white with a dark outline, so they show on any photo
+- The icon outline no longer shows through the lock mark
+- The set counter stays in one place when you move between photos and videos
+
 v2.5 (26/12/2026)
 - ไอคอนในเมนูและแผงเล่นวิดีโอใหญ่ขึ้น เห็นชัดขึ้น
 - สัญลักษณ์รูปหรือวิดีโอบนหัวไอคอนลอยใหญ่ขึ้น ดูออกง่าย แตะหรือลากได้เหมือนไอคอน
