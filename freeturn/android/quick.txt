@@ -1,6 +1,3 @@
 2.10
-a_firstOpen
-f_settings
-g91_videoControls
 g96_staysAsLeft
 k_openFromOtherApp
