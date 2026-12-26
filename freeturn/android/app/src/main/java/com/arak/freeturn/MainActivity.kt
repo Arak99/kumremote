@@ -649,7 +649,7 @@ class MainActivity : Activity() {
 
     private fun buildVideo() {
         flash = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; val m = dp(20); setPadding(m, m, m, m); background = round(SMOKE, 38); visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(flash, lp(dp(76), dp(76), Gravity.CENTER))
-        nowText = num(); durText = num(); rateBtn = num().shrink(15f, 11f).apply { isClickable = true; isFocusable = true; background = round(0, 22, 0x55FFFFFF); setOnClickListener { setRate(sp.getFloat("rate", 1f)); pop(rateBox, rateBtn, dp(290)) } }
+        nowText = num(); durText = num(); rateBtn = num().shrink(16f, 11f).apply { isClickable = true; isFocusable = true; background = round(0, 22, 0x55FFFFFF); setOnClickListener { setRate(sp.getFloat("rate", 1f)); pop(rateBox, rateBtn, dp(290)) } }
         seekBar = slide(1, { v, u -> if (u) scrubTo(v.toLong()) }, { h -> seekHeld = h; if (h) grab() else drop() }).apply { edge = true }
         wheel = Wheel()
         volBtn = tool { sound(); pop(volBox, volBtn, dp(300)) }; playBtn = tool { hidePops(); playPause() }; sunBtn = tool { lightLook(); pop(lightPop, sunBtn, dp(340)) }; loopBtn = tool { val p = player; if (p != null) { p.loop = !p.loop; sp.edit().putBoolean("loop", p.loop).apply(); vlook(); if (p.loop) say(s("เล่นวน เปิดอยู่", "Repeat is on")) else say(s("เล่นวน ปิดแล้ว เล่นจบแล้วหยุด", "Repeat is off. It stops at the end")) } }
@@ -734,13 +734,13 @@ class MainActivity : Activity() {
         /** แม่กุญแจที่มุมเลื่อนซ้ายขวาเท่านี้ (ตอนสั่น) */
         var nod = 0f; set(v) { field = v; invalidate() }
         private val hole = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
-        fun look(f: Boolean, locked: Boolean, a: Int) { film = f; on = locked; see = a; if (lock == null) { lock = tinted(R.drawable.ic_lock, INK); setImageDrawable(edged(R.drawable.ic_bar, -1, .84f)) }; invalidate() }
+        fun look(f: Boolean, locked: Boolean, a: Int) { film = f; on = locked; see = a; if (lock == null) { lock = tinted(R.drawable.ic_lock, INK); setImageDrawable(edged(R.drawable.ic_bar, -1, .91f)) }; invalidate() }
         /** วาดทั้งชุดเต็มสีเป็นแผ่นเดียวก่อนแล้วค่อยจาง เส้นข้างใต้จึงไม่ทะลุขึ้นมา */
         override fun onDraw(c: Canvas) {
             val n = c.saveLayerAlpha(-dp(4).toFloat(), -dp(HAT + 4).toFloat(), width + dp(4).toFloat(), height + dp(4).toFloat(), see)
             super.onDraw(c); head(c, width / 2f, height / 2f, film)
-            if (on) { val x = width / 2f + dp(12.5f) + nod; val y = height / 2f + dp(10.5f); c.drawCircle(x, y, dp(11.5f).toFloat(), hole)   // ตัดกรอบไอคอนใต้แม่กุญแจออก เว้นช่องรอบวง
-                p.color = EDGE; c.drawCircle(x, y, dp(10).toFloat(), p); p.color = -1; c.drawCircle(x, y, dp(9).toFloat(), p); val h = dp(5.9f); lock?.apply { setBounds((x - h).toInt(), (y - h).toInt(), (x + h).toInt(), (y + h).toInt()); draw(c) } }
+            if (on) { val x = width / 2f + dp(13) + nod; val y = height / 2f + dp(11); c.drawCircle(x, y, dp(11.8f).toFloat(), hole)   // ตัดกรอบไอคอนใต้แม่กุญแจออก เว้นช่องรอบวง
+                p.color = EDGE; c.drawCircle(x, y, dp(10.2f).toFloat(), p); p.color = -1; c.drawCircle(x, y, dp(9.2f).toFloat(), p); val h = dp(6); lock?.apply { setBounds((x - h).toInt(), (y - h).toInt(), (x + h).toInt(), (y + h).toInt()); draw(c) } }
             c.restoreToCount(n)
         }
     }
@@ -795,8 +795,8 @@ class MainActivity : Activity() {
             val l = dp(4).toFloat(); val s = (w - l * 2) / 8; val q = Paint(Paint.ANTI_ALIAS_FLAG); val n = c.saveLayerAlpha(0f, 0f, w, h, iconA * 255 / 100)
             fun put(ic: Int, x: Float, z: Int) = edged(ic, -1, 0f).apply { setBounds((x - z / 2).toInt(), ((h - z) / 2).toInt(), (x + z / 2).toInt(), ((h + z) / 2).toInt()); draw(c) }
             val all = listOf(R.drawable.ic_folder, R.drawable.ic_out, R.drawable.ic_fit, R.drawable.ic_flip, R.drawable.ic_unlock, R.drawable.ic_drop, R.drawable.ic_set)   // จอแคบย่อตามช่อง ไม่ชนกัน
-            for ((i, ic) in all.withIndex()) put(ic, l + s * (i + (if (fabLeft) 1.5f else .5f)), minOf(dp(26), (s - dp(4)).toInt()))
-            val ix = l + s * (if (fabLeft) .5f else 7.5f); put(R.drawable.ic_bar, ix, minOf(dp(28), (s - dp(2)).toInt())); head(c, ix, h / 2, view.page?.clip != null)
+            for ((i, ic) in all.withIndex()) put(ic, l + s * (i + (if (fabLeft) 1.5f else .5f)), minOf(dp(28), (s - dp(4)).toInt()))
+            val ix = l + s * (if (fabLeft) .5f else 7.5f); put(R.drawable.ic_bar, ix, minOf(dp(30), (s - dp(2)).toInt())); head(c, ix, h / 2, view.page?.clip != null)
             c.restoreToCount(n)
             c.restore(); q.style = Paint.Style.STROKE; q.strokeWidth = dp(1).toFloat(); q.color = 0x33808080; c.drawPath(clip, q)   // ขอบบาง รูปขาวไม่กลืนกับการ์ดขาว
         }
@@ -1137,10 +1137,10 @@ class MainActivity : Activity() {
         const val AMBER = 0xFFFFD43B.toInt(); const val INK = 0xFF15171A.toInt(); const val EDGE = 0x99000000.toInt(); const val SMOKE = 0xD9141517.toInt(); const val MIN_ICON = 15; const val D_ICON = 75
         private const val MID = 0xFF808080.toInt()   // เทากลาง ดูรูปขาวดำง่าย
         private const val IMAGES = "android.permission.READ_MEDIA_IMAGES"; private const val VIDEO = "android.permission.READ_MEDIA_VIDEO"
-        const val BIG = 1.09f   // ไอคอนในเมนู 24dp ตามมาตรฐาน (ไฟล์ต้นฉบับ 22) แผงเล่นตามสัดส่วนเดียวกัน
-        const val HAT = 10   // วงกลมบนหัวสูงพ้นขอบปุ่มเท่านี้ dp
-        const val MARK = 9.7f   // รัศมีวงขาวของสัญลักษณ์ dp
-        const val HEAD = 25f   // สัญลักษณ์รูป/วิดีโออยู่เหนือกลางไอคอนลอยเท่านี้ dp
+        const val BIG = 1.18f   // ไอคอนในเมนู 26dp Arak เลือก (ไฟล์ต้นฉบับ 22) แผงเล่นตามสัดส่วนเดียวกัน
+        const val HAT = 12   // วงกลมบนหัวสูงพ้นขอบปุ่มเท่านี้ dp
+        const val MARK = 10.1f   // รัศมีวงขาวของสัญลักษณ์ dp
+        const val HEAD = 26.2f   // สัญลักษณ์รูป/วิดีโออยู่เหนือกลางไอคอนลอยเท่านี้ dp
         const val V_H = 140   // ความสูงแถบเล่นวิดีโอ
         val RATES = listOf(.25f, .5f, 1f, 1.5f, 2f)
         private const val SELECTED = "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"

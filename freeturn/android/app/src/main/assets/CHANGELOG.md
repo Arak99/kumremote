@@ -1,9 +1,9 @@
 v2.8 (26/12/2026)
-- ไอคอนทุกตัวในเมนู แผงเล่นวิดีโอ และไอคอนลอยเล็กลงเท่าขนาดมาตรฐาน พื้นที่กดเท่าเดิม
+- ไอคอนทุกตัวในเมนู แผงเล่นวิดีโอ และไอคอนลอยเล็กลงเล็กน้อย พื้นที่กดเท่าเดิม
 - ตัวอย่างความจางในหน้าตั้งค่าโชว์ไอคอนครบทุกตัว เรียงเหมือนเมนูจริง
 - พื้นตัวอย่างแบ่งครึ่งเท่ากัน ฝั่งสว่างกับฝั่งมืด
 - หน้าแรกไม่ขยับไปมาตอนกดเปลี่ยนภาษาหรือสลับสว่างกับมืด
-- All icons in the menu, the video controls and the floating icon are now the standard size. The touch areas are unchanged
+- All icons in the menu, the video controls and the floating icon are slightly smaller. The touch areas are unchanged
 - The fade preview in Settings shows every icon, in the same order as the menu
 - The preview background is split evenly into a light half and a dark half
 - The first page no longer shifts when you switch language or light and dark

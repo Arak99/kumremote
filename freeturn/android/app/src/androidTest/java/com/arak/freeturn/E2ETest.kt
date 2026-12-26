@@ -96,7 +96,7 @@ class E2ETest {
         for (v in listOf<View>(a.tip, a.names)) if (v.isShown) { assertFalse(Rect.intersects(t, box(v))); assertTrue(Rect(0, 0, a.view.width, a.view.height).contains(box(v))) }
     }
     /** ทุกข้อความบนหน้าที่เห็นอยู่ต้องไม่ถูกตัด และไม่มี … */
-    private fun mark(): Rect { val q = box(a.barBtn); val d = a.resources.displayMetrics.density; val r = 10.7f * d; val y = q.exactCenterY() - 25f * d; return Rect((q.exactCenterX() - r).toInt(), (y - r).toInt(), (q.exactCenterX() + r).toInt(), (y + r).toInt()) }
+    private fun mark(): Rect { val q = box(a.barBtn); val d = a.resources.displayMetrics.density; val r = 11.1f * d; val y = q.exactCenterY() - 26.2f * d; return Rect((q.exactCenterX() - r).toInt(), (y - r).toInt(), (q.exactCenterX() + r).toInt(), (y + r).toInt()) }
     /** วงกลมบนหัวไอคอนต้องอยู่ในจอ ไม่ทับกล่องหรือแผงไหน */
     private fun markFree() { val m = mark(); assertTrue("วงกลมตกขอบ $m", Rect(0, 0, a.view.width, a.view.height).contains(m)); for (v in listOf<View>(a.tip, a.names, a.counter, a.vbar, a.outBox, a.colorBox, a.volBox, a.rateBox, a.lightPop, a.undoBox)) if (v.isShown) assertFalse("ทับวงกลม $m ${box(v)}", Rect.intersects(m, box(v))) }
     private fun wholeTexts(v: View) { if (!v.isShown) return
@@ -442,7 +442,7 @@ class E2ETest {
     /** เมนูบนกับแผงเล่นค้างตามที่ซ่อนหรือโชว์ไว้ แยกกัน · สัญลักษณ์บนหัวไอคอนบอกรูป/วิดีโอตลอด */
     @Test fun g96_staysAsLeft() {
         lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); remove("iconA"); putBoolean("names8", true); putBoolean("hintVid", true); putBoolean("hintSet2", true); putBoolean("hint13", true) }; start(); val d = a.resources.displayMetrics.density
-        fun disc(b: Bitmap): Int { val q = box(a.barBtn); return Color.green(b.getPixel((q.exactCenterX() - 8.2f * d).toInt(), (q.exactCenterY() - 25f * d).toInt())) }
+        fun disc(b: Bitmap): Int { val q = box(a.barBtn); return Color.green(b.getPixel((q.exactCenterX() - 8.6f * d).toInt(), (q.exactCenterY() - 26.2f * d).toInt())) }
         load(solid("k2.png", Color.BLACK)); assertFalse(a.barBtn.film); assertTrue("บนรูปดำต้องขาว", disc(shot("ft_h0_photo_mark")) > 120); load(solid("w2.png", Color.WHITE)); shot("ft_h1_photo_mark_white")
         loadAll(pic("h1.jpg", 1000, 1400), vid("clip.mp4"), pic("h2.jpg", 900, 900)); bar(true); noOverlap(); shot("ft_h2_photo_menu"); val k0 = mark(); tapAt(k0.exactCenterX(), k0.top + 14f); assertFalse("แตะวงกลมต้องหุบเมนู", a.bar.isShown); tapAt(k0.exactCenterX(), k0.top + 14f); assertTrue("แตะวงกลมต้องกางเมนู", a.bar.isShown)
         swipe(-W * .6f, H * .3f); until(15000) { a.player?.ready == true }; assertTrue("ปัดแล้วเมนูต้องยังกาง", a.bar.isShown); assertTrue(a.barBtn.film); assertTrue(a.vbar.isShown); shot("ft_h3_video_menu")
@@ -450,7 +450,7 @@ class E2ETest {
         tapAt(W / 2f, H * .5f); assertFalse(a.vbar.isShown); assertTrue(a.barBtn.film); swipe(-W * .6f, H * .3f); assertFalse(a.barBtn.film); swipe(W * .6f, H * .3f); until(15000) { a.player?.ready == true }; assertFalse("ซ่อนแผงไว้ต้องไม่เด้งเอง", a.vbar.isShown); assertTrue(a.barBtn.film); bar(false); assertTrue(a.barBtn.film); shot("ft_h4_video_all_hidden"); tap(a.barBtn)
         film(vid("clip.avi")); assertTrue("เปิดไฟล์ใหม่เมนูต้องยังกาง", a.bar.isShown); assertFalse("เปิดไฟล์ใหม่แผงต้องยังซ่อน", a.vbar.isShown); tapAt(W / 2f, H * .5f); assertTrue(a.vbar.isShown); bar(false); film(vid("clip.mp4")); assertFalse(a.bar.isShown); assertTrue(a.vbar.isShown); bar(true); tap(a.lockBtn); bar(false); shot("ft_h4b_video_locked"); bar(true); tap(a.lockBtn)
         // ลากไอคอนตอนเมนูกาง วางแล้วเมนูกลับมา · นำออกแล้วเอากลับมาก็ยังกาง
-        bar(true); dragIcon(W * .1f, H * .7f); SystemClock.sleep(400); assertTrue("ลากแล้วเมนูต้องกลับมา", a.bar.isShown); noOverlap(); videoTidy(); shot("ft_h5_dragged"); dragIcon(W * .95f, 0f); SystemClock.sleep(400); val q = box(a.barBtn); assertTrue("สัญลักษณ์ตกขอบจอ $q", q.exactCenterY() - 36 * d >= 0); shot("ft_h6_top_edge")
+        bar(true); dragIcon(W * .1f, H * .7f); SystemClock.sleep(400); assertTrue("ลากแล้วเมนูต้องกลับมา", a.bar.isShown); noOverlap(); videoTidy(); shot("ft_h5_dragged"); dragIcon(W * .95f, 0f); SystemClock.sleep(400); val q = box(a.barBtn); assertTrue("สัญลักษณ์ตกขอบจอ $q", q.exactCenterY() - 37.5f * d >= 0); shot("ft_h6_top_edge")
         out(); assertTrue(a.view.pages.isEmpty()); assertFalse(a.bar.isShown); tap(a.undoBtn); until(15000) { a.view.bitmap != null }; SystemClock.sleep(500); assertTrue(a.bar.isShown)
         // ปิดแอปเปิดใหม่ = ค่าเริ่มต้น
         if (a.vbar.isShown) tapAt(W / 2f, H * .5f); end(); start(); until(15000) { a.player?.ready == true }; assertFalse(a.bar.isShown); assertTrue(a.vbar.isShown); pref { putFloat("fabY", 0f); putBoolean("fabL", false) }; end(); wipe()
