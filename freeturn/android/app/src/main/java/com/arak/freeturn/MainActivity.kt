@@ -335,7 +335,7 @@ class MainActivity : Activity() {
     private fun topY() = maxOf(dp(HAT + 4), cutT + dp(HAT)).toFloat()
     private fun botY() = maxOf(topY(), root.height - dp(28 + 60).toFloat())
     private fun place() {
-        val w = root.width; if (w == 0) return
+        val w = root.width; if (w == 0) return; holdEmpty(w)
         val y = topY() + (botY() - topY()) * fabY.coerceIn(0f, 1f); val b = dp(52)
         (sheet.tag as View).let { v -> val q = v.layoutParams; val mw = if (w > dp(520)) dp(480) else -1; if (q.width != mw) { q.width = mw; v.layoutParams = q } }
         barBtn.animate().cancel(); barBtn.scaleX = 1f; barBtn.scaleY = 1f; barBtn.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - b).toFloat(); barBtn.y = y
@@ -995,10 +995,22 @@ class MainActivity : Activity() {
         levels(); updTexts()
     }
 
+    private val wTitle = "เปิดรูปหรือวิดีโอ\nแล้วหมุนได้อิสระ" to "Open a photo or video,\nturn it freely"
+    private val wHint = "ใช้สองนิ้วหมุน ซูม และเลื่อนไปพร้อมกัน" to "Turn, zoom and move it with two fingers"
+    private val wBig = "เลือกจากมือถือ" to "Choose from phone"
+    private var heldFor = 0
+    /** หน้าแรก: เผื่อที่ให้คำที่ยาวที่สุดของทุกภาษาไว้ก่อน กดสลับภาษาหรือสว่าง/มืดแล้วไม่มีอะไรขยับ */
+    private fun holdEmpty(w: Int) {
+        if (w == heldFor) return; heldFor = w
+        fun wide(t: TextView, vararg all: String) { t.minWidth = all.maxOf { kotlin.math.ceil(t.paint.measureText(it).toDouble()).toInt() } + 1 + t.compoundPaddingLeft + t.compoundPaddingRight }
+        wide(emptyLang, "ไทย", "English"); wide(emptyLook, "สว่าง", "มืด", "Light", "Dark"); wide(emptyInfo, "ตั้งค่า", "Settings"); wide(bigBtn, wBig.first, wBig.second)
+        for ((t, p) in listOf(emptyTitle to wTitle, emptyHint to wHint)) { val now = t.text; t.minHeight = 0
+            val h = listOf(p.first, p.second).maxOf { t.text = it; t.measure(View.MeasureSpec.makeMeasureSpec(w - dp(56), View.MeasureSpec.EXACTLY), 0); t.measuredHeight }; t.text = now; t.minHeight = h }
+    }
     private fun texts() {
-        emptyTitle.text = s("เปิดรูปหรือวิดีโอ\nแล้วหมุนได้อิสระ", "Open a photo or video,\nturn it freely")
-        emptyHint.text = s("ใช้สองนิ้วหมุน ซูม และเลื่อนไปพร้อมกัน", "Turn, zoom and move it with two fingers")
-        bigBtn.text = s("เลือกจากมือถือ", "Choose from phone")
+        emptyTitle.text = s(wTitle.first, wTitle.second)
+        emptyHint.text = s(wHint.first, wHint.second)
+        bigBtn.text = s(wBig.first, wBig.second)
         name(openBtn, s("เปิดไฟล์", "Open")); name(outBtn, s("นำไฟล์นี้ออก", "Take out this file")); name(fitBtn, s("ตั้งตรง", "Straight")); name(flipBtn, s("กลับด้าน", "Mirror")); name(infoBtn, s("ตั้งค่า", "Settings")); name(bgBtn, s("สีพื้นและความสว่าง", "Background and brightness")); listOf(s("สีเทา", "Grey"), s("สีขาว", "White"), s("สีดำ", "Black"), s("เลือกสีเอง", "Pick a color")).forEachIndexed { i, t -> swatches[i].contentDescription = t }; lockLook()
         prevBtn.contentDescription = s("ไฟล์ก่อนหน้า", "Previous file"); nextBtn.contentDescription = s("ไฟล์ถัดไป", "Next file")
         partBtn.text = s("ตอนนี้เห็นแค่บางไฟล์ที่อนุญาตไว้\nแตะที่นี่เพื่ออนุญาตทั้งหมด", "Only the files you allowed are shown.\nTap here to allow all")

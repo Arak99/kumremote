@@ -1,8 +1,10 @@
 v2.8 (26/12/2026)
 - ตัวอย่างความจางในหน้าตั้งค่าโชว์ไอคอนครบทุกตัว เรียงเหมือนเมนูจริง
 - พื้นตัวอย่างแบ่งครึ่งเท่ากัน ฝั่งสว่างกับฝั่งมืด
+- หน้าแรกไม่ขยับไปมาตอนกดเปลี่ยนภาษาหรือสลับสว่างกับมืด
 - The fade preview in Settings shows every icon, in the same order as the menu
 - The preview background is split evenly into a light half and a dark half
+- The first page no longer shifts when you switch language or light and dark
 
 v2.7 (26/12/2026)
 - รูปล็อกอยู่แล้วลากหรือหมุน เฉพาะแม่กุญแจจะสั่นบอก ไอคอนอื่นอยู่นิ่ง
