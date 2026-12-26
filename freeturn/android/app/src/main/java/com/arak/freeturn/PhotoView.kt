@@ -200,7 +200,7 @@ class PhotoView(c: Context) : View(c) {
         else if (bitmap != null) { pose.pan(nx - x1, ny - y1); changed() }
         x1 = nx; y1 = ny
     }
-    companion object { const val FLICK_MS = 450L; const val FLICK = 700 }   // ความไวของการปัด: จบภายในกี่มิลลิวินาที และเร็วอย่างน้อยกี่ dp ต่อวินาที
+    companion object { const val FLICK_MS = 450L; const val FLICK = 500 }   // ความไวของการปัด: จบภายในกี่มิลลิวินาที และเร็วอย่างน้อยกี่ dp ต่อวินาที
 }
 
 /** ความสว่างของภาพ -100 ถึง 100 (0 = ตามต้นฉบับ) เปลี่ยนแค่ตอนดู ไม่แตะไฟล์ */

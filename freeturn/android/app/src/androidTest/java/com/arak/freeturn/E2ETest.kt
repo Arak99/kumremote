@@ -50,9 +50,10 @@ class E2ETest {
     }
     private fun load(u: Uri) { val old = a.view.bitmap; ins.runOnMainSync { a.open(u) }; until(20000) { a.view.bitmap != null && a.view.bitmap !== old }; SystemClock.sleep(300) }
     private fun loadAll(vararg u: Uri) { ins.runOnMainSync { a.openAll(u.toList()) }; until(20000) { a.view.pages.size == u.size && a.view.bitmap != null }; SystemClock.sleep(900) }
+    /** เวลาของแต่ละจุดเป็นเวลาที่นิ้วแตะจริง ไม่ใช่เวลาที่เครื่องจำลองประมวลผลทัน (จอสัมผัสจริงก็ประทับเวลาแบบนี้) */
     private fun swipe(dx: Float, y: Float = H * .5f, ms: Long = 12) { val t = SystemClock.uptimeMillis(); val x = W / 2f - dx / 2
-        send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(x, y))); for (k in 1..10) { SystemClock.sleep(ms); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(x + dx * k / 10, y))) }
-        send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(x + dx, y))); SystemClock.sleep(500); ins.waitForIdleSync() }
+        send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(x, y))); for (k in 1..10) { SystemClock.sleep(ms); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(x + dx * k / 10, y)), t + k * ms) }
+        send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(x + dx, y)), t + 10 * ms + 4); SystemClock.sleep(500); ins.waitForIdleSync() }
     private fun dragIcon(tx: Float, ty: Float, name: String? = null) { val b = box(a.barBtn); val t = SystemClock.uptimeMillis(); val x = b.exactCenterX(); val y = b.exactCenterY()
         send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(x, y))); for (k in 1..15) { SystemClock.sleep(14); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(x + (tx - x) * k / 15, y + (ty - y) * k / 15))) }
         if (name != null) shot(name); send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(tx, ty))); SystemClock.sleep(600); ins.waitForIdleSync() }
@@ -60,10 +61,10 @@ class E2ETest {
     private fun art(n: String): Uri { val f = File(ctx.cacheDir, n); val b = Bitmap.createBitmap(1200, 2600, Bitmap.Config.ARGB_8888); val c = Canvas(b); c.drawColor(-1); val p = Paint(1); p.strokeWidth = 34f; var k = -2600f; while (k < 1200) { c.drawLine(k, 0f, k + 2600, 2600f, p); k += 80 }
         f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }; return Uri.fromFile(f) }
 
-    private fun send(act: Int, t0: Long, pts: List<FloatArray>) {
+    private fun send(act: Int, t0: Long, pts: List<FloatArray>, at: Long = SystemClock.uptimeMillis()) {
         val pp = Array(pts.size) { MotionEvent.PointerProperties().apply { id = it; toolType = MotionEvent.TOOL_TYPE_FINGER } }
         val pc = Array(pts.size) { MotionEvent.PointerCoords().apply { x = pts[it][0]; y = pts[it][1]; pressure = 1f; size = 1f } }
-        val e = MotionEvent.obtain(t0, SystemClock.uptimeMillis(), act, pts.size, pp, pc, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+        val e = MotionEvent.obtain(t0, at, act, pts.size, pp, pc, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
         ua.injectInputEvent(e, true); e.recycle()
     }
     /** สองนิ้วจริงผ่านระบบสัมผัส: หมุน deg องศา ซูม z เท่า */
