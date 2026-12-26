@@ -148,7 +148,7 @@ class MainActivity : Activity() {
         pickPage.visibility = View.VISIBLE; place(); pickBar(); gallery.reload(); updTexts()
         if (!sp.getBoolean("hintPick", false)) { sp.edit().putBoolean("hintPick", true).apply(); say(s("แตะรูปเพื่อเปิด\nติ๊กวงกลมบนรูปเพื่อเลือกหลายไฟล์", "Tap a photo to open it.\nTick its circle to choose several files")) }
     }
-    fun closeGallery() { if (pickPage.visibility != View.GONE) { hush(); pickPage.visibility = View.GONE; place(); updTexts(); if (barOpen) showCount(0) } }
+    fun closeGallery() { if (pickPage.visibility != View.GONE) { hush(); pickPage.visibility = View.GONE; place(); updTexts() } }
 
     /** ปุ่มล่างของหน้าเลือกรูป เปลี่ยนตามว่ากำลังทำอะไร ขนาดและที่เดิมเสมอ */
     private fun pickBar() {
@@ -228,7 +228,7 @@ class MainActivity : Activity() {
         val ps = (0 until o.n).map { Page(o.file(it), o.poses.getOrElse(it) { "" }, sets.clip(o, it), o.lights.getOrElse(it) { 0 }) }; if (first != null) ps.getOrNull(o.at)?.give(first)
         val v = ps.getOrNull(o.at.coerceIn(0, maxOf(0, ps.size - 1)))?.clip != null
         view.setPages(ps, o.at); film(fresh); lockLook(); if (fresh && (first != null || v)) firstHint()
-        setBar(barWant); near(fresh && first == null && !v); sync(); showCount(if (barOpen) 0 else 2500)
+        setBar(barWant); near(fresh && first == null && !v); sync(); showCount()
     }
     private fun resume(o: Sets.One) {
         val me = ++job; closeGallery(); if (o.dir.name == cur) return
@@ -266,7 +266,7 @@ class MainActivity : Activity() {
     private fun takeOut(all: Boolean = false) {
         val ps = view.pages; if (ps.isEmpty()) return; val i = view.at; val p = ps[i]; val id = cur; val key = curKey; hush(); hideTip(); dropScrub(); keep(); forget(); ++job
         val video = p.clip != null; undoText.text = if (all && ps.size > 1) s("นำออกทั้งหมดแล้ว", "All taken out") else if (video) s("นำวิดีโอออกแล้ว", "Taken out") else s("นำรูปออกแล้ว", "Taken out")
-        if (all || ps.size == 1) { cur = ""; curKey = ""; sp.edit().remove("cur").apply(); setBar(false); view.locked = false; view.setPages(emptyList(), 0); film(false); lockLook(); sync(); showCount(0)
+        if (all || ps.size == 1) { cur = ""; curKey = ""; sp.edit().remove("cur").apply(); setBar(false); view.locked = false; view.setPages(emptyList(), 0); film(false); lockLook(); sync(); showCount()
             back = { sets.get(id)?.let { resume(it) } ?: say(s("เอากลับมาไม่ได้แล้ว ลองเปิดไฟล์ใหม่", "It can no longer be brought back. Open the file again.")) } }
         else { swap(ps.filter { it !== p }, minOf(i, ps.size - 2), key.split("|").let { k -> if (k.size == ps.size) k.filterIndexed { n, _ -> n != i }.joinToString("|") else key }); sweep = id
             back = { if (cur == id) { sweep = null; swap(view.pages.toMutableList().apply { add(minOf(i, size), p) }, i, key) } } }
@@ -278,10 +278,10 @@ class MainActivity : Activity() {
         val was = outBox.visibility == View.VISIBLE; hideTip(); if (was) return
         val n = view.pages.size; outOne.text = s("นำออกไฟล์นี้", "Take out this file"); outAll.text = s("นำออกทั้งหมด $n ไฟล์", "Take out all $n files")
         outBox.measure(View.MeasureSpec.makeMeasureSpec(bar.layoutParams.width, View.MeasureSpec.AT_MOST), 0); val w = outBox.measuredWidth
-        outBox.x = (bar.x + outBtn.x + outBtn.width / 2f - w / 2f).coerceIn(bar.x, bar.x + bar.layoutParams.width - w); beside(outBox, outBox.measuredHeight); outBox.visibility = View.VISIBLE; showCount(0)
+        outBox.x = (bar.x + outBtn.x + outBtn.width / 2f - w / 2f).coerceIn(bar.x, bar.x + bar.layoutParams.width - w); beside(outBox, outBox.measuredHeight); outBox.visibility = View.VISIBLE; hideCount.run()
     }
     private fun bringBack() { val f = back; back = null; f?.invoke(); forget() }
-    private fun swap(l: List<Page>, at: Int, key: String) { curKey = key; view.setPages(l, at); film(false); lockLook(); near(); sync(); keep(); showCount(if (barOpen) 0 else 1600); val k = cur; try { work.execute { sets.cover(k) } } catch (e: RejectedExecutionException) {} }
+    private fun swap(l: List<Page>, at: Int, key: String) { curKey = key; view.setPages(l, at); film(false); lockLook(); near(); sync(); keep(); showCount(); val k = cur; try { work.execute { sets.cover(k) } } catch (e: RejectedExecutionException) {} }
 
     // ---------- ปุ่มและไอคอนลอย ----------
     private fun sync() {
@@ -322,8 +322,8 @@ class MainActivity : Activity() {
     fun setBar(open: Boolean) {
         if (open == barOpen) return
         barOpen = open; bar.animate().cancel()
-        if (open) { place(); firstNames(); bar.visibility = View.VISIBLE; bar.alpha = 0f; bar.scaleX = .9f; vlook(); bar.animate().alpha(iconA / 100f).scaleX(1f).setDuration(130).withEndAction(null).start(); showCount(0) }
-        else { hideTip(); vlook(); bar.animate().alpha(0f).scaleX(.9f).setDuration(110).withEndAction { bar.visibility = View.INVISIBLE }.start(); showCount(1200) }
+        if (open) { place(); firstNames(); bar.visibility = View.VISIBLE; bar.alpha = 0f; bar.scaleX = .9f; vlook(); bar.animate().alpha(iconA / 100f).scaleX(1f).setDuration(130).withEndAction(null).start() }
+        else { hideTip(); vlook(); bar.animate().alpha(0f).scaleX(.9f).setDuration(110).withEndAction { bar.visibility = View.INVISIBLE }.start() }
         sync()
     }
 
@@ -392,16 +392,17 @@ class MainActivity : Activity() {
         }
     }
 
+    private val COUNT_MS = 2000L
     private val hideCount = Runnable { counter.visibility = View.GONE }
-    /** ตัวนับ ‹ 1 / 3 › โผล่ตอนเปลี่ยนรูปแล้วหายไปเอง ค้างไว้ตอนเปิดปุ่มอยู่ (ms = 0) */
-    private fun showCount(ms: Long) {
+    /** ตัวนับ ‹ 1 / 3 › โผล่ตอนเปิดชุดหรือเปลี่ยนไฟล์แล้วหายไปเอง ไม่เกี่ยวกับว่าเมนูกางหรือหุบ */
+    private fun showCount() {
         if (!::undoBox.isInitialized) return
         ui.removeCallbacks(hideCount); val n = view.pages.size
         // เปิดไฟล์เดียวไม่มีตัวนับ · มีกล่องเล็กเปิดอยู่ก็หลบให้ก่อน
         if (n < 2 || pickPage.visibility == View.VISIBLE || sheet.visibility == View.VISIBLE || popOpen) { counter.visibility = View.GONE; return }
         countText.text = "${view.at + 1} / $n"; countText.contentDescription = s("ไฟล์ที่ ${view.at + 1} จาก $n", "File ${view.at + 1} of $n")
         prevBtn.isEnabled = view.at > 0; nextBtn.isEnabled = view.at < n - 1; dim(prevBtn, view.at > 0); dim(nextBtn, view.at < n - 1)
-        counter.visibility = View.VISIBLE; if (ms > 0 && !barOpen) ui.postDelayed(hideCount, ms)
+        counter.visibility = View.VISIBLE; ui.postDelayed(hideCount, COUNT_MS)
     }
 
     private fun toggleLock() { view.locked = !view.locked; lockLook(); sync(); keep()
@@ -414,7 +415,7 @@ class MainActivity : Activity() {
     private fun free(b: View, f: () -> Unit) { if (view.locked) tell(b, s("รูปล็อกอยู่ กดแม่กุญแจก่อน", "Photo locked. Press the lock first")) else f() }
 
     private val tipOff = Runnable { hideTip() }
-    private fun hideTip() { ui.removeCallbacks(tipOff); if (vbar.visibility == View.INVISIBLE) vbar.visibility = View.VISIBLE; tip.visibility = View.GONE; names.visibility = View.GONE; outBox.visibility = View.GONE; colorBox.visibility = View.GONE; volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE; if (barOpen) showCount(0) }
+    private fun hideTip() { ui.removeCallbacks(tipOff); if (vbar.visibility == View.INVISIBLE) vbar.visibility = View.VISIBLE; tip.visibility = View.GONE; names.visibility = View.GONE; outBox.visibility = View.GONE; colorBox.visibility = View.GONE; volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE }
     private val popOpen get() = listOf(outBox, colorBox, volBox, rateBox, lightPop).any { it.visibility == View.VISIBLE }
     private fun beside(v: View, h: Int) { v.y = if (barBtn.y > root.height / 2f) bar.y - h - dp(HAT + 3) else bar.y + bar.height + dp(8) }
     /** ข้อความสั้นข้างปุ่มที่เพิ่งกด แล้วหายไปเอง */
@@ -449,7 +450,7 @@ class MainActivity : Activity() {
         colorBox.x = (bar.x + bgBtn.x + bgBtn.width / 2f - w / 2f).coerceIn(bar.x, bar.x + bar.layoutParams.width - w); beside(colorBox, colorBox.measuredHeight); colorBox.visibility = View.VISIBLE
         // จอเตี้ย (มือถือแนวนอน) ที่ว่างไม่พอ: แผงเล่นหลบให้จนกว่าจะปิดกล่องสี
         if (vbar.visibility != View.GONE) vbar.visibility = if (colorBox.y < vbar.y + dp(V_H) && colorBox.y + colorBox.measuredHeight > vbar.y) View.INVISIBLE else View.VISIBLE
-        swatches.forEach { it.invalidate() }; showCount(0)
+        swatches.forEach { it.invalidate() }; hideCount.run()
     }
     /** ความสว่างของไฟล์ที่ดูอยู่ แต่ละไฟล์จำของตัวเอง · มีปุ่มกลับเท่าเดิมที่ปลายแถบ */
     private fun lightLook() { val v = view.page?.light ?: 0; lightRow.look(v); lightPop.look(v); sunBtn.setImageDrawable(edged(R.drawable.ic_sun, if (v == 0) -1 else AMBER)) }
@@ -602,12 +603,12 @@ class MainActivity : Activity() {
     private fun setRate(r: Float) { sp.edit().putFloat("rate", r).apply(); player?.speed = r; sound(); for (i in RATES.indices) (rateBox.getChildAt(i) as TextView).setTextColor(if (RATES[i] == r) AMBER else -1) }
     private fun setMute(m: Boolean) { sp.edit().putBoolean("mute", m).apply(); player?.mute = m; sound() }
     private fun jump(d: Int) { val p = player ?: return; hidePops(); if (scrubAt >= 0) land(scrubAt); if (p.playing) p.seek(p.pos + d * 5000L) else p.step(d); times() }
-    private fun hidePops() { volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE; if (barOpen) showCount(0) }
+    private fun hidePops() { volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE }
     /** กล่องเล็กข้างแถบเล่น อยู่ในจอเสมอ */
     private fun pop(b: View, near: View, w: Int) {
         val was = b.visibility == View.VISIBLE; hideTip(); if (was) return
         val bw = minOf(w, vbar.layoutParams.width); b.layoutParams = b.layoutParams.apply { width = bw }; val mid = vbar.x + near.x + (near.parent as View).x + near.width / 2f
-        b.x = (mid - bw / 2f).coerceIn(vbar.x, vbar.x + vbar.layoutParams.width - bw); val up = vbar.y > root.height / 2f; b.y = if (up) vbar.y - dp(56 + 8) else vbar.y + dp(V_H + 8); b.visibility = View.VISIBLE; showCount(0)
+        b.x = (mid - bw / 2f).coerceIn(vbar.x, vbar.x + vbar.layoutParams.width - bw); val up = vbar.y > root.height / 2f; b.y = if (up) vbar.y - dp(56 + 8) else vbar.y + dp(V_H + 8); b.visibility = View.VISIBLE; hideCount.run()
     }
     private fun vtexts() { stepIcons = ""; name(loopBtn, s("เล่นวน", "Repeat")); name(volBtn, s("เสียง", "Volume")); name(rateBtn, s("ความเร็ว", "Speed")); seekBar.contentDescription = s("ตำแหน่งในวิดีโอ", "Position in the video"); wheel.contentDescription = s("เลื่อนทีละเฟรม ลากซ้ายหรือขวา", "Move frame by frame. Drag left or right"); volBar.contentDescription = s("ความดังเสียง", "Volume")
         RATES.forEachIndexed { i, r -> rateBox.getChildAt(i).contentDescription = s("ความเร็ว ${rateName(r)}", "Speed ${rateName(r)}") }; vlook() }
@@ -785,7 +786,7 @@ class MainActivity : Activity() {
         root = FrameLayout(this).apply { clipChildren = false }   // สัญลักษณ์บนหัวไอคอนลอยอยู่เหนือกรอบปุ่ม
         view = PhotoView(this)
         view.onPose = { sync() }
-        view.onPage = { hideTip(); film(view.page?.clip?.on ?: false); fab(); if (view.page?.clip != null && !sp.getBoolean("hintVid", false)) firstHint(); showCount(1600); lockLook(); near(); keep() }
+        view.onPage = { hideTip(); film(view.page?.clip?.on ?: false); fab(); if (view.page?.clip != null && !sp.getBoolean("hintVid", false)) firstHint(); showCount(); lockLook(); near(); keep() }
         view.onMove = { follow() }; view.onTap = { tapped() }; view.onDown = { tapDown() }
         view.onLockedTouch = { barBtn.animate().cancel(); barBtn.scaleX = 1.45f; barBtn.scaleY = 1.45f; barBtn.animate().scaleX(1f).scaleY(1f).setDuration(260).start() }
         root.addView(view, lp(-1, -1)); vbox = FrameLayout(this).apply { clipChildren = true; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(vbox, lp(-1, -1)); volumeControlStream = android.media.AudioManager.STREAM_MUSIC
@@ -981,7 +982,7 @@ class MainActivity : Activity() {
         name(openBtn, s("เปิดไฟล์", "Open")); name(outBtn, s("นำไฟล์นี้ออก", "Take out this file")); name(fitBtn, s("ตั้งตรง", "Straight")); name(flipBtn, s("กลับด้าน", "Mirror")); name(infoBtn, s("ตั้งค่า", "Settings")); name(bgBtn, s("สีพื้นและความสว่าง", "Background and brightness")); listOf(s("สีเทา", "Grey"), s("สีขาว", "White"), s("สีดำ", "Black"), s("เลือกสีเอง", "Pick a color")).forEachIndexed { i, t -> swatches[i].contentDescription = t }; lockLook()
         prevBtn.contentDescription = s("ไฟล์ก่อนหน้า", "Previous file"); nextBtn.contentDescription = s("ไฟล์ถัดไป", "Next file")
         partBtn.text = s("ตอนนี้เห็นแค่บางไฟล์ที่อนุญาตไว้\nแตะที่นี่เพื่ออนุญาตทั้งหมด", "Only the files you allowed are shown.\nTap here to allow all")
-        gallery.countName = { p, v -> listOfNotNull(if (p > 0 || v == 0) s("$p รูป", if (p == 1) "1 photo" else "$p photos") else null, if (v > 0) s("$v วิดีโอ", if (v == 1) "1 video" else "$v videos") else null).joinToString(" ") }; gallery.videoName = s("วิดีโอ", "Video"); vtexts(); undoBtn.text = s("เอากลับมา", "Undo"); name(sunBtn, s("ความสว่าง", "Brightness")); lightRow.words(); lightPop.words(); if (barOpen) showCount(0)
+        gallery.countName = { p, v -> listOfNotNull(if (p > 0 || v == 0) s("$p รูป", if (p == 1) "1 photo" else "$p photos") else null, if (v > 0) s("$v วิดีโอ", if (v == 1) "1 video" else "$v videos") else null).joinToString(" ") }; gallery.videoName = s("วิดีโอ", "Video"); vtexts(); undoBtn.text = s("เอากลับมา", "Undo"); name(sunBtn, s("ความสว่าง", "Brightness")); lightRow.words(); lightPop.words()
         gallery.photoName = { i, v -> if (v) s("วิดีโอ ลำดับที่ $i", "Video $i") else s("รูปที่ $i", "Photo $i") }
         gallery.tickName = { i, n -> if (n > 0) s("รูปที่ $i อยู่ในชุดลำดับ $n แตะเพื่อเอาออก", "Photo $i is number $n in the set. Tap to remove") else s("เอารูปที่ $i เข้าชุด", "Add photo $i to the set") }
         gallery.words(); pickBar()
@@ -1025,7 +1026,7 @@ class MainActivity : Activity() {
     }
 
     fun openSheet() { hush(); hideTip(); demo.invalidate(); scroll.scrollTo(0, 0); sheet.visibility = View.VISIBLE; counter.visibility = View.GONE; updTexts() }
-    fun closeSheet() { if (sheet.visibility != View.GONE) { sheet.visibility = View.GONE; updTexts(); if (barOpen) showCount(0) } }
+    fun closeSheet() { if (sheet.visibility != View.GONE) { sheet.visibility = View.GONE; updTexts() } }
 
     // ---------- รุ่นใหม่ ----------
     private fun checkUpdate() { if (System.currentTimeMillis() - sp.getLong("asked", 0) > 30 * 60_000L || Updater.state == Updater.S.IDLE && sp.getString("base", null) != null) Updater.ask(this, true) }

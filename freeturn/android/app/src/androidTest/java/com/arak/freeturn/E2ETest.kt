@@ -190,7 +190,9 @@ class E2ETest {
         // ภาพระหว่างปัด
         val t = SystemClock.uptimeMillis(); send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(W * .8f, H * .5f))); for (k in 1..8) { SystemClock.sleep(14); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(W * (.8f - .06f * k), H * .5f))) }; shot("ft_32_mid_swipe")
         send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(W * .32f, H * .5f))); SystemClock.sleep(600); assertEquals("หยุดนิ้วก่อนปล่อย = ลาก", 0, a.view.at); swipe(-W * .6f); assertEquals(1, a.view.at)
-        bar(true); noOverlap(); shot("ft_33_tray_counter"); tap(a.nextBtn); SystemClock.sleep(400); assertEquals(2, a.view.at); assertFalse(a.nextBtn.isEnabled); tap(a.prevBtn); SystemClock.sleep(400); assertEquals(1, a.view.at)
+        for (o in listOf(false, true)) { bar(o); SystemClock.sleep(2300); assertFalse("ตัวบอกชุดต้องหายเอง กาง=$o", a.counter.isShown); bar(!o); assertFalse("กางหรือหุบเมนูต้องไม่เรียกตัวบอกชุด", a.counter.isShown); bar(o)
+            swipe(-W * .6f, H * .3f); assertEquals(2, a.view.at); assertTrue("เปลี่ยนไฟล์แล้วตัวบอกชุดต้องขึ้น กาง=$o", a.counter.isShown); assertFalse(a.nextBtn.isEnabled); tap(a.prevBtn); SystemClock.sleep(400); assertEquals(1, a.view.at); assertTrue(a.counter.isShown) }
+        swipe(-W * .6f, H * .3f); noOverlap(); shot("ft_33_tray_counter"); swipe(W * .6f, H * .3f); assertEquals(1, a.view.at)
         val r1 = a.view.pose.rot; val spots = { listOf(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.lockBtn, a.infoBtn, a.barBtn, a.bar).map { box(it) } }; val s0 = spots(); tap(a.lockBtn); assertTrue(a.view.locked); assertEquals("ล็อกแล้วปุ่มขยับ", s0, spots()); assertTrue(a.tip.isShown); noOverlap(); shot("ft_34_locked"); twist(40f, 1.5f); assertEquals(r1, a.view.pose.rot, 0f); tap(a.flipBtn); assertFalse(a.view.pose.flip); shot("ft_35_locked_says"); swipe(-W * .6f); assertEquals(2, a.view.at); swipe(W * .6f)
         bar(false); assertFalse(a.tip.isShown); shot("ft_36_locked_icon"); bar(true); tap(a.lockBtn); assertFalse(a.view.locked); tap(a.flipBtn); assertTrue(a.view.pose.flip); assertEquals(r1, a.view.pose.rot, 0f); shot("ft_37_mirrored")
         // ปัดรัวๆ ต้องไม่ค้างและไม่หลุดชุด

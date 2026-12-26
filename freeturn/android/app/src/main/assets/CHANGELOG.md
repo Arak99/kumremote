@@ -5,12 +5,14 @@ v2.6 (26/12/2026)
 - ไอคอนเป็นสีขาวมีเส้นดำเสมอ เห็นได้บนทุกรูป
 - เส้นไอคอนไม่ทะลุแม่กุญแจ
 - ตัวบอกชุดอยู่ที่เดิม ไม่เลื่อนขึ้นลงตอนปัดสลับรูปกับวิดีโอ
+- ตัวบอกชุดขึ้นตอนเปลี่ยนไฟล์แล้วหายไปเอง ไม่ว่าเมนูจะแสดงหรือซ่อนอยู่
 - Drag with one finger to move the photo, flick left or right to change file. It works the same with one file or many
 - No dark plate behind the menu and the video controls
 - The Icon slider in Settings now fades the icons equally with the menu shown or hidden. The video controls are not affected
 - Icons are always white with a dark outline, so they show on any photo
 - The icon outline no longer shows through the lock mark
 - The set counter stays in one place when you move between photos and videos
+- The set counter appears when the file changes, then hides by itself, with the menu shown or hidden
 
 v2.5 (26/12/2026)
 - ไอคอนในเมนูและแผงเล่นวิดีโอใหญ่ขึ้น เห็นชัดขึ้น
