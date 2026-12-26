@@ -476,7 +476,7 @@ class E2ETest {
             end(); sh("settings put system font_scale $z"); if (den > 0) sh("wm density $den")
             for (l in listOf("th", "en")) { lang(l); pref { putBoolean("names9", false); putBoolean("hintVid", true); putFloat("fabY", 0f); putInt("awMode", 1) }; start(); load(pic("n.jpg", 900, 1200)); bar(true); if (a.names.isShown) { check(a.names); shot("ft_k0_names_${z}_${den}_$l") }
                 tap(a.bulbBtn); assertTrue(a.awakePop.isShown); check(a.awakePop); air(a.awakePop, 11, true); shot("ft_k1_pick_${z}_${den}_$l"); tap(a.bulbBtn)
-                tap(a.infoBtn); SystemClock.sleep(400); check(a.sheet); air(a.awakeSet, 11, true); ins.runOnMainSync { a.noteBox.visibility = View.VISIBLE; a.awakeSet.look(2) }; SystemClock.sleep(300); check(a.sheet); air(a.awakeSet, 11, true); shot("ft_k2_set_${z}_${den}_$l"); ins.runOnMainSync { a.closeSheet() }; end() } }
+                tap(a.infoBtn); SystemClock.sleep(400); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); ins.runOnMainSync { a.noteBox.visibility = View.VISIBLE; a.awakeSet.look(2) }; SystemClock.sleep(300); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); shot("ft_k2_set_${z}_${den}_$l"); ins.runOnMainSync { a.closeSheet() }; end() } }
         } finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); lang("th") }
     }
 

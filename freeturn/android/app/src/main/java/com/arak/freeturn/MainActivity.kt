@@ -443,9 +443,9 @@ class MainActivity : Activity() {
     inner class Pick3(press: (Int) -> Unit) : LinearLayout(this) {
         var ink = -1; private var on = -1
         init { setPadding(dp(4), dp(4), dp(4), dp(4)); for (k in 0..2) addView(text(15f).apply { maxLines = 1; gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press(k) } }, LayoutParams(0, -1, 1f)) }
-        /** ตัวหนังสือสามช่องขนาดเดียวกัน คิดจากคำที่ยาวสุดตอนเป็นตัวหนา ให้เหลือที่ว่างข้างละ 12dp เสมอ ไม่ว่ามือถือตั้งตัวหนังสือใหญ่แค่ไหน */
+        /** ตัวหนังสือสามช่องขนาดเดียวกัน คิดจากคำที่ยาวสุดตอนเป็นตัวหนา ให้เหลือที่ว่างข้างละ 12dp (จอแคบมาก 7dp) ไม่ว่ามือถือตั้งตัวหนังสือใหญ่แค่ไหน */
         override fun onMeasure(w: Int, h: Int) {
-            val room = (MeasureSpec.getSize(w) - paddingLeft - paddingRight) / 3f - dp(24)
+            val cell = (MeasureSpec.getSize(w) - paddingLeft - paddingRight) / 3f; val room = cell - dp(if (cell < dp(90)) 14 else 24)
             if (room > 0) { val top = minOf(15 * resources.displayMetrics.scaledDensity, dp(17).toFloat()); val p = Paint().apply { typeface = bold; textSize = top }
                 val long = (0..2).maxOf { p.measureText((getChildAt(it) as TextView).text.toString()) }; val z = kotlin.math.floor(if (long > room) top * room / long else top)
                 for (k in 0..2) (getChildAt(k) as TextView).apply { if (textSize != z) setTextSize(TypedValue.COMPLEX_UNIT_PX, z) } }
@@ -1084,7 +1084,7 @@ class MainActivity : Activity() {
         val l = if (th) "ไทย" else "English"; langBtn.say(s("ภาษา", "Language"), l); emptyLang.text = l; emptyLang.contentDescription = langBtn.contentDescription; lookText(); emptyInfo.text = s("ตั้งค่า", "Settings")
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icon and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("หน้าจอไม่ดับ", "Keep the screen on")); noteLine.say(s("แสดงแจ้งเตือน", "Show notification")); noteHint.text = s("ปิดแล้วหายแค่แจ้งเตือน ถ้าจะให้จอดับเอง กดปกติ", "Off hides only the notification. To let the screen turn off, press Normal"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตให้เอง", "Update by itself")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("หน้าจอไม่ดับ", "Keep the screen on")); noteLine.say(s("แสดงแจ้งเตือน", "Show notification")); noteHint.text = s("ปิดแล้วหายแค่แจ้งเตือน\nถ้าจะให้จอดับเอง กด \"ปกติ\"", "Off hides only the notification.\nTo let the screen turn off, press Normal"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตให้เอง", "Update by itself")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
