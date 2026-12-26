@@ -1,2 +1,2 @@
-job=success run=51974309993 sha=ba8f1c325f949fddddf1cdf99abc3107842e0cbe
-released v2.10
+job=cancelled run=51975821196 sha=94db8285a69e095589479f54e16cfeea4ee0489b
+NOT released (build or e2e failed)
