@@ -1,7 +1,0 @@
---------- beginning of main
-12-26 13:29:35.293  5782  5801 I TestRunner: run started: 2 tests
-12-26 13:29:35.293  5782  5801 I TestRunner: started: a_firstOpen(com.arak.freeturn.E2ETest)
-12-26 13:29:46.501  5782  5801 I TestRunner: finished: a_firstOpen(com.arak.freeturn.E2ETest)
-12-26 13:29:47.852  5782  5801 I TestRunner: started: k_openFromOtherApp(com.arak.freeturn.E2ETest)
-12-26 13:29:51.366  5782  5801 I TestRunner: finished: k_openFromOtherApp(com.arak.freeturn.E2ETest)
-12-26 13:29:52.252  5782  5801 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
