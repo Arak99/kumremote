@@ -442,7 +442,15 @@ class MainActivity : Activity() {
     /** สามช่องกว้างเท่ากัน ช่องที่ใช้อยู่เป็นสีน้ำเงิน ใช้ทั้งในหน้าตั้งค่าและกล่องใต้หลอดไฟ */
     inner class Pick3(press: (Int) -> Unit) : LinearLayout(this) {
         var ink = -1; private var on = -1
-        init { setPadding(dp(4), dp(4), dp(4), dp(4)); for (k in 0..2) addView(text(15f).shrink(15f, 9f).apply { gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setPadding(dp(4), 0, dp(4), 0); setOnClickListener { press(k) } }, LayoutParams(0, -1, 1f)) }
+        init { setPadding(dp(4), dp(4), dp(4), dp(4)); for (k in 0..2) addView(text(15f).apply { maxLines = 1; gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press(k) } }, LayoutParams(0, -1, 1f)) }
+        /** ตัวหนังสือสามช่องขนาดเดียวกัน คิดจากคำที่ยาวสุดตอนเป็นตัวหนา ให้เหลือที่ว่างข้างละ 12dp เสมอ ไม่ว่ามือถือตั้งตัวหนังสือใหญ่แค่ไหน */
+        override fun onMeasure(w: Int, h: Int) {
+            val room = (MeasureSpec.getSize(w) - paddingLeft - paddingRight) / 3f - dp(24)
+            if (room > 0) { val top = minOf(15 * resources.displayMetrics.scaledDensity, dp(17).toFloat()); val p = Paint().apply { typeface = bold; textSize = top }
+                val long = (0..2).maxOf { p.measureText((getChildAt(it) as TextView).text.toString()) }; val z = kotlin.math.floor(if (long > room) top * room / long else top)
+                for (k in 0..2) (getChildAt(k) as TextView).apply { if (textSize != z) setTextSize(TypedValue.COMPLEX_UNIT_PX, z) } }
+            super.onMeasure(w, h)
+        }
         fun words() { listOf(s("ปกติ", "Normal"), s("เฉพาะแอปนี้", "This app"), s("ทั้งโทรศัพท์", "Whole phone")).forEachIndexed { k, t -> (getChildAt(k) as TextView).text = t } }
         fun look(m: Int) { on = m; for (k in 0..2) (getChildAt(k) as TextView).apply { isSelected = k == m; setTextColor(if (k == m) -1 else ink); typeface = if (k == m) bold else reg; background = round(if (k == m) Gallery.MAIN else 0, if (this@Pick3 === awakePop) 22 else 10, 0x33808080) } }
     }
@@ -915,7 +923,7 @@ class MainActivity : Activity() {
         onlyPhoto = Only(R.drawable.ic_open) { gallery.only(if (gallery.kind == 1) 0 else 1) }; onlyVideo = Only(R.drawable.ic_film) { gallery.only(if (gallery.kind == 2) 0 else 2) }; pickTitle.ellipsize = android.text.TextUtils.TruncateAt.END
         backBtn = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageResource(R.drawable.ic_left); isFocusable = true; setOnClickListener { gallery.back() } }
         pickPage.addView(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; addView(backBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(4) }); addView(pickTitle, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(18); rightMargin = dp(8) }); addView(onlyPhoto, LinearLayout.LayoutParams(dp(48), dp(48))); addView(onlyVideo, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(4); rightMargin = dp(14) }) }, row(0))
-        tabBox = LinearLayout(this).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }; tabs = (0..2).map { t -> button(14f) { if (t == 0 && gallery.tab == 0) gallery.only(0); gallery.go(t) }.apply { shrink(14f, 9f); setPadding(dp(4), 0, dp(4), 0) }.also { b -> tabBox.addView(b, LinearLayout.LayoutParams(0, dp(44), 1f)) } }
+        tabBox = LinearLayout(this).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }; tabs = (0..2).map { t -> button(14f) { if (t == 0 && gallery.tab == 0) gallery.only(0); gallery.go(t) }.apply { shrink(14f, 9f); setPadding(dp(8), 0, dp(8), 0) }.also { b -> tabBox.addView(b, LinearLayout.LayoutParams(0, dp(44), 1f)) } }
         pickPage.addView(tabBox, row(6).apply { leftMargin = dp(18); rightMargin = dp(18) })
         pickPage.addView(partBtn, row(10).apply { leftMargin = dp(18); rightMargin = dp(18) })
         pickPage.addView(FrameLayout(this).apply { addView(gallery.grid, lp(-1, -1)); addView(gallery.albumGrid, lp(-1, -1)); addView(pickEmpty, lp(-1, -2, Gravity.CENTER)) }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(12) })

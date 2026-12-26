@@ -1,3 +1,4 @@
-2.10
-g96_staysAsLeft
+2.11
+f_settings
+g99_choiceAir
 k_openFromOtherApp
