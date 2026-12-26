@@ -1,1 +1,0 @@
-quick=0 com.arak.freeturn.E2ETest
