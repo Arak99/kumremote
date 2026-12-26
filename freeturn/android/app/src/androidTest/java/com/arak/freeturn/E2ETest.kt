@@ -111,7 +111,7 @@ class E2ETest {
         run { fun all() = (0..2).map { box(a.emptyTop.getChildAt(it)) } + (0 until (a.bigBtn.parent as android.view.ViewGroup).childCount).map { box((a.bigBtn.parent as android.view.ViewGroup).getChildAt(it)) }
             val p0 = all(); for (b in listOf(a.emptyLang, a.emptyLook, a.emptyLang, a.emptyLook)) { tap(b); SystemClock.sleep(300); assertEquals("หน้าแรกต้องไม่ขยับ", p0, all()); check(a.window.decorView); if (b === a.emptyLook) shot("ft_01c_first_${if (a.emptyLang.text == "English") "en" else "th"}") } }
         ins.runOnMainSync { a.openSheet() }; val im = shot("ft_01b_settings_empty"); val b = box(a.demo); val d = a.resources.displayMetrics.density; fun g(x: Float, y: Float) = Color.green(im.getPixel((b.left + x * d).toInt(), (b.top + y * d).toInt()))
-        val mid = b.width() / d / 2; assertTrue("ต้องแบ่งครึ่งพอดี", abs(g(mid - 11f, 11f) - 255) < 4 && abs(g(mid - 33f, 11f) - 0xD0) < 4 && g(mid + 11f, 11f) < 0x50 && g(20f, 33f) > 0xC0 && g(mid * 2 - 20f, 33f) < 0x50); check(a.sheet); assertTrue(a.autoRow.isChecked)
+        val mid = b.width() / d / 2; assertTrue("ต้องแบ่งครึ่งพอดี", abs(g(mid - 11f, 11f) - 255) < 4 && abs(g(mid - 33f, 11f) - 0xD0) < 4 && g(mid + 11f, 11f) < 0x50 && g(20f, 33f) > 0xC0 && g(mid * 2 - 33f, 11f) < 0x50); check(a.sheet); assertTrue(a.autoRow.isChecked)
         assertNotNull(jobs().getPendingJob(AutoUpdate.DAILY)); ins.runOnMainSync { a.autoLine.performClick() }; assertNull("ปิดแล้วต้องไม่ทำเอง", jobs().getPendingJob(AutoUpdate.DAILY)); ins.runOnMainSync { a.autoLine.performClick() }; assertNotNull(jobs().getPendingJob(AutoUpdate.DAILY)) }
     private fun jobs() = ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE) as android.app.job.JobScheduler
 
