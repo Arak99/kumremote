@@ -707,11 +707,12 @@ class MainActivity : Activity() {
         background = InsetDrawable(StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_pressed), round(0x40FFFFFF, 22)); addState(intArrayOf(android.R.attr.state_focused), round(0x33FFFFFF, 22)) }, dp(4)) }
 
     private var shake: ValueAnimator? = null
-    /** รูปล็อกอยู่แล้วพยายามขยับ: สั่นเฉพาะแม่กุญแจตัวที่เห็นอยู่ (ในเมนู หรือมุมไอคอนลอยตอนหุบ) อย่างอื่นอยู่นิ่ง */
+    /** รูปล็อกอยู่แล้วพยายามขยับ: สั่นเฉพาะแม่กุญแจตัวที่เห็นอยู่ (ในเมนู หรือมุมไอคอนลอยตอนหุบ) อย่างอื่นอยู่นิ่ง
+        เลื่อนแค่ภาพในปุ่ม ห้ามใช้ translationX เพราะตำแหน่งปุ่มในเมนูวางด้วยค่านั้น */
     private fun shakeLock() {
-        shake?.cancel(); lockBtn.translationX = 0f; barBtn.nod = 0f; val menu = barOpen; val d = resources.displayMetrics.density
+        shake?.cancel(); lockBtn.scrollX = 0; barBtn.nod = 0f; val menu = barOpen; val d = resources.displayMetrics.density
         shake = ValueAnimator.ofFloat(0f, 1f).apply { duration = 420; interpolator = null
-            addUpdateListener { val t = it.animatedValue as Float; val x = if (t >= 1f) 0f else kotlin.math.sin(t * 6 * Math.PI).toFloat() * 4 * d * (1 - t / 2); if (menu) lockBtn.translationX = x else barBtn.nod = x }; start() }
+            addUpdateListener { val t = it.animatedValue as Float; val x = if (t >= 1f) 0f else kotlin.math.sin(t * 6 * Math.PI).toFloat() * 4 * d * (1 - t / 2); if (menu) lockBtn.scrollX = -Math.round(x) else barBtn.nod = x }; start() }
     }
     private val headPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     /** วงกลมเล็กเหนือไอคอนลอย เว้นช่องว่างจากไอคอน (วาดเลยขอบบนของปุ่มขึ้นไป) · สีขาวขอบดำ เห็นได้บนทุกพื้น */

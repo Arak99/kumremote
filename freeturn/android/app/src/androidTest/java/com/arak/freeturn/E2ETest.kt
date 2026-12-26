@@ -427,13 +427,13 @@ class E2ETest {
     /** ล็อกอยู่แล้วลากรูป: สั่นเฉพาะแม่กุญแจ ไอคอนลอยและปุ่มอื่นอยู่นิ่ง ทั้งหุบและกางเมนู */
     @Test fun g97_lockShakes() {
         lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); remove("iconA"); putBoolean("names8", true) }; start(); load(pic("k.jpg", 1000, 1400)); bar(true); tap(a.lockBtn); SystemClock.sleep(500); val d = a.resources.displayMetrics.density
-        for (open in listOf(true, false)) { bar(open); SystemClock.sleep(400); val still = listOf(a.barBtn, a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.bgBtn, a.infoBtn); val at0 = still.map { it.x to it.y }; val cx = a.view.pose.cx
+        for (open in listOf(true, false)) { bar(open); SystemClock.sleep(400); val still = listOf(a.barBtn, a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.bgBtn, a.infoBtn, a.lockBtn); val at0 = still.map { it.x to it.y }; val cx = a.view.pose.cx
             val t = SystemClock.uptimeMillis(); send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(W * .5f, H * .5f))); for (k in 1..3) send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(W * .5f + 40 * k, H * .5f)))
             var menu = 0f; var small = 0f; val end = SystemClock.uptimeMillis() + 900
-            while (SystemClock.uptimeMillis() < end) { ins.runOnMainSync { menu = maxOf(menu, kotlin.math.abs(a.lockBtn.translationX)); small = maxOf(small, kotlin.math.abs(a.barBtn.nod)); assertEquals(1f, a.barBtn.scaleX, 0f); for (v in still) assertEquals(0f, v.translationX - (at0[still.indexOf(v)].first - v.left), .5f) }; SystemClock.sleep(12) }
+            while (SystemClock.uptimeMillis() < end) { ins.runOnMainSync { menu = maxOf(menu, kotlin.math.abs(a.lockBtn.scrollX).toFloat()); small = maxOf(small, kotlin.math.abs(a.barBtn.nod)); assertEquals(1f, a.barBtn.scaleX, 0f); assertEquals(at0, still.map { it.x to it.y }) }; SystemClock.sleep(12) }
             send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(W * .5f + 120, H * .5f))); SystemClock.sleep(200)
             assertTrue("แม่กุญแจต้องสั่น กาง=$open $menu $small", (if (open) menu else small) > 1.5f * d); assertEquals("อีกตัวต้องนิ่ง", 0f, if (open) small else menu, 0f); assertTrue(maxOf(menu, small) <= 4 * d + 1)
-            assertEquals(0f, a.lockBtn.translationX, 0f); assertEquals(0f, a.barBtn.nod, 0f); assertEquals(cx, a.view.pose.cx, 0f); shot("ft_i0_lock_$open") }
+            assertEquals(0, a.lockBtn.scrollX); if (open) noOverlap(); assertEquals(0f, a.barBtn.nod, 0f); assertEquals(cx, a.view.pose.cx, 0f); shot("ft_i0_lock_$open") }
         bar(true); tap(a.lockBtn); wipe()
     }
 
