@@ -3,3 +3,48 @@ com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
 .
+Error in g99_choiceAir(com.arak.freeturn.E2ETest):
+java.lang.AssertionError: เล็กไป 10.37037
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.freeturn.E2ETest.g99_choiceAir$air$lambda$116(E2ETest.kt:474)
+	at com.arak.freeturn.E2ETest.$r8$lambda$xAqzodrHAyeEwWjQhpJ0jWY77ls(Unknown Source:0)
+	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda49.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
+	at android.os.Handler.handleCallback(Handler.java:958)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:205)
+	at android.os.Looper.loop(Looper.java:294)
+	at android.app.ActivityThread.main(ActivityThread.java:8177)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+.
+
+Time: 122.871
+There was 1 failure:
+1) g99_choiceAir(com.arak.freeturn.E2ETest)
+java.lang.AssertionError: เล็กไป 10.37037
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.freeturn.E2ETest.g99_choiceAir$air$lambda$116(E2ETest.kt:474)
+	at com.arak.freeturn.E2ETest.$r8$lambda$xAqzodrHAyeEwWjQhpJ0jWY77ls(Unknown Source:0)
+	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda49.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
+	at android.os.Handler.handleCallback(Handler.java:958)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:205)
+	at android.os.Looper.loop(Looper.java:294)
+	at android.app.ActivityThread.main(ActivityThread.java:8177)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+
+FAILURES!!!
+Tests run: 3,  Failures: 1
+
+
