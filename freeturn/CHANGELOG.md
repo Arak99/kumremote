@@ -1,3 +1,11 @@
+v2.7 (26/12/2026)
+- รูปล็อกอยู่แล้วลากหรือหมุน เฉพาะแม่กุญแจจะสั่นบอก ไอคอนอื่นอยู่นิ่ง
+- แถบเลื่อนวิดีโอมีเส้นดำบางลงและเท่ากันทุกด้าน เห็นส่วนที่เล่นแล้วชัดขึ้น
+- สัญลักษณ์รูปหรือวิดีโอบนหัวไอคอนเล็กลงและอยู่ใกล้ไอคอนขึ้น
+- When a locked photo is dragged or turned, only the lock shakes. The other icons stay still
+- Thinner, even outline on the video seek bar, and the played part is easier to see
+- The photo or video mark above the icon is smaller and closer to it
+
 v2.6 (26/12/2026)
 - ลากนิ้วเดียวเลื่อนรูปได้เสมอ ปัดเร็วซ้ายขวาเพื่อเปลี่ยนไฟล์ เหมือนกันทั้งเปิดไฟล์เดียวและเปิดเป็นชุด
 - เมนูและแผงเล่นวิดีโอไม่มีแผ่นดำรองหลัง เห็นภาพเต็มขึ้น
