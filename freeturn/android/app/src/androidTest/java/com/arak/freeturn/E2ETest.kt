@@ -96,7 +96,7 @@ class E2ETest {
         for (v in listOf<View>(a.tip, a.names)) if (v.isShown) { assertFalse(Rect.intersects(t, box(v))); assertTrue(Rect(0, 0, a.view.width, a.view.height).contains(box(v))) }
     }
     /** ทุกข้อความบนหน้าที่เห็นอยู่ต้องไม่ถูกตัด และไม่มี … */
-    private fun mark(): Rect { val q = box(a.barBtn); val d = a.resources.displayMetrics.density; val r = 14 * d; val y = q.exactCenterY() - 33.5f * d; return Rect((q.exactCenterX() - r).toInt(), (y - r).toInt(), (q.exactCenterX() + r).toInt(), (y + r).toInt()) }
+    private fun mark(): Rect { val q = box(a.barBtn); val d = a.resources.displayMetrics.density; val r = 12 * d; val y = q.exactCenterY() - 28.5f * d; return Rect((q.exactCenterX() - r).toInt(), (y - r).toInt(), (q.exactCenterX() + r).toInt(), (y + r).toInt()) }
     /** วงกลมบนหัวไอคอนต้องอยู่ในจอ ไม่ทับกล่องหรือแผงไหน */
     private fun markFree() { val m = mark(); assertTrue("วงกลมตกขอบ $m", Rect(0, 0, a.view.width, a.view.height).contains(m)); for (v in listOf<View>(a.tip, a.names, a.counter, a.vbar, a.outBox, a.colorBox, a.volBox, a.rateBox, a.lightPop, a.undoBox)) if (v.isShown) assertFalse("ทับวงกลม $m ${box(v)}", Rect.intersects(m, box(v))) }
     private fun wholeTexts(v: View) { if (!v.isShown) return
@@ -157,7 +157,7 @@ class E2ETest {
         ins.runOnMainSync { a.iconBar.progress = 5 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
         // เปิดหัวข้อท้ายหน้า: เลื่อนให้หัวข้อกับเนื้อหาเห็น · ปิด: กลับที่เดิม
         ins.runOnMainSync { a.scroll.scrollTo(0, 99999) }; SystemClock.sleep(200); val y0 = a.scroll.scrollY; ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); val top = box(a.logRow).top - box(a.scroll).top; check(a.sheet); shot("ft_13d_history_open"); assertTrue("$top", top >= 0 && (top <= 200 || box(a.tLog).bottom <= box(a.scroll).bottom))
-        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.6")); assertFalse(log, log.contains("one finger")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
+        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.7")); assertFalse(log, log.contains("one finger")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
         ins.runOnMainSync { a.howRow.performClick() }; SystemClock.sleep(900); shot("ft_13e_how_open"); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); check(a.sheet); ins.runOnMainSync { a.scroll.scrollTo(0, 500) }; val sy = a.scroll.scrollY; assertTrue(sy > 100); shot("ft_13c_settings_scrolled"); ins.runOnMainSync { a.langBtn.performClick() }; SystemClock.sleep(300); assertEquals(sy, a.scroll.scrollY); ins.runOnMainSync { a.langBtn.performClick() }
         assertTrue(a.view.keepScreenOn); ins.runOnMainSync { a.awakeRow.performClick() }; assertFalse(a.view.keepScreenOn); ins.runOnMainSync { a.awakeRow.performClick() }
         ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); ins.runOnMainSync { a.resetBtn.performClick() }; bar(false); assertEquals(75 * 255 / 100, a.barBtn.see); shot("ft_14b_dark_hidden"); lang("en"); 
@@ -424,10 +424,23 @@ class E2ETest {
         end(); sh("wm density 540"); sh("settings put system font_scale 1.3"); try { for (g in listOf("th", "en")) { lang(g); start(); loadAll(l[0], l[2]); bar(true); tap(a.outBtn); check(a.outBox); noOverlap(); assertTrue(Rect(0, 0, W, H).contains(box(a.outBox))); shot("ft_f8_choose_narrow_$g"); tap(a.outBtn); noOverlap(); tap(a.infoBtn); check(a.sheet); ins.runOnMainSync { a.closeSheet() }; SystemClock.sleep(500); assertTrue("ตัวนับ ${box(a.counter)}", Rect(0, 0, W, H).contains(box(a.counter))); out(); check(a.undoBox); assertTrue(Rect(0, 0, W, H).contains(box(a.undoBox))); shot("ft_f5_narrow_$g"); tap(a.bgBtn); check(a.colorBox); videoTidy(); end() } } finally { sh("wm density reset"); sh("settings put system font_scale 1.0") }
     }
 
+    /** ล็อกอยู่แล้วลากรูป: สั่นเฉพาะแม่กุญแจ ไอคอนลอยและปุ่มอื่นอยู่นิ่ง ทั้งหุบและกางเมนู */
+    @Test fun g97_lockShakes() {
+        lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); remove("iconA"); putBoolean("names8", true) }; start(); load(pic("k.jpg", 1000, 1400)); bar(true); tap(a.lockBtn); SystemClock.sleep(500); val d = a.resources.displayMetrics.density
+        for (open in listOf(true, false)) { bar(open); SystemClock.sleep(400); val still = listOf(a.barBtn, a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.bgBtn, a.infoBtn); val at0 = still.map { it.x to it.y }; val cx = a.view.pose.cx
+            val t = SystemClock.uptimeMillis(); send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(W * .5f, H * .5f))); for (k in 1..3) send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(W * .5f + 40 * k, H * .5f)))
+            var menu = 0f; var small = 0f; val end = SystemClock.uptimeMillis() + 900
+            while (SystemClock.uptimeMillis() < end) { ins.runOnMainSync { menu = maxOf(menu, kotlin.math.abs(a.lockBtn.translationX)); small = maxOf(small, kotlin.math.abs(a.barBtn.nod)); assertEquals(1f, a.barBtn.scaleX, 0f); for (v in still) assertEquals(0f, v.translationX - (at0[still.indexOf(v)].first - v.left), .5f) }; SystemClock.sleep(12) }
+            send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(W * .5f + 120, H * .5f))); SystemClock.sleep(200)
+            assertTrue("แม่กุญแจต้องสั่น กาง=$open $menu $small", (if (open) menu else small) > 1.5f * d); assertEquals("อีกตัวต้องนิ่ง", 0f, if (open) small else menu, 0f); assertTrue(maxOf(menu, small) <= 4 * d + 1)
+            assertEquals(0f, a.lockBtn.translationX, 0f); assertEquals(0f, a.barBtn.nod, 0f); assertEquals(cx, a.view.pose.cx, 0f); shot("ft_i0_lock_$open") }
+        bar(true); tap(a.lockBtn); wipe()
+    }
+
     /** เมนูบนกับแผงเล่นค้างตามที่ซ่อนหรือโชว์ไว้ แยกกัน · สัญลักษณ์บนหัวไอคอนบอกรูป/วิดีโอตลอด */
     @Test fun g96_staysAsLeft() {
         lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); remove("iconA"); putBoolean("names8", true); putBoolean("hintVid", true); putBoolean("hintSet2", true); putBoolean("hint13", true) }; start(); val d = a.resources.displayMetrics.density
-        fun disc(b: Bitmap): Int { val q = box(a.barBtn); return Color.green(b.getPixel((q.exactCenterX() - 11f * d).toInt(), (q.exactCenterY() - 33.5f * d).toInt())) }
+        fun disc(b: Bitmap): Int { val q = box(a.barBtn); return Color.green(b.getPixel((q.exactCenterX() - 9.5f * d).toInt(), (q.exactCenterY() - 28.5f * d).toInt())) }
         load(solid("k2.png", Color.BLACK)); assertFalse(a.barBtn.film); assertTrue("บนรูปดำต้องขาว", disc(shot("ft_h0_photo_mark")) > 120); load(solid("w2.png", Color.WHITE)); shot("ft_h1_photo_mark_white")
         loadAll(pic("h1.jpg", 1000, 1400), vid("clip.mp4"), pic("h2.jpg", 900, 900)); bar(true); noOverlap(); shot("ft_h2_photo_menu"); val k0 = mark(); tapAt(k0.exactCenterX(), k0.top + 14f); assertFalse("แตะวงกลมต้องหุบเมนู", a.bar.isShown); tapAt(k0.exactCenterX(), k0.top + 14f); assertTrue("แตะวงกลมต้องกางเมนู", a.bar.isShown)
         swipe(-W * .6f, H * .3f); until(15000) { a.player?.ready == true }; assertTrue("ปัดแล้วเมนูต้องยังกาง", a.bar.isShown); assertTrue(a.barBtn.film); assertTrue(a.vbar.isShown); shot("ft_h3_video_menu")
@@ -435,7 +448,7 @@ class E2ETest {
         tapAt(W / 2f, H * .5f); assertFalse(a.vbar.isShown); assertTrue(a.barBtn.film); swipe(-W * .6f, H * .3f); assertFalse(a.barBtn.film); swipe(W * .6f, H * .3f); until(15000) { a.player?.ready == true }; assertFalse("ซ่อนแผงไว้ต้องไม่เด้งเอง", a.vbar.isShown); assertTrue(a.barBtn.film); bar(false); assertTrue(a.barBtn.film); shot("ft_h4_video_all_hidden"); tap(a.barBtn)
         film(vid("clip.avi")); assertTrue("เปิดไฟล์ใหม่เมนูต้องยังกาง", a.bar.isShown); assertFalse("เปิดไฟล์ใหม่แผงต้องยังซ่อน", a.vbar.isShown); tapAt(W / 2f, H * .5f); assertTrue(a.vbar.isShown); bar(false); film(vid("clip.mp4")); assertFalse(a.bar.isShown); assertTrue(a.vbar.isShown); bar(true); tap(a.lockBtn); bar(false); shot("ft_h4b_video_locked"); bar(true); tap(a.lockBtn)
         // ลากไอคอนตอนเมนูกาง วางแล้วเมนูกลับมา · นำออกแล้วเอากลับมาก็ยังกาง
-        bar(true); dragIcon(W * .1f, H * .7f); SystemClock.sleep(400); assertTrue("ลากแล้วเมนูต้องกลับมา", a.bar.isShown); noOverlap(); videoTidy(); shot("ft_h5_dragged"); dragIcon(W * .95f, 0f); SystemClock.sleep(400); val q = box(a.barBtn); assertTrue("สัญลักษณ์ตกขอบจอ $q", q.exactCenterY() - 48 * d >= 0); shot("ft_h6_top_edge")
+        bar(true); dragIcon(W * .1f, H * .7f); SystemClock.sleep(400); assertTrue("ลากแล้วเมนูต้องกลับมา", a.bar.isShown); noOverlap(); videoTidy(); shot("ft_h5_dragged"); dragIcon(W * .95f, 0f); SystemClock.sleep(400); val q = box(a.barBtn); assertTrue("สัญลักษณ์ตกขอบจอ $q", q.exactCenterY() - 41 * d >= 0); shot("ft_h6_top_edge")
         out(); assertTrue(a.view.pages.isEmpty()); assertFalse(a.bar.isShown); tap(a.undoBtn); until(15000) { a.view.bitmap != null }; SystemClock.sleep(500); assertTrue(a.bar.isShown)
         // ปิดแอปเปิดใหม่ = ค่าเริ่มต้น
         if (a.vbar.isShown) tapAt(W / 2f, H * .5f); end(); start(); until(15000) { a.player?.ready == true }; assertFalse(a.bar.isShown); assertTrue(a.vbar.isShown); pref { putFloat("fabY", 0f); putBoolean("fabL", false) }; end(); wipe()

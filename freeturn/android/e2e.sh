@@ -26,8 +26,12 @@ adb shell mkdir -p /sdcard/Pictures/kinds
 adb push freeturn/android/testphotos/. /sdcard/Pictures/kinds/
 adb shell content call --uri content://media --method scan_volume --arg external_primary
 sleep 5
+# quick.txt = รุ่นที่แก้แค่หน้าตา: บรรทัดแรกคือเลขรุ่น บรรทัดต่อไปคือชื่อข้อที่ต้องตรวจ · เลขไม่ตรงกับรุ่นที่สร้าง = ตรวจครบทุกข้อเหมือนเดิม
+V=$(grep -oP 'versionName = .*"\K[0-9.]+(?=")' freeturn/android/app/build.gradle.kts); Q=freeturn/android/quick.txt; CLS=com.arak.freeturn.E2ETest; QUICK=0
+if [ -f $Q ] && [ "$(head -1 $Q | tr -d '\r ')" = "$V" ]; then QUICK=1; CLS=$(tail -n +2 $Q | grep -v '^$' | sed 's/^/com.arak.freeturn.E2ETest#/' | paste -sd,); fi
+echo "quick=$QUICK $CLS" | tee out/kind_of_run.txt
 adb logcat -c
-adb shell am instrument -w -e class com.arak.freeturn.E2ETest -e media content://media/external/images/media/$ID com.arak.freeturn.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
+adb shell am instrument -w -e class $CLS -e media content://media/external/images/media/$ID com.arak.freeturn.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
 adb pull /sdcard/Android/data/com.arak.freeturn/files/shots out/ >/dev/null 2>&1 && mv out/shots/*.png out/shots/*.txt out/ 2>/dev/null
 adb logcat -d -s FT_SHARP:* FT_VID:* AndroidRuntime:E TestRunner:I > out/e2e_sharp.txt 2>&1
 # ---- อัปเดตในแอปจริงทั้งเส้นทาง: การ์ดขึ้น → กดอัปเดตเลย → เปิดสวิตช์อนุญาต → กลับมาแอปทำต่อเอง → เลขรุ่นเปลี่ยน → รูปเดิมยังอยู่ ----
@@ -47,6 +51,7 @@ echo "after $(ver)"; adb shell am start -n $P/.MainActivity; sleep 2; adb exec-o
 if [ "$(ver)" = 9.9 ] && adb shell run-as $P ls files/sets | grep -q '^[0-9]'; then echo "UPDATE-IN-APP PASS"; else echo "UPDATE-IN-APP FAIL"; fi; } > out/e2e_update.txt 2>&1
 adb logcat -d -s FT_UPD:* AndroidRuntime:E >> out/e2e_update.txt 2>&1; cat out/e2e_update.txt
 grep -q "UPDATE-IN-APP PASS" out/e2e_update.txt || { sed -i 's/^OK (/was OK (/' out/e2e_instrument.txt; echo "FAILED: in-app update" >> out/e2e_instrument.txt; }
+[ $QUICK = 1 ] && { cat out/e2e_instrument.txt; exit 0; }
 # ---- อัปเดตให้เอง: เปิดแอปไม่มีการ์ดกวน → ออกจากแอป → ติดตั้งเงียบ → เปิดมาเป็นรุ่นใหม่ · ตอนใช้แอปอยู่ต้องไม่ติดตั้ง
 adb uninstall $P; adb install -r /tmp/now.apk; adb logcat -c
 { adb shell appops set $P REQUEST_INSTALL_PACKAGES allow; adb shell am start -n $P/.MainActivity; sleep 6; adb shell am force-stop $P

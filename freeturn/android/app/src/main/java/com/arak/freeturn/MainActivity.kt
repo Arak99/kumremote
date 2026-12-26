@@ -1,6 +1,7 @@
 package com.arak.freeturn
 
 import android.Manifest
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -615,9 +616,17 @@ class MainActivity : Activity() {
 
     /** แถบเลื่อนมีเส้นดำรอบได้ ใช้ในแผงเล่นที่ไม่มีพื้นหลัง */
     inner class Rail : SeekBar(this) {
-        var edge = false; private val q = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = EDGE; strokeCap = Paint.Cap.ROUND }
-        override fun onDraw(c: Canvas) { if (edge) { val l = paddingLeft.toFloat(); val e = (width - paddingRight).toFloat(); val y = height / 2f; q.strokeWidth = dp(5).toFloat(); c.drawLine(l, y, e, y, q)
-            thumb?.bounds?.let { b -> c.drawCircle(l - thumbOffset + b.exactCenterX(), y, dp(8).toFloat(), q) } }; super.onDraw(c) }
+        /** วางบนวิดีโอโดยไม่มีพื้นหลัง: วาดรางเอง เส้นดำบาง 1dp เท่ากันทุกด้านรวมรอบหัวเลื่อน */
+        var edge = false; private val q = Paint(Paint.ANTI_ALIAS_FLAG); private val line = Path()
+        override fun onDraw(c: Canvas) {
+            if (!edge) { super.onDraw(c); return }
+            val d = resources.displayMetrics.density; val l = paddingLeft.toFloat(); val e = (width - paddingRight).toFloat(); val y = height / 2f
+            val x = l + (e - l) * (if (max > 0) progress.toFloat() / max else 0f); val h = 1.25f * d; val r = 6.5f * d; val o = d
+            line.rewind(); line.addRoundRect(l - o, y - h - o, e + o, y + h + o, h + o, h + o, Path.Direction.CW); line.addCircle(x, y, r + o, Path.Direction.CW)
+            q.color = 0x73000000; c.drawPath(line, q)
+            q.color = 0xFFC4C4C4.toInt(); c.drawRoundRect(l, y - h, e, y + h, h, h, q)
+            q.color = -1; c.drawRoundRect(l, y - h, x, y + h, h, h, q); c.drawCircle(x, y, r, q)
+        }
     }
     private fun slide(max0: Int, move: (Int, Boolean) -> Unit, hold: (Boolean) -> Unit) = Rail().apply { max = max0; setPadding(dp(12), 0, dp(12), 0); splitTrack = false
             progressTintList = ColorStateList.valueOf(-1); thumbTintList = ColorStateList.valueOf(-1); progressBackgroundTintList = ColorStateList.valueOf(0xB3FFFFFF.toInt())
@@ -697,11 +706,18 @@ class MainActivity : Activity() {
     private fun tool(press: () -> Unit) = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press() }
         background = InsetDrawable(StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_pressed), round(0x40FFFFFF, 22)); addState(intArrayOf(android.R.attr.state_focused), round(0x33FFFFFF, 22)) }, dp(4)) }
 
+    private var shake: ValueAnimator? = null
+    /** รูปล็อกอยู่แล้วพยายามขยับ: สั่นเฉพาะแม่กุญแจตัวที่เห็นอยู่ (ในเมนู หรือมุมไอคอนลอยตอนหุบ) อย่างอื่นอยู่นิ่ง */
+    private fun shakeLock() {
+        shake?.cancel(); lockBtn.translationX = 0f; barBtn.nod = 0f; val menu = barOpen; val d = resources.displayMetrics.density
+        shake = ValueAnimator.ofFloat(0f, 1f).apply { duration = 420; interpolator = null
+            addUpdateListener { val t = it.animatedValue as Float; val x = if (t >= 1f) 0f else kotlin.math.sin(t * 6 * Math.PI).toFloat() * 4 * d * (1 - t / 2); if (menu) lockBtn.translationX = x else barBtn.nod = x }; start() }
+    }
     private val headPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     /** วงกลมเล็กเหนือไอคอนลอย เว้นช่องว่างจากไอคอน (วาดเลยขอบบนของปุ่มขึ้นไป) · สีขาวขอบดำ เห็นได้บนทุกพื้น */
-    private fun head(c: Canvas, x: Float, y0: Float, film: Boolean) { val y = y0 - dp(HEAD)
-        headPaint.color = EDGE; c.drawCircle(x, y, dp(14).toFloat(), headPaint); headPaint.color = -1; c.drawCircle(x, y, dp(13).toFloat(), headPaint)
-        val h = dp(13); tinted(if (film) R.drawable.ic_t_video else R.drawable.ic_t_photo, INK).apply { setBounds((x - h).toInt(), (y - h).toInt(), (x + h).toInt(), (y + h).toInt()); draw(c) } }
+    private fun head(c: Canvas, x: Float, y0: Float, film: Boolean) { val d = resources.displayMetrics.density; val y = y0 - HEAD * d
+        headPaint.color = EDGE; c.drawCircle(x, y, MARK * d + d, headPaint); headPaint.color = -1; c.drawCircle(x, y, MARK * d, headPaint)
+        val h = MARK * d; tinted(if (film) R.drawable.ic_t_video else R.drawable.ic_t_photo, INK).apply { setBounds((x - h).toInt(), (y - h).toInt(), (x + h).toInt(), (y + h).toInt()); draw(c) } }
 
     /** ไอคอนลอย มีแม่กุญแจเล็กที่มุมเมื่อรูปล็อกอยู่ */
     inner class Fab : ImageView(this) {
@@ -714,13 +730,15 @@ class MainActivity : Activity() {
         var film = false; private set
         /** ความเข้มที่ใช้จริง 0-255 */
         var see = 255; private set
+        /** แม่กุญแจที่มุมเลื่อนซ้ายขวาเท่านี้ (ตอนสั่น) */
+        var nod = 0f; set(v) { field = v; invalidate() }
         private val hole = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
         fun look(f: Boolean, locked: Boolean, a: Int) { film = f; on = locked; see = a; if (lock == null) { lock = tinted(R.drawable.ic_lock, INK); setImageDrawable(edged(R.drawable.ic_bar, -1, 1f)) }; invalidate() }
         /** วาดทั้งชุดเต็มสีเป็นแผ่นเดียวก่อนแล้วค่อยจาง เส้นข้างใต้จึงไม่ทะลุขึ้นมา */
         override fun onDraw(c: Canvas) {
             val n = c.saveLayerAlpha(-dp(4).toFloat(), -dp(HAT + 4).toFloat(), width + dp(4).toFloat(), height + dp(4).toFloat(), see)
             super.onDraw(c); head(c, width / 2f, height / 2f, film)
-            if (on) { val x = width / 2f + dp(14); val y = height / 2f + dp(12); c.drawCircle(x, y, dp(12).toFloat(), hole)   // ตัดกรอบไอคอนใต้แม่กุญแจออก เว้นช่องรอบวง
+            if (on) { val x = width / 2f + dp(14) + nod; val y = height / 2f + dp(12); c.drawCircle(x, y, dp(12).toFloat(), hole)   // ตัดกรอบไอคอนใต้แม่กุญแจออก เว้นช่องรอบวง
                 p.color = EDGE; c.drawCircle(x, y, dp(10.5f).toFloat(), p); p.color = -1; c.drawCircle(x, y, dp(9.5f).toFloat(), p); val h = dp(6.2f); lock?.apply { setBounds((x - h).toInt(), (y - h).toInt(), (x + h).toInt(), (y + h).toInt()); draw(c) } }
             c.restoreToCount(n)
         }
@@ -788,7 +806,7 @@ class MainActivity : Activity() {
         view.onPose = { sync() }
         view.onPage = { hideTip(); film(view.page?.clip?.on ?: false); fab(); if (view.page?.clip != null && !sp.getBoolean("hintVid", false)) firstHint(); showCount(); lockLook(); near(); keep() }
         view.onMove = { follow() }; view.onTap = { tapped() }; view.onDown = { tapDown() }
-        view.onLockedTouch = { barBtn.animate().cancel(); barBtn.scaleX = 1.45f; barBtn.scaleY = 1.45f; barBtn.animate().scaleX(1f).scaleY(1f).setDuration(260).start() }
+        view.onLockedTouch = { shakeLock() }
         root.addView(view, lp(-1, -1)); vbox = FrameLayout(this).apply { clipChildren = true; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(vbox, lp(-1, -1)); volumeControlStream = android.media.AudioManager.STREAM_MUSIC
 
         empty = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; visibility = View.GONE }
@@ -1106,8 +1124,9 @@ class MainActivity : Activity() {
         private const val MID = 0xFF808080.toInt()   // เทากลาง ดูรูปขาวดำง่าย
         private const val IMAGES = "android.permission.READ_MEDIA_IMAGES"; private const val VIDEO = "android.permission.READ_MEDIA_VIDEO"
         const val BIG = 1.32f   // ไอคอนในเมนูและแผงเล่นใหญ่กว่าไฟล์ต้นฉบับเท่านี้
-        const val HAT = 22   // วงกลมบนหัวสูงพ้นขอบปุ่มเท่านี้ dp
-        const val HEAD = 33.5f   // สัญลักษณ์รูป/วิดีโออยู่เหนือกลางไอคอนลอยเท่านี้ dp
+        const val HAT = 15   // วงกลมบนหัวสูงพ้นขอบปุ่มเท่านี้ dp
+        const val MARK = 11f   // รัศมีวงขาวของสัญลักษณ์ dp
+        const val HEAD = 28.5f   // สัญลักษณ์รูป/วิดีโออยู่เหนือกลางไอคอนลอยเท่านี้ dp
         const val V_H = 140   // ความสูงแถบเล่นวิดีโอ
         val RATES = listOf(.25f, .5f, 1f, 1.5f, 2f)
         private const val SELECTED = "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
