@@ -1,8 +1,5 @@
-2.7
+2.8
 a_firstOpen
 f_settings
-g4_dragIcon
-g91_videoControls
-g96_staysAsLeft
-g97_lockShakes
+g2_narrowAndContrast
 k_openFromOtherApp

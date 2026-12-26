@@ -774,12 +774,12 @@ class MainActivity : Activity() {
     private fun group(vararg v: View) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE; clipToOutline = true; v.forEach { addView(it, LinearLayout.LayoutParams(-1, -2)) }; groups += this }
     private fun head() = text(13f).shrink(13f, 9f).apply { heads += this; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, 0, 0) }
 
-    /** ตัวอย่างความเข้ม: ใช้รูปที่เปิดอยู่จริงเป็นพื้น ปุ่มซ้าย ไอคอนขวา ขนาดเท่าของจริง ลากซ้ายขวาเพื่อดูส่วนมืดส่วนสว่าง */
+    /** ตัวอย่างความเข้ม: ใช้รูปที่เปิดอยู่จริงเป็นพื้น ไอคอนครบทุกตัวเรียงเหมือนเมนูจริง ลากซ้ายขวาเพื่อดูส่วนมืดส่วนสว่าง */
     inner class Demo : View(this) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG); private val clip = Path(); private val m = Matrix(); private var off = 0f; private var lastX = 0f; private var x0 = 0f; private var y0 = 0f; private var drag = false
-        /** ยังไม่ได้เปิดรูป: ตารางหมากฮอสแบบโปรแกรมแต่งรูป ครึ่งอ่อนครึ่งเข้ม เห็นปุ่มบนทั้งสองพื้น */
-        private fun squares(c: Canvas, w: Float, h: Float) { val z = dp(22).toFloat(); val q = Paint(); var i = 0
-            while (i * z < w) { var k = 0; while (k * z < h) { val a = (i + k) % 2 == 0; q.color = if (i < 4) (if (a) 0xFFD0D0D0.toInt() else -1) else if (a) 0xFF444444.toInt() else 0xFF2B2B2B.toInt(); c.drawRect(i * z, k * z, (i + 1) * z, (k + 1) * z, q); k++ }; i++ } }
+        /** ยังไม่ได้เปิดรูป: ตารางหมากฮอสแบบโปรแกรมแต่งรูป ซ้ายสว่างขวามืดครึ่งต่อครึ่ง ไอคอนอยู่ฝั่งละ 4 ตัว */
+        private fun squares(c: Canvas, w: Float, h: Float) { val z = dp(22).toFloat(); val q = Paint(); val mid = w / 2; var i = -kotlin.math.ceil(mid / z).toInt()
+            while (mid + i * z < w) { var k = 0; while (k * z < h) { val a = Math.floorMod(i + k, 2) == 0; q.color = if (i < 0) (if (a) 0xFFD0D0D0.toInt() else -1) else if (a) 0xFF444444.toInt() else 0xFF2B2B2B.toInt(); c.drawRect(mid + i * z, k * z, mid + (i + 1) * z, (k + 1) * z, q); k++ }; i++ } }
         override fun onTouchEvent(e: MotionEvent): Boolean {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { lastX = e.x; x0 = e.x; y0 = e.y; drag = false }
@@ -792,10 +792,11 @@ class MainActivity : Activity() {
             val w = width.toFloat(); val h = height.toFloat(); val b = view.bitmap; val k = if (b == null) 1f else maxOf(w * 1.7f / b.width, h / b.height); val room = if (b == null) 0f else (b.width * k - w) / 2; off = off.coerceIn(-room, room)
             clip.reset(); clip.addRoundRect(0f, 0f, w, h, dp(12).toFloat(), dp(12).toFloat(), Path.Direction.CW); c.save(); c.clipPath(clip); c.drawColor(bg)
             if (b == null) squares(c, w, h) else { m.setScale(k, k); m.postTranslate((w - b.width * k) / 2 + off, (h - b.height * k) / 2); c.drawBitmap(b, m, p) }
-            val s = dp(52).toFloat(); val l = dp(8).toFloat(); val q = Paint(Paint.ANTI_ALIAS_FLAG); val n = c.saveLayerAlpha(0f, 0f, w, h, iconA * 255 / 100)
+            val l = dp(4).toFloat(); val s = (w - l * 2) / 8; val q = Paint(Paint.ANTI_ALIAS_FLAG); val n = c.saveLayerAlpha(0f, 0f, w, h, iconA * 255 / 100)
             fun put(ic: Int, x: Float, z: Int) = edged(ic, -1, 0f).apply { setBounds((x - z / 2).toInt(), ((h - z) / 2).toInt(), (x + z / 2).toInt(), ((h + z) / 2).toInt()); draw(c) }
-            for ((i, ic) in listOf(R.drawable.ic_folder, R.drawable.ic_fit, R.drawable.ic_unlock).withIndex()) put(ic, l + s * (i + .5f), dp(31))
-            val ix = w - s / 2 - dp(4); put(R.drawable.ic_bar, ix, dp(33)); if (b != null) head(c, ix, h / 2, view.page?.clip != null)
+            val all = listOf(R.drawable.ic_folder, R.drawable.ic_out, R.drawable.ic_fit, R.drawable.ic_flip, R.drawable.ic_unlock, R.drawable.ic_drop, R.drawable.ic_set)   // จอแคบย่อตามช่อง ไม่ชนกัน
+            for ((i, ic) in all.withIndex()) put(ic, l + s * (i + (if (fabLeft) 1.5f else .5f)), minOf(dp(31), (s - dp(4)).toInt()))
+            val ix = l + s * (if (fabLeft) .5f else 7.5f); put(R.drawable.ic_bar, ix, minOf(dp(33), (s - dp(2)).toInt())); head(c, ix, h / 2, view.page?.clip != null)
             c.restoreToCount(n)
             c.restore(); q.style = Paint.Style.STROKE; q.strokeWidth = dp(1).toFloat(); q.color = 0x33808080; c.drawPath(clip, q)   // ขอบบาง รูปขาวไม่กลืนกับการ์ดขาว
         }
