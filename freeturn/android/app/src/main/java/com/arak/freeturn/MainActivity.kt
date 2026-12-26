@@ -673,7 +673,7 @@ class MainActivity : Activity() {
             val x = l + (e - l) * (if (max > 0) progress.toFloat() / max else 0f); val h = 1.25f * d; val r = 6.5f * d; val o = d
             line.rewind(); line.addRoundRect(l - o, y - h - o, e + o, y + h + o, h + o, h + o, Path.Direction.CW); line.addCircle(x, y, r + o, Path.Direction.CW)
             q.color = 0x73000000; c.drawPath(line, q)
-            q.color = 0xFFC4C4C4.toInt(); c.drawRoundRect(l, y - h, e, y + h, h, h, q)
+            q.color = 0x38FFFFFF; c.drawRoundRect(l, y - h, e, y + h, h, h, q)   // ส่วนที่ยังเล่นไม่ถึง: ขาวโปร่ง 22% จางเท่าที่ Facebook และเว็บวิดีโออื่นใช้
             q.color = -1; c.drawRoundRect(l, y - h, x, y + h, h, h, q); c.drawCircle(x, y, r, q)
         }
     }
