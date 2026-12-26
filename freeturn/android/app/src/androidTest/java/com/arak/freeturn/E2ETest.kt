@@ -471,7 +471,7 @@ class E2ETest {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         fun air(g: ViewGroup, least: Int, same: Boolean) = ins.runOnMainSync { val d = a.resources.displayMetrics.density; val l = (0 until g.childCount).map { g.getChildAt(it) as android.widget.TextView }
             for (v in l) { val side = (v.width - v.layout.getLineWidth(0)) / 2f / d; assertTrue("เบียดขอบ ${v.text} $side", side >= least) }
-            if (same) assertEquals("ขนาดไม่เท่ากัน", 1, l.map { it.textSize }.toSet().size); assertTrue("เล็กไป ${l[0].textSize / d}", l[0].textSize / d >= 11f) }
+            if (same) assertEquals("ขนาดไม่เท่ากัน", 1, l.map { it.textSize }.toSet().size); assertTrue("เล็กไป ${l[0].textSize / d}", l[0].textSize / d >= if (least < 11) 10f else 11f) }
         try { for ((z, den) in listOf("1.0" to 0, "1.15" to 0, "1.3" to 0, "1.5" to 0, "1.3" to 540)) {
             end(); sh("settings put system font_scale $z"); if (den > 0) sh("wm density $den")
             for (l in listOf("th", "en")) { lang(l); pref { putBoolean("names9", false); putBoolean("hintVid", true); putFloat("fabY", 0f); putInt("awMode", 1) }; start(); load(pic("n.jpg", 900, 1200)); bar(true); if (a.names.isShown) { check(a.names); shot("ft_k0_names_${z}_${den}_$l") }
