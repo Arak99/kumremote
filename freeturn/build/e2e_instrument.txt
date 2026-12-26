@@ -2,64 +2,10 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-.......
-Error in g3_set(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: expected:<1> but was:<0>
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at org.junit.Assert.assertEquals(Assert.java:146)
-	at com.arak.freeturn.E2ETest.g3_set(E2ETest.kt:185)
-.......
-Error in g92_videoMixed(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: timeout
-	at org.junit.Assert.fail(Assert.java:89)
-	at com.arak.freeturn.E2ETest.until(E2ETest.kt:39)
-	at com.arak.freeturn.E2ETest.g92_videoMixed(E2ETest.kt:306)
-...
-Error in g96_staysAsLeft(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: timeout
-	at org.junit.Assert.fail(Assert.java:89)
-	at com.arak.freeturn.E2ETest.until(E2ETest.kt:39)
-	at com.arak.freeturn.E2ETest.g96_staysAsLeft(E2ETest.kt:432)
-..
-Error in i_oneTapOpens(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: expected:<11> but was:<7>
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at org.junit.Assert.assertEquals(Assert.java:146)
-	at com.arak.freeturn.E2ETest.i_oneTapOpens(E2ETest.kt:524)
-........
+...............................
 
-Time: 987.569
-There were 4 failures:
-1) g3_set(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: expected:<1> but was:<0>
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at org.junit.Assert.assertEquals(Assert.java:146)
-	at com.arak.freeturn.E2ETest.g3_set(E2ETest.kt:185)
-2) g92_videoMixed(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: timeout
-	at org.junit.Assert.fail(Assert.java:89)
-	at com.arak.freeturn.E2ETest.until(E2ETest.kt:39)
-	at com.arak.freeturn.E2ETest.g92_videoMixed(E2ETest.kt:306)
-3) g96_staysAsLeft(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: timeout
-	at org.junit.Assert.fail(Assert.java:89)
-	at com.arak.freeturn.E2ETest.until(E2ETest.kt:39)
-	at com.arak.freeturn.E2ETest.g96_staysAsLeft(E2ETest.kt:432)
-4) i_oneTapOpens(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: expected:<11> but was:<7>
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at org.junit.Assert.assertEquals(Assert.java:146)
-	at com.arak.freeturn.E2ETest.i_oneTapOpens(E2ETest.kt:524)
+Time: 1,079.762
 
-FAILURES!!!
-Tests run: 31,  Failures: 4
+OK (31 tests)
 
 
