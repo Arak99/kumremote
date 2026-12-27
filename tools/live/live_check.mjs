@@ -78,9 +78,11 @@ result.model = good; result.textVia = how;
 if (good) {
   // 2) ทำเสียงไทยทดสอบ (ผู้ช่วยอ่านตามประโยค)
   const say = async (line) => { const st = await open(good, 'You are a text-to-speech reader. Read the user\'s Thai text aloud exactly, word for word, naturally, nothing else.', { tools: false }); sendText(st, line, how); await wait(st, 20000); st.ws.close(); return Buffer.concat(st.audio); };
-  const a1 = await say('สบายใจ เปิดเพลงคิดถึง ของบอดี้สแลมหน่อย');
+  // บางครั้งเสียงที่ได้ขาดเหลือแค่คำแรก → ทำใหม่จนยาวพอ (ประโยคนี้ ~3 วิ)
+  const sayFull = async (line, sec) => { let best = Buffer.alloc(0); for (let i = 0; i < 5; i++) { const a = await say(line); if (a.length > best.length) best = a; if (best.length >= sec * 48000) break; log('tts too short', a.length, line); } return best; };
+  const a1 = await sayFull('สบายใจ เปิดเพลงคิดถึง ของบอดี้สแลมหน่อย', 2.2);
   const p1 = down(a1); fs.writeFileSync(OUT + '/say_play_16k.pcm', p1); log('tts1', a1.length, '→16k', p1.length);
-  const a2 = await say('ขอเพลง'); const a3 = await say('แนวชิลๆ ฟังสบายๆ ตอนขับรถ');
+  const a2 = await sayFull('ขอเพลง', 0.4); const a3 = await sayFull('แนวชิลๆ ฟังสบายๆ ตอนขับรถ', 1.6);
   const p2 = Buffer.concat([down(a2), Buffer.alloc(32000 * 0.9), down(a3)]); fs.writeFileSync(OUT + '/say_pause_16k.pcm', p2); log('tts2 with 0.9s pause', p2.length);
   if (process.env.ONLY_TTS) { log('ONLY_TTS done'); process.exit(0); }
   // 2b) v2.49: ส่งเสียงที่อัดเอง (WAV) ให้ผู้ช่วย /ai → ต้องได้ยินครบ (รวมคำก่อนช่วงเงียบ)

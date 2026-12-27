@@ -69,8 +69,8 @@ jobs:
           # v2.49 เสียงพูดไทยสำหรับทดสอบคุยสด (ให้ผู้ช่วยอ่านประโยคทดสอบ) → ใส่แทนไมค์ในเครื่องจำลอง
           (cd tools/live && npm init -y >/dev/null && npm i ws@8 >/dev/null && ONLY_TTS=1 OUT=$GITHUB_WORKSPACE/out node live_check.mjs > $GITHUB_WORKSPACE/out/e2e_tts_log.txt 2>&1) || true
           ls -la out/*.pcm || true
-          nohup node apk/android/fake_claude.mjs 1500 > out/e2e_fake_claude_log.txt 2>&1 &
-          nohup node apk/android/fake_pc.mjs sbje2e_${{ github.run_id }}x 1500 > out/e2e_fake_pc_log.txt 2>&1 &
+          nohup node apk/android/fake_claude.mjs 3500 > out/e2e_fake_claude_log.txt 2>&1 &
+          nohup node apk/android/fake_pc.mjs sbje2e_${{ github.run_id }}x 3500 > out/e2e_fake_pc_log.txt 2>&1 &
           gradle -p apk/android --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :fakemusic:assembleDebug :fakemic:assembleDebug > out/e2e_gradle_log.txt 2>&1 || (tail -60 out/e2e_gradle_log.txt; exit 1)
       - name: emulator test
         uses: reactivecircus/android-emulator-runner@v2

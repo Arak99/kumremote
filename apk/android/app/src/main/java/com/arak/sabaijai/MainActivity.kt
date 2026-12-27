@@ -211,9 +211,9 @@ class MainActivity : Activity() {
             addView(Ic(this@MainActivity, ic, if (titleColor == Ui.danger) Ui.danger else Ui.sub, 2f), wrap(22, 22))
             addView(col().apply {
                 setPadding(dp(12), 0, dp(8), 0)
-                val tt = tv(title, 15.5f, titleColor).apply { maxLines = 2 }; lastTitle = tt; addView(tt)
+                val tt = tv(title, 15.5f, titleColor).apply { maxLines = 3 }; lastTitle = tt; addView(tt)
                 lastSub = null
-                if (!sub.isNullOrEmpty()) addView(tv(sub, 13f, Ui.sub).apply { maxLines = 3; lastSub = this })
+                if (!sub.isNullOrEmpty()) addView(tv(sub, 13f, Ui.sub).apply { maxLines = 6; lastSub = this })
             }, flex())
             if (trail != null) addView(trail)
         }
@@ -230,11 +230,12 @@ class MainActivity : Activity() {
         for ((i, o) in opts.withIndex()) {
             val (key, label) = o
             val mode = when { dis -> "dis"; key == busy -> "work"; key == bad -> "bad"; key == cur && busy.isEmpty() -> "act"; else -> "off" }
+            val tight = opts.size >= 4   // 4 ช่องขึ้นไป: ช่องแคบ → ไม่ใส่ ✓ (สีชมพูบอกอยู่แล้ว) ตัวหนังสือจะได้ไม่ชนขอบ
             addView(row().apply {
-                gravity = Gravity.CENTER; background = st(mode, 13); isClickable = true; setPadding(dp(4), 0, dp(4), 0)
-                if (mode == "act") addView(Ic(this@MainActivity, "check", Ui.actInk, 2.6f), wrap(15, 15))
+                gravity = Gravity.CENTER; background = st(mode, 13); isClickable = true; setPadding(dp(if (tight) 2 else 4), 0, dp(if (tight) 2 else 4), 0)
+                if (mode == "act" && !tight) addView(Ic(this@MainActivity, "check", Ui.actInk, 2.6f), wrap(15, 15))
                 if (mode == "work") addView(Ic(this@MainActivity, "hourglass", Ui.accent), wrap(16, 16))
-                addView(tv(label, 14f, StBg.ink(mode), if (mode == "act") 500 else 400).apply { gravity = Gravity.CENTER; setSingleLine(); setPadding(if (mode == "act" || mode == "work") dp(5) else 0, 0, 0, 0) })
+                addView(tv(label, if (tight) minOf(14f, 17.5f / resources.configuration.fontScale) else 14f, StBg.ink(mode), if (mode == "act") 500 else 400).apply { gravity = Gravity.CENTER; setSingleLine(); setPadding(if (mode == "act" && !tight || mode == "work") dp(5) else 0, 0, 0, 0) })
                 contentDescription = label + when (mode) { "act" -> t(" (กำลังใช้อยู่)", " (in use)"); "work" -> t(" (กำลังทำ)", " (working)"); "dis" -> t(" (ใช้ไม่ได้ตอนนี้)", " (unavailable now)"); "bad" -> t(" (ไม่สำเร็จ)", " (failed)"); else -> "" }
                 setOnClickListener { if (mode != "act" && mode != "work") pick(key) }
             }, LinearLayout.LayoutParams(0, dp(44), 1f).apply { if (i > 0) leftMargin = dp(6) })
@@ -457,8 +458,8 @@ class MainActivity : Activity() {
             }, wrap(108, 108))
             addView(col().apply {
                 setPadding(dp(16), 0, 0, 0)
-                nowT = tv("", 22f, Ui.ink, 500); addView(fit(nowT, 14, 22, 3), LinearLayout.LayoutParams(-1, dp(72)))
-                nowSub = tv("", 14f, Ui.sub, 500); addView(fit(nowSub, 10, 14, 2), LinearLayout.LayoutParams(-1, dp(36)))
+                nowT = tv("", 22f, Ui.ink, 500); addView(fit(nowT, 14, 22, 3), LinearLayout.LayoutParams(-1, dp((72 * resources.configuration.fontScale.coerceIn(1f, 1.5f)).toInt())))
+                nowSub = tv("", 14f, Ui.sub, 500); addView(fit(nowSub, 10, 14, 2), LinearLayout.LayoutParams(-1, dp((38 * resources.configuration.fontScale.coerceIn(1f, 1.5f)).toInt())))
             }, flex())
         })
         space()
@@ -599,7 +600,7 @@ class MainActivity : Activity() {
         val va = list()
         add(va, item("wave", t("เสียงผู้ช่วย", "Assistant voice"), null, null, seg(listOf("f" to t("ผู้หญิง", "Female"), "m" to t("ผู้ชาย", "Male")), store.voice) { store.voice = it; rebuild() }))
         add(va, item("headset", t("ปุ่มหูฟัง / พวงมาลัย", "Headset / wheel button"), t("กด 2 ครั้ง เรียกผู้ช่วย", "Press twice to call the assistant"), tog(store.buttons, t("ปุ่มหูฟัง", "Headset button")) { setButtons(it) }))
-        add(va, item("car", t("ทักเมื่อขึ้นรถ", "Greet me in the car"), t("ต่อบลูทูธรถแล้วทักก่อน และตอบสั้นระหว่างขับ", "Greets when the car Bluetooth connects, short answers while driving"), tog(store.greet && btOk(), t("ทักเมื่อขึ้นรถ", "Greet in the car")) { setGreet(it) }))
+        add(va, item("car", t("ทักเมื่อขึ้นรถ", "Greet me in the car"), t("ต่อบลูทูธรถแล้วทักก่อน และตอบสั้นระหว่างขับ", "Greets you when the car Bluetooth connects"), tog(store.greet && btOk(), t("ทักเมื่อขึ้นรถ", "Greet in the car")) { setGreet(it) }))
         val wakeOn = store.wake && Wake.ready(this)
         add(va, item("mic", t("เรียก “สบายใจ” ได้ตลอด", "Say “Sabaijai” any time"), wakeSub(),
             tog(wakeOn, t("เรียก สบายใจ ได้ตลอด", "Wake word")) { setWake(it) }) { wakeDialog() })
@@ -696,7 +697,7 @@ class MainActivity : Activity() {
                     // จุดชมพู = หน้านั้นมีอะไรกำลังทำงานอยู่
                     addView(View(this@MainActivity).apply { background = rounded(Ui.act, 5); visibility = View.INVISIBLE; navDots[k] = this }, android.widget.FrameLayout.LayoutParams(dp(9), dp(9), Gravity.TOP or Gravity.END).apply { rightMargin = dp(9); topMargin = dp(2) })
                 }, wrap(60, 32))
-                addView(tv(l, 12.5f, if (on) Ui.ink else Ui.faint, 500).apply { setSingleLine(); gravity = Gravity.CENTER; setPadding(0, dp(2), 0, 0) }, LinearLayout.LayoutParams(-1, -2))
+                addView(tv(l, 12.5f, if (on) Ui.ink else Ui.faint, 500).apply { setSingleLine(); gravity = Gravity.CENTER; setPadding(0, dp(3), 0, 0); if (resources.configuration.fontScale > 1.2f) { includeFontPadding = false; setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15.5f) } }, LinearLayout.LayoutParams(-1, -2))
                 setOnClickListener { if (store.tab != k) { store.tab = k; rebuild() } }
             }, LinearLayout.LayoutParams(0, -1, 1f))
         }
@@ -721,11 +722,11 @@ class MainActivity : Activity() {
                 val room = v.width - v.compoundPaddingLeft - v.compoundPaddingRight; val l = v.layout
                 if (v is EditText && v.text.isEmpty()) { if (v.paint.measureText(v.hint?.toString() ?: "") > room + 2) out += "คำใบ้โดนตัด [${v.hint}]" }
                 else if (l != null) {
-                    for (i in 0 until l.lineCount) { if (l.getEllipsisCount(i) > 0) { out += "ตัดท้าย [$s]"; break }; if (l.getLineWidth(i) > room + 3) { out += "กว้างเกินช่อง [$s] ${l.getLineWidth(i).toInt()}>$room"; break } }
+                    for (i in 0 until l.lineCount) { if (l.getEllipsisCount(i) > 0) { out += "ตัดท้าย [$s]"; break }; if (l.getLineMax(i) > room + dp(2)) { out += "กว้างเกินช่อง [$s] ${l.getLineMax(i).toInt()}>$room"; break } }
                     if (l.height > v.height - v.compoundPaddingTop - v.compoundPaddingBottom + dp(3)) out += "สูงเกินช่อง [$s] ${l.height}>${v.height}"
                     if (v.maxLines in 1 until l.lineCount) out += "บรรทัดหาย [$s]"
                 }
-                if (inPage) rects += android.graphics.Rect(loc[0], loc[1], loc[0] + v.width, loc[1] + v.height) to s
+                val seen = android.graphics.Rect(); if (inPage && v.getGlobalVisibleRect(seen)) rects += seen to s
             }
             if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i), inPage)
         }
@@ -764,7 +765,7 @@ class MainActivity : Activity() {
     private fun idleHint() = when {
         wakeDl -> t("กำลังโหลดตัวฟังคำว่า “สบายใจ” ${maxOf(0, Wake.dlPct)}%", "Downloading the “Sabaijai” listener ${maxOf(0, Wake.dlPct)}%")
         store.wake && Wake.ready(this) && VoiceService.yielding -> t("แอปอื่นใช้ไมค์อยู่ เรียกชื่อไม่ได้ชั่วคราว แตะลูกไมค์แทนได้", "Another app is using the mic, tap the mic instead")
-        store.wake && Wake.ready(this) -> t("หรือเรียก “สบายใจ” ได้เลย ไม่ต้องแตะจอ", "Or just say “Sabaijai”, no need to touch the screen")
+        store.wake && Wake.ready(this) -> t("หรือเรียก “สบายใจ” ได้เลย ไม่ต้องแตะจอ", "Or just say “Sabaijai”")
         else -> t("การเรียกชื่อปิดอยู่ เปิดได้ที่หน้าตั้งค่า", "Calling by name is off, turn it on in Settings")
     }
     private fun paint() {
@@ -953,7 +954,7 @@ class MainActivity : Activity() {
     private fun wakeSub(): String = when {
         wakeDl -> t("กำลังโหลดตัวฟัง ${maxOf(0, Wake.dlPct)}% — ทำอย่างอื่นต่อได้", "Downloading the listener ${maxOf(0, Wake.dlPct)}% — you can keep using the app")
         !Wake.ready(this) -> t("ไม่ต้องสมัครอะไร · โหลดตัวฟังครั้งเดียว ~${Wake.totalMb()} MB (ใช้ Wi-Fi) · ฟังในมือถือ ไม่ส่งเสียงออก", "No sign-up · one-time ~${Wake.totalMb()} MB download (use Wi-Fi) · listens on the phone only")
-        store.wake -> t("พูด “สบายใจ …” ได้เลย เช่น “สบายใจ ให้คอมหลับ” · ", "Say “Sabaijai …”, e.g. “Sabaijai, put the PC to sleep” · ") + wakeLabel().removeSuffix(" ›")
+        store.wake -> t("พูดต่อได้เลย เช่น “สบายใจ ให้คอมหลับ” · เปิดพร้อม PhoneMic ได้", "e.g. “Sabaijai, put the PC to sleep” · works alongside PhoneMic")
         else -> t("ตัวฟังพร้อมแล้ว — เปิดสวิตช์เพื่อใช้", "Listener ready — turn on to use")
     }
     private fun setWake(on: Boolean) {
@@ -1120,7 +1121,7 @@ class MainActivity : Activity() {
             override fun onSpeech() { show(t("ฟังอยู่ — พูดต่อได้เลย", "Listening — keep going"), t("เว้นจังหวะคิดได้ · เงียบ 2 วิ = จบ · แตะไมค์ = ส่งเลย", "Pauses are fine · 2 s of silence ends · tap the mic to send now")) }
             override fun onDone(pcm: ByteArray, why: String, stats: String) {
                 lsn = null; wantListen = false; listening = false; micBtn.level = 0f
-                pauseOthers(false)
+                pauseOthers(false); VoiceService.me?.micFree()
                 when {
                     why == "cancel" -> { idleText(); paint() }
                     why == "error" -> { show(t("เปิดไมค์ไม่ได้", "Couldn't open the mic"), t("แอปอื่นอาจใช้ไมค์อยู่ — ปิดแอปนั้นแล้วแตะไมค์อีกครั้ง", "Another app may be using the mic — close it and try again"), true); Diag.log(this@MainActivity, "mic open failed") }
@@ -1139,7 +1140,7 @@ class MainActivity : Activity() {
         else show(t("กำลังฟัง — พูดได้เลย", "Listening — go ahead"), t("รอได้ 10 วินาที · พูดจบแล้วเงียบ 2 วินาที = จบเอง · แตะไมค์ = ส่งเลย", "Waits 10 s · ends after 2 s of silence · tap the mic to send now"))
         if (hadMusic && Mic.testPcm == null) h.postDelayed(begin, 350) else begin.run()
     }
-    private fun stopListening() { lsn?.cancel(); lsn = null; wantListen = false; listening = false; pauseOthers(false); idleText(); paint() }
+    private fun stopListening() { lsn?.cancel(); lsn = null; wantListen = false; listening = false; pauseOthers(false); VoiceService.me?.micFree(); idleText(); paint() }
 
     /** v2.58 หยุดเพลงระหว่างฟัง (ไม่หรี่ — กันเพลงรั่วเข้าไมค์) แล้วเล่นต่อเองเมื่อฟังจบ */
     private fun pauseOthers(on: Boolean) { if (on) Quiet.hold(this, "listen") else Quiet.release(this) }

@@ -420,7 +420,7 @@ class PcUi(private val a: MainActivity) {
         if (sig != pendSig) {
             pendSig = sig
             when {
-                hub.boardDown -> bar(box, "wifioff", t("ตัวปลุกไม่ตอบ — กดปลุกได้ แต่คอมอาจไม่ตื่น", "The wake board isn't answering — waking may not work"), t("เช็กใหม่", "Check"), true, Ui.danger) { hub.askStatus(true); say(t("กำลังเช็กตัวปลุกอีกครั้ง", "Checking the wake board again")) }
+                hub.boardDown -> bar(box, "wifioff", t("ตัวปลุกไม่ตอบ — กดปลุกได้ แต่คอมอาจไม่ตื่น", "Wake board not answering. Waking may fail"), t("เช็กใหม่", "Check"), true, Ui.danger) { hub.askStatus(true); say(t("กำลังเช็กตัวปลุกอีกครั้ง", "Checking the wake board again")) }
                 p.shut != null -> { val s2 = p.shut!!; val vr = if (s2.re) t("รีสตาร์ท", "restart") else t("ปิด", "shut down")
                     if (canc) bar(box, "hourglass", t("กำลังยกเลิกการ${vr} รอคอมยืนยัน", "Cancelling the $vr, waiting for the PC"), null, true, Ui.accent) {}
                     else bar(box, if (s2.re) "restart" else "power", if (s2.left == null) t("สั่ง${vr}คอมแล้ว รอคอมตอบรับ", "Sent $vr, waiting for the PC") else if (s2.left > 0) t("คอมจะ${vr}ในอีก ${s2.left} วินาที", "The PC will $vr in ${s2.left} s") else t("คอมกำลัง$vr", "The PC is going to $vr"), t("ยกเลิก", "Cancel"), true, Ui.danger) { hub.cancelPending("") } }

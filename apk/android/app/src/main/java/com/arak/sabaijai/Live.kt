@@ -40,7 +40,10 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         /** v3.0 คุยปกติ: ไม่วางสายเอง — เงียบนานเท่านี้ค่อยปิดไมค์ (คืนไมค์/เพลง) บทสนทนายังต่อได้ */
         const val IDLE_LONG_MS = 120_000L
         private val http by lazy { OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).build() }
+        /** ชุดทดสอบ: จดข้อความดิบจากผู้ช่วย (ไม่รวมเสียง) */
+        @Volatile var dbg = false
         fun log(s: String) = android.util.Log.i("SBJ_LIVE", s)
+        @Volatile private var lastVia = 0
         /** v3.2 เก็บเสียงได้นานเท่านี้ระหว่างรอผู้ช่วยต่อติด (~20 วิ) */
         private const val EARLY_MAX = 625
         /** v3.2 กุญแจ/โควตาใช้ไม่ได้ → ช่วงนี้ไม่ต้องลองคุยสดซ้ำ (ใช้แบบสั่งสั้นๆ ทันที ไม่ต้องรอ) */
@@ -89,6 +92,8 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     /** คำขานรับ (opening) ไม่ต้องพูด ถ้าผู้ใช้พูดคำสั่งต่อมาแล้วระหว่างรอ */
     var skipOpeningIfSpoken = false
     @Volatile private var connectAt = 0L
+    /** Google ไม่รับคำขอจากบางเมืองของตัวกลาง (เจอจริง ~1 ใน 3) → ลองใหม่ทางอื่นทันที */
+    private var via = lastVia; private var moves = 0
     private fun micIn(f: ShortArray) { synchronized(early) { if (ended) return; if (!ready) { if (early.size >= EARLY_MAX) early.removeFirst(); early.addLast(f) } else onMic(f) } }
     /** เสียงที่พูดมาแล้วแต่ยังไม่ได้ส่งให้ใคร (ผู้ช่วยต่อไม่ติด) → ให้ทางสำรองใช้ต่อ ไม่ต้องพูดใหม่ */
     fun unsent(): ShortArray? = synchronized(early) { val a = (preAudio?.let { listOf(it) } ?: emptyList()) + early.toList(); if (everReady || a.isEmpty()) null else { val o = ShortArray(a.sumOf { it.size }); var p = 0; for (x in a) { x.copyInto(o, p); p += x.size }; o } }
@@ -153,7 +158,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         val model = models.firstOrNull() ?: return end("error:" + L.t("คุยสดใช้ไม่ได้ตอนนี้ (ไม่มีรุ่นที่ใช้ได้)", "Live chat isn't available right now"))
         ready = false; connectAt = System.currentTimeMillis()
         log("connect $model")
-        ws = http.newWebSocket(Request.Builder().url(Proto.RELAY.replace("https://", "wss://") + "/t/$topic/live").build(), object : WebSocketListener() {
+        ws = http.newWebSocket(Request.Builder().url(Proto.RELAY.replace("https://", "wss://") + "/t/$topic/live?g=$via").build(), object : WebSocketListener() {
             override fun onOpen(w: WebSocket, r: Response) { w.send(setup(model).toString()) }
             override fun onMessage(w: WebSocket, text: String) { if (w === ws) handle(text, model) }
             override fun onMessage(w: WebSocket, bytes: okio.ByteString) { if (w === ws) handle(bytes.utf8(), model) }
@@ -174,6 +179,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             private fun closed(w: WebSocket, code: Int, reason: String) {
                 if (w !== ws || ended) return
                 log("closed $code $reason")
+                if (!ready && reason.contains("location", true) && moves < 6) { moves++; via = (via + 1) % 3; Diag.log(ctx, "live: Google refused this route, trying route $via ($moves)"); connect(); return }
                 if (reason.contains("API key", true)) { Diag.log(ctx, "live: key rejected: $reason"); block(L.t("กุญแจ Gemini ใช้ไม่ได้", "the Gemini key was rejected")); end("error:" + L.t("กุญแจ Gemini ของผู้ช่วยใช้ไม่ได้แล้ว ต้องใส่กุญแจใหม่", "The assistant's Gemini key no longer works and needs replacing")); return }
                 if (reason.contains("quota", true)) { block(L.t("โควตาฟรีวันนี้หมดแล้ว", "today's free quota is used up")); end("error:" + L.t("ผู้ช่วยใช้โควตาฟรีวันนี้หมดแล้ว เริ่มใหม่ 15:00", "The free quota for today is used up, resets at 15:00")); return }
                 if (!ready && models.size > 1) { models.removeAt(0); connect(); return }   // รุ่นนี้ใช้ไม่ได้ → รุ่นถัดไป
@@ -195,14 +201,15 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", Brain.system(ctx, en, male, store, car, textOnly)))))
             .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", Brain.tools())))   // v2.64 ค้น Google ใช้ไม่ได้กับกุญแจฟรี (โควตา 0 → ปิดสาย 1011) — อากาศใช้เครื่องมือ weather แทน
             .put("realtimeInputConfig", vad)
-            .put("inputAudioTranscription", JSONObject())
+            .put("inputAudioTranscription", JSONObject().put("languageCodes", JSONArray().put(if (en) "en-US" else "th-TH")))   // v3.2 บอกว่าพูดไทย (เดิมได้ยิน "สบายใจ" เป็นคำอังกฤษ และ "ให้คอมหลับ" เพี้ยน)
             .put("outputAudioTranscription", JSONObject()))
     }
 
     private fun handle(text: String, model: String) {
         val j = try { JSONObject(text) } catch (_: Exception) { return }
+        if (dbg) { val s = text.replace(Regex("\"data\"\\s*:\\s*\"[^\"]*\""), "\"data\":\"..\"").replace(Regex("\\s+"), " "); if (s != dbgLast) { dbgLast = s; log("< " + s.take(300)) } }
         if (j.has("setupComplete")) {
-            store.liveModel = model; badUntil = 0
+            store.liveModel = model; badUntil = 0; lastVia = via; moves = 0
             lastVoiceAt = System.currentTimeMillis()
             synchronized(early) {
                 val held = early.toList(); early.clear()
@@ -271,6 +278,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     /** ส่งข้อความ (เช่น บริบทตอนขึ้นรถ) ให้ผู้ช่วยเหมือนผู้ใช้พิมพ์ */
     fun sendText(s: String) { ws?.send(JSONObject().put("realtimeInput", JSONObject().put("text", s)).toString()) }
 
+    private var dbgLast = ""
     private val bytes = ByteArray(Mic.FRAME * 2)
     private fun onMic(frame: ShortArray) {
         if (!ready || ended) return

@@ -107,7 +107,7 @@ class VoiceService : Service() {
         regBt()
         regRecCb()
         if (wantWake()) { share.bind(); checkMic() } else { stopWake(); if (!st.wake) share.close() }
-        if (!wakeOn && !talking()) Mic.stop()
+        if (!wakeOn && !talking()) Mic.stopIf("voice")
         refreshNotif()
         h.removeCallbacks(trialTick); h.postDelayed(trialTick, 30 * 60_000L)
     }
@@ -122,9 +122,16 @@ class VoiceService : Service() {
     private fun others(): Boolean = Build.VERSION.SDK_INT >= 24 && am.activeRecordingConfigurations.any { Mic.sessionId == 0 || it.clientAudioSessionId != Mic.sessionId }
     /** ไมค์เราโดนแอปอื่นเอาไป (ได้แต่ความเงียบ) */
     private fun silenced(): Boolean = Build.VERSION.SDK_INT >= 29 && Mic.sessionId != 0 && am.activeRecordingConfigurations.any { it.clientAudioSessionId == Mic.sessionId && it.isClientSilenced }
+    /** v3.2 หน้าจอฟังแบบสั่งสั้นๆ เสร็จแล้ว (เอาไมค์ไปใช้ชั่วคราว) → กลับมารอคำเรียกต่อ (เดิมเงียบไปเลยจนกว่าจะเปิดปิดใหม่) */
+    fun micFree() = h.post {
+        share.released()
+        if (!wantWake() || viaPhoneMic || (Mic.running() && Mic.owner == "voice")) return@post
+        if (wakeOn) { segEnd(); wakeOn = false }
+        checkMic()
+    }
     private val share by lazy { MicShare(this) { checkMic() } }
     private fun checkMic() {
-        if (!wantWake()) return
+        if (!wantWake() || (Mic.running() && Mic.owner == "listen")) return
         // v3.2 PhoneMic ใช้ไมค์อยู่ (หรือรอใช้) → คืนไมค์ให้ แล้วฟังคำเรียกจากเสียงที่แบ่งมา: สองแอปทำงานพร้อมกัน
         if (share.wants) {
             if (!viaPhoneMic) { if (wakeOn) { stopWake(); share.released(); log("give the mic to PhoneMic, listen through it") }; if (!loadWake()) return
@@ -179,18 +186,20 @@ class VoiceService : Service() {
         if (wakeOn) segEnd()
         wakeOn = false
         if (viaPhoneMic) { viaPhoneMic = false; share.sink = null; yielding = false }
-        if (Mic.sink != null && !talking()) Mic.sink = null
-        if (!talking()) Mic.stop()
+        if (Mic.sink != null && !talking() && Mic.owner == "voice") Mic.sink = null
+        if (!talking()) Mic.stopIf("voice")
     }
     /** v2.61 ได้ยิน "สบายใจ …" → ถ้าพูดคำสั่งต่อท้ายมาเลย (เช่น "สบายใจ ให้คอมหลับ") ส่งคำสั่งนั้นให้ผู้ช่วยทันที ไม่ต้องพูดซ้ำ */
     private fun onWake(rest: String = "", audio: ShortArray? = null) {
         if (talking()) return
         st.trialHits = st.trialHits + 1
-        Diag.log(this, "wake hit: rest=\"${rest.take(60)}\"")
+        val more = try { Wake.after() } catch (_: Throwable) { ShortArray(0) }   // พูดต่อหลังคำเรียกแล้วไหม (เว้นจังหวะนิดหนึ่ง)
+        Diag.log(this, "wake hit: rest=\"${rest.take(60)}\" more=${more.size / 16}ms via=${if (viaPhoneMic) "phonemic" else "own"}")
         beep()
         // พูดคำสั่งต่อท้ายมาแล้ว → ส่ง "เสียงจริง" ช่วงนั้นให้ผู้ช่วยฟังเอง (เข้าใจชื่อเพลง/คำอังกฤษดีกว่าข้อความที่ถอดในเครื่อง) · เรียกเฉยๆ = เริ่มฟัง
         // v2.65 เรียกเฉยๆ ("สบายใจ") → ผู้ช่วยขานรับสั้นๆ ทันที ให้รู้ว่าฟังอยู่ (เดิมเงียบ — Arak: "พูดสบายใจแล้วไม่ตอบสนองอะไร")
-        if (rest.length >= 2) talk(null, true, audio)
+        if (rest.length >= 2) talk(null, true, if (audio != null && more.isNotEmpty()) audio + more else audio)
+        else if (more.isNotEmpty()) talk(null, true, more)
         else talk(if (st.lang == "en") "(He just called your name. Reply with only a very short \"Yes?\" and wait for him.)" else "(เขาเพิ่งเรียกชื่อคุณเฉยๆ ตอบสั้นที่สุดแค่ \"ครับ ว่าไงครับ\" หรือ \"ค่ะ ว่าไงคะ\" ตามเพศเสียงของคุณ แล้วรอฟัง)", true)
     }
     private fun beep() { try { val tg = ToneGenerator(AudioManager.STREAM_MUSIC, 70); tg.startTone(ToneGenerator.TONE_PROP_ACK, 160); h.postDelayed({ tg.release() }, 400) } catch (_: Exception) {} }
@@ -245,7 +254,7 @@ class VoiceService : Service() {
     private fun fail(msg: String, noMic: Boolean = false) { reached = noMic; lastEnd = "error:$msg"; afterTalk() }
     private fun afterTalk() {
         state = if (readyMode) "ready" else "off"   // คุยจบแล้ว (ก่อนกลับไปรอคำเรียก)
-        Mic.stop()   // คืนไมค์ทันที
+        Mic.stopIf("voice")   // คืนไมค์ทันที
         share.released()   // PhoneMic กลับมาส่งเสียงให้คอมได้เลย
         Quiet.release(this)   // เพลงที่เราหยุดไว้ เล่นต่อเอง
         Diag.log(this, "talk end: ${lastEnd.ifEmpty { "-" }} · heard=\"${heard.take(60)}\" · note=${note.ifEmpty { "-" }} · micPeak=${"%.3f".format(Mic.peak)}")
@@ -360,7 +369,7 @@ class VoiceService : Service() {
     private fun refreshNotif() { if (me === this && (readyMode || talking())) try { (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).notify(NID, notif()) } catch (_: Exception) {} }
 
     private fun shutdown() {
-        stopWake(); Mic.stop(); Wake.stop(); h.removeCallbacks(trialTick)
+        stopWake(); Mic.stopIf("voice"); Wake.stop(); h.removeCallbacks(trialTick)
         if (btReg) { try { unregisterReceiver(bt) } catch (_: Exception) {}; btReg = false }
         if (recCbReg && recCb != null) { am.unregisterAudioRecordingCallback(recCb); recCbReg = false }
         yielding = false; share.close()
@@ -369,7 +378,7 @@ class VoiceService : Service() {
         stopSelf()
     }
     override fun onDestroy() {
-        live?.stop(); stopWake(); Mic.stop(); share.close()
+        live?.stop(); stopWake(); Mic.stopIf("voice"); share.close()
         if (btReg) try { unregisterReceiver(bt) } catch (_: Exception) {}
         if (recCbReg && recCb != null) try { am.unregisterAudioRecordingCallback(recCb) } catch (_: Exception) {}
         if (me === this) me = null; state = "off"; wakeOn = false; yielding = false; super.onDestroy()

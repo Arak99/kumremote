@@ -27,7 +27,7 @@ class E2ETest {
                 val gem = Regex("^(b_|e3_|e4_|e4b_|e4e_|g_|h1_|h1b_|h2_|h3_|h6_|h7_)").containsMatchIn(d.methodName ?: "")
                 // v2.54: ทุกข้อใช้ตัวสำรองฟรีของตัวกลาง (ไม่กินโควตา Gemini ที่พี่ใช้จริง) ยกเว้นข้อ b_ ที่ตั้งใจลอง Gemini ตรงๆ
                 Net.preferBackup = !(d.methodName ?: "").startsWith("b_")
-                MainActivity.noAutoWake = true
+                MainActivity.noAutoWake = true; Live.dbg = true
                 var tries = 0
                 while (true) {
                     try { base.evaluate(); return } catch (e: Throwable) {
@@ -385,15 +385,16 @@ class E2ETest {
         if (VoiceService.talking()) VoiceService.send(ctx, VoiceService.STOP_TALK)
         waitFor(10, "end") { !VoiceService.talking() }; Mic.testPcm = null; main { Music.ctl?.pause() }
     }
+    private fun h7off() = android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ Live.badUntil = 0 }, 6000)
     /** v3.2 คุยสดใช้ไม่ได้ (กุญแจ/โควตา) → สลับไปแบบสั่งสั้นๆ ทันที ไม่หมุนค้าง */
     @Test fun h7_fallbackAtOnce() {
         val sp = pcm("say_play_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", sp != null)
         val a = front(); a.lastHeard = ""; a.lastListen = ""; Mic.testPcm = silence(1.5) + sp!! + silence(20.0)
         Live.badWhy = "ทดสอบ"; Live.badUntil = System.currentTimeMillis() + 60_000
-        val t0 = System.currentTimeMillis(); a.micTapForTest()
+        val t0 = System.currentTimeMillis(); a.micTapForTest(); h7off()
         assertTrue("ต้องฟังแบบสำรองทันที: ${a.statusForTest()}", waitFor(5, "fallback listening") { a.statusForTest().contains("ฟังอยู่") }); log("FALLBACK in ${System.currentTimeMillis() - t0} ms: ${a.statusForTest()}")
         assertTrue("ต้องได้คำตอบ", waitFor(60, "done") { a.lastListen.isNotEmpty() && !a.busyForTest }); log("fallback heard=[${a.lastHeard}] ${a.lastListen}")
-        Live.badUntil = 0; Mic.testPcm = null; assertTrue("ต้องได้ยินคำพูด", a.lastHeard.isNotEmpty())
+        Mic.testPcm = null; assertTrue("ต้องได้ยินคำพูด", a.lastHeard.isNotEmpty())
         Thread.sleep(2000); main { Music.ctl?.pause() }
     }
 
@@ -672,11 +673,11 @@ class E2ETest {
         val s = Store(ctx); s.topic = topic; Mic.testPcm = null; front()
         s.wake = true; VoiceService.sync(ctx)
         assertTrue("ฟังด้วยไมค์ตัวเองก่อน", waitFor(40, "own mic") { VoiceService.wakeOn && !VoiceService.viaPhoneMic })
-        fm("--es do on"); front()
+        fm("--es do on"); assertTrue("PhoneMic จำลองต้องเปิด", waitFor(60, "fake on") { sh("logcat -d -s FAKEMIC").contains("on rec") }); front()
         assertTrue("PhoneMic เปิดแล้ว ต้องสลับไปฟังผ่าน PhoneMic เอง (yield=${VoiceService.yielding})", waitFor(20, "via PhoneMic") { VoiceService.wakeOn && VoiceService.viaPhoneMic })
         assertTrue("ต้องคืนไมค์ให้ PhoneMic", !Mic.running()); shot("v32_with_phonemic"); val f0 = MicShare.frames
         VoiceService.lastEnd = ""; val hits = s.trialHits
-        fm("--es do say --es file wake_only_16k.pcm")
+        fm("--es do say --es file wake_cmd_16k.pcm")
         assertTrue("เรียก สบายใจ ต้องติด (ได้ยิน ${Wake.lastText} · เสียงมา ${MicShare.frames - f0} ท่อน)", waitFor(30, "wake hit") { s.trialHits > hits })
         log("wake through PhoneMic: heard=[${Wake.lastText}] frames=${MicShare.frames - f0} state=${VoiceService.state}")
         waitFor(10, "talking") { VoiceService.talking() }; Thread.sleep(1500); if (VoiceService.talking()) VoiceService.send(ctx, VoiceService.STOP_TALK)

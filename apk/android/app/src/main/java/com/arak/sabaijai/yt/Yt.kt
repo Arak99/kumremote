@@ -56,6 +56,7 @@ object Yt {
         if (!fresh) cache[id]?.let { if (System.currentTimeMillis() - it.at < 4 * 3600_000L) return it }
         val info = try { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id").also { botBlocked = false } }
             catch (e: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException) { botBlocked = true; throw e }
+            catch (e: org.schabi.newpipe.extractor.exceptions.ParsingException) { if ((e.message ?: "").contains("HTML document")) botBlocked = true; throw e }   // YouTube ตอบเป็นหน้าเว็บกันบอทแทนข้อมูล
         val a = info.audioStreams.filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }
             .maxByOrNull { if (it.averageBitrate > 0) it.averageBitrate else it.bitrate }
             ?: throw Exception("no audio stream")

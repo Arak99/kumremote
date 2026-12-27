@@ -28,6 +28,10 @@ object Mic {
 
     fun allowed(ctx: Context) = ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     fun running() = run
+    /** v3.2 ใครเปิดไมค์อยู่: voice = บริการผู้ช่วย · listen = ฟังแบบสั่งสั้นๆ บนหน้าจอ */
+    @Volatile var owner = ""; private set
+    /** ปิดเฉพาะถ้าเป็นไมค์ของเราเอง (บริการที่กำลังปิดตัว ต้องไม่ปิดไมค์ที่หน้าจอเพิ่งเปิด) */
+    @Synchronized fun stopIf(who: String) { if (owner == who || !run) stop() }
 
     /** ต้นเสียงที่เปิดอยู่: true = แบบคุย (ตัดเสียงสะท้อน) · false = แบบฟังคำเรียก (หลบให้แอปอื่นได้) */
     @Volatile var talkMode = false; private set
@@ -38,9 +42,10 @@ object Mic {
      * talk = false: รอคำเรียก (VOICE_RECOGNITION — Android ให้แอปที่เปิดไมค์ทีหลังได้เสียงไป เราได้ความเงียบแล้วหลบเอง ไม่แย่งแอปอื่น)
      */
     @SuppressLint("MissingPermission")
-    @Synchronized fun start(ctx: Context, talk: Boolean = true): Boolean {
-        if (run && talkMode == talk) return true
+    @Synchronized fun start(ctx: Context, talk: Boolean = true, who: String = "voice"): Boolean {
+        if (run && talkMode == talk && owner == who) return true
         if (run) stop()
+        owner = who
         talkMode = talk
         if (testPcm == null && !allowed(ctx)) return false
         val test = testPcm

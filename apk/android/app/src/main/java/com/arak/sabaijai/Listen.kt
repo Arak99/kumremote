@@ -50,14 +50,14 @@ class Listen(private val ctx: Context, private val cb: Cb) {
     /** seed = เสียงที่พูดมาแล้วตอนรอผู้ช่วย (ต่อไม่ติด) — ใช้ต่อเลย ไม่ต้องพูดใหม่ */
     fun start(seed: ShortArray? = null): Boolean {
         t0 = System.currentTimeMillis()
-        if (!Mic.start(ctx, talk = true)) return false   // v2.50: ต้นเสียงแบบโทรศัพท์ (ปรับความดัง+ลดเสียงรบกวนเอง — บน Samsung เสียงพูดเบามากถ้าไม่ใช้)
+        if (!Mic.start(ctx, talk = true, who = "listen")) return false   // v2.50: ต้นเสียงแบบโทรศัพท์ (ปรับความดัง+ลดเสียงรบกวนเอง — บน Samsung เสียงพูดเบามากถ้าไม่ใช้)
         if (seed != null) { var i = 0; while (i + Mic.FRAME <= seed.size && !done) { onFrame(seed.copyOfRange(i, i + Mic.FRAME)); i += Mic.FRAME } }
         if (!done) Mic.sink = { f -> onFrame(f) }
         return true
     }
     /** แตะไมค์อีกครั้ง: พูดไปแล้ว = ส่งเลย · ยังไม่พูด = ยกเลิก */
     fun finish() { h.post { end(if (speech) "tap" else "cancel") } }
-    fun cancel() { done = true; Mic.stop() }
+    fun cancel() { done = true; Mic.stopIf("listen") }
 
     private fun rms(f: ShortArray): Double { var s = 0.0; for (v in f) s += v.toDouble() * v; return Math.sqrt(s / f.size) }
 
@@ -98,7 +98,7 @@ class Listen(private val ctx: Context, private val cb: Cb) {
 
     private fun end(why: String) {
         if (done) return
-        done = true; Mic.stop()
+        done = true; Mic.stopIf("listen")
         val pcm = if (why == "quiet") waitBuf.toByteArray() else if (speech) buf.toByteArray() else ByteArray(0)
         val stats = "why=$why voice=${voice.toInt()} wait=${speechAt}ms len=${pcm.size / 32}ms floor=${floor.toInt()} peak=${peak.toInt()} waitMax=${waitMax.toInt()} total=${System.currentTimeMillis() - t0}ms"
         android.util.Log.i("SBJ_LISTEN", stats)
