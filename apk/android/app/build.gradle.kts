@@ -33,7 +33,7 @@ dependencies {
     // v2.47 เครื่องเล่นเพลงในแอป: Media3 (เล่น + หน้าล็อก/แจ้งเตือน) · NewPipeExtractor (ดึงเพลงจาก YouTube, GPLv3) · PoToken ผ่าน WebView
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-session:1.4.1")
-    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.2")
+    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
     implementation("com.github.TeamNewPipe:nanojson:e9d656ddb49a412a5a0a5d5ef20ca7ef09549996")   // PoToken ใช้อ่าน JSON
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("io.reactivex.rxjava3:rxjava:3.1.9")
