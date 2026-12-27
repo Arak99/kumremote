@@ -1,4 +1,4 @@
-// Sabaijai v3.0 — ชุดสี (โทนเดียว สว่าง/มืด), ฟอนต์, ภาษา (ไทย/English) และชิ้นส่วนหน้าตาที่วาดเอง
+// Sabaijai v3.2 — ชุดสี (โทนเดียว สว่าง/มืด), ฟอนต์, ภาษา (ไทย/English) และชิ้นส่วนหน้าตาที่วาดเอง
 package com.arak.sabaijai
 
 import android.content.Context
@@ -194,8 +194,8 @@ class StBg(val mode: String, private val r: Float, private val d: Float) : andro
     @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }
 
-/** v3.0 ลูกไมค์เรืองแสง — idle แตะเพื่อคุย (ม่วงเรืองอ่อน) · stop กำลังฟัง (ชมพูเรืองแสง วงขยับตามเสียง) · speak กำลังพูดตอบ (แท่งเสียง)
- *  think กำลังทำ (วงหมุน) · send ฟังแบบสั่งสั้นๆ (แตะ = ส่ง) */
+/** ลูกไมค์เรืองแสง (v3.2 ลูกเต็มช่อง แสงและวงอยู่นอกช่อง ใช้ได้ทั้งใหญ่ 132 และเล็ก 64) — idle แตะเพื่อคุย (ม่วงเรืองอ่อน)
+ *  stop กำลังฟัง (ชมพูเรืองแสง วงขยับตามเสียง) · speak กำลังพูดตอบ (แท่งเสียงขยับ) · think กำลังทำ (วงหมุน) · send ฟังแบบสั่งสั้นๆ (แตะ = ส่ง) */
 class MicButton(ctx: Context) : View(ctx) {
     var mode = "idle"; set(v) { if (field != v) { field = v; invalidate() } }
     var live: Boolean get() = mode == "send" || mode == "stop" || mode == "speak"; set(v) { mode = if (v) "stop" else "idle" }
@@ -205,27 +205,25 @@ class MicButton(ctx: Context) : View(ctx) {
     init { isClickable = true }
     override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
         // แตะติดเฉพาะบนลูกไมค์กับวงแรก (มุมสี่เหลี่ยมรอบๆ ไม่ติด)
-        if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN && kotlin.math.hypot(e.x - width / 2f, e.y - height / 2f) > min(width, height) * 0.42f) return false
+        if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN && kotlin.math.hypot(e.x - width / 2f, e.y - height / 2f) > min(width, height) * 0.56f) return false
         return super.onTouchEvent(e)
     }
     override fun onDraw(c: Canvas) {
         val s = min(width, height).toFloat(); if (s <= 0) return
-        val cx = width / 2f; val cy = height / 2f; val d = resources.displayMetrics.density; val r = s * 0.305f; val on = live
+        val cx = width / 2f; val cy = height / 2f; val d = resources.displayMetrics.density; val r = s / 2f - 1.5f * d; val on = live
         if (on) { lv += (sqrt(level.coerceIn(0f, 1f)) - lv) * 0.35f } else lv = 0f
         val glow = if (on) Ui.act else Ui.accent
         // แสงรอบลูก
-        val gr = r * (if (on) 1.62f + lv * 0.12f else 1.5f)
+        val gr = r * (if (on) 1.34f + lv * 0.16f else 1.24f)
         p.style = Paint.Style.FILL; p.color = Color.WHITE   // ความทึบของสีเดิมมีผลกับ shader → ตั้งทึบก่อนเสมอ
-        p.shader = RadialGradient(cx, cy, gr, intArrayOf(Ui.withAlpha(glow, if (on) 150 else 95), Ui.withAlpha(glow, 0)), floatArrayOf(0.58f, 1f), Shader.TileMode.CLAMP)
+        p.shader = RadialGradient(cx, cy, gr, intArrayOf(Ui.withAlpha(glow, if (on) 150 else 95), Ui.withAlpha(glow, 0)), floatArrayOf(0.7f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(cx, cy, gr, p); p.shader = null
-        // วงแหวน 2 วง
+        // วงขยับตามเสียง (กำลังฟัง/พูด) · วงหมุน (กำลังคิด)
         p.style = Paint.Style.STROKE
-        val r1 = s * 0.40f + (if (on) lv * 5 * d else 0f); val r2 = s * 0.49f - 1.5f * d
-        p.strokeWidth = 1.6f * d; p.color = Ui.withAlpha(glow, if (on) 210 else 105)
-        if (mode != "think") c.drawCircle(cx, cy, min(r1, r2 - 2 * d), p)
-        p.color = Ui.withAlpha(glow, if (on) 120 else 55); c.drawCircle(cx, cy, r2, p)
+        if (on) { p.strokeWidth = 1.8f * d; p.color = Ui.withAlpha(glow, 190); c.drawCircle(cx, cy, r + (3f + lv * 7f) * d, p) }
         if (mode == "think") {
-            p.strokeWidth = 4f * d; p.color = Ui.withAlpha(Ui.accent, 60); c.drawCircle(cx, cy, r1, p)
+            val r1 = r + 4f * d
+            p.strokeWidth = 3f * d; p.color = Ui.withAlpha(Ui.accent, 60); c.drawCircle(cx, cy, r1, p)
             p.strokeCap = Paint.Cap.ROUND; val a = (System.currentTimeMillis() % 1100) / 1100f * 360f; val b = RectF(cx - r1, cy - r1, cx + r1, cy + r1)
             p.color = Ui.act; c.drawArc(b, a, 60f, false, p); p.color = Ui.accent; c.drawArc(b, a + 60f, 60f, false, p); p.strokeCap = Paint.Cap.BUTT
         }
@@ -252,14 +250,91 @@ class MicButton(ctx: Context) : View(ctx) {
     }
 }
 
-/** ระดับเสียง 10 ขีด (v < 0 = ไม่รู้) */
-class Pips(ctx: Context) : View(ctx) {
-    var v = -1; set(x) { if (field != x) { field = x; invalidate() } }
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    override fun onDraw(c: Canvas) {
-        val g = width * 0.012f; val w = (width - 9 * g) / 10f; val r = height / 2f
-        for (i in 0 until 10) { p.color = if (i < v) Ui.act else Ui.line; val x = i * (w + g); c.drawRoundRect(x, 0f, x + w, height.toFloat(), r, r, p) }
+/** v3.2 แถบเสียง: แท่งหนาสีม่วง ลากซ้าย/ขวาที่ไหนของแท่งก็ได้ (เลื่อนจากระดับเดิม ไม่กระโดดดังทันที) · แตะซ้าย/ขวา = ทีละ 5
+ *  คนละหน้าตากับแถบเวลาเพลง (เส้นบางสีชมพู) จะได้ไม่สับสน */
+class VolBar(ctx: Context) : View(ctx) {
+    /** 0–100 · -1 = ยังไม่รู้ */
+    var v = -1; set(x) { if (field != x && !dragging) { field = x; desc(); invalidate() } }
+    var label = ""; set(x) { if (field != x) { field = x; desc(); invalidate() } }
+    /** รอคอมตอบ (ตัวเลขเป็นสีม่วง) · ใช้ไม่ได้ (เส้นประ) */
+    var wait = false; set(x) { if (field != x) { field = x; invalidate() } }
+    var usable = true; set(x) { if (field != x) { field = x; isEnabled = x; invalidate() } }
+    /** ข้อความแทนตัวเลข (เช่น คอมหลับอยู่) */
+    var word = ""; set(x) { if (field != x) { field = x; desc(); invalidate() } }
+    /** (ค่า, ปล่อยมือแล้ว) */
+    var onSet: ((Int, Boolean) -> Unit)? = null
+    var dragging = false; private set
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val box = RectF(); private val clip = Path(); private val m = android.graphics.Matrix(); private val path = Path()
+    private var x0 = 0f; private var y0 = 0f; private var v0 = 0; private val slop = android.view.ViewConfiguration.get(ctx).scaledTouchSlop
+    init { isClickable = true }
+    private fun desc() { contentDescription = "$label " + if (v >= 0) "$v%" else word }
+    private fun put(x: Int, end: Boolean) { val n = x.coerceIn(0, 100); val same = n == v; val d = dragging; dragging = false; v = n; dragging = d && !end; if (!same || end) onSet?.invoke(n, end); invalidate() }
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        if (!usable) { if (e.actionMasked == android.view.MotionEvent.ACTION_UP) performClick(); return true }
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> { x0 = e.x; y0 = e.y; v0 = maxOf(v, 0) }
+            android.view.MotionEvent.ACTION_MOVE -> {
+                if (!dragging && kotlin.math.abs(e.x - x0) > slop && kotlin.math.abs(e.x - x0) > kotlin.math.abs(e.y - y0)) { dragging = true; x0 = e.x; parent?.requestDisallowInterceptTouchEvent(true) }
+                if (dragging) put(v0 + Math.round((e.x - x0) * 100f / width), false)
+            }
+            android.view.MotionEvent.ACTION_UP -> if (dragging) put(v, true) else if (v >= 0) put(v + if (e.x > width * v / 100f) 5 else -5, true) else performClick()
+            android.view.MotionEvent.ACTION_CANCEL -> if (dragging) put(v, true)
+        }
+        return true
     }
+    override fun onDraw(c: Canvas) {
+        val d = resources.displayMetrics.density; val sp = d * resources.configuration.fontScale.coerceAtMost(1.35f); val r = 18 * d
+        box.set(0f, 0f, width.toFloat(), height.toFloat()); clip.reset(); clip.addRoundRect(box, r, r, Path.Direction.CW)
+        val n = c.save(); c.clipPath(clip)
+        p.style = Paint.Style.FILL; p.color = Ui.soft; c.drawRect(box, p)
+        val x = if (usable && v > 0) width * v / 100f else 0f
+        if (x > 0) { p.color = if (Ui.dark) Color.rgb(112, 70, 186) else Ui.accent; c.drawRect(0f, 0f, x, height.toFloat(), p); p.color = Ui.withAlpha(Color.WHITE, 150); c.drawRoundRect(x - 7 * d, height * 0.32f, x - 4 * d, height * 0.68f, 2 * d, 2 * d, p) }
+        // ตัวหนังสือ 2 สี: บนส่วนที่เติม = ขาว · ส่วนว่าง = สีปกติ
+        for (k in 0..1) {
+            val s = c.save(); if (k == 0) c.clipRect(0f, 0f, x, height.toFloat()) else c.clipRect(x, 0f, width.toFloat(), height.toFloat())
+            val ink = if (!usable) Ui.off else if (k == 0) Color.WHITE else Ui.ink
+            val (st, fi) = Icons.get("speaker"); val z = 22 * d / 24f; m.setScale(z, z); m.postTranslate(18 * d, (height - 22 * d) / 2)
+            p.color = ink; p.strokeWidth = 2f * z; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
+            if (st != null) { path.set(st); path.transform(m); p.style = Paint.Style.STROKE; c.drawPath(path, p) }
+            if (fi != null) { path.set(fi); path.transform(m); p.style = Paint.Style.FILL; c.drawPath(path, p) }
+            p.style = Paint.Style.FILL
+            val right = if (v >= 0 && usable && word.isEmpty()) "$v%" else word
+            p.typeface = Ui.font(context, 500); p.textSize = 15 * sp; p.color = if (!usable) Ui.off else if (wait && k == 1) Ui.accent else ink
+            val rw = p.measureText(right); val by = height / 2f - (p.descent() + p.ascent()) / 2; c.drawText(right, width - 18 * d - rw, by, p)
+            p.typeface = Ui.font(context); p.color = ink; val room = width - 18 * d - rw - 10 * d - 52 * d; var ts = 15 * sp; p.textSize = ts
+            while (p.measureText(label) > room && ts > 9 * d) { ts -= d * 0.5f; p.textSize = ts }
+            c.drawText(label, 52 * d, height / 2f - (p.descent() + p.ascent()) / 2, p)
+            c.restoreToCount(s)
+        }
+        c.restoreToCount(n)
+        if (!usable) { p.style = Paint.Style.STROKE; p.strokeWidth = 1.4f * d; p.color = Ui.line; p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(4 * d, 4 * d), 0f); box.inset(d, d); c.drawRoundRect(box, r, r, p); p.pathEffect = null }
+    }
+}
+
+/** v3.2 ดูภาพเต็มจอ: ถ่างนิ้ว/แตะสองครั้ง = ขยาย · ลาก = เลื่อนดู */
+class ZoomImg(ctx: Context) : View(ctx) {
+    private var bm: android.graphics.Bitmap? = null
+    private val p = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG); private val m = android.graphics.Matrix()
+    var zoom = 1f; private set; private var dx = 0f; private var dy = 0f
+    fun set(b: android.graphics.Bitmap?) { bm = b; zoom = 1f; dx = 0f; dy = 0f; invalidate() }
+    fun has() = bm != null
+    private fun fitK(): Float { val b = bm ?: return 1f; return min(width.toFloat() / b.width, height.toFloat() / b.height) }
+    private fun limit() { val b = bm ?: return; val k = fitK() * zoom
+        val mx = maxOf(0f, (b.width * k - width) / 2); val my = maxOf(0f, (b.height * k - height) / 2); dx = dx.coerceIn(-mx, mx); dy = dy.coerceIn(-my, my); invalidate() }
+    private fun zoomTo(z: Float, fx: Float, fy: Float) { val nz = z.coerceIn(1f, 8f); val q = nz / zoom; val cx = fx - width / 2f; val cy = fy - height / 2f; dx = cx - (cx - dx) * q; dy = cy - (cy - dy) * q; zoom = nz; limit() }
+    private val sc = android.view.ScaleGestureDetector(ctx, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScale(s: android.view.ScaleGestureDetector): Boolean { zoomTo(zoom * s.scaleFactor, s.focusX, s.focusY); return true } })
+    private val gd = android.view.GestureDetector(ctx, object : android.view.GestureDetector.SimpleOnGestureListener() {
+        override fun onDown(e: android.view.MotionEvent) = true
+        override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
+            val b = bm ?: return true; val fill = maxOf(height / (b.height * fitK()), width / (b.width * fitK())).coerceIn(2f, 5f)
+            zoomTo(if (zoom > 1.05f) 1f else fill, e.x, e.y); return true }
+        override fun onScroll(a: android.view.MotionEvent?, e: android.view.MotionEvent, x: Float, y: Float): Boolean { dx -= x; dy -= y; limit(); return true } })
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean { sc.onTouchEvent(e); if (!sc.isInProgress) gd.onTouchEvent(e); return true }
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { limit() }
+    override fun onDraw(c: Canvas) { val b = bm ?: return; val k = fitK() * zoom; m.setScale(k, k); m.postTranslate((width - b.width * k) / 2 + dx, (height - b.height * k) / 2 + dy); c.drawBitmap(b, m, p) }
 }
 
 /** สวิตช์เปิด/ปิด (ชมพู = เปิดอยู่) */

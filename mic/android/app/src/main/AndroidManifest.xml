@@ -15,6 +15,7 @@
     <!-- Android 12+: ให้อัปเดตตัวเองได้โดยไม่ต้องกด "ติดตั้ง" -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <queries><package android:name="com.arak.sabaijai" /></queries>
     <application
         android:label="PhoneMic"
         android:icon="@mipmap/ic_launcher"
@@ -32,6 +33,8 @@
         <!-- ตัวสแกน QR ของ Google: ให้มือถือโหลดส่วนสแกนไว้ตั้งแต่ติดตั้งแอป -->
         <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />
         <service android:name=".MicService" android:exported="false" android:foregroundServiceType="microphone" />
+        <!-- v2.16 แบ่งเสียงให้แอปสบายใจฟังคำเรียก (ตรวจลายเซ็นแอปก่อนส่งทุกครั้ง) -->
+        <service android:name=".WakeShare" android:exported="true" />
         <service android:name=".CallMicA11y" android:exported="true" android:label="@string/a11y_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>

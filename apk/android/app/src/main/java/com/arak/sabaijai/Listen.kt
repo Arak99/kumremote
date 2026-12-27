@@ -1,4 +1,4 @@
-// Sabaijai v2.49 — แอปอัดเสียงเอง แล้วตัดจบเองตามความเงียบจริง (ไม่พึ่งตัวฟังเสียงของมือถือ ซึ่ง Samsung ตัดเร็วเกินไป)
+// Sabaijai v3.2 — แอปอัดเสียงเอง แล้วตัดจบเองตามความเงียบจริง (ไม่พึ่งตัวฟังเสียงของมือถือ ซึ่ง Samsung ตัดเร็วเกินไป)
 //   • ยังไม่พูด: รอได้ 10 วินาที · พูดแล้วเงียบ ~1.8 วินาที = จบ (เว้นจังหวะคิดกลางประโยคได้) · ยาวสุด 30 วินาที
 //   • วัดเสียงพื้นหลังเองตอนเริ่ม (ในร้าน/ในรถ/เพลงเบาๆ) แล้วปรับเกณฑ์ตาม
 //   • แตะไมค์อีกครั้ง = ส่งที่พูดไปแล้วทันที (ไม่ต้องรอเงียบ)
@@ -38,7 +38,7 @@ class Listen(private val ctx: Context, private val cb: Cb) {
 
     private val h = Handler(Looper.getMainLooper())
     private val buf = ByteArrayOutputStream()
-    private val pre = ArrayDeque<ByteArray>()        // เสียงก่อนเริ่มพูด 0.4 วิ (ไม่ให้คำแรกขาด)
+    private val pre = ArrayDeque<ByteArray>()        // เสียงก่อนเริ่มพูด 0.9 วิ (ไม่ให้คำแรกขาด)
     @Volatile private var done = false
     private var t0 = 0L; private var frames = 0
     private var floor = 0.0; private var calib = mutableListOf<Double>()
@@ -47,10 +47,12 @@ class Listen(private val ctx: Context, private val cb: Cb) {
     private val waitBuf = ByteArrayOutputStream(); private var waitMax = 0.0   // เสียงช่วงรอทั้งหมด (สำรอง ถ้าพูดเบาจนไม่ถึงเกณฑ์)
 
     /** เริ่มฟัง → false = เปิดไมค์ไม่ได้ */
-    fun start(): Boolean {
+    /** seed = เสียงที่พูดมาแล้วตอนรอผู้ช่วย (ต่อไม่ติด) — ใช้ต่อเลย ไม่ต้องพูดใหม่ */
+    fun start(seed: ShortArray? = null): Boolean {
         t0 = System.currentTimeMillis()
         if (!Mic.start(ctx, talk = true)) return false   // v2.50: ต้นเสียงแบบโทรศัพท์ (ปรับความดัง+ลดเสียงรบกวนเอง — บน Samsung เสียงพูดเบามากถ้าไม่ใช้)
-        Mic.sink = { f -> onFrame(f) }
+        if (seed != null) { var i = 0; while (i + Mic.FRAME <= seed.size && !done) { onFrame(seed.copyOfRange(i, i + Mic.FRAME)); i += Mic.FRAME } }
+        if (!done) Mic.sink = { f -> onFrame(f) }
         return true
     }
     /** แตะไมค์อีกครั้ง: พูดไปแล้ว = ส่งเลย · ยังไม่พูด = ยกเลิก */
@@ -66,14 +68,14 @@ class Listen(private val ctx: Context, private val cb: Cb) {
         val bytes = ByteArray(f.size * 2); for (i in f.indices) { bytes[i * 2] = (f[i].toInt() and 0xff).toByte(); bytes[i * 2 + 1] = (f[i].toInt() shr 8).toByte() }
         val now = System.currentTimeMillis(); val el = now - t0
         // 0.3 วิแรก: วัดเสียงพื้นหลัง
-        if (frames <= 10) { calib += r; floor = calib.sorted()[calib.size / 2]; pre.addLast(bytes); return }
+        if (frames <= 10) { calib += r; floor = calib.sorted()[calib.size / 4]; pre.addLast(bytes); return }
         // v2.50 (จากบันทึก Samsung A73 จริง: เสียงพูด ~1,100–1,600 พื้นหลัง 130–490):
         //  • เกณฑ์ "เริ่มพูด" เทียบกับพื้นหลัง ไม่ใช้ค่าตายตัวสูงๆ · พื้นหลังลดลงเร็ว ขึ้นช้ามาก (เสียงพูดไม่ดันเกณฑ์ขึ้นจนจับไม่ได้)
         //  • "เงียบ" เทียบกับความดังของเสียงพูดเองด้วย (มีเพลง/ทีวีคลอ ก็ยังรู้ว่าพูดจบ)
         val startTh = maxOf(floor * 1.8, floor + 150.0, 200.0)
         val keepTh = maxOf(floor * 1.5, floor + 90.0, voice * 0.28, 140.0)
         if (!speech) {
-            pre.addLast(bytes); while (pre.size > 13) pre.removeFirst()
+            pre.addLast(bytes); while (pre.size > 28) pre.removeFirst()
             waitBuf.write(bytes); waitMax = maxOf(waitMax, r)
             if (r > startTh) loud++ else { loud = 0; floor = if (r < floor) floor * 0.8 + r * 0.2 else floor * 0.997 + r * 0.003 }
             if (loud >= 3) { speech = true; speechAt = el; voice = r; pre.forEach { buf.write(it) }; pre.clear(); h.post { if (!done) cb.onSpeech() } }

@@ -61,8 +61,9 @@ class MainActivity : Activity() {
     private val h = Handler(Looper.getMainLooper())
     private val pc = PcUi(this)   // v2.53 คอมร้าน + ตัวปลุก (ย้ายมาจากแอปเว็บ)
     private val t = L::t
-    private lateinit var micBtn: MicButton
-    private lateinit var statusT: TextView; private lateinit var detailT: TextView
+    /** v3.2 ลูกไมค์ที่เห็นอยู่ตอนนี้: ลูกใหญ่กลางจอ (ยังไม่มีบทสนทนา) หรือลูกเล็กข้างช่องพิมพ์ (คุยอยู่) */
+    private lateinit var micBtn: MicButton; private lateinit var micBig: MicButton; private lateinit var micSmall: MicButton
+    private lateinit var statusT: TextView; private lateinit var detailT: TextView; private lateinit var statusBig: TextView; private lateinit var detailBig: TextView
     private lateinit var nowT: TextView; private lateinit var nowSub: TextView; private lateinit var ctlBox: LinearLayout
     private lateinit var prevBtn: View
     private lateinit var artV: ImageView; private lateinit var seek: android.widget.SeekBar; private lateinit var posT: TextView; private lateinit var durT: TextView
@@ -98,13 +99,13 @@ class MainActivity : Activity() {
         val loc = IntArray(2); v.getLocationOnScreen(loc)
         val rx = x - loc[0]; val ry = y - loc[1]
         if (rx < 0 || ry < 0 || rx > v.width || ry > v.height) return false
-        if (v is android.widget.SeekBar) return true
+        if (v is android.widget.SeekBar || v is VolBar) return true
         if (v is ViewGroup) for (i in 0 until v.childCount) if (sliderAt(v.getChildAt(i), x, y)) return true
         return false
     }
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         when (ev.actionMasked) {
-            android.view.MotionEvent.ACTION_DOWN -> { swX = ev.rawX; swY = ev.rawY; swOn = true; swSlider = window?.decorView?.let { sliderAt(it, ev.rawX, ev.rawY) } ?: false }
+            android.view.MotionEvent.ACTION_DOWN -> { markTouch(ev.rawY); swX = ev.rawX; swY = ev.rawY; swOn = true; swSlider = window?.decorView?.let { sliderAt(it, ev.rawX, ev.rawY) } ?: false }
             android.view.MotionEvent.ACTION_CANCEL -> swOn = false
             android.view.MotionEvent.ACTION_UP -> if (swOn) {
                 swOn = false
@@ -114,6 +115,21 @@ class MainActivity : Activity() {
         }
         return super.dispatchTouchEvent(ev)
     }
+    /** v3.2 แถวที่นิ้วแตะล่าสุด: จำตำแหน่งบนจอไว้ → วาดหน้าใหม่แล้ว (เช่น สลับภาษา ความสูงทุกแถวเปลี่ยน) แถวนั้นยังอยู่ใต้นิ้วที่เดิม */
+    private var touchPath: IntArray? = null; private var touchAt = 0L
+    private fun rowTop(path: IntArray): Int? {
+        val sv = scroller ?: return null; var v: View = (sv.getChildAt(0) ?: return null); var y = 0
+        for (i in path) { val g = v as? ViewGroup ?: return null; v = g.getChildAt(i) ?: return null; y += v.top }
+        return y
+    }
+    private fun markTouch(rawY: Float) {
+        touchPath = null; val sv = scroller ?: return; val root = sv.getChildAt(0) as? ViewGroup ?: return
+        val loc = IntArray(2); sv.getLocationOnScreen(loc); if (rawY < loc[1] || rawY > loc[1] + sv.height) return
+        var y = rawY - loc[1] + sv.scrollY; var g: ViewGroup = root; val p = ArrayList<Int>()
+        for (lv in 0..1) { val i = (0 until g.childCount).firstOrNull { val c = g.getChildAt(it); c.visibility == View.VISIBLE && y >= c.top && y < c.bottom } ?: break; p.add(i); val c = g.getChildAt(i); y -= c.top; g = c as? ViewGroup ?: break }
+        if (p.isNotEmpty()) { touchPath = p.toIntArray(); touchAt = System.currentTimeMillis() }
+    }
+    internal fun touchForTest(rawY: Float) = markTouch(rawY)
     private fun tabSwipe(dir: Int) {
         val cur = store.tab
         if (cur !in tabOrder) return
@@ -274,7 +290,10 @@ class MainActivity : Activity() {
         }
 
         // กรอบเลื่อนเดิม เปลี่ยนแค่ข้างใน + เลื่อนกลับก่อนวาดภาพแรก → ไม่กระพริบ ไม่เด้งขึ้นบน · แถบล่างกว้างเต็ม อยู่กับที่
-        val keepY = if (tab == builtTab) scroller?.scrollY ?: 0 else 0
+        val same = tab == builtTab
+        val keepY = if (same) scroller?.scrollY ?: 0 else 0
+        val path = touchPath?.takeIf { same && System.currentTimeMillis() - touchAt < 8000 }
+        val off = path?.let { p -> rowTop(p)?.let { it - keepY } }   // แถวที่แตะอยู่ห่างขอบบนของจอเท่าไหร่
         builtTab = tab
         val sv = scroller ?: ScrollView(this).also { v ->
             scroller = v
@@ -289,11 +308,12 @@ class MainActivity : Activity() {
         fr.addView(sv, android.widget.FrameLayout.LayoutParams(-1, -1))
         fr.addView(navBar(tab), android.widget.FrameLayout.LayoutParams(-1, dp(72), Gravity.BOTTOM))
         if (keepY == 0) sv.scrollTo(0, 0)   // แท็บใหม่ = เริ่มบนสุด
-        if (keepY > 0) sv.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+        if (keepY > 0 || off != null) sv.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 sv.viewTreeObserver.removeOnPreDrawListener(this)
-                sv.scrollTo(0, keepY)
-                return sv.scrollY == keepY
+                val want = if (off != null) rowTop(path)?.let { it - off } ?: keepY else keepY
+                val y0 = sv.scrollY; sv.scrollTo(0, maxOf(0, want))
+                return sv.scrollY == y0
             }
         })
         paint(); refreshNow(true); refreshVer()
@@ -303,26 +323,48 @@ class MainActivity : Activity() {
     private var chatBox: LinearLayout? = null; private var chatSv: ScrollView? = null; private var chatSig = ""
     /** ความสูงจอที่ใช้ได้จริง (dp) ไว้แบ่งที่ให้บทสนทนา/ลูกไมค์ — คิดครั้งเดียวตอนสร้างหน้า ไม่ยืดหดระหว่างใช้ */
     private fun pageH() = resources.configuration.screenHeightDp
+    private var bigBox: LinearLayout? = null; private var strip: LinearLayout? = null; private var chatOn = false
     private fun homeInto(root: LinearLayout) {
         val fs = resources.configuration.fontScale.coerceIn(1f, 1.5f)
-        val orb = if (pageH() < 700) 190 else 250
-        val convo = (pageH() - 60 - orb - (76 * fs).toInt() - 76 - 92 - 20).coerceIn(110, 330)
-        chatBox = col().apply { setPadding(dp(4), dp(4), dp(4), dp(6)) }
+        // ก) ยังไม่มีบทสนทนา: ลูกไมค์กลางจอ + ชื่อ + คำแนะนำ
+        micBig = MicButton(this).apply { setOnClickListener { micTap() } }
+        statusBig = tv("", 22f, Ui.ink, 500).apply { gravity = Gravity.CENTER; fit(this, 13, 22) }
+        detailBig = tv("", 14f, Ui.sub).apply { gravity = Gravity.CENTER_HORIZONTAL; fit(this, 10, 14, 3); setPadding(dp(14), 0, dp(14), 0); setOnClickListener { if (!stIdle) fullText() } }
+        bigBox = col().apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(24), 0, dp(12))
+            addView(micBig, wrap(132, 132))
+            addView(statusBig, LinearLayout.LayoutParams(-1, dp((36 * fs).toInt())).apply { topMargin = dp(26) })
+            addView(detailBig, LinearLayout.LayoutParams(-1, dp((66 * fs).toInt())).apply { topMargin = dp(4) })
+        }
+        root.addView(bigBox, LinearLayout.LayoutParams(-1, 0, 1f))
+        // ข) คุยอยู่: บทสนทนาเต็มหน้า · บรรทัดสถานะ · ลูกไมค์เล็กข้างช่องพิมพ์
+        chatBox = col().apply { setPadding(dp(4), dp(4), dp(4), dp(8)) }
         chatSv = object : ScrollView(this) {
             override fun onInterceptTouchEvent(e: android.view.MotionEvent): Boolean { if (canScrollVertically(1) || canScrollVertically(-1)) parent?.requestDisallowInterceptTouchEvent(true); return super.onInterceptTouchEvent(e) }
+            // กรอบนอกวัดแบบไม่จำกัดความสูง → ตอบแค่ 120 (ไม่งั้นบทสนทนายาวดันทั้งหน้าให้ยืด) แล้วค่อยขยายเต็มที่ว่าง
+            override fun onMeasure(w: Int, hs: Int) = super.onMeasure(w, if (View.MeasureSpec.getMode(hs) == View.MeasureSpec.EXACTLY) hs else View.MeasureSpec.makeMeasureSpec(dp(120), View.MeasureSpec.EXACTLY))
+            override fun onSizeChanged(w: Int, hh: Int, ow: Int, oh: Int) { super.onSizeChanged(w, hh, ow, oh); if (hh != oh) post { fullScroll(View.FOCUS_DOWN) } }   // แป้นพิมพ์ขึ้น → ยังเห็นข้อความล่าสุด
         }.apply { isFillViewport = true; isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(chatBox); outlineProvider = android.view.ViewOutlineProvider.BOUNDS; clipToOutline = true }
-        root.addView(chatSv, LinearLayout.LayoutParams(-1, dp(convo)))
-        micBtn = MicButton(this).apply { setOnClickListener { micTap() } }
-        root.addView(micBtn, LinearLayout.LayoutParams(dp(orb), dp(orb)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        statusT = tv("", 20f, Ui.ink, 500).apply { gravity = Gravity.CENTER; fit(this, 13, 20) }
-        detailT = tv("", 13.5f, Ui.sub).apply { gravity = Gravity.CENTER_HORIZONTAL; fit(this, 10, 13, 2); setPadding(dp(10), 0, dp(10), 0); setOnClickListener { if (!stIdle) fullText() } }
-        root.addView(statusT, LinearLayout.LayoutParams(-1, dp((32 * fs).toInt())))
-        root.addView(detailT, LinearLayout.LayoutParams(-1, dp((42 * fs).toInt())))
-        root.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(field(t("พิมพ์คุยแทนพูดก็ได้", "Or type instead"), "send", t("ส่งข้อความ", "Send"), EditorInfo.IME_ACTION_SEND) { sendTyped() }.also { input = it.second }.first, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(6); bottomMargin = dp(10) })
-        chatSig = ""; fillChat()
+        root.addView(chatSv, LinearLayout.LayoutParams(-1, 0, 1f))
+        statusT = tv("", 15f, Ui.ink, 500).apply { setSingleLine(); ellipsize = TextUtils.TruncateAt.END }
+        detailT = tv("", 12.5f, Ui.sub).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
+        strip = col().apply { setPadding(dp(8), dp(6), dp(8), dp(2)); addView(statusT, lp()); addView(detailT, lp()); setOnClickListener { if (!stIdle) fullText() } }
+        root.addView(strip, lp())
+        micSmall = MicButton(this).apply { setOnClickListener { micTap() } }
+        root.addView(row().apply {
+            addView(field(t("พิมพ์คุยก็ได้", "Or type here"), "send", t("ส่งข้อความ", "Send"), EditorInfo.IME_ACTION_SEND) { sendTyped() }.also { input = it.second }.first, LinearLayout.LayoutParams(0, dp(54), 1f))
+            addView(micSmall, wrap(64, 64).apply { leftMargin = dp(12); rightMargin = dp(4) })
+        }, LinearLayout.LayoutParams(-1, dp(70)).apply { topMargin = dp(4); bottomMargin = dp(4) })
+        chatSig = ""; chatOn = true; chatMode(false); fillChat()
     }
-    /** ช่องพิมพ์ + ปุ่มกลม (ยังไม่พิมพ์ = ปุ่มเป็นเส้นประ กดไม่ได้) */
+    /** สลับ "ยังไม่ได้คุย" ↔ "คุยอยู่" */
+    private fun chatMode(on: Boolean) {
+        if (chatOn == on && ::micBtn.isInitialized && micBtn === (if (on) micSmall else micBig)) return
+        chatOn = on; val a = if (on) View.VISIBLE else View.GONE; val b = if (on) View.GONE else View.VISIBLE
+        bigBox?.visibility = b; chatSv?.visibility = a; strip?.visibility = a; micSmall.visibility = a
+        micBtn = if (on) micSmall else micBig
+    }
+    /** ช่องพิมพ์ + ปุ่มส่ง (ยังไม่พิมพ์ = ไอคอนจางเฉยๆ) */
     private fun field(hint: String, ic: String, desc: String, ime: Int, go: () -> Unit): Pair<LinearLayout, EditText> {
         val e = EditText(this).apply {
             this.hint = hint; setSingleLine(); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); setTextColor(Ui.ink); setHintTextColor(Ui.faint); typeface = Ui.font(this@MainActivity)
@@ -330,12 +372,12 @@ class MainActivity : Activity() {
             setOnEditorActionListener { _, a, ev -> if (a == ime || ev?.keyCode == KeyEvent.KEYCODE_ENTER) { go(); true } else false }
         }
         val icon = Ic(this, ic, Ui.off, 2.1f)
-        val b = android.widget.FrameLayout(this).apply { background = st("dis", 22); contentDescription = desc; isClickable = true; setOnClickListener { if (e.text.isNullOrBlank()) e.requestFocus() else go() }; addView(icon, android.widget.FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER)) }
+        val b = android.widget.FrameLayout(this).apply { contentDescription = desc; isClickable = true; setOnClickListener { if (e.text.isNullOrBlank()) e.requestFocus() else go() }; addView(icon, android.widget.FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER)) }
         e.addTextChangedListener(object : android.text.TextWatcher {
             private var had = false
             override fun beforeTextChanged(x: CharSequence?, a: Int, b1: Int, c: Int) {}
             override fun onTextChanged(x: CharSequence?, a: Int, b1: Int, c: Int) {}
-            override fun afterTextChanged(x: android.text.Editable?) { val has = !x.isNullOrBlank(); if (has != had) { had = has; b.background = st(if (has) "work" else "dis", 22); icon.color = if (has) Ui.accent else Ui.off } }
+            override fun afterTextChanged(x: android.text.Editable?) { val has = !x.isNullOrBlank(); if (has != had) { had = has; b.background = if (has) st("work", 22) else null; icon.color = if (has) Ui.accent else Ui.off } }
         })
         val r = row().apply { background = st("ready", 27); setPadding(0, 0, dp(5), 0); addView(e, LinearLayout.LayoutParams(0, -1, 1f)); addView(b, wrap(44, 44)) }
         return r to e
@@ -349,12 +391,8 @@ class MainActivity : Activity() {
         val sig = "${msgs.size}|${msgs.lastOrNull()?.at}|$live|$liveAi|${store.lang}|${Ui.dark}|${box.hashCode()}"
         if (sig == chatSig) return
         chatSig = sig; box.removeAllViews()
-        if (msgs.isEmpty() && live.isEmpty() && liveAi.isEmpty()) {
-            box.gravity = Gravity.CENTER
-            box.addView(tv(t("คุยเรื่องอะไรก็ได้", "Talk about anything"), 21f, Ui.ink, 500).apply { gravity = Gravity.CENTER }, lp())
-            box.addView(tv(t("ถามต่อเนื่องได้ ไม่วางสายเอง\nสั่งเพลงและคอมร้านได้ในที่เดียว", "Keep asking, it won't hang up\nMusic and the shop PC work here too"), 14.5f, Ui.sub).apply { gravity = Gravity.CENTER }, lp(4))
-            return
-        }
+        val any = msgs.isNotEmpty() || live.isNotEmpty() || liveAi.isNotEmpty()
+        chatMode(any); if (!any) return
         box.gravity = Gravity.BOTTOM
         fun bub(me: Boolean, s: String, now: Boolean) = tv(s, 15f, Ui.ink).apply {
             setPadding(dp(14), dp(8), dp(14), dp(9)); setTextIsSelectable(!now); maxWidth = (resources.displayMetrics.widthPixels * 0.78f).toInt()
@@ -399,21 +437,15 @@ class MainActivity : Activity() {
     }
 
     // ---------- v3.0 หน้าเพลง: เครื่องเล่นเดียว เลือกว่าเล่นที่ไหน ----------
-    private var moving = ""; private var queueBox: LinearLayout? = null; private var queueSig = ""; private var pips: Pips? = null; private var volT: TextView? = null; private var ppMode = ""; private var prevT: TextView? = null; private var ppT: TextView? = null
+    private var moving = ""; private var queueBox: LinearLayout? = null; private var queueSig = ""; private var volBar: VolBar? = null; private var ppMode = ""; private var timeBox: View? = null; private var noTimeT: TextView? = null
     private lateinit var musIn: EditText; private var nextBtn: android.widget.FrameLayout? = null; private var nextKey = ""; private var prevKey = ""
     private fun where() = if (store.nowTitle.isNotEmpty() && store.nowWhere.isNotEmpty()) store.nowWhere else store.playAt
     private fun pcAsleep() = !PcHub.stale() && PcHub.state in listOf("off", "sleeping", "shuttingdown")
     private fun musicInto(root: LinearLayout) {
         val linked = store.topic.isNotEmpty(); val asleep = pcAsleep()
-        val head = row().apply { setPadding(dp(4), dp(2), dp(4), dp(7)) }
-        head.addView(tv(t("เล่นเพลงที่", "Play on"), 14f, Ui.sub), flex())
-        val say = when { moving == "pc" -> t("กำลังย้ายเพลงไปคอมร้าน", "Moving to the shop PC"); moving == "phone" -> t("กำลังย้ายเพลงมามือถือ", "Moving to the phone")
-            !linked -> t("ยังไม่ได้เชื่อมคอมร้าน", "Shop PC not linked"); asleep -> t("คอมหลับอยู่ เล่นที่คอมไม่ได้", "The PC is asleep"); where() == "pc" -> t("กำลังใช้คอมร้าน", "Using the shop PC"); else -> t("กำลังใช้มือถือ", "Using the phone") }
-        head.addView(tv(say, 14f, if (moving.isNotEmpty()) Ui.accent else if (!linked || asleep) Ui.sub else Ui.act, 500).apply { setSingleLine() })
-        root.addView(head)
         val sg = seg(listOf("phone" to t("มือถือ", "Phone"), "pc" to t("คอมร้าน", "Shop PC")), where(), busy = moving) { movePlay(it) }
         if (!linked || asleep) (sg.getChildAt(1) as? LinearLayout)?.let { b -> if (where() != "pc") { b.background = st("dis", 13); (b.getChildAt(0) as? TextView)?.setTextColor(Ui.off) } }
-        root.addView(sg, lp())
+        root.addView(sg, lp(6))
         fun space() = root.addView(View(this), LinearLayout.LayoutParams(-1, dp(12), 1f))
         space()
         root.addView(row().apply {
@@ -422,14 +454,16 @@ class MainActivity : Activity() {
                 addView(Ic(this@MainActivity, "music", Ui.accent, 1.7f), android.widget.FrameLayout.LayoutParams(dp(46), dp(46), Gravity.CENTER))
                 artV = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
                 addView(artV, android.widget.FrameLayout.LayoutParams(-1, -1))
-            }, wrap(124, 124))
+            }, wrap(108, 108))
             addView(col().apply {
                 setPadding(dp(16), 0, 0, 0)
-                nowT = tv("", 22f, Ui.ink, 500); addView(fit(nowT, 14, 22, 3), LinearLayout.LayoutParams(-1, dp(88)))
-                nowSub = tv("", 14f, Ui.sub, 500); addView(fit(nowSub, 10, 14, 2), LinearLayout.LayoutParams(-1, dp(40)))
+                nowT = tv("", 22f, Ui.ink, 500); addView(fit(nowT, 14, 22, 3), LinearLayout.LayoutParams(-1, dp(72)))
+                nowSub = tv("", 14f, Ui.sub, 500); addView(fit(nowSub, 10, 14, 2), LinearLayout.LayoutParams(-1, dp(36)))
             }, flex())
         })
         space()
+        // เวลาเพลง: เส้นบางสีชมพู อยู่ใต้ชื่อเพลง (เฉพาะเพลงในมือถือ) · เพลงที่คอม = บอกว่าเลื่อนไม่ได้ · ใช้ที่เท่าเดิมทุกแบบ (ปุ่มไม่ขยับ)
+        val tb = col(); timeBox = tb
         seek = android.widget.SeekBar(this).apply {
             max = 1000; contentDescription = t("ตำแหน่งในเพลง", "Song position"); setPadding(dp(8), 0, dp(8), 0)
             progressTintList = android.content.res.ColorStateList.valueOf(Ui.act); thumbTintList = android.content.res.ColorStateList.valueOf(Ui.act)
@@ -440,49 +474,67 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(b: android.widget.SeekBar?) { seeking = false; Music.p()?.seekTo(Music.dur() * (b?.progress ?: 0) / 1000) }
             })
         }
-        root.addView(seek, LinearLayout.LayoutParams(-1, dp(36)))
-        root.addView(row().apply {
-            setPadding(dp(4), 0, dp(4), 0)
+        tb.addView(seek, LinearLayout.LayoutParams(-1, dp(34)))
+        tb.addView(row().apply {
+            setPadding(dp(8), 0, dp(8), 0)
             posT = tv("", 13f, Ui.sub).apply { setSingleLine() }; durT = tv("", 13f, Ui.sub).apply { setSingleLine() }
             addView(posT, flex()); addView(durT)
-        })
+        }, LinearLayout.LayoutParams(-1, dp(24)))
+        noTimeT = tv("", 14f, Ui.sub).apply { gravity = Gravity.CENTER; fit(this, 10, 14, 2) }
+        root.addView(android.widget.FrameLayout(this).apply { addView(tb, android.widget.FrameLayout.LayoutParams(-1, -1)); addView(noTimeT, android.widget.FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(-1, dp(60)))
         space()
-        // ก่อนหน้า · เล่น/พัก · ต่อไป — ชื่อใต้ปุ่มบอกสถานะ
+        // ก่อนหน้า · เล่น/พัก · ต่อไป
         fun round(ic: String, size: Int, desc: String, click: () -> Unit) = android.widget.FrameLayout(this).apply {
             isClickable = true; contentDescription = desc; background = st("ready", size / 2); setOnClickListener { click() }
             addView(Ic(this@MainActivity, ic, Ui.ink, 2.1f), android.widget.FrameLayout.LayoutParams(dp(size * 2 / 5), dp(size * 2 / 5), Gravity.CENTER))
         }
-        fun under(v: View, size: Int, label: TextView) = col().apply { gravity = Gravity.CENTER_HORIZONTAL; addView(v, wrap(size, size)); addView(label.apply { gravity = Gravity.CENTER; setSingleLine(); setPadding(0, dp(7), 0, 0) }) }
         ctlBox = row().apply {
             gravity = Gravity.CENTER
-            prevBtn = round("prev", 58, t("เพลงก่อนหน้า", "Previous song")) { musCtl("prev") }; prevT = tv(t("ก่อนหน้า", "Previous"), 12.5f, Ui.faint)
-            addView(under(prevBtn, 58, prevT!!), wrap(96, -2))
+            prevBtn = round("prev", 60, t("เพลงก่อนหน้า", "Previous song")) { musCtl("prev") }
+            addView(prevBtn, wrap(60, 60))
             ppBtn = round("play", 78, t("พัก / เล่นต่อ", "Pause / play")) { musCtl(if (store.nowWhere == "pc") "pause" else if (Music.playing() || (!inApp() && Player.playing(this@MainActivity))) "pause" else "resume") }
-            ppIc = (ppBtn as android.widget.FrameLayout).getChildAt(0) as Ic; ppMode = ""; ppT = tv("", 12.5f, Ui.sub)
-            addView(under(ppBtn, 78, ppT!!), wrap(116, -2))
-            nextBtn = round("next", 58, t("เพลงต่อไป", "Next song")) { musCtl("next") }; nextKey = ""; prevKey = ""
-            addView(under(nextBtn!!, 58, tv(t("ต่อไป", "Next"), 12.5f, Ui.faint)), wrap(96, -2))
+            ppIc = (ppBtn as android.widget.FrameLayout).getChildAt(0) as Ic; ppMode = ""
+            addView(ppBtn, wrap(78, 78).apply { leftMargin = dp(28); rightMargin = dp(28) })
+            nextBtn = round("next", 60, t("เพลงต่อไป", "Next song")) { musCtl("next") }; nextKey = ""; prevKey = ""
+            addView(nextBtn!!, wrap(60, 60))
         }
         root.addView(ctlBox)
         space()
-        root.addView(row().apply {
-            addView(round("voldown", 48, t("เสียงเบาลง", "Volume down")) { musCtl("quieter") }, wrap(48, 48))
-            addView(col().apply {
-                gravity = Gravity.CENTER; setPadding(dp(12), 0, dp(12), 0)
-                volT = tv("", 13f, Ui.sub).apply { gravity = Gravity.CENTER; setSingleLine() }; addView(volT, lp())
-                pips = Pips(this@MainActivity); addView(pips, LinearLayout.LayoutParams(-1, dp(8)).apply { topMargin = dp(5) })
-            }, flex())
-            addView(round("volup", 48, t("เสียงดังขึ้น", "Volume up")) { musCtl("louder") }, wrap(48, 48))
-        })
-        space()
         queueBox = col(); queueSig = ""
-        root.addView(queueBox, LinearLayout.LayoutParams(-1, dp(116)))
+        root.addView(queueBox, LinearLayout.LayoutParams(-1, dp(118)))
+        space()
+        // ความดัง: แท่งหนาสีม่วงล่างสุด ลากได้ มีชื่อบอกว่าเสียงของเครื่องไหน
+        volBar = VolBar(this).apply { onSet = { v, end -> setVol(v, end) } }
+        root.addView(volBar, LinearLayout.LayoutParams(-1, dp(56)))
         root.addView(field(t("พิมพ์ชื่อเพลงหรือศิลปิน", "Type a song or artist"), "play", t("เล่นเพลงนี้", "Play this song"), EditorInfo.IME_ACTION_SEARCH) {
             val q = musIn.text.toString().trim()
             if (q.isNotEmpty() && !busy) { musIn.setText(""); (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(musIn.windowToken, 0); exec(Cmd("play", q, store.playAt), false) }
             else if (busy) Toast.makeText(this, t("รอสักครู่ กำลังทำคำสั่งก่อนหน้า ข้อความยังอยู่ในช่อง", "One moment, still on the last command. Your text is kept"), Toast.LENGTH_SHORT).show()
         }.also { musIn = it.second }.first, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(8); bottomMargin = dp(10) })
     }
+    // ---------- v3.2 ความดัง (มือถือ = ตั้งทันทีตามนิ้ว · คอมร้าน = ส่งตอนปล่อยนิ้ว) ----------
+    private fun phoneVol(): Int { val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager; val s = android.media.AudioManager.STREAM_MUSIC; return Math.round(am.getStreamVolume(s) * 100f / am.getStreamMaxVolume(s).coerceAtLeast(1)) }
+    private fun setVol(v: Int, end: Boolean) {
+        if (where() == "pc") { if (end) PcHub.pcVolume(v); return }
+        val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager; val s = android.media.AudioManager.STREAM_MUSIC; val max = am.getStreamMaxVolume(s)
+        val old = am.getStreamVolume(s); var n = Math.round(v * max / 100f)
+        if (end && n == old && v != phoneVol() && Math.abs(v - phoneVol()) >= 4) n = (old + if (v > phoneVol()) 1 else -1).coerceIn(0, max)   // แตะทีละขั้น: มือถือมีแค่ $max ระดับ → ขยับอย่างน้อย 1 ระดับ
+        try { if (n != old) am.setStreamVolume(s, n, 0) } catch (e: SecurityException) { Toast.makeText(this, t("มือถืออยู่ในโหมดห้ามรบกวน ปรับเสียงไม่ได้", "Do Not Disturb is on, can't change the volume"), Toast.LENGTH_SHORT).show() }
+        if (end) paintVol()
+    }
+    private fun paintVol() {
+        val b = volBar ?: return
+        if (where() == "pc") {
+            b.label = t("เสียงคอมร้าน", "Shop PC volume"); val asleep = pcAsleep(); b.usable = !asleep && store.topic.isNotEmpty(); b.wait = PcHub.volWait; b.v = PcHub.pcVol
+            b.word = when { asleep -> t("คอมหลับอยู่", "PC asleep"); System.currentTimeMillis() - PcHub.volFailAt < 6000 -> t("คอมไม่ตอบ", "No answer"); PcHub.pcVol >= 0 -> ""; PcHub.volWait -> t("กำลังถาม", "Asking"); else -> t("แตะเพื่อถาม", "Tap to ask") }
+            b.setOnClickListener { if (!asleep) PcHub.pcVolume(-1) else Toast.makeText(this, t("คอมหลับอยู่ ปลุกคอมก่อนที่หน้าคอมร้าน", "The PC is asleep. Wake it on the Shop PC page"), Toast.LENGTH_SHORT).show() }
+            // เปิดหน้านี้แล้วยังไม่รู้/ค่าเก่ากว่า 10 นาที → ถามคอมเอง (ไม่รัว)
+            val n = System.currentTimeMillis()
+            if (b.usable && visible && !PcHub.volWait && PcHub.state == "on" && n / 1000 - PcHub.pcVolAt > 600 && n - volAsk > 60_000) { volAsk = n; PcHub.pcVolume(-1) }
+        } else { b.label = t("เสียงมือถือ", "Phone volume"); b.usable = true; b.wait = false; b.word = ""; b.setOnClickListener(null); b.isClickable = true; b.v = phoneVol() }
+    }
+    private var volAsk = 0L
+    internal fun volForTest() = volBar
     /** เลือก "เล่นที่": มีเพลงอยู่ = ย้ายเพลงไปเล่นที่นั่น · ไม่มีเพลง = เพลงต่อไปเล่นที่นั่น */
     private fun movePlay(to: String) {
         if (moving.isNotEmpty() || busy) return
@@ -514,7 +566,7 @@ class MainActivity : Activity() {
     }
     /** ข้อความผู้ช่วยยาวเกินช่อง → แตะอ่านเต็ม */
     private fun fullText() {
-        val s = (stTitle + "\n\n" + stDetail).trim(); if (stDetail.length < 60) return
+        val s = (stTitle + "\n\n" + stDetail).trim(); if (stDetail.length < 40) return
         dialog().setMessage(s).setPositiveButton(t("เข้าใจแล้ว", "Got it"), null).show()
     }
 
@@ -577,7 +629,7 @@ class MainActivity : Activity() {
         val hp = list()
         add(hp, item("help", t("เพิ่มเติม", "More"), t("โควตา AI วิธีใช้ ส่งบันทึกปัญหา ถอนแอป", "AI quota, how to use, logs, uninstall"), trailT(if (foldMore) t("พับเก็บ", "Hide") else t("เปิดดู", "Open"))) { foldMore = !foldMore; rebuild() })
         if (foldMore) {
-            add(hp, item("clock", t("โควตาผู้ช่วยวันนี้", "Assistant quota today"), t("แตะเพื่อดูว่าใช้ไปเท่าไหร่ รีเซ็ตทุกวัน 15:00", "Tap to see how much is used, resets daily at 15:00"), chev()) { quotaDialog() })
+            add(hp, item("clock", t("ใช้ AI ไปเท่าไหร่", "AI usage"), t("ผู้ช่วย (Gemini) และ Claude ของคุณ", "The assistant (Gemini) and your Claude plan"), chev()) { quotaDialog() })
             add(hp, item("doc", t("ส่งบันทึกให้ Claude ช่วยแก้", "Send logs to Claude"), t("ส่งแค่ตัวเลขและข้อความสั้น ไม่ส่งเสียง", "Short text only, never audio"), tog(store.diag, t("ส่งบันทึก", "Send logs")) { store.diag = it }))
             add(hp, item("help", t("วิธีใช้", "How to use"), null, chev()) { howTo() })
             add(hp, item("link", t("หน้าโหลดแอป", "Download page"), null, chev()) { open(Proto.PAGE) })
@@ -602,9 +654,17 @@ class MainActivity : Activity() {
         dialog().setTitle(t("ล้างบทสนทนาทั้งหมดไหม", "Clear the whole conversation?")).setMessage(t("ข้อความในหน้าคุยจะหาย เอากลับไม่ได้ เรื่องที่ผู้ช่วยจำไว้ยังอยู่", "The messages on the Talk page are removed for good. Remembered facts stay."))
             .setPositiveButton(t("ล้างบทสนทนา", "Clear")) { _, _ -> typedLive?.stop(); Chat.clear(this) }.setNegativeButton(t("เก็บไว้", "Keep"), null).show()
     }
+    /** การใช้ Claude จริงของบัญชีที่ล็อกอินไว้ เป็นภาษาคน */
+    private fun claudeLine(): String {
+        if (!ClaudeUsage.loggedIn()) return t("Claude: ยังไม่ได้ล็อกอิน claude.ai ในแอปนี้ เปิดได้ที่ ตั้งค่า › บอร์ดที่ร้าน › บัญชี claude.ai", "Claude: not signed in. Go to Settings › Shop board › claude.ai account")
+        val j = try { org.json.JSONObject(store.claudeLast) } catch (e: Exception) { null } ?: return t("Claude: ยังอ่านตัวเลขไม่ได้ ลองแตะ \"ดูใหม่\"", "Claude: no numbers yet, tap Refresh")
+        fun n(k: String) = if (j.isNull(k)) "-" else "${j.optInt(k)}%"
+        val at = java.text.SimpleDateFormat("d/M HH:mm", java.util.Locale.US).format(java.util.Date(j.optLong("at") * 1000))
+        return t("Claude (แพ็กเกจของคุณ)\nรอบ 5 ชั่วโมงนี้ใช้ไป ${n("s")}\nสัปดาห์นี้ใช้ไป ${n("w")}\nอ่านเมื่อ $at", "Claude (your plan)\nThis 5-hour session: ${n("s")} used\nThis week: ${n("w")} used\nRead $at")
+    }
     private fun quotaDialog() {
         val v = tv(lastAiStat.ifEmpty { t("กำลังดู ใช้เวลาไม่กี่วินาที", "Checking, takes a few seconds") }, 14f, Ui.ink).apply { setPadding(dp(22), dp(8), dp(22), dp(8)); setTextIsSelectable(true) }
-        dialog().setTitle(t("โควตาผู้ช่วยวันนี้", "Assistant quota today")).setView(ScrollView(this).apply { addView(v) })
+        dialog().setTitle(t("ใช้ AI ไปเท่าไหร่", "AI usage")).setView(ScrollView(this).apply { addView(v) })
             .setPositiveButton(t("ปิด", "Close"), null).setNeutralButton(t("ดูใหม่", "Refresh"), null).show().also { d ->
                 d.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener { loadAiStat(v) }
             }
@@ -650,6 +710,34 @@ class MainActivity : Activity() {
             val vis = if (live) View.VISIBLE else View.INVISIBLE; if (v.visibility != vis) v.visibility = vis
         }
     }
+    /** ชุดทดสอบ: หาข้อความที่ตกขอบ/โดนตัด/ทับกัน ในหน้าที่เปิดอยู่ */
+    internal fun overflowForTest(): List<String> {
+        val out = ArrayList<String>(); val root = frame ?: return out; val W = root.rootView.width; val rects = ArrayList<Pair<android.graphics.Rect, String>>()
+        fun walk(v: View, inPage: Boolean) {
+            if (v.visibility != View.VISIBLE || v.width == 0) return
+            if (v is TextView && v.text.isNotEmpty() || v is EditText) { v as TextView
+                val loc = IntArray(2); v.getLocationInWindow(loc); val s = v.text.toString().replace("\n", "/").take(40)
+                if (loc[0] < 0 || loc[0] + v.width > W) out += "ออกนอกจอ [$s] x=${loc[0]} w=${v.width} จอ=$W"
+                val room = v.width - v.compoundPaddingLeft - v.compoundPaddingRight; val l = v.layout
+                if (v is EditText && v.text.isEmpty()) { if (v.paint.measureText(v.hint?.toString() ?: "") > room + 2) out += "คำใบ้โดนตัด [${v.hint}]" }
+                else if (l != null) {
+                    for (i in 0 until l.lineCount) { if (l.getEllipsisCount(i) > 0) { out += "ตัดท้าย [$s]"; break }; if (l.getLineWidth(i) > room + 3) { out += "กว้างเกินช่อง [$s] ${l.getLineWidth(i).toInt()}>$room"; break } }
+                    if (l.height > v.height - v.compoundPaddingTop - v.compoundPaddingBottom + dp(3)) out += "สูงเกินช่อง [$s] ${l.height}>${v.height}"
+                    if (v.maxLines in 1 until l.lineCount) out += "บรรทัดหาย [$s]"
+                }
+                if (inPage) rects += android.graphics.Rect(loc[0], loc[1], loc[0] + v.width, loc[1] + v.height) to s
+            }
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i), inPage)
+        }
+        for (i in 0 until root.childCount) walk(root.getChildAt(i), root.getChildAt(i) === scroller)
+        for (i in rects.indices) for (j in i + 1 until rects.size) { val r = android.graphics.Rect(rects[i].first); if (r.intersect(rects[j].first) && r.width() > dp(4) && r.height() > dp(4)) out += "ทับกัน [${rects[i].second}] × [${rects[j].second}]" }
+        return out
+    }
+    internal fun show0ForTest() { idleText(); paint() }
+    internal fun chatForTest() = Triple(chatSv?.height ?: 0, micBtn.width, frame?.height ?: 0)
+    internal fun rowYForTest(text: String): Int { fun f(v: View): View? = if (v is TextView && v.text.toString() == text) v else if (v is ViewGroup) (0 until v.childCount).firstNotNullOfOrNull { f(v.getChildAt(it)) } else null
+        val v = scroller?.let { f(it) } ?: return -1; val l = IntArray(2); v.getLocationOnScreen(l); return l[1] }
+    internal fun scrollForTest(y: Int) { scroller?.scrollTo(0, y) }
     fun setTabForTest(k: String) { store.tab = k; rebuild() }
     /** สร้างหน้าใหม่หลังกดเลือก (รอให้ปุ่มกดเสร็จก่อน) */
     internal fun rebuildSoon() { h.post { rebuild() } }
@@ -682,14 +770,19 @@ class MainActivity : Activity() {
     private fun paint() {
         if (!::statusT.isInitialized) return
         if (stIdle) stDetail = idleHint()
+        if (!::micBig.isInitialized) return
         val answered = stTitle == t("สบายใจตอบ", "Sabaijai says")   // คำตอบอยู่ในบทสนทนาแล้ว → ใต้ลูกไมค์บอกว่าทำอะไรต่อได้ หรือเหตุที่ใช้ตัวสำรอง
-        put(statusT, if (answered) t("แตะเพื่อคุย", "Tap to talk") else stTitle)
-        put(detailT, if (!answered) stDetail else if (backupWhy.isNotEmpty()) t("ใช้ตัวสำรองอยู่ คำตอบอาจไม่ฉลาดเท่าปกติ เพราะ$backupWhy", "Using the backup, answers may be weaker: $backupWhy") else t("แตะลูกไมค์หรือพิมพ์คุยต่อได้เลย", "Tap the mic or type to go on"))
+        val s1 = if (answered) t("แตะเพื่อคุย", "Tap to talk") else stTitle
+        val s2 = if (!answered) stDetail else if (backupWhy.isNotEmpty()) t("ใช้ตัวสำรองอยู่ คำตอบอาจไม่ฉลาดเท่าปกติ เพราะ$backupWhy", "Using the backup, answers may be weaker: $backupWhy") else t("แตะลูกไมค์หรือพิมพ์คุยต่อได้เลย", "Tap the mic or type to go on")
+        put(statusBig, s1); put(detailBig, s2); put(statusT, s1); put(detailT, s2)
+        // คุยอยู่แล้วและไม่มีอะไรเกิดขึ้น = เหลือบรรทัดเดียว (ให้ที่กับบทสนทนา)
+        val sv = if (stIdle || (answered && backupWhy.isEmpty())) View.GONE else View.VISIBLE; if (statusT.visibility != sv) statusT.visibility = sv
+        val dv = if (s2.isEmpty()) View.GONE else View.VISIBLE; if (detailT.visibility != dv) detailT.visibility = dv
         val talkNow = VoiceService.state
         val tc = if (stErr) Ui.danger else if (wantListen || talkNow == "listening" || talkNow == "speaking") Ui.act else if (busy || talkNow == "thinking" || talkNow == "connecting") Ui.accent else Ui.ink
-        if (statusT.currentTextColor != tc) statusT.setTextColor(tc)
+        for (v in listOf(statusT, statusBig)) if (v.currentTextColor != tc) v.setTextColor(tc)
         val vs = VoiceService.state
-        micBtn.mode = when {
+        val mm = when {
             wantListen -> "send"                                   // สั่งสั้นๆ: แตะ = ส่งที่พูดไปเลย (ไม่ใช่ X แดง)
             VoiceService.talking() && (vs == "thinking" || vs == "connecting") -> "think"
             VoiceService.talking() && vs == "speaking" -> "speak"
@@ -697,7 +790,7 @@ class MainActivity : Activity() {
             busy -> "think"
             else -> "idle"
         }
-        micBtn.contentDescription = when (micBtn.mode) { "send" -> t("ส่งที่พูด", "Send what I said"); "stop", "speak" -> t("จบการคุย", "End the talk"); "think" -> t("กำลังคิด", "Thinking"); else -> t("แตะเพื่อคุย", "Tap to talk") }
+        for (b in listOf(micBig, micSmall)) { b.mode = mm; b.contentDescription = when (mm) { "send" -> t("ส่งที่พูด", "Send what I said"); "stop", "speak" -> t("จบการคุย", "End the talk"); "think" -> t("กำลังคิด", "Thinking"); else -> t("แตะเพื่อคุย", "Tap to talk") } }
         fillChat(); paintNav()
     }
     private fun refreshRows() { paint() }
@@ -728,6 +821,7 @@ class MainActivity : Activity() {
         put(nowT, if (title.isEmpty()) t("ยังไม่มีเพลง", "No song yet") else title + if (artist.isNotEmpty()) "\n$artist" else "")
         val pst = PcHub.state; val pcAsleep = pc && !PcHub.stale() && (pst == "off" || pst == "sleeping")
         val where = when {
+            moving == "pc" -> t("กำลังย้ายเพลงไปคอมร้าน", "Moving to the shop PC"); moving == "phone" -> t("กำลังย้ายเพลงมามือถือ", "Moving to the phone")
             title.isEmpty() -> ""
             pc && pcAsleep -> t("คอมร้านหลับอยู่", "The shop PC is asleep")
             pc && PcHub.musWait -> t("กำลังสั่งคอมร้าน", "Sending to the shop PC")
@@ -739,26 +833,22 @@ class MainActivity : Activity() {
         }
         val isOn = title.isNotEmpty() && !pcAsleep && (if (pc) PcHub.pcPlayKnown && PcHub.pcPlaying else playing)
         put(nowSub, if (where.isEmpty()) t("พิมพ์ชื่อเพลงด้านล่าง หรือบอกผู้ช่วย", "Type a song below, or ask the assistant") else where)
-        val sc = if (isOn) Ui.act else if (pc && PcHub.musWait) Ui.accent else Ui.sub; if (nowSub.currentTextColor != sc) nowSub.setTextColor(sc)
+        val sc = if (isOn) Ui.act else if (moving.isNotEmpty() || pc && PcHub.musWait) Ui.accent else Ui.sub; if (nowSub.currentTextColor != sc) nowSub.setTextColor(sc)
         val icn = if (pc && PcHub.musWait) "hourglass" else if (isOn) "pause" else "play"
         val mode = if (title.isEmpty() || pcAsleep) "dis" else if (pc && PcHub.musWait) "work" else if (isOn) "act" else "off"
-        if (ppMode != mode || ppIc.name != icn || force) { ppMode = mode; ppIc.name = icn; ppIc.color = StBg.icon(mode); ppBtn.background = st(mode, 39)
-            put(ppT!!, when (mode) { "act" -> t("กำลังเล่นอยู่", "Playing"); "work" -> t("กำลังสั่งคอม", "Sending"); "dis" -> if (title.isEmpty()) t("ยังไม่มีเพลง", "No song") else t("คอมหลับอยู่", "PC asleep"); else -> t("พักอยู่", "Paused") }) }
+        if (ppMode != mode || ppIc.name != icn || force) { ppMode = mode; ppIc.name = icn; ppIc.color = StBg.icon(mode); ppBtn.background = st(mode, 39) }
         val none = title.isEmpty() || pcAsleep; val nk = "$none|${Ui.dark}|${nextBtn.hashCode()}"
-        if (nk != nextKey || force) { nextKey = nk; nextBtn?.let { it.background = st(if (none) "dis" else "ready", 29); (it.getChildAt(0) as? Ic)?.color = if (none) Ui.off else Ui.ink } }
-        prevT?.let { val s2 = if (pc) t("คอมย้อนไม่ได้", "Not on the PC") else t("ก่อนหน้า", "Previous"); val k2 = "$s2|$none"; if (prevKey != k2 || force) { prevKey = k2; put(it, s2); prevBtn.background = st(if (pc || none) "dis" else "ready", 29); ((prevBtn as? android.widget.FrameLayout)?.getChildAt(0) as? Ic)?.color = if (pc || none) Ui.off else Ui.ink } }
-        // ระดับเสียง: มือถือรู้ค่าจริง · คอมร้านไม่บอกค่า
-        val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
-        val vol = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) * 10 / am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-        pips?.let { it.v = if (pc) -1 else vol; val vv = if (pc) View.INVISIBLE else View.VISIBLE; if (it.visibility != vv) it.visibility = vv }
-        volT?.let { put(it, if (pc) t("ความดังของคอมร้าน", "Shop PC volume") else t("ความดังมือถือ $vol จาก 10", "Phone volume $vol of 10")) }
+        if (nk != nextKey || force) { nextKey = nk; nextBtn?.let { it.background = st(if (none) "dis" else "ready", 30); (it.getChildAt(0) as? Ic)?.color = if (none) Ui.off else Ui.ink } }
+        val k2 = "$pc|$none|${Ui.dark}|${prevBtn.hashCode()}"
+        if (prevKey != k2 || force) { prevKey = k2; prevBtn.background = st(if (pc || none) "dis" else "ready", 30); ((prevBtn as? android.widget.FrameLayout)?.getChildAt(0) as? Ic)?.color = if (pc || none) Ui.off else Ui.ink }
+        paintVol()
         paintQueue(mine)
         val d = if (mine) Music.dur() else 0L; val p = if (mine) Music.pos() else 0L
         seek.isEnabled = mine && d > 0
-        val sa = if (seek.isEnabled) 1f else 0.4f
-        if (seek.alpha != sa) seek.alpha = sa
-        // ไม่รู้เวลาเพลง (เพลงที่คอม/ยังไม่มีเพลง) = ซ่อนแถบเวลา แต่เก็บที่ไว้ (ไม่กระโดด) · ไม่โชว์ 0:00 / 0:00 ตอนกำลังเล่น
-        if (!seeking) { val v = if (d > 0) (p * 1000 / d).toInt() else 0; if (seek.progress != v) seek.progress = v; put(posT, if (d > 0) fmt(p) else if (pc && title.isNotEmpty()) t("เพลงที่คอมร้าน เลื่อนเวลาไม่ได้", "Can't seek on the shop PC") else "") }
+        // รู้เวลาเพลง = แถบเวลา · ไม่รู้ = ข้อความแทนในที่เดิม (ไม่กระโดด ไม่มีแถบหลอก)
+        val tv1 = if (d > 0) View.VISIBLE else View.INVISIBLE; timeBox?.let { if (it.visibility != tv1) it.visibility = tv1 }
+        noTimeT?.let { put(it, if (d > 0 || title.isEmpty()) "" else if (pc) t("เพลงที่คอมร้านเลื่อนเวลาไม่ได้", "Can't seek on the shop PC") else if (mine) "" else t("เลื่อนเวลาได้ในแอปเพลงนั้น", "Seek inside that music app")) }
+        if (!seeking) { val v = if (d > 0) (p * 1000 / d).toInt() else 0; if (seek.progress != v) seek.progress = v; put(posT, if (d > 0) fmt(p) else "") }
         put(durT, if (d > 0) fmt(d) else "")
         val art = if (mine) Music.art() else ""
         if (art != artShown) {
@@ -814,11 +904,13 @@ class MainActivity : Activity() {
         }
         stopSpeaking(); askNotifOnce()
         liveTried = true
-        show(t("กำลังเรียกผู้ช่วย", "Calling the assistant"), t("แตะลูกไมค์เพื่อยกเลิก", "Tap the mic to cancel"))
-        listening = true; paint()
+        show(t("กำลังเปิดไมค์", "Opening the mic"), t("แตะลูกไมค์เพื่อยกเลิก", "Tap the mic to cancel"))
+        listening = true; tapAt = System.currentTimeMillis(); paint()
         if (!VoiceService.send(this, VoiceService.TALK)) { listening = false; show(t("เปิดผู้ช่วยไม่ได้", "Couldn't start the assistant"), t("ใช้แบบเดิมแทน — แตะไมค์แล้วพูดคำสั่ง", "Using the simple mode — tap the mic and speak"), true); startListening() }
     }
-    private var liveTried = false; private var lastVState = ""
+    private var liveTried = false; private var lastVState = ""; private var tapAt = 0L
+    /** ชุดทดสอบ: แตะ → ขึ้นว่าฟังอยู่ ใช้กี่มิลลิวินาที */
+    @Volatile var tapToListenMs = -1L
     /** v2.58 เหตุที่คุยสดไม่ได้ → ใช้แบบสั่งสั้นๆ แทน (โชว์ค้างไว้จนได้คำตอบ) */
     private var fallbackWhy = ""
     /** บริการผู้ช่วยเปลี่ยนสถานะ → โชว์บนการ์ดใหญ่ */
@@ -828,7 +920,7 @@ class MainActivity : Activity() {
         val was = lastVState; lastVState = v
         when (v) {
             "connecting" -> show(t("กำลังเรียกผู้ช่วย", "Calling the assistant"), t("แตะลูกไมค์เพื่อยกเลิก", "Tap the mic to cancel"))
-            "listening" -> show(t("กำลังฟังอยู่ พูดได้เลย", "Listening, go ahead"), t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop"))
+            "listening" -> { if (tapAt > 0) { tapToListenMs = System.currentTimeMillis() - tapAt; tapAt = 0; Diag.log(this, "tap→listening $tapToListenMs ms"); micBtn.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) }; show(t("กำลังฟังอยู่ พูดได้เลย", "Listening, go ahead"), t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop")) }
             "thinking" -> show(t("กำลังคิดคำตอบ", "Thinking"), t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop"))
             "speaking" -> show(t("กำลังพูดตอบ", "Speaking"), VoiceService.note.ifEmpty { t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop") }, VoiceService.note.isNotEmpty())
             else -> if (liveTried || was in listOf("connecting", "listening", "thinking", "speaking")) {
@@ -838,7 +930,8 @@ class MainActivity : Activity() {
                     // คุยสดไม่ได้ (เช่น เน็ต/โควตา) → ใช้แบบเดิมให้เลย ไม่ต้องกดใหม่
                     show(t("คุยสดไม่ได้ตอนนี้", "Live chat unavailable"), e.removePrefix("error:"), true)
                     // ใช้แบบสั่งสั้นๆ ให้เลย — แต่บอกเหตุผลค้างไว้ ว่าทำไมคำตอบจะเป็นตัวหนังสือ + เสียงอ่านของมือถือ
-                    if (was == "connecting" && visible) { fallbackWhy = e.removePrefix("error:"); h.postDelayed({ if (!VoiceService.talking()) { startListening() } }, 1500) }
+                    // v3.2 สลับทันที และใช้เสียงที่พูดมาแล้วต่อเลย (ไม่ต้องพูดใหม่)
+                    if (!VoiceService.reached && visible) { fallbackWhy = e.removePrefix("error:"); val said = VoiceService.carry; VoiceService.carry = null; h.post { if (!VoiceService.talking() && !wantListen) startListening(said) } }
                 } else if (VoiceService.note.isNotEmpty()) show(t("ไม่ได้ยินเสียงผู้ช่วย?", "Couldn't hear the assistant?"), VoiceService.note, true)
                 else if (e == "idle") show(t("ปิดไมค์ให้แล้ว", "Mic closed"), t("เพราะเงียบไปสักพัก แตะลูกไมค์คุยต่อจากเดิมได้เลย", "It was quiet for a while. Tap the mic to pick up where you left off"))
                 else { idleText(); paint() }
@@ -1014,7 +1107,7 @@ class MainActivity : Activity() {
     }
 
     // ================= ฟังเสียง (v2.49: แอปอัดเอง ตัดตามความเงียบ → ผู้ช่วย Gemini ฟังแล้วแปลงเป็นคำสั่ง) =================
-    private fun startListening() {
+    private fun startListening(seed: ShortArray? = null) {
         if (busy) { Toast.makeText(this, t("รอสักครู่ กำลังทำคำสั่งก่อนหน้า", "One moment — still doing the last command"), Toast.LENGTH_SHORT).show(); return }
         if (Mic.testPcm == null && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             pendingListen = true; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), RQ_MIC); return
@@ -1040,7 +1133,7 @@ class MainActivity : Activity() {
         // เพลงเพิ่งหยุด → รอเสียงเงียบสนิท 0.35 วิ ก่อนเปิดไมค์ (ไม่ให้หางเพลงไปเป็นเสียงพื้นหลัง)
         val begin = Runnable {
             if (lsn !== l) return@Runnable
-            if (!l.start()) { lsn = null; wantListen = false; listening = false; pauseOthers(false); show(t("เปิดไมค์ไม่ได้", "Couldn't open the mic"), t("แอปอื่นอาจใช้ไมค์อยู่ (เช่น PhoneMic หรือโทรศัพท์) — ปิดแอปนั้นแล้วลองใหม่", "Another app may be using the mic — close it and try again"), true); Diag.log(this, "mic open failed") }
+            if (!l.start(seed)) { lsn = null; wantListen = false; listening = false; pauseOthers(false); show(t("เปิดไมค์ไม่ได้", "Couldn't open the mic"), t("แอปอื่นอาจใช้ไมค์อยู่ (เช่น PhoneMic หรือโทรศัพท์) — ปิดแอปนั้นแล้วลองใหม่", "Another app may be using the mic — close it and try again"), true); Diag.log(this, "mic open failed") }
         }
         if (fallbackWhy.isNotEmpty()) show(t("ฟังอยู่ (แบบสั่งสั้นๆ) — พูดได้เลย", "Listening (quick command) — go ahead"), t("คุยสดใช้ไม่ได้ตอนนี้: $fallbackWhy — คำตอบจะขึ้นเป็นตัวหนังสือและอ่านด้วยเสียงของมือถือ", "Live chat is unavailable: $fallbackWhy — answers show as text and are read by the phone's voice"))
         else show(t("กำลังฟัง — พูดได้เลย", "Listening — go ahead"), t("รอได้ 10 วินาที · พูดจบแล้วเงียบ 2 วินาที = จบเอง · แตะไมค์ = ส่งเลย", "Waits 10 s · ends after 2 s of silence · tap the mic to send now"))
@@ -1151,13 +1244,9 @@ class MainActivity : Activity() {
                 t("Gemini (ฟรี): ใช้ไป $g จาก ~$gl ครั้ง · เหลือ ~${(gl - g).coerceAtLeast(0)} · $gState\nตัวสำรองฟรี (Cloudflare): ใช้ไป $b จาก ~$bl ครั้ง · เหลือ ~${(bl - b).coerceAtLeast(0)}\nคุยสด: $lv สาย" + (if (f > 0) " · ตอบไม่ได้ $f ครั้ง" else "") + "\nรีเซ็ตทุกวัน $rs น.",
                   "Gemini (free): $g of ~$gl used · ~${(gl - g).coerceAtLeast(0)} left · $gState\nFree backup (Cloudflare): $b of ~$bl used · ~${(bl - b).coerceAtLeast(0)} left\nLive chat: $lv calls" + (if (f > 0) " · failed $f×" else "") + "\nResets daily at $rs")
             } catch (e: Exception) { t("ดูไม่ได้ตอนนี้ — เช็กเน็ต แล้วแตะ \"ดูใหม่\"", "Can't check now — check the internet, then tap Refresh") }
-            // เครดิต Claude API $100 (ทดลอง ใช้ตอนพัฒนาแอปเท่านั้น) — สรุปจากงานที่ Claude เรียก (ช่องตัวกลาง sbjapi)
-            val api = try {
-                val j = org.json.JSONObject(org.json.JSONObject(Net.get("${Proto.RELAY}/t/sbjapi_arak_q4z8m1v7k2/last", 12000)).optString("body"))
-                val at = java.text.SimpleDateFormat("d/M HH:mm", java.util.Locale.US).format(java.util.Date(j.optLong("at")))
-                "\n\n" + t("เครดิต Claude API (ทดลอง \$${j.optInt("credit", 100)}): ใช้ไป \$${"%.2f".format(j.optDouble("spent"))} · เหลือ ~\$${"%.2f".format(j.optDouble("left"))}\n${j.optInt("calls")} ครั้ง · ${"%,d".format(j.optLong("in") + j.optLong("out"))} โทเค็น · นับถึง $at · หมดอายุ 11/12 16:17\n(ใช้ตอนพัฒนาแอปเท่านั้น แอปไม่ได้ใช้เครดิตนี้)",
-                    "Claude API credit (trial \$${j.optInt("credit", 100)}): spent \$${"%.2f".format(j.optDouble("spent"))} · ~\$${"%.2f".format(j.optDouble("left"))} left\n${j.optInt("calls")} calls · ${"%,d".format(j.optLong("in") + j.optLong("out"))} tokens · as of $at · expires 11/12 16:17\n(only used while building the app)")
-            } catch (e: Exception) { "" }
+            // v3.2 Claude ที่คุณ Arak ใช้จริง = แพ็กเกจ claude.ai (รอบ 5 ชม. / สัปดาห์) ไม่ใช่เครดิต API ทดลอง $100 ที่หมดอายุไปแล้ว
+            if (ClaudeUsage.loggedIn() && System.currentTimeMillis() - store.claudeTry > 60_000L) try { ClaudeUsage.update(this) } catch (_: Exception) {}
+            val api = "\n\n" + claudeLine()
             h.post { lastAiStat = txt + api; put(v, lastAiStat) }
         }.start()
     }

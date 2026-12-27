@@ -24,7 +24,7 @@ class E2ETest {
     @get:Rule val geminiRetry = TestRule { base: Statement, d: Description ->
         object : Statement() {
             override fun evaluate() {
-                val gem = Regex("^(b_|e3_|e4_|e4b_|e4e_|g_|h1_|h2_|h3_|h6_)").containsMatchIn(d.methodName ?: "")
+                val gem = Regex("^(b_|e3_|e4_|e4b_|e4e_|g_|h1_|h1b_|h2_|h3_|h6_|h7_)").containsMatchIn(d.methodName ?: "")
                 // v2.54: ทุกข้อใช้ตัวสำรองฟรีของตัวกลาง (ไม่กินโควตา Gemini ที่พี่ใช้จริง) ยกเว้นข้อ b_ ที่ตั้งใจลอง Gemini ตรงๆ
                 Net.preferBackup = !(d.methodName ?: "").startsWith("b_")
                 MainActivity.noAutoWake = true
@@ -367,6 +367,36 @@ class E2ETest {
         main { Music.ctl?.pause() }
     }
 
+    /** v3.2 แตะแล้วพูดเลย ไม่รอ: ต้องขึ้นว่าฟังอยู่แทบทันที และได้ยินตั้งแต่คำแรก */
+    @Test fun h1b_tapAndSpeakAtOnce() {
+        val f = java.io.File(ctx.getExternalFilesDir(null), "say_play_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", f.exists())
+        Player.lastLaunch = ""; Store(ctx).topic = topic; Store(ctx).playWith = "app"
+        val a = front(); Chat.clear(ctx); Thread.sleep(500)
+        Mic.testPcm = f.readBytes() + silence(20.0); a.tapToListenMs = -1
+        a.micTapForTest()
+        assertTrue("ต้องขึ้นว่าฟังอยู่", waitFor(10, "listening") { a.tapToListenMs >= 0 })
+        log("TAP → LISTENING ${a.tapToListenMs} ms"); shot("v32_talk_listening")
+        assertTrue("แตะแล้วต้องฟังใน 2 วิ (เครื่องจำลองช้า): ${a.tapToListenMs}", a.tapToListenMs < 2000)
+        assertTrue("ผู้ช่วยต้องได้ยิน", waitFor(30, "heard") { VoiceService.heard.isNotEmpty() || !VoiceService.talking() }); Thread.sleep(2500); vlog("tap and speak")
+        val heard = VoiceService.heard + Chat.all(ctx).filter { it.me }.joinToString(" ") { it.text }
+        if (VoiceService.lastEnd.contains("กุญแจ")) org.junit.Assume.assumeTrue("กุญแจ Gemini ใช้ไม่ได้", false)
+        assertTrue("ต้องได้ยินครบ (ประโยคทดสอบขอเพลงคิดถึง บอดี้สแลม): $heard", heard.contains("เพลง") || heard.contains("คิดถึง") || heard.contains("บอดี้"))
+        waitFor(40, "music") { onMain { Music.playing() } || Player.lastLaunch.isNotEmpty() }
+        if (VoiceService.talking()) VoiceService.send(ctx, VoiceService.STOP_TALK)
+        waitFor(10, "end") { !VoiceService.talking() }; Mic.testPcm = null; main { Music.ctl?.pause() }
+    }
+    /** v3.2 คุยสดใช้ไม่ได้ (กุญแจ/โควตา) → สลับไปแบบสั่งสั้นๆ ทันที ไม่หมุนค้าง */
+    @Test fun h7_fallbackAtOnce() {
+        val sp = pcm("say_play_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", sp != null)
+        val a = front(); a.lastHeard = ""; a.lastListen = ""; Mic.testPcm = silence(1.5) + sp!! + silence(20.0)
+        Live.badWhy = "ทดสอบ"; Live.badUntil = System.currentTimeMillis() + 60_000
+        val t0 = System.currentTimeMillis(); a.micTapForTest()
+        assertTrue("ต้องฟังแบบสำรองทันที: ${a.statusForTest()}", waitFor(5, "fallback listening") { a.statusForTest().contains("ฟังอยู่") }); log("FALLBACK in ${System.currentTimeMillis() - t0} ms: ${a.statusForTest()}")
+        assertTrue("ต้องได้คำตอบ", waitFor(60, "done") { a.lastListen.isNotEmpty() && !a.busyForTest }); log("fallback heard=[${a.lastHeard}] ${a.lastListen}")
+        Live.badUntil = 0; Mic.testPcm = null; assertTrue("ต้องได้ยินคำพูด", a.lastHeard.isNotEmpty())
+        Thread.sleep(2000); main { Music.ctl?.pause() }
+    }
+
     @Test fun h2_livePauseMidSentence() {
         val p = pcmLive("say_pause_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", p != null)
         Player.lastLaunch = ""; Store(ctx).mood = ""
@@ -523,6 +553,38 @@ class E2ETest {
         main { a.pcForTest.pageClose() }
         main { a.pcForTest.openHistory() }; Thread.sleep(1200); shot("app_46_history"); sh("input keyevent KEYCODE_BACK")
     }
+    /** v3.2 กดดูภาพจอ → หน้าต่างเปิดทันที แล้วภาพขึ้นเอง (ช่องภาพมีของเก่าค้างเต็ม) · ปิดได้ */
+    @Test fun p4b_screenPictureShows() {
+        val a = front(); main { a.setTabForTest("pc") }; PcHub.askStatus(true); assertTrue(waitFor(25, "on") { PcHub.state == "on" })
+        main { a.pcForTest.pressForTest("shot") }; Thread.sleep(250); assertTrue("ต้องเปิดหน้าต่างทันที", a.pcForTest.shotImgForTest != null); shot("v32_shot_wait")
+        assertTrue("ภาพต้องขึ้น: ${PcHub.shotState}", waitFor(40, "picture") { a.pcForTest.shotImgForTest?.has() == true }); shot("v32_shot_done")
+        sh("input keyevent KEYCODE_BACK"); Thread.sleep(600); assertTrue("ปิดได้", a.pcForTest.shotImgForTest == null)
+    }
+    /** v3.2 แถบเสียงลากได้จริง ทั้งมือถือและคอมร้าน */
+    @Test fun p4c_volumeBars() {
+        val s = Store(ctx); s.topic = topic; val a = front(); val st = AudioManager.STREAM_MUSIC; val max = am.getStreamMaxVolume(st)
+        main { Music.p()?.run { stop(); clearMediaItems() }; s.nowTitle = ""; s.nowWhere = ""; s.playAt = "phone"; am.setStreamVolume(st, max / 3, 0); a.setTabForTest("mus") }; Thread.sleep(1200)
+        val r = android.graphics.Rect(); main { a.volForTest()!!.getGlobalVisibleRect(r) }; log("vol bar $r before=${am.getStreamVolume(st)}/$max"); shot("v32_vol_phone")
+        sh("input swipe ${r.left + r.width() / 3} ${r.centerY()} ${r.left + r.width() * 2 / 3} ${r.centerY()} 500"); Thread.sleep(900)
+        val v1 = am.getStreamVolume(st); log("after drag: $v1/$max tab=${s.tab}")
+        assertTrue("ลากขวาแล้วต้องดังขึ้นราว 1 ใน 3: $v1", v1 > max / 3 + max / 5); assertEquals("ลากเสียงต้องไม่เปลี่ยนหน้า", "mus", s.tab)
+        main { PcHub.askStatus(true) }; assertTrue(waitFor(25, "on") { PcHub.state == "on" })
+        main { PcHub.pcVol = -1; PcHub.pcVolAt = 0; s.playAt = "pc"; a.setTabForTest("mus") }
+        assertTrue("ต้องถามระดับเสียงคอมเอง", waitFor(25, "pc vol") { PcHub.pcVol >= 0 && !PcHub.volWait }); val p0 = PcHub.pcVol; Thread.sleep(700); shot("v32_vol_pc")
+        sh("input swipe ${r.left + r.width() / 2} ${r.centerY()} ${r.left + r.width() / 4} ${r.centerY()} 500")
+        assertTrue("ลากซ้ายแล้วเสียงคอมต้องเบาลง: $p0→${PcHub.pcVol}", waitFor(20, "pc vol set") { !PcHub.volWait && PcHub.pcVol in 0 until p0 }); log("pc vol $p0 → ${PcHub.pcVol}")
+        s.playAt = "phone"
+    }
+    /** v3.2 สลับภาษาแล้วแถวที่แตะต้องอยู่ที่เดิม ไม่เด้ง */
+    @Test fun p4d_languageDoesNotJump() {
+        val s = Store(ctx); s.lang = "th"; val a = front(); main { a.setTabForTest("home"); a.setTabForTest("set") }; Thread.sleep(800)
+        for (y in listOf(0, 500, 900)) {
+            main { a.scrollForTest(y) }; Thread.sleep(300)
+            val y0 = onMain { a.rowYForTest("ภาษา") }; main { a.touchForTest(y0 + 5f); a.setLangForTest("en") }; Thread.sleep(700); val y1 = onMain { a.rowYForTest("Language") }
+            main { a.touchForTest(y1 + 5f); a.setLangForTest("th") }; Thread.sleep(700); val y2 = onMain { a.rowYForTest("ภาษา") }
+            log("language row y: $y0 → $y1 → $y2"); assertTrue("แถวภาษาเด้ง $y0→$y1→$y2", Math.abs(y1 - y0) < 12 && Math.abs(y2 - y0) < 12)
+        }
+    }
     @Test fun p5_boardSettings() {
         val a = front()
         PcHub.send("screen", true, "bright 60")
@@ -601,6 +663,57 @@ class E2ETest {
         waitFor(60, "talk end") { !VoiceService.talking() }
         s.wake = false; VoiceService.sync(ctx); Mic.testPcm = null
         PcHub.askStatus(true); waitFor(25, "on again") { PcHub.state == "on" }
+    }
+
+    /** v3.2 เปิด PhoneMic (ส่งเสียงให้คอม) ค้างไว้ → เรียก "สบายใจ" ต้องได้ยินผ่านเสียงที่ PhoneMic แบ่งมา · คุยจบกลับไปฟังต่อ · ปิด PhoneMic แล้วใช้ไมค์ตัวเองต่อ */
+    @Test fun w3_wakeWhilePhoneMicIsOn() {
+        org.junit.Assume.assumeTrue("ยังไม่มีตัวฟัง", Wake.ready(ctx))
+        fun fm(what: String) = sh("am start -n com.arak.sabaijaimic/com.arak.fakemic.FakeMic $what")
+        val s = Store(ctx); s.topic = topic; Mic.testPcm = null; front()
+        s.wake = true; VoiceService.sync(ctx)
+        assertTrue("ฟังด้วยไมค์ตัวเองก่อน", waitFor(40, "own mic") { VoiceService.wakeOn && !VoiceService.viaPhoneMic })
+        fm("--es do on"); front()
+        assertTrue("PhoneMic เปิดแล้ว ต้องสลับไปฟังผ่าน PhoneMic เอง (yield=${VoiceService.yielding})", waitFor(20, "via PhoneMic") { VoiceService.wakeOn && VoiceService.viaPhoneMic })
+        assertTrue("ต้องคืนไมค์ให้ PhoneMic", !Mic.running()); shot("v32_with_phonemic"); val f0 = MicShare.frames
+        VoiceService.lastEnd = ""; val hits = s.trialHits
+        fm("--es do say --es file wake_only_16k.pcm")
+        assertTrue("เรียก สบายใจ ต้องติด (ได้ยิน ${Wake.lastText} · เสียงมา ${MicShare.frames - f0} ท่อน)", waitFor(30, "wake hit") { s.trialHits > hits })
+        log("wake through PhoneMic: heard=[${Wake.lastText}] frames=${MicShare.frames - f0} state=${VoiceService.state}")
+        waitFor(10, "talking") { VoiceService.talking() }; Thread.sleep(1500); if (VoiceService.talking()) VoiceService.send(ctx, VoiceService.STOP_TALK)
+        assertTrue("คุยจบแล้วต้องกลับไปฟังผ่าน PhoneMic", waitFor(30, "back via PhoneMic") { VoiceService.wakeOn && VoiceService.viaPhoneMic && !Mic.running() })
+        assertTrue("ต้องบอก PhoneMic ว่าคืนไมค์แล้ว", sh("logcat -d -s FAKEMIC").contains("released by Sabaijai"))
+        fm("--es do off"); front()
+        assertTrue("ปิด PhoneMic แล้วต้องกลับมาใช้ไมค์ตัวเอง", waitFor(20, "own mic again") { VoiceService.wakeOn && !VoiceService.viaPhoneMic && Mic.running() })
+        s.wake = false; VoiceService.sync(ctx); waitFor(10, "off") { !VoiceService.wakeOn }
+    }
+
+    /** v3.2 ขนาดจอ Samsung A73 (384dp) และแบบขยายจอ (360dp) × ตัวหนังสือ 4 ขนาด × ไทย/อังกฤษ: ไม่มีข้อความตกขอบ โดนตัด หรือทับกัน */
+    @Test fun z4_samsungA73NothingCut() {
+        val s = Store(ctx); s.topic = topic; s.theme = "dark"; val bad = ArrayList<String>()
+        PcHub.askStatus(true); waitFor(25, "pc on") { PcHub.state == "on" }
+        val talk = listOf(true to "พรุ่งนี้มีลูกค้าสักลายดอกบัว เตรียมอะไรบ้าง", false to "เตรียมรูปอ้างอิงดอกบัวสัก 3 แบบ เข็มเส้นกับเข็มลงเงา แล้วก็หมึกดำกับขาวครับ จะให้จดเป็นรายการไว้ไหม", true to "จดไว้เลย", false to "จดแล้วครับ", true to "โอเค แล้วให้คอมร้านหลับด้วย", false to "สั่งคอมร้านหลับให้แล้วครับ")
+        try {
+            sh("wm size 1080x2400")
+            for (den in listOf(450, 480)) { sh("wm density $den"); Thread.sleep(1500)
+                for (fs in listOf("1.0", "1.15", "1.3", "1.5")) {
+                    sh("settings put system font_scale $fs"); Thread.sleep(1800); front()
+                    for (lg in listOf("th", "en")) for (pg in listOf("home0", "home1", "mus0", "mus1", "pc", "set", "set2")) {
+                        val tab = pg.trimEnd('0', '1', '2')
+                        main {
+                            if (pg == "home0") Chat.clear(ctx); if (pg == "home1") for ((m, x) in talk) Chat.add(ctx, m, x)
+                            if (tab == "mus") { s.nowTitle = if (pg == "mus1") "คนตีเหล็ก (Official Music Video)" else ""; s.nowWhere = if (pg == "mus1") "pc" else ""; s.nowApp = ""; s.playAt = if (pg == "mus1") "pc" else "phone" }
+                            s.lang = lg; val a = MainActivity.current!!; if (pg == "home0" || lg == "en") a.show0ForTest(); a.setTabForTest(tab)
+                        }
+                        Thread.sleep(650); if (pg == "set2") { main { MainActivity.current!!.scrollForTest(1600) }; Thread.sleep(250) }
+                        val o = onMain { MainActivity.current!!.overflowForTest() }
+                        for (x in o) { log("OVERFLOW ${den}/$fs/$lg/$pg: $x"); if (fs != "1.5" && !x.startsWith("ตัดท้าย [คนตี")) bad += "$den/$fs/$lg/$pg $x" }
+                        if (pg == "home1") { val c = onMain { MainActivity.current!!.chatForTest() }; log("chat ${den}/$fs/$lg: chatH=${c.first} mic=${c.second} page=${c.third}"); assertTrue("บทสนทนาต้องได้อย่างน้อยครึ่งจอ: $c", c.first > c.third * 0.5) }
+                        if (fs == "1.0" || fs == "1.3" && den == 450) shot("a73_${den}_${fs}_${lg}_$pg")
+                    }
+                }
+            }
+        } finally { sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("wm size reset"); Thread.sleep(1500); main { Chat.clear(ctx) }; s.theme = "auto"; s.lang = "th"; s.tab = "home"; s.nowTitle = ""; s.nowWhere = ""; s.playAt = "phone" }
+        assertTrue("ข้อความตกขอบ/โดนตัด ${bad.size} จุด:\n" + bad.take(40).joinToString("\n"), bad.isEmpty())
     }
 
     @Test fun z_screens() {

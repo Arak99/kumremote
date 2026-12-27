@@ -19,6 +19,7 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <package android:name="com.google.android.apps.youtube.music" />
         <package android:name="com.google.android.youtube" />
+        <package android:name="com.arak.sabaijaimic" />
     </queries>
     <!-- v2.50 จอใช้ Claude: อ่านตัวเลขต่อหลังเปิดเครื่อง -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

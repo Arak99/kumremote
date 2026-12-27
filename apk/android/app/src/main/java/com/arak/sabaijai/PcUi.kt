@@ -158,8 +158,8 @@ class PcUi(private val a: MainActivity) {
             "main" -> { val shut = hub.pendNow().shut; if (shut != null) hub.cancelPending("") else tap(if (hub.state == "on") "sleep" else "wake") }
             "wake", "sleep", "restart", "off" -> tap(id)
             "scr" -> { val off = hub.pcScrNow() == "off"; hub.pcScreen(if (off) "on" else "off") }
-            "shotHome" -> { hub.pcShot(); openPcPage() }
-            "shot" -> { wantShot = true; hub.pcShot() }
+            "shotHome" -> { shotFull(); hub.pcShot() }
+            "shot" -> { shotFull(); hub.pcShot() }
             "pad" -> openPad()
             "hist" -> openHistory()
             else -> if (id.startsWith("mus:")) hub.pcMusic(id.removePrefix("mus:"))
@@ -512,7 +512,6 @@ class PcUi(private val a: MainActivity) {
             if (!blocked(false) && hub.scrWait != "asking" && (v == null || System.currentTimeMillis() / 1000 - (hub.pcScr?.second ?: 0) > 60)) hub.pcScrAsk()
         }
     }
-    private var wantShot = false
     /** คอมต้องตื่นก่อน → บอกเหตุผลจริง (หลับ/กำลังตื่น/กำลังปิด) บนแถบข้อความ */
     private fun blocked(tell: Boolean = true): Boolean {
         val w = asleepWhy()
@@ -572,7 +571,6 @@ class PcUi(private val a: MainActivity) {
         val sh = hub.shot
         if (sh != null && sh.first != shownShot) {
             shownShot = sh.first
-            if (wantShot) { wantShot = false; shotFull() }   // กดดูภาพจอ → ภาพมาแล้วเปิดเต็มจอให้เลย
             if (pShotImg != null) try { val b = android.util.Base64.decode(sh.third, android.util.Base64.DEFAULT); pShotImg?.setImageBitmap(BitmapFactory.decodeByteArray(b, 0, b.size)); pShotT?.text = "" } catch (_: Exception) {}
         }
         pShotAt?.let { a.put(it, when {
@@ -582,12 +580,45 @@ class PcUi(private val a: MainActivity) {
             sh != null -> t("ภาพเมื่อ ", "Taken ") + hhmm(sh.second) + t(" · แตะภาพเพื่อขยาย", " · tap to enlarge"); else -> "" }) }
         pMusSt?.let { a.put(it, hub.musNow().ifEmpty { t("พิมพ์ชื่อเพลงแล้วกด ▶ หรือพูด “…ที่คอม” ที่หน้าหลัก", "Type a song and tap ▶, or say “…on the PC” on Home") }) }
     }
+    // ================= v3.2 ภาพหน้าจอคอม เต็มจอ: เปิดทันทีที่กด · บอกว่ากำลังรอ · ขยายดูได้ · ถ่ายใหม่ได้ =================
+    private var shotDlg: Dialog? = null; private var shotPaint: (() -> Unit)? = null
+    internal var shotImgForTest: ZoomImg? = null
     private fun shotFull() {
-        val sh = hub.shot ?: return
-        val d = Dialog(a, android.R.style.Theme_DeviceDefault_NoActionBar_Fullscreen)
-        val b = android.util.Base64.decode(sh.third, android.util.Base64.DEFAULT)
-        val img = ImageView(a).apply { setBackgroundColor(Color.BLACK); scaleType = ImageView.ScaleType.FIT_CENTER; setImageBitmap(BitmapFactory.decodeByteArray(b, 0, b.size)); setOnClickListener { d.dismiss() }; contentDescription = t("แตะเพื่อปิด", "Tap to close") }
-        d.setContentView(img); d.show()
+        if (shotDlg?.isShowing == true) return
+        val d = Dialog(a, android.R.style.Theme_DeviceDefault_NoActionBar); shotDlg = d
+        d.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.BLACK))
+        @Suppress("DEPRECATION") d.window?.run { statusBarColor = Color.BLACK; navigationBarColor = Color.BLACK; decorView.systemUiVisibility = 0 }
+        val img = ZoomImg(a).apply { contentDescription = t("ภาพหน้าจอคอมร้าน", "Shop PC screen") }; shotImgForTest = img
+        val white = Color.WHITE
+        val spin = Ic(a, "hourglass", white); val msg = a.tv("", 16f, white, 500).apply { gravity = Gravity.CENTER }
+        val mid = a.col().apply { gravity = Gravity.CENTER; setPadding(a.dp(30), 0, a.dp(30), 0); addView(spin, a.wrap(44, 44)); addView(msg, a.lp(14)) }
+        val at = a.tv("", 13f, Color.rgb(200, 200, 205)).apply { gravity = Gravity.CENTER; a.fit(this, 10, 13) }
+        var shown = ""; val old = hub.shot?.first ?: ""; var asked = System.currentTimeMillis()
+        fun b(label: String, ic: String, go: () -> Unit) = a.row().apply {
+            gravity = Gravity.CENTER; isClickable = true; background = a.rounded(Color.rgb(48, 44, 56), 16); contentDescription = label; setOnClickListener { go() }
+            addView(Ic(a, ic, white, 2.1f), a.wrap(20, 20)); addView(a.tv(label, 15.5f, white, 500).apply { setSingleLine(); setPadding(a.dp(8), 0, 0, 0) })
+        }
+        val again = b(t("ถ่ายใหม่", "New picture"), "camera") { if (hub.shotWaiting()) return@b; asked = System.currentTimeMillis(); hub.pcShot(); shotPaint?.invoke() }
+        val close = b(t("ปิด", "Close"), "x") { d.dismiss() }
+        val body = android.widget.FrameLayout(a).apply { addView(img, android.widget.FrameLayout.LayoutParams(-1, -1)); addView(mid, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER)) }
+        d.setContentView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; fitsSystemWindows = true; setBackgroundColor(Color.BLACK)
+            addView(body, LinearLayout.LayoutParams(-1, 0, 1f)); addView(at, LinearLayout.LayoutParams(-1, a.dp(26)))
+            addView(a.row().apply { setPadding(a.dp(12), a.dp(6), a.dp(12), a.dp(12)); addView(again, LinearLayout.LayoutParams(0, a.dp(52), 1f).apply { rightMargin = a.dp(10) }); addView(close, LinearLayout.LayoutParams(0, a.dp(52), 1f)) }) })
+        shotPaint = {
+            val sh = hub.shot; val st = hub.shotState; val wait = hub.shotWaiting()
+            if (sh != null && sh.first != old && sh.first != shown) { shown = sh.first
+                try { val by = android.util.Base64.decode(sh.third, android.util.Base64.DEFAULT); val bm = BitmapFactory.decodeByteArray(by, 0, by.size); if (bm == null) throw Exception("bad jpeg"); img.set(bm) } catch (e: Exception) { hub.shotState = "fail" } }
+            val bad = when { st == "noreply" -> t("คอมไม่ตอบ คอมอาจหลับหรือปิดอยู่", "No answer. The PC may be asleep or off"); st == "sendfail" -> t("ส่งไม่ได้ เช็กเน็ตมือถือ", "Couldn't send. Check the phone's internet"); st == "fail" -> t("ได้ภาพมาไม่ครบ แตะ “ถ่ายใหม่”", "The picture was incomplete. Tap “New picture”"); st.startsWith("err:") -> st.removePrefix("err:"); else -> "" }
+            val s = (System.currentTimeMillis() - asked) / 1000
+            spin.visibility = if (wait) View.VISIBLE else View.GONE
+            a.put(msg, if (wait) (if (st == "slow") t("เน็ตคอมช้า ยังรอภาพอยู่", "Slow connection, still waiting") else t("กำลังขอภาพจากคอมร้าน", "Getting the picture from the shop PC")) + (if (s >= 3) t("\n$s วินาที", "\n$s s") else "") else bad)
+            mid.background = if (img.has() && (wait || bad.isNotEmpty())) a.rounded(Color.argb(190, 0, 0, 0), 18) else null
+            mid.visibility = if (wait || bad.isNotEmpty()) View.VISIBLE else View.GONE
+            a.put(at, if (shown.isEmpty()) "" else t("ถ่ายเมื่อ ${hhmm(sh!!.second)} · ถ่างนิ้วหรือแตะ 2 ครั้งเพื่อขยาย", "Taken ${hhmm(sh.second)} · pinch or double-tap to zoom")); again.alpha = if (wait) 0.45f else 1f
+        }
+        val tick = object : Runnable { override fun run() { if (shotDlg === d && d.isShowing) { shotPaint?.invoke(); at.postDelayed(this, 500) } } }
+        d.setOnDismissListener { shotDlg = null; shotPaint = null; shotImgForTest = null }
+        d.show(); d.window?.setLayout(-1, -1); at.post(tick)
     }
     private fun openPad() {
         val u = hub.padUrl

@@ -1,4 +1,4 @@
-// Sabaijai v3.0 — คุยสดกับผู้ช่วย (Gemini Live ผ่านตัวกลางสบายใจ v0.6: /t/<topic>/live — กุญแจอยู่ในตัวกลาง)
+// Sabaijai v3.2 — คุยสดกับผู้ช่วย (Gemini Live ผ่านตัวกลางสบายใจ v0.6: /t/<topic>/live — กุญแจอยู่ในตัวกลาง)
 // ฟังจนพูดจบจริง (Gemini ดูช่วงเงียบเอง) · ตอบเป็นเสียง · เรียกเครื่องมือเอง (เปิดเพลง/คุมเพลง/คอมร้าน) · พูดแทรกได้
 package com.arak.sabaijai
 
@@ -41,6 +41,19 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         const val IDLE_LONG_MS = 120_000L
         private val http by lazy { OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).build() }
         fun log(s: String) = android.util.Log.i("SBJ_LIVE", s)
+        /** v3.2 เก็บเสียงได้นานเท่านี้ระหว่างรอผู้ช่วยต่อติด (~20 วิ) */
+        private const val EARLY_MAX = 625
+        /** v3.2 กุญแจ/โควตาใช้ไม่ได้ → ช่วงนี้ไม่ต้องลองคุยสดซ้ำ (ใช้แบบสั่งสั้นๆ ทันที ไม่ต้องรอ) */
+        @Volatile var badUntil = 0L; @Volatile var badWhy = ""
+        fun blockedWhy(): String? = if (System.currentTimeMillis() < badUntil) badWhy else null
+        private fun block(why: String) { badWhy = why; badUntil = System.currentTimeMillis() + 120_000L }
+        /** v3.2 เสียงช่วงที่ผ่านมามีคนพูดไหม (ข้ามช่วงแรกที่อาจเป็นเสียงติ๊ดตอนเรียก) */
+        fun hasSpeech(fr: List<ShortArray>, skip: Int = 12): Boolean {
+            if (fr.size < skip + 10) return false
+            val r = fr.drop(skip).map { f -> var s = 0.0; for (v in f) s += v.toDouble() * v; Math.sqrt(s / f.size) }
+            val floor = r.sorted()[r.size / 5]; val th = maxOf(floor * 1.8, floor + 150.0, 250.0)
+            return r.count { it > th } >= 10
+        }
         /** v2.58 ทางเสียงล่าสุดของผู้ช่วย (ชุดทดสอบอ่าน) */
         @Volatile var lastRoute = ""
     }
@@ -69,6 +82,17 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     /** v2.61 เสียงที่พูดมาพร้อมคำเรียก ("สบายใจ ให้คอมหลับ") — ส่งให้ผู้ช่วยก่อนเสียงไมค์ */
     var preAudio: ShortArray? = null
 
+    // ---------- v3.2 แตะแล้วฟังทันที: เก็บเสียงตั้งแต่วินาทีแรก ผู้ช่วยต่อติดแล้วส่งให้ครบ ----------
+    private val early = ArrayDeque<ShortArray>()
+    /** เคยต่อติดแล้วไหมในการคุยนี้ (ไม่เคย = หน้าจอสลับไปทางสำรองให้) */
+    @Volatile var everReady = false; private set
+    /** คำขานรับ (opening) ไม่ต้องพูด ถ้าผู้ใช้พูดคำสั่งต่อมาแล้วระหว่างรอ */
+    var skipOpeningIfSpoken = false
+    @Volatile private var connectAt = 0L
+    private fun micIn(f: ShortArray) { synchronized(early) { if (ended) return; if (!ready) { if (early.size >= EARLY_MAX) early.removeFirst(); early.addLast(f) } else onMic(f) } }
+    /** เสียงที่พูดมาแล้วแต่ยังไม่ได้ส่งให้ใคร (ผู้ช่วยต่อไม่ติด) → ให้ทางสำรองใช้ต่อ ไม่ต้องพูดใหม่ */
+    fun unsent(): ShortArray? = synchronized(early) { val a = (preAudio?.let { listOf(it) } ?: emptyList()) + early.toList(); if (everReady || a.isEmpty()) null else { val o = ShortArray(a.sumOf { it.size }); var p = 0; for (x in a) { x.copyInto(o, p); p += x.size }; o } }
+
     // ---------- เสียงออก ----------
     private val q = LinkedBlockingQueue<ByteArray>()
     @Volatile private var written = 0L
@@ -86,9 +110,11 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     fun start() {
         val m = store.liveModel
         if (m.isNotEmpty()) { models.remove(m); models.add(0, m) }
-        set("connecting")
-        if (!textOnly) startTrack()
+        // v3.2 ไมค์รับเสียงแล้วตั้งแต่ตอนนี้ → บอก "ฟังอยู่" ได้เลย (ยกเว้นพิมพ์คุย / ผู้ช่วยจะทักก่อน)
+        if (!textOnly) Mic.sink = { frame -> micIn(frame) }
+        set(if (textOnly || (opening != null && !skipOpeningIfSpoken)) "connecting" else "listening")
         connect()
+        if (!textOnly) startTrack()
         watchdog()
     }
 
@@ -125,7 +151,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     private fun connect() {
         if (ended) return
         val model = models.firstOrNull() ?: return end("error:" + L.t("คุยสดใช้ไม่ได้ตอนนี้ (ไม่มีรุ่นที่ใช้ได้)", "Live chat isn't available right now"))
-        ready = false
+        ready = false; connectAt = System.currentTimeMillis()
         log("connect $model")
         ws = http.newWebSocket(Request.Builder().url(Proto.RELAY.replace("https://", "wss://") + "/t/$topic/live").build(), object : WebSocketListener() {
             override fun onOpen(w: WebSocket, r: Response) { w.send(setup(model).toString()) }
@@ -148,8 +174,8 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             private fun closed(w: WebSocket, code: Int, reason: String) {
                 if (w !== ws || ended) return
                 log("closed $code $reason")
-                if (reason.contains("API key", true)) { Diag.log(ctx, "live: key rejected: $reason"); end("error:" + L.t("กุญแจ Gemini ของผู้ช่วยใช้ไม่ได้แล้ว ต้องใส่กุญแจใหม่", "The assistant's Gemini key no longer works and needs replacing")); return }
-                if (reason.contains("quota", true)) { end("error:" + L.t("ผู้ช่วยใช้โควตาฟรีวันนี้หมดแล้ว เริ่มใหม่ 15:00", "The free quota for today is used up, resets at 15:00")); return }
+                if (reason.contains("API key", true)) { Diag.log(ctx, "live: key rejected: $reason"); block(L.t("กุญแจ Gemini ใช้ไม่ได้", "the Gemini key was rejected")); end("error:" + L.t("กุญแจ Gemini ของผู้ช่วยใช้ไม่ได้แล้ว ต้องใส่กุญแจใหม่", "The assistant's Gemini key no longer works and needs replacing")); return }
+                if (reason.contains("quota", true)) { block(L.t("โควตาฟรีวันนี้หมดแล้ว", "today's free quota is used up")); end("error:" + L.t("ผู้ช่วยใช้โควตาฟรีวันนี้หมดแล้ว เริ่มใหม่ 15:00", "The free quota for today is used up, resets at 15:00")); return }
                 if (!ready && models.size > 1) { models.removeAt(0); connect(); return }   // รุ่นนี้ใช้ไม่ได้ → รุ่นถัดไป
                 end(if (ready) "error:" + L.t("ผู้ช่วยวางสาย ($code)", "The assistant hung up ($code)") else "error:" + L.t("คุยสดใช้ไม่ได้ตอนนี้: ", "Live chat unavailable: ") + reason.take(80))
             }
@@ -176,15 +202,21 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     private fun handle(text: String, model: String) {
         val j = try { JSONObject(text) } catch (_: Exception) { return }
         if (j.has("setupComplete")) {
-            ready = true; store.liveModel = model; log("ready $model")
+            store.liveModel = model; badUntil = 0
             lastVoiceAt = System.currentTimeMillis()
-            val o = opening; opening = null
-            if (o != null) { modelBusy = true; set("thinking"); sendText(o) } else set("listening")
-            preAudio?.let { pa -> preAudio = null; var i = 0; while (i < pa.size) { val n = minOf(Mic.FRAME, pa.size - i); onMic(pa.copyOfRange(i, i + n).let { if (n < Mic.FRAME) it + ShortArray(Mic.FRAME - n) else it }); i += n }; set("thinking") }
-            if (!textOnly) Mic.sink = { frame -> onMic(frame) }
+            synchronized(early) {
+                val held = early.toList(); early.clear()
+                val spoke = hasSpeech(held)
+                Diag.log(ctx, "live ready $model in ${System.currentTimeMillis() - connectAt} ms · held ${held.size * 32} ms · spoke=$spoke")
+                ready = true; everReady = true
+                val o = opening?.takeIf { !(skipOpeningIfSpoken && spoke) }; opening = null
+                if (o != null) { modelBusy = true; set("thinking"); sendText(o) } else set("listening")
+                preAudio?.let { pa -> preAudio = null; var i = 0; while (i < pa.size) { val n = minOf(Mic.FRAME, pa.size - i); onMic(pa.copyOfRange(i, i + n).let { if (n < Mic.FRAME) it + ShortArray(Mic.FRAME - n) else it }); i += n }; set("thinking") }
+                for (f in held) onMic(f)   // ส่งเสียงที่เก็บไว้ให้ครบ แล้วค่อยต่อด้วยเสียงสด (เรียงลำดับเดิม)
+            }
             return
         }
-        j.optJSONObject("serverContent")?.let { sc ->
+                j.optJSONObject("serverContent")?.let { sc ->
             sc.optJSONObject("inputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let {
                 if (heard.isEmpty()) { utterances++; Brain.userTurns++ }; afterMusic = false
                 heard.append(it); lastVoiceAt = System.currentTimeMillis(); cb.onHeard(heard.toString().trim())
@@ -255,14 +287,21 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             var wasSpeaking = false
             while (!ended) {
                 Thread.sleep(300)
-                if (!ready) continue
+                if (!ready) {   // v3.2 ต่อไม่ติดใน 8 วิ → รุ่นถัดไป / ทางสำรอง (เดิมหมุนค้าง)
+                    if (System.currentTimeMillis() - connectAt > 8000) {
+                        log("connect timeout"); val old = ws
+                        if (models.size > 1 && !everReady) { models.removeAt(0); connect() } else end("error:" + L.t("ต่อผู้ช่วยไม่ได้ — เช็กเน็ต", "Can't reach the assistant — check the internet"))
+                        try { old?.cancel() } catch (_: Exception) {}
+                    }
+                    continue
+                }
                 val sp = speaking()
                 if (wasSpeaking && !sp) { lastVoiceAt = System.currentTimeMillis(); if (!modelBusy) set("listening") }
                 if (!sp && !modelBusy && state == "speaking") set("listening")
                 wasSpeaking = sp
                 if (renew && !sp && !modelBusy) {
                     renew = false
-                    if (renews++ < 6) { log("renew session"); val old = ws; ready = false; if (Mic.sink != null && !textOnly) Mic.sink = null; connect(); try { old?.close(1000, "renew") } catch (_: Exception) {}; lastVoiceAt = System.currentTimeMillis(); continue }
+                    if (renews++ < 6) { log("renew session"); val old = ws; synchronized(early) { ready = false }; connect(); try { old?.close(1000, "renew") } catch (_: Exception) {}; lastVoiceAt = System.currentTimeMillis(); continue }
                 }
                 if (afterMusic && !sp && !modelBusy && System.currentTimeMillis() - lastVoiceAt > 900) { end("bye"); break }
                 if (byeAfterSpeak && !sp && System.currentTimeMillis() - lastVoiceAt > 700) { end("bye"); break }
