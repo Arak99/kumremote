@@ -267,7 +267,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
                     // เพลงในมือถือเริ่มแล้ว → ผู้ช่วยพูดจบก็ปิดไมค์ ให้เพลงดังได้ (คุยต่อได้ บทสนทนายังอยู่)
                     if (!textOnly && res.optBoolean("ok") && args.optString("where") != "pc" && (name == "play_songs" || (name == "music_control" && args.optString("action") in listOf("resume", "next", "previous", "restart")))) afterMusic = true
                     modelBusy = true; lastVoiceAt = System.currentTimeMillis(); lastMsgAt = lastVoiceAt   // ผู้ช่วยกำลังจะพูดบอกผล
-                    if (once.compareAndSet(false, true)) doing.decrementAndGet()
+                    if (once.compareAndSet(false, true)) doing.updateAndGet { n -> maxOf(0, n - 1) }
                     reply(id, name, res)
                 }
             }
@@ -287,7 +287,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         modelBusy = true; set("thinking"); sendText(s)
     }
     /** ส่งข้อความ (เช่น บริบทตอนขึ้นรถ) ให้ผู้ช่วยเหมือนผู้ใช้พิมพ์ */
-    fun sendText(s: String) { ws?.send(JSONObject().put("realtimeInput", JSONObject().put("text", s)).toString()) }
+    fun sendText(s: String) { lastMsgAt = System.currentTimeMillis(); ws?.send(JSONObject().put("realtimeInput", JSONObject().put("text", s)).toString()) }
 
     private var dbgLast = ""
     private val bytes = ByteArray(Mic.FRAME * 2)
@@ -318,7 +318,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
                 }
                 val sp = speaking()
                 if (modelBusy && !sp && doing.get() == 0 && System.currentTimeMillis() - lastMsgAt > 12_000) { modelBusy = false; lastVoiceAt = System.currentTimeMillis() }   // ผู้ช่วยเงียบไปเอง → ไม่ค้าง "กำลังคิด"
-                if (doing.get() > 0) lastVoiceAt = System.currentTimeMillis()
+                if (doing.get() > 0) { if (System.currentTimeMillis() - lastMsgAt > 70_000) doing.set(0) else lastVoiceAt = System.currentTimeMillis() }   // คำสั่งไม่ตอบกลับเลยเกิน 70 วิ = เลิกรอ
                 if (wasSpeaking && !sp) { lastVoiceAt = System.currentTimeMillis(); if (!busyNow()) set("listening") }
                 if (!sp && !busyNow() && (state == "speaking" || state == "thinking" && lastVoiceAt < System.currentTimeMillis() - 1500 && heard.isEmpty())) set("listening")
                 wasSpeaking = sp
