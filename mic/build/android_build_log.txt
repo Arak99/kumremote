@@ -17,6 +17,7 @@ Daemon will be stopped at the end of the build
 > Task :app:processReleaseManifest
 > Task :app:preReleaseUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileRelease
+> Task :app:processReleaseManifestForPackage
 > Task :app:javaPreCompileReleaseUnitTest
 > Task :othermic:buildKotlinToolingMetadata
 > Task :othermic:checkKotlinGradlePluginConfigurationErrors
@@ -28,28 +29,37 @@ Daemon will be stopped at the end of the build
 > Task :othermic:generateReleaseResources
 > Task :othermic:mergeReleaseResources
 > Task :othermic:packageReleaseResources
-> Task :app:processReleaseManifestForPackage
-> Task :othermic:parseReleaseLocalResources
 > Task :othermic:createReleaseCompatibleScreenManifests
 > Task :othermic:extractDeepLinksRelease
+> Task :othermic:parseReleaseLocalResources
 > Task :othermic:processReleaseMainManifest
 > Task :othermic:processReleaseManifest
 > Task :othermic:processReleaseManifestForPackage
 > Task :othermic:preReleaseUnitTestBuild UP-TO-DATE
-> Task :othermic:javaPreCompileReleaseUnitTest
 > Task :othermic:javaPreCompileRelease
+> Task :othermic:javaPreCompileReleaseUnitTest
 > Task :app:mergeReleaseJniLibFolders
+> Task :othermic:processReleaseResources
+> Task :app:processReleaseResources
 > Task :app:mergeReleaseNativeLibs NO-SOURCE
 > Task :app:stripReleaseDebugSymbols NO-SOURCE
 > Task :app:extractReleaseNativeSymbolTables NO-SOURCE
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :othermic:processReleaseResources
-> Task :app:processReleaseResources
-> Task :app:checkReleaseDuplicateClasses
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
+> Task :app:checkReleaseDuplicateClasses
 > Task :app:mergeReleaseArtProfile
+> Task :othermic:compileReleaseKotlin
+> Task :app:compileReleaseKotlin
 > Task :app:mergeExtDexRelease
+> Task :othermic:compileReleaseJavaWithJavac NO-SOURCE
+> Task :othermic:bundleReleaseClassesToRuntimeJar
+> Task :othermic:bundleReleaseClassesToCompileJar
+> Task :othermic:processReleaseJavaRes
+> Task :othermic:compileReleaseUnitTestKotlin NO-SOURCE
+> Task :othermic:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :othermic:processReleaseUnitTestJavaRes NO-SOURCE
+> Task :othermic:testReleaseUnitTest NO-SOURCE
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
@@ -57,10 +67,10 @@ Daemon will be stopped at the end of the build
 > Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
 > Task :app:collectReleaseDependencies
-> Task :app:optimizeReleaseResources
 > Task :app:sdkReleaseDependencyData
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
+> Task :app:optimizeReleaseResources
 > Task :app:writeReleaseSigningConfigVersions
 > Task :othermic:mergeReleaseJniLibFolders
 > Task :othermic:mergeReleaseNativeLibs NO-SOURCE
@@ -68,33 +78,24 @@ Daemon will be stopped at the end of the build
 > Task :othermic:extractReleaseNativeSymbolTables NO-SOURCE
 > Task :othermic:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :othermic:checkReleaseDuplicateClasses
+> Task :othermic:dexBuilderRelease
 > Task :othermic:desugarReleaseFileDependencies
 > Task :othermic:mergeReleaseStartupProfile
 > Task :othermic:mergeReleaseArtProfile
 > Task :othermic:mergeExtDexRelease
+> Task :othermic:mergeReleaseGlobalSynthetics
 > Task :othermic:mergeReleaseShaders
 > Task :othermic:compileReleaseShaders NO-SOURCE
 > Task :othermic:generateReleaseAssets UP-TO-DATE
 > Task :othermic:mergeReleaseAssets
 > Task :othermic:compressReleaseAssets
 > Task :othermic:extractReleaseVersionControlInfo
-> Task :othermic:collectReleaseDependencies
+> Task :othermic:mergeReleaseJavaResource
 > Task :othermic:optimizeReleaseResources
+> Task :othermic:collectReleaseDependencies
 > Task :othermic:sdkReleaseDependencyData
 > Task :othermic:writeReleaseAppMetadata
 > Task :othermic:writeReleaseSigningConfigVersions
-> Task :othermic:compileReleaseKotlin
-> Task :othermic:compileReleaseJavaWithJavac NO-SOURCE
-> Task :othermic:bundleReleaseClassesToCompileJar
-> Task :othermic:bundleReleaseClassesToRuntimeJar
-> Task :othermic:processReleaseJavaRes
-> Task :othermic:compileReleaseUnitTestKotlin NO-SOURCE
-> Task :othermic:compileReleaseUnitTestJavaWithJavac NO-SOURCE
-> Task :othermic:processReleaseUnitTestJavaRes NO-SOURCE
-> Task :othermic:testReleaseUnitTest NO-SOURCE
-> Task :othermic:dexBuilderRelease
-> Task :othermic:mergeReleaseGlobalSynthetics
-> Task :othermic:mergeReleaseJavaResource
 > Task :othermic:mergeDexRelease
 > Task :othermic:compileReleaseArtProfile
 > Task :othermic:packageRelease
@@ -103,25 +104,26 @@ Daemon will be stopped at the end of the build
 
 > Task :app:compileReleaseKotlin
 w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MainActivity.kt:54:141 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MicService.kt:408:13 The value '0' assigned to 'var fails: Int defined in com.arak.sabaijaimic.MicService.connectLoop' is never used
+w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MicService.kt:419:13 The value '0' assigned to 'var fails: Int defined in com.arak.sabaijaimic.MicService.connectLoop' is never used
+w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/WakeShare.kt:83:18 Annotations on block-level expressions are being parsed differently depending on presence of a new line after them. Use new line if whole block-level expression must be annotated or wrap annotated expression in parentheses
 
 > Task :app:compileReleaseJavaWithJavac NO-SOURCE
-> Task :app:bundleReleaseClassesToRuntimeJar
-> Task :app:processReleaseJavaRes
 > Task :app:bundleReleaseClassesToCompileJar
-> Task :app:dexBuilderRelease
-> Task :app:mergeReleaseGlobalSynthetics
-> Task :app:mergeReleaseJavaResource
+> Task :app:processReleaseJavaRes
+> Task :app:bundleReleaseClassesToRuntimeJar
 > Task :app:compileReleaseUnitTestKotlin
+> Task :app:dexBuilderRelease
 > Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processReleaseUnitTestJavaRes
-> Task :app:mergeDexRelease
 > Task :app:testReleaseUnitTest
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeDexRelease
 > Task :app:compileReleaseArtProfile
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796901572641.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798389916237.json
 
-BUILD SUCCESSFUL in 42s
+BUILD SUCCESSFUL in 1m 8s
 90 actionable tasks: 90 executed
