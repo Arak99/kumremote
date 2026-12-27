@@ -38,6 +38,9 @@ class VoiceService : Service() {
         @Volatile var heard = ""; @Volatile var said = ""; @Volatile var lastEnd = ""
         /** v3.2 เสียงที่พูดมาแล้วแต่ผู้ช่วยต่อไม่ติด (หน้าจอเอาไปใช้กับทางสำรองต่อ) · รอบนี้เคยต่อติดไหม */
         @Volatile var carry: ShortArray? = null; @Volatile var reached = false
+        /** เพิ่งต่อไม่ติดเมื่อไหร่: หน้าจอสลับไปทางสำรองให้เฉพาะตอนเพิ่งเกิด (ใช้ครั้งเดียว) — กลับมาเปิดแอปทีหลัง ต้องไม่ทำคำสั่งเก่าเอง */
+        @Volatile private var fallbackAt = 0L
+        fun takeFallback(): Boolean { val ok = System.currentTimeMillis() - fallbackAt < 3000; fallbackAt = 0L; if (!ok) carry = null; return ok }
         /** v2.58 เหตุที่อาจไม่ได้ยินเสียงผู้ช่วย (โชว์ใต้คำตอบ) — ว่าง = ปกติ */
         @Volatile var note = ""
         /** v3.2 ฟังคำเรียกจากเสียงที่ PhoneMic แบ่งมาให้ (PhoneMic ยังส่งเสียงให้คอมตามปกติ) */
@@ -140,6 +143,7 @@ class VoiceService : Service() {
             if (now != wakeOn || yielding == now) { if (now && !wakeOn) segStart() else if (!now && wakeOn) segEnd(); wakeOn = now; yielding = !now; refreshNotif(); ui?.invoke() }
             return
         }
+        if (wakeOn && !viaPhoneMic && !Mic.running()) { segEnd(); wakeOn = false }   // ไมค์หลุดไปแล้ว → เปิดใหม่ (เดิมค้างว่า "รอคำเรียก" ทั้งที่ไม่ได้ฟัง)
         if (viaPhoneMic) { log("PhoneMic stopped, use our own mic"); stopWake() }
         if (wakeOn) {
             if (silenced() || others()) { log("yield mic to another app"); stopWake(); yielding = true; st.trialYield = st.trialYield + 1; refreshNotif(); ui?.invoke() }
@@ -208,7 +212,7 @@ class VoiceService : Service() {
     private fun talk(opening: String?, wake: Boolean, pre: ShortArray? = null) {
         if (talking()) { if (opening == null) live?.stop(); return }   // กดซ้ำระหว่างคุย = หยุด
         carry = null; reached = false
-        Live.blockedWhy()?.let { return fail(it) }   // v3.2 เพิ่งรู้ว่ากุญแจ/โควตาใช้ไม่ได้ → ไปทางสำรองทันที
+        Live.blockedWhy()?.let { carry = pre; return fail(it) }   // v3.2 เพิ่งรู้ว่ากุญแจ/โควตาใช้ไม่ได้ → ไปทางสำรองทันที
         // ผู้ช่วยใช้ช่องคอมร้าน (ถ้าเชื่อมแล้ว) ไม่งั้นช่องของแอปเอง (สร้างให้ครั้งแรก — ต้องมีเน็ต)
         val topic = st.aiTopic()
         if (topic.isEmpty()) {
@@ -236,13 +240,13 @@ class VoiceService : Service() {
         heard = ""; said = ""; turnDone = true; lastEnd = ""; note = ""; fromWake = wake; heardSomething = false
         var me2: Live? = null
         val l = Live(this, topic, object : Live.Cb {
-            override fun onState(s: String) { h.post { setState(s) } }
+            override fun onState(s: String) { val lv = me2; h.post { if (live === lv && lv?.ended == false) setState(s) } }
             override fun onHeard(text: String) { heard = text; if (turnDone) { turnDone = false; said = "" }; heardSomething = true; h.post { ui?.invoke(); refreshNotif() } }
             override fun onSaid(text: String) { said = text; if (turnDone) { turnDone = false; heard = "" }; h.post { ui?.invoke() } }
             override fun onTool(name: String, args: JSONObject, reply: (JSONObject) -> Unit) { Brain.run(this@VoiceService, name, args, reply) }
             override fun onNote(text: String) { note = text; h.post { ui?.invoke() } }
             override fun onTurn(heard: String, said: String) { Chat.add(this@VoiceService, true, heard); Chat.add(this@VoiceService, false, said); turnDone = true; h.post { ui?.invoke() } }
-            override fun onEnd(why: String) { val lv = me2; h.post { reached = lv?.everReady == true; carry = lv?.unsent(); if (live?.ended == true) live = null; lastEnd = endMsg ?: why; endMsg = null; afterTalk() } }
+            override fun onEnd(why: String) { val lv = me2; h.post { reached = lv?.everReady == true; if (!reached && why.startsWith("error:")) { carry = lv?.unsent(); fallbackAt = System.currentTimeMillis() }; if (live?.ended == true) live = null; lastEnd = endMsg ?: why; endMsg = null; afterTalk() } }
         })
         me2 = l
         l.opening = opening; l.preAudio = pre; l.car = carOn; l.skipOpeningIfSpoken = wake
@@ -250,11 +254,16 @@ class VoiceService : Service() {
         refreshNotif()
     }
     private var endMsg: String? = null
+    private var failText = ""; private var failAt = 0L
     /** noMic = เปิดไมค์ไม่ได้ (ทางสำรองก็ใช้ไมค์เหมือนกัน → ไม่ต้องสลับไป) */
-    private fun fail(msg: String, noMic: Boolean = false) { reached = noMic; lastEnd = "error:$msg"; afterTalk() }
+    private fun fail(msg: String, noMic: Boolean = false) { reached = noMic; if (!noMic) fallbackAt = System.currentTimeMillis(); lastEnd = "error:$msg"; afterTalk() }
     private fun afterTalk() {
         state = if (readyMode) "ready" else "off"   // คุยจบแล้ว (ก่อนกลับไปรอคำเรียก)
         Mic.stopIf("voice")   // คืนไมค์ทันที
+        // เรียกตอนไม่ได้เปิดหน้าจออยู่ แล้วคุยไม่ได้ → เสียงเตือน + บอกเหตุบนแจ้งเตือน (ไม่เงียบเฉยๆ)
+        if (ui == null && lastEnd.startsWith("error:")) { failText = lastEnd.removePrefix("error:"); failAt = System.currentTimeMillis(); carry = null; fallbackAt = 0L
+            try { val tg = ToneGenerator(AudioManager.STREAM_MUSIC, 70); tg.startTone(ToneGenerator.TONE_PROP_NACK, 300); h.postDelayed({ tg.release() }, 600) } catch (_: Exception) {}
+            h.postDelayed({ refreshNotif() }, 61_000) }
         share.released()   // PhoneMic กลับมาส่งเสียงให้คอมได้เลย
         Quiet.release(this)   // เพลงที่เราหยุดไว้ เล่นต่อเอง
         Diag.log(this, "talk end: ${lastEnd.ifEmpty { "-" }} · heard=\"${heard.take(60)}\" · note=${note.ifEmpty { "-" }} · micPeak=${"%.3f".format(Mic.peak)}")
@@ -351,6 +360,7 @@ class VoiceService : Service() {
             }
         }
         val text = when {
+            !talkingNow && System.currentTimeMillis() - failAt < 60_000 -> L.t("เมื่อกี้คุยไม่ได้: ", "Couldn't talk just now: ") + failText
             talkingNow -> (heard.ifEmpty { said }).ifEmpty { L.t("แตะ \"หยุดคุย\" เพื่อจบ", "Tap \"Stop\" to end") }
             yielding -> L.t("จะกลับมาฟังเองเมื่อแอปนั้นเลิกใช้ไมค์", "Will listen again when that app is done")
             st.wake && !wakeOn && wakeErr != null -> wakeErr

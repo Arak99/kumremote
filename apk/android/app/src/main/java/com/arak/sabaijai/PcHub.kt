@@ -245,7 +245,7 @@ object PcHub {
         }
         if (bt.startsWith("🎵")) volRe.find(bt)?.let { m ->
             val n = m.groupValues[1].toInt().coerceIn(0, 100)
-            if (t >= pcVolAt && !(volWait && volWant >= 0 && kotlin.math.abs(n - volWant) > 1)) { pcVol = n; pcVolAt = t; volWait = false; volFailAt = 0 }
+            if (t >= pcVolAt && !(volWait && volWant >= 0 && kotlin.math.abs(n - volWant) > 1)) { pcVol = n; volOk = n; pcVolAt = t; volWait = false; volFailAt = 0 }
             if (live && !(musWait && musWhat in listOf("up", "down"))) { changed(); return }
         }
         if (bt.startsWith("🎵") && live) {
@@ -268,13 +268,13 @@ object PcHub {
     }
     private var shotGot = ""
     /** v3.2 ความดังของคอมร้าน 0–100 (-1 = ยังไม่รู้) · รอคอมตอบอยู่ · คอมไม่ตอบเรื่องเสียงล่าสุดเมื่อไหร่ */
-    @Volatile var pcVol = -1; @Volatile var pcVolAt = 0L; var volWait = false; var volFailAt = 0L; private var volWant = -1; private var volSeq = 0
+    @Volatile var pcVol = -1; @Volatile var pcVolAt = 0L; var volWait = false; var volFailAt = 0L; private var volWant = -1; private var volSeq = 0; private var volOk = -1
     private val volRe = Regex("เสียงคอม[^\\d]*(\\d{1,3})\\s*%")
     /** n < 0 = ถามอย่างเดียว · 0–100 = ตั้งเสียงเท่านี้ */
     fun pcVolume(n: Int) {
         if (linkedTopic.isEmpty()) return
         val my = ++volSeq; volWait = true; volWant = n; if (n >= 0) pcVol = n; changed()
-        fun fail() { if (my == volSeq && volWait) { volWait = false; volFailAt = System.currentTimeMillis(); if (n >= 0) pcVol = -1; changed() } }
+        fun fail() { if (my == volSeq && volWait) { volWait = false; volFailAt = System.currentTimeMillis(); if (n >= 0) { pcVol = volOk; pcVolAt = 0L }; changed() } }
         h.postDelayed({ fail() }, 12000)
         Thread { if (!pub(if (n < 0) "music vol" else "music vol ${n.coerceIn(0, 100)}")) h.post { fail() } }.start()
     }

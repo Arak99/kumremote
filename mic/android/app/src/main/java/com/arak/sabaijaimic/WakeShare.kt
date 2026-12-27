@@ -57,8 +57,10 @@ class WakeShare : Service() {
     private var client: Messenger? = null
     private var writer: Thread? = null; @Volatile private var gen = 0
     private val h = object : Handler(Looper.getMainLooper()) {
-        override fun handleMessage(m: Message) {
-            if (!trusted(m.sendingUid)) { android.util.Log.w("SBJMIC_SHARE", "refused uid ${m.sendingUid}"); (m.data?.getParcelable<ParcelFileDescriptor>("fd"))?.close(); return }
+        // ข้อมูลจากแอปอื่นอาจผิดรูปแบบ → ห้ามทำให้ PhoneMic ปิดตัว
+        override fun handleMessage(m: Message) { try { take(m) } catch (e: Throwable) { android.util.Log.w("SBJMIC_SHARE", "bad message: $e") } }
+        private fun take(m: Message) {
+            if (!trusted(m.sendingUid)) { android.util.Log.w("SBJMIC_SHARE", "refused uid ${m.sendingUid}"); return }
             when (m.what) {
                 START -> { @Suppress("DEPRECATION") val fd = m.data?.getParcelable<ParcelFileDescriptor>("fd") ?: return; client = m.replyTo; begin(fd); tell() }
                 STOP -> end()

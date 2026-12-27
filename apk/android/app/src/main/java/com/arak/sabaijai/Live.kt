@@ -91,7 +91,9 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     @Volatile var everReady = false; private set
     /** คำขานรับ (opening) ไม่ต้องพูด ถ้าผู้ใช้พูดคำสั่งต่อมาแล้วระหว่างรอ */
     var skipOpeningIfSpoken = false
-    @Volatile private var connectAt = 0L
+    @Volatile private var connectAt = 0L; private val startAt = System.currentTimeMillis()
+    /** ข้อความที่พิมพ์มาระหว่างรอต่อผู้ช่วย → ส่งครบเสมอ */
+    private val typedQ = java.util.concurrent.ConcurrentLinkedQueue<String>()
     /** Google ไม่รับคำขอจากบางเมืองของตัวกลาง (เจอจริง ~1 ใน 3) → ลองใหม่ทางอื่นทันที */
     private var via = lastVia; private var moves = 0
     private fun micIn(f: ShortArray) { synchronized(early) { if (ended) return; if (!ready) { if (early.size >= EARLY_MAX) early.removeFirst(); early.addLast(f) } else onMic(f) } }
@@ -123,7 +125,8 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         watchdog()
     }
 
-    private fun set(s: String) { if (s != state) { state = s; cb.onState(s) } }
+    /** จบแล้วห้ามเปลี่ยนสถานะอีก (เดิมหลุดมาทีหลัง = ค้าง "ฟังอยู่" ทั้งที่วางสายแล้ว) */
+    @Synchronized private fun set(s: String) { if (!ended && s != state) { state = s; cb.onState(s) } }
 
     private fun startTrack() {
         val min = AudioTrack.getMinBufferSize(OUT_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -219,6 +222,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
                 val o = opening?.takeIf { !(skipOpeningIfSpoken && spoke) }; opening = null
                 if (o != null) { modelBusy = true; set("thinking"); sendText(o) } else set("listening")
                 preAudio?.let { pa -> preAudio = null; var i = 0; while (i < pa.size) { val n = minOf(Mic.FRAME, pa.size - i); onMic(pa.copyOfRange(i, i + n).let { if (n < Mic.FRAME) it + ShortArray(Mic.FRAME - n) else it }); i += n }; set("thinking") }
+                while (true) { val s = typedQ.poll() ?: break; modelBusy = true; set("thinking"); sendText(s) }
                 for (f in held) onMic(f)   // ส่งเสียงที่เก็บไว้ให้ครบ แล้วค่อยต่อด้วยเสียงสด (เรียงลำดับเดิม)
             }
             return
@@ -271,7 +275,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     /** v3.0 ข้อความที่ผู้ใช้พิมพ์ (ใช้สายเดิม) — ยังต่อไม่ติด = ส่งทันทีที่ต่อติด */
     fun typed(s: String) {
         Brain.userTurns++; lastVoiceAt = System.currentTimeMillis()
-        if (!ready) { opening = listOfNotNull(opening, s).joinToString("\n"); return }
+        if (synchronized(early) { if (!ready) typedQ.add(s); !ready }) return
         if (!textOnly) flushOut()
         modelBusy = true; set("thinking"); sendText(s)
     }
@@ -295,11 +299,13 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             var wasSpeaking = false
             while (!ended) {
                 Thread.sleep(300)
-                if (!ready) {   // v3.2 ต่อไม่ติดใน 8 วิ → รุ่นถัดไป / ทางสำรอง (เดิมหมุนค้าง)
-                    if (System.currentTimeMillis() - connectAt > 8000) {
+                if (ended) break
+                if (!ready) {   // v3.2 ต่อไม่ติดใน 9 วิ (นับรวมทุกครั้งที่ลอง) → ทางสำรอง (เดิมหมุนค้าง)
+                    if (System.currentTimeMillis() - (if (everReady) connectAt else startAt) > 9000) {
                         log("connect timeout"); val old = ws
-                        if (models.size > 1 && !everReady) { models.removeAt(0); connect() } else end("error:" + L.t("ต่อผู้ช่วยไม่ได้ — เช็กเน็ต", "Can't reach the assistant — check the internet"))
+                        end("error:" + L.t("ต่อผู้ช่วยไม่ได้ — เช็กเน็ต", "Can't reach the assistant — check the internet"))
                         try { old?.cancel() } catch (_: Exception) {}
+                        break
                     }
                     continue
                 }

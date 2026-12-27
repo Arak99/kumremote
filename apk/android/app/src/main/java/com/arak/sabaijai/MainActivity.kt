@@ -883,6 +883,8 @@ class MainActivity : Activity() {
         h.removeCallbacks(nowLoop); h.post(nowLoop)
         if (PlayerService.player != null) Music.with(this) { }   // v2.59 ต่อตัวคุมเพลงใหม่ทุกครั้งที่เปิดแอป (เพลงยังเล่นอยู่)
         pc.start()
+        if (!VoiceService.talking() && lastVState in listOf("connecting", "listening", "thinking", "speaking")) { liveTried = false; idleText() }   // คุยจบไปแล้วตอนอยู่แอปอื่น
+        lastVState = VoiceService.state; VoiceService.takeFallback(); VoiceService.carry = null
         VoiceService.ui = { voiceChanged() }; voiceChanged()
         Chat.ui = { fillChat() }; fillChat()
         autoWake()
@@ -919,12 +921,13 @@ class MainActivity : Activity() {
         if (!::statusT.isInitialized) { paintNav(); return }
         val v = VoiceService.state
         val was = lastVState; lastVState = v
+        val fb = v !in listOf("connecting", "listening", "thinking", "speaking") && VoiceService.takeFallback()
         when (v) {
             "connecting" -> show(t("กำลังเรียกผู้ช่วย", "Calling the assistant"), t("แตะลูกไมค์เพื่อยกเลิก", "Tap the mic to cancel"))
             "listening" -> { if (tapAt > 0) { tapToListenMs = System.currentTimeMillis() - tapAt; tapAt = 0; Diag.log(this, "tap→listening $tapToListenMs ms"); micBtn.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) }; show(t("กำลังฟังอยู่ พูดได้เลย", "Listening, go ahead"), t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop")) }
             "thinking" -> show(t("กำลังคิดคำตอบ", "Thinking"), t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop"))
             "speaking" -> show(t("กำลังพูดตอบ", "Speaking"), VoiceService.note.ifEmpty { t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop") }, VoiceService.note.isNotEmpty())
-            else -> if (liveTried || was in listOf("connecting", "listening", "thinking", "speaking")) {
+            else -> if (fb || liveTried || was in listOf("connecting", "listening", "thinking", "speaking")) {
                 liveTried = false
                 val e = VoiceService.lastEnd
                 if (e.startsWith("error:")) {
@@ -932,7 +935,7 @@ class MainActivity : Activity() {
                     show(t("คุยสดไม่ได้ตอนนี้", "Live chat unavailable"), e.removePrefix("error:"), true)
                     // ใช้แบบสั่งสั้นๆ ให้เลย — แต่บอกเหตุผลค้างไว้ ว่าทำไมคำตอบจะเป็นตัวหนังสือ + เสียงอ่านของมือถือ
                     // v3.2 สลับทันที และใช้เสียงที่พูดมาแล้วต่อเลย (ไม่ต้องพูดใหม่)
-                    if (!VoiceService.reached && visible) { fallbackWhy = e.removePrefix("error:"); val said = VoiceService.carry; VoiceService.carry = null; h.post { if (!VoiceService.talking() && !wantListen) startListening(said) } }
+                    if (fb && !VoiceService.reached && visible) { fallbackWhy = e.removePrefix("error:"); val said = VoiceService.carry; VoiceService.carry = null; h.post { if (!VoiceService.talking() && !wantListen) startListening(said) } }
                 } else if (VoiceService.note.isNotEmpty()) show(t("ไม่ได้ยินเสียงผู้ช่วย?", "Couldn't hear the assistant?"), VoiceService.note, true)
                 else if (e == "idle") show(t("ปิดไมค์ให้แล้ว", "Mic closed"), t("เพราะเงียบไปสักพัก แตะลูกไมค์คุยต่อจากเดิมได้เลย", "It was quiet for a while. Tap the mic to pick up where you left off"))
                 else { idleText(); paint() }
@@ -1134,7 +1137,7 @@ class MainActivity : Activity() {
         // เพลงเพิ่งหยุด → รอเสียงเงียบสนิท 0.35 วิ ก่อนเปิดไมค์ (ไม่ให้หางเพลงไปเป็นเสียงพื้นหลัง)
         val begin = Runnable {
             if (lsn !== l) return@Runnable
-            if (!l.start(seed)) { lsn = null; wantListen = false; listening = false; pauseOthers(false); show(t("เปิดไมค์ไม่ได้", "Couldn't open the mic"), t("แอปอื่นอาจใช้ไมค์อยู่ (เช่น PhoneMic หรือโทรศัพท์) — ปิดแอปนั้นแล้วลองใหม่", "Another app may be using the mic — close it and try again"), true); Diag.log(this, "mic open failed") }
+            if (!l.start(seed)) { lsn = null; wantListen = false; listening = false; pauseOthers(false); VoiceService.me?.micFree(); show(t("เปิดไมค์ไม่ได้", "Couldn't open the mic"), t("แอปอื่นอาจใช้ไมค์อยู่ (เช่น PhoneMic หรือโทรศัพท์) — ปิดแอปนั้นแล้วลองใหม่", "Another app may be using the mic — close it and try again"), true); Diag.log(this, "mic open failed") }
         }
         if (fallbackWhy.isNotEmpty()) show(t("ฟังอยู่ (แบบสั่งสั้นๆ) — พูดได้เลย", "Listening (quick command) — go ahead"), t("คุยสดใช้ไม่ได้ตอนนี้: $fallbackWhy — คำตอบจะขึ้นเป็นตัวหนังสือและอ่านด้วยเสียงของมือถือ", "Live chat is unavailable: $fallbackWhy — answers show as text and are read by the phone's voice"))
         else show(t("กำลังฟัง — พูดได้เลย", "Listening — go ahead"), t("รอได้ 10 วินาที · พูดจบแล้วเงียบ 2 วินาที = จบเอง · แตะไมค์ = ส่งเลย", "Waits 10 s · ends after 2 s of silence · tap the mic to send now"))

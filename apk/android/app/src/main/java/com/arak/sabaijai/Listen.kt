@@ -39,7 +39,7 @@ class Listen(private val ctx: Context, private val cb: Cb) {
     private val h = Handler(Looper.getMainLooper())
     private val buf = ByteArrayOutputStream()
     private val pre = ArrayDeque<ByteArray>()        // เสียงก่อนเริ่มพูด 0.9 วิ (ไม่ให้คำแรกขาด)
-    @Volatile private var done = false
+    @Volatile private var done = false; private var seeding = false
     private var t0 = 0L; private var frames = 0
     private var floor = 0.0; private var calib = mutableListOf<Double>()
     private var speech = false; private var loud = 0; private var silentMs = 0L; private var speechAt = 0L
@@ -51,7 +51,12 @@ class Listen(private val ctx: Context, private val cb: Cb) {
     fun start(seed: ShortArray? = null): Boolean {
         t0 = System.currentTimeMillis()
         if (!Mic.start(ctx, talk = true, who = "listen")) return false   // v2.50: ต้นเสียงแบบโทรศัพท์ (ปรับความดัง+ลดเสียงรบกวนเอง — บน Samsung เสียงพูดเบามากถ้าไม่ใช้)
-        if (seed != null) { var i = 0; while (i + Mic.FRAME <= seed.size && !done) { onFrame(seed.copyOfRange(i, i + Mic.FRAME)); i += Mic.FRAME } }
+        if (seed != null) {
+            seeding = true; var i = 0
+            while (i + Mic.FRAME <= seed.size && !done) { onFrame(seed.copyOfRange(i, i + Mic.FRAME)); i += Mic.FRAME }
+            seeding = false
+            if (speech && silentMs >= END_SILENCE_MS) { h.post { end("silence") } }   // พูดจบไปแล้วจริงๆ → ส่งเลย · ยังพูดอยู่ = ฟังต่อ
+        }
         if (!done) Mic.sink = { f -> onFrame(f) }
         return true
     }
@@ -90,6 +95,7 @@ class Listen(private val ctx: Context, private val cb: Cb) {
             if (r < keepTh) silentMs += FRAME_MS else silentMs = 0
             // ช่วงเงียบกลางประโยคเก็บไว้แค่ ~0.3 วิ (ผู้ช่วยจะได้ฟังเป็นประโยคเดียว ไม่ตัดคำหลังช่วงเงียบทิ้ง + ส่งเร็วขึ้น)
             if (silentMs <= 320) buf.write(bytes)
+            if (seeding) return
             if (silentMs >= END_SILENCE_MS) { h.post { end("silence") }; return }
             if (el - speechAt > MAX_MS) { h.post { end("max") }; return }
         }

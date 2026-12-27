@@ -275,6 +275,7 @@ class VolBar(ctx: Context) : View(ctx) {
         when (e.actionMasked) {
             android.view.MotionEvent.ACTION_DOWN -> { x0 = e.x; y0 = e.y; v0 = maxOf(v, 0) }
             android.view.MotionEvent.ACTION_MOVE -> {
+                if (v < 0) return true   // ยังไม่รู้ระดับจริง → ลากไม่ได้ (ไม่งั้นลากเพิ่มนิดเดียวกลายเป็นเบาวูบ) แตะ = ถามคอม
                 if (!dragging && kotlin.math.abs(e.x - x0) > slop && kotlin.math.abs(e.x - x0) > kotlin.math.abs(e.y - y0)) { dragging = true; x0 = e.x; parent?.requestDisallowInterceptTouchEvent(true) }
                 if (dragging) put(v0 + Math.round((e.x - x0) * 100f / width), false)
             }

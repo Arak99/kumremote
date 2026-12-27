@@ -26,7 +26,7 @@ class E2ETest {
             override fun evaluate() {
                 val gem = Regex("^(b_|e3_|e4_|e4b_|e4e_|g_|h1_|h1b_|h2_|h3_|h6_|h7_)").containsMatchIn(d.methodName ?: "")
                 // v2.54: ทุกข้อใช้ตัวสำรองฟรีของตัวกลาง (ไม่กินโควตา Gemini ที่พี่ใช้จริง) ยกเว้นข้อ b_ ที่ตั้งใจลอง Gemini ตรงๆ
-                Net.preferBackup = !(d.methodName ?: "").startsWith("b_")
+                Net.preferBackup = !Regex("^(b_|e4_)").containsMatchIn(d.methodName ?: "")
                 MainActivity.noAutoWake = true; Live.dbg = true
                 var tries = 0
                 while (true) {
