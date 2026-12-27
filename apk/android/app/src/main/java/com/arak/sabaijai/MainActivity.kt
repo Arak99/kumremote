@@ -704,7 +704,7 @@ class MainActivity : Activity() {
     private fun refreshVer() {
         if (!::verT.isInitialized) return
         val nv = newVer
-        val s = when { dlPct in 0..99 -> t("กำลังโหลด v$nv · $dlPct%", "Downloading v$nv · $dlPct%"); nv != null -> t("อัปเดตเป็น v$nv", "Update to v$nv"); else -> "v${Proto.VERSION}" }
+        val s = when { dlPct in 0..100 -> t("กำลังโหลด v$nv · $dlPct%", "Downloading v$nv · $dlPct%"); readyFile() != null -> t("ติดตั้ง v$nv", "Install v$nv"); nv != null -> t("อัปเดตเป็น v$nv", "Update to v$nv"); else -> "v${Proto.VERSION}" }
         put(verT, s)
         val on = nv != null
         verT.setTextColor(if (on) Ui.accentInk else Ui.sub)
@@ -712,7 +712,7 @@ class MainActivity : Activity() {
         verT.background = if (on) rounded(Ui.accent, 99) else null   // ไม่มีรุ่นใหม่ = ตัวหนังสือเฉยๆ (ไม่ทำหน้าเหมือนปุ่ม)
         verT.isClickable = on
         verT.contentDescription = if (on) t("อัปเดตแอปเป็นเวอร์ชัน $nv", "Update the app to version $nv") else t("เวอร์ชัน ${Proto.VERSION}", "Version ${Proto.VERSION}")
-        if (::updRowT.isInitialized) put(updRowT, if (on) t("มีเวอร์ชันใหม่ v$nv — แตะเพื่ออัปเดต", "New version v$nv — tap to update") else t("เช็กอัปเดต", "Check for updates"))
+        if (::updRowT.isInitialized) put(updRowT, if (dlPct in 0..100) t("กำลังโหลด v$nv แล้ว $dlPct%", "Downloading v$nv, $dlPct%") else if (readyFile() != null) t("โหลดเสร็จแล้ว แตะเพื่อติดตั้ง v$nv", "Downloaded, tap to install v$nv") else if (on) t("มีรุ่นใหม่ v$nv แตะเพื่ออัปเดต", "New version v$nv, tap to update") else t("เช็กอัปเดต", "Check for updates"))
     }
     private fun inApp() = store.nowWhere == "phone" && store.nowApp == APP
     private fun fmt(ms: Long): String { val t = ms / 1000; return "%d:%02d".format(t / 60, t % 60) }
@@ -797,7 +797,8 @@ class MainActivity : Activity() {
         autoWake()
         checkUpdate()
         if (store.claudeOn && ClaudeUsage.loggedIn() && System.currentTimeMillis() - store.claudeTry > 4 * 60_000L) bg { ClaudeUsage.update(this); ClaudeUsage.schedule(this); h.post { paintClaude() } }
-        if (waitInstallPerm) { waitInstallPerm = false; apkReady?.let { install(it) } }
+        if (waitInstallPerm) { waitInstallPerm = false; if (packageManager.canRequestPackageInstalls()) readyFile()?.let { install(it) } }
+        if (readyFile() != null) showUpd()   // โหลดเสร็จแล้วยังไม่ได้ติดตั้ง → บอกขั้นต่อไปเสมอ
     }
     override fun onPause() { super.onPause(); visible = false; VoiceService.ui = null; Chat.ui = null; if (wantListen) stopListening(); pc.stop() }
     override fun onDestroy() { super.onDestroy(); typedLive?.stop(); tts?.shutdown(); tts = null; if (current === this) current = null }
@@ -1400,25 +1401,59 @@ class MainActivity : Activity() {
             }
         }
     }
+    // v3.1 กดแล้วต้องเห็นทันที: หน้าต่างบอก % และขั้นต่อไป (เดิมบอก % แค่ป้ายมุมบน เลื่อนลงมาแล้วมองไม่เห็น เหมือนกดแล้วเงียบ)
+    private var updDlg: AlertDialog? = null; private var updMsg: TextView? = null; private var updBar: Meter? = null; private var updErr = ""
+    private fun updText(): String = when {
+        updErr.isNotEmpty() -> updErr
+        dlPct in 0..100 -> t("กำลังโหลด v$newVer แล้ว $dlPct%\nซ่อนหน้าต่างนี้แล้วใช้แอปต่อได้ โหลดเสร็จจะเปิดหน้าติดตั้งให้", "Downloading v$newVer, $dlPct%\nYou can hide this and keep using the app. The installer opens when it's done")
+        readyFile() != null -> t("โหลด v$newVer เสร็จแล้ว\nกด “ติดตั้ง” แล้วกดยืนยันที่ Android ถามอีกครั้ง", "v$newVer is downloaded\nTap “Install”, then confirm when Android asks")
+        else -> t("กำลังเริ่มโหลด", "Starting the download")
+    }
+    private fun readyFile(): File? = apkReady?.takeIf { it.exists() && it.name == "Sabaijai_v$newVer.apk" }
+    private fun paintUpd() {
+        refreshVer()
+        val d = updDlg ?: return; if (!d.isShowing) return
+        updMsg?.let { put(it, updText()); it.setTextColor(if (updErr.isNotEmpty()) Ui.danger else Ui.ink) }
+        updBar?.let { it.v = if (readyFile() != null) 100 else dlPct.coerceIn(0, 100) }
+        d.getButton(AlertDialog.BUTTON_POSITIVE)?.let { b -> val on = readyFile() != null || updErr.isNotEmpty(); b.isEnabled = on; b.alpha = if (on) 1f else 0.4f; b.text = if (updErr.isNotEmpty()) t("ลองใหม่", "Retry") else t("ติดตั้ง", "Install") }
+    }
+    private fun showUpd() {
+        if (updDlg?.isShowing == true) { paintUpd(); return }
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(10), dp(22), dp(8)) }
+        updMsg = tv(updText(), 15f, Ui.ink).apply { minLines = 3 }; box.addView(updMsg)
+        updBar = Meter(this).apply { color = Ui.act }; box.addView(updBar, LinearLayout.LayoutParams(-1, dp(8)).apply { topMargin = dp(10) })
+        val d = dialog().setTitle(t("อัปเดตสบายใจ", "Update Sabaijai")).setView(box).setPositiveButton(t("ติดตั้ง", "Install"), null)
+            .setNegativeButton(t("ซ่อน", "Hide"), null).setNeutralButton(t("โหลดผ่านเบราว์เซอร์", "Use browser")) { _, _ -> open(Proto.PAGE) }.create()
+        updDlg = d; d.show()
+        d.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { val f = readyFile(); if (f != null) install(f) else if (updErr.isNotEmpty()) { updErr = ""; update() } }
+        paintUpd()
+    }
+    internal fun updForTest(v: String) { newVer = v; update() }
+    internal fun updTextForTest() = if (updDlg?.isShowing == true) (updMsg?.text ?: "").toString() else ""
     private fun update() {
         val v = newVer ?: return
-        if (dlPct in 0..99) return
-        apkReady?.let { if (it.exists()) { install(it); return } }
-        dlPct = 0; refreshVer()
-        bg {
+        updErr = ""
+        if (dlPct in 0..100) { showUpd(); return }   // กำลังโหลดอยู่ กดซ้ำ = เปิดดู % (ไม่เงียบ)
+        readyFile()?.let { showUpd(); install(it); return }
+        dlPct = 0; showUpd()
+        Diag.log(this, "update: start v$v")
+        Thread {
             // v2.62 เช็กเลขรุ่นล่าสุดใหม่ทุกครั้งก่อนโหลด (เดิมใช้เลขที่จำไว้ → ไฟล์รุ่นเก่าถูกแทนแล้ว โหลดไม่ได้)
             val lv = try { Net.latest() } catch (_: Exception) { null }
             val use = if (lv != null && Proto.newer(lv, Proto.VERSION)) lv else v
             if (use != v) h.post { newVer = use }
-            val f = File(File(cacheDir, "update"), "Sabaijai_v$use.apk")
-            val ok = try { Net.download("${Proto.PAGE}Sabaijai_v$use.apk", f) { p -> h.post { dlPct = p; refreshVer() } }; true } catch (e: Exception) { false }
+            val dir = File(cacheDir, "update"); val f = File(dir, "Sabaijai_v$use.apk")
+            var err = ""
+            try { dir.listFiles()?.forEach { it.delete() }   // ไฟล์อัปเดตรุ่นเก่าที่โหลดค้างไว้ (ที่พักชั่วคราวของแอปเอง)
+                Net.download("${Proto.PAGE}Sabaijai_v$use.apk", f) { p -> h.post { if (dlPct in 0..100) { dlPct = p; paintUpd() } } } } catch (e: Exception) { err = e.message ?: e.javaClass.simpleName }
             h.post {
-                dlPct = -1; refreshVer()
-                if (!ok) { open(Proto.PAGE + "Sabaijai_v$use.apk") }   // โหลดในแอปไม่ได้ → ให้เบราว์เซอร์โหลดแทน
-                if (!ok) { Toast.makeText(this, t("โหลดในแอปไม่ได้ — เปิดเบราว์เซอร์ให้โหลดแทน แล้วแตะไฟล์ที่โหลดเพื่อติดตั้ง", "Couldn't download in the app — opening the browser to download it; tap the file to install"), Toast.LENGTH_LONG).show(); return@post }
-                apkReady = f; install(f)
+                dlPct = -1
+                Diag.log(this, "update: download v$use ${if (err.isEmpty()) "ok ${f.length()}" else "FAIL $err"} · visible=$visible")
+                if (err.isNotEmpty()) { updErr = t("โหลดไม่สำเร็จ เช็กเน็ตแล้วกด “ลองใหม่” หรือกด “โหลดผ่านเบราว์เซอร์”", "Download failed. Check the internet and tap “Retry”, or use the browser"); if (visible) showUpd(); refreshVer(); return@post }
+                apkReady = f
+                if (visible) { showUpd(); install(f) } else refreshVer()   // ออกจากแอปไปแล้ว Android ไม่ให้เปิดหน้าติดตั้งเอง → กลับมาแล้วเปิดให้
             }
-        }
+        }.start()
     }
     private fun install(f: File) {
         if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
@@ -1427,9 +1462,10 @@ class MainActivity : Activity() {
             try { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) } catch (_: Exception) {}
             return
         }
+        Diag.log(this, "update: open installer ${f.name}")
         val uri = androidx.core.content.FileProvider.getUriForFile(this, "com.arak.sabaijai.files", f)
         try { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        catch (e: Exception) { open(Proto.PAGE) }
+        catch (e: Exception) { Diag.log(this, "update: installer failed $e"); open(Proto.PAGE) }
     }
 }
 

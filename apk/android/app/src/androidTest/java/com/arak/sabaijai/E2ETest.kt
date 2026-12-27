@@ -776,4 +776,24 @@ class E2ETest {
         assertTrue("ข่าวต้องได้หัวข้อจริง: $n", n.optBoolean("ok") && n.getJSONArray("headlines").length() >= 3)
         assertTrue("วิกิต้องได้คำตอบ: $w", w.optBoolean("ok"))
     }
+
+    /** v3.1 ปุ่มอัปเดต: เลื่อนลงล่างสุดของตั้งค่าแล้วกด → ต้องเห็นหน้าต่างทันที · โหลดไฟล์จริงจนครบ · หน้าติดตั้งของ Android ขึ้นจริง */
+    @Test fun q1_updateButtonReallyWorks() {
+        val v = Net.latest(); assertNotNull("หน้าโหลดต้องบอกเลขรุ่นได้", v)
+        sh("appops set com.arak.sabaijai REQUEST_INSTALL_PACKAGES allow")
+        val a = front(); main { a.setLangForTest("th"); a.setThemeForTest("dark"); a.setTabForTest("set") }; Thread.sleep(700); sh("input swipe 540 1700 540 700 400"); Thread.sleep(600)
+        main { a.updForTest(v!!) }; Thread.sleep(400)
+        val t0 = onMain { a.updTextForTest() }; log("update dialog at once: $t0"); assertTrue("กดแล้วต้องเห็นทันที", t0.isNotEmpty()); shot("up_01_downloading")
+        main { a.updForTest(v!!) }; assertTrue("กดซ้ำต้องไม่เงียบ", onMain { a.updTextForTest() }.contains("โหลด"))
+        fun top() = sh("dumpsys activity activities").lines().firstOrNull { it.contains("topResumedActivity") || it.contains("mResumedActivity") } ?: ""
+        assertTrue("หน้าติดตั้งของ Android ต้องขึ้น: ${top()}", waitFor(240, "installer") { top().contains("packageinstaller", true) }); Thread.sleep(1500); shot("up_02_installer")
+        sh("input keyevent KEYCODE_BACK"); Thread.sleep(1500)
+        val back = onMain { a.updTextForTest() }; log("after cancel: $back"); shot("up_03_after_cancel"); assertTrue("ยกเลิกแล้วต้องบอกว่าติดตั้งต่อได้: $back", back.contains("ติดตั้ง"))
+        sh("input keyevent KEYCODE_BACK"); Thread.sleep(500)
+        // โหลดไม่ได้ → บอกเป็นภาษาคน ไม่เงียบ
+        java.io.File(ctx.cacheDir, "update").listFiles()?.forEach { it.delete() }
+        main { a.updForTest("0.0") }; val bad = Net.latest()?.let { !Proto.newer(it, Proto.VERSION) } ?: true
+        if (bad) { assertTrue("โหลดพลาดต้องบอก", waitFor(40, "fail text") { onMain { a.updTextForTest() }.contains("ไม่สำเร็จ") }); shot("up_04_failed") }
+        sh("input keyevent KEYCODE_BACK"); main { a.verForTest(null); a.setTabForTest("home") }
+    }
 }
