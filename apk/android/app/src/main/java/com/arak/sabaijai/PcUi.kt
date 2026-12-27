@@ -564,7 +564,7 @@ class PcUi(private val a: MainActivity) {
                     why -> asleepWhy() ?: ""
                     waiting -> if (hub.sdWant == 0) t("กำลังยกเลิก รอคอมยืนยัน", "Turning off, waiting for the PC") else t("กำลังตั้ง ${hub.sdWant} นาที รอคอมยืนยัน", "Setting ${hub.sdWant} min, waiting for the PC")
                     cur == 0 -> t("ไม่ได้ตั้งไว้ คอมไม่หลับเอง", "Off, the PC stays on")
-                    else -> t("กำลังตั้งไว้ งานเสร็จแล้วว่าง $cur นาที", "On, $cur min after work is done") })
+                    else -> t("งานเสร็จ $cur นาทีแล้วหลับ", "Sleeps $cur min after work") })
                 it.setTextColor(if (waiting) Ui.accent else if (!why && cur > 0) Ui.act else Ui.sub)
             }
         }

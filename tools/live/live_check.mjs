@@ -83,7 +83,9 @@ if (good) {
   const a1 = await sayFull('สบายใจ เปิดเพลงคิดถึง ของบอดี้สแลมหน่อย', 2.2);
   const p1 = down(a1); fs.writeFileSync(OUT + '/say_play_16k.pcm', p1); log('tts1', a1.length, '→16k', p1.length);
   const a2 = await sayFull('ขอเพลง', 0.4); const a3 = await sayFull('แนวชิลๆ ฟังสบายๆ ตอนขับรถ', 1.6);
-  const p2 = Buffer.concat([down(a2), Buffer.alloc(32000 * 0.9), down(a3)]); fs.writeFileSync(OUT + '/say_pause_16k.pcm', p2); log('tts2 with 0.9s pause', p2.length);
+  // ตัดความเงียบหัวท้ายก่อนต่อกัน → ช่วงเว้นกลางประโยคเป็น 0.9 วิจริง (เดิมบางครั้งรวมเกิน 1.8 วิ แอปเลยถือว่าพูดจบ ชุดทดสอบตกทั้งที่แอปถูก)
+  const trim = (b) => { const n = b.length >> 1, f = 480; let s = 0, e = n; const loud = (i) => { let m = 0; for (let k = i; k < Math.min(n, i + f); k++) m = Math.max(m, Math.abs(b.readInt16LE(k * 2))); return m > 500; }; while (s < n && !loud(s)) s += f; while (e > s && !loud(Math.max(0, e - f))) e -= f; return Buffer.from(b.subarray(Math.max(0, s - f) * 2, Math.min(n, e + f) * 2)); };
+  const p2 = Buffer.concat([trim(down(a2)), Buffer.alloc(32000 * 0.9), trim(down(a3))]); fs.writeFileSync(OUT + '/say_pause_16k.pcm', p2); log('tts2 with 0.9s pause', p2.length);
   if (process.env.ONLY_TTS) { log('ONLY_TTS done'); process.exit(0); }
   // 2b) v2.49: ส่งเสียงที่อัดเอง (WAV) ให้ผู้ช่วย /ai → ต้องได้ยินครบ (รวมคำก่อนช่วงเงียบ)
   const wav = (pcm) => { const h = Buffer.alloc(44); h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVE', 8); h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(16000, 24); h.writeUInt32LE(32000, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40); return Buffer.concat([h, pcm]); };
