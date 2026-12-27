@@ -2,23 +2,10 @@
 com.arak.sabaijai.E2ETest:
 com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-..
-Error in e3_micWaitsThenHearsRealSpeech(com.arak.sabaijai.E2ETest):
-java.lang.AssertionError: ต้องได้ยินชื่อเพลง: สบายใจเปิดเพลงที่ถึงของบอดีสแลมหน่อย
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.e3_micWaitsThenHearsRealSpeech(E2ETest.kt:229)
-.....................................
+........................................
 
-Time: 1,488.214
-There was 1 failure:
-1) e3_micWaitsThenHearsRealSpeech(com.arak.sabaijai.E2ETest)
-java.lang.AssertionError: ต้องได้ยินชื่อเพลง: สบายใจเปิดเพลงที่ถึงของบอดีสแลมหน่อย
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.e3_micWaitsThenHearsRealSpeech(E2ETest.kt:229)
+Time: 1,192.818
 
-FAILURES!!!
-Tests run: 45,  Failures: 1
+OK (45 tests)
 
 
