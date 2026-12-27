@@ -40,6 +40,10 @@ class VoiceService : Service() {
         @Volatile var note = ""
         /** หลบให้แอปอื่นใช้ไมค์อยู่ (รอคำเรียกไม่ได้ชั่วคราว) */
         @Volatile var yielding = false; private set
+        /** v3.0 รอบนี้เก็บลงบทสนทนาแล้ว (ไม่ต้องโชว์ฟองสด) */
+        @Volatile var turnDone = true
+        /** v3.0 ต่อบลูทูธรถอยู่ (ผู้ช่วยตอบสั้น) */
+        @Volatile var carOn = false; private set
         /** ฟังคำเรียกอยู่จริงตอนนี้ */
         @Volatile var wakeOn = false; private set
         /** หน้าจอฟังการเปลี่ยนแปลง (เรียกบนเธรดหน้าจอ) */
@@ -68,6 +72,8 @@ class VoiceService : Service() {
 
     /** ผู้ใช้พูดมาแล้วกี่ประโยคในการคุยนี้ */
     fun utterances() = live?.utterances ?: 0
+    /** v3.0 พิมพ์ระหว่างคุยอยู่ = เข้าบทสนทนาเดียวกัน */
+    fun typed(text: String): Boolean { val l = live ?: return false; if (l.ended) return false; l.typed(text); return true }
     override fun onBind(i: Intent?): IBinder? = null
     override fun onCreate() { super.onCreate(); me = this; st = Store(this); L.load(this) }
 
@@ -94,7 +100,7 @@ class VoiceService : Service() {
     private fun enterReady() {
         if (talking()) return
         setState("ready")
-        if (st.greet) regBt()
+        regBt()
         regRecCb()
         if (wantWake()) checkMic() else stopWake()
         if (!wakeOn && !talking()) Mic.stop()
@@ -197,16 +203,17 @@ class VoiceService : Service() {
             h.postDelayed({ if (talking() && Mic.sessionId == my0 && Mic.peak < 0.002f) {
                 val sk = Mic.sink; Diag.log(this, "mic silent 3s after start (shared=$shared) — reopening mic"); Mic.stop()
                 if (Mic.start(this, talk = true)) Mic.sink = sk } }, 3000) }
-        heard = ""; said = ""; lastEnd = ""; note = ""; fromWake = wake; heardSomething = false
+        heard = ""; said = ""; turnDone = true; lastEnd = ""; note = ""; fromWake = wake; heardSomething = false
         val l = Live(this, topic, object : Live.Cb {
             override fun onState(s: String) { h.post { setState(s) } }
-            override fun onHeard(text: String) { heard = text; heardSomething = true; h.post { ui?.invoke(); refreshNotif() } }
-            override fun onSaid(text: String) { said = text; h.post { ui?.invoke() } }
+            override fun onHeard(text: String) { heard = text; if (turnDone) { turnDone = false; said = "" }; heardSomething = true; h.post { ui?.invoke(); refreshNotif() } }
+            override fun onSaid(text: String) { said = text; if (turnDone) { turnDone = false; heard = "" }; h.post { ui?.invoke() } }
             override fun onTool(name: String, args: JSONObject, reply: (JSONObject) -> Unit) { Brain.run(this@VoiceService, name, args, reply) }
             override fun onNote(text: String) { note = text; h.post { ui?.invoke() } }
+            override fun onTurn(heard: String, said: String) { Chat.add(this@VoiceService, true, heard); Chat.add(this@VoiceService, false, said); turnDone = true; h.post { ui?.invoke() } }
             override fun onEnd(why: String) { h.post { if (live?.ended == true) live = null; lastEnd = endMsg ?: why; endMsg = null; afterTalk() } }
         })
-        l.opening = opening; l.preAudio = pre
+        l.opening = opening; l.preAudio = pre; l.car = carOn
         live = l; l.start()
         refreshNotif()
     }
@@ -257,8 +264,10 @@ class VoiceService : Service() {
         override fun onReceive(c: Context, i: Intent) {
             val d: BluetoothDevice? = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) else @Suppress("DEPRECATION") i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
             val cls = try { d?.bluetoothClass?.deviceClass } catch (e: SecurityException) { null }
-            log("bt connected class=$cls")
+            log("bt ${i.action?.substringAfterLast('.')} class=$cls")
             if (cls != BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO && cls != BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE) return
+            carOn = i.action == BluetoothDevice.ACTION_ACL_CONNECTED
+            if (!carOn) return
             if (!st.greet || talking() || System.currentTimeMillis() - st.greetAt < 30 * 60_000L) return
             st.greetAt = System.currentTimeMillis()
             greetSoon()
@@ -266,6 +275,7 @@ class VoiceService : Service() {
     }
     /** รอเสียงย้ายไปลำโพงรถสักครู่ + ถามสถานะคอมร้าน แล้วทัก */
     fun greetSoon() {
+        carOn = true
         Thread {
             Thread.sleep(4000)
             var pc: String? = null
@@ -280,7 +290,7 @@ class VoiceService : Service() {
     private fun regBt() {
         if (btReg) return
         if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
-        try { registerReceiver(bt, IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED)); btReg = true } catch (e: Exception) { log("bt: $e") }
+        try { registerReceiver(bt, IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED).apply { addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED) }); btReg = true } catch (e: Exception) { log("bt: $e") }
     }
 
     // ---------- แจ้งเตือน ----------
@@ -296,9 +306,9 @@ class VoiceService : Service() {
         val wakeErr = Wake.lastError
         val title = when (state) {
             "connecting" -> L.t("กำลังเรียกผู้ช่วย", "Calling the assistant")
-            "listening" -> L.t("🎤 สบายใจฟังอยู่ — พูดได้เลย", "🎤 Sabaijai is listening")
+            "listening" -> L.t("กำลังฟังอยู่ พูดได้เลย", "Listening, go ahead")
             "thinking" -> L.t("กำลังคิด", "Thinking")
-            "speaking" -> L.t("🔊 สบายใจกำลังพูด", "🔊 Sabaijai is speaking")
+            "speaking" -> L.t("กำลังพูดตอบ", "Speaking")
             else -> when {
                 wakeOn -> L.t("กำลังรอคำว่า “$word”", "Waiting for “$word”")
                 yielding -> L.t("หลบให้แอปอื่นใช้ไมค์อยู่", "Letting another app use the mic")

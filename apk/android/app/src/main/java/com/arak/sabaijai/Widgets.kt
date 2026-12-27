@@ -1,4 +1,4 @@
-// Sabaijai v2.58 — ชุดสี (โทนเดียว สว่าง/มืด), ฟอนต์, ภาษา (ไทย/English) และชิ้นส่วนหน้าตาที่วาดเอง
+// Sabaijai v3.0 — ชุดสี (โทนเดียว สว่าง/มืด), ฟอนต์, ภาษา (ไทย/English) และชิ้นส่วนหน้าตาที่วาดเอง
 package com.arak.sabaijai
 
 import android.content.Context
@@ -25,15 +25,17 @@ object L {
     fun load(ctx: Context) { en = Store(ctx).lang == "en" }
 }
 
-/** สีทั้งแอป — v2.58 โทนเดียว (ม่วงคราม) สว่าง/มืด · เขียว = คอมเปิด · เทา = คอมหลับ · แดง = อันตราย — เรียก Ui.apply() ก่อนสร้างหน้าจอ */
+/** สีทั้งแอป — v3.0 มืดม่วง-ชมพู · ชมพู = กำลังใช้ · ม่วง = กำลังทำ/ลิงก์ · เทา = ปิด/ใช้ไม่ได้ · ส้มแดง = ไม่สำเร็จ/อันตราย — เรียก Ui.apply() ก่อนสร้างหน้าจอ */
 object Ui {
     var dark = true; private set
     var bg = 0; private set; var card = 0; private set; var soft = 0; private set; var line = 0; private set
     var ink = 0; private set; var sub = 0; private set; var faint = 0; private set
-    var accent = 0; private set; val accentInk = Color.WHITE; var accentSoft = 0; private set
+    var accent = 0; private set; var accentInk = 0; private set; var accentSoft = 0; private set
     var on = 0; private set; var onSoft = 0; private set; var off = 0; private set; var offSoft = 0; private set
     var warn = 0; private set; var warnSoft = 0; private set; var danger = 0; private set; var nav = 0; private set
     var segOn = 0; private set
+    /** v3.0 สีชมพูเรืองแสง = "กำลังใช้อยู่" ความหมายเดียวทั้งแอป */
+    var act = 0; private set; var actInk = 0; private set
     // ชื่อเดิม (ไฟล์อื่นยังใช้)
     val online get() = on; val idle get() = off; val err get() = danger; val pause get() = warn
     val line2 get() = line; val chip get() = soft; val errTitle get() = danger
@@ -42,19 +44,21 @@ object Ui {
     private fun set(d: Boolean) {
         dark = d
         if (d) {
-            bg = Color.rgb(14, 15, 19); card = Color.rgb(23, 24, 29); soft = Color.rgb(31, 32, 38); line = Color.rgb(42, 43, 51)
-            ink = Color.rgb(236, 236, 241); sub = Color.rgb(163, 165, 177); faint = Color.rgb(142, 144, 158)
-            accent = Color.rgb(114, 96, 241); accentSoft = Color.argb(46, 139, 124, 246)
-            on = Color.rgb(52, 211, 153); onSoft = Color.argb(36, 52, 211, 153); off = Color.rgb(156, 163, 175); offSoft = Color.argb(36, 156, 163, 175)
-            warn = Color.rgb(251, 191, 36); warnSoft = Color.argb(31, 251, 191, 36); danger = Color.rgb(248, 113, 113); nav = Color.rgb(18, 19, 23)
-            segOn = Color.rgb(52, 53, 63)
+            bg = Color.rgb(14, 10, 20); card = Color.rgb(24, 18, 31); soft = Color.rgb(35, 26, 46); line = Color.rgb(58, 45, 73)
+            ink = Color.rgb(247, 241, 251); sub = Color.rgb(192, 178, 205); faint = Color.rgb(156, 141, 171)
+            accent = Color.rgb(176, 140, 255); accentInk = Color.rgb(28, 14, 46); accentSoft = Color.argb(36, 176, 140, 255)
+            act = Color.rgb(255, 114, 182); actInk = Color.rgb(42, 10, 28)
+            on = act; onSoft = Color.argb(36, 255, 114, 182); off = Color.rgb(148, 134, 162); offSoft = Color.argb(30, 148, 134, 162)
+            warn = Color.rgb(255, 190, 122); warnSoft = Color.argb(34, 255, 147, 133); danger = Color.rgb(255, 147, 133); nav = Color.rgb(19, 14, 26)
+            segOn = act
         } else {
-            bg = Color.rgb(243, 243, 246); card = Color.WHITE; soft = Color.rgb(240, 240, 244); line = Color.rgb(227, 227, 233)
-            ink = Color.rgb(21, 22, 26); sub = Color.rgb(91, 94, 105); faint = Color.rgb(125, 128, 139)
-            accent = Color.rgb(101, 82, 224); accentSoft = Color.rgb(238, 235, 253)
-            on = Color.rgb(14, 159, 110); onSoft = Color.rgb(229, 246, 239); off = Color.rgb(107, 114, 128); offSoft = Color.rgb(238, 239, 242)
-            warn = Color.rgb(183, 121, 31); warnSoft = Color.rgb(253, 244, 227); danger = Color.rgb(220, 38, 38); nav = Color.WHITE
-            segOn = Color.WHITE
+            bg = Color.rgb(250, 245, 251); card = Color.WHITE; soft = Color.rgb(244, 236, 247); line = Color.rgb(224, 210, 230)
+            ink = Color.rgb(33, 20, 41); sub = Color.rgb(90, 72, 102); faint = Color.rgb(115, 97, 127)
+            accent = Color.rgb(107, 63, 209); accentInk = Color.WHITE; accentSoft = Color.rgb(239, 232, 253)
+            act = Color.rgb(204, 33, 120); actInk = Color.WHITE
+            on = act; onSoft = Color.rgb(253, 231, 242); off = Color.rgb(115, 97, 127); offSoft = Color.rgb(241, 235, 244)
+            warn = Color.rgb(160, 90, 14); warnSoft = Color.rgb(253, 236, 232); danger = Color.rgb(190, 45, 34); nav = Color.WHITE
+            segOn = act
         }
     }
     /** หน้าตา: ตามมือถือ / สว่าง / มืด (ตั้งค่า › ทั่วไป › หน้าตา) */
@@ -148,6 +152,12 @@ class Ic(ctx: Context, var name: String, color: Int = Ui.ink, private val stroke
     override fun onDraw(c: Canvas) {
         val s = min(width, height).toFloat(); if (s <= 0) return
         val k = s / 24f; m.setScale(k, k); m.postTranslate((width - s) / 2f, (height - s) / 2f)
+        if (name == "hourglass") {   // v3.0 กำลังทำ = วงหมุนจริง
+            val r = s * 0.38f; val cx = width / 2f; val cy = height / 2f; val box = RectF(cx - r, cy - r, cx + r, cy + r)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 2.6f * k; p.color = Ui.withAlpha(color, 70); c.drawCircle(cx, cy, r, p)
+            p.color = color; c.drawArc(box, (System.currentTimeMillis() % 900) * 0.4f, 90f, false, p)
+            if (isShown) postInvalidateOnAnimation(); return
+        }
         val (st, fi) = Icons.get(name)
         p.color = color
         if (st != null) { tmp.set(st); tmp.transform(m); p.style = Paint.Style.STROKE; p.strokeWidth = stroke * k; c.drawPath(tmp, p) }
@@ -155,59 +165,104 @@ class Ic(ctx: Context, var name: String, color: Int = Ui.ink, private val stroke
     }
 }
 
-/** ปุ่มไมค์กลมทึบ — v2.61 ไอคอนบอกสถานะจริง: ไมค์ = แตะเพื่อพูด · ส่ง = ฟังแบบสั่งสั้นๆ (แตะ = ส่งที่พูด) · X แดง = คุยกับผู้ช่วยอยู่ (แตะ = จบ)
- *  นาฬิกาทราย = กำลังคิด · ลำโพง = ผู้ช่วยกำลังพูด · วงรอบขยับตามเสียง */
-class MicButton(ctx: Context) : View(ctx) {
-    var mode = "idle"; set(v) { if (field != v) { field = v; invalidate() } }   // idle | send | stop | think | speak
-    var live: Boolean get() = mode == "send" || mode == "stop" || mode == "speak"; set(v) { mode = if (v) "stop" else "idle" }
-    var busy: Boolean get() = mode == "think"; set(v) { if (v) mode = "think" else if (mode == "think") mode = "idle" }
-    var level = 0f; set(v) { field = v; if (live) invalidate() }
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var lv = 0f
-    init { isClickable = true }
-    override fun onDraw(c: Canvas) {
-        val s = min(width, height).toFloat(); val cx = width / 2f; val cy = height / 2f; val d = resources.displayMetrics.density
-        val r = s / 2f - 9 * d
-        if (live) {
-            lv += (sqrt(level.coerceIn(0f, 1f)) - lv) * 0.35f
-            p.style = Paint.Style.STROKE; p.strokeWidth = 3 * d; p.color = Ui.withAlpha(if (mode == "stop") Ui.danger else Ui.accent, 110)
-            c.drawCircle(cx, cy, r + 5 * d + lv * 3 * d, p)
-            if (kotlin.math.abs(lv - level) > 0.01f) postInvalidateOnAnimation()
+/** v3.0 พื้นปุ่มตามสถานะ ชุดเดียวทั้งแอป:
+ *  ready พร้อมกด · act กำลังใช้ (ชมพูเต็ม เรืองแสง) · work กำลังทำ (ขอบม่วง) · off ปิดอยู่ (เส้นขอบ) · dis ใช้ไม่ได้ (เส้นประ) · bad ไม่สำเร็จ */
+class StBg(val mode: String, private val r: Float, private val d: Float) : android.graphics.drawable.Drawable() {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val b = RectF()
+    companion object {
+        fun ink(mode: String) = when (mode) { "act" -> Ui.actInk; "off" -> Ui.sub; "dis" -> Ui.off; "bad" -> Ui.danger; else -> Ui.ink }
+        fun icon(mode: String) = if (mode == "work") Ui.accent else ink(mode)
+    }
+    override fun draw(c: Canvas) {
+        b.set(bounds)
+        if (mode == "act") for (i in 7 downTo 1) {   // แสงรอบปุ่ม: ซ้อนวงจางๆ (ไม่กินแรงเครื่อง ใช้ได้ทุกรุ่น)
+            val g = i * 1.6f * d; p.style = Paint.Style.FILL; p.color = Ui.withAlpha(Ui.act, if (Ui.dark) 13 else 8)
+            c.drawRoundRect(b.left - g, b.top - g, b.right + g, b.bottom + g, r + g, r + g, p)
         }
         p.style = Paint.Style.FILL
-        p.color = when (mode) { "stop" -> Ui.danger; "think" -> Ui.withAlpha(Ui.accent, 170); else -> Ui.accent }
-        c.drawCircle(cx, cy, r, p)
-        val ic = when (mode) { "stop" -> "x"; "send" -> "send"; "think" -> "hourglass"; "speak" -> "speaker"; else -> "mic" }
-        val (st, fi) = Icons.get(ic); if (st == null) return
-        val k = r * 0.80f / 24f; val m = android.graphics.Matrix(); m.setScale(k, k); m.postTranslate(cx - 12 * k, cy - 12 * k)
-        val path = Path(st); path.transform(m)
-        p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f * k; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; p.color = Ui.accentInk
-        c.drawPath(path, p)
-        if (fi != null) { val f = Path(fi); f.transform(m); p.style = Paint.Style.FILL; c.drawPath(f, p) }
+        p.color = when (mode) { "act" -> Ui.act; "work" -> Ui.accentSoft; "off" -> Color.TRANSPARENT; "dis" -> Ui.withAlpha(Ui.soft, 90); "bad" -> Ui.withAlpha(Ui.danger, 30); else -> Ui.soft }
+        c.drawRoundRect(b, r, r, p)
+        if (mode == "act") return
+        val w = 1.4f * d; b.inset(w / 2, w / 2)
+        p.style = Paint.Style.STROKE; p.strokeWidth = w
+        p.color = when (mode) { "work" -> Ui.accent; "off" -> Ui.withAlpha(Ui.off, 150); "bad" -> Ui.danger; else -> Ui.line }
+        p.pathEffect = if (mode == "dis") android.graphics.DashPathEffect(floatArrayOf(4 * d, 4 * d), 0f) else null
+        c.drawRoundRect(b, r, r, p); p.pathEffect = null
     }
+    override fun setAlpha(a: Int) {}
+    override fun setColorFilter(f: android.graphics.ColorFilter?) {}
+    @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }
 
-/** แถบเสียงเล็กๆ ใต้ข้อความตอนฟัง (จองที่ไว้เสมอ ไม่ฟัง = ว่าง) */
-class Bars(ctx: Context) : View(ctx) {
-    var on = false; set(v) { if (field != v) { field = v; invalidate() } }
-    var level = 0f; set(v) { field = v; if (on) invalidate() }
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val noise = floatArrayOf(.4f, .75f, 1f, .55f, .9f, .45f, .7f, .95f, .5f, .3f)
+/** v3.0 ลูกไมค์เรืองแสง — idle แตะเพื่อคุย (ม่วงเรืองอ่อน) · stop กำลังฟัง (ชมพูเรืองแสง วงขยับตามเสียง) · speak กำลังพูดตอบ (แท่งเสียง)
+ *  think กำลังทำ (วงหมุน) · send ฟังแบบสั่งสั้นๆ (แตะ = ส่ง) */
+class MicButton(ctx: Context) : View(ctx) {
+    var mode = "idle"; set(v) { if (field != v) { field = v; invalidate() } }
+    var live: Boolean get() = mode == "send" || mode == "stop" || mode == "speak"; set(v) { mode = if (v) "stop" else "idle" }
+    var level = 0f; set(v) { field = v; if (live) invalidate() }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG); private var lv = 0f; private val m = android.graphics.Matrix(); private val path = Path()
+    private var grad: Shader? = null; private var gradKey = ""
+    init { isClickable = true }
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        // แตะติดเฉพาะบนลูกไมค์กับวงแรก (มุมสี่เหลี่ยมรอบๆ ไม่ติด)
+        if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN && kotlin.math.hypot(e.x - width / 2f, e.y - height / 2f) > min(width, height) * 0.42f) return false
+        return super.onTouchEvent(e)
+    }
     override fun onDraw(c: Canvas) {
-        if (!on) return
-        val d = resources.displayMetrics.density; val bw = 4 * d; val gap = 3 * d; val hmax = height.toFloat()
-        p.color = Ui.accent
-        val t = System.currentTimeMillis()
-        for (i in noise.indices) {
-            val k = (0.25f + 0.75f * sqrt(level.coerceIn(0f, 1f)) * noise[(i + (t / 120).toInt()) % noise.size]).coerceIn(0.2f, 1f)
-            val h = hmax * k; val x = i * (bw + gap)
-            c.drawRoundRect(RectF(x, (hmax - h) / 2, x + bw, (hmax + h) / 2), bw / 2, bw / 2, p)
+        val s = min(width, height).toFloat(); if (s <= 0) return
+        val cx = width / 2f; val cy = height / 2f; val d = resources.displayMetrics.density; val r = s * 0.305f; val on = live
+        if (on) { lv += (sqrt(level.coerceIn(0f, 1f)) - lv) * 0.35f } else lv = 0f
+        val glow = if (on) Ui.act else Ui.accent
+        // แสงรอบลูก
+        val gr = r * (if (on) 1.62f + lv * 0.12f else 1.5f)
+        p.style = Paint.Style.FILL
+        p.shader = RadialGradient(cx, cy, gr, intArrayOf(Ui.withAlpha(glow, if (on) 150 else 95), Ui.withAlpha(glow, 0)), floatArrayOf(0.58f, 1f), Shader.TileMode.CLAMP)
+        c.drawCircle(cx, cy, gr, p); p.shader = null
+        // วงแหวน 2 วง
+        p.style = Paint.Style.STROKE
+        val r1 = s * 0.40f + (if (on) lv * 5 * d else 0f); val r2 = s * 0.49f - 1.5f * d
+        p.strokeWidth = 1.6f * d; p.color = Ui.withAlpha(glow, if (on) 210 else 105)
+        if (mode != "think") c.drawCircle(cx, cy, min(r1, r2 - 2 * d), p)
+        p.color = Ui.withAlpha(glow, if (on) 120 else 55); c.drawCircle(cx, cy, r2, p)
+        if (mode == "think") {
+            p.strokeWidth = 4f * d; p.color = Ui.withAlpha(Ui.accent, 60); c.drawCircle(cx, cy, r1, p)
+            p.strokeCap = Paint.Cap.ROUND; val a = (System.currentTimeMillis() % 1100) / 1100f * 360f; val b = RectF(cx - r1, cy - r1, cx + r1, cy + r1)
+            p.color = Ui.act; c.drawArc(b, a, 60f, false, p); p.color = Ui.accent; c.drawArc(b, a + 60f, 60f, false, p); p.strokeCap = Paint.Cap.BUTT
         }
-        postInvalidateDelayed(90)
+        // ลูก
+        val key = "$on|${Ui.dark}|$s"
+        if (key != gradKey) { gradKey = key; val hx = cx - r * 0.32f; val hy = cy - r * 0.45f
+            grad = if (on) RadialGradient(hx, hy, r * 1.75f, intArrayOf(Color.rgb(255, 196, 226), Color.rgb(255, 111, 181), Color.rgb(160, 80, 240)), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+                else if (Ui.dark) RadialGradient(hx, hy, r * 1.75f, intArrayOf(Color.rgb(92, 60, 132), Color.rgb(44, 28, 64), Color.rgb(62, 26, 58)), floatArrayOf(0f, 0.62f, 1f), Shader.TileMode.CLAMP)
+                else RadialGradient(hx, hy, r * 1.75f, intArrayOf(Color.rgb(166, 124, 240), Color.rgb(112, 66, 204), Color.rgb(150, 50, 140)), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP) }
+        p.style = Paint.Style.FILL; p.shader = grad; c.drawCircle(cx, cy, r, p); p.shader = null
+        p.style = Paint.Style.STROKE; p.strokeWidth = 2f * d; p.color = if (on) Color.rgb(255, 196, 226) else Color.rgb(176, 127, 232); c.drawCircle(cx, cy, r, p)
+        val ink = if (on) Color.rgb(42, 10, 28) else Color.rgb(247, 236, 255)
+        if (mode == "speak") {   // แท่งเสียงขยับ
+            p.style = Paint.Style.FILL; p.color = ink; val t = System.currentTimeMillis() / 160f; val bw = r * 0.10f
+            for (i in -2..2) { val hh = r * (0.20f + 0.30f * kotlin.math.abs(sin(t + i * 1.3f))); val x = cx + i * bw * 2.1f; c.drawRoundRect(x - bw / 2, cy - hh, x + bw / 2, cy + hh, bw / 2, bw / 2, p) }
+        } else {
+            val (st, fi) = Icons.get(if (mode == "send") "send" else "mic"); val k = r * 0.86f / 24f
+            m.setScale(k, k); m.postTranslate(cx - 12 * k, cy - 12 * k)
+            p.color = ink
+            if (st != null) { path.set(st); path.transform(m); p.style = Paint.Style.STROKE; p.strokeWidth = 2.1f * k; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; c.drawPath(path, p); p.strokeCap = Paint.Cap.BUTT }
+            if (fi != null) { path.set(fi); path.transform(m); p.style = Paint.Style.FILL; c.drawPath(path, p) }
+        }
+        if (isShown && (on || mode == "think")) postInvalidateOnAnimation()
     }
 }
 
-/** สวิตช์เปิด/ปิด (สีหลัก = เปิด) */
+/** ระดับเสียง 10 ขีด (v < 0 = ไม่รู้) */
+class Pips(ctx: Context) : View(ctx) {
+    var v = -1; set(x) { if (field != x) { field = x; invalidate() } }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    override fun onDraw(c: Canvas) {
+        val g = width * 0.012f; val w = (width - 9 * g) / 10f; val r = height / 2f
+        for (i in 0 until 10) { p.color = if (i < v) Ui.act else Ui.line; val x = i * (w + g); c.drawRoundRect(x, 0f, x + w, height.toFloat(), r, r, p) }
+    }
+}
+
+/** สวิตช์เปิด/ปิด (ชมพู = เปิดอยู่) */
 class Toggle(ctx: Context, on: Boolean, private val pick: (Boolean) -> Unit) : View(ctx) {
     var on = on; private set
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -219,10 +274,10 @@ class Toggle(ctx: Context, on: Boolean, private val pick: (Boolean) -> Unit) : V
         anim += (target - anim) * 0.35f; if (kotlin.math.abs(target - anim) > 0.01f) postInvalidateOnAnimation() else anim = target
         val w = 46 * d; val h = 28 * d; val l = (width - w) / 2f; val t = (height - h) / 2f
         p.color = Ui.line; c.drawRoundRect(RectF(l, t, l + w, t + h), h / 2, h / 2, p)
-        if (anim > 0f) { p.color = Ui.withAlpha(Ui.accent, (255 * anim).toInt()); c.drawRoundRect(RectF(l, t, l + w, t + h), h / 2, h / 2, p) }
+        if (anim > 0f) { p.color = Ui.withAlpha(Ui.act, (255 * anim).toInt()); c.drawRoundRect(RectF(l, t, l + w, t + h), h / 2, h / 2, p) }
         val kr = 11 * d; val kx = l + 3 * d + kr + (w - 6 * d - 2 * kr) * anim
         p.color = Color.argb(60, 0, 0, 0); c.drawCircle(kx, t + h / 2 + d * 0.8f, kr, p)
-        p.color = Color.WHITE; c.drawCircle(kx, t + h / 2, kr, p)
+        p.color = if (on) Ui.actInk else Ui.off; c.drawCircle(kx, t + h / 2, kr, p)
     }
 }
 

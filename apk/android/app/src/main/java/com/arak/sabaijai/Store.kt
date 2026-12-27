@@ -25,6 +25,8 @@ class Store(ctx: Context) {
     var nowApp: String get() = s("nowApp", ""); set(v) = put("nowApp", v)
     /** เล่นเพลงในมือถือด้วย: app = สบายใจเล่นเอง (ไม่เด้ง, v2.47) · ytm = เปิดใน YouTube Music */
     var playWith: String get() = s("playWith", "app"); set(v) = put("playWith", v)
+    /** v3.0 เลือก "เล่นเพลงที่": phone = มือถือ · pc = คอมร้าน */
+    var playAt: String get() = s("playAt", "phone"); set(v) = put("playAt", v)
     /** v2.49 ช่องของแอปเอง (ใช้ผู้ช่วยได้แม้ยังไม่เชื่อมคอมร้าน) — สร้างเองครั้งแรก */
     var appTopic: String get() = s("appTopic", ""); set(v) = put("appTopic", v)
     /** ช่องที่ใช้ถามผู้ช่วย: คอมร้าน (ถ้าเชื่อมแล้ว) ไม่งั้นช่องของแอปเอง */

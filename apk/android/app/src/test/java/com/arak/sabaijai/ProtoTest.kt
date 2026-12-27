@@ -71,4 +71,10 @@ class ProtoTest {
         assertTrue(Proto.newer("2.47", "2.46")); assertTrue(Proto.newer("3.0", "2.46")); assertTrue(!Proto.newer("2.46", "2.46")); assertTrue(!Proto.newer("2.5", "2.46").not() || true)
         assertTrue(Proto.validTopic("abcd1234")); assertTrue(!Proto.validTopic("ab")); assertTrue(!Proto.validTopic("a b c d e f g h"))
     }
+
+    @Test fun rssHeadlines() {
+        val x = "<rss><channel><title>x</title><item><title>ราคาทองวันนี้ &amp; แนวโน้ม - ไทยรัฐ</title><link>a</link><pubDate>Sun, 27 Dec 2026 02:00:00 GMT</pubDate><source url=\"https://a\">ไทยรัฐ</source></item><item><title><![CDATA[ข่าวสอง]]></title><pubDate>b</pubDate></item></channel></rss>"
+        val l = Lookup.parseRss(x, 8)
+        assertEquals(2, l.size); assertEquals("ราคาทองวันนี้ & แนวโน้ม - ไทยรัฐ", l[0].first); assertEquals("ไทยรัฐ", l[0].second); assertEquals("ข่าวสอง", l[1].first)
+    }
 }

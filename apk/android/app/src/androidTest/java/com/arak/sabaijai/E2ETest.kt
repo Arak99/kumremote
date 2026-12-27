@@ -24,7 +24,7 @@ class E2ETest {
     @get:Rule val geminiRetry = TestRule { base: Statement, d: Description ->
         object : Statement() {
             override fun evaluate() {
-                val gem = Regex("^(b_|e3_|e4_|e4b_|e4e_|g_|h1_|h2_|h3_)").containsMatchIn(d.methodName ?: "")
+                val gem = Regex("^(b_|e3_|e4_|e4b_|e4e_|g_|h1_|h2_|h3_|h6_)").containsMatchIn(d.methodName ?: "")
                 // v2.54: ทุกข้อใช้ตัวสำรองฟรีของตัวกลาง (ไม่กินโควตา Gemini ที่พี่ใช้จริง) ยกเว้นข้อ b_ ที่ตั้งใจลอง Gemini ตรงๆ
                 Net.preferBackup = !(d.methodName ?: "").startsWith("b_")
                 MainActivity.noAutoWake = true
@@ -533,7 +533,7 @@ class E2ETest {
     // v2.55 ปุ่มอัปเดตต้องเห็นเลขเวอร์ชันเต็ม (ไม่ตัดเป็น …) ทุกแท็บ + เปิดครั้งแรกหลังอัปเดตบอกเลขเวอร์ชัน
     @Test fun p6_versionFull() {
         val a = front()
-        for (tab in listOf("home", "pc", "board", "set")) {
+        for (tab in listOf("home", "mus", "pc", "set")) {
             main { a.setTabForTest(tab); a.verForTest("12.345") }; Thread.sleep(900)
             var v = ""; main { v = a.verTextForTest() }
             assertTrue("แท็บ $tab ต้องเห็นเลขเต็ม: $v", v.contains("v12.345") && v.endsWith("|0"))
@@ -680,10 +680,10 @@ class E2ETest {
         for (k in 0 until 3) { if (!PcHub.boardDown && PcHub.state == "on") break; PcHub.askStatus(true); waitFor(20, "board ok") { !PcHub.boardDown && PcHub.state == "on" } }
         Thread.sleep(6000)
         val a = front()
-        for (th in listOf("dark", "light")) for (lg in listOf("th", "en")) for (tab in listOf("home", "pc", "board", "set")) {
+        for (th in listOf("dark", "light")) for (lg in listOf("th", "en")) for (tab in listOf("home", "mus", "pc", "set")) {
             main { s.theme = th; s.lang = lg; a.setTabForTest(tab) }
             Thread.sleep(900); shot("ui_${tab}_${th}_$lg")
-            if (tab != "home") { sh("input swipe 540 1700 540 300 300"); Thread.sleep(500); shot("ui_${tab}_${th}_${lg}_2"); sh("input swipe 540 1700 540 300 300"); Thread.sleep(500); shot("ui_${tab}_${th}_${lg}_3") }
+            if (tab == "set") { sh("input swipe 540 1700 540 300 300"); Thread.sleep(500); shot("ui_${tab}_${th}_${lg}_2"); sh("input swipe 540 1700 540 300 300"); Thread.sleep(500); shot("ui_${tab}_${th}_${lg}_3") }
         }
         main { s.theme = "dark"; s.lang = "th"; a.setTabForTest("home") }; Thread.sleep(600)
         Mic.testPcm = ByteArray(16000 * 2 * 8)
@@ -701,37 +701,76 @@ class E2ETest {
         val a = front()
         PcHub.askStatus(true); assertTrue(waitFor(25, "on") { PcHub.state == "on" })
         main { PcHub.pcScreen("on") }; waitFor(20, "scr on") { PcHub.pcScrNow() == "on" && PcHub.scrWait.isEmpty() }
-        main { a.setTabForTest("home") }; Thread.sleep(1200); shot("st_01_home_before")
+        main { a.setTabForTest("pc") }; Thread.sleep(1200); shot("st_01_pc_before")
         assertEquals("idle", onMain { a.pcForTest.stateOf("scr").mode })
         // กดปิดจอคอม → ต้องเปลี่ยนทันที (ไม่ต้องรอคอม)
         main { a.pcForTest.pressForTest("scr") }; Thread.sleep(300)
         val p = onMain { a.pcForTest.stateOf("scr") }; log("scr pending: ${p.mode} ${p.label}")
         assertEquals("กดแล้วปุ่มต้องขึ้นกำลังทำทันที", "pending", p.mode)
-        shot("st_02_home_screen_off_working")
+        shot("st_02_pc_screen_off_working")
         assertTrue("คอมตอบ 🌑 แล้ว ปุ่มต้องเป็นสถานะจอดับ", waitFor(20, "scr off") { onMain { a.pcForTest.stateOf("scr").mode } == "on" })
-        Thread.sleep(600); shot("st_03_home_screen_off_done")
+        Thread.sleep(600); shot("st_03_pc_screen_off_done")
         // แท็บคอมร้าน ต้องตรงกับหน้าหลัก (จอดับ = ไฮไลต์ "ปิดจอ")
         main { a.setTabForTest("pc") }; Thread.sleep(1500); shot("st_04_pc_tab_screen_off")
         assertTrue("แท็บคอมร้านต้องบอกจอดับ: ${onMain { a.pcForTest.pageTextForTest() }}", onMain { a.pcForTest.pageTextForTest() }.contains("จอดับ"))
-        main { a.setTabForTest("home") }; Thread.sleep(800)
-        main { a.pcForTest.pressForTest("scr") }; Thread.sleep(300); shot("st_05_home_screen_on_working")
+        main { a.setTabForTest("pc") }; Thread.sleep(800)
+        main { a.pcForTest.pressForTest("scr") }; Thread.sleep(300); shot("st_05_pc_screen_on_working")
         assertTrue(waitFor(20, "scr on again") { onMain { a.pcForTest.stateOf("scr").mode } == "idle" && PcHub.pcScrNow() == "on" })
         // ปุ่มใหญ่: กดปลุกตอนคอมเปิด = เปิดหน้าต่างให้คอมหลับ (ไม่ส่งเอง)
         main { a.pcForTest.pressForTest("main") }; Thread.sleep(900); shot("st_06_main_sleep_dialog"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(500)
         // คอมไม่ตอบ: ช่องตาย → ปุ่มต้องขึ้นแดง "ไม่ตอบ"
         main { PcHub.pcScreenOn(deadTopic) }
         assertTrue("คอมไม่ตอบ 15 วิ → ปุ่มต้องขึ้นแดง", waitFor(25, "fail") { onMain { a.pcForTest.stateOf("scr").mode } == "fail" })
-        shot("st_07_home_screen_no_answer")
-        main { a.setTabForTest("pc") }; Thread.sleep(1200); shot("st_07b_pc_tab_no_answer"); main { a.setTabForTest("home") }; Thread.sleep(600)   // ปุ่มเดียวกันสองที่ต้องแดงตรงกัน
+        shot("st_07_pc_screen_no_answer")
+        main { a.setTabForTest("pc") }; Thread.sleep(1200); shot("st_07b_pc_tab_no_answer"); main { a.setTabForTest("pc") }; Thread.sleep(600)   // ปุ่มเดียวกันสองที่ต้องแดงตรงกัน
         main { PcHub.pcScreenOn("") }
+        // v3.0 คอมหลับ = ปุ่มอื่นเป็นเส้นประ + บอกเหตุผล · กำลังปลุก = วงหมุน
+        main { val old = PcHub.state; PcHub.state = "off"; a.setTabForTest("pc"); s.theme = "dark"; a.setTabForTest("pc") }; Thread.sleep(700); shot("st_10_pc_asleep_dark")
+        main { PcHub.state = "waking"; a.setTabForTest("pc") }; Thread.sleep(700); shot("st_11_pc_waking_dark"); main { PcHub.state = "on"; a.setTabForTest("pc") }
         // มืด / อังกฤษ / ตัวใหญ่ 1.3x
-        for ((th, lg) in listOf("dark" to "th", "light" to "en", "dark" to "en")) { main { s.theme = th; s.lang = lg; a.setTabForTest("home") }; Thread.sleep(1000); shot("st_08_home_${th}_$lg") }
+        for ((th, lg) in listOf("dark" to "th", "light" to "en", "dark" to "en")) { main { s.theme = th; s.lang = lg; a.setTabForTest("pc") }; Thread.sleep(1000); shot("st_08_pc_${th}_$lg") }
         sh("settings put system font_scale 1.3"); Thread.sleep(1500); front()
-        for ((th, lg) in listOf("light" to "th", "dark" to "th", "light" to "en")) for (tab in listOf("home", "pc", "board", "set")) {
+        for ((th, lg) in listOf("light" to "th", "dark" to "th", "light" to "en")) for (tab in listOf("home", "mus", "pc", "set")) {
             main { s.theme = th; s.lang = lg; (MainActivity.current ?: a).setTabForTest(tab) }; Thread.sleep(1100); shot("st_09_font13_${tab}_${th}_$lg")   // เปลี่ยนขนาดตัวหนังสือ = Android สร้างหน้าใหม่ → ใช้หน้าปัจจุบันเสมอ
-            if (tab == "pc" && th == "light") { sh("input swipe 540 1700 540 300 300"); Thread.sleep(600); shot("st_09_font13_${tab}_${th}_${lg}_2") }
+            if (tab == "set" && th == "light") { sh("input swipe 540 1700 540 300 300"); Thread.sleep(600); shot("st_09_font13_${tab}_${th}_${lg}_2") }
         }
         sh("settings put system font_scale 1.0"); Thread.sleep(1000)
         s.theme = "auto"; s.lang = "th"; s.tab = "home"
+    }
+
+    // ---------- v3.0 คุยได้ทุกเรื่อง ต่อเนื่อง จำได้ · พิมพ์กับพูดใช้สมองเดียวกัน ----------
+    /** พิมพ์คุย 3 รอบต่อเนื่อง: ข้อ 3 ต้องใช้สิ่งที่บอกไว้ข้อ 1 · ไม่ใช่เรื่องเพลง */
+    @Test fun h6_typedConversationKeepsContext() {
+        val s = Store(ctx); s.topic = topic; s.theme = "dark"; s.lang = "th"; s.tab = "home"
+        Net.preferBackup = false; Chat.clear(ctx)
+        val a = front(); main { a.setTabForTest("home") }; Thread.sleep(700); shot("v3_01_talk_empty")
+        fun ask(q: String): String {
+            val n = Chat.all(ctx).size
+            a.typeForTest(q); Thread.sleep(700); if (n == 0) shot("v3_02_talk_thinking")
+            assertTrue("ผู้ช่วยต้องตอบ: $q", waitFor(45, "typed answer") { Chat.all(ctx).let { it.size >= n + 2 && !it.last().me } })
+            return Chat.all(ctx).last().text.also { log("TYPED [$q] → $it") }
+        }
+        ask("พรุ่งนี้มีลูกค้าชื่อมะลิจองสักลายดอกบัวตอนบ่ายสาม ช่วยเตือนผมทีว่าควรเตรียมอะไรบ้าง สั้นๆ")
+        val r2 = ask("แล้วถ้าเขากลัวเจ็บ ผมควรคุยกับเขายังไงดี"); assertTrue("ต้องตอบเรื่องที่ถาม ไม่ใช่ชวนฟังเพลง: $r2", !r2.contains("เปิดเพลง"))
+        val r3 = ask("ลูกค้าคนนี้ชื่ออะไร นัดกี่โมง"); shot("v3_03_talk_conversation")
+        assertTrue("ต้องจำเรื่องที่บอกไว้ก่อนหน้าได้: $r3", r3.contains("มะลิ"))
+    }
+    /** เรื่องที่จำไว้ + บทสนทนา อยู่ครบหลังเปิดแอปใหม่ และถูกส่งให้ผู้ช่วยรู้ก่อนคุย */
+    @Test fun k1_memoryAndHistorySaved() {
+        Mem.all(ctx).forEach { Mem.remove(ctx, it) }
+        assertTrue(Mem.add(ctx, "ชอบเพลงร็อกไทยยุค 2000")); assertTrue(Mem.add(ctx, "ให้เรียกว่าคุณ Arak"))
+        Chat.add(ctx, true, "ทดสอบประวัติ")
+        val sp = ctx.getSharedPreferences("sbjchat", Context.MODE_PRIVATE); Thread.sleep(300)
+        assertTrue(sp.getString("mem", "")!!.contains("ร็อก") && sp.getString("msgs", "")!!.contains("ทดสอบประวัติ"))
+        val sys = Brain.system(ctx, false, true, Store(ctx), car = false, typed = false)
+        assertTrue("ผู้ช่วยต้องรู้เรื่องที่จำไว้และบทสนทนาก่อนหน้า", sys.contains("ร็อก") && sys.contains("ทดสอบประวัติ"))
+        assertEquals(1, Mem.forget(ctx, "ร็อก")); assertEquals(1, Mem.all(ctx).size)
+    }
+    /** ข่าว/ราคา + ความรู้ จากแหล่งฟรี ใช้ได้จริง */
+    @Test fun k2_freeLookups() {
+        val n = Lookup.news("ราคาทองวันนี้", false); log("news → ${n.toString().take(700)}")
+        val w = Lookup.wiki("วัดพระแก้ว", false); log("wiki → ${w.toString().take(500)}")
+        assertTrue("ข่าวต้องได้หัวข้อจริง: $n", n.optBoolean("ok") && n.getJSONArray("headlines").length() >= 3)
+        assertTrue("วิกิต้องได้คำตอบ: $w", w.optBoolean("ok"))
     }
 }
