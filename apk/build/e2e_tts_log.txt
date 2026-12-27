@@ -1,6 +1,5 @@
-10:51:09.584 health {"ok":true,"version":"0.8","ai":true,"live":true,"backup":true}
-10:51:09.751 model gemini-3.8-live no: 1008 API key not valid. Please pass a valid API key.
-10:51:09.913 model gemini-3.1-flash-live-preview no: 1008 API key not valid. Please pass a valid API key.
-10:51:10.062 model gemini-2.5-flash-native-audio-preview-12-2025 no: 1008 API key not valid. Please pass a valid API key.
-10:51:10.212 model gemini-2.5-flash-native-audio-preview-09-2025 no: 1008 API key not valid. Please pass a valid API key.
-10:51:10.212 RESULT {"relay":"https://sabaijai.arak-tattoo.workers.dev","topic":"livechk_1798368669146x","models":{"gemini-3.8-live":"no: 1008 API key not valid. Please pass a valid API key.","gemini-3.1-flash-live-preview":"no: 1008 API key not valid. Please pass a valid API key.","gemini-2.5-flash-native-audio-preview-12-2025":"no: 1008 API key not valid. Please pass a valid API key.","gemini-2.5-flash-native-audio-preview-09-2025":"no: 1008 API key not valid. Please pass a valid API key."},"ok":false,"model":null,"textVia":"realtime"}
+16:45:20.685 health {"ok":true,"version":"0.9","ai":true,"live":true,"backup":true}
+16:45:23.150 model gemini-3.8-live ok audio=50400B text=realtime out="สวัสดีครับ"
+16:45:29.147 tts1 228000 →16k 152000
+16:45:37.641 tts2 with 0.9s pause 217280
+16:45:37.641 ONLY_TTS done

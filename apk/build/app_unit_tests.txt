@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.arak.sabaijai.ProtoTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T10:52:11" hostname="runnervmee2he" time="0.195">
+<testsuite name="com.arak.sabaijai.ProtoTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T16:46:08" hostname="runnervmee2he" time="0.104">
   <properties/>
-  <testcase name="pcAndVersion" classname="com.arak.sabaijai.ProtoTest" time="0.055"/>
-  <testcase name="leaveToAssistant" classname="com.arak.sabaijai.ProtoTest" time="0.042"/>
-  <testcase name="youtube" classname="com.arak.sabaijai.ProtoTest" time="0.01"/>
-  <testcase name="screen" classname="com.arak.sabaijai.ProtoTest" time="0.002"/>
-  <testcase name="controls" classname="com.arak.sabaijai.ProtoTest" time="0.023"/>
-  <testcase name="ai" classname="com.arak.sabaijai.ProtoTest" time="0.01"/>
-  <testcase name="play" classname="com.arak.sabaijai.ProtoTest" time="0.005"/>
-  <testcase name="where" classname="com.arak.sabaijai.ProtoTest" time="0.006"/>
+  <testcase name="pcAndVersion" classname="com.arak.sabaijai.ProtoTest" time="0.018"/>
+  <testcase name="leaveToAssistant" classname="com.arak.sabaijai.ProtoTest" time="0.018"/>
+  <testcase name="youtube" classname="com.arak.sabaijai.ProtoTest" time="0.007"/>
+  <testcase name="screen" classname="com.arak.sabaijai.ProtoTest" time="0.004"/>
+  <testcase name="controls" classname="com.arak.sabaijai.ProtoTest" time="0.01"/>
+  <testcase name="ai" classname="com.arak.sabaijai.ProtoTest" time="0.005"/>
+  <testcase name="play" classname="com.arak.sabaijai.ProtoTest" time="0.003"/>
+  <testcase name="where" classname="com.arak.sabaijai.ProtoTest" time="0.001"/>
   <testcase name="unfinished" classname="com.arak.sabaijai.ProtoTest" time="0.013"/>
-  <testcase name="rssHeadlines" classname="com.arak.sabaijai.ProtoTest" time="0.025"/>
+  <testcase name="rssHeadlines" classname="com.arak.sabaijai.ProtoTest" time="0.016"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
