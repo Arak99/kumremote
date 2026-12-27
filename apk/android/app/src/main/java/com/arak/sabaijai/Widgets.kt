@@ -175,8 +175,8 @@ class StBg(val mode: String, private val r: Float, private val d: Float) : andro
     }
     override fun draw(c: Canvas) {
         b.set(bounds)
-        if (mode == "act") for (i in 7 downTo 1) {   // แสงรอบปุ่ม: ซ้อนวงจางๆ (ไม่กินแรงเครื่อง ใช้ได้ทุกรุ่น)
-            val g = i * 1.6f * d; p.style = Paint.Style.FILL; p.color = Ui.withAlpha(Ui.act, if (Ui.dark) 13 else 8)
+        if (mode == "act") for (i in 9 downTo 1) {   // แสงรอบปุ่ม: ซ้อนวงจางๆ วงนอกจางสุด (ไม่กินแรงเครื่อง ใช้ได้ทุกรุ่น)
+            val g = i * 1.25f * d; p.style = Paint.Style.FILL; p.color = Ui.withAlpha(Ui.act, ((10 - i) * (if (Ui.dark) 2.6f else 1.7f)).toInt())
             c.drawRoundRect(b.left - g, b.top - g, b.right + g, b.bottom + g, r + g, r + g, p)
         }
         p.style = Paint.Style.FILL
@@ -215,7 +215,7 @@ class MicButton(ctx: Context) : View(ctx) {
         val glow = if (on) Ui.act else Ui.accent
         // แสงรอบลูก
         val gr = r * (if (on) 1.62f + lv * 0.12f else 1.5f)
-        p.style = Paint.Style.FILL
+        p.style = Paint.Style.FILL; p.color = Color.WHITE   // ความทึบของสีเดิมมีผลกับ shader → ตั้งทึบก่อนเสมอ
         p.shader = RadialGradient(cx, cy, gr, intArrayOf(Ui.withAlpha(glow, if (on) 150 else 95), Ui.withAlpha(glow, 0)), floatArrayOf(0.58f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(cx, cy, gr, p); p.shader = null
         // วงแหวน 2 วง
@@ -235,7 +235,7 @@ class MicButton(ctx: Context) : View(ctx) {
             grad = if (on) RadialGradient(hx, hy, r * 1.75f, intArrayOf(Color.rgb(255, 196, 226), Color.rgb(255, 111, 181), Color.rgb(160, 80, 240)), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
                 else if (Ui.dark) RadialGradient(hx, hy, r * 1.75f, intArrayOf(Color.rgb(92, 60, 132), Color.rgb(44, 28, 64), Color.rgb(62, 26, 58)), floatArrayOf(0f, 0.62f, 1f), Shader.TileMode.CLAMP)
                 else RadialGradient(hx, hy, r * 1.75f, intArrayOf(Color.rgb(166, 124, 240), Color.rgb(112, 66, 204), Color.rgb(150, 50, 140)), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP) }
-        p.style = Paint.Style.FILL; p.shader = grad; c.drawCircle(cx, cy, r, p); p.shader = null
+        p.style = Paint.Style.FILL; p.color = Color.WHITE; p.shader = grad; c.drawCircle(cx, cy, r, p); p.shader = null
         p.style = Paint.Style.STROKE; p.strokeWidth = 2f * d; p.color = if (on) Color.rgb(255, 196, 226) else Color.rgb(176, 127, 232); c.drawCircle(cx, cy, r, p)
         val ink = if (on) Color.rgb(42, 10, 28) else Color.rgb(247, 236, 255)
         if (mode == "speak") {   // แท่งเสียงขยับ

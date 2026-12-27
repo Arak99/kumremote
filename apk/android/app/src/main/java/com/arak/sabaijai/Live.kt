@@ -142,9 +142,14 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
                     else -> end("error:" + if (ready) L.t("สายหลุด — เช็กเน็ตแล้วเรียกใหม่", "Connection dropped — check the internet") else L.t("ต่อผู้ช่วยไม่ได้ — เช็กเน็ต", "Can't reach the assistant — check the internet"))
                 }
             }
-            override fun onClosed(w: WebSocket, code: Int, reason: String) {
+            // v3.0 อีกฝั่งวางสายก่อน (เช่น กุญแจใช้ไม่ได้ โควตาหมด) → รู้ทันที (เดิมไม่ได้ฟังเหตุการณ์นี้ ค้าง 40 วิแล้วบอกผิดว่า "เช็กเน็ต")
+            override fun onClosing(w: WebSocket, code: Int, reason: String) { try { w.close(1000, null) } catch (_: Exception) {}; closed(w, code, reason) }
+            override fun onClosed(w: WebSocket, code: Int, reason: String) = closed(w, code, reason)
+            private fun closed(w: WebSocket, code: Int, reason: String) {
                 if (w !== ws || ended) return
                 log("closed $code $reason")
+                if (reason.contains("API key", true)) { Diag.log(ctx, "live: key rejected: $reason"); end("error:" + L.t("กุญแจ Gemini ของผู้ช่วยใช้ไม่ได้แล้ว ต้องใส่กุญแจใหม่", "The assistant's Gemini key no longer works and needs replacing")); return }
+                if (reason.contains("quota", true)) { end("error:" + L.t("ผู้ช่วยใช้โควตาฟรีวันนี้หมดแล้ว เริ่มใหม่ 15:00", "The free quota for today is used up, resets at 15:00")); return }
                 if (!ready && models.size > 1) { models.removeAt(0); connect(); return }   // รุ่นนี้ใช้ไม่ได้ → รุ่นถัดไป
                 end(if (ready) "error:" + L.t("ผู้ช่วยวางสาย ($code)", "The assistant hung up ($code)") else "error:" + L.t("คุยสดใช้ไม่ได้ตอนนี้: ", "Live chat unavailable: ") + reason.take(80))
             }

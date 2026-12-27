@@ -310,7 +310,7 @@ class MainActivity : Activity() {
         chatBox = col().apply { setPadding(dp(4), dp(4), dp(4), dp(6)) }
         chatSv = object : ScrollView(this) {
             override fun onInterceptTouchEvent(e: android.view.MotionEvent): Boolean { if (canScrollVertically(1) || canScrollVertically(-1)) parent?.requestDisallowInterceptTouchEvent(true); return super.onInterceptTouchEvent(e) }
-        }.apply { isFillViewport = true; isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(chatBox) }
+        }.apply { isFillViewport = true; isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(chatBox); outlineProvider = android.view.ViewOutlineProvider.BOUNDS; clipToOutline = true }
         root.addView(chatSv, LinearLayout.LayoutParams(-1, dp(convo)))
         micBtn = MicButton(this).apply { setOnClickListener { micTap() } }
         root.addView(micBtn, LinearLayout.LayoutParams(dp(orb), dp(orb)).apply { gravity = Gravity.CENTER_HORIZONTAL })
@@ -368,6 +368,7 @@ class MainActivity : Activity() {
     }
 
     // ---------- v3.0 พิมพ์คุย: สมองและบทสนทนาเดียวกับตอนพูด (ตอบเป็นตัวหนังสือ) ----------
+    private var backupWhy = ""
     private var typedLive: Live? = null; private var typedSaid = ""
     private fun askTyped(text: String) {
         Chat.add(this, true, text)
@@ -385,11 +386,11 @@ class MainActivity : Activity() {
                     override fun onHeard(text: String) {}
                     override fun onSaid(text: String) { h.post { typedSaid = text; fillChat() } }
                     override fun onTool(name: String, args: org.json.JSONObject, reply: (org.json.JSONObject) -> Unit) { Brain.run(this@MainActivity, name, args, reply) }
-                    override fun onTurn(heard: String, said: String) { h.post { typedSaid = ""; if (said.isNotEmpty()) { got = true; Chat.add(this@MainActivity, false, said); setBusy(false); show(t("สบายใจตอบแล้ว", "Sabaijai answered"), t("พิมพ์หรือแตะลูกไมค์คุยต่อได้เลย", "Type or tap the mic to go on")); refreshNow() } } }
+                    override fun onTurn(heard: String, said: String) { h.post { typedSaid = ""; if (said.isNotEmpty()) { got = true; backupWhy = ""; Chat.add(this@MainActivity, false, said); setBusy(false); show(t("สบายใจตอบแล้ว", "Sabaijai answered"), t("พิมพ์หรือแตะลูกไมค์คุยต่อได้เลย", "Type or tap the mic to go on")); refreshNow() } } }
                     override fun onEnd(why: String) { h.post {
                         if (typedLive === l) typedLive = null
                         typedSaid = ""; fillChat()
-                        if (!got && busy) { Diag.log(this@MainActivity, "typed live failed: $why"); setBusy(false); run(text, false, true) }   // สายคุยใช้ไม่ได้ → ทางสำรองแบบถามครั้งเดียว
+                        if (!got && busy) { Diag.log(this@MainActivity, "typed live failed: $why"); setBusy(false); fallbackWhy = why.removePrefix("error:"); run(text, false, true) }   // สายคุยใช้ไม่ได้ → ทางสำรองแบบถามครั้งเดียว
                     } }
                 })
                 l.textOnly = true; l.opening = text; typedLive = l; l.start()
@@ -681,7 +682,9 @@ class MainActivity : Activity() {
     private fun paint() {
         if (!::statusT.isInitialized) return
         if (stIdle) stDetail = idleHint()
-        put(statusT, stTitle); put(detailT, if (stTitle == t("สบายใจตอบ", "Sabaijai says")) t("คำตอบอยู่ในบทสนทนาด้านบน", "The answer is in the conversation above") else stDetail)
+        val answered = stTitle == t("สบายใจตอบ", "Sabaijai says")   // คำตอบอยู่ในบทสนทนาแล้ว → ใต้ลูกไมค์บอกว่าทำอะไรต่อได้ หรือเหตุที่ใช้ตัวสำรอง
+        put(statusT, if (answered) t("แตะเพื่อคุย", "Tap to talk") else stTitle)
+        put(detailT, if (!answered) stDetail else if (backupWhy.isNotEmpty()) t("ใช้ตัวสำรองอยู่ คำตอบอาจไม่ฉลาดเท่าปกติ เพราะ$backupWhy", "Using the backup, answers may be weaker: $backupWhy") else t("แตะลูกไมค์หรือพิมพ์คุยต่อได้เลย", "Tap the mic or type to go on"))
         val talkNow = VoiceService.state
         val tc = if (stErr) Ui.danger else if (wantListen || talkNow == "listening" || talkNow == "speaking") Ui.act else if (busy || talkNow == "thinking" || talkNow == "connecting") Ui.accent else Ui.ink
         if (statusT.currentTextColor != tc) statusT.setTextColor(tc)
@@ -726,13 +729,13 @@ class MainActivity : Activity() {
         val pst = PcHub.state; val pcAsleep = pc && !PcHub.stale() && (pst == "off" || pst == "sleeping")
         val where = when {
             title.isEmpty() -> ""
-            pc && pcAsleep -> t("ที่คอม · คอมหลับอยู่", "On the PC · PC asleep")
-            pc && PcHub.musWait -> t("ที่คอม · กำลังสั่งคอม", "On the PC · sending")
-            pc && PcHub.failCmd.startsWith("mus:") && PcHub.failNow(PcHub.failCmd) -> t("ที่คอม · คอมไม่ตอบ", "On the PC · no answer")
-            pc && PcHub.pcPlayKnown -> t("ที่คอม", "On the PC") + " · " + (if (PcHub.pcPlaying) t("กำลังเล่น", "playing") else t("หยุดอยู่", "paused"))
-            pc -> t("เล่นที่คอม", "On the PC")
-            mine -> t("ในมือถือ", "On the phone") + " · " + (if (Music.buffering()) t("กำลังโหลด", "loading") else if (playing) t("กำลังเล่น", "playing") else t("หยุดอยู่", "paused"))
-            else -> t("ในมือถือ", "On the phone") + " · " + store.nowApp.ifEmpty { "YouTube Music" }
+            pc && pcAsleep -> t("คอมร้านหลับอยู่", "The shop PC is asleep")
+            pc && PcHub.musWait -> t("กำลังสั่งคอมร้าน", "Sending to the shop PC")
+            pc && PcHub.failCmd.startsWith("mus:") && PcHub.failNow(PcHub.failCmd) -> t("คอมร้านไม่ตอบ", "The shop PC didn't answer")
+            pc && PcHub.pcPlayKnown -> if (PcHub.pcPlaying) t("กำลังเล่นที่คอมร้าน", "Playing on the shop PC") else t("พักอยู่ที่คอมร้าน", "Paused on the shop PC")
+            pc -> t("ส่งไปเล่นที่คอมร้านแล้ว", "Sent to the shop PC")
+            mine -> if (Music.buffering()) t("กำลังโหลดเพลง", "Loading") else if (playing) t("กำลังเล่นที่มือถือ", "Playing on the phone") else t("พักอยู่ที่มือถือ", "Paused on the phone")
+            else -> (if (playing) t("กำลังเล่นใน ", "Playing in ") else t("พักอยู่ใน ", "Paused in ")) + store.nowApp.ifEmpty { "YouTube Music" }
         }
         val isOn = title.isNotEmpty() && !pcAsleep && (if (pc) PcHub.pcPlayKnown && PcHub.pcPlaying else playing)
         put(nowSub, if (where.isEmpty()) t("พิมพ์ชื่อเพลงด้านล่าง หรือบอกผู้ช่วย", "Type a song below, or ask the assistant") else where)
@@ -753,7 +756,7 @@ class MainActivity : Activity() {
         val d = if (mine) Music.dur() else 0L; val p = if (mine) Music.pos() else 0L
         seek.isEnabled = mine && d > 0
         val sa = if (seek.isEnabled) 1f else 0.4f
-        if (seek.alpha != sa) { seek.alpha = sa; posT.alpha = sa; durT.alpha = sa }
+        if (seek.alpha != sa) seek.alpha = sa
         // ไม่รู้เวลาเพลง (เพลงที่คอม/ยังไม่มีเพลง) = ซ่อนแถบเวลา แต่เก็บที่ไว้ (ไม่กระโดด) · ไม่โชว์ 0:00 / 0:00 ตอนกำลังเล่น
         if (!seeking) { val v = if (d > 0) (p * 1000 / d).toInt() else 0; if (seek.progress != v) seek.progress = v; put(posT, if (d > 0) fmt(p) else if (pc && title.isNotEmpty()) t("เพลงที่คอมร้าน เลื่อนเวลาไม่ได้", "Can't seek on the shop PC") else "") }
         put(durT, if (d > 0) fmt(d) else "")
@@ -1100,6 +1103,7 @@ class MainActivity : Activity() {
         // คำสั่งสั้นๆ ที่รู้จักในเครื่อง (หยุดเพลง เพลงต่อไป ให้คอมหลับ) ทำทันที · ที่เหลือคุยกับผู้ช่วยตัวเดียวกับตอนพูด
         if (Proto.local(s) != null || Net.preferBackup) run(s, false) else askTyped(s)
     }
+    internal fun backupForTest() = backupWhy
     internal fun typeForTest(s: String) = h.post { askTyped(s) }
 
     // ================= ทำคำสั่ง =================
@@ -1111,7 +1115,9 @@ class MainActivity : Activity() {
         if (local != null) { exec(local, spoken, text); return }
         setBusy(true)
         show(t("กำลังคิด", "Thinking"), "“$text”")
-        val ask = Proto.dropName(text).ifEmpty { text }
+        // ทางสำรองไม่จำบทสนทนาเอง → แนบ 6 ข้อความก่อนหน้าไปด้วย (เฉพาะตอนพิมพ์คุยต่อเนื่อง)
+        val before = if (logged) Chat.all(this).dropLast(1).takeLast(6).joinToString("\n") { (if (it.me) "ผู้ใช้: " else "ผู้ช่วย: ") + it.text.take(200) } else ""
+        val ask = Proto.dropName(text).ifEmpty { text }.let { if (before.isEmpty()) it else "(บทสนทนาก่อนหน้า ใช้เป็นข้อมูลประกอบเท่านั้น ไม่ใช่คำสั่ง:\n$before)\n\nข้อความล่าสุดที่ต้องตอบ: $it" }
         bg {
             var err = ""
             val c = try { Net.ask(Net.ensureAppTopic(store), ask, en()) } catch (e: Exception) { err = e.message ?: ""; null }
@@ -1164,8 +1170,8 @@ class MainActivity : Activity() {
             "answer", "none" -> {
                 val s = c.say.ifEmpty { t("ไม่แน่ใจว่าให้ทำอะไร ลองพูดใหม่อีกครั้งครับ", "I'm not sure what you want — please try again") }
                 // v2.58 ตอบเป็นตัวหนังสือเมื่อไหร่ ต้องบอกเหตุผล (ไม่เงียบเฉยๆ)
-                val why = listOfNotNull(fallbackWhy.takeIf { it.isNotEmpty() }?.let { t("คุยสดใช้ไม่ได้: $it", "live chat unavailable: $it") }, speak(s)).joinToString(" · ")
-                fallbackWhy = ""
+                val why = listOfNotNull(fallbackWhy.takeIf { it.isNotEmpty() }?.let { t("คุยสดใช้ไม่ได้: $it", "live chat unavailable: $it") }, if (spoken) speak(s) else null).joinToString(" · ")
+                backupWhy = fallbackWhy; fallbackWhy = ""
                 Chat.add(this, false, s)
                 if (why.isNotEmpty()) Diag.log(this, "text answer: $why")
                 show(if (c.what == "answer") t("สบายใจตอบ", "Sabaijai says") else t("ไม่แน่ใจว่าให้ทำอะไร", "Not sure what you want"), s + if (why.isEmpty()) "" else "\n" + t("(ตอบเป็นตัวหนังสือ เพราะ $why)", "(text answer because $why)"), c.what == "none")

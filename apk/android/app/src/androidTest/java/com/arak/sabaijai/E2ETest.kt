@@ -31,7 +31,7 @@ class E2ETest {
                 var tries = 0
                 while (true) {
                     try { base.evaluate(); return } catch (e: Throwable) {
-                        if (!gem || tries >= 2) throw e
+                        if (!gem || tries >= 2 || e is org.junit.AssumptionViolatedException) throw e
                         tries++; android.util.Log.w("SBJ_E2E", "retry ${d.methodName} ($tries) after: ${e.message}"); Thread.sleep(65000)
                     }
                 }
@@ -396,6 +396,8 @@ class E2ETest {
         Mic.testPcm = ByteArray(16000 * 2)   // ไมค์เงียบ
         main { VoiceService.me!!.greetSoon() }
         assertTrue("ต้องเริ่มคุยเอง", waitFor(30, "greet start") { VoiceService.talking() })
+        waitFor(15, "greet ready") { VoiceService.said.isNotEmpty() || !VoiceService.talking() }
+        if (VoiceService.lastEnd.contains("กุญแจ")) { s.greet = false; s.buttons = false; VoiceService.send(ctx, VoiceService.OFF); Mic.testPcm = null; org.junit.Assume.assumeTrue("กุญแจ Gemini ใช้ไม่ได้", false) }
         assertTrue("ผู้ช่วยต้องทัก", waitFor(40, "greet said") { VoiceService.said.isNotEmpty() }); vlog("greet")
         assertTrue("ไม่มีใครตอบ ต้องจบเองแล้วกลับไปพร้อมฟัง", waitFor(60, "back to ready") { VoiceService.state == "ready" }); vlog("greet end")
         // ปุ่ม "ปิดการฟัง" บนแจ้งเตือน = ปิดบริการ + ปิดตัวเลือกที่ทำให้ฟังเบื้องหลัง
@@ -471,7 +473,7 @@ class E2ETest {
     @Test fun p1_linkByPasteAndPcStatus() {
         Store(ctx).topic = ""
         val a = front()
-        onMain { a.pcForTest.applyLink("https://ntfy.sh/$topic") }
+        onMain { a.setTabForTest("pc"); a.pcForTest.applyLink("https://ntfy.sh/$topic") }
         assertEquals("วางลิงก์ ntfy แล้วต้องเชื่อม", topic, Store(ctx).topic)
         assertTrue("ต้องรู้สถานะคอม (บอร์ดปลอมตอบ 🟢): ${onMain { a.pcForTest.bigForTest() }}", waitFor(30, "pc on") { PcHub.state == "on" })
         Thread.sleep(800)
@@ -481,7 +483,7 @@ class E2ETest {
         shot("app_40_pc_card")
     }
     @Test fun p2_shutdownThenCancel() {
-        val a = front()
+        val a = front(); main { a.setTabForTest("pc") }; Thread.sleep(600)
         PcHub.askStatus(true); assertTrue(waitFor(25, "on") { PcHub.state == "on" })
         main { a.pcForTest.tap("off") }; Thread.sleep(900)
         assertTrue("กดปิดคอมต้องถามก่อน", onMain { a.pcForTest.dialogOpenForTest() }); shot("app_41_off_dialog")
@@ -492,7 +494,7 @@ class E2ETest {
         assertTrue("แตะแถบแดง = ยกเลิก (คอมตอบ ↩️): ${relayLast(topic)}", waitFor(25, "cancel") { PcHub.pendNow().shut == null && relayLast(topic).contains("↩️") })
     }
     @Test fun p3_sleepNowAndWhenDone() {
-        val a = front()
+        val a = front(); main { a.setTabForTest("pc") }; Thread.sleep(600)
         PcHub.askStatus(true); assertTrue(waitFor(25, "on") { PcHub.state == "on" })
         main { a.pcForTest.tap("sleep") }; Thread.sleep(900); shot("app_43_sleep_dialog")
         main { a.pcForTest.chooseForTest(1) }; Thread.sleep(900)   // สลีปเมื่อทำงานเสร็จ → เลือกนาที
@@ -508,7 +510,7 @@ class E2ETest {
         PcHub.askStatus(true); waitFor(25, "on again") { PcHub.state == "on" }
     }
     @Test fun p4_pcPageScreenShotMusic() {
-        val a = front()
+        val a = front(); main { a.setTabForTest("pc") }; Thread.sleep(600)
         PcHub.askStatus(true); assertTrue(waitFor(25, "on") { PcHub.state == "on" })
         main { a.pcForTest.openPcPage() }; Thread.sleep(1000)
         assertTrue("เปิดหน้าคอมร้าน = ถามสถานะจอ (คอมปลอมตอบ 🔆): ${onMain { a.pcForTest.pageTextForTest() }}", waitFor(25, "scr") { PcHub.pcScrNow() == "on" })
@@ -612,7 +614,7 @@ class E2ETest {
         home(); s.lang = "en"; front(); shot("app_12_dark_english")
         home(); s.theme = "light"; val a = front(); shot("app_13_english")
         ins.runOnMainSync { a.setTabForTest("set") }; Thread.sleep(800)
-        sh("input swipe 540 1700 540 300 300"); sh("input swipe 540 1700 540 300 300"); shot("app_14_english_bottom")
+        shot("app_14_english_settings"); sh("input swipe 540 1500 540 1000 600"); Thread.sleep(500)   // เลื่อนครึ่งทาง (ล่างสุดของแต่ละภาษาสูงไม่เท่ากัน)
         // เปลี่ยนภาษา/หน้าตาแล้วต้องอยู่ที่เดิม และทุกภาพที่ขึ้นจอระหว่างนั้นต้องไม่เด้ง (ไม่กระพริบ)
         val y1 = a.scrollYForTest(); assertTrue("ยังไม่ได้เลื่อนลง", y1 > 100)
         for ((what, act) in listOf<Pair<String, () -> Unit>>("ภาษา→ไทย" to { a.setLangForTest("th") }, "หน้าตา→มืด" to { a.setThemeForTest("dark") }, "ภาษา→อังกฤษ" to { a.setLangForTest("en") }, "หน้าตา→สว่าง" to { a.setThemeForTest("light") })) {
@@ -745,9 +747,10 @@ class E2ETest {
         Net.preferBackup = false; Chat.clear(ctx)
         val a = front(); main { a.setTabForTest("home") }; Thread.sleep(700); shot("v3_01_talk_empty")
         fun ask(q: String): String {
-            val n = Chat.all(ctx).size
+            val n = Chat.all(ctx).size; VoiceService.lastEnd = ""
             a.typeForTest(q); Thread.sleep(700); if (n == 0) shot("v3_02_talk_thinking")
             assertTrue("ผู้ช่วยต้องตอบ: $q", waitFor(45, "typed answer") { Chat.all(ctx).let { it.size >= n + 2 && !it.last().me } })
+            if (onMain { a.backupForTest() }.contains("กุญแจ")) { shot("v3_04_key_rejected"); log("GEMINI KEY REJECTED"); org.junit.Assume.assumeTrue("กุญแจ Gemini ใช้ไม่ได้ ทดสอบผู้ช่วยตัวจริงไม่ได้", false) }
             return Chat.all(ctx).last().text.also { log("TYPED [$q] → $it") }
         }
         ask("พรุ่งนี้มีลูกค้าชื่อมะลิจองสักลายดอกบัวตอนบ่ายสาม ช่วยเตือนผมทีว่าควรเตรียมอะไรบ้าง สั้นๆ")
