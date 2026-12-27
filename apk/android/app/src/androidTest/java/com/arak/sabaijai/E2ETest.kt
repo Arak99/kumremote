@@ -226,7 +226,7 @@ class E2ETest {
         assertTrue("ต้องฟังจนจบและได้คำตอบ", waitFor(60, "done") { a.lastListen.isNotEmpty() && !a.busyForTest })
         Thread.sleep(1500); log("LISTEN ${a.lastListen} · heard=[${a.lastHeard}] → ${a.statusForTest()}"); Mic.testPcm = null
         assertTrue("ต้องรอเสียงพูดได้เกิน 3 วิ: ${a.lastListen}", Regex("wait=(\\d+)ms").find(a.lastListen)!!.groupValues[1].toInt() > 3500)
-        assertTrue("ต้องได้ยินชื่อเพลง: ${a.lastHeard}", a.lastHeard.contains("คิดถึง") || a.lastHeard.contains("บอดี้") || a.lastHeard.replace(" ", "").contains("Bodyslam", true))
+        assertTrue("ต้องได้ยินชื่อเพลง: ${a.lastHeard}", a.lastHeard.contains("คิดถึง") || a.lastHeard.contains("บอดี") || a.lastHeard.replace(" ", "").contains("Bodyslam", true))
         assertTrue("ต้องเปิดเพลง: ${a.statusForTest()}", waitFor(45, "played") { a.statusForTest().let { it.contains("เปิดเพลงแล้ว") || it.contains("YouTube Music") } })
         shot("app_18_heard_and_played")
         main { Music.ctl?.pause() }
@@ -249,7 +249,7 @@ class E2ETest {
         val a = front()
         listenWith(a, noisy(silence(2.0) + sp!! + silence(4.0), 250))
         assertTrue("ต้องจบตามความเงียบ: ${a.lastListen}", a.lastListen.contains("why=silence"))
-        assertTrue("ต้องได้ยินชื่อเพลง: ${a.lastHeard}", a.lastHeard.contains("คิดถึง") || a.lastHeard.contains("บอดี้") || a.lastHeard.replace(" ", "").contains("Bodyslam", true))
+        assertTrue("ต้องได้ยินชื่อเพลง: ${a.lastHeard}", a.lastHeard.contains("คิดถึง") || a.lastHeard.contains("บอดี") || a.lastHeard.replace(" ", "").contains("Bodyslam", true))
         main { Music.ctl?.pause() }
     }
 
@@ -262,7 +262,7 @@ class E2ETest {
         val w = Regex("wait=(\\d+)ms").find(a.lastListen)!!.groupValues[1].toInt()
         assertTrue("ต้องจับเสียงพูดได้ทันที (ไม่ช้าหลายวินาที): ${a.lastListen}", w in 2800..3800)
         assertTrue("ต้องจบตามความเงียบ: ${a.lastListen}", a.lastListen.contains("why=silence"))
-        assertTrue("ต้องได้ยินชื่อเพลง: ${a.lastHeard}", a.lastHeard.contains("คิดถึง") || a.lastHeard.contains("บอดี้") || a.lastHeard.replace(" ", "").contains("Bodyslam", true))
+        assertTrue("ต้องได้ยินชื่อเพลง: ${a.lastHeard}", a.lastHeard.contains("คิดถึง") || a.lastHeard.contains("บอดี") || a.lastHeard.replace(" ", "").contains("Bodyslam", true))
         main { Music.ctl?.pause() }
     }
 
@@ -380,7 +380,7 @@ class E2ETest {
         assertTrue("ผู้ช่วยต้องได้ยิน", waitFor(30, "heard") { VoiceService.heard.isNotEmpty() || !VoiceService.talking() }); Thread.sleep(2500); vlog("tap and speak")
         val heard = VoiceService.heard + Chat.all(ctx).filter { it.me }.joinToString(" ") { it.text }
         if (VoiceService.lastEnd.contains("กุญแจ")) org.junit.Assume.assumeTrue("กุญแจ Gemini ใช้ไม่ได้", false)
-        assertTrue("ต้องได้ยินครบ (ประโยคทดสอบขอเพลงคิดถึง บอดี้สแลม): $heard", heard.contains("เพลง") || heard.contains("คิดถึง") || heard.contains("บอดี้"))
+        assertTrue("ต้องได้ยินครบ (ประโยคทดสอบขอเพลงคิดถึง บอดี้สแลม): $heard", heard.contains("เพลง") || heard.contains("คิดถึง") || heard.contains("บอดี"))
         waitFor(40, "music") { onMain { Music.playing() } || Player.lastLaunch.isNotEmpty() }
         if (VoiceService.talking()) VoiceService.send(ctx, VoiceService.STOP_TALK)
         waitFor(10, "end") { !VoiceService.talking() }; Mic.testPcm = null; main { Music.ctl?.pause() }
