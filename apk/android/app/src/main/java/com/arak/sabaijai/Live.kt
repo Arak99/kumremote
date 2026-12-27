@@ -69,6 +69,9 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     @Volatile private var lastVoiceAt = System.currentTimeMillis()
     @Volatile private var modelBusy = false        // ผู้ช่วยกำลังคิด/พูด (ยังไม่ turnComplete)
     @Volatile private var byeAfterSpeak = false
+    /** v3.2 คำสั่งที่กำลังทำอยู่ (เปิดเพลง/สั่งคอม) — รุ่นใหม่บอก "จบรอบ" ก่อนทำเสร็จ → ต้องรอผลและคำตอบก่อน ห้ามวางสาย */
+    private val doing = java.util.concurrent.atomic.AtomicInteger(0); @Volatile private var lastMsgAt = System.currentTimeMillis()
+    private fun busyNow() = modelBusy || doing.get() > 0
     private var heard = StringBuilder(); private var said = StringBuilder()
     /** นับประโยคที่ผู้ใช้พูด (ใช้กันสั่งรีสตาร์ท/ปิดคอม โดยยังไม่ได้ยืนยัน) */
     @Volatile var utterances = 0; private set
@@ -210,6 +213,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
 
     private fun handle(text: String, model: String) {
         val j = try { JSONObject(text) } catch (_: Exception) { return }
+        lastMsgAt = System.currentTimeMillis()
         if (dbg) { val s = text.replace(Regex("\"data\"\\s*:\\s*\"[^\"]*\""), "\"data\":\"..\"").replace(Regex("\\s+"), " "); if (s != dbgLast) { dbgLast = s; log("< " + s.take(300)) } }
         if (j.has("setupComplete")) {
             store.liveModel = model; badUntil = 0; lastVia = via; moves = 0
@@ -258,9 +262,12 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
                 val id = c.optString("id"); val name = c.optString("name"); val args = c.optJSONObject("args") ?: JSONObject()
                 log("tool $name $args")
                 if (name == "end_conversation") { byeAfterSpeak = true; reply(id, name, JSONObject().put("ok", true)); continue }
+                doing.incrementAndGet(); val once = java.util.concurrent.atomic.AtomicBoolean(false)
                 cb.onTool(name, args) { res ->
                     // เพลงในมือถือเริ่มแล้ว → ผู้ช่วยพูดจบก็ปิดไมค์ ให้เพลงดังได้ (คุยต่อได้ บทสนทนายังอยู่)
                     if (!textOnly && res.optBoolean("ok") && args.optString("where") != "pc" && (name == "play_songs" || (name == "music_control" && args.optString("action") in listOf("resume", "next", "previous", "restart")))) afterMusic = true
+                    modelBusy = true; lastVoiceAt = System.currentTimeMillis(); lastMsgAt = lastVoiceAt   // ผู้ช่วยกำลังจะพูดบอกผล
+                    if (once.compareAndSet(false, true)) doing.decrementAndGet()
                     reply(id, name, res)
                 }
             }
@@ -310,16 +317,18 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
                     continue
                 }
                 val sp = speaking()
-                if (wasSpeaking && !sp) { lastVoiceAt = System.currentTimeMillis(); if (!modelBusy) set("listening") }
-                if (!sp && !modelBusy && state == "speaking") set("listening")
+                if (modelBusy && !sp && doing.get() == 0 && System.currentTimeMillis() - lastMsgAt > 12_000) { modelBusy = false; lastVoiceAt = System.currentTimeMillis() }   // ผู้ช่วยเงียบไปเอง → ไม่ค้าง "กำลังคิด"
+                if (doing.get() > 0) lastVoiceAt = System.currentTimeMillis()
+                if (wasSpeaking && !sp) { lastVoiceAt = System.currentTimeMillis(); if (!busyNow()) set("listening") }
+                if (!sp && !busyNow() && (state == "speaking" || state == "thinking" && lastVoiceAt < System.currentTimeMillis() - 1500 && heard.isEmpty())) set("listening")
                 wasSpeaking = sp
-                if (renew && !sp && !modelBusy) {
+                if (renew && !sp && !busyNow()) {
                     renew = false
                     if (renews++ < 6) { log("renew session"); val old = ws; synchronized(early) { ready = false }; connect(); try { old?.close(1000, "renew") } catch (_: Exception) {}; lastVoiceAt = System.currentTimeMillis(); continue }
                 }
-                if (afterMusic && !sp && !modelBusy && System.currentTimeMillis() - lastVoiceAt > 900) { end("bye"); break }
+                if (afterMusic && !sp && !busyNow() && System.currentTimeMillis() - lastVoiceAt > 900) { end("bye"); break }
                 if (byeAfterSpeak && !sp && System.currentTimeMillis() - lastVoiceAt > 700) { end("bye"); break }
-                if (!sp && !modelBusy && System.currentTimeMillis() - lastVoiceAt > (if (car || (utterances == 0 && !textOnly)) IDLE_MS else IDLE_LONG_MS)) { end("idle"); break }
+                if (!sp && !busyNow() && System.currentTimeMillis() - lastVoiceAt > (if (car || (utterances == 0 && !textOnly)) IDLE_MS else IDLE_LONG_MS)) { end("idle"); break }
             }
         }.apply { name = "sbj-live-watch"; isDaemon = true; start() }
     }
