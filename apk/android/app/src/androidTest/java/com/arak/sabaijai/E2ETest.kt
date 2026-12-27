@@ -527,7 +527,7 @@ class E2ETest {
         val a = front()
         PcHub.send("screen", true, "bright 60")
         assertTrue("บอร์ดปลอมตอบ 💡 60%", waitFor(25, "bri") { PcHub.scrBri == 60 })
-        main { a.setTabForTest("board") }; Thread.sleep(1200); shot("app_47_board_settings"); main { a.setTabForTest("home") }
+        main { a.setTabForTest("board") }; Thread.sleep(1200); for (k in 0..3) { sh("input swipe 540 1700 540 500 500"); Thread.sleep(600); shot("app_47_board_settings_$k") }; main { a.setTabForTest("home") }
         ctx.startActivity(Intent(ctx, WebPanel::class.java).putExtra("open", "char").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         Thread.sleep(9000); shot("app_48_webpanel_char"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(800)
     }

@@ -101,11 +101,13 @@ class PcUi(private val a: MainActivity) {
             "wake" -> {
                 if (waking) return BS("pending", t("กำลังปลุก", "Waking"), "hourglass")
                 if (hub.failNow("wake")) return BS("fail", t("ไม่ตอบ — ลองใหม่", "No answer — retry"), "x")
+                if (shut != null) return BS("off", t("ปลุกคอม", "Wake"), "sun", t("คอมกำลังจะปิด กดยกเลิกที่แถบด้านบนได้", "The PC is about to close, use Cancel above"))
                 if (st == "on" && shut == null && !hub.stale()) return BS("on", t("เปิดอยู่แล้ว", "Already on"), "check", t("คอมเปิดอยู่แล้ว ไม่ต้องปลุก", "The PC is already on"))
                 return BS("idle", t("ปลุกคอม", "Wake"), "sun")
             }
             "sleep" -> {
                 if (p == "sleep") return BS("pending", t("กำลังสั่งหลับ", "Sleeping"), "hourglass")
+                if (shut != null) return BS("off", t("ให้คอมหลับ", "Put to sleep"), "moon", t("คอมกำลังจะปิด กดยกเลิกที่แถบด้านบนได้", "The PC is about to close, use Cancel above"))
                 if (hub.failNow("sleep")) return BS("fail", t("ไม่ตอบ — ลองใหม่", "No answer — retry"), "x")
                 if ((st == "off" || st == "sleeping") && !hub.stale()) return BS("on", t("หลับอยู่แล้ว", "Already asleep"), "moon", t("คอมหลับอยู่แล้ว", "The PC is already asleep"))
                 val w = hub.btnWhy("sleep", t)
@@ -195,15 +197,17 @@ class PcUi(private val a: MainActivity) {
     /** v3.0 ปุ่มคำสั่ง: ชื่อคงที่ + บรรทัดสถานะ/เหตุผล · พื้นตามกติกาสถานะชุดเดียว */
     private fun paintCmd(b: Bound) {
         val s = stateOf(b.id)
-        val mode = when (s.mode) { "pending" -> "work"; "fail" -> "bad"; "off", "on" -> "dis"; else -> "ready" }
+        val closing = hub.pendNow().shut
+        val mode = when (s.mode) { "pending" -> "work"; "on" -> if (closing != null && (b.id == "restart" || b.id == "off")) "work" else "dis"; "fail" -> "bad"; "off" -> "dis"; else -> "ready" }
         val name = when (b.id) { "wake" -> t("ปลุกคอม", "Wake"); "sleep" -> t("ให้คอมหลับ", "Sleep"); "restart" -> t("รีสตาร์ท", "Restart"); "off" -> t("ปิดคอม", "Shut down"); "shot" -> t("ดูภาพจอ", "See screen"); "pad" -> t("ทัชแพด", "Touchpad"); else -> t("ประวัติ", "History") }
         val asleep = asleepWhy() != null
         val short = when { hub.state == "waking" -> t("รอคอมเปิดก่อน", "Waking up"); hub.state == "shuttingdown" -> t("คอมกำลังปิด", "Shutting down"); else -> t("คอมหลับอยู่", "PC asleep") }
         val why = when {
+            mode == "work" && closing != null -> t("กำลังนับถอยหลัง", "Counting down")
             mode == "work" -> s.label
             mode == "bad" -> if (b.id == "shot") t("ไม่ได้ภาพ แตะลองใหม่", "Failed, tap to retry") else if (b.id == "wake") t("ไม่ตอบ แตะลองใหม่", "No answer, retry") else t("คอมไม่ตอบ ลองใหม่", "No answer, retry")
             s.mode == "on" && (b.id == "restart" || b.id == "off") -> s.label
-            hub.pendNow().shut != null && mode == "dis" && b.id != "wake" -> t("คอมกำลังจะปิด", "PC is closing")
+            closing != null && mode == "dis" -> if (closing.re) t("คอมกำลังจะรีสตาร์ท", "Restarting soon") else t("คอมกำลังจะปิด", "PC is closing")
             b.id == "wake" -> if (mode == "dis") t("คอมเปิดอยู่แล้ว", "Already on") else t("แตะเพื่อเปิดคอม", "Tap to turn it on")
             b.id == "sleep" -> if (s.mode == "on") t("หลับอยู่แล้ว", "Already asleep") else if (mode == "dis") short else t("ปลุกกลับได้จากที่นี่", "Wake it from here")
             b.id == "restart" || b.id == "off" -> if (mode == "dis") short else t("ถามยืนยันก่อน", "Asks first")
@@ -421,7 +425,7 @@ class PcUi(private val a: MainActivity) {
                     if (canc) bar(box, "hourglass", t("กำลังยกเลิกการ${vr} รอคอมยืนยัน", "Cancelling the $vr, waiting for the PC"), null, true, Ui.accent) {}
                     else bar(box, if (s2.re) "restart" else "power", if (s2.left == null) t("สั่ง${vr}คอมแล้ว รอคอมตอบรับ", "Sent $vr, waiting for the PC") else if (s2.left > 0) t("คอมจะ${vr}ในอีก ${s2.left} วินาที", "The PC will $vr in ${s2.left} s") else t("คอมกำลัง$vr", "The PC is going to $vr"), t("ยกเลิก", "Cancel"), true, Ui.danger) { hub.cancelPending("") } }
                 hot -> noteBar(box)
-                p.sd != null -> { val s2 = p.sd!!; val vb = if (s2.off) t("ปิด", "shut down") else t("หลับ", "sleep")
+                p.sd != null && (p.sd!!.warn || p.sd!!.off || canc) -> { val s2 = p.sd!!; val vb = if (s2.off) t("ปิด", "shut down") else t("หลับ", "sleep")
                     if (canc) bar(box, "hourglass", t("กำลังยกเลิก รอคอมยืนยัน", "Cancelling, waiting for the PC"), null, true, Ui.accent) {}
                     else bar(box, if (s2.warn) "hourglass" else "clock", if (s2.warn) t("คอมจะ${vb}ในอีกไม่ถึง 1 นาที", "The PC will $vb in under a minute") else if (s2.pend) t("ส่งแล้ว รอคอมตอบรับ", "Sent, waiting for the PC") else t("จะ${vb}เองเมื่อ${s2.text}", hub.sdMinutes().let { m -> if (m > 0) (if (s2.off) "Shuts down" else "Sleeps") + " after work, once idle $m min" else (if (s2.off) "Shuts down" else "Sleeps") + " when the work is done" }), t("ยกเลิก", "Cancel"), true, Ui.accent) { hub.cancelPending("") } }
                 fresh -> noteBar(box)
@@ -445,7 +449,7 @@ class PcUi(private val a: MainActivity) {
     private fun bar(box: LinearLayout, ic: String, text: String, action: String?, act: Boolean, color: Int = Ui.warn, tap: () -> Unit) {
         box.removeAllViews()
         box.background = a.rounded(if (!act) Ui.soft else if (color == Ui.accent) Ui.accentSoft else if (color == Ui.danger) Ui.withAlpha(Ui.danger, 26) else Ui.warnSoft, 12)
-        box.addView(Ic(a, ic, if (act) color else if (ic == "check") Ui.on else Ui.faint, 2f), a.wrap(20, 20))
+        box.addView(Ic(a, ic, if (act) color else Ui.faint, 2f), a.wrap(20, 20))
         box.addView(a.tv(text, 13f, if (act) Ui.ink else Ui.sub).apply { setSingleLine(); a.fit(this, 9, 13); gravity = Gravity.CENTER_VERTICAL; setPadding(a.dp(8), 0, a.dp(4), 0) }, LinearLayout.LayoutParams(0, -1, 1f))
         if (action != null) box.addView(a.tv(action, 14f, color, 500).apply { gravity = Gravity.CENTER; setPadding(a.dp(10), 0, a.dp(10), 0); setSingleLine() }, LinearLayout.LayoutParams(-2, -1))
         box.isClickable = action != null
@@ -539,7 +543,7 @@ class PcUi(private val a: MainActivity) {
                 v == "off" -> t("จอดับอยู่ โปรแกรมยังทำงาน", "Off, programs keep running")
                 v == "dim" -> t("จอหรี่อยู่", "Screen is dim")
                 else -> t("ยังไม่รู้สถานะจอ", "Screen state unknown") })
-            it.setTextColor(if (setting) Ui.accent else if (hub.scrFailNow()) Ui.danger else if (!why && v != null) Ui.act else Ui.sub)
+            it.setTextColor(if (setting) Ui.accent else if (hub.scrFailNow() && !why) Ui.danger else if (!why && v != null) Ui.act else Ui.sub)
         }
         // หลับเองเมื่อเสร็จ: ค่าจริงจากคอม · เพิ่งกด = ไฮไลต์ที่เลือก + "รอคอมยืนยัน"
         sdBox?.let { box ->

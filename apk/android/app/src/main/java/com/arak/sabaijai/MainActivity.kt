@@ -553,7 +553,7 @@ class MainActivity : Activity() {
             tog(wakeOn, t("เรียก สบายใจ ได้ตลอด", "Wake word")) { setWake(it) }) { wakeDialog() })
         wakeSubT = lastSub
         val n = Mem.all(this).size
-        add(va, item("sparkle", t("เรื่องที่ผู้ช่วยจำไว้", "What the assistant remembers"), if (n == 0) t("ยังไม่มี บอกว่า “จำไว้ว่า” ตามด้วยเรื่องที่อยากให้จำ", "Nothing yet. Say “remember that” and the fact") else t("จำไว้ $n เรื่อง แตะเพื่อดูและลบ", "$n facts, tap to see and delete"), chev()) { memDialog() })
+        add(va, item("sparkle", t("เรื่องที่ผู้ช่วยจำไว้", "What the assistant remembers"), if (n == 0) t("ยังไม่มี บอกว่า “จำไว้ว่า” ตามด้วยเรื่องที่อยากให้จำ", "Nothing yet. Say “remember that” and the fact") else t("จำไว้ $n เรื่อง แตะเพื่อดูและลบ", "$n saved, tap to see and delete"), chev()) { memDialog() })
         add(va, item("chat", t("ล้างบทสนทนา", "Clear the conversation"), t("ลบข้อความในหน้าคุย เรื่องที่จำไว้ยังอยู่", "Removes the messages on the Talk page, remembered facts stay"), chev()) { clearChatAsk() })
         root.addView(va)
 
@@ -666,7 +666,7 @@ class MainActivity : Activity() {
     private fun show(title: String, detail: String, err: Boolean = false) {
         stTitle = title; stDetail = detail; stErr = err; stIdle = false; paint()
         // v2.61 อยู่หน้าอื่น (ตั้งค่า/บอร์ด/คอมร้าน) การ์ดผู้ช่วยมองไม่เห็น → บอกเป็นข้อความลอยแทน (ไม่เงียบ)
-        if (visible && store.tab != "home" && !(store.tab == "mus" && title.startsWith(t("กำลัง", "Starting"))) ) Toast.makeText(this, title + if (detail.isNotEmpty()) "\n" + detail.take(120) else "", if (err) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
+        if (visible && store.tab != "home" && !(store.tab == "mus" && title.startsWith(t("กำลัง", "Starting"))) ) Toast.makeText(this, title + if (detail.length in 1..34) "\n" + detail else "", if (err) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
     }
     private fun idleText() {
         stIdle = true; stErr = false
@@ -743,7 +743,7 @@ class MainActivity : Activity() {
         val icn = if (pc && PcHub.musWait) "hourglass" else if (isOn) "pause" else "play"
         val mode = if (title.isEmpty() || pcAsleep) "dis" else if (pc && PcHub.musWait) "work" else if (isOn) "act" else "off"
         if (ppMode != mode || ppIc.name != icn || force) { ppMode = mode; ppIc.name = icn; ppIc.color = StBg.icon(mode); ppBtn.background = st(mode, 39)
-            put(ppT!!, when (mode) { "act" -> t("กำลังเล่น แตะเพื่อพัก", "Playing, tap to pause"); "work" -> t("กำลังสั่งคอม", "Sending"); "dis" -> if (title.isEmpty()) t("ยังไม่มีเพลง", "No song") else t("คอมหลับอยู่", "PC asleep"); else -> t("พักอยู่ แตะเพื่อเล่น", "Paused, tap to play") }) }
+            put(ppT!!, when (mode) { "act" -> t("กำลังเล่นอยู่", "Playing"); "work" -> t("กำลังสั่งคอม", "Sending"); "dis" -> if (title.isEmpty()) t("ยังไม่มีเพลง", "No song") else t("คอมหลับอยู่", "PC asleep"); else -> t("พักอยู่", "Paused") }) }
         val none = title.isEmpty() || pcAsleep; val nk = "$none|${Ui.dark}|${nextBtn.hashCode()}"
         if (nk != nextKey || force) { nextKey = nk; nextBtn?.let { it.background = st(if (none) "dis" else "ready", 29); (it.getChildAt(0) as? Ic)?.color = if (none) Ui.off else Ui.ink } }
         prevT?.let { val s2 = if (pc) t("คอมย้อนไม่ได้", "Not on the PC") else t("ก่อนหน้า", "Previous"); val k2 = "$s2|$none"; if (prevKey != k2 || force) { prevKey = k2; put(it, s2); prevBtn.background = st(if (pc || none) "dis" else "ready", 29); ((prevBtn as? android.widget.FrameLayout)?.getChildAt(0) as? Ic)?.color = if (pc || none) Ui.off else Ui.ink } }
