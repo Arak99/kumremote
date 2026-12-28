@@ -61,7 +61,7 @@ class VoicesUi(private val a: MainActivity) {
     private var rec: Rec? = null
     private inner class Rec(val id: String?, val name: String, val kind: String) {
         val b = box(); val msg = a.tv("", 16f, Ui.act, 500).apply { minLines = 2 }; val bar = Meter(a).apply { color = Ui.act }; val txt = a.tv("", 18f, Ui.ink)
-        var d: AlertDialog? = null; @Volatile var on = false; var stage = 1; var main: FloatArray? = null; val buf = ArrayList<ShortArray>(); var voice = 0; var floor = 150.0; var t0 = 0L
+        var d: AlertDialog? = null; @Volatile var on = false; var musicOk = false; var stage = 1; var main: FloatArray? = null; val buf = ArrayList<ShortArray>(); var voice = 0; var floor = 150.0; var t0 = 0L
         fun show() {
             b.addView(msg); b.addView(bar, LinearLayout.LayoutParams(-1, a.dp(10)).apply { topMargin = a.dp(6); bottomMargin = a.dp(14) }); b.addView(txt)
             txt.text = if (kind == "kid") t("เล่าอะไรก็ได้ เช่น วันนี้ทำอะไรมาบ้าง ชอบกินอะไร ชอบสัตว์อะไร\n\nหรืออ่านตามนี้\nกระต่ายน้อยวิ่งเล่นในสวน เจอผีเสื้อสีเหลืองตัวใหญ่ มันบินไปเกาะดอกไม้สีแดง กระต่ายเลยนั่งดูแล้วยิ้ม", "Say anything, like what you did today or your favourite food and animals.\n\nOr read this:\nA little rabbit was playing in the garden. It met a big yellow butterfly. The butterfly sat on a red flower, so the rabbit sat down and smiled")
@@ -74,7 +74,8 @@ class VoicesUi(private val a: MainActivity) {
             Thread { val e = Voices.download(a) { p -> ui(t("กำลังโหลดตัวแยกเสียง (ครั้งเดียว) $p%", "Downloading the voice tool (one time) $p%")); a.runOnUiThread { bar.v = p } }
                 if (rec !== this) return@Thread; if (e != null) { ui(e, true); return@Thread }; a.runOnUiThread { listen() } }.start() }
         fun listen(again: Int = 0) { if (rec !== this) return; Quiet.hold(a, "learn")   // หยุดเพลงให้เอง จบแล้วเล่นต่อ (เสียงนักร้องปนในลายเสียงไม่ได้)
-            if (Quiet.musicOn(a)) { if (again < 6) { a.window.decorView.postDelayed({ listen(again + 1) }, 500); return }; ui(t("มีเพลงเล่นอยู่ หยุดเพลงก่อน แล้วกดลองใหม่", "Music is playing. Stop it first, then try again"), true); return }
+            if (!musicOk && Quiet.musicOn(a)) { if (again == 2) Player.key(a, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE)   // แอปเพลงที่ไม่ยอมหยุดเอง
+                if (again < 6) { a.window.decorView.postDelayed({ listen(again + 1) }, 500); return }; musicOk = true; ui(t("มีเพลงเล่นอยู่ หยุดเพลงก่อน แล้วกดลองใหม่", "Music is playing. Stop it first, then try again"), true); return }
             synchronized(buf) { buf.clear(); voice = 0; floor = 150.0 }; stage = 1; main = null; bar.v = 0; t0 = System.currentTimeMillis(); on = true
             if (!Mic.start(a, talk = true, who = "listen")) { on = false; ui(t("เปิดไมค์ไม่ได้ ปิดแอปที่ใช้ไมค์อยู่ก่อน แล้วกดลองใหม่", "Couldn't open the mic. Close the app that is using it and try again"), true); return }
             ui(t("พูดได้เลย พูดไปเรื่อยๆ จนแถบเต็ม", "Go ahead, keep talking until the bar is full"))

@@ -774,7 +774,7 @@ class E2ETest {
     /** v3.4 จำเสียงผ่านหน้าจอจริง 2 คน แล้วแยกถูกคน (เสียงสังเคราะห์ 2 เสียง) */
     @Test fun x2_learnVoicesAndTellApart() {
         val a1 = f16("say_play_16k.pcm"); val a2 = f16("say_pause_16k.pcm"); val b1 = f16("wake_cmd_16k.pcm"); val b2 = f16("wake_not_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", a1 != null && a2 != null && b1 != null && b2 != null)
-        val s = Store(ctx); s.topic = topic; s.lang = "th"; s.theme = "dark"; Voices.all(ctx).forEach { Voices.remove(ctx, it.id) }
+        val s = Store(ctx); s.topic = topic; s.lang = "th"; s.theme = "dark"; Voices.all(ctx).forEach { Voices.remove(ctx, it.id) }; sh("am force-stop com.arak.fakemusic")   // แอปเพลงปลอมไม่ยอมหยุดเอง
         sh("wm size 1080x2400"); sh("wm density 480"); sh("settings put system font_scale 1.3"); Thread.sleep(2500); val a = front(); main { a.setTabForTest("set") }; Thread.sleep(900); shot("v34_01_settings")
         main { a.voices.open() }; Thread.sleep(1200); shot("v34_02_first_time"); sh("input keyevent KEYCODE_BACK"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(700); front()
         fun learn(name: String, kind: String, pcm: ByteArray, tag: String) { Mic.testPcm = pcm + silence(60.0); main { MainActivity.current!!.voices.recordForTest(name, kind) }
