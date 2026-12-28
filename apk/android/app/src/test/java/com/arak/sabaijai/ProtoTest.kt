@@ -87,4 +87,20 @@ class ProtoTest {
         assertEquals(100, Apps.score("google maps", "Google Maps")); assertTrue(Apps.score("line", "LINE") == 100); assertEquals(0, Apps.score("zzqq", "Camera")); assertTrue(Apps.score("shopee", "Shopee TH") > 50)
         assertEquals(0, Apps.score("ig", "Digital Wellbeing"))
     }
+    private fun fr(a: Int) = ShortArray(512) { if (it % 2 == 0) a.toShort() else (-a).toShort() }
+    private fun p(k: String) = Voices.Person(k, k, k, FloatArray(2), FloatArray(2), 1)
+    private class Run(val w: Voices.Who) { val sent = ArrayList<ShortArray>(); var other = 0; var asked = 0
+        val g = Gate({ _, _ -> asked++; w }, { sent.addAll(it) }, { x, f -> if (x.safe) { other = f.size; true } else false }, sync = true) }
+    @Test fun gateOwner() { val r = Run(Voices.Who(p("owner"), 0.8f, true, 1.3f)); repeat(20) { r.g.feed(fr(30)) }; repeat(60) { r.g.feed(fr(2000)) }; repeat(60) { r.g.feed(fr(30)) }
+        assertEquals("เสียงเจ้าของต้องไปครบทุกท่อน", 140, r.sent.size); assertEquals(1, r.asked); assertEquals(0, r.other) }
+    @Test fun gateChild() { val r = Run(Voices.Who(p("kid"), 0.8f, true, 1.3f)); repeat(20) { r.g.feed(fr(30)) }; repeat(60) { r.g.feed(fr(2000)) }; repeat(30) { r.g.feed(fr(30)) }
+        assertTrue("เสียงเด็กต้องไม่หลุดไป (${r.sent.count { it[0] > 1000 }})", r.sent.count { it[0] > 1000 } <= 3); assertTrue(r.other >= 40) }
+    @Test fun gateShortWord() { val r = Run(Voices.Who(null, 0f, false, 0.3f)); repeat(20) { r.g.feed(fr(30)) }; repeat(10) { r.g.feed(fr(2000)) }; repeat(40) { r.g.feed(fr(30)) }; assertEquals("คำสั้นๆ ต้องไม่หาย", 70, r.sent.size) }
+    @Test fun gateResetKeepsAudio() { val r = Run(Voices.Who(p("owner"), 0.8f, true, 1f)); repeat(20) { r.g.feed(fr(30)) }; repeat(10) { r.g.feed(fr(2000)) }; r.g.reset(); assertEquals(30, r.sent.size) }
+    @Test fun whoDecides() {
+        val o = p("owner"); val k = p("kid"); val d = p("adult")
+        assertEquals(o, Voices.decide(listOf(o to 0.7f, k to 0.3f), 2f).person); assertTrue(!Voices.decide(listOf(o to 0.7f, k to 0.3f), 2f).safe)
+        assertTrue("เด็กชัดเจน", Voices.decide(listOf(o to 0.3f, k to 0.7f), 2f).safe); assertTrue("สูสี = ถือว่าเด็ก", Voices.decide(listOf(o to 0.52f, k to 0.50f), 2f).safe)
+        assertTrue("ไม่รู้จัก", Voices.decide(listOf(o to 0.2f), 2f).safe); assertTrue("สั้นไป ไม่ตัดสิน", !Voices.decide(listOf(o to 0.2f), 0.7f).safe); assertTrue(!Voices.decide(listOf(d to 0.6f, k to 0.2f), 2f).safe)
+    }
 }

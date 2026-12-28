@@ -31,7 +31,7 @@ import org.json.JSONObject
 
 class VoiceService : Service() {
     companion object {
-        const val READY = "ready"; const val TALK = "talk"; const val STOP_TALK = "stop_talk"; const val OFF = "off"
+        const val READY = "ready"; const val TALK = "talk"; const val STOP_TALK = "stop_talk"; const val SAFE = "safe"; const val OFF = "off"
         @Volatile var me: VoiceService? = null
         /** สถานะให้หน้าจอโชว์: off | ready | connecting | listening | thinking | speaking */
         @Volatile var state = "off"; private set
@@ -49,6 +49,9 @@ class VoiceService : Service() {
         @Volatile var yielding = false; private set
         /** v3.0 รอบนี้เก็บลงบทสนทนาแล้ว (ไม่ต้องโชว์ฟองสด) */
         @Volatile var turnDone = true
+        /** v3.4 คุยกับใครอยู่ (ว่าง = เจ้าของ) · safeMode = คุยแบบปลอดภัยสำหรับเด็ก/แขก */
+        @Volatile var withName = ""; private set
+        @Volatile var safeMode = false; private set
         /** v3.0 ต่อบลูทูธรถอยู่ (ผู้ช่วยตอบสั้น) */
         @Volatile var carOn = false; private set
         /** ฟังคำเรียกอยู่จริงตอนนี้ */
@@ -61,6 +64,8 @@ class VoiceService : Service() {
         fun talking() = state in listOf("connecting", "listening", "thinking", "speaking")
         /** บริการเบื้องหลังเปิดอยู่ (รับปุ่ม/เรียกชื่อได้) */
         fun canTalk() = me?.readyMode == true
+        @Volatile private var bridge: Pair<Voices.Who, ShortArray>? = null
+        fun safeBridge(ctx: Context, w: Voices.Who, pcm: ShortArray): Boolean { bridge = w to pcm; return send(ctx, SAFE) }
         fun send(ctx: Context, action: String, extra: String? = null): Boolean = try {
             val i = Intent(ctx, VoiceService::class.java).setAction(action).also { if (extra != null) it.putExtra("opening", extra) }
             if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i); true
@@ -101,7 +106,7 @@ class VoiceService : Service() {
     private val h = Handler(Looper.getMainLooper())
     private lateinit var st: Store
     var readyMode = false; private set
-    private var live: Live? = null
+    private var live: Talker? = null
     private var fromWake = false; private var heardSomething = false; private var ensuring = false
     private var btReg = false; private var recCbReg = false
     private val am by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
@@ -119,6 +124,7 @@ class VoiceService : Service() {
         when (act) {
             READY -> if (st.ready) { readyMode = true; enterReady() } else { readyMode = false; if (!talking()) shutdown() }
             TALK -> { if (st.ready) readyMode = true; talk(i?.getStringExtra("opening"), false) }   // v3.3 คุยจบแล้วกลับไปรอคำเรียกเสมอ (เดิมแตะไมค์ตอนตัวฟังหยุดอยู่ = จบแล้วปิดไปเลย)
+            SAFE -> { if (st.ready) readyMode = true; bridge?.let { (w, p) -> bridge = null; safeWith(w, p) } }
             STOP_TALK -> live?.stop()
             OFF -> { st.wake = false; st.buttons = false; st.greet = false; readyMode = false; live?.stop(); shutdown(); h.post { ui?.invoke() } }
         }
@@ -241,17 +247,28 @@ class VoiceService : Service() {
         beep()
         // พูดคำสั่งต่อท้ายมาแล้ว → ส่ง "เสียงจริง" ช่วงนั้นให้ผู้ช่วยฟังเอง (เข้าใจชื่อเพลง/คำอังกฤษดีกว่าข้อความที่ถอดในเครื่อง) · เรียกเฉยๆ = เริ่มฟัง
         // v2.65 เรียกเฉยๆ ("สบายใจ") → ผู้ช่วยขานรับสั้นๆ ทันที ให้รู้ว่าฟังอยู่ (เดิมเงียบ — Arak: "พูดสบายใจแล้วไม่ตอบสนองอะไร")
+        if (Voices.on(this) && audio != null) {   // v3.4 ดูก่อนว่าใครเรียก: เด็ก/คนไม่รู้จัก → คุยแบบปลอดภัย
+            val all = if (more.isNotEmpty()) audio + more else audio
+            Thread { val w = Voices.who(this, all); h.post { Diag.log(this, "wake voice: $w"); if (talking()) return@post
+                if (w.safe) { wakeWho = w; wakeFrames = if (rest.length >= 2 || more.isNotEmpty()) (0 until all.size / Mic.FRAME).map { all.copyOfRange(it * Mic.FRAME, (it + 1) * Mic.FRAME) } else emptyList(); talk(null, true) } else { wakePerson = w.person?.takeIf { it.kind != "owner" }; onWakeOwner(rest, audio, more) } } }.start(); return
+        }
+        onWakeOwner(rest, audio, more)
+    }
+    private var wakeWho: Voices.Who? = null; private var wakeFrames: List<ShortArray> = emptyList(); private var wakePerson: Voices.Person? = null
+    private fun onWakeOwner(rest: String, audio: ShortArray?, more: ShortArray) {
         if (rest.length >= 2) talk(null, true, if (audio != null && more.isNotEmpty()) audio + more else audio)
         else if (more.isNotEmpty()) talk(null, true, more)
         else talk(if (st.lang == "en") "(He just called your name. Reply with only a very short \"Yes?\" and wait for him.)" else "(เขาเพิ่งเรียกชื่อคุณเฉยๆ ตอบสั้นที่สุดแค่ \"ครับ ว่าไงครับ\" หรือ \"ค่ะ ว่าไงคะ\" ตามเพศเสียงของคุณ แล้วรอฟัง)", true)
     }
+    /** v3.4 ทางสำรองของหน้าจอ (สั่งสั้นๆ) ได้ยินเสียงเด็ก/คนไม่รู้จัก → รับช่วงมาคุยแบบปลอดภัย */
+    private fun safeWith(w: Voices.Who, pcm: ShortArray) = h.post { if (!talking()) { wakeWho = w; wakeFrames = (0 until pcm.size / Mic.FRAME).map { pcm.copyOfRange(it * Mic.FRAME, (it + 1) * Mic.FRAME) }; talk(null, true) } }
     private fun beep() { try { val tg = ToneGenerator(AudioManager.STREAM_MUSIC, 70); tg.startTone(ToneGenerator.TONE_PROP_ACK, 160); h.postDelayed({ tg.release() }, 400) } catch (_: Exception) {} }
 
     // ---------- คุย ----------
     private fun talk(opening: String?, wake: Boolean, pre: ShortArray? = null) {
         if (talking()) { if (opening == null) live?.stop(); return }   // กดซ้ำระหว่างคุย = หยุด
         carry = null; reached = false
-        Live.blockedWhy()?.let { carry = pre; return fail(it) }   // v3.2 เพิ่งรู้ว่ากุญแจ/โควตาใช้ไม่ได้ → ไปทางสำรองทันที
+        if (wakeWho == null) Live.blockedWhy()?.let { carry = pre; wakePerson = null; return fail(it) }   // v3.2 เพิ่งรู้ว่ากุญแจ/โควตาใช้ไม่ได้ → ไปทางสำรองทันที
         // ผู้ช่วยใช้ช่องคอมร้าน (ถ้าเชื่อมแล้ว) ไม่งั้นช่องของแอปเอง (สร้างให้ครั้งแรก — ต้องมีเน็ต)
         val topic = st.aiTopic()
         if (topic.isEmpty()) {
@@ -277,20 +294,39 @@ class VoiceService : Service() {
                 val sk = Mic.sink; Diag.log(this, "mic silent 3s after start (shared=$shared) — reopening mic"); Mic.stop()
                 if (Mic.start(this, talk = true)) Mic.sink = sk } }, 3000) }
         heard = ""; said = ""; turnDone = true; lastEnd = ""; note = ""; fromWake = wake; heardSomething = false
-        var me2: Live? = null
-        val l = Live(this, topic, object : Live.Cb {
-            override fun onState(s: String) { val lv = me2; h.post { if (live === lv && lv?.ended == false) setState(s) } }
-            override fun onHeard(text: String) { heard = text; if (turnDone) { turnDone = false; said = "" }; heardSomething = true; h.post { ui?.invoke(); refreshNotif() } }
-            override fun onSaid(text: String) { said = text; if (turnDone) { turnDone = false; heard = "" }; h.post { ui?.invoke() } }
-            override fun onTool(name: String, args: JSONObject, reply: (JSONObject) -> Unit) { Brain.run(this@VoiceService, name, args, reply) }
-            override fun onNote(text: String) { note = text; h.post { ui?.invoke() } }
-            override fun onTurn(heard: String, said: String) { Chat.add(this@VoiceService, true, heard); Chat.add(this@VoiceService, false, said); turnDone = true; h.post { ui?.invoke() } }
-            override fun onEnd(why: String) { val lv = me2; h.post { reached = lv?.everReady == true; if (!reached && why.startsWith("error:")) { carry = lv?.unsent(); fallbackAt = System.currentTimeMillis() }; if (live?.ended == true) live = null; lastEnd = endMsg ?: why; endMsg = null; afterTalk() } }
-        })
-        me2 = l
-        l.opening = opening; l.preAudio = pre; l.car = carOn; l.skipOpeningIfSpoken = wake
-        live = l; l.start()
+        wakeWho?.let { w -> wakeWho = null; startSafe(topic, w, wakeFrames, wakeFrames.isEmpty()); wakeFrames = emptyList(); return }
+        val p0 = wakePerson; wakePerson = null; startLive(topic, p0, wake) { l -> l.opening = opening; l.preAudio = pre }
         refreshNotif()
+    }
+    /** v3.4 คนที่กำลังคุยด้วย (ว่าง = เจ้าของ) ไว้โชว์บนจอ */
+    private fun nameOf(p: Voices.Person?) = p?.name ?: L.t("แขก", "Guest")
+    private fun callbacks(topic: String, me: () -> Talker?, who: () -> String) = object : Live.Cb {
+        private fun mine() = me().let { it != null && live === it }
+        override fun onState(s: String) { h.post { if (mine() && me()?.ended == false) setState(s) } }
+        override fun onHeard(text: String) { h.post { if (!mine()) return@post; heard = text; if (turnDone) { turnDone = false; said = "" }; heardSomething = true; ui?.invoke(); refreshNotif() } }
+        override fun onSaid(text: String) { h.post { if (!mine()) return@post; said = text; if (turnDone) { turnDone = false; heard = "" }; ui?.invoke() } }
+        override fun onTool(name: String, args: JSONObject, reply: (JSONObject) -> Unit) { Brain.run(this@VoiceService, name, args, who(), reply) }
+        override fun onNote(text: String) { note = text; h.post { ui?.invoke() } }
+        override fun onTurn(heard: String, said: String) { val w = who(); Chat.add(this@VoiceService, true, heard, w); Chat.add(this@VoiceService, false, said, w); turnDone = true; h.post { ui?.invoke() } }
+        override fun onOther(w: Voices.Who, frames: List<ShortArray>): Boolean {
+            val cur = me(); if (live !== cur) return false
+            h.post { if (live !== cur) return@post; heard = ""; said = ""; turnDone = true
+                if (w.safe) startSafe(topic, w, frames, false)
+                else startLive(topic, w.person?.takeIf { it.kind != "owner" }, false) { l -> l.preAudio = ShortArray(frames.sumOf { it.size }).also { o -> var p = 0; for (x in frames) { x.copyInto(o, p); p += x.size } } } }
+            return true
+        }
+        override fun onEnd(why: String) { val lv = me(); h.post { if (live != null && live !== lv) return@post; reached = lv?.everReady == true; if (!reached && why.startsWith("error:")) { carry = lv?.unsent(); fallbackAt = System.currentTimeMillis() }; if (live?.ended == true) live = null; lastEnd = endMsg ?: why; endMsg = null; afterTalk() } }
+    }
+    private fun startLive(topic: String, person: Voices.Person?, wake: Boolean, prep: (Live) -> Unit) {
+        var l: Live? = null
+        l = Live(this, topic, callbacks(topic, { l }, { l?.person?.id ?: "" })).also { it.person = person; it.car = carOn; it.skipOpeningIfSpoken = wake; prep(it) }
+        withName = if (person == null) "" else person.name; safeMode = false; live = l; l.start(); ui?.invoke()
+    }
+    /** v3.4 เด็ก หรือคนที่ไม่รู้จักเสียง → คุยแบบปลอดภัย ไม่ส่งเสียงไป Google */
+    private fun startSafe(topic: String, w: Voices.Who, frames: List<ShortArray>, greet: Boolean) {
+        val id = w.person?.id ?: "guest"; var l: Safe? = null
+        l = Safe(this, topic, callbacks(topic, { l }, { id }), greet)
+        withName = nameOf(w.person); safeMode = true; Diag.log(this, "safe talk: $w"); live = l; l.start(frames); ui?.invoke(); refreshNotif()
     }
     private var endMsg: String? = null
     private var failText = ""; private var failAt = 0L
@@ -307,7 +343,7 @@ class VoiceService : Service() {
         Quiet.release(this)   // เพลงที่เราหยุดไว้ เล่นต่อเอง
         Diag.log(this, "talk end: ${lastEnd.ifEmpty { "-" }} · heard=\"${heard.take(60)}\" · note=${note.ifEmpty { "-" }} · micPeak=${"%.3f".format(Mic.peak)}")
         if (fromWake && !heardSomething && !lastEnd.startsWith("error:")) { st.trialFalse = st.trialFalse + 1; log("wake: nobody spoke → counted as false trigger") }
-        fromWake = false
+        fromWake = false; withName = ""; safeMode = false; wakeWho = null; wakePerson = null
         if (readyMode) enterReady() else { setState("off"); shutdown() }
         refreshNotif(); ui?.invoke()
     }

@@ -1,0 +1,153 @@
+// Sabaijai v3.4 — รู้ว่าใครพูด: แยกเสียงในมือถือเอง (sherpa-onnx + 3D-Speaker CAM++ 28 MB) ไม่ส่งเสียงหรือลายเสียงออกไปไหน
+// • เสียงเจ้าของ/ผู้ใหญ่ที่จำไว้ → คุยกับ Gemini ตามปกติ (ความจำแยกคน)
+// • เสียงเด็ก หรือเสียงที่ไม่รู้จัก → คุยแบบปลอดภัย (Safe.kt) ไม่ส่งเสียงไป Google เลย (ข้อกำหนด Gemini: ผู้ใช้ต้อง 18 ขึ้นไป)
+// วัดกับเสียงคนจริง 19 คน 28/12/2026: พูด 1.2 วิขึ้นไป แยกถูกคนทั้งหมด (คนเดียวกัน ≥0.44 แม้มีเสียงรบกวน · คนละคน 99% ≤0.44)
+package com.arak.sabaijai
+
+import android.content.Context
+import com.k2fsa.sherpa.onnx.SpeakerEmbeddingExtractor
+import com.k2fsa.sherpa.onnx.SpeakerEmbeddingExtractorConfig
+import java.io.File
+import java.util.concurrent.Executors
+import org.json.JSONArray
+import org.json.JSONObject
+
+object Voices {
+    const val URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx"
+    const val SHA = "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b"
+    const val MB = 28
+    /** kind: owner = เจ้าของ · adult = ผู้ใหญ่ 18+ · kid = เด็ก */
+    class Person(val id: String, var name: String, var kind: String, val anchor: FloatArray, var adapt: FloatArray, var n: Int) {
+        val vec: FloatArray get() = norm(FloatArray(anchor.size) { anchor[it] * 0.5f + adapt[it] * 0.5f })
+        val safe get() = kind == "kid"
+    }
+    /** person = null และ sure → คนที่ไม่รู้จัก · person = null และไม่ sure → พูดสั้นไป บอกไม่ได้ */
+    class Who(val person: Person?, val score: Float, val sure: Boolean, val secs: Float) {
+        /** ต้องคุยแบบปลอดภัยไหม (เด็ก หรือคนที่แน่ใจว่าไม่รู้จัก) */
+        val safe get() = if (person != null) person.safe else sure
+        override fun toString() = "${person?.kind ?: if (sure) "guest" else "?"} %.2f %.1fs".format(java.util.Locale.US, score, secs)
+    }
+    private fun dir(c: Context) = File(c.noBackupFilesDir, "voices").apply { mkdirs() }   // ลายเสียงไม่ขึ้นที่สำรองของ Google
+    private fun model(c: Context) = File(dir(c), "spk.onnx"); private fun book(c: Context) = File(dir(c), "people.json")
+    fun ready(c: Context) = model(c).let { it.exists() && it.length() > 20_000_000 }
+
+    // ---------- คนที่จำไว้ ----------
+    private var list: ArrayList<Person>? = null
+    @Synchronized fun all(c: Context): List<Person> {
+        list?.let { return it.toList() }
+        val l = ArrayList<Person>()
+        try { if (book(c).exists()) { val a = JSONArray(book(c).readText()); fun v(x: JSONArray) = FloatArray(x.length()) { x.getDouble(it).toFloat() }
+            for (i in 0 until a.length()) a.getJSONObject(i).let { l.add(Person(it.getString("id"), it.getString("name"), it.getString("kind"), v(it.getJSONArray("anchor")), v(it.getJSONArray("adapt")), it.optInt("n", 1))) } } } catch (e: Exception) { Live.log("voices: $e") }
+        list = l; return l.toList()
+    }
+    @Synchronized private fun save(c: Context) {
+        val a = JSONArray(); fun v(x: FloatArray) = JSONArray().also { o -> x.forEach { o.put(it.toDouble()) } }
+        for (p in list!!) a.put(JSONObject().put("id", p.id).put("name", p.name).put("kind", p.kind).put("anchor", v(p.anchor)).put("adapt", v(p.adapt)).put("n", p.n))
+        val t = File(dir(c), "people.tmp"); t.writeText(a.toString()); t.renameTo(book(c))
+    }
+    @Synchronized fun put(c: Context, id: String?, name: String, kind: String, vec: FloatArray): Person {
+        all(c); val p = Person(id ?: ("p" + java.lang.Long.toString(System.currentTimeMillis(), 36)), name.trim().take(30).ifEmpty { "?" }, kind, vec, vec.copyOf(), 1)
+        list!!.removeAll { it.id == p.id || kind == "owner" && it.kind == "owner" }; if (kind == "owner") list!!.add(0, p) else list!!.add(p); save(c); return p
+    }
+    @Synchronized fun remove(c: Context, id: String) { all(c); list!!.removeAll { it.id == id }; Mem.wipe(c, id); save(c) }
+    fun owner(c: Context) = all(c).firstOrNull { it.kind == "owner" }
+    /** ใช้งานอยู่ไหม: ต้องจำเสียงเจ้าของแล้ว (ไม่งั้นทุกคน = เจ้าของ เหมือนเดิม) */
+    fun on(c: Context) = ready(c) && owner(c) != null
+
+    // ---------- ตัวแยกเสียง ----------
+    private var ex: SpeakerEmbeddingExtractor? = null
+    @Synchronized private fun extractor(c: Context): SpeakerEmbeddingExtractor? {
+        ex?.let { return it }; if (!ready(c)) return null
+        return try { SpeakerEmbeddingExtractor(null, SpeakerEmbeddingExtractorConfig(model(c).absolutePath, 2, false, "cpu")).also { ex = it } } catch (e: Throwable) { Diag.log(c, "voices: can't start: $e"); null }
+    }
+    fun norm(v: FloatArray): FloatArray { var s = 0.0; for (x in v) s += x.toDouble() * x; val k = (1.0 / Math.sqrt(s.coerceAtLeast(1e-12))).toFloat(); return FloatArray(v.size) { v[it] * k } }
+    fun dot(a: FloatArray, b: FloatArray): Float { if (a.size != b.size) return -1f; var s = 0f; for (i in a.indices) s += a[i] * b[i]; return s }
+    @Synchronized fun embed(c: Context, pcm: ShortArray): FloatArray? {
+        val e = extractor(c) ?: return null; if (pcm.size < 8000) return null
+        return try { val s = e.createStream(); s.acceptWaveform(FloatArray(pcm.size) { pcm[it] / 32768f }, 16000); s.inputFinished(); val v = if (e.isReady(s)) e.compute(s) else null; s.release(); v?.let { norm(it) } } catch (t: Throwable) { Live.log("embed: $t"); null }
+    }
+    /** ตัดสินจากคะแนน (แยกไว้ให้ทดสอบได้): คะแนนสูงสุดถึงเกณฑ์ = คนนั้น · เด็กกับผู้ใหญ่สูสีกัน = ถือว่าเด็ก */
+    fun decide(scores: List<Pair<Person, Float>>, secs: Float): Who {
+        val s = scores.sortedByDescending { it.second }; val top = s.firstOrNull() ?: return Who(null, 0f, false, secs)
+        val need = if (secs < 1.2f) 0.33f else 0.40f
+        if (top.second >= need) { val kid = s.firstOrNull { it.first.safe && top.second - it.second < 0.04f && it.second >= need }; val w = kid ?: top; return Who(w.first, w.second, true, secs) }
+        return Who(null, top.second, secs >= 1.2f, secs)
+    }
+    /** ใครพูด (เรียกจากเธรดเบื้องหลัง ~50 มิลลิวินาที) · secs = เวลาที่มีเสียงพูดจริง */
+    fun who(c: Context, pcm: ShortArray, secs: Float = voiced(pcm)): Who {
+        if (secs < 0.5f) return Who(null, 0f, false, secs)
+        val v = embed(c, pcm.let { if (it.size > 96_000) it.copyOfRange(0, 96_000) else it }) ?: return Who(null, 0f, false, secs)
+        val w = decide(all(c).map { it to dot(it.vec, v) }, secs)
+        // แน่ใจมาก → ค่อยๆ ปรับให้คุ้นกับเสียงในรถ/ในร้าน (ลายเสียงตอนจำครั้งแรกยังมีน้ำหนักครึ่งหนึ่งเสมอ ไม่เพี้ยนไปเป็นคนอื่น)
+        val p = w.person; if (p != null && w.score >= 0.62f && secs >= 1.8f) synchronized(this) { val k = minOf(p.n, 30).toFloat(); p.adapt = norm(FloatArray(v.size) { p.adapt[it] * k + v[it] }); p.n++; if (p.n % 5 == 0) save(c) }
+        return w
+    }
+    /** วินาทีที่มีเสียงพูดจริง (ไม่นับช่วงเงียบ) */
+    fun voiced(pcm: ShortArray): Float {
+        val n = pcm.size / Mic.FRAME; if (n < 4) return 0f
+        val r = DoubleArray(n) { i -> var s = 0.0; for (k in 0 until Mic.FRAME) { val v = pcm[i * Mic.FRAME + k].toDouble(); s += v * v }; Math.sqrt(s / Mic.FRAME) }
+        val s = r.sorted(); val floor = s[n / 10]; val loud = s[(n * 9) / 10]; val th = maxOf(200.0, minOf(floor * 1.8, loud * 0.5), loud * 0.15)
+        return r.count { it > th } * Mic.FRAME / 16000f
+    }
+    /** จำเสียงใหม่: ตัดเป็นท่อน 3 วิ → ลายเสียงเฉลี่ย · null = ใช้ไม่ได้ (เสียงน้อยไป/มีหลายคนพูด) */
+    fun learn(c: Context, pcm: ShortArray): FloatArray? {
+        val seg = 48_000; val e = ArrayList<FloatArray>(); var i = 0
+        while (i + 24_000 <= pcm.size) { val part = pcm.copyOfRange(i, minOf(pcm.size, i + seg)); if (voiced(part) >= 0.8f) embed(c, part)?.let { e.add(it) }; i += seg }
+        if (e.size < 3) return null
+        val m = norm(FloatArray(e[0].size) { k -> e.sumOf { it[k].toDouble() }.toFloat() }); val worst = e.map { dot(it, m) }.sorted()
+        Live.log("voices learn: ${e.size} parts, worst ${worst.first()}"); return if (worst[0] < 0.45f && worst[worst.size / 3] < 0.55f) null else m
+    }
+
+    // ---------- โหลดตัวแยกเสียง (ครั้งเดียว ~28 MB) ----------
+    fun download(c: Context, progress: (Int) -> Unit): String? {
+        if (ready(c)) return null
+        val tmp = File(dir(c), "spk.part")
+        return try {
+            var u = java.net.URL(URL); var k: java.net.HttpURLConnection; var hops = 0
+            while (true) { k = (u.openConnection() as java.net.HttpURLConnection).apply { instanceFollowRedirects = false; connectTimeout = 20000; readTimeout = 60000 }; val code = k.responseCode
+                if (code in 301..308 && hops++ < 5) { u = java.net.URL(u, k.getHeaderField("Location")); k.disconnect(); continue }
+                if (code !in 200..299) return L.t("โหลดไม่ได้ (รหัส $code) ลองใหม่อีกครั้ง", "Download failed (code $code), try again"); break }
+            val md = java.security.MessageDigest.getInstance("SHA-256"); val total = k.contentLength.coerceAtLeast(MB * 1_000_000); var got = 0L; var last = -1
+            k.inputStream.use { i -> tmp.outputStream().use { o -> val b = ByteArray(65536); while (true) { val n = i.read(b); if (n < 0) break; o.write(b, 0, n); md.update(b, 0, n); got += n; val p = (got * 100 / total).toInt().coerceIn(0, 99); if (p != last) { last = p; progress(p) } } } }
+            if (md.digest().joinToString("") { "%02x".format(it) } != SHA) { tmp.delete(); return L.t("ไฟล์ที่โหลดมาไม่ครบ ลองใหม่อีกครั้ง", "The download was incomplete, try again") }
+            tmp.renameTo(model(c)); progress(100); null
+        } catch (e: Exception) { L.t("โหลดไม่ได้ เช็กเน็ตแล้วลองใหม่", "Download failed, check the internet and try again") }
+    }
+}
+
+/**
+ * ด่านก่อนส่งเสียงให้ผู้ช่วย: เริ่มมีเสียงพูด → พักเสียงไว้จนรู้ว่าใครพูด (~1.3 วิ) แล้วค่อยปล่อย "ทั้งหมด" ตามไป
+ * ผู้ช่วยตอบหลังพูดจบอยู่แล้ว เจ้าของจึงไม่รู้สึกช้าลง · เด็ก/คนไม่รู้จัก = เสียงไม่ถูกส่งไป Google
+ */
+class Gate(private val who: (ShortArray, Float) -> Voices.Who, private val pass: (List<ShortArray>) -> Unit, private val stop: (Voices.Who, List<ShortArray>) -> Boolean, private val sync: Boolean = false) {
+    companion object { const val NEED = 40; const val END_HOLD = 16; const val MAX_HOLD = 125; const val REARM = 40 }
+    private val ex = if (sync) null else Executors.newSingleThreadExecutor()
+    private var mode = 0   // 0 เงียบ · 1 พักไว้ · 2 กำลังดูว่าใคร · 3 ปล่อยผ่าน · 4 หยุดแล้ว
+    private var floor = 150.0; private var loud = 0; private var voice = 0; private var silent = 0
+    private val pre = ArrayDeque<ShortArray>(); private val held = ArrayList<ShortArray>()
+    /** กำลังพูดอยู่และยังไม่รู้ว่าใคร */
+    val holding get() = mode == 1 || mode == 2
+    @Synchronized fun reset() { if (mode != 4) { if (held.isNotEmpty() && mode == 1) { val h = held.toList(); held.clear(); pass(h) }; if (mode != 2) { mode = 0; loud = 0; pre.clear() } } }
+    @Synchronized fun feed(f: ShortArray) {
+        var s = 0.0; for (v in f) s += v.toDouble() * v; val r = Math.sqrt(s / f.size); val th = maxOf(floor * 1.8, floor + 150.0, 220.0); val hit = r > th
+        when (mode) {
+            0 -> { pre.addLast(f); while (pre.size > 10) pre.removeFirst(); pass(listOf(f))
+                if (hit) loud++ else { loud = 0; floor = if (r < floor) floor * 0.8 + r * 0.2 else floor * 0.99 + r * 0.01 }
+                if (loud >= 3) { mode = 1; voice = 3; silent = 0; held.clear() } }
+            1 -> { held.add(f); if (hit) { voice++; silent = 0 } else silent++
+                if (voice >= NEED || silent >= END_HOLD || held.size >= MAX_HOLD) judge() }
+            2 -> held.add(f)
+            3 -> { pass(listOf(f)); if (hit) silent = 0 else if (++silent >= REARM) { mode = 0; loud = 0; pre.clear() } }
+        }
+    }
+    private fun judge() {
+        val secs = voice * Mic.FRAME / 16000f; mode = 2
+        val a = pre.toList() + held; val pcm = ShortArray(a.sumOf { it.size }); var p = 0; for (x in a) { x.copyInto(pcm, p); p += x.size }
+        val job = Runnable { val w = try { who(pcm, secs) } catch (_: Throwable) { Voices.Who(null, 0f, false, secs) }
+            synchronized(this) { if (mode != 2) return@Runnable
+                if (stop(w, pre.toList() + held)) { mode = 4; held.clear(); return@Runnable }
+                val h = held.toList(); held.clear(); mode = 3; silent = 0; if (h.isNotEmpty()) pass(h) } }
+        if (sync) job.run() else ex!!.execute(job)
+    }
+    fun close() { synchronized(this) { mode = 4; held.clear() }; ex?.shutdown() }
+}

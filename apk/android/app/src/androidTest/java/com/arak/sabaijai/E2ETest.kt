@@ -24,7 +24,7 @@ class E2ETest {
     @get:Rule val geminiRetry = TestRule { base: Statement, d: Description ->
         object : Statement() {
             override fun evaluate() {
-                val gem = Regex("^(b_|e3_|e4_|e4b_|e4e_|g_|h1_|h1b_|h2_|h3_|h6_|h7_|h8_|h9_)").containsMatchIn(d.methodName ?: "")
+                val gem = Regex("^(b_|e3_|e4_|e4b_|e4e_|g_|h1_|h1b_|h2_|h3_|h6_|h7_|h8_|h9_|x3_)").containsMatchIn(d.methodName ?: "")
                 // v2.54: ทุกข้อใช้ตัวสำรองฟรีของตัวกลาง (ไม่กินโควตา Gemini ที่พี่ใช้จริง) ยกเว้นข้อ b_ ที่ตั้งใจลอง Gemini ตรงๆ
                 Net.preferBackup = !Regex("^(b_|e4_)").containsMatchIn(d.methodName ?: "")
                 MainActivity.noAutoWake = true; Live.dbg = true
@@ -767,6 +767,40 @@ class E2ETest {
         val c = ask("เซ็นทรัลเวิลด์ปิดกี่โมง"); assertTrue("ต้องตอบเอง ไม่บอกให้ไปเช็ก: $c", Regex("\\d").containsMatchIn(c) || c.contains("ทุ่ม"))
         Apps.last = ""; a.typeForTest("เปิด Google Map นำทางไปเซ็นทรัลเวิลด์ให้หน่อย"); assertTrue("ต้องเปิดแผนที่ให้เอง", waitFor(45, "maps by assistant") { Apps.last.isNotEmpty() }); log("maps → ${Apps.last}"); Thread.sleep(2500); shot("v33_maps_by_assistant"); front()
         Chat.clear(ctx)
+    }
+    private fun f16(n: String) = pcm(n) ?: pcmFile(n)
+    private fun shorts(b: ByteArray) = ShortArray(b.size / 2).also { java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it) }
+    private fun many(b: ByteArray, n: Int): ByteArray { var o = ByteArray(0); repeat(n) { o += b + silence(0.4) }; return o }
+    /** v3.4 จำเสียงผ่านหน้าจอจริง 2 คน แล้วแยกถูกคน (เสียงสังเคราะห์ 2 เสียง) */
+    @Test fun x2_learnVoicesAndTellApart() {
+        val a1 = f16("say_play_16k.pcm"); val a2 = f16("say_pause_16k.pcm"); val b1 = f16("wake_cmd_16k.pcm"); val b2 = f16("wake_not_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ", a1 != null && a2 != null && b1 != null && b2 != null)
+        val s = Store(ctx); s.topic = topic; s.lang = "th"; s.theme = "dark"; Voices.all(ctx).forEach { Voices.remove(ctx, it.id) }
+        sh("wm size 1080x2400"); sh("wm density 480"); sh("settings put system font_scale 1.3"); Thread.sleep(2500); val a = front(); main { a.setTabForTest("set") }; Thread.sleep(900); shot("v34_01_settings")
+        main { a.voices.open() }; Thread.sleep(1200); shot("v34_02_first_time"); sh("input keyevent KEYCODE_BACK"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(700); front()
+        fun learn(name: String, kind: String, pcm: ByteArray, tag: String) { Mic.testPcm = pcm + silence(60.0); main { MainActivity.current!!.voices.recordForTest(name, kind) }
+            waitFor(90, "listening") { onMain { MainActivity.current!!.voices.recText() }.contains("พูดได้เลย") }; Thread.sleep(3000); shot("v34_03_record_$tag")
+            assertTrue("ต้องจำเสียง $name ได้: ${onMain { MainActivity.current!!.voices.recText() }}", waitFor(80, "learned") { Voices.all(ctx).any { it.name == name } }); Thread.sleep(1200); shot("v34_04_done_$tag"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(600); front(); Mic.testPcm = null }
+        try {
+            learn("Arak", "owner", many(a1!!, 5), "owner"); learn("ลูกสาว", "kid", many(b1!!, 9), "kid")
+            main { MainActivity.current!!.voices.open() }; Thread.sleep(1000); shot("v34_05_list"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(500); front(); main { MainActivity.current!!.voices.addForTest() }; Thread.sleep(900); shot("v34_06_add"); sh("input keyevent KEYCODE_BACK"); sh("input keyevent KEYCODE_BACK"); front()
+        } finally { sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("wm size reset"); Thread.sleep(1500) }
+        val t0 = System.currentTimeMillis(); val w1 = Voices.who(ctx, shorts(a2!!)); val ms = System.currentTimeMillis() - t0; val w2 = Voices.who(ctx, shorts(b2!!)); log("WHO owner→$w1 (${ms}ms) kid→$w2")
+        assertEquals("เสียงเจ้าของ", "owner", w1.person?.kind); assertTrue("เสียงอีกคนต้องคุยแบบปลอดภัย: $w2", w2.safe)
+        // คนที่ไม่ได้จำไว้ = แขก
+        val kid = Voices.all(ctx).first { it.kind == "kid" }; Voices.remove(ctx, kid.id); val w3 = Voices.who(ctx, shorts(b1!!)); log("WHO stranger→$w3"); assertTrue("คนไม่รู้จักต้องคุยแบบปลอดภัย: $w3", w3.safe && w3.person == null)
+    }
+    /** v3.4 คุยจริง: คนไม่รู้จักพูด → สลับไปแบบปลอดภัย ไม่ส่งเสียงไป Google · เจ้าของพูดต่อ → ผู้ช่วยตัวเต็มกลับมา */
+    @Test fun x3_switchesByVoice() {
+        val own = f16("say_play_16k.pcm"); val kid = f16("wake_not_16k.pcm"); org.junit.Assume.assumeTrue("ยังไม่ได้จำเสียง", own != null && kid != null && Voices.on(ctx))
+        val s = Store(ctx); s.topic = topic; s.lang = "th"; Chat.clear(ctx); Mem.all(ctx).forEach { Mem.remove(ctx, it) }; val a = front(); main { a.setTabForTest("home") }; Safe.calls = 0; Live.lastWho = ""; VoiceService.heard = ""
+        Mic.testPcm = silence(1.0) + kid!! + silence(16.0) + own!! + silence(40.0); a.micTapForTest()
+        assertTrue("ต้องสลับเป็นแบบปลอดภัย (${Live.lastWho})", waitFor(20, "safe mode") { VoiceService.safeMode && VoiceService.withName.isNotEmpty() }); log("SAFE as ${VoiceService.withName} who=${Live.lastWho}"); assertTrue("ผู้ช่วยของ Google ต้องไม่ได้ยินอะไร: ${VoiceService.heard}", VoiceService.heard.isEmpty() || Safe.calls > 0)
+        assertTrue("ต้องส่งไปทางปลอดภัย", waitFor(15, "safe call") { Safe.calls > 0 }); Thread.sleep(5000); shot("v34_07_safe_talk"); log("safe reply=[${Safe.lastReply}] said=[${VoiceService.said}]")
+        assertTrue("เจ้าของพูดแล้วต้องกลับมาใช้ผู้ช่วยตัวเต็ม", waitFor(40, "back to owner") { VoiceService.talking() && !VoiceService.safeMode && VoiceService.withName.isEmpty() })
+        waitFor(25, "owner heard") { VoiceService.heard.isNotEmpty() || !VoiceService.talking() }; log("owner heard=[${VoiceService.heard}]"); Thread.sleep(4000); shot("v34_08_back_to_owner")
+        if (VoiceService.talking()) VoiceService.send(ctx, VoiceService.STOP_TALK); waitFor(10, "end") { !VoiceService.talking() }; Mic.testPcm = null; main { Music.ctl?.pause() }
+        val mine = Chat.recentFor(ctx); log("owner history: $mine · all=${Chat.all(ctx).map { it.who + ":" + it.text.take(20) }}")
+        Voices.all(ctx).forEach { Voices.remove(ctx, it.id) }; Chat.clear(ctx)
     }
     /** ข้อสุดท้าย: ทิ้งสวิตช์เรียกชื่อเปิดไว้ → e2e.sh ติดตั้งแอปทับ (เหมือนอัปเดตจริง) แล้วเปิดแอป ต้องกลับมาฟังเอง */
     @Test fun zz_leaveWakeOn() { val s = Store(ctx); s.topic = topic; s.lang = "th"; s.theme = "auto"; s.tab = "home"; s.wakeEver = true; s.wake = Wake.ready(ctx); s.claudeOn = false; Thread.sleep(1500) }

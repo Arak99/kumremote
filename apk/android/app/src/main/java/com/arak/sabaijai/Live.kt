@@ -17,7 +17,7 @@ import org.json.JSONObject
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
-class Live(private val ctx: Context, private val topic: String, private val cb: Cb) {
+class Live(private val ctx: Context, private val topic: String, private val cb: Cb) : Talker {
     interface Cb {
         /** connecting | listening | thinking | speaking */
         fun onState(s: String)
@@ -31,6 +31,8 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         fun onNote(text: String) {}
         /** v3.0 จบหนึ่งรอบพูดคุย: ที่ผู้ใช้พูด + ที่ผู้ช่วยตอบ (เก็บลงบทสนทนา) */
         fun onTurn(heard: String, said: String) {}
+        /** v3.4 คนที่พูดเปลี่ยนไปต้องใช้สายอีกแบบ (เด็ก/คนไม่รู้จัก ↔ เจ้าของ) → true = รับช่วงไปแล้ว สายนี้เลิกได้ · frames = เสียงที่ยังไม่ได้ส่งให้ใคร */
+        fun onOther(w: Voices.Who, frames: List<ShortArray>): Boolean = false
     }
     companion object {
         val MODELS = listOf("gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-preview-12-2025")
@@ -61,12 +63,14 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         @Volatile var lastRoute = ""
         /** v3.3 เสียง+ภาษาของสายล่าสุดที่ต่อติด (ชุดทดสอบอ่าน) */
         @Volatile var lastVoice = ""
+        /** v3.4 ใครพูดล่าสุด (ชุดทดสอบอ่าน) */
+        @Volatile var lastWho = ""
     }
 
     private val store = Store(ctx)
     @Volatile private var ws: WebSocket? = null
     @Volatile private var ready = false
-    @Volatile var ended = false; private set
+    @Volatile override var ended = false; private set
     @Volatile private var state = ""
     @Volatile private var lastVoiceAt = System.currentTimeMillis()
     @Volatile private var modelBusy = false        // ผู้ช่วยกำลังคิด/พูด (ยังไม่ turnComplete)
@@ -76,7 +80,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     private fun busyNow() = modelBusy || doing.get() > 0
     private var heard = StringBuilder(); private var said = StringBuilder()
     /** นับประโยคที่ผู้ใช้พูด (ใช้กันสั่งรีสตาร์ท/ปิดคอม โดยยังไม่ได้ยืนยัน) */
-    @Volatile var utterances = 0; private set
+    @Volatile override var utterances = 0; private set
     private var models = MODELS.toMutableList()
     /** พูดแทรกได้ระหว่างผู้ช่วยพูด (เปิด = ส่งไมค์ตลอด) — ปิดไว้กันเสียงลำโพงรถย้อนเข้าไมค์ */
     var bargeIn = false
@@ -93,7 +97,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     // ---------- v3.2 แตะแล้วฟังทันที: เก็บเสียงตั้งแต่วินาทีแรก ผู้ช่วยต่อติดแล้วส่งให้ครบ ----------
     private val early = ArrayDeque<ShortArray>()
     /** เคยต่อติดแล้วไหมในการคุยนี้ (ไม่เคย = หน้าจอสลับไปทางสำรองให้) */
-    @Volatile var everReady = false; private set
+    @Volatile override var everReady = false; private set
     /** คำขานรับ (opening) ไม่ต้องพูด ถ้าผู้ใช้พูดคำสั่งต่อมาแล้วระหว่างรอ */
     var skipOpeningIfSpoken = false
     @Volatile private var connectAt = 0L; private val startAt = System.currentTimeMillis()
@@ -101,9 +105,20 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     private val typedQ = java.util.concurrent.ConcurrentLinkedQueue<String>()
     /** Google ไม่รับคำขอจากบางเมืองของตัวกลาง (เจอจริง ~1 ใน 3) → ลองใหม่ทางอื่นทันที */
     private var via = lastVia; private var moves = 0
-    private fun micIn(f: ShortArray) { synchronized(early) { if (ended) return; if (!ready) { if (early.size >= EARLY_MAX) early.removeFirst(); early.addLast(f) } else onMic(f) } }
+    /** v3.4 กำลังคุยกับใคร (null = เจ้าของ) · ด่านดูว่าใครพูดก่อนส่งเสียงให้ Google */
+    @Volatile var person: Voices.Person? = null
+    private var gate: Gate? = null
+    private fun openGate() { if (textOnly || !Voices.on(ctx)) return
+        gate = Gate({ pcm, secs -> Voices.who(ctx, pcm, secs) }, { l -> for (f in l) take(f) }, { w, fr ->
+            Diag.log(ctx, "voice: $w"); lastWho = w.toString()
+            if (ended) true
+            else if (w.safe) { if (cb.onOther(w, fr)) quit(); true }   // เสียงเด็ก/คนไม่รู้จัก ไม่ส่งไป Google ไม่ว่ากรณีไหน
+            else { val np = w.person?.takeIf { it.kind != "owner" }; if (w.person != null && np?.id != person?.id) { person = np; log("now talking with ${np?.name ?: "owner"}"); opening = null; reconnect("who") }; false }
+        }) }
+    private fun micIn(f: ShortArray) { val g = gate; if (g == null) take(f) else if (speaking() && !bargeIn) g.reset() else g.feed(f) }
+    private fun take(f: ShortArray) { synchronized(early) { if (ended) return; if (!ready) { if (early.size >= EARLY_MAX) early.removeFirst(); early.addLast(f) } else onMic(f) } }
     /** เสียงที่พูดมาแล้วแต่ยังไม่ได้ส่งให้ใคร (ผู้ช่วยต่อไม่ติด) → ให้ทางสำรองใช้ต่อ ไม่ต้องพูดใหม่ */
-    fun unsent(): ShortArray? = synchronized(early) { val a = (preAudio?.let { listOf(it) } ?: emptyList()) + early.toList(); if (everReady || a.isEmpty()) null else { val o = ShortArray(a.sumOf { it.size }); var p = 0; for (x in a) { x.copyInto(o, p); p += x.size }; o } }
+    override fun unsent(): ShortArray? = synchronized(early) { val a = (preAudio?.let { listOf(it) } ?: emptyList()) + early.toList(); if (everReady || a.isEmpty()) null else { val o = ShortArray(a.sumOf { it.size }); var p = 0; for (x in a) { x.copyInto(o, p); p += x.size }; o } }
 
     // ---------- เสียงออก ----------
     private val q = LinkedBlockingQueue<ByteArray>()
@@ -125,6 +140,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         // v3.2 ไมค์รับเสียงแล้วตั้งแต่ตอนนี้ → บอก "ฟังอยู่" ได้เลย (ยกเว้นพิมพ์คุย / ผู้ช่วยจะทักก่อน)
         if (!textOnly) Mic.sink = { frame -> micIn(frame) }
         set(if (textOnly || (opening != null && !skipOpeningIfSpoken)) "connecting" else "listening")
+        openGate()
         connect()
         if (!textOnly) startTrack()
         watchdog()
@@ -206,7 +222,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         return JSONObject().put("setup", JSONObject()
             .put("model", "models/$model")
             .put("generationConfig", gen)
-            .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", Brain.system(ctx, en, male, store, car, textOnly)))))
+            .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", Brain.system(ctx, en, male, store, car, textOnly, person)))))
             .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", Brain.tools())))   // v2.64 ค้น Google ใช้ไม่ได้กับกุญแจฟรี (โควตา 0 → ปิดสาย 1011) — อากาศใช้เครื่องมือ weather แทน
             .put("realtimeInputConfig", vad)
             .put("inputAudioTranscription", JSONObject().put("languageCodes", JSONArray().put(if (en) "en-US" else "th-TH")))   // v3.2 บอกว่าพูดไทย (เดิมได้ยิน "สบายใจ" เป็นคำอังกฤษ และ "ให้คอมหลับ" เพี้ยน)
@@ -222,7 +238,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             lastVoiceAt = System.currentTimeMillis()
             synchronized(early) {
                 val held = early.toList(); early.clear()
-                val spoke = hasSpeech(held)
+                val spoke = hasSpeech(held) || gate?.holding == true
                 Diag.log(ctx, "live ready $model in ${System.currentTimeMillis() - connectAt} ms · held ${held.size * 32} ms · spoke=$spoke")
                 ready = true; everReady = true
                 val o = opening?.takeIf { !(skipOpeningIfSpoken && spoke) }; opening = null
@@ -283,7 +299,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     }
     private fun flushTurn() { val a = heard.toString().trim(); val b = said.toString().trim(); heard.clear(); said.clear(); if (a.isNotEmpty() || b.isNotEmpty()) cb.onTurn(a, b) }
     /** v3.0 ข้อความที่ผู้ใช้พิมพ์ (ใช้สายเดิม) — ยังต่อไม่ติด = ส่งทันทีที่ต่อติด */
-    fun typed(s: String) {
+    override fun typed(s: String) {
         Brain.userTurns++; lastVoiceAt = System.currentTimeMillis()
         if (synchronized(early) { if (!ready) typedQ.add(s); !ready }) return
         if (!textOnly) flushOut()
@@ -301,9 +317,18 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         opening = if (en) "(He just changed your ${if (onlyVoice) "voice" else "voice or language"} in the settings. Say only one very short sentence in English that it is changed, then wait.)"
             else "(เขาเพิ่งเปลี่ยนเสียงหรือภาษาของคุณในตั้งค่า พูดสั้นๆ ประโยคเดียวว่าเปลี่ยนแล้ว เช่น \"${if (store.voice == "f") "เปลี่ยนเสียงแล้วค่ะ" else "เปลี่ยนเสียงแล้วครับ"}\" แล้วรอฟัง)"
         skipOpeningIfSpoken = true; afterMusic = false; renew = false
-        val old = ws; synchronized(early) { ready = false; early.clear() }; connect()
-        try { old?.close(1000, "voice") } catch (_: Exception) {}
-        flushOut(); flushTurn(); turnAudio = 0; modelBusy = false; lastVoiceAt = System.currentTimeMillis(); set("thinking")
+        synchronized(early) { early.clear() }; reconnect("voice"); set("thinking")
+    }
+    /** ต่อสายใหม่ทันที (เสียง/ภาษา/คนพูดเปลี่ยน) เสียงที่พูดระหว่างต่อเก็บไว้ส่งครบ */
+    private fun reconnect(why: String) {
+        val old = ws; flushTurn(); synchronized(early) { ready = false }; connect()
+        try { old?.close(1000, why) } catch (_: Exception) {}
+        flushOut(); turnAudio = 0; modelBusy = false; lastVoiceAt = System.currentTimeMillis()
+    }
+    /** v3.4 เลิกสายนี้เงียบๆ (มีสายอื่นรับช่วงไมค์ไปแล้ว) */
+    @Synchronized private fun quit() {
+        if (ended) return; ended = true; log("handed over"); gate = null; flushTurn(); try { ws?.close(1000, "bye") } catch (_: Exception) {}; ws = null
+        val t = track; track = null; Thread { try { t?.stop(); t?.release() } catch (_: Exception) {}; Route.restore(ctx) }.start(); q.clear()
     }
     private val bytes = ByteArray(Mic.FRAME * 2)
     private fun onMic(frame: ShortArray) {
@@ -349,11 +374,11 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         }.apply { name = "sbj-live-watch"; isDaemon = true; start() }
     }
 
-    fun stop() = end("stopped")
+    override fun stop() = end("stopped")
 
     @Synchronized private fun end(why: String) {
         if (ended) return
-        ended = true; log("end $why")
+        ended = true; log("end $why"); gate?.close(); gate = null
         flushTurn()
         if (!textOnly && Mic.sink != null) Mic.sink = null
         try { ws?.close(1000, "bye") } catch (_: Exception) {}

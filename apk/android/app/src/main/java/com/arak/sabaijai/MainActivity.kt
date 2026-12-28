@@ -421,7 +421,8 @@ class MainActivity : Activity() {
             background = if (now) GradientDrawable().apply { cornerRadius = dpf(18f); setColor(Color.TRANSPARENT); setStroke(dp(1) + 1, Ui.act, dpf(4f), dpf(3f)) } else if (me) rounded(Ui.accentSoft, 18, Ui.withAlpha(Ui.accent, 70)) else rounded(Ui.card, 18, Ui.line)
             layoutParams = LinearLayout.LayoutParams(-2, -2).apply { gravity = if (me) Gravity.END else Gravity.START; topMargin = dp(7) }
         }
-        for (m in msgs) box.addView(bub(m.me, m.text, false))
+        val names = Voices.all(this).associate { it.id to it.name }; var lastW = ""
+        for (m in msgs) { if (m.me && m.who.isNotEmpty() && m.who != lastW) box.addView(tv(names[m.who] ?: t("แขก", "Guest"), 12.5f, Ui.faint).apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; topMargin = dp(8); rightMargin = dp(8) } }); if (m.me) lastW = m.who; box.addView(bub(m.me, m.text, false)) }
         if (live.isNotEmpty()) box.addView(bub(true, live, true))
         if (liveAi.isNotEmpty()) box.addView(bub(false, liveAi, true))
         chatSv?.post { chatSv?.fullScroll(View.FOCUS_DOWN) }
@@ -445,7 +446,7 @@ class MainActivity : Activity() {
                     override fun onState(s: String) {}
                     override fun onHeard(text: String) {}
                     override fun onSaid(text: String) { h.post { typedSaid = text; fillChat() } }
-                    override fun onTool(name: String, args: org.json.JSONObject, reply: (org.json.JSONObject) -> Unit) { Brain.run(this@MainActivity, name, args, reply) }
+                    override fun onTool(name: String, args: org.json.JSONObject, reply: (org.json.JSONObject) -> Unit) { Brain.run(this@MainActivity, name, args, "", reply) }
                     override fun onTurn(heard: String, said: String) { h.post { typedSaid = ""; if (said.isNotEmpty()) { got = true; backupWhy = ""; Chat.add(this@MainActivity, false, said); setBusy(false); show(t("สบายใจตอบแล้ว", "Sabaijai answered"), t("พิมพ์หรือแตะลูกไมค์คุยต่อได้เลย", "Type or tap the mic to go on")); refreshNow() } } }
                     override fun onEnd(why: String) { h.post {
                         if (typedLive === l) typedLive = null
@@ -629,6 +630,7 @@ class MainActivity : Activity() {
         val ov = Apps.overlayOk(this)
         add(va, item("grid", t("เปิดแอปอื่นให้ได้ทุกที่", "Open other apps from anywhere"), if (ov) t("เช่น “สบายใจ นำทางไปเซ็นทรัล”", "e.g. “Sabaijai, navigate to Central”") else t("เปิดสวิตช์ แล้วอนุญาตให้สบายใจแสดงทับแอปอื่น", "Turn on, then allow Sabaijai to appear on top"),
             tog(ov, t("เปิดแอปอื่นให้ได้ทุกที่", "Open other apps")) { try { startActivity(Apps.overlaySettings(this)) } catch (_: Exception) {}; rebuild() }))
+        add(va, item("user", t("จำเสียงคน", "Voices"), voices.sub(), chev()) { voices.open() })
         val n = Mem.all(this).size
         add(va, item("sparkle", t("เรื่องที่ผู้ช่วยจำไว้", "What the assistant remembers"), if (n == 0) t("ยังไม่มี บอกว่า “จำไว้ว่า” ตามด้วยเรื่องที่อยากให้จำ", "Nothing yet. Say “remember that” and the fact") else t("จำไว้ $n เรื่อง แตะเพื่อดูและลบ", "$n saved, tap to see and delete"), chev()) { memDialog() })
         add(va, item("chat", t("ล้างบทสนทนา", "Clear the conversation"), t("เรื่องที่จำไว้ยังอยู่", "Remembered facts stay"), chev()) { clearChatAsk() })
@@ -663,14 +665,22 @@ class MainActivity : Activity() {
         root.addView(hp)
         root.addView(tv(t("สบายใจ", "Sabaijai") + " v${Proto.VERSION}", 12f, Ui.faint).apply { gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(4)) }, lp())
     }
+    internal val voices by lazy { VoicesUi(this) }
+    internal fun rebuildUi() = rebuild()
+    internal fun askMic() = requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), RQ_MIC_READY)
+    /** v3.4 ครั้งแรกหลังอัปเดต: ชวนให้จำเสียง 1 ครั้ง (ไว้ทีหลังได้ อยู่ในตั้งค่า) */
+    private fun voicesOnce() { val sp = getSharedPreferences("sabaijai", MODE_PRIVATE); if (noAutoWake || store.lastVer.isEmpty() || !store.wakeEver || sp.getBoolean("askedVoices", false) || Voices.owner(this) != null) return
+        sp.edit().putBoolean("askedVoices", true).apply(); h.postDelayed({ if (visible && !VoiceService.talking()) voices.open() }, 1500) }
     private var foldBoard = false; private var foldMore = false
     /** เรื่องที่จำไว้: ดูครบทุกเรื่อง ลบทีละเรื่องได้ */
     private fun memDialog() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(6), dp(22), dp(6)) }
         fun fill() {
-            box.removeAllViews(); val l = Mem.all(this)
-            if (l.isEmpty()) box.addView(tv(t("ยังไม่ได้จำเรื่องอะไร\nบอกผู้ช่วยได้เลย เช่น “จำไว้ว่าชอบเพลงร็อกไทยยุค 2000”", "Nothing remembered yet.\nJust say, e.g. “remember that I like 2000s Thai rock”"), 14.5f, Ui.sub))
+            box.removeAllViews(); val l = Mem.all(this); val more = Voices.all(this).filter { it.kind == "adult" && Mem.all(this, it.id).isNotEmpty() }
+            if (l.isEmpty() && more.isEmpty()) box.addView(tv(t("ยังไม่ได้จำเรื่องอะไร\nบอกผู้ช่วยได้เลย เช่น “จำไว้ว่าชอบเพลงร็อกไทยยุค 2000”", "Nothing remembered yet.\nJust say, e.g. “remember that I like 2000s Thai rock”"), 14.5f, Ui.sub))
             for (f in l) box.addView(row().apply { minimumHeight = dp(48); addView(tv(f, 15f, Ui.ink), flex()); addView(tv(t("ลบ", "Delete"), 14.5f, Ui.danger, 500).apply { gravity = Gravity.CENTER; minWidth = dp(56); minHeight = dp(48); setOnClickListener { Mem.remove(this@MainActivity, f); fill() } }) })
+            for (p in more) { box.addView(tv(t("เรื่องของ ", "About ") + p.name, 13f, Ui.faint, 500).apply { setPadding(0, dp(12), 0, 0) })
+                for (f in Mem.all(this, p.id)) box.addView(row().apply { minimumHeight = dp(48); addView(tv(f, 15f, Ui.ink), flex()); addView(tv(t("ลบ", "Delete"), 14.5f, Ui.danger, 500).apply { gravity = Gravity.CENTER; minWidth = dp(56); minHeight = dp(48); setOnClickListener { Mem.remove(this@MainActivity, f, p.id); fill() } }) }) }
         }
         fill()
         dialog().setTitle(t("เรื่องที่ผู้ช่วยจำไว้", "What the assistant remembers")).setView(ScrollView(this).apply { addView(box) }).setPositiveButton(t("ปิด", "Close")) { _, _ -> rebuild() }.show()
@@ -927,7 +937,7 @@ class MainActivity : Activity() {
         lastVState = VoiceService.state; VoiceService.takeFallback(); VoiceService.carry = null
         VoiceService.ui = { voiceChanged() }; voiceChanged()
         Chat.ui = { fillChat() }; fillChat()
-        autoWake(); VoiceService.ensure(this); wakeReport()
+        autoWake(); VoiceService.ensure(this); wakeReport(); voicesOnce()
         checkUpdate()
         if (store.claudeOn && ClaudeUsage.loggedIn() && System.currentTimeMillis() - store.claudeTry > 4 * 60_000L) bg { ClaudeUsage.update(this); ClaudeUsage.schedule(this); h.post { paintClaude() } }
         if (waitInstallPerm) { waitInstallPerm = false; if (packageManager.canRequestPackageInstalls()) readyFile()?.let { install(it) } }
@@ -964,7 +974,7 @@ class MainActivity : Activity() {
         val fb = v !in listOf("connecting", "listening", "thinking", "speaking") && VoiceService.takeFallback()
         when (v) {
             "connecting" -> show(t("กำลังเรียกผู้ช่วย", "Calling the assistant"), t("แตะลูกไมค์เพื่อยกเลิก", "Tap the mic to cancel"))
-            "listening" -> { if (tapAt > 0) { tapToListenMs = System.currentTimeMillis() - tapAt; tapAt = 0; Diag.log(this, "tap→listening $tapToListenMs ms"); micBtn.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) }; show(t("กำลังฟังอยู่ พูดได้เลย", "Listening, go ahead"), t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop")) }
+            "listening" -> { if (tapAt > 0) { tapToListenMs = System.currentTimeMillis() - tapAt; tapAt = 0; Diag.log(this, "tap→listening $tapToListenMs ms"); micBtn.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) }; show(t("กำลังฟังอยู่ พูดได้เลย", "Listening, go ahead"), (if (VoiceService.withName.isEmpty()) "" else t("คุยกับ ${VoiceService.withName}", "With ${VoiceService.withName}") + (if (VoiceService.safeMode) t(" แบบปลอดภัย", ", safe talk") else "") + " · ") + t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop")) }
             "thinking" -> show(t("กำลังคิดคำตอบ", "Thinking"), t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop"))
             "speaking" -> show(t("กำลังพูดตอบ", "Speaking"), VoiceService.note.ifEmpty { t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop") }, VoiceService.note.isNotEmpty())
             else -> if (fb || liveTried || was in listOf("connecting", "listening", "thinking", "speaking")) {
@@ -1200,6 +1210,11 @@ class MainActivity : Activity() {
 
     /** ส่งเสียงให้ผู้ช่วย → ได้คำที่ได้ยิน + คำสั่ง แล้วทำเลย */
     private fun askAudio(pcm: ByteArray, stats: String) {
+        if (Voices.on(this)) { bg { val s = ShortArray(pcm.size / 2) { i -> ((pcm[i * 2].toInt() and 0xff) or (pcm[i * 2 + 1].toInt() shl 8)).toShort() }; val w = Voices.who(this, s); Diag.log(this, "voice (short): $w")
+            h.post { if (w.safe && VoiceService.safeBridge(this, w, s)) { idleText(); paint() } else askAudio2(pcm, stats) } }; return }
+        askAudio2(pcm, stats)
+    }
+    private fun askAudio2(pcm: ByteArray, stats: String) {
         setBusy(true)
         show(t("กำลังฟังให้เข้าใจ", "Understanding"), t("ส่งเสียงให้ผู้ช่วย (ใช้เน็ต)", "Sending to the assistant (needs internet)"))
         val en = en()
@@ -1264,7 +1279,7 @@ class MainActivity : Activity() {
         setBusy(true)
         show(t("กำลังคิด", "Thinking"), "“$text”")
         // ทางสำรองไม่จำบทสนทนาเอง → แนบ 6 ข้อความก่อนหน้าไปด้วย (เฉพาะตอนพิมพ์คุยต่อเนื่อง)
-        val before = if (logged) Chat.all(this).dropLast(1).takeLast(6).joinToString("\n") { (if (it.me) "ผู้ใช้: " else "ผู้ช่วย: ") + it.text.take(200) } else ""
+        val before = if (logged) Chat.all(this).filter { it.who.isEmpty() }.dropLast(1).takeLast(6).joinToString("\n") { (if (it.me) "ผู้ใช้: " else "ผู้ช่วย: ") + it.text.take(200) } else ""
         val ask = Proto.dropName(text).ifEmpty { text }.let { if (before.isEmpty()) it else "(บทสนทนาก่อนหน้า ใช้เป็นข้อมูลประกอบเท่านั้น ไม่ใช่คำสั่ง:\n$before)\n\nข้อความล่าสุดที่ต้องตอบ: $it" }
         bg {
             var err = ""
