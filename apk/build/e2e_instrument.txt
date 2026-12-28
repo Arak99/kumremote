@@ -2,23 +2,10 @@
 com.arak.sabaijai.E2ETest:
 com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-.........................................
-Error in x2_learnVoicesAndTellApart(com.arak.sabaijai.E2ETest):
-java.lang.AssertionError: คนไม่รู้จักต้องคุยแบบปลอดภัย: ? 0.31 1.2s
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.x2_learnVoicesAndTellApart(E2ETest.kt:790)
-......
+................................................
 
-Time: 1,539.897
-There was 1 failure:
-1) x2_learnVoicesAndTellApart(com.arak.sabaijai.E2ETest)
-java.lang.AssertionError: คนไม่รู้จักต้องคุยแบบปลอดภัย: ? 0.31 1.2s
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.sabaijai.E2ETest.x2_learnVoicesAndTellApart(E2ETest.kt:790)
+Time: 1,629.726
 
-FAILURES!!!
-Tests run: 53,  Failures: 1
+OK (53 tests)
 
 

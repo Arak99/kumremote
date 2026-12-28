@@ -15,18 +15,18 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets
-> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugStartupProfile
 > Task :app:mergeLibDexDebug
 > Task :app:mergeDebugJniLibFolders
-> Task :app:processDebugResources
 > Task :app:mergeDebugNativeLibs
 
 > Task :app:stripDebugDebugSymbols
@@ -80,23 +80,23 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemusic:javaPreCompileDebug
 > Task :fakemusic:compileDebugJavaWithJavac NO-SOURCE
 > Task :fakemusic:mergeDebugShaders
+> Task :app:mergeExtDexDebug
 > Task :fakemusic:compileDebugShaders NO-SOURCE
 > Task :fakemusic:generateDebugAssets UP-TO-DATE
 > Task :fakemusic:mergeDebugAssets
 > Task :fakemusic:compressDebugAssets
-> Task :app:mergeExtDexDebug
 > Task :fakemusic:desugarDebugFileDependencies
+> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:dexBuilderDebug
 > Task :fakemusic:mergeDebugGlobalSynthetics
 > Task :fakemusic:processDebugJavaRes
 > Task :fakemusic:checkDebugDuplicateClasses
 > Task :fakemusic:mergeDebugStartupProfile
-> Task :app:l8DexDesugarLibDebug
-> Task :fakemusic:mergeDebugJavaResource
 > Task :fakemusic:mergeLibDexDebug
+> Task :fakemusic:mergeDebugJavaResource
 > Task :fakemusic:mergeDebugJniLibFolders
-> Task :fakemusic:mergeProjectDexDebug
 > Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
+> Task :fakemusic:mergeProjectDexDebug
 > Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
 > Task :fakemusic:mergeExtDexDebug
 > Task :fakemusic:validateSigningDebug
@@ -113,31 +113,31 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemic:mergeDebugResources
 > Task :fakemic:packageDebugResources
 > Task :fakemic:createDebugCompatibleScreenManifests
-> Task :fakemic:extractDeepLinksDebug
 > Task :fakemic:parseDebugLocalResources
+> Task :fakemic:extractDeepLinksDebug
 > Task :fakemic:processDebugMainManifest
 > Task :fakemic:processDebugManifest
-> Task :fakemic:processDebugManifestForPackage
 > Task :fakemusic:packageDebug
 > Task :fakemusic:createDebugApkListingFileRedirect
 > Task :fakemusic:assembleDebug
 > Task :fakemic:javaPreCompileDebug
+> Task :fakemic:processDebugManifestForPackage
 > Task :fakemic:mergeDebugShaders
 > Task :fakemic:compileDebugShaders NO-SOURCE
 > Task :fakemic:generateDebugAssets UP-TO-DATE
 > Task :fakemic:mergeDebugAssets
 > Task :fakemic:compressDebugAssets
 > Task :fakemic:desugarDebugFileDependencies
-> Task :fakemic:mergeDebugStartupProfile
 > Task :fakemic:checkDebugDuplicateClasses
+> Task :fakemic:mergeDebugStartupProfile
 > Task :fakemic:mergeLibDexDebug
+> Task :fakemic:processDebugResources
 > Task :fakemic:mergeDebugJniLibFolders
 > Task :fakemic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemic:stripDebugDebugSymbols NO-SOURCE
 > Task :fakemic:validateSigningDebug
 > Task :fakemic:writeDebugAppMetadata
 > Task :fakemic:writeDebugSigningConfigVersions
-> Task :fakemic:processDebugResources
 > Task :fakemic:mergeExtDexDebug
 
 > Task :fakemic:compileDebugKotlin
@@ -188,8 +188,8 @@ Note: /home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/ar
 Note: Recompile with -Xlint:deprecation for details.
 
 > Task :app:dexBuilderDebug
-> Task :app:processDebugJavaRes
 > Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
 > Task :app:bundleDebugClassesToCompileJar
 > Task :app:mergeProjectDexDebug
 > Task :app:mergeDebugJavaResource
@@ -209,7 +209,7 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/androidTest/
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798436841567.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798438784655.json
 
-BUILD SUCCESSFUL in 1m
+BUILD SUCCESSFUL in 1m 6s
 136 actionable tasks: 136 executed
