@@ -20,8 +20,8 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :app:processDebugManifestForPackage
 > Task :app:compressDebugAssets
+> Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugStartupProfile
@@ -78,26 +78,26 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :app:desugarDebugFileDependencies
 > Task :fakemusic:compileDebugKotlin
 > Task :fakemusic:javaPreCompileDebug
+> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:compileDebugJavaWithJavac NO-SOURCE
 > Task :fakemusic:mergeDebugShaders
 > Task :fakemusic:compileDebugShaders NO-SOURCE
 > Task :fakemusic:generateDebugAssets UP-TO-DATE
 > Task :fakemusic:mergeDebugAssets
-> Task :app:mergeExtDexDebug
 > Task :fakemusic:compressDebugAssets
 > Task :fakemusic:desugarDebugFileDependencies
+> Task :app:mergeExtDexDebug
 > Task :fakemusic:dexBuilderDebug
 > Task :fakemusic:mergeDebugGlobalSynthetics
 > Task :fakemusic:processDebugJavaRes
-> Task :fakemusic:checkDebugDuplicateClasses
 > Task :fakemusic:mergeDebugStartupProfile
-> Task :fakemusic:mergeDebugJavaResource
-> Task :app:l8DexDesugarLibDebug
-> Task :fakemusic:mergeLibDexDebug
-> Task :fakemusic:mergeProjectDexDebug
+> Task :fakemusic:checkDebugDuplicateClasses
 > Task :fakemusic:mergeDebugJniLibFolders
+> Task :fakemusic:mergeLibDexDebug
+> Task :fakemusic:mergeDebugJavaResource
 > Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
+> Task :fakemusic:mergeProjectDexDebug
 > Task :fakemusic:mergeExtDexDebug
 > Task :fakemusic:validateSigningDebug
 > Task :fakemusic:writeDebugAppMetadata
@@ -109,7 +109,6 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemic:checkDebugAarMetadata
 > Task :fakemic:generateDebugResValues
 > Task :fakemic:mapDebugSourceSetPaths
-> Task :app:compileDebugKotlin
 > Task :fakemic:generateDebugResources
 > Task :fakemic:mergeDebugResources
 > Task :fakemic:packageDebugResources
@@ -121,15 +120,15 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemic:processDebugManifestForPackage
 > Task :fakemic:javaPreCompileDebug
 > Task :fakemic:mergeDebugShaders
+> Task :fakemusic:packageDebug
+> Task :fakemusic:createDebugApkListingFileRedirect
+> Task :fakemusic:assembleDebug
 > Task :fakemic:compileDebugShaders NO-SOURCE
 > Task :fakemic:generateDebugAssets UP-TO-DATE
 > Task :fakemic:mergeDebugAssets
 > Task :fakemic:compressDebugAssets
 > Task :fakemic:desugarDebugFileDependencies
 > Task :fakemic:checkDebugDuplicateClasses
-> Task :fakemusic:packageDebug
-> Task :fakemusic:createDebugApkListingFileRedirect
-> Task :fakemusic:assembleDebug
 > Task :fakemic:mergeDebugStartupProfile
 > Task :fakemic:mergeLibDexDebug
 > Task :fakemic:processDebugResources
@@ -146,25 +145,24 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/fakemic/src/main/jav
 
 > Task :fakemic:compileDebugJavaWithJavac NO-SOURCE
 > Task :fakemic:dexBuilderDebug
-> Task :fakemic:mergeDebugGlobalSynthetics
 > Task :fakemic:processDebugJavaRes
+> Task :fakemic:mergeDebugGlobalSynthetics
 > Task :fakemic:mergeProjectDexDebug
 > Task :fakemic:mergeDebugJavaResource
 > Task :fakemic:packageDebug
 > Task :fakemic:createDebugApkListingFileRedirect
 > Task :fakemic:assembleDebug
-
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/ClaudeLogin.kt:154:81 'onBackPressed(): Unit' is deprecated. Deprecated in Java
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:170:33 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:170:47 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:171:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:172:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:173:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:173:64 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:185:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:186:35 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/MainActivity.kt:1140:13 Variable 'nums' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:186:33 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:186:47 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:187:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:188:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:189:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:189:64 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:201:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:202:35 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/MainActivity.kt:1150:13 Variable 'nums' is never used
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:365:33 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:365:47 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:366:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
@@ -200,7 +198,7 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:assembleDebug
 
 > Task :app:compileDebugAndroidTestKotlin
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/androidTest/java/com/arak/sabaijai/E2ETest.kt:927:20 Variable 'old' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/androidTest/java/com/arak/sabaijai/E2ETest.kt:961:20 Variable 'old' is never used
 
 > Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebugAndroidTest
@@ -211,7 +209,7 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/androidTest/
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798426015841.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798434423923.json
 
-BUILD SUCCESSFUL in 1m 31s
+BUILD SUCCESSFUL in 1m 13s
 136 actionable tasks: 136 executed

@@ -2,10 +2,34 @@
 com.arak.sabaijai.E2ETest:
 com.arak.sabaijai.E2ETest:..s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-..............................................
+..............
+Error in h2_livePauseMidSentence(com.arak.sabaijai.E2ETest):
+java.lang.AssertionError: ต้องเปิดเพลงตามโทน
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.h2_livePauseMidSentence(E2ETest.kt:411)
+..........................
+Error in x2_learnVoicesAndTellApart(com.arak.sabaijai.E2ETest):
+java.lang.AssertionError: คนไม่รู้จักต้องคุยแบบปลอดภัย: ? 0.23 1.2s
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.x2_learnVoicesAndTellApart(E2ETest.kt:790)
+......
 
-Time: 1,467.283
+Time: 1,999.036
+There were 2 failures:
+1) h2_livePauseMidSentence(com.arak.sabaijai.E2ETest)
+java.lang.AssertionError: ต้องเปิดเพลงตามโทน
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.h2_livePauseMidSentence(E2ETest.kt:411)
+2) x2_learnVoicesAndTellApart(com.arak.sabaijai.E2ETest)
+java.lang.AssertionError: คนไม่รู้จักต้องคุยแบบปลอดภัย: ? 0.23 1.2s
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.sabaijai.E2ETest.x2_learnVoicesAndTellApart(E2ETest.kt:790)
 
-OK (51 tests)
+FAILURES!!!
+Tests run: 53,  Failures: 2
 
 
