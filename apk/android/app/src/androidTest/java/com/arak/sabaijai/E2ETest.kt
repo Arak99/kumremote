@@ -745,7 +745,7 @@ class E2ETest {
     }
     /** v3.3 ราคาจริง + ค้นเว็บจริง */
     @Test fun k3_pricesAndWebSearch() {
-        val g = tool("get_price", o("kind" to "gold")); assertTrue("ทอง: $g", g.getJSONObject("gold_bar").getDouble("shop_sells") > 10_000)
+        val g = tool("get_price", o("kind" to "gold")); assertTrue("ทองต้องแยกแท่ง/รูปพรรณ: $g", g.getString("say").contains("ทองรูปพรรณ")); assertTrue("ทอง: $g", g.getJSONObject("gold_bar").getDouble("shop_sells") > 10_000)
         val f = tool("get_price", o("kind" to "fuel")); assertTrue("น้ำมัน: $f", f.getJSONArray("prices").length() >= 4)
         val c = tool("get_price", o("kind" to "currency", "name" to "USD JPY")); assertTrue("ค่าเงิน: $c", c.getJSONObject("rates").getString("USD").contains("THB"))
         assertTrue("คริปโต", tool("get_price", o("kind" to "crypto", "name" to "bitcoin")).optBoolean("ok"))
@@ -786,17 +786,17 @@ class E2ETest {
                         main {
                             if (pg == "home0") Chat.clear(ctx); if (pg == "home1") for ((m, x) in talk) Chat.add(ctx, m, x)
                             if (tab == "mus") { s.nowTitle = if (pg == "mus1") "คนตีเหล็ก (Official Music Video)" else ""; s.nowWhere = if (pg == "mus1") "pc" else ""; s.nowApp = ""; s.playAt = if (pg == "mus1") "pc" else "phone" }
-                            s.lang = lg; val a = MainActivity.current!!; if (pg == "home0" || lg == "en") a.show0ForTest(); a.setTabForTest(tab); if (tab == "set") a.foldsForTest(pg == "set3" || pg == "set4", pg == "set4" || pg == "set5")
+                            s.lang = lg; val a = MainActivity.current!!; if (pg == "home0" || lg == "en") a.show0ForTest(); if (tab == "set") { s.theme = when (pg) { "set2" -> "auto"; "set3" -> "light"; else -> "dark" }; s.voice = if (pg == "set2") "f" else "m"; s.playWith = if (pg == "set2") "ytm" else "app" }; a.setTabForTest(tab); if (tab == "set") a.foldsForTest(pg == "set3" || pg == "set4", pg == "set4" || pg == "set5")
                         }
                         Thread.sleep(650); if (pg == "set3" || pg == "set4" || pg == "set5") { main { MainActivity.current!!.scrollForTest(if (pg == "set3") 1900 else 9000) }; Thread.sleep(250) }; if (pg == "set2") { main { MainActivity.current!!.scrollForTest(1600) }; Thread.sleep(250) }
                         val o = onMain { MainActivity.current!!.overflowForTest() }
                         for (x in o) { log("OVERFLOW ${den}/$fs/$lg/$pg: $x"); if (!x.startsWith("ตัดท้าย [คนตี")) bad += "$den/$fs/$lg/$pg $x" }
-                        if (pg == "home1") { val c = onMain { MainActivity.current!!.chatForTest() }; log("chat ${den}/$fs/$lg: chatH=${c.first} mic=${c.second} page=${c.third}"); assertTrue("บทสนทนาต้องได้อย่างน้อยครึ่งจอ: $c", c.first > c.third * 0.5) }
+                        if (pg == "home1") { val c = onMain { MainActivity.current!!.chatForTest() }; s.theme = "dark"; log("chat ${den}/$fs/$lg: chatH=${c.first} mic=${c.second} page=${c.third}"); assertTrue("บทสนทนาต้องได้อย่างน้อยครึ่งจอ: $c", c.first > c.third * 0.5) }
                         if (fs == "1.0" && den != 540 || fs == "1.3" && den == 450 || (fs == "2.0" || den == 540 && fs == "1.3") && tab == "set") shot("a73_${den}_${fs}_${lg}_$pg")
                     }
                 }
             }
-        } finally { main { MainActivity.current?.foldsForTest(false, false) }; sh("settings put secure font_weight_adjustment 0"); sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("wm size reset"); Thread.sleep(1500); main { Chat.clear(ctx) }; s.theme = "auto"; s.lang = "th"; s.tab = "home"; s.nowTitle = ""; s.nowWhere = ""; s.playAt = "phone" }
+        } finally { main { MainActivity.current?.foldsForTest(false, false) }; sh("settings put secure font_weight_adjustment 0"); sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("wm size reset"); Thread.sleep(1500); main { Chat.clear(ctx) }; s.theme = "auto"; s.voice = "m"; s.playWith = "app"; s.lang = "th"; s.tab = "home"; s.nowTitle = ""; s.nowWhere = ""; s.playAt = "phone" }
         assertTrue("ข้อความตกขอบ/โดนตัด ${bad.size} จุด:\n" + bad.take(40).joinToString("\n"), bad.isEmpty())
     }
 

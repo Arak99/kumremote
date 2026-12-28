@@ -370,3 +370,23 @@ class Meter(ctx: Context) : View(ctx) {
         if (v > 0) { p.color = color; c.drawRoundRect(RectF(0f, 0f, width * v.coerceIn(0, 100) / 100f, h), h / 2, h / 2, p) }
     }
 }
+
+/** v3.3 ช่องตัวเลือก: ข้อความต้องเห็นครบเสมอ — ช่องแคบไป ซ่อน ✓ ก่อน (สีชมพูบอกอยู่แล้ว) ยังไม่พอค่อยย่อตัวหนังสือ */
+class SegCell(ctx: Context) : android.widget.LinearLayout(ctx) {
+    private var base = 0f; private var pad0 = 0
+    override fun onMeasure(w: Int, h: Int) {
+        val room = MeasureSpec.getSize(w) - paddingLeft - paddingRight
+        val tx = (0 until childCount).map { getChildAt(it) }.filterIsInstance<android.widget.TextView>().firstOrNull()
+        if (tx != null && room > 0 && MeasureSpec.getMode(w) != MeasureSpec.UNSPECIFIED) {
+            if (base == 0f) { base = tx.textSize; pad0 = tx.paddingLeft }
+            val ic = if (childCount > 1) getChildAt(0) else null; val icW = ic?.layoutParams?.width?.coerceAtLeast(0) ?: 0
+            val p = android.text.TextPaint(tx.paint); p.textSize = base; val need = p.measureText(tx.text.toString()) + 2
+            val showIc = ic != null && need + icW + pad0 <= room
+            if (ic != null) { val v = if (showIc) VISIBLE else GONE; if (ic.visibility != v) ic.visibility = v }
+            val pl = if (showIc) pad0 else 0; if (tx.paddingLeft != pl) tx.setPadding(pl, 0, 0, 0)
+            val free = room - pl - (if (showIc) icW else 0); val sz = if (need > free) base * free / need * 0.98f else base
+            if (kotlin.math.abs(tx.textSize - sz) > 0.5f) tx.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sz)
+        }
+        super.onMeasure(w, h)
+    }
+}

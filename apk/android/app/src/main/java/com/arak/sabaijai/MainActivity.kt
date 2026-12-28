@@ -242,7 +242,7 @@ class MainActivity : Activity() {
             val (key, label) = o
             val mode = when { dis -> "dis"; key == busy -> "work"; key == bad -> "bad"; key == cur && busy.isEmpty() -> "act"; else -> "off" }
             val tight = opts.size >= 4   // 4 ช่องขึ้นไป: ช่องแคบ → ไม่ใส่ ✓ (สีชมพูบอกอยู่แล้ว) ตัวหนังสือจะได้ไม่ชนขอบ
-            addView(row().apply {
+            addView(SegCell(this@MainActivity).apply {
                 gravity = Gravity.CENTER; background = st(mode, 13); isClickable = true; setPadding(dp(if (tight) 2 else 4), 0, dp(if (tight) 2 else 4), 0)
                 if (mode == "act" && !tight) addView(Ic(this@MainActivity, "check", Ui.actInk, 2.6f), wrap(15, 15))
                 if (mode == "work") addView(Ic(this@MainActivity, "hourglass", Ui.accent), wrap(16, 16))
@@ -627,11 +627,11 @@ class MainActivity : Activity() {
             tog(wakeOn, t("เรียก สบายใจ ได้ตลอด", "Wake word")) { setWake(it) }) { wakeDialog() })
         wakeSubT = lastSub
         val ov = Apps.overlayOk(this)
-        add(va, item("grid", t("เปิดแอปอื่นให้ได้ทุกที่", "Open other apps from anywhere"), if (ov) t("เช่น “สบายใจ นำทางไปเซ็นทรัล” ใช้ได้แม้อยู่แอปอื่น", "e.g. “Sabaijai, navigate to Central”, even from another app") else t("เปิดสวิตช์ แล้วอนุญาตให้สบายใจแสดงทับแอปอื่น", "Turn on, then allow Sabaijai to appear on top"),
+        add(va, item("grid", t("เปิดแอปอื่นให้ได้ทุกที่", "Open other apps from anywhere"), if (ov) t("เช่น “สบายใจ นำทางไปเซ็นทรัล”", "e.g. “Sabaijai, navigate to Central”") else t("เปิดสวิตช์ แล้วอนุญาตให้สบายใจแสดงทับแอปอื่น", "Turn on, then allow Sabaijai to appear on top"),
             tog(ov, t("เปิดแอปอื่นให้ได้ทุกที่", "Open other apps")) { try { startActivity(Apps.overlaySettings(this)) } catch (_: Exception) {}; rebuild() }))
         val n = Mem.all(this).size
         add(va, item("sparkle", t("เรื่องที่ผู้ช่วยจำไว้", "What the assistant remembers"), if (n == 0) t("ยังไม่มี บอกว่า “จำไว้ว่า” ตามด้วยเรื่องที่อยากให้จำ", "Nothing yet. Say “remember that” and the fact") else t("จำไว้ $n เรื่อง แตะเพื่อดูและลบ", "$n saved, tap to see and delete"), chev()) { memDialog() })
-        add(va, item("chat", t("ล้างบทสนทนา", "Clear the conversation"), t("ลบข้อความในหน้าคุย เรื่องที่จำไว้ยังอยู่", "Removes the messages on the Talk page, remembered facts stay"), chev()) { clearChatAsk() })
+        add(va, item("chat", t("ล้างบทสนทนา", "Clear the conversation"), t("เรื่องที่จำไว้ยังอยู่", "Remembered facts stay"), chev()) { clearChatAsk() })
         root.addView(va)
 
         root.addView(sec(t("แอป", "App")))

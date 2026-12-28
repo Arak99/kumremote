@@ -23,10 +23,20 @@ object Web {
         else -> bad("unknown kind")
     } } catch (e: Exception) { Live.log("price $kind: $e"); search(when (kind) { "gold" -> "ราคาทองวันนี้"; "fuel" -> "ราคาน้ำมันวันนี้"; "currency" -> "อัตราแลกเปลี่ยน $q บาท วันนี้"; "crypto" -> "$q price today"; else -> "ราคาหุ้น $q วันนี้" }) }
 
-    private fun gold(): JSONObject {
-        val j = JSONObject(Net.get("https://www.goldtraders.or.th/api/GoldPrices/Latest?readjson=false", 9000, head))
+    private fun num(s: String) = s.replace(",", "").trim().toDouble()
+    private fun baht(d: Double) = "%,.0f".format(java.util.Locale.US, d)
+    private fun goldSay(buy: Double, bar: Double, oBuy: Double, orn: Double) = "ทองคำแท่ง ขายออก ${baht(bar)} รับซื้อ ${baht(buy)} · ทองรูปพรรณ ขายออก ${baht(orn)} รับซื้อ ${baht(oBuy)} (บาทต่อทอง 1 บาท)"
+    /** ต้นทางไม่รับ (403 เป็นบางเครือข่าย) → ตัวเลขชุดเดียวกันของสมาคม ผ่าน API สาธารณะ */
+    private fun gold(): JSONObject = try { goldMain() } catch (e: Exception) {
+        Live.log("gold main: $e"); val r = JSONObject(Net.get("https://api.chnwt.dev/thai-gold-api/latest", 9000, head)).getJSONObject("response"); val p = r.getJSONObject("price"); val b = p.getJSONObject("gold_bar"); val o = p.getJSONObject("gold")
+        val bar = num(b.getString("sell")); if (bar < 1000) throw Exception("bad gold")
+        JSONObject().put("ok", true).put("source", "สมาคมค้าทองคำ").put("as_of", r.optString("update_date") + " " + r.optString("update_time")).put("say", goldSay(num(b.getString("buy")), bar, num(o.getString("buy")), num(o.getString("sell"))))
+            .put("gold_bar", JSONObject().put("shop_buys", num(b.getString("buy"))).put("shop_sells", bar)).put("gold_ornament", JSONObject().put("shop_buys", num(o.getString("buy"))).put("shop_sells", num(o.getString("sell"))))
+    }
+    private fun goldMain(): JSONObject {
+        val j = JSONObject(Net.get("https://www.goldtraders.or.th/api/GoldPrices/Latest?readjson=false", 6000, head))
         val bar = j.getDouble("bL_SellPrice"); if (bar < 1000) throw Exception("bad gold")
-        return JSONObject().put("ok", true).put("source", "สมาคมค้าทองคำ").put("unit", "baht per 1 baht-weight, 96.5%").put("as_of", j.optString("asTime"))
+        return JSONObject().put("ok", true).put("source", "สมาคมค้าทองคำ").put("unit", "baht per 1 baht-weight, 96.5%").put("as_of", j.optString("asTime")).put("say", goldSay(j.optDouble("bL_BuyPrice"), bar, j.optDouble("oM965_BuyPrice"), j.optDouble("oM965_SellPrice")))
             .put("gold_bar", JSONObject().put("shop_buys", j.optDouble("bL_BuyPrice")).put("shop_sells", bar))
             .put("gold_ornament", JSONObject().put("shop_buys", j.optDouble("oM965_BuyPrice")).put("shop_sells", j.optDouble("oM965_SellPrice")))
             .put("change_from_yesterday", j.opt("priceChangeFromPrevDayLast")).put("world_spot_usd_per_ounce", j.opt("goldSpot"))
