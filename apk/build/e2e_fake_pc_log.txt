@@ -1,4 +1,4 @@
-fake pc listening sbje2e_52238320448x since 1
+fake pc listening sbje2e_52332878033x since 1
 old picture pieces ready
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
@@ -7,6 +7,7 @@ got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got music play คิดถึง → 🎵 RUBY_PC เปิดเพลง: คิดถึง (ทดสอบ)
 got music next → 🎵 RUBY_PC เพลง: next ✓
@@ -34,12 +35,12 @@ got sleep → 😴 RUBY_PC กำลัง Sleep (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got pcshot → 📸 tmy6wjqo6 2
+got pcshot → 📸 tmy7hh8f5 2
 got music next → 🎵 RUBY_PC เพลง: next ✓
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got pcshot → 📸 tmy6wjyyf 2
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcshot → 📸 tmy7hhgyq 2
 got music vol → 🎵 เสียงคอมอยู่ที่ 40%
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got music vol 18 → 🎵 เสียงคอมอยู่ที่ 18%
 got bright 60 → 💡 จอตัวปลุก: 60% · หรี่เอง: เปิด
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
@@ -48,9 +49,9 @@ got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got sleep → 😴 RUBY_PC กำลัง Sleep (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got sleep → 😴 RUBY_PC กำลัง Sleep (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
@@ -60,7 +61,7 @@ got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
-got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen on → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
@@ -73,9 +74,9 @@ got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got music vol → 🎵 เสียงคอมอยู่ที่ 18%
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
-got music vol → 🎵 เสียงคอมอยู่ที่ 18%
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
