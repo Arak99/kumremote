@@ -38,7 +38,7 @@ class MainActivity : Activity() {
         /** ใช้ในชุดทดสอบเท่านั้น */
         @Volatile var current: MainActivity? = null
         const val APP = "Sabaijai"
-        private const val RQ_MIC = 11; private const val RQ_NOTIF = 12; private const val RQ_BT = 14; private const val RQ_MIC_READY = 16
+        private const val RQ_MIC = 11; private const val RQ_NOTIF = 12; private const val RQ_BT = 14; private const val RQ_MIC_READY = 16; private const val RQ_CLAIM = 17
     }
     // ---------- ใช้ในชุดทดสอบ ----------
     fun runForTest(text: String) = h.post { run(text, false) }
@@ -429,7 +429,7 @@ class MainActivity : Activity() {
             val b = bub(m.me, m.text, false).apply { layoutParams = LinearLayout.LayoutParams(-2, -2) }; if (m.me) { addView(at(m)); addView(b) } else { addView(b); addView(at(m)) }
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) } }
         for (m in msgs) { val dy = ChatTime.day(m.at, System.currentTimeMillis(), en()); if (dy != day) { day = dy; lastW = ""; box.addView(tv(dy, 12f, Ui.faint, 500).apply { gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12); bottomMargin = dp(2) } }) }
-            if (m.me && m.who.isNotEmpty() && m.who != lastW) box.addView(tv(names[m.who] ?: t("แขก", "Guest"), 12.5f, Ui.faint).apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; topMargin = dp(8); rightMargin = dp(8) } }); if (m.me) lastW = m.who; box.addView(line(m)) }
+            if (m.me && m.who.isNotEmpty() && m.who != lastW) box.addView(tv((names[m.who] ?: t("แขก", "Guest")) + (if (m === msgs.lastOrNull { it.me } && Voices.canClaim()) t(" · ถ้าเป็นคุณ แตะตรงนี้", " · tap if this was you") else ""), 12.5f, Ui.faint).apply { if (Voices.canClaim()) setOnClickListener { claimAsk() }; layoutParams = LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; topMargin = dp(8); rightMargin = dp(8) } }); if (m.me) lastW = m.who; box.addView(line(m)) }
         if (live.isNotEmpty()) box.addView(bub(true, live, true))
         if (liveAi.isNotEmpty()) box.addView(bub(false, liveAi, true))
         chatSv?.post { chatSv?.fullScroll(View.FOCUS_DOWN) }
@@ -816,7 +816,20 @@ class MainActivity : Activity() {
         else -> t("การเรียกชื่อปิดอยู่ แตะตรงนี้เพื่อเปิด", "Calling by name is off, tap here to turn it on")
     }
     /** แตะบรรทัดบอกสถานะ: คุยอยู่ = ดูข้อความเต็ม · เรียกชื่อยังไม่ได้ = เปิดให้ตรงนั้นเลย */
-    private fun hintTap() { if (!stIdle) fullText() else if (!wakeDl && !VoiceService.wakeOn && !VoiceService.yielding) setWake(true) }
+    /** v3.5 จำผิดคน: เจ้าของบอกเองว่า "นี่ฉัน" → จำเสียงแบบนี้เพิ่ม แล้วกลับไปใช้ผู้ช่วยตัวเต็ม */
+    internal fun claimAsk() { val o = Voices.owner(this) ?: return
+        dialog().setTitle(t("เมื่อกี้ ${o.name} พูดเองใช่ไหม", "Was that ${o.name} talking?")).setMessage(t("ถ้าใช่ สบายใจจะจำเสียงแบบนี้เพิ่ม แล้วใช้ผู้ช่วยตัวเต็ม\n\nถ้าเป็นลูกหรือคนอื่นพูด กด “ไม่ใช่” เพื่อคุยแบบปลอดภัยต่อ", "If yes, Sabaijai learns this voice too and uses the full assistant.\n\nIf it was a child or someone else, tap “No” to stay in safe talk"))
+            .setPositiveButton(t("ใช่ ${o.name} เอง", "Yes, ${o.name}")) { _, _ -> claimLock(o.name) }
+            .setNegativeButton(t("ไม่ใช่", "No"), null).show() }
+    /** ยืนยันด้วยนิ้ว/รหัสของมือถือก่อน กันลูกกดเองแล้วเสียงลูกกลายเป็นเสียงเจ้าของ */
+    private fun claimLock(name: String) { val k = getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager
+        @Suppress("DEPRECATION") val i = if (k.isDeviceSecure) k.createConfirmDeviceCredentialIntent(t("ยืนยันว่าเป็น $name", "Confirm it's $name"), t("กันคนอื่นกดแทน", "So no one else can do this")) else null
+        if (i == null) claimDone() else try { @Suppress("DEPRECATION") startActivityForResult(i, RQ_CLAIM) } catch (_: Exception) { Toast.makeText(this, t("ยืนยันไม่ได้ ลองใหม่อีกครั้ง", "Couldn't confirm, try again"), Toast.LENGTH_SHORT).show() } }
+    private fun claimDone() { val again = VoiceService.talking()
+        if (!Voices.claim(this)) { Toast.makeText(this, t("นานเกินไปแล้ว พูดใหม่อีกครั้งแล้วค่อยแตะ", "Too long ago. Speak again, then tap"), Toast.LENGTH_SHORT).show(); return }
+        chatSig = ""; fillChat(); Toast.makeText(this, t("จำเสียงเพิ่มแล้ว", "Learned"), Toast.LENGTH_SHORT).show()
+        if (again) { VoiceService.send(this, VoiceService.STOP_TALK); h.postDelayed({ if (visible && !VoiceService.talking()) micTap() }, 1200) } }
+    private fun hintTap() { if (VoiceService.safeMode && Voices.canClaim()) claimAsk() else if (!stIdle) fullText() else if (!wakeDl && !VoiceService.wakeOn && !VoiceService.yielding) setWake(true) }
     private fun paint() {
         if (!::statusT.isInitialized) return
         if (stIdle) stDetail = idleHint()
@@ -982,7 +995,7 @@ class MainActivity : Activity() {
         val fb = v !in listOf("connecting", "listening", "thinking", "speaking") && VoiceService.takeFallback()
         when (v) {
             "connecting" -> show(t("กำลังเรียกผู้ช่วย", "Calling the assistant"), t("แตะลูกไมค์เพื่อยกเลิก", "Tap the mic to cancel"))
-            "listening" -> { if (tapAt > 0) { tapToListenMs = System.currentTimeMillis() - tapAt; tapAt = 0; Diag.log(this, "tap→listening $tapToListenMs ms"); micBtn.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) }; show(t("กำลังฟังอยู่ พูดได้เลย", "Listening, go ahead"), (if (VoiceService.withName.isEmpty()) "" else t("คุยกับ ${VoiceService.withName}", "With ${VoiceService.withName}") + (if (VoiceService.safeMode) t(" แบบปลอดภัย", ", safe talk") else "") + " · ") + t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop")) }
+            "listening" -> { if (tapAt > 0) { tapToListenMs = System.currentTimeMillis() - tapAt; tapAt = 0; Diag.log(this, "tap→listening $tapToListenMs ms"); micBtn.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) }; show(t("กำลังฟังอยู่ พูดได้เลย", "Listening, go ahead"), (if (VoiceService.withName.isEmpty()) "" else t("คุยกับ ${VoiceService.withName}", "With ${VoiceService.withName}") + (if (VoiceService.safeMode) t(" แบบปลอดภัย · ถ้าเป็นคุณ แตะตรงนี้", ", safe talk · tap here if it's you") else "") + " · ") + t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop")) }
             "thinking" -> show(t("กำลังคิดคำตอบ", "Thinking"), t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop"))
             "speaking" -> show(t("กำลังพูดตอบ", "Speaking"), VoiceService.note.ifEmpty { t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop") }, VoiceService.note.isNotEmpty())
             else -> if (fb || liveTried || was in listOf("connecting", "listening", "thinking", "speaking")) {
@@ -1251,7 +1264,7 @@ class MainActivity : Activity() {
     }
 
     override fun onActivityResult(rq: Int, rs: Int, data: Intent?) {
-        super.onActivityResult(rq, rs, data)
+        super.onActivityResult(rq, rs, data); if (rq == RQ_CLAIM && rs == RESULT_OK) claimDone()
     }
     override fun onRequestPermissionsResult(rq: Int, p: Array<out String>, g: IntArray) {
         super.onRequestPermissionsResult(rq, p, g)

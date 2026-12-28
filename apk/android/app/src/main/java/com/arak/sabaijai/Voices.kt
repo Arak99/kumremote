@@ -20,6 +20,9 @@ object Voices {
     class Person(val id: String, var name: String, var kind: String, val anchor: FloatArray, var adapt: FloatArray, var n: Int) {
         val vec: FloatArray get() = norm(FloatArray(anchor.size) { anchor[it] * 0.5f + adapt[it] * 0.5f })
         val safe get() = kind == "kid"
+        /** v3.5 เสียงแบบอื่นของคนเดียวกัน (ไมค์ตอนรอเรียก · ในรถ · ตอนเจ้าของบอกเองว่า "นี่ฉัน") */
+        val extra = ArrayList<FloatArray>()
+        fun score(v: FloatArray): Float = maxOf(dot(vec, v), extra.maxOfOrNull { dot(it, v) } ?: -1f)
     }
     /** person = null และ sure → คนที่ไม่รู้จัก · person = null และไม่ sure → พูดสั้นไป บอกไม่ได้ */
     class Who(val person: Person?, val score: Float, val sure: Boolean, val secs: Float) {
@@ -37,16 +40,16 @@ object Voices {
         list?.let { return it.toList() }
         val l = ArrayList<Person>()
         try { if (book(c).exists()) { val a = JSONArray(book(c).readText()); fun v(x: JSONArray) = FloatArray(x.length()) { x.getDouble(it).toFloat() }
-            for (i in 0 until a.length()) a.getJSONObject(i).let { l.add(Person(it.getString("id"), it.getString("name"), it.getString("kind"), v(it.getJSONArray("anchor")), v(it.getJSONArray("adapt")), it.optInt("n", 1))) } } } catch (e: Exception) { Live.log("voices: $e") }
+            for (i in 0 until a.length()) a.getJSONObject(i).let { l.add(Person(it.getString("id"), it.getString("name"), it.getString("kind"), v(it.getJSONArray("anchor")), v(it.getJSONArray("adapt")), it.optInt("n", 1)).also { p -> it.optJSONArray("extra")?.let { x -> for (k in 0 until x.length()) p.extra.add(v(x.getJSONArray(k))) } }) } } } catch (e: Exception) { Live.log("voices: $e") }
         list = l; return l.toList()
     }
     @Synchronized private fun save(c: Context) {
         val a = JSONArray(); fun v(x: FloatArray) = JSONArray().also { o -> x.forEach { o.put(it.toDouble()) } }
-        for (p in list!!) a.put(JSONObject().put("id", p.id).put("name", p.name).put("kind", p.kind).put("anchor", v(p.anchor)).put("adapt", v(p.adapt)).put("n", p.n))
+        for (p in list!!) a.put(JSONObject().put("id", p.id).put("name", p.name).put("kind", p.kind).put("anchor", v(p.anchor)).put("adapt", v(p.adapt)).put("n", p.n).put("extra", JSONArray().also { o -> p.extra.forEach { o.put(v(it)) } }))
         val t = File(dir(c), "people.tmp"); t.writeText(a.toString()); t.renameTo(book(c))
     }
-    @Synchronized fun put(c: Context, id: String?, name: String, kind: String, vec: FloatArray): Person {
-        all(c); val p = Person(id ?: ("p" + java.lang.Long.toString(System.currentTimeMillis(), 36)), name.trim().take(30).ifEmpty { "?" }, kind, vec, vec.copyOf(), 1)
+    @Synchronized fun put(c: Context, id: String?, name: String, kind: String, vec: FloatArray, more: FloatArray? = null): Person {
+        all(c); val p = Person(id ?: ("p" + java.lang.Long.toString(System.currentTimeMillis(), 36)), name.trim().take(30).ifEmpty { "?" }, kind, vec, vec.copyOf(), 1).also { if (more != null) it.extra.add(more) }
         list!!.removeAll { it.id == p.id || kind == "owner" && it.kind == "owner" }; if (kind == "owner") list!!.add(0, p) else list!!.add(p); save(c); return p
     }
     @Synchronized fun remove(c: Context, id: String) { all(c); list!!.removeAll { it.id == id }; Mem.wipe(c, id); save(c) }
@@ -77,25 +80,33 @@ object Voices {
     fun who(c: Context, pcm: ShortArray, secs: Float = voiced(pcm)): Who {
         if (secs < 0.5f) return Who(null, 0f, false, secs)
         val v = embed(c, pcm.let { if (it.size > 96_000) it.copyOfRange(0, 96_000) else it }) ?: return Who(null, 0f, false, secs)
-        val w = decide(all(c).map { it to dot(it.vec, v) }, secs)
+        val w = decide(all(c).map { it to it.score(v) }, secs)
+        if (w.person == null && w.safe && secs >= 0.9f && !Quiet.musicOn(c)) { lastSafe = v; lastSafeAt = System.currentTimeMillis() }
         // แน่ใจมาก → ค่อยๆ ปรับให้คุ้นกับเสียงในรถ/ในร้าน (ลายเสียงตอนจำครั้งแรกยังมีน้ำหนักครึ่งหนึ่งเสมอ ไม่เพี้ยนไปเป็นคนอื่น)
         val p = w.person; if (p != null && w.score >= 0.62f && secs >= 1.8f) synchronized(this) { val k = minOf(p.n, 30).toFloat(); p.adapt = norm(FloatArray(v.size) { p.adapt[it] * k + v[it] }); p.n++; if (p.n % 5 == 0) save(c) }
         return w
     }
+    /** ลายเสียงล่าสุดที่ถูกส่งไปคุยแบบปลอดภัย (อยู่ในหน่วยความจำ 10 นาที) → เจ้าของบอกได้ว่า "นี่ฉันเอง" */
+    @Volatile private var lastSafe: FloatArray? = null; @Volatile private var lastSafeAt = 0L
+    fun canClaim() = lastSafe != null && System.currentTimeMillis() - lastSafeAt < 600_000
+    @Synchronized fun claim(c: Context): Boolean { val v = lastSafe ?: return false; if (!canClaim()) return false; val o = all(c).firstOrNull { it.kind == "owner" } ?: return false
+        val before = o.score(v); o.extra.add(v); while (o.extra.size > 6) o.extra.removeAt(0); save(c); lastSafe = null; Diag.log(c, "voices: owner said it was him · was %.2f · extra=${o.extra.size}".format(java.util.Locale.US, before)); return true }
     /** วินาทีที่มีเสียงพูดจริง (ไม่นับช่วงเงียบ) */
     fun voiced(pcm: ShortArray): Float {
         val n = pcm.size / Mic.FRAME; if (n < 4) return 0f
         val r = DoubleArray(n) { i -> var s = 0.0; for (k in 0 until Mic.FRAME) { val v = pcm[i * Mic.FRAME + k].toDouble(); s += v * v }; Math.sqrt(s / Mic.FRAME) }
-        val s = r.sorted(); val floor = s[n / 10]; val loud = s[(n * 9) / 10]; val th = maxOf(200.0, minOf(floor * 1.8, loud * 0.5), loud * 0.15)
+        val s = r.sorted(); val floor = s[n / 10]; val loud = s[(n * 9) / 10]; if (loud < 220 && loud < floor * 1.7) return 0f   // เสียงเบาเรียบๆ = เสียงรอบข้าง ไม่ใช่คนพูด
+        val th = maxOf(70.0, minOf(floor * 1.8, loud * 0.5), loud * 0.15)
         return r.count { it > th } * Mic.FRAME / 16000f
     }
+    @Volatile var learnInfo = ""
     /** จำเสียงใหม่: ตัดเป็นท่อน 3 วิ → ลายเสียงเฉลี่ย · null = ใช้ไม่ได้ (เสียงน้อยไป/มีหลายคนพูด) */
     fun learn(c: Context, pcm: ShortArray): FloatArray? {
         val seg = 48_000; val e = ArrayList<FloatArray>(); var i = 0
         while (i + 24_000 <= pcm.size) { val part = pcm.copyOfRange(i, minOf(pcm.size, i + seg)); if (voiced(part) >= 0.8f) embed(c, part)?.let { e.add(it) }; i += seg }
         if (e.size < 3) return null
         val m = norm(FloatArray(e[0].size) { k -> e.sumOf { it[k].toDouble() }.toFloat() }); val worst = e.map { dot(it, m) }.sorted()
-        Live.log("voices learn: ${e.size} parts, worst ${worst.first()}"); return if (worst[0] < 0.45f && worst[worst.size / 3] < 0.55f) null else m
+        learnInfo = "parts=${e.size} worst=%.2f".format(java.util.Locale.US, worst.first()); Live.log("voices learn: $learnInfo"); return if (worst[0] < 0.45f && worst[worst.size / 3] < 0.55f) null else m
     }
 
     // ---------- โหลดตัวแยกเสียง (ครั้งเดียว ~28 MB) ----------
@@ -129,7 +140,7 @@ class Gate(private val who: (ShortArray, Float) -> Voices.Who, private val pass:
     val holding get() = mode == 1 || mode == 2
     @Synchronized fun reset() { if (mode != 4) { if (held.isNotEmpty() && mode == 1) { val h = held.toList(); held.clear(); pass(h) }; if (mode != 2) { mode = 0; loud = 0; pre.clear() } } }
     @Synchronized fun feed(f: ShortArray) {
-        var s = 0.0; for (v in f) s += v.toDouble() * v; val r = Math.sqrt(s / f.size); val th = maxOf(floor * 1.8, floor + 150.0, 220.0); val hit = r > th
+        var s = 0.0; for (v in f) s += v.toDouble() * v; val r = Math.sqrt(s / f.size); val th = maxOf(floor * 1.8, floor + 60.0, 90.0); val hit = r > th
         when (mode) {
             0 -> { pre.addLast(f); while (pre.size > 10) pre.removeFirst(); pass(listOf(f))
                 if (hit) loud++ else { loud = 0; floor = if (r < floor) floor * 0.8 + r * 0.2 else floor * 0.99 + r * 0.01 }

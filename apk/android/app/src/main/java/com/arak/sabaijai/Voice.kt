@@ -240,7 +240,7 @@ class VoiceService : Service() {
     }
     /** v2.61 ได้ยิน "สบายใจ …" → ถ้าพูดคำสั่งต่อท้ายมาเลย (เช่น "สบายใจ ให้คอมหลับ") ส่งคำสั่งนั้นให้ผู้ช่วยทันที ไม่ต้องพูดซ้ำ */
     private fun onWake(rest: String = "", audio: ShortArray? = null) {
-        if (talking()) return
+        if (talking()) return; val music = Quiet.musicOn(this)
         st.trialHits = st.trialHits + 1
         val more = try { Wake.after() } catch (_: Throwable) { ShortArray(0) }   // พูดต่อหลังคำเรียกแล้วไหม (เว้นจังหวะนิดหนึ่ง)
         Diag.log(this, "wake hit: rest=\"${rest.take(60)}\" more=${more.size / 16}ms via=${if (viaPhoneMic) "phonemic" else "own"}")
@@ -249,7 +249,9 @@ class VoiceService : Service() {
         // v2.65 เรียกเฉยๆ ("สบายใจ") → ผู้ช่วยขานรับสั้นๆ ทันที ให้รู้ว่าฟังอยู่ (เดิมเงียบ — Arak: "พูดสบายใจแล้วไม่ตอบสนองอะไร")
         if (Voices.on(this) && audio != null) {   // v3.4 ดูก่อนว่าใครเรียก: เด็ก/คนไม่รู้จัก → คุยแบบปลอดภัย
             val all = if (more.isNotEmpty()) audio + more else audio
-            Thread { val w = Voices.who(this, all); h.post { Diag.log(this, "wake voice: $w"); if (talking()) return@post
+            Thread { val w = Voices.who(this, all); h.post { Diag.log(this, "wake voice: $w music=$music"); if (talking()) return@post
+                // v3.5 เสียงนักร้องดังกลบ ทำให้ดูผิดว่าเป็นคนอื่น (ทดสอบแล้วผิดได้ 7 ใน 10) → ยังไม่ส่งเสียงนี้ให้ใคร ขานรับก่อน เพลงหยุดแล้วค่อยดูจากประโยคถัดไป
+                if (music && w.person == null && w.sure) { onWakeOwner("", null, ShortArray(0)); return@post }
                 if (w.safe) { wakeWho = w; wakeFrames = if (rest.length >= 2 || more.isNotEmpty()) (0 until all.size / Mic.FRAME).map { all.copyOfRange(it * Mic.FRAME, (it + 1) * Mic.FRAME) } else emptyList(); talk(null, true) } else { wakePerson = w.person?.takeIf { it.kind != "owner" }; onWakeOwner(rest, audio, more) } } }.start(); return
         }
         onWakeOwner(rest, audio, more)

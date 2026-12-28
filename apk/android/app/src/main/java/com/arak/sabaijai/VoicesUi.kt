@@ -10,7 +10,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 class VoicesUi(private val a: MainActivity) {
-    companion object { const val NEED = 12f }
+    companion object { const val NEED = 12f; const val MORE = 4f }   // ช่วงสองใช้ไมค์แบบเดียวกับตอนรอคำเรียก (เสียงที่ได้ไม่เหมือนตอนคุย)
     private fun t(th: String, en: String) = L.t(th, en)
     private fun kindName(k: String) = when (k) { "owner" -> t("เจ้าของ", "Owner"); "kid" -> t("เด็ก · คุยแบบปลอดภัย", "Child · safe talk"); else -> t("ผู้ใหญ่ 18 ขึ้นไป", "Adult, 18 or over") }
     fun sub(): String { val l = Voices.all(a); return if (l.isEmpty()) t("ยังไม่ได้จำเสียงใคร แตะเพื่อเริ่ม", "No voices yet, tap to start") else t("จำไว้ ${l.size} คน: ", "${l.size} saved: ") + l.joinToString(", ") { it.name } }
@@ -61,7 +61,7 @@ class VoicesUi(private val a: MainActivity) {
     private var rec: Rec? = null
     private inner class Rec(val id: String?, val name: String, val kind: String) {
         val b = box(); val msg = a.tv("", 16f, Ui.act, 500).apply { minLines = 2 }; val bar = Meter(a).apply { color = Ui.act }; val txt = a.tv("", 18f, Ui.ink)
-        var d: AlertDialog? = null; @Volatile var on = false; val buf = ArrayList<ShortArray>(); var voice = 0; var floor = 150.0; var t0 = 0L
+        var d: AlertDialog? = null; @Volatile var on = false; var stage = 1; var main: FloatArray? = null; val buf = ArrayList<ShortArray>(); var voice = 0; var floor = 150.0; var t0 = 0L
         fun show() {
             b.addView(msg); b.addView(bar, LinearLayout.LayoutParams(-1, a.dp(10)).apply { topMargin = a.dp(6); bottomMargin = a.dp(14) }); b.addView(txt)
             txt.text = if (kind == "kid") t("เล่าอะไรก็ได้ เช่น วันนี้ทำอะไรมาบ้าง ชอบกินอะไร ชอบสัตว์อะไร\n\nหรืออ่านตามนี้\nกระต่ายน้อยวิ่งเล่นในสวน เจอผีเสื้อสีเหลืองตัวใหญ่ มันบินไปเกาะดอกไม้สีแดง กระต่ายเลยนั่งดูแล้วยิ้ม", "Say anything, like what you did today or your favourite food and animals.\n\nOr read this:\nA little rabbit was playing in the garden. It met a big yellow butterfly. The butterfly sat on a red flower, so the rabbit sat down and smiled")
@@ -73,21 +73,31 @@ class VoicesUi(private val a: MainActivity) {
         fun begin() { ui(t("กำลังเตรียม", "Getting ready")); bar.v = 0
             Thread { val e = Voices.download(a) { p -> ui(t("กำลังโหลดตัวแยกเสียง (ครั้งเดียว) $p%", "Downloading the voice tool (one time) $p%")); a.runOnUiThread { bar.v = p } }
                 if (rec !== this) return@Thread; if (e != null) { ui(e, true); return@Thread }; a.runOnUiThread { listen() } }.start() }
-        fun listen() { synchronized(buf) { buf.clear(); voice = 0; floor = 150.0 }; bar.v = 0; t0 = System.currentTimeMillis(); on = true
+        fun listen() { if (Quiet.musicOn(a)) { ui(t("มีเพลงเล่นอยู่ หยุดเพลงก่อน แล้วกดลองใหม่", "Music is playing. Stop it first, then try again"), true); return }
+            synchronized(buf) { buf.clear(); voice = 0; floor = 150.0 }; stage = 1; main = null; bar.v = 0; t0 = System.currentTimeMillis(); on = true
             if (!Mic.start(a, talk = true, who = "listen")) { on = false; ui(t("เปิดไมค์ไม่ได้ ปิดแอปที่ใช้ไมค์อยู่ก่อน แล้วกดลองใหม่", "Couldn't open the mic. Close the app that is using it and try again"), true); return }
             ui(t("พูดได้เลย พูดไปเรื่อยๆ จนแถบเต็ม", "Go ahead, keep talking until the bar is full"))
             Mic.sink = { f -> frame(f) } }
         private fun frame(f: ShortArray) { if (!on) return; var s = 0.0; for (v in f) s += v.toDouble() * v; val r = Math.sqrt(s / f.size)
-            val full = synchronized(buf) { buf.add(f); if (r > maxOf(floor * 1.8, floor + 150.0, 220.0)) voice++ else floor = if (r < floor) floor * 0.8 + r * 0.2 else floor * 0.99 + r * 0.01; voice * Mic.FRAME / 16000f }
-            val p = (full * 100 / NEED).toInt().coerceIn(0, 100); a.runOnUiThread { if (on) bar.v = p }
-            if (full >= NEED) { on = false; a.runOnUiThread { finish() } } else if (System.currentTimeMillis() - t0 > 75_000) { on = false; a.runOnUiThread { stopMic(); ui(t("ได้ยินเสียงน้อยไป พูดใกล้มือถืออีกนิด แล้วกดลองใหม่", "Not enough speech. Hold the phone closer and try again"), true) } } }
+            val full = synchronized(buf) { buf.add(f); if (r > (if (stage == 1) maxOf(floor * 1.8, floor + 150.0, 220.0) else maxOf(floor * 1.6, floor + 60.0, 90.0))) voice++ else floor = if (r < floor) floor * 0.8 + r * 0.2 else floor * 0.99 + r * 0.01; voice * Mic.FRAME / 16000f }
+            val p = ((if (stage == 1) full else NEED + full) * 100 / (NEED + MORE)).toInt().coerceIn(0, 100); a.runOnUiThread { if (on) bar.v = p }
+            if (stage == 2 && (full >= MORE || System.currentTimeMillis() - t0 > 25_000)) { on = false; a.runOnUiThread { finish2(full >= 1.2f) } }
+            else if (stage == 1 && full >= NEED) { on = false; a.runOnUiThread { finish() } } else if (stage == 1 && System.currentTimeMillis() - t0 > 75_000) { on = false; a.runOnUiThread { stopMic(); ui(t("ได้ยินเสียงน้อยไป พูดใกล้มือถืออีกนิด แล้วกดลองใหม่", "Not enough speech. Hold the phone closer and try again"), true) } } }
         private fun stopMic() { Mic.stopIf("listen"); VoiceService.me?.micFree() }
         fun stop() { if (on) { on = false }; stopMic() }
-        private fun finish() { stopMic(); ui(t("กำลังจำเสียง รอสักครู่", "Learning, one moment"))
-            Thread { val pcm = synchronized(buf) { val o = ShortArray(buf.sumOf { it.size }); var p = 0; for (x in buf) { x.copyInto(o, p); p += x.size }; o }; val v = Voices.learn(a, pcm)
-                if (v == null) { ui(t("เสียงไม่ชัดพอ หรือมีหลายคนพูดพร้อมกัน หาที่เงียบๆ แล้วกดลองใหม่", "The voice wasn't clear, or several people were talking. Find a quiet spot and try again"), true); return@Thread }
-                val near = Voices.all(a).filter { it.id != id && !(kind == "owner" && it.kind == "owner") }.maxByOrNull { Voices.dot(it.vec, v) }?.takeIf { Voices.dot(it.vec, v) > 0.6f }
-                val p = Voices.put(a, id, name, kind, v); Diag.log(a, "voices: learned ${p.kind} · total=${Voices.all(a).size}" + (near?.let { " · close=${"%.2f".format(Voices.dot(it.vec, v))}" } ?: ""))
+        private fun take(): ShortArray = synchronized(buf) { val o = ShortArray(buf.sumOf { it.size }); var p = 0; for (x in buf) { x.copyInto(o, p); p += x.size }; o }
+        private fun finish() { Mic.stopIf("listen")
+            val pcm = take()
+            Thread { val v = Voices.learn(a, pcm)
+                if (v == null) { stopMic(); ui(t("เสียงไม่ชัดพอ หรือมีหลายคนพูดพร้อมกัน หาที่เงียบๆ แล้วกดลองใหม่", "The voice wasn't clear, or several people were talking. Find a quiet spot and try again"), true); return@Thread }
+                main = v; a.runOnUiThread { if (rec !== this) return@runOnUiThread; synchronized(buf) { buf.clear(); voice = 0; floor = 60.0 }; stage = 2; t0 = System.currentTimeMillis(); on = true
+                    if (!Mic.start(a, talk = false, who = "listen")) { on = false; finish2(false); return@runOnUiThread }
+                    ui(t("ดีมาก อีกนิดเดียว ลองเรียก “สบายใจ” แล้วพูดต่อ", "Great, almost done. Say “Sabaijai” and keep talking")); Mic.sink = { f -> frame(f) } } }.start() }
+        private fun finish2(heard: Boolean) { stopMic(); ui(t("กำลังจำเสียง รอสักครู่", "Learning, one moment")); val v = main ?: return; val pcm = take()
+            Thread { val m = if (heard) Voices.embed(a, pcm) else null; val same = if (m == null) -1f else Voices.dot(v, m)
+                if (m != null && same < 0.30f) { Diag.log(a, "voices: second part differs %.2f ${Voices.learnInfo}".format(java.util.Locale.US, same)); ui(t("เสียงช่วงหลังไม่เหมือนช่วงแรก อาจมีเสียงทีวีหรือคนอื่นพูดด้วย หาที่เงียบๆ แล้วกดลองใหม่", "The second part sounds like someone else. A TV or another person may be talking. Find a quiet spot and try again"), true); return@Thread }
+                val near = Voices.all(a).filter { it.id != id && !(kind == "owner" && it.kind == "owner") }.maxByOrNull { it.score(v) }?.takeIf { it.score(v) > 0.6f }
+                val p = Voices.put(a, id, name, kind, v, m); Diag.log(a, "voices: learned ${p.kind} ${Voices.learnInfo} same=${"%.2f".format(java.util.Locale.US, same)} · total=${Voices.all(a).size}" + (near?.let { " · close=${"%.2f".format(Voices.dot(it.vec, v))}" } ?: ""))
                 a.runOnUiThread { d?.dismiss(); a.rebuildUi(); done(p, near) } }.start() }
     }
     private fun record(id: String?, n: String, k: String) { if (VoiceService.talking()) VoiceService.send(a, VoiceService.STOP_TALK); rec = Rec(id, n, k); rec!!.show() }

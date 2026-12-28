@@ -95,6 +95,10 @@ class ProtoTest {
         assertEquals("เสียงเจ้าของต้องไปครบทุกท่อน", 140, r.sent.size); assertEquals(1, r.asked); assertEquals(0, r.other) }
     @Test fun gateChild() { val r = Run(Voices.Who(p("kid"), 0.8f, true, 1.3f)); repeat(20) { r.g.feed(fr(30)) }; repeat(60) { r.g.feed(fr(2000)) }; repeat(30) { r.g.feed(fr(30)) }
         assertTrue("เสียงเด็กต้องไม่หลุดไป (${r.sent.count { it[0] > 1000 }})", r.sent.count { it[0] > 1000 } <= 3); assertTrue(r.other >= 40) }
+    /** v3.5 พูดเบา/อยู่ไกลมือถือ ก็ต้องดูก่อนว่าใครพูด (เดิมเสียงเบาหลุดด่านไปเลย) */
+    @Test fun gateQuietChild() { val r = Run(Voices.Who(p("kid"), 0.8f, true, 1.3f)); repeat(30) { r.g.feed(fr(20)) }; repeat(60) { r.g.feed(fr(160)) }; repeat(30) { r.g.feed(fr(20)) }
+        assertEquals(1, r.asked); assertTrue("หลุด ${r.sent.count { it[0] > 100 }}", r.sent.count { it[0] > 100 } <= 3) }
+    @Test fun gateSteadyNoise() { val r = Run(Voices.Who(null, 0f, true, 1.3f)); repeat(400) { r.g.feed(fr(if (it % 2 == 0) 100 else 120)) }; assertTrue("เสียงรถเรียบๆ ไม่ใช่คนพูด", r.other == 0) }
     @Test fun gateShortWord() { val r = Run(Voices.Who(null, 0f, false, 0.3f)); repeat(20) { r.g.feed(fr(30)) }; repeat(10) { r.g.feed(fr(2000)) }; repeat(40) { r.g.feed(fr(30)) }; assertEquals("คำสั้นๆ ต้องไม่หาย", 70, r.sent.size) }
     @Test fun gateResetKeepsAudio() { val r = Run(Voices.Who(p("owner"), 0.8f, true, 1f)); repeat(20) { r.g.feed(fr(30)) }; repeat(10) { r.g.feed(fr(2000)) }; r.g.reset(); assertEquals(30, r.sent.size) }
     @Test fun whoDecides() {

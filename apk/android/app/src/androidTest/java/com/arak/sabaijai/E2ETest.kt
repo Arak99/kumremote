@@ -779,7 +779,7 @@ class E2ETest {
         main { a.voices.open() }; Thread.sleep(1200); shot("v34_02_first_time"); sh("input keyevent KEYCODE_BACK"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(700); front()
         fun learn(name: String, kind: String, pcm: ByteArray, tag: String) { Mic.testPcm = pcm + silence(60.0); main { MainActivity.current!!.voices.recordForTest(name, kind) }
             waitFor(90, "listening") { onMain { MainActivity.current!!.voices.recText() }.contains("พูดได้เลย") }; Thread.sleep(3000); shot("v34_03_record_$tag")
-            assertTrue("ต้องจำเสียง $name ได้: ${onMain { MainActivity.current!!.voices.recText() }}", waitFor(80, "learned") { Voices.all(ctx).any { it.name == name } }); Thread.sleep(1200); shot("v34_04_done_$tag"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(600); front(); Mic.testPcm = null }
+            assertTrue("ต้องจำเสียง $name ได้: ${onMain { MainActivity.current!!.voices.recText() }}", waitFor(120, "learned") { Voices.all(ctx).any { it.name == name } }); Thread.sleep(1200); shot("v34_04_done_$tag"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(600); front(); Mic.testPcm = null }
         try {
             learn("Arak", "owner", many(a1!!, 5), "owner"); learn("ลูกสาว", "kid", many(b1!!, 16), "kid")
             main { MainActivity.current!!.voices.open() }; Thread.sleep(1000); shot("v34_05_list"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(500); front(); main { MainActivity.current!!.voices.addForTest() }; Thread.sleep(900); shot("v34_06_add"); sh("input keyevent KEYCODE_BACK"); sh("input keyevent KEYCODE_BACK"); front()
@@ -788,6 +788,9 @@ class E2ETest {
         assertEquals("เสียงเจ้าของ", "owner", w1.person?.kind); assertTrue("เสียงอีกคนต้องคุยแบบปลอดภัย: $w2", w2.safe)
         // คนที่ไม่ได้จำไว้ = แขก
         val kid = Voices.all(ctx).first { it.kind == "kid" }; Voices.remove(ctx, kid.id); val w3 = Voices.who(ctx, shorts(b1!!)); log("WHO stranger→$w3"); assertTrue("คนไม่รู้จักต้องคุยแบบปลอดภัย: $w3", w3.safe && w3.person == null)
+        // v3.5 จำผิด → เจ้าของบอกว่า "นี่ฉันเอง" แล้วครั้งต่อไปต้องจำได้
+        assertTrue(Voices.canClaim()); main { MainActivity.current!!.claimAsk() }; Thread.sleep(900); shot("v35_claim"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(400); assertTrue(Voices.claim(ctx)); val w4 = Voices.who(ctx, shorts(b2)); log("WHO after claim→$w4"); assertEquals("บอกแล้วต้องจำได้", "owner", w4.person?.kind)
+        val vf = Voices.owner(ctx)!!; Voices.put(ctx, vf.id, vf.name, "owner", vf.anchor)
     }
     /** v3.4 คุยจริง: คนไม่รู้จักพูด → สลับไปแบบปลอดภัย ไม่ส่งเสียงไป Google · เจ้าของพูดต่อ → ผู้ช่วยตัวเต็มกลับมา */
     @Test fun x3_switchesByVoice() {

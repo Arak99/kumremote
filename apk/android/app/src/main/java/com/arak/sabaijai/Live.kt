@@ -239,7 +239,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             synchronized(early) {
                 val held = early.toList(); early.clear()
                 val spoke = hasSpeech(held) || gate?.holding == true
-                Diag.log(ctx, "live ready $model in ${System.currentTimeMillis() - connectAt} ms · held ${held.size * 32} ms · spoke=$spoke")
+                Diag.log(ctx, "live ready $model in ${System.currentTimeMillis() - connectAt} ms · held ${held.size * 32} ms · spoke=$spoke gate=${gate != null}")
                 ready = true; everReady = true
                 val o = opening?.takeIf { !(skipOpeningIfSpoken && spoke) }; opening = null
                 if (o != null) { modelBusy = true; set("thinking"); sendText(o) } else set("listening")
