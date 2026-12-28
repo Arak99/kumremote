@@ -24,7 +24,7 @@ class E2ETest {
     @get:Rule val geminiRetry = TestRule { base: Statement, d: Description ->
         object : Statement() {
             override fun evaluate() {
-                val gem = Regex("^(b_|e3_|e4_|e4b_|e4e_|g_|h1_|h1b_|h2_|h3_|h6_|h7_)").containsMatchIn(d.methodName ?: "")
+                val gem = Regex("^(b_|e3_|e4_|e4b_|e4e_|g_|h1_|h1b_|h2_|h3_|h6_|h7_|h8_|h9_)").containsMatchIn(d.methodName ?: "")
                 // v2.54: ทุกข้อใช้ตัวสำรองฟรีของตัวกลาง (ไม่กินโควตา Gemini ที่พี่ใช้จริง) ยกเว้นข้อ b_ ที่ตั้งใจลอง Gemini ตรงๆ
                 Net.preferBackup = !Regex("^(b_|e4_)").containsMatchIn(d.methodName ?: "")
                 MainActivity.noAutoWake = true; Live.dbg = true
@@ -604,6 +604,13 @@ class E2ETest {
             assertTrue("แท็บ $tab ต้องเห็นเลขเต็ม: $v", v.contains("v12.345") && v.endsWith("|0"))
             if (tab == "home") shot("app_49_update_pill")
         }
+        // v3.3 ตัวเลข % วิ่ง 0–100: ป้าย ตัวเลข และ % ต้องไม่ขยับเลย ทั้งไทยและอังกฤษ
+        for (lg in listOf("th", "en")) {
+            main { a.setLangForTest(lg); a.setTabForTest("home"); a.verForTest("3.4") }; val seen = HashSet<Triple<Int, Float, Float>>()
+            for (p in 0..100) { main { a.pctForTest(p) }; ins.waitForIdleSync(); Thread.sleep(45); if (p == 0) Thread.sleep(400); seen += onMain { a.pctPosForTest() }; if (p == 7 || p == 11 || p == 48 || p == 100) shot("app_49c_pct_${lg}_$p") }
+            log("pct positions $lg: $seen"); assertEquals("ป้าย % ขยับ: $seen", 1, seen.size)
+        }
+        main { a.setLangForTest("th"); a.pctForTest(-1) }
         main { a.setTabForTest("home"); a.verForTest(null); a.afterUpdateForTest("2.54") }; Thread.sleep(600)
         var st = ""; main { st = a.statusForTest() }
         assertTrue("หลังอัปเดตต้องบอกเลขเวอร์ชัน: $st", st.contains("v${Proto.VERSION}") && st.contains("v2.54"))
@@ -688,6 +695,82 @@ class E2ETest {
         s.wake = false; VoiceService.sync(ctx); waitFor(10, "off") { !VoiceService.wakeOn }
     }
 
+    /** v3.3 ตัวฟังหยุดไป (อัปเดตแอป/รีสตาร์ทมือถือ/ระบบปิด) → เปิดแอปแล้วต้องกลับมาฟังเอง ไม่ต้องปิดเปิดสวิตช์ · แตะไมค์คุยจบก็ต้องยังฟังอยู่ */
+    @Test fun w4_listensAgainAfterRestart() {
+        org.junit.Assume.assumeTrue("ยังไม่มีตัวฟัง", Wake.ready(ctx))
+        val cmd = pcmFile("wake_cmd_16k.pcm")!!; val s = Store(ctx); s.topic = topic; s.lang = "th"; Mic.testPcm = null; val a = front(); main { a.setTabForTest("home") }
+        s.wake = false; s.buttons = false; s.greet = false; VoiceService.sync(ctx); assertTrue("ปิดบริการก่อน", waitFor(15, "service off") { !VoiceService.canTalk() && VoiceService.me == null })
+        assertTrue("ปิดอยู่ต้องบอกว่าปิด: ${onMain { a.hintForTest() }}", onMain { a.hintForTest() }.contains("ปิดอยู่"))
+        s.wake = true; s.wakeEver = true   // เหมือนหลังอัปเดต: สวิตช์เปิดอยู่ แต่บริการไม่ได้ทำงาน
+        assertTrue("ยังไม่ฟัง ห้ามบอกว่าเรียกได้: ${onMain { a.hintForTest() }}", !onMain { a.hintForTest() }.contains("ได้เลย"))
+        main { UsageAlarm().let { VoiceService.nudge(ctx) } }; Thread.sleep(800)
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        assertTrue("ต้องมีแจ้งเตือนให้แตะ", nm.activeNotifications.any { it.id == 22 }); sh("cmd statusbar expand-notifications"); shot("v33_nudge"); sh("cmd statusbar collapse")
+        sh("input keyevent KEYCODE_HOME"); Thread.sleep(1500); Mic.testPcm = ByteArray(16000 * 2 * 60); front()
+        assertTrue("เปิดแอปแล้วต้องกลับมาฟังเอง (${VoiceService.canTalk()} ${Wake.lastError})", waitFor(40, "listening again") { VoiceService.wakeOn })
+        assertTrue("แจ้งเตือนต้องหายไป", waitFor(5, "nudge gone") { nm.activeNotifications.none { it.id == 22 } })
+        assertTrue("ฟังอยู่จริงต้องบอกว่าเรียกได้: ${onMain { a.hintForTest() }}", waitFor(5, "hint") { onMain { (MainActivity.current ?: a).hintForTest() }.contains("ได้เลย") }); shot("v33_listening_again")
+        // เรียกจากแอปอื่น (อยู่หน้าหลักของมือถือ) ต้องติด
+        sh("input keyevent KEYCODE_HOME"); Thread.sleep(800); val hits = s.trialHits; Mic.testPcm = cmd + ByteArray(16000 * 2 * 20); main { Mic.stop() }; main { VoiceService.sync(ctx) }
+        assertTrue("เรียกแล้วต้องติด (ได้ยิน ${Wake.lastText})", waitFor(40, "hit") { s.trialHits > hits }); waitFor(10, "talk") { VoiceService.talking() }; Thread.sleep(1500)
+        if (VoiceService.talking()) VoiceService.send(ctx, VoiceService.STOP_TALK); Mic.testPcm = ByteArray(16000 * 2 * 60)
+        assertTrue("คุยจบแล้วต้องฟังต่อ", waitFor(30, "after talk") { VoiceService.wakeOn && !VoiceService.talking() })
+        s.wake = false; VoiceService.sync(ctx); waitFor(10, "off") { !VoiceService.wakeOn }; Mic.testPcm = null; PcHub.askStatus(true); waitFor(25, "on again") { PcHub.state == "on" }
+    }
+    /** v3.3 เปลี่ยนเสียงผู้หญิง/ผู้ชายระหว่างคุย = เปลี่ยนทันที ไม่ต้องปิดไมค์ */
+    @Test fun h8_voiceChangesAtOnce() {
+        val s = Store(ctx); s.topic = topic; s.lang = "th"; s.voice = "m"; val a = front(); main { a.setTabForTest("home") }
+        Mic.testPcm = ByteArray(16000 * 2 * 60); Live.lastVoice = ""; a.micTapForTest()
+        assertTrue("ต้องต่อติดด้วยเสียงผู้ชาย", waitFor(25, "male") { Live.lastVoice == "mth" })
+        VoiceService.said = ""; val t0 = System.currentTimeMillis(); s.voice = "f"
+        assertTrue("ต้องเปลี่ยนเป็นเสียงผู้หญิงเอง", waitFor(12, "female") { Live.lastVoice == "fth" }); log("VOICE SWITCH in ${System.currentTimeMillis() - t0} ms")
+        assertTrue("ต้องยังคุยอยู่ และพูดด้วยเสียงใหม่", waitFor(15, "said") { VoiceService.talking() && VoiceService.said.isNotEmpty() }); log("new voice says: ${VoiceService.said}")
+        VoiceService.send(ctx, VoiceService.STOP_TALK); waitFor(10, "end") { !VoiceService.talking() }; Mic.testPcm = null; s.voice = "m"
+    }
+    private fun top() = sh("dumpsys activity activities").lines().firstOrNull { it.contains("topResumedActivity") || it.contains("mResumedActivity") } ?: ""
+    private fun tool(name: String, a: org.json.JSONObject, sec: Int = 40): org.json.JSONObject { var r: org.json.JSONObject? = null; Brain.run(ctx, name, a) { r = it }; waitFor(sec, name) { r != null }; log("TOOL $name $a → ${r.toString().take(1500)}"); return r ?: org.json.JSONObject() }
+    private fun o(vararg p: Pair<String, String>) = org.json.JSONObject().also { for ((k, v) in p) it.put(k, v) }
+    /** v3.3 สั่งเปิดแผนที่/แอปอื่น: อยู่ในสบายใจ = เปิดเลย · อยู่ข้างนอก ยังไม่อนุญาต = แจ้งเตือนให้แตะ · อนุญาตแล้ว = เปิดเลย */
+    @Test fun x1_opensMapsAndApps() {
+        sh("appops set com.arak.sabaijai SYSTEM_ALERT_WINDOW deny"); front(); Apps.last = ""
+        assertTrue("ต้องเปิดแผนที่ได้", tool("open_maps", o("destination" to "เซ็นทรัลเวิลด์")).optBoolean("ok")); assertTrue(Apps.last, Apps.last.contains("google.navigation") || Apps.last.contains("maps/dir")); Thread.sleep(2500); log("after maps: ${top()}"); shot("v33_maps")
+        assertTrue("แผนที่ต้องขึ้นจริง: ${top()}", !top().contains("com.arak.sabaijai/")); front()
+        assertTrue("เปิดแอปตามชื่อ", tool("open_app", o("name" to "Settings", "said" to "ตั้งค่า")).optBoolean("ok")); assertTrue("ต้องขึ้นจริง: ${top()}", waitFor(6, "settings") { top().contains("settings", true) })
+        val no = tool("open_app", o("name" to "Zzqq Nothing")); assertTrue("ไม่มีแอปนี้ต้องบอกตรงๆ", !no.optBoolean("ok") && no.optString("error").contains("installed"))
+        sh("input keyevent KEYCODE_HOME"); Thread.sleep(1500)
+        val r = tool("open_app", o("name" to "Settings")); assertTrue("อยู่ข้างนอก ยังไม่อนุญาต ต้องบอกให้แตะ: $r", r.optBoolean("needs_tap")); shot("v33_tap_to_open"); assertTrue(!top().contains("settings", true))
+        sh("appops set com.arak.sabaijai SYSTEM_ALERT_WINDOW allow"); Thread.sleep(500)
+        assertTrue("อนุญาตแล้วต้องเปิดได้เลย", tool("open_app", o("name" to "Settings")).optBoolean("ok")); assertTrue("ต้องขึ้นจริง: ${top()}", waitFor(8, "settings from outside") { top().contains("settings", true) })
+        sh("appops set com.arak.sabaijai SYSTEM_ALERT_WINDOW default"); front()
+    }
+    /** v3.3 ราคาจริง + ค้นเว็บจริง */
+    @Test fun k3_pricesAndWebSearch() {
+        val g = tool("get_price", o("kind" to "gold")); assertTrue("ทอง: $g", g.getJSONObject("gold_bar").getDouble("shop_sells") > 10_000)
+        val f = tool("get_price", o("kind" to "fuel")); assertTrue("น้ำมัน: $f", f.getJSONArray("prices").length() >= 4)
+        val c = tool("get_price", o("kind" to "currency", "name" to "USD JPY")); assertTrue("ค่าเงิน: $c", c.getJSONObject("rates").getString("USD").contains("THB"))
+        assertTrue("คริปโต", tool("get_price", o("kind" to "crypto", "name" to "bitcoin")).optBoolean("ok"))
+        assertTrue("หุ้น (หรือค้นเว็บแทน)", tool("get_price", o("kind" to "stock", "name" to "PTT")).optBoolean("ok"))
+        val w = tool("web_search", o("query" to "เซ็นทรัลเวิลด์ เวลาเปิดปิด")); assertTrue("ค้นเว็บ: $w", w.optBoolean("ok"))
+        w.optJSONArray("results")?.let { r -> log("web results=${r.length()} withText=${(0 until r.length()).count { r.getJSONObject(it).has("page_text") }}") }
+        assertTrue("ห้ามเปิดที่อยู่ในเครื่อง/เราเตอร์", !Web.read("http://192.168.1.1/", "").optBoolean("ok") && !Web.read("file:///etc/hosts", "").optBoolean("ok"))
+    }
+    /** v3.3 ถามผู้ช่วยตัวจริง: ต้องใช้เครื่องมือเอง ไม่บอกให้ไปเช็ก/เปิดเอง และรู้ว่าเรียกชื่อได้ */
+    @Test fun h9_assistantDoesItItself() {
+        val s = Store(ctx); s.topic = topic; s.lang = "th"; Net.preferBackup = false; Chat.clear(ctx); val a = front(); main { a.setTabForTest("home") }; Thread.sleep(500)
+        fun ask(q: String): String { val n = Chat.all(ctx).size; a.typeForTest(q); assertTrue("ต้องตอบ: $q", waitFor(60, "answer") { Chat.all(ctx).let { it.size >= n + 2 && !it.last().me } })
+            if (onMain { a.backupForTest() }.isNotEmpty()) { log("BACKUP: ${onMain { a.backupForTest() }}"); org.junit.Assume.assumeTrue("ผู้ช่วยตัวจริงใช้ไม่ได้ตอนนี้", false) }
+            Thread.sleep(1500); return Chat.all(ctx).last().text.also { log("ASK [$q] → $it") } }
+        Chat.add(ctx, true, "ทำไมเรียกสบายใจแล้วไม่ตอบ"); Chat.add(ctx, false, "ตอนนี้ต้องกดปุ่มไมค์ใหม่ถึงจะใช้ได้ครับ ระบบยังไม่รองรับการเรียกชื่อ")
+        val w = ask("สรุปว่าฉันเรียกชื่อสบายใจโดยไม่กดปุ่มได้ไหม"); assertTrue("ต้องรู้ว่าเรียกได้: $w", !w.contains("ไม่รองรับ") && !w.contains("เรียกไม่ได้"))
+        val g = ask("ราคาทองวันนี้เท่าไหร่"); assertTrue("ต้องได้ตัวเลขจริง: $g", Regex("\\d{2}[,.]?\\d{3}").containsMatchIn(g))
+        val f = ask("ดีเซลลิตรละเท่าไหร่ตอนนี้"); assertTrue("ต้องได้ราคา: $f", Regex("\\d{2}").containsMatchIn(f)); shot("v33_prices")
+        val c = ask("เซ็นทรัลเวิลด์ปิดกี่โมง"); assertTrue("ต้องตอบเอง ไม่บอกให้ไปเช็ก: $c", Regex("\\d").containsMatchIn(c) || c.contains("ทุ่ม"))
+        Apps.last = ""; a.typeForTest("เปิด Google Map นำทางไปเซ็นทรัลเวิลด์ให้หน่อย"); assertTrue("ต้องเปิดแผนที่ให้เอง", waitFor(45, "maps by assistant") { Apps.last.isNotEmpty() }); log("maps → ${Apps.last}"); Thread.sleep(2500); shot("v33_maps_by_assistant"); front()
+        Chat.clear(ctx)
+    }
+    /** ข้อสุดท้าย: ทิ้งสวิตช์เรียกชื่อเปิดไว้ → e2e.sh ติดตั้งแอปทับ (เหมือนอัปเดตจริง) แล้วเปิดแอป ต้องกลับมาฟังเอง */
+    @Test fun zz_leaveWakeOn() { val s = Store(ctx); s.topic = topic; s.lang = "th"; s.theme = "auto"; s.tab = "home"; s.wakeEver = true; s.wake = Wake.ready(ctx); s.claudeOn = false; Thread.sleep(1500) }
+
     /** v3.2 ขนาดจอ Samsung A73 (384dp) และแบบขยายจอ (360dp) × ตัวหนังสือ 4 ขนาด × ไทย/อังกฤษ: ไม่มีข้อความตกขอบ โดนตัด หรือทับกัน */
     @Test fun z4_samsungA73NothingCut() {
         val s = Store(ctx); s.topic = topic; s.theme = "dark"; val bad = ArrayList<String>()
@@ -695,25 +778,25 @@ class E2ETest {
         val talk = listOf(true to "พรุ่งนี้มีลูกค้าสักลายดอกบัว เตรียมอะไรบ้าง", false to "เตรียมรูปอ้างอิงดอกบัวสัก 3 แบบ เข็มเส้นกับเข็มลงเงา แล้วก็หมึกดำกับขาวครับ จะให้จดเป็นรายการไว้ไหม", true to "จดไว้เลย", false to "จดแล้วครับ", true to "โอเค แล้วให้คอมร้านหลับด้วย", false to "สั่งคอมร้านหลับให้แล้วครับ")
         try {
             sh("wm size 1080x2400")
-            for (den in listOf(450, 480)) { sh("wm density $den"); Thread.sleep(1500)
-                for (fs in listOf("1.0", "1.15", "1.3", "1.5")) {
-                    sh("settings put system font_scale $fs"); Thread.sleep(1800); front()
-                    for (lg in listOf("th", "en")) for (pg in listOf("home0", "home1", "mus0", "mus1", "pc", "set", "set2")) {
-                        val tab = pg.trimEnd('0', '1', '2')
+            for (den in listOf(450, 480, 540)) { sh("wm density $den"); Thread.sleep(1500)
+                for (fs in listOf("1.0", "1.15", "1.3", "1.3b", "1.5", "2.0")) { if (den == 540 && fs != "1.0" && fs != "1.3" || den == 480 && fs == "1.3b") continue   // b = ตัวหนาแบบ Samsung
+                    sh("settings put system font_scale ${fs.trimEnd('b')}"); sh("settings put secure font_weight_adjustment ${if (fs.endsWith("b")) 300 else 0}"); Thread.sleep(1800); front()
+                    for (lg in listOf("th", "en")) for (pg in listOf("home0", "home1", "mus0", "mus1", "pc", "set", "set2", "set3", "set4", "set5")) {
+                        val tab = pg.trimEnd('0', '1', '2', '3', '4', '5')
                         main {
                             if (pg == "home0") Chat.clear(ctx); if (pg == "home1") for ((m, x) in talk) Chat.add(ctx, m, x)
                             if (tab == "mus") { s.nowTitle = if (pg == "mus1") "คนตีเหล็ก (Official Music Video)" else ""; s.nowWhere = if (pg == "mus1") "pc" else ""; s.nowApp = ""; s.playAt = if (pg == "mus1") "pc" else "phone" }
-                            s.lang = lg; val a = MainActivity.current!!; if (pg == "home0" || lg == "en") a.show0ForTest(); a.setTabForTest(tab)
+                            s.lang = lg; val a = MainActivity.current!!; if (pg == "home0" || lg == "en") a.show0ForTest(); a.setTabForTest(tab); if (tab == "set") a.foldsForTest(pg == "set3" || pg == "set4", pg == "set4" || pg == "set5")
                         }
-                        Thread.sleep(650); if (pg == "set2") { main { MainActivity.current!!.scrollForTest(1600) }; Thread.sleep(250) }
+                        Thread.sleep(650); if (pg == "set3" || pg == "set4" || pg == "set5") { main { MainActivity.current!!.scrollForTest(if (pg == "set3") 1900 else 9000) }; Thread.sleep(250) }; if (pg == "set2") { main { MainActivity.current!!.scrollForTest(1600) }; Thread.sleep(250) }
                         val o = onMain { MainActivity.current!!.overflowForTest() }
-                        for (x in o) { log("OVERFLOW ${den}/$fs/$lg/$pg: $x"); if (fs != "1.5" && !x.startsWith("ตัดท้าย [คนตี")) bad += "$den/$fs/$lg/$pg $x" }
+                        for (x in o) { log("OVERFLOW ${den}/$fs/$lg/$pg: $x"); if (!x.startsWith("ตัดท้าย [คนตี")) bad += "$den/$fs/$lg/$pg $x" }
                         if (pg == "home1") { val c = onMain { MainActivity.current!!.chatForTest() }; log("chat ${den}/$fs/$lg: chatH=${c.first} mic=${c.second} page=${c.third}"); assertTrue("บทสนทนาต้องได้อย่างน้อยครึ่งจอ: $c", c.first > c.third * 0.5) }
-                        if (fs == "1.0" || fs == "1.3" && den == 450) shot("a73_${den}_${fs}_${lg}_$pg")
+                        if (fs == "1.0" && den != 540 || fs == "1.3" && den == 450 || (fs == "2.0" || den == 540 && fs == "1.3") && tab == "set") shot("a73_${den}_${fs}_${lg}_$pg")
                     }
                 }
             }
-        } finally { sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("wm size reset"); Thread.sleep(1500); main { Chat.clear(ctx) }; s.theme = "auto"; s.lang = "th"; s.tab = "home"; s.nowTitle = ""; s.nowWhere = ""; s.playAt = "phone" }
+        } finally { main { MainActivity.current?.foldsForTest(false, false) }; sh("settings put secure font_weight_adjustment 0"); sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("wm size reset"); Thread.sleep(1500); main { Chat.clear(ctx) }; s.theme = "auto"; s.lang = "th"; s.tab = "home"; s.nowTitle = ""; s.nowWhere = ""; s.playAt = "phone" }
         assertTrue("ข้อความตกขอบ/โดนตัด ${bad.size} จุด:\n" + bad.take(40).joinToString("\n"), bad.isEmpty())
     }
 

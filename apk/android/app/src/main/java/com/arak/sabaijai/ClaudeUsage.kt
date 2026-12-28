@@ -189,6 +189,7 @@ object ClaudeUsage {
 class UsageAlarm : BroadcastReceiver() {
     override fun onReceive(ctx: Context, i: Intent) {
         val st = Store(ctx)
+        VoiceService.nudge(ctx)   // v3.3 หลังอัปเดต/เปิดเครื่อง หรือระบบปิดตัวฟังไป → บอกให้รู้
         if (!st.claudeOn) return
         val pr = goAsync()
         Thread {

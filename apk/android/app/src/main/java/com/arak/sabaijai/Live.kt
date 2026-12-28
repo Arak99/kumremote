@@ -59,6 +59,8 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         }
         /** v2.58 ทางเสียงล่าสุดของผู้ช่วย (ชุดทดสอบอ่าน) */
         @Volatile var lastRoute = ""
+        /** v3.3 เสียง+ภาษาของสายล่าสุดที่ต่อติด (ชุดทดสอบอ่าน) */
+        @Volatile var lastVoice = ""
     }
 
     private val store = Store(ctx)
@@ -196,7 +198,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
 
     private fun setup(model: String): JSONObject {
         val en = store.lang == "en"
-        val male = store.voice != "f"
+        val male = store.voice != "f"; setWith = store.voice + store.lang
         val gen = JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
             .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", if (male) "Puck" else "Kore"))))
         val vad = JSONObject().put("automaticActivityDetection", JSONObject()
@@ -216,7 +218,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         lastMsgAt = System.currentTimeMillis()
         if (dbg) { val s = text.replace(Regex("\"data\"\\s*:\\s*\"[^\"]*\""), "\"data\":\"..\"").replace(Regex("\\s+"), " "); if (s != dbgLast) { dbgLast = s; log("< " + s.take(300)) } }
         if (j.has("setupComplete")) {
-            store.liveModel = model; badUntil = 0; lastVia = via; moves = 0
+            lastVoice = setWith; store.liveModel = model; badUntil = 0; lastVia = via; moves = 0
             lastVoiceAt = System.currentTimeMillis()
             synchronized(early) {
                 val held = early.toList(); early.clear()
@@ -266,6 +268,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
                 cb.onTool(name, args) { res ->
                     // เพลงในมือถือเริ่มแล้ว → ผู้ช่วยพูดจบก็ปิดไมค์ ให้เพลงดังได้ (คุยต่อได้ บทสนทนายังอยู่)
                     if (!textOnly && res.optBoolean("ok") && args.optString("where") != "pc" && (name == "play_songs" || (name == "music_control" && args.optString("action") in listOf("resume", "next", "previous", "restart")))) afterMusic = true
+                    if (!textOnly && res.optBoolean("ok") && name in listOf("open_maps", "open_app")) afterMusic = true   // v3.3 เปิดแอปอื่นแล้ว → พูดจบก็คืนไมค์ (เสียงนำทาง/แอปนั้นใช้ต่อได้)
                     modelBusy = true; lastVoiceAt = System.currentTimeMillis(); lastMsgAt = lastVoiceAt   // ผู้ช่วยกำลังจะพูดบอกผล
                     if (once.compareAndSet(false, true)) doing.updateAndGet { n -> maxOf(0, n - 1) }
                     reply(id, name, res)
@@ -290,6 +293,18 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
     fun sendText(s: String) { lastMsgAt = System.currentTimeMillis(); ws?.send(JSONObject().put("realtimeInput", JSONObject().put("text", s)).toString()) }
 
     private var dbgLast = ""
+    /** v3.3 เสียง+ภาษาที่สายนี้ใช้อยู่ (เปลี่ยนในตั้งค่าระหว่างคุย = ต่อสายใหม่ทันที ไม่ต้องปิดไมค์แล้วเปิดใหม่) */
+    @Volatile private var setWith = ""
+    private fun revoice() {
+        val was = setWith; log("voice/lang changed $was → ${store.voice + store.lang}")
+        val en = store.lang == "en"; val onlyVoice = was.takeLast(2) == store.lang
+        opening = if (en) "(He just changed your ${if (onlyVoice) "voice" else "voice or language"} in the settings. Say only one very short sentence in English that it is changed, then wait.)"
+            else "(เขาเพิ่งเปลี่ยนเสียงหรือภาษาของคุณในตั้งค่า พูดสั้นๆ ประโยคเดียวว่าเปลี่ยนแล้ว เช่น \"${if (store.voice == "f") "เปลี่ยนเสียงแล้วค่ะ" else "เปลี่ยนเสียงแล้วครับ"}\" แล้วรอฟัง)"
+        skipOpeningIfSpoken = true; afterMusic = false; renew = false
+        val old = ws; synchronized(early) { ready = false; early.clear() }; connect()
+        try { old?.close(1000, "voice") } catch (_: Exception) {}
+        flushOut(); flushTurn(); turnAudio = 0; modelBusy = false; lastVoiceAt = System.currentTimeMillis(); set("thinking")
+    }
     private val bytes = ByteArray(Mic.FRAME * 2)
     private fun onMic(frame: ShortArray) {
         if (!ready || ended) return
@@ -316,6 +331,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
                     }
                     continue
                 }
+                if (!textOnly && setWith.isNotEmpty() && doing.get() == 0 && !byeAfterSpeak && setWith != store.voice + store.lang) { revoice(); wasSpeaking = false; continue }
                 val sp = speaking()
                 if (modelBusy && !sp && doing.get() == 0 && System.currentTimeMillis() - lastMsgAt > 12_000) { modelBusy = false; lastVoiceAt = System.currentTimeMillis() }   // ผู้ช่วยเงียบไปเอง → ไม่ค้าง "กำลังคิด"
                 if (doing.get() > 0) { if (System.currentTimeMillis() - lastMsgAt > 70_000) doing.set(0) else lastVoiceAt = System.currentTimeMillis() }   // คำสั่งไม่ตอบกลับเลยเกิน 70 วิ = เลิกรอ

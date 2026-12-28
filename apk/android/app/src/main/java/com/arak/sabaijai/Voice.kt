@@ -67,6 +67,35 @@ class VoiceService : Service() {
         } catch (e: Exception) { log("send $action: $e"); false }
         /** ตั้งค่าเปลี่ยน → เปิด/ปิด/ปรับบริการให้ตรง */
         fun sync(ctx: Context) { if (Store(ctx).ready) send(ctx, READY) else if (me != null) send(ctx, OFF) }
+        /** v3.3 เปิดแอป = ตัวฟังต้องกลับมาทำงานเอง (อัปเดตแอป/รีสตาร์ทมือถือ/ระบบปิดไป แล้วเดิมไม่มีใครเปิดกลับ จนกว่าจะปิดเปิดสวิตช์เอง) */
+        fun ensure(ctx: Context) {
+            val s = Store(ctx); if (!s.ready || talking() || !Mic.allowed(ctx)) return
+            if (canTalk() && (wakeOn || !s.wake)) return
+            log("ensure: service=${canTalk()} listening=$wakeOn → start"); send(ctx, READY)
+        }
+        /** ตัวฟังควรทำงานแต่ไม่ได้ทำงาน */
+        fun asleep(ctx: Context): Boolean { val s = Store(ctx); return s.wake && Wake.ready(ctx) && !canTalk() && !talking() }
+        private const val NUDGE = 22; private const val CH2 = "wakeoff"
+        /** v3.3 Android ไม่ให้แอปเปิดไมค์เองจากเบื้องหลัง (หลังอัปเดต/เปิดเครื่อง) → ขึ้นแจ้งเตือนให้แตะครั้งเดียว ไม่เงียบไปเฉยๆ */
+        fun nudge(ctx: Context) {
+            if (!asleep(ctx)) return
+            try {
+                L.load(ctx); val nm = ctx.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+                if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CH2, L.t("ตัวฟังคำเรียกหยุดอยู่", "Wake word stopped"), NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); setShowBadge(false) })
+                val open = PendingIntent.getActivity(ctx, 34, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                @Suppress("DEPRECATION")
+                val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, CH2) else Notification.Builder(ctx)
+                nm.notify(NUDGE, b.setSmallIcon(R.drawable.ic_stat).setContentTitle(L.t("ตอนนี้เรียก “สบายใจ” ยังไม่ได้", "“Sabaijai” isn't listening right now"))
+                    .setContentText(L.t("แตะครั้งเดียว แล้วเรียกได้ตามปกติ", "Tap once to start listening again")).setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(true).build())
+            } catch (e: Exception) { log("nudge: $e") }
+        }
+        /** บอกผู้ช่วยว่าตอนนี้เรียกชื่อได้ไหม (เดิมไม่รู้ เลยตอบผิดว่า "ระบบยังไม่รองรับ") */
+        fun wakeFacts(ctx: Context): String { val s = Store(ctx); return when {
+            !Wake.ready(ctx) -> "NOT SET UP YET: the listener file has not been downloaded. He can turn it on in the app: ตั้งค่า › เรียก “สบายใจ” ได้ตลอด."
+            !s.wake -> "SWITCHED OFF right now. He can turn it on in the app: ตั้งค่า › เรียก “สบายใจ” ได้ตลอด."
+            Wake.lastError != null -> "switched on, but the listener failed to start: ${Wake.lastError}"
+            else -> "SWITCHED ON. It pauses while you two are talking and listens again when this talk ends."
+        } }
     }
 
     private val h = Handler(Looper.getMainLooper())
@@ -86,10 +115,10 @@ class VoiceService : Service() {
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
         val act = i?.action ?: if (st.ready) READY else OFF   // ระบบเปิดบริการใหม่เอง = กลับโหมดเดิม
-        if (!foreground()) { stopSelf(); return START_NOT_STICKY }   // ต้องขึ้นแจ้งเตือนทันที (กฎ Android)
+        if (!foreground()) { readyMode = false; stopSelf(); nudge(this); return START_NOT_STICKY }   // ต้องขึ้นแจ้งเตือนทันที (กฎ Android)
         when (act) {
             READY -> if (st.ready) { readyMode = true; enterReady() } else { readyMode = false; if (!talking()) shutdown() }
-            TALK -> talk(i?.getStringExtra("opening"), false)
+            TALK -> { if (st.ready) readyMode = true; talk(i?.getStringExtra("opening"), false) }   // v3.3 คุยจบแล้วกลับไปรอคำเรียกเสมอ (เดิมแตะไมค์ตอนตัวฟังหยุดอยู่ = จบแล้วปิดไปเลย)
             STOP_TALK -> live?.stop()
             OFF -> { st.wake = false; st.buttons = false; st.greet = false; readyMode = false; live?.stop(); shutdown(); h.post { ui?.invoke() } }
         }
@@ -113,7 +142,16 @@ class VoiceService : Service() {
         if (!wakeOn && !talking()) Mic.stopIf("voice")
         refreshNotif()
         h.removeCallbacks(trialTick); h.postDelayed(trialTick, 30 * 60_000L)
+        wakeFails = 0; h.removeCallbacks(guard); h.postDelayed(guard, 60_000L)
+        try { (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(NUDGE) } catch (_: Exception) {}
     }
+    /** v3.3 ทุก 1 นาที: ควรฟังอยู่แต่ไม่ได้ฟัง (ไมค์เปิดไม่ติด/ระบบไม่ได้บอกว่าไมค์ว่างแล้ว) → เปิดใหม่เอง */
+    private var wakeFails = 0
+    private val guard: Runnable = object : Runnable { override fun run() {
+        if (!readyMode) return
+        if (wantWake() && wakeFails < 5) { val was = wakeOn; checkMic(); if (!was && wakeOn) log("guard: listening again") }
+        h.postDelayed(this, 60_000L)
+    } }
     private fun wantWake() = readyMode && st.wake && Wake.ready(this) && !talking()
 
     // ---------- มารยาทการใช้ไมค์: หลบให้แอปอื่นเสมอ ----------
@@ -170,7 +208,8 @@ class VoiceService : Service() {
     private fun startWake() {
         if (!loadWake()) return
         Wake.reset()
-        if (!Mic.start(this, talk = false)) { Wake.stop(); refreshNotif(); return }
+        if (!Mic.start(this, talk = false)) { wakeFails++; Diag.log(this, "wake: mic didn't open ($wakeFails)"); refreshNotif(); ui?.invoke(); if (wakeFails < 5) h.postDelayed({ if (wantWake() && !wakeOn) checkMic() }, 3000); return }
+        wakeFails = 0
         Wake.onHit = { rest, audio -> h.post { onWake(rest, audio) } }
         Mic.sink = { f -> if (!inCall()) Wake.feed(f) }   // มีสายโทร (รวม LINE/WhatsApp) = หยุดฟังคำเรียก
         wakeOn = true; segStart()
@@ -181,7 +220,7 @@ class VoiceService : Service() {
         if (!Wake.loaded()) {
             if (wakeLoading) return false
             wakeLoading = true
-            Thread { val ok = Wake.start(this); h.post { wakeLoading = false; if (!ok) { log("wake: ${Wake.lastError}"); refreshNotif(); ui?.invoke() } else if (wantWake() && !wakeOn) checkMic() } }.start()
+            Thread { val ok = Wake.start(this); h.post { wakeLoading = false; if (!ok) { wakeFails++; Diag.log(this, "wake: can't start: ${Wake.lastError}"); refreshNotif(); ui?.invoke() } else if (wantWake() && !wakeOn) checkMic() } }.start()
             return false
         }
         return true
@@ -379,7 +418,7 @@ class VoiceService : Service() {
     private fun refreshNotif() { if (me === this && (readyMode || talking())) try { (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).notify(NID, notif()) } catch (_: Exception) {} }
 
     private fun shutdown() {
-        stopWake(); Mic.stopIf("voice"); Wake.stop(); h.removeCallbacks(trialTick)
+        stopWake(); Mic.stopIf("voice"); Wake.stop(); h.removeCallbacks(trialTick); h.removeCallbacks(guard)
         if (btReg) { try { unregisterReceiver(bt) } catch (_: Exception) {}; btReg = false }
         if (recCbReg && recCb != null) { am.unregisterAudioRecordingCallback(recCb); recCbReg = false }
         yielding = false; share.close()
@@ -388,7 +427,7 @@ class VoiceService : Service() {
         stopSelf()
     }
     override fun onDestroy() {
-        live?.stop(); stopWake(); Mic.stopIf("voice"); share.close()
+        h.removeCallbacks(guard); live?.stop(); stopWake(); Mic.stopIf("voice"); share.close()
         if (btReg) try { unregisterReceiver(bt) } catch (_: Exception) {}
         if (recCbReg && recCb != null) try { am.unregisterAudioRecordingCallback(recCb) } catch (_: Exception) {}
         if (me === this) me = null; state = "off"; wakeOn = false; yielding = false; super.onDestroy()

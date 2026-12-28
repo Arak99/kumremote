@@ -13,6 +13,14 @@ for p in out/say_play_16k.pcm out/say_pause_16k.pcm $D/testaudio/*.pcm; do [ -f 
 adb shell ls -la $F || true
 adb logcat -c; adb logcat -G 4M || true
 adb shell am instrument -w -e topic "$TOPIC" -e dead "$DEAD" com.arak.sabaijai.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
+# v3.3 อัปเดตจริง: ติดตั้งแอปทับ → ตัวฟังโดนปิด → เปิดแอป ต้องกลับมาฟังเอง (ข้อที่พลาดกับมือถือ Arak 28/12)
+adb install -r -g $D/app/build/outputs/apk/debug/app-debug.apk; sleep 6
+{ echo "--- after update, before opening ---"; adb shell dumpsys activity services com.arak.sabaijai | grep -c "VoiceService" ; adb shell dumpsys notification --noredact | grep -a "สบายใจ" | head -5; } > out/e2e_after_update.txt 2>&1
+adb shell am start -n com.arak.sabaijai/.MainActivity; sleep 25
+{ echo "--- after opening ---"; adb shell dumpsys activity services com.arak.sabaijai | grep -E "VoiceService|isForeground" ; adb shell dumpsys audio | grep -a "com.arak.sabaijai" | tail -5; adb logcat -d -s SBJ_DIAG:* SBJ_VOICE:* | tail -15; } >> out/e2e_after_update.txt 2>&1
+if grep -q "wake state: on=true.*listening=true" out/e2e_after_update.txt; then echo "AFTER UPDATE: listening again" >> out/e2e_after_update.txt; else echo "AFTER UPDATE: NOT LISTENING" >> out/e2e_after_update.txt; sed -i 's/^OK (/AFTER-UPDATE FAIL (/' out/e2e_instrument.txt; fi
+cat out/e2e_after_update.txt
+adb exec-out screencap -p > out/v33_after_update.png
 adb logcat -d -s SBJ_E2E:* FAKEMUSIC:* FAKEMIC:* SBJMIC_SHARE:* SBJ_VOICE:* SBJ_LIVE:* SBJ_WAKE:* FAKEREC:* SBJ_LISTEN:* SBJ_DIAG:* SBJ_CLAUDE:* SBJ_MIC:* SBJ_PLAYER:* SBJ_YT:* ExoPlayerImplInternal:* PoTokenWebView:* PoTokenProviderImpl:* AndroidRuntime:E > out/e2e_logcat.txt 2>&1
 adb pull /sdcard/Android/data/com.arak.sabaijai/files/shots out/ >/dev/null 2>&1 && mv out/shots/*.png out/ 2>/dev/null
 cat out/e2e_instrument.txt

@@ -26,6 +26,8 @@ object Wake {
     @Volatile var onHit: ((String, ShortArray) -> Unit)? = null
     /** ข้อความล่าสุดที่ตัวฟังได้ยิน (ไว้ดูในบันทึก/ทดสอบ) */
     @Volatile var lastText = ""
+    /** v3.3 ได้ยินคำสั้นๆ ที่คล้ายคำเรียกแต่ไม่นับว่าเรียก กี่ครั้ง (ส่งแค่จำนวน ไม่ส่งคำพูด) */
+    @Volatile var near = 0
 
     /** โหลดไฟล์ตัวฟังครบแล้วไหม */
     fun ready(ctx: Context): Boolean { val d = dir(ctx); return FILES.all { File(d, it.first).let { f -> f.exists() && f.length() > 1000 } } }
@@ -143,7 +145,7 @@ object Wake {
         val tx = text.replace(" ", "").trim()
         lastText = tx
         android.util.Log.i("SBJ_WAKE", "heard: $tx")
-        val m = match(tx) ?: return
+        val m = match(tx) ?: run { if (tx.length <= 14 && tx.contains("ใจ")) near++; return }
         android.util.Log.i("SBJ_WAKE", "hit · rest=\"$m\""); hitEnd = end
         onHit?.invoke(m, ShortArray(seg.size) { (seg[it] * 32767f).toInt().coerceIn(-32768, 32767).toShort() })
     }

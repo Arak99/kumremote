@@ -73,6 +73,7 @@ class MainActivity : Activity() {
     private var scroller: ScrollView? = null
     private var builtWith = ""
     private var visible = false
+    internal val onScreen: Boolean get() = visible && !isFinishing
 
     // สถานะที่โชว์บนการ์ดใหญ่ (เก็บไว้ ตอนสร้างหน้าจอใหม่จะได้โชว์เหมือนเดิม)
     private var stTitle = ""; private var stDetail = ""; private var stErr = false; private var stIdle = true
@@ -137,6 +138,12 @@ class MainActivity : Activity() {
         store.tab = next; rebuild()
     }
 
+    /** v3.3 ตัวหนังสือ/จอขยายใหญ่กว่าที่หน้าจอนี้รับไหว → ลดลงให้พอดี (ไม่ล้น ไม่โดนตัด) · ขนาดปกติไม่แตะ */
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(base)
+        val c = base.resources.configuration; val max = (minOf(c.screenWidthDp, c.screenHeightDp) / 384f * 1.3f).coerceIn(0.9f, 1.3f)
+        if (c.fontScale > max) applyOverrideConfiguration(android.content.res.Configuration().apply { fontScale = max })
+    }
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         store = Store(this); current = this
@@ -159,6 +166,10 @@ class MainActivity : Activity() {
         Toast.makeText(this, t("อัปเดตเป็น v${Proto.VERSION} แล้ว", "Updated to v${Proto.VERSION}"), Toast.LENGTH_LONG).show()
     }
     internal fun afterUpdateForTest(old: String) { store.lastVer = old; afterUpdate() }
+    /** ป้ายโหลด: (ความกว้างป้าย, ตำแหน่งตัวเลข, ตำแหน่ง %) ที่ p% — ต้องเท่ากันทุก % */
+    internal fun pctForTest(p: Int) { dlPct = p; refreshVer() }
+    internal fun pctPosForTest(): Triple<Int, Float, Float> { val l = verT.layout; val n = verT.text.length; return Triple(verT.width, l.getPrimaryHorizontal(n - 4), l.getPrimaryHorizontal(n - 1)) }
+    internal fun hintForTest() = idleHint()
     internal fun verForTest(v: String?) { newVer = v; refreshVer() }
     internal fun verTextForTest(): String = if (::verT.isInitialized) "${verT.text}|${verT.layout?.getEllipsisCount(0) ?: -1}" else ""
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); handleIntent(i) }
@@ -318,6 +329,16 @@ class MainActivity : Activity() {
             }
         })
         paint(); refreshNow(true); refreshVer()
+        h.removeCallbacks(fitCheck); h.postDelayed(fitCheck, 1500)
+    }
+    /** v3.3 ตรวจเองบนมือถือจริงว่ามีข้อความล้น/โดนตัดไหม → จดลงบันทึก (หน้าคุย/เพลงไม่จด เพราะเป็นข้อความส่วนตัว) */
+    private var fitSeen = ""
+    private val fitCheck = Runnable {
+        if (!visible || store.tab == "home" || store.tab == "mus") return@Runnable
+        val c = resources.configuration; val sys = Settings.System.getFloat(contentResolver, Settings.System.FONT_SCALE, 1f)
+        val o = try { overflowForTest() } catch (_: Exception) { return@Runnable }
+        val k = "${store.tab}$foldBoard$foldMore${c.fontScale}|${o.size}"; if (k in fitSeen) return@Runnable; fitSeen += k
+        Diag.log(this, "fit ${store.tab}${if (foldBoard) "+board" else ""}${if (foldMore) "+more" else ""}: ${c.screenWidthDp}x${c.screenHeightDp}dp dpi=${c.densityDpi} font=$sys→${c.fontScale} bold=${if (Build.VERSION.SDK_INT >= 31) c.fontWeightAdjustment else 0} bad=${o.size} ${o.take(8).joinToString(" ; ")}")
     }
 
     // ---------- v3.0 หน้าคุย: บทสนทนา · ลูกไมค์ · ช่องพิมพ์ (แตะได้ 3 จุด) ----------
@@ -330,7 +351,7 @@ class MainActivity : Activity() {
         // ก) ยังไม่มีบทสนทนา: ลูกไมค์กลางจอ + ชื่อ + คำแนะนำ
         micBig = MicButton(this).apply { setOnClickListener { micTap() } }
         statusBig = tv("", 22f, Ui.ink, 500).apply { gravity = Gravity.CENTER; fit(this, 13, 22) }
-        detailBig = tv("", 14f, Ui.sub).apply { gravity = Gravity.CENTER_HORIZONTAL; fit(this, 10, 14, 3); setPadding(dp(14), 0, dp(14), 0); setOnClickListener { if (!stIdle) fullText() } }
+        detailBig = tv("", 14f, Ui.sub).apply { gravity = Gravity.CENTER_HORIZONTAL; fit(this, 10, 14, 3); setPadding(dp(14), 0, dp(14), 0); setOnClickListener { hintTap() } }
         bigBox = col().apply {
             gravity = Gravity.CENTER; setPadding(0, dp(24), 0, dp(12))
             addView(micBig, wrap(132, 132))
@@ -349,7 +370,7 @@ class MainActivity : Activity() {
         root.addView(chatSv, LinearLayout.LayoutParams(-1, 0, 1f))
         statusT = tv("", 15f, Ui.ink, 500).apply { setSingleLine(); ellipsize = TextUtils.TruncateAt.END }
         detailT = tv("", 12.5f, Ui.sub).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
-        strip = col().apply { setPadding(dp(8), dp(6), dp(8), dp(2)); addView(statusT, lp()); addView(detailT, lp()); setOnClickListener { if (!stIdle) fullText() } }
+        strip = col().apply { setPadding(dp(8), dp(6), dp(8), dp(2)); addView(statusT, lp()); addView(detailT, lp()); setOnClickListener { hintTap() } }
         root.addView(strip, lp())
         micSmall = MicButton(this).apply { setOnClickListener { micTap() } }
         root.addView(row().apply {
@@ -605,6 +626,9 @@ class MainActivity : Activity() {
         add(va, item("mic", t("เรียก “สบายใจ” ได้ตลอด", "Say “Sabaijai” any time"), wakeSub(),
             tog(wakeOn, t("เรียก สบายใจ ได้ตลอด", "Wake word")) { setWake(it) }) { wakeDialog() })
         wakeSubT = lastSub
+        val ov = Apps.overlayOk(this)
+        add(va, item("grid", t("เปิดแอปอื่นให้ได้ทุกที่", "Open other apps from anywhere"), if (ov) t("เช่น “สบายใจ นำทางไปเซ็นทรัล” ใช้ได้แม้อยู่แอปอื่น", "e.g. “Sabaijai, navigate to Central”, even from another app") else t("เปิดสวิตช์ แล้วอนุญาตให้สบายใจแสดงทับแอปอื่น", "Turn on, then allow Sabaijai to appear on top"),
+            tog(ov, t("เปิดแอปอื่นให้ได้ทุกที่", "Open other apps")) { try { startActivity(Apps.overlaySettings(this)) } catch (_: Exception) {}; rebuild() }))
         val n = Mem.all(this).size
         add(va, item("sparkle", t("เรื่องที่ผู้ช่วยจำไว้", "What the assistant remembers"), if (n == 0) t("ยังไม่มี บอกว่า “จำไว้ว่า” ตามด้วยเรื่องที่อยากให้จำ", "Nothing yet. Say “remember that” and the fact") else t("จำไว้ $n เรื่อง แตะเพื่อดูและลบ", "$n saved, tap to see and delete"), chev()) { memDialog() })
         add(va, item("chat", t("ล้างบทสนทนา", "Clear the conversation"), t("ลบข้อความในหน้าคุย เรื่องที่จำไว้ยังอยู่", "Removes the messages on the Talk page, remembered facts stay"), chev()) { clearChatAsk() })
@@ -738,6 +762,7 @@ class MainActivity : Activity() {
     internal fun chatForTest() = Triple(chatSv?.height ?: 0, micBtn.width, frame?.height ?: 0)
     internal fun rowYForTest(text: String): Int { fun f(v: View): View? = if (v is TextView && v.text.toString() == text) v else if (v is ViewGroup) (0 until v.childCount).firstNotNullOfOrNull { f(v.getChildAt(it)) } else null
         val v = scroller?.let { f(it) } ?: return -1; val l = IntArray(2); v.getLocationOnScreen(l); return l[1] }
+    internal fun foldsForTest(board: Boolean, more: Boolean) { foldBoard = board; foldMore = more; rebuild() }
     internal fun scrollForTest(y: Int) { scroller?.scrollTo(0, y) }
     fun setTabForTest(k: String) { store.tab = k; rebuild() }
     /** สร้างหน้าใหม่หลังกดเลือก (รอให้ปุ่มกดเสร็จก่อน) */
@@ -765,9 +790,15 @@ class MainActivity : Activity() {
     private fun idleHint() = when {
         wakeDl -> t("กำลังโหลดตัวฟังคำว่า “สบายใจ” ${maxOf(0, Wake.dlPct)}%", "Downloading the “Sabaijai” listener ${maxOf(0, Wake.dlPct)}%")
         store.wake && Wake.ready(this) && VoiceService.yielding -> t("แอปอื่นใช้ไมค์อยู่ เรียกชื่อไม่ได้ชั่วคราว แตะลูกไมค์แทนได้", "Another app is using the mic, tap the mic instead")
-        store.wake && Wake.ready(this) -> t("หรือเรียก “สบายใจ” ได้เลย ไม่ต้องแตะจอ", "Or just say “Sabaijai”")
-        else -> t("การเรียกชื่อปิดอยู่ เปิดได้ที่หน้าตั้งค่า", "Calling by name is off, turn it on in Settings")
+        store.wake && Wake.ready(this) && !Mic.allowed(this) -> t("เรียก “สบายใจ” ยังไม่ได้ แตะตรงนี้เพื่ออนุญาตไมค์", "Can't hear “Sabaijai” yet, tap here to allow the mic")
+        // v3.3 บอกว่าเรียกได้ เฉพาะตอนที่ฟังอยู่จริง (เดิมดูแค่สวิตช์ เลยบอกว่าเรียกได้ทั้งที่ตัวฟังหยุดอยู่)
+        store.wake && Wake.ready(this) && VoiceService.wakeOn -> t("หรือเรียก “สบายใจ” ได้เลย ไม่ต้องแตะจอ", "Or just say “Sabaijai”")
+        store.wake && Wake.ready(this) && Wake.lastError != null -> t("เรียก “สบายใจ” ยังไม่ได้ แตะตรงนี้เพื่อลองใหม่", "Can't hear “Sabaijai” yet, tap here to retry")
+        store.wake && Wake.ready(this) -> t("กำลังเปิดตัวฟังคำว่า “สบายใจ”", "Starting to listen for “Sabaijai”")
+        else -> t("การเรียกชื่อปิดอยู่ แตะตรงนี้เพื่อเปิด", "Calling by name is off, tap here to turn it on")
     }
+    /** แตะบรรทัดบอกสถานะ: คุยอยู่ = ดูข้อความเต็ม · เรียกชื่อยังไม่ได้ = เปิดให้ตรงนั้นเลย */
+    private fun hintTap() { if (!stIdle) fullText() else if (!wakeDl && !VoiceService.wakeOn && !VoiceService.yielding) setWake(true) }
     private fun paint() {
         if (!::statusT.isInitialized) return
         if (stIdle) stDetail = idleHint()
@@ -798,14 +829,22 @@ class MainActivity : Activity() {
     private fun refreshVer() {
         if (!::verT.isInitialized) return
         val nv = newVer
-        val s = when { dlPct in 0..100 -> t("กำลังโหลด v$nv · $dlPct%", "Downloading v$nv · $dlPct%"); readyFile() != null -> t("ติดตั้ง v$nv", "Install v$nv"); nv != null -> t("อัปเดตเป็น v$nv", "Update to v$nv"); else -> "v${Proto.VERSION}" }
-        put(verT, s)
+        // v3.3 ตัวเลข % ช่องกว้างคงที่: เลขทุกตัวกว้างเท่ากัน (ฟอนต์ Plex) + เว้นที่หลักร้อย/สิบไว้ (ตัวใส) → ป้ายและตัวหนังสือไม่ขยับ
+        val dl = dlPct in 0..100
+        if (dl) {
+            val pre = t("กำลังโหลด v$nv ", "Downloading v$nv "); val txt = android.text.SpannableString(pre + "%03d%%".format(dlPct))
+            val pad = 3 - "$dlPct".length
+            if (pad > 0) txt.setSpan(android.text.style.ForegroundColorSpan(Color.TRANSPARENT), pre.length, pre.length + pad, 0)
+            if (verT.text.toString() != txt.toString()) verT.text = txt
+        }
+        val s = when { readyFile() != null -> t("ติดตั้ง v$nv", "Install v$nv"); nv != null -> t("อัปเดตเป็น v$nv", "Update to v$nv"); else -> "v${Proto.VERSION}" }
+        if (!dl) put(verT, s)
         val on = nv != null
         verT.setTextColor(if (on) Ui.accentInk else Ui.sub)
-        verT.typeface = Ui.font(this, if (on) 500 else 400)
+        verT.typeface = if (dl) Ui.num(this) else Ui.font(this, if (on) 500 else 400)
         verT.background = if (on) rounded(Ui.accent, 99) else null   // ไม่มีรุ่นใหม่ = ตัวหนังสือเฉยๆ (ไม่ทำหน้าเหมือนปุ่ม)
         verT.isClickable = on
-        verT.contentDescription = if (on) t("อัปเดตแอปเป็นเวอร์ชัน $nv", "Update the app to version $nv") else t("เวอร์ชัน ${Proto.VERSION}", "Version ${Proto.VERSION}")
+        verT.contentDescription = if (dl) t("กำลังโหลดเวอร์ชัน $nv", "Downloading version $nv") else if (on) t("อัปเดตแอปเป็นเวอร์ชัน $nv", "Update the app to version $nv") else t("เวอร์ชัน ${Proto.VERSION}", "Version ${Proto.VERSION}")
         if (::updRowT.isInitialized) put(updRowT, if (dlPct in 0..100) t("กำลังโหลด v$nv แล้ว $dlPct%", "Downloading v$nv, $dlPct%") else if (readyFile() != null) t("โหลดเสร็จแล้ว แตะเพื่อติดตั้ง v$nv", "Downloaded, tap to install v$nv") else if (on) t("มีรุ่นใหม่ v$nv แตะเพื่ออัปเดต", "New version v$nv, tap to update") else t("เช็กอัปเดต", "Check for updates"))
     }
     private fun inApp() = store.nowWhere == "phone" && store.nowApp == APP
@@ -879,6 +918,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume(); visible = true; current = this
+        Apps.overlayOk(this).let { if (it != hadOverlay) { val first = hadOverlay == null; hadOverlay = it; if (!first) rebuild() } }   // กลับจากหน้าอนุญาต → สวิตช์ตรงทันที
         if (look() != builtWith) build()
         h.removeCallbacks(nowLoop); h.post(nowLoop)
         if (PlayerService.player != null) Music.with(this) { }   // v2.59 ต่อตัวคุมเพลงใหม่ทุกครั้งที่เปิดแอป (เพลงยังเล่นอยู่)
@@ -887,7 +927,7 @@ class MainActivity : Activity() {
         lastVState = VoiceService.state; VoiceService.takeFallback(); VoiceService.carry = null
         VoiceService.ui = { voiceChanged() }; voiceChanged()
         Chat.ui = { fillChat() }; fillChat()
-        autoWake()
+        autoWake(); VoiceService.ensure(this); wakeReport()
         checkUpdate()
         if (store.claudeOn && ClaudeUsage.loggedIn() && System.currentTimeMillis() - store.claudeTry > 4 * 60_000L) bg { ClaudeUsage.update(this); ClaudeUsage.schedule(this); h.post { paintClaude() } }
         if (waitInstallPerm) { waitInstallPerm = false; if (packageManager.canRequestPackageInstalls()) readyFile()?.let { install(it) } }
@@ -941,6 +981,7 @@ class MainActivity : Activity() {
                 else { idleText(); paint() }
             }
         }
+        wakeSubT?.let { if (it.isAttachedToWindow) put(it, wakeSub()) }
         listening = VoiceService.talking() || wantListen
         paint()
         if (VoiceService.talking()) { h.removeCallbacks(levelLoop); h.post(levelLoop) }
@@ -957,7 +998,9 @@ class MainActivity : Activity() {
     private fun wakeSub(): String = when {
         wakeDl -> t("กำลังโหลดตัวฟัง ${maxOf(0, Wake.dlPct)}% — ทำอย่างอื่นต่อได้", "Downloading the listener ${maxOf(0, Wake.dlPct)}% — you can keep using the app")
         !Wake.ready(this) -> t("ไม่ต้องสมัครอะไร · โหลดตัวฟังครั้งเดียว ~${Wake.totalMb()} MB (ใช้ Wi-Fi) · ฟังในมือถือ ไม่ส่งเสียงออก", "No sign-up · one-time ~${Wake.totalMb()} MB download (use Wi-Fi) · listens on the phone only")
-        store.wake -> t("พูดต่อได้เลย เช่น “สบายใจ ให้คอมหลับ” · เปิดพร้อม PhoneMic ได้", "e.g. “Sabaijai, put the PC to sleep” · works alongside PhoneMic")
+        store.wake && VoiceService.yielding -> t("พักอยู่ เพราะแอปอื่นใช้ไมค์ จะกลับมาฟังเอง", "Paused while another app uses the mic, it resumes by itself")
+        store.wake && !VoiceService.wakeOn && !VoiceService.talking() -> if (!Mic.allowed(this)) t("ยังไม่ได้อนุญาตไมค์", "The mic isn't allowed yet") else Wake.lastError ?: t("กำลังเปิดตัวฟัง", "Starting the listener")
+        store.wake -> t("กำลังฟังอยู่ พูดต่อได้เลย เช่น “สบายใจ ให้คอมหลับ” · เปิดพร้อม PhoneMic ได้", "Listening. e.g. “Sabaijai, put the PC to sleep” · works alongside PhoneMic")
         else -> t("ตัวฟังพร้อมแล้ว — เปิดสวิตช์เพื่อใช้", "Listener ready — turn on to use")
     }
     private fun setWake(on: Boolean) {
@@ -976,7 +1019,14 @@ class MainActivity : Activity() {
         show(t("พูด “สบายใจ” ได้เลย ✓", "Just say “Sabaijai” ✓"), t("พูดคำสั่งต่อท้ายได้เลย เช่น “สบายใจ ให้คอมหลับ” · โทรศัพท์/แอปอื่นใช้ไมค์ = สบายใจหลบให้เอง", "Add the command right after, e.g. “Sabaijai, put the PC to sleep” · calls and other apps using the mic always come first"))
     }
     /** v2.65 Arak: "ทำไมยังต้องแตะไมค์" → ยังไม่เคยเปิดเรียก "สบายใจ" = โหลดตัวฟังเองแล้วเปิดเอง (ไม่ต้องแตะการ์ด) · ครั้งเดียวต่อการเปิดแอป */
+    private var hadOverlay: Boolean? = null
     private var autoWakeTried = false
+    private var wakeReported = false
+    /** v3.3 จดสถานะตัวฟังหลังเปิดแอป 15 วิ (ครั้งเดียวต่อการเปิด) — รู้ได้เองว่าเรียกได้จริงไหม ไม่ต้องรอ Arak บอก */
+    private fun wakeReport() {
+        if (wakeReported) return; wakeReported = true
+        h.postDelayed({ Diag.log(this, "wake state: on=${store.wake} file=${Wake.ready(this)} mic=${Mic.allowed(this)} service=${VoiceService.canTalk()} listening=${VoiceService.wakeOn} yield=${VoiceService.yielding} phonemic=${VoiceService.viaPhoneMic} talking=${VoiceService.talking()} err=${Wake.lastError ?: "-"} hits=${store.trialHits} false=${store.trialFalse} near=${Wake.near} hours=${"%.1f".format(store.trialListenMs / 3600_000.0)}") }, 15_000)
+    }
     private fun autoWake() {
         if (noAutoWake || autoWakeTried || store.wakeEver || wakeDl) return
         autoWakeTried = true

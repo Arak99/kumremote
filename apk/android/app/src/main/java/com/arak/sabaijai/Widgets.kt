@@ -79,6 +79,9 @@ object Ui {
             fb = Typeface.createFromAsset(ctx.assets, "fonts/kanit_semibold.ttf")
         } catch (_: Exception) {}
     }
+    private var fn: Typeface? = null
+    /** v3.3 ฟอนต์ตัวเลขที่วิ่งตลอด (เลขทุกตัวกว้างเท่ากัน — Kanit เลข 1 แคบกว่าตัวอื่นครึ่งหนึ่ง ข้อความเลยขยับ) */
+    fun num(ctx: Context): Typeface { if (fn == null) fn = try { Typeface.createFromAsset(ctx.assets, "fonts/plexthai_medium.ttf") } catch (_: Exception) { null }; return fn ?: Typeface.MONOSPACE }
     fun font(ctx: Context, weight: Int = 400): Typeface { load(ctx); return (when { weight >= 600 -> fb; weight >= 500 -> fm; else -> fr }) ?: Typeface.DEFAULT }
 }
 

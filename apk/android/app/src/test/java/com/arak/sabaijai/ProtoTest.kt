@@ -77,4 +77,14 @@ class ProtoTest {
         val l = Lookup.parseRss(x, 8)
         assertEquals(2, l.size); assertEquals("ราคาทองวันนี้ & แนวโน้ม - ไทยรัฐ", l[0].first); assertEquals("ไทยรัฐ", l[0].second); assertEquals("ข่าวสอง", l[1].first)
     }
+    @Test fun webParsing() {
+        val h = "<a rel=\"nofollow\" class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fa%3Fb%3D1&amp;rut=x\">เวลา <b>เปิด</b> &amp; ปิด</a> x <a class=\"result__snippet\" href=\"y\">เปิด 10:00 <b>ปิด</b> 22:00</a>" +
+            "<a rel=\"nofollow\" class=\"result__a\" href=\"//duckduckgo.com/y.js?ad=1\">โฆษณา</a><a rel=\"nofollow\" class=\"result__a\" href=\"https://two.example/\">สอง</a>"
+        val l = Web.parseHits(h, 6); assertEquals(2, l.size); assertEquals("https://example.com/a?b=1", l[0].url); assertEquals("เวลา เปิด & ปิด", l[0].title); assertEquals("เปิด 10:00 ปิด 22:00", l[0].text); assertEquals("https://two.example/", l[1].url)
+        val p = Web.plain("<html><script>var a=1</script><nav>เมนู</nav><p>ราคา&nbsp;100</p><table><tr><td>ทอง</td><td>58,500</td></tr></table></html>"); assertTrue(p, p.contains("ราคา 100") && p.contains("ทอง | 58,500") && !p.contains("var a") && !p.contains("เมนู"))
+    }
+    @Test fun appNames() {
+        assertEquals(100, Apps.score("google maps", "Google Maps")); assertTrue(Apps.score("line", "LINE") == 100); assertEquals(0, Apps.score("zzqq", "Camera")); assertTrue(Apps.score("shopee", "Shopee TH") > 50)
+        assertEquals(0, Apps.score("ig", "Digital Wellbeing"))
+    }
 }
