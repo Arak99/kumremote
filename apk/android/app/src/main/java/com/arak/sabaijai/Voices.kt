@@ -71,7 +71,7 @@ object Voices {
         val s = scores.sortedByDescending { it.second }; val top = s.firstOrNull() ?: return Who(null, 0f, false, secs)
         val need = if (secs < 1.2f) 0.33f else 0.40f
         if (top.second >= need) { val kid = s.firstOrNull { it.first.safe && top.second - it.second < 0.04f && it.second >= need }; val w = kid ?: top; return Who(w.first, w.second, true, secs) }
-        return Who(null, top.second, secs >= 1.2f, secs)
+        return Who(null, top.second, secs >= 1.2f || secs >= 0.8f && top.second < 0.26f, secs)   // พูดสั้นแต่ไม่เหมือนใครเลย = คนไม่รู้จัก
     }
     /** ใครพูด (เรียกจากเธรดเบื้องหลัง ~50 มิลลิวินาที) · secs = เวลาที่มีเสียงพูดจริง */
     fun who(c: Context, pcm: ShortArray, secs: Float = voiced(pcm)): Who {
