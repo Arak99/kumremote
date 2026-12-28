@@ -579,7 +579,7 @@ class E2ETest {
     /** v3.2 สลับภาษาแล้วแถวที่แตะต้องอยู่ที่เดิม ไม่เด้ง */
     @Test fun p4d_languageDoesNotJump() {
         val s = Store(ctx); s.lang = "th"; val a = front(); main { a.setTabForTest("home"); a.setTabForTest("set") }; Thread.sleep(800)
-        for (y in listOf(0, 500, 900)) {
+        for (y in listOf(250, 500, 900)) {   // ที่ 0 แถวภาษาอยู่ใต้แถบล่าง แตะไม่ได้ (v3.3 มีแถวเพิ่ม)
             main { a.scrollForTest(y) }; Thread.sleep(300)
             val y0 = onMain { a.rowYForTest("ภาษา") }; main { a.touchForTest(y0 + 5f); a.setLangForTest("en") }; Thread.sleep(700); val y1 = onMain { a.rowYForTest("Language") }
             main { a.touchForTest(y1 + 5f); a.setLangForTest("th") }; Thread.sleep(700); val y2 = onMain { a.rowYForTest("ภาษา") }
