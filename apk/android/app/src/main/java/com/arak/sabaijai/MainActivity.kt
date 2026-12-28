@@ -410,19 +410,26 @@ class MainActivity : Activity() {
         val msgs = Chat.all(this).takeLast(30)
         val live = if (VoiceService.talking() && !VoiceService.turnDone) VoiceService.heard else ""
         val liveAi = if (VoiceService.talking() && !VoiceService.turnDone) VoiceService.said else typedSaid
-        val sig = "${msgs.size}|${msgs.lastOrNull()?.at}|$live|$liveAi|${store.lang}|${Ui.dark}|${box.hashCode()}"
+        val sig = "${msgs.size}|${msgs.lastOrNull()?.at}|$live|$liveAi|${store.lang}|${Ui.dark}|${box.hashCode()}|${System.currentTimeMillis() / 60_000 / 60}"
         if (sig == chatSig) return
         chatSig = sig; box.removeAllViews()
         val any = msgs.isNotEmpty() || live.isNotEmpty() || liveAi.isNotEmpty()
         chatMode(any); if (!any) return
         box.gravity = Gravity.BOTTOM
         fun bub(me: Boolean, s: String, now: Boolean) = tv(s, 15f, Ui.ink).apply {
-            setPadding(dp(14), dp(8), dp(14), dp(9)); setTextIsSelectable(!now); maxWidth = (resources.displayMetrics.widthPixels * 0.78f).toInt()
+            setPadding(dp(14), dp(8), dp(14), dp(9)); setTextIsSelectable(!now); maxWidth = (resources.displayMetrics.widthPixels * 0.72f).toInt()
             background = if (now) GradientDrawable().apply { cornerRadius = dpf(18f); setColor(Color.TRANSPARENT); setStroke(dp(1) + 1, Ui.act, dpf(4f), dpf(3f)) } else if (me) rounded(Ui.accentSoft, 18, Ui.withAlpha(Ui.accent, 70)) else rounded(Ui.card, 18, Ui.line)
             layoutParams = LinearLayout.LayoutParams(-2, -2).apply { gravity = if (me) Gravity.END else Gravity.START; topMargin = dp(7) }
         }
         val names = Voices.all(this).associate { it.id to it.name }; var lastW = ""
-        for (m in msgs) { if (m.me && m.who.isNotEmpty() && m.who != lastW) box.addView(tv(names[m.who] ?: t("แขก", "Guest"), 12.5f, Ui.faint).apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; topMargin = dp(8); rightMargin = dp(8) } }); if (m.me) lastW = m.who; box.addView(bub(m.me, m.text, false)) }
+        // v3.5 เวลาข้างข้อความ + วันคั่น (เหมือนแอปแชททั่วไป) · ข้อความที่กำลังพูดยังไม่มีเวลา
+        var day = ""
+        fun at(m: Chat.Msg) = tv(ChatTime.clock(m.at), 11.5f, Ui.faint).apply { setSingleLine(); setPadding(dp(6), 0, dp(6), dp(3)) }
+        fun line(m: Chat.Msg) = row().apply { gravity = (if (m.me) Gravity.END else Gravity.START) or Gravity.BOTTOM
+            val b = bub(m.me, m.text, false).apply { layoutParams = LinearLayout.LayoutParams(-2, -2) }; if (m.me) { addView(at(m)); addView(b) } else { addView(b); addView(at(m)) }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) } }
+        for (m in msgs) { val dy = ChatTime.day(m.at, System.currentTimeMillis(), en()); if (dy != day) { day = dy; lastW = ""; box.addView(tv(dy, 12f, Ui.faint, 500).apply { gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12); bottomMargin = dp(2) } }) }
+            if (m.me && m.who.isNotEmpty() && m.who != lastW) box.addView(tv(names[m.who] ?: t("แขก", "Guest"), 12.5f, Ui.faint).apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; topMargin = dp(8); rightMargin = dp(8) } }); if (m.me) lastW = m.who; box.addView(line(m)) }
         if (live.isNotEmpty()) box.addView(bub(true, live, true))
         if (liveAi.isNotEmpty()) box.addView(bub(false, liveAi, true))
         chatSv?.post { chatSv?.fullScroll(View.FOCUS_DOWN) }
@@ -769,6 +776,7 @@ class MainActivity : Activity() {
         return out
     }
     internal fun show0ForTest() { idleText(); paint() }
+    internal fun chatTextForTest(): List<String> { val o = ArrayList<String>(); fun w(v: View) { if (v is TextView) o += v.text.toString() else if (v is ViewGroup) for (i in 0 until v.childCount) w(v.getChildAt(i)) }; chatBox?.let { w(it) }; return o }
     internal fun chatForTest() = Triple(chatSv?.height ?: 0, micBtn.width, frame?.height ?: 0)
     internal fun rowYForTest(text: String): Int { fun f(v: View): View? = if (v is TextView && v.text.toString() == text) v else if (v is ViewGroup) (0 until v.childCount).firstNotNullOfOrNull { f(v.getChildAt(it)) } else null
         val v = scroller?.let { f(it) } ?: return -1; val l = IntArray(2); v.getLocationOnScreen(l); return l[1] }

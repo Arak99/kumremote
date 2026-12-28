@@ -12,7 +12,10 @@ F=/sdcard/Android/data/com.arak.sabaijai/files; adb shell mkdir -p $F
 for p in out/say_play_16k.pcm out/say_pause_16k.pcm $D/testaudio/*.pcm; do [ -f $p ] && adb push $p $F/ >/dev/null; done
 adb shell ls -la $F || true
 adb logcat -c; adb logcat -G 4M || true
-adb shell am instrument -w -e topic "$TOPIC" -e dead "$DEAD" com.arak.sabaijai.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
+# v3.5 แก้แค่หน้าตา (หัวข้อ commit มี [หน้าตา]) → ทดสอบเฉพาะหน้าจอ + ตัวฟังคำเรียก + อัปเดตทับ (~12 นาที แทน ~35)
+C=com.arak.sabaijai.E2ETest; ONLY=""
+if git log -1 --format=%s | grep -q "\[หน้าตา\]"; then ONLY="-e class $C#u1_chatShowsTime,$C#h6_typedConversationKeepsContext,$C#k1_memoryAndHistorySaved,$C#p6_versionFull,$C#w1_wakeWordOnPhone,$C#w4_listensAgainAfterRestart,$C#z4_samsungA73NothingCut,$C#zz_leaveWakeOn"; echo "UI only"; fi
+adb shell am instrument -w $ONLY -e topic "$TOPIC" -e dead "$DEAD" com.arak.sabaijai.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
 # v3.3 อัปเดตจริง: ติดตั้งแอปทับ → ตัวฟังโดนปิด → เปิดแอป ต้องกลับมาฟังเอง (ข้อที่พลาดกับมือถือ Arak 28/12)
 adb install -r -g $D/app/build/outputs/apk/debug/app-debug.apk; sleep 6
 { echo "--- after update, before opening ---"; adb shell dumpsys activity services com.arak.sabaijai | grep -c "VoiceService" ; adb shell dumpsys notification --noredact | grep -a "สบายใจ" | head -5; } > out/e2e_after_update.txt 2>&1

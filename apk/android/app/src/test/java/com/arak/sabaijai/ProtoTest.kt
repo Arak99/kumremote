@@ -103,4 +103,10 @@ class ProtoTest {
         assertTrue("เด็กชัดเจน", Voices.decide(listOf(o to 0.3f, k to 0.7f), 2f).safe); assertTrue("สูสี = ถือว่าเด็ก", Voices.decide(listOf(o to 0.52f, k to 0.50f), 2f).safe)
         assertTrue("ไม่รู้จัก", Voices.decide(listOf(o to 0.2f), 2f).safe); assertTrue("สั้นไป ไม่ตัดสิน", !Voices.decide(listOf(o to 0.2f), 0.7f).safe); assertTrue("สั้นแต่ไม่เหมือนใครเลย", Voices.decide(listOf(o to 0.2f), 0.9f).safe); assertTrue("สั้นและก้ำกึ่ง ไม่ตัดสิน", !Voices.decide(listOf(o to 0.31f), 0.9f).safe); assertTrue(!Voices.decide(listOf(d to 0.6f, k to 0.2f), 2f).safe)
     }
+    @Test fun chatTimes() {
+        val z = java.util.TimeZone.getTimeZone("Asia/Bangkok"); val now = 1798468800000L + 3600_000L * 2   // 28/12/2026 23:40 น. โดยประมาณ
+        fun at(h: Int, m: Int, back: Int = 0) = java.util.Calendar.getInstance(z).apply { timeInMillis = now; add(java.util.Calendar.DAY_OF_YEAR, -back); set(java.util.Calendar.HOUR_OF_DAY, h); set(java.util.Calendar.MINUTE, m) }.timeInMillis
+        assertEquals("9:05", ChatTime.clock(at(9, 5), z)); assertEquals("21:40", ChatTime.clock(at(21, 40), z)); assertEquals("0:00", ChatTime.clock(at(0, 0), z))
+        assertEquals("วันนี้", ChatTime.day(at(0, 1), now, false, z)); assertEquals("เมื่อวาน", ChatTime.day(at(23, 59, 1), now, false, z)); assertTrue(ChatTime.day(at(12, 0, 2), now, false, z).endsWith("ธ.ค.")); assertEquals("Yesterday", ChatTime.day(at(1, 0, 1), now, true, z))
+    }
 }

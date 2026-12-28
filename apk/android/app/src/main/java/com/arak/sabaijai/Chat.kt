@@ -30,6 +30,7 @@ object Chat {
         while (l.size > KEEP) l.removeAt(0)
         save(c)
     }
+    internal fun loadForTest(c: Context, j: String) { synchronized(this) { sp(c).edit().putString("msgs", j).commit(); list = null }; h.post { ui?.invoke() } }
     @Synchronized fun clear(c: Context) { list = ArrayList(); save(c) }
     private fun save(c: Context) {
         val a = JSONArray(); list!!.forEach { a.put(JSONObject().put("me", it.me).put("t", it.text).put("at", it.at).put("w", it.who)) }
@@ -57,4 +58,18 @@ object Mem {
     fun remove(c: Context, fact: String, who: String = "") = put(c, all(c, who).filter { it != fact }, who)
     /** ลบเรื่องที่มีคำนี้ → ลบไปกี่เรื่อง */
     fun forget(c: Context, words: String, who: String = ""): Int { val w = words.trim(); if (w.isEmpty()) return 0; val l = all(c, who); val k = l.filter { !it.contains(w, true) }; put(c, k, who); return l.size - k.size }
+}
+
+/** v3.5 เวลาในหน้าคุย */
+object ChatTime {
+    private val mTh = listOf("ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."); private val mEn = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    private fun cal(t: Long, z: java.util.TimeZone) = java.util.Calendar.getInstance(z).apply { timeInMillis = t }
+    /** 9:05 · 21:40 */
+    fun clock(t: Long, z: java.util.TimeZone = java.util.TimeZone.getDefault()): String { val c = cal(t, z); return "%d:%02d".format(java.util.Locale.US, c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)) }
+    /** วันนี้ · เมื่อวาน · 26 ธ.ค. */
+    fun day(t: Long, now: Long, en: Boolean, z: java.util.TimeZone = java.util.TimeZone.getDefault()): String {
+        fun k(c: java.util.Calendar) = c.get(java.util.Calendar.YEAR) * 1000 + c.get(java.util.Calendar.DAY_OF_YEAR)
+        val c = cal(t, z); val y = cal(now, z).apply { add(java.util.Calendar.DAY_OF_YEAR, -1) }
+        return when (k(c)) { k(cal(now, z)) -> if (en) "Today" else "วันนี้"; k(y) -> if (en) "Yesterday" else "เมื่อวาน"; else -> "${c.get(java.util.Calendar.DAY_OF_MONTH)} ${(if (en) mEn else mTh)[c.get(java.util.Calendar.MONTH)]}" }
+    }
 }

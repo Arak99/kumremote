@@ -805,6 +805,15 @@ class E2ETest {
     /** ข้อสุดท้าย: ทิ้งสวิตช์เรียกชื่อเปิดไว้ → e2e.sh ติดตั้งแอปทับ (เหมือนอัปเดตจริง) แล้วเปิดแอป ต้องกลับมาฟังเอง */
     @Test fun zz_leaveWakeOn() { val s = Store(ctx); s.topic = topic; s.lang = "th"; s.theme = "auto"; s.tab = "home"; s.wakeEver = true; s.wake = Wake.ready(ctx); s.claudeOn = false; Thread.sleep(1500) }
 
+    /** v3.5 เวลาข้างข้อความ + วันคั่น: ครบทุกข้อความ ไม่ล้น แม้ตัวใหญ่จอแคบ */
+    @Test fun u1_chatShowsTime() {
+        val s = Store(ctx); s.topic = topic; s.lang = "th"; s.theme = "dark"; val now = System.currentTimeMillis(); val d = 86_400_000L
+        val a0 = org.json.JSONArray(); for ((me, tx, t) in listOf(Triple(true, "พรุ่งนี้มีนัดกี่โมง", now - 2 * d), Triple(false, "พรุ่งนี้มีลูกค้านัดบ่ายสามโมง สักลายดอกบัวครับ", now - 2 * d + 4000), Triple(true, "ราคาทองวันนี้เท่าไหร่", now - d), Triple(false, "ทองคำแท่งขายออก 58,350 บาท ส่วนทองรูปพรรณขายออก 59,150 บาทครับ", now - d + 5000), Triple(true, "ขอเพลงฟังสบายๆ ตอนขับรถหน่อย", now - 60_000), Triple(false, "ได้เลยครับ", now - 55_000))) a0.put(org.json.JSONObject().put("me", me).put("t", tx).put("at", t).put("w", ""))
+        Chat.loadForTest(ctx, a0.toString())
+        try { for ((den, fs) in listOf(450 to "1.0", 480 to "1.3", 540 to "1.3")) { sh("wm size 1080x2400"); sh("wm density $den"); sh("settings put system font_scale $fs"); Thread.sleep(2200); front(); main { MainActivity.current!!.setTabForTest("home") }; Thread.sleep(900); shot("v35_chat_${den}_$fs")
+            val tx = onMain { MainActivity.current!!.chatTextForTest() }; log("chat texts: $tx"); assertEquals("ทุกข้อความต้องมีเวลา", 6, tx.count { Regex("\\d{1,2}:\\d{2}").matches(it) }); assertTrue("ต้องมีวันคั่น", tx.contains("วันนี้") && tx.contains("เมื่อวาน"))
+            val o = onMain { MainActivity.current!!.overflowForTest() }; assertTrue("ล้น: $o", o.isEmpty()) } } finally { sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("wm size reset"); Thread.sleep(1200); Chat.clear(ctx) }
+    }
     /** v3.2 ขนาดจอ Samsung A73 (384dp) และแบบขยายจอ (360dp) × ตัวหนังสือ 4 ขนาด × ไทย/อังกฤษ: ไม่มีข้อความตกขอบ โดนตัด หรือทับกัน */
     @Test fun z4_samsungA73NothingCut() {
         val s = Store(ctx); s.topic = topic; s.theme = "dark"; val bad = ArrayList<String>()
