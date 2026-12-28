@@ -13,8 +13,6 @@ object Brain {
     /** รีสตาร์ท/ปิดคอมที่รอยืนยัน: (คำสั่ง, เวลา, จำนวนประโยคที่ผู้ใช้พูดตอนนั้น) */
     @Volatile private var danger: Triple<String, Long, Int>? = null
 
-    /** v3.4 คุยแบบปลอดภัย: ถาม "ใช่ไหม" ไปแล้วและเขาตอบตกลง → สั่งครั้งนี้ทำได้เลย */
-    fun confirmed(act: String) { danger = Triple(act, System.currentTimeMillis(), userTurns - 1) }
     /** จำนวนประโยคที่ผู้ใช้พูด/พิมพ์ (กันรีสตาร์ท/ปิดคอมโดยยังไม่ได้ยืนยัน) */
     @Volatile var userTurns = 0
 

@@ -781,7 +781,7 @@ class E2ETest {
             waitFor(90, "listening") { onMain { MainActivity.current!!.voices.recText() }.contains("พูดได้เลย") }; Thread.sleep(3000); shot("v34_03_record_$tag")
             assertTrue("ต้องจำเสียง $name ได้: ${onMain { MainActivity.current!!.voices.recText() }}", waitFor(80, "learned") { Voices.all(ctx).any { it.name == name } }); Thread.sleep(1200); shot("v34_04_done_$tag"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(600); front(); Mic.testPcm = null }
         try {
-            learn("Arak", "owner", many(a1!!, 5), "owner"); learn("ลูกสาว", "kid", many(b1!!, 9), "kid")
+            learn("Arak", "owner", many(a1!!, 5), "owner"); learn("ลูกสาว", "kid", many(b1!!, 16), "kid")
             main { MainActivity.current!!.voices.open() }; Thread.sleep(1000); shot("v34_05_list"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(500); front(); main { MainActivity.current!!.voices.addForTest() }; Thread.sleep(900); shot("v34_06_add"); sh("input keyevent KEYCODE_BACK"); sh("input keyevent KEYCODE_BACK"); front()
         } finally { sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("wm size reset"); Thread.sleep(1500) }
         val t0 = System.currentTimeMillis(); val w1 = Voices.who(ctx, shorts(a2!!)); val ms = System.currentTimeMillis() - t0; val w2 = Voices.who(ctx, shorts(b2!!)); log("WHO owner→$w1 (${ms}ms) kid→$w2")

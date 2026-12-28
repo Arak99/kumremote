@@ -27,6 +27,7 @@ class Safe(private val ctx: Context, private val topic: String, private val cb: 
     override fun unsent(): ShortArray? = null
     private val st = Store(ctx); private val en get() = st.lang == "en"
     private val work = Executors.newSingleThreadExecutor()
+    private var pending = ""   // คำสั่งคอมที่ถาม "ใช่ไหม" ไปแล้ว
     private val hist = ArrayList<Pair<Boolean, String>>()
     @Volatile private var busy = false; @Volatile private var lastAt = System.currentTimeMillis()
     // ---------- ฟัง ----------
@@ -74,7 +75,13 @@ class Safe(private val ctx: Context, private val topic: String, private val cb: 
         var r = post(body) ?: return; val heard = r.optString("heard").trim(); if (heard.isEmpty()) return
         utterances++; Brain.userTurns++; cb.onHeard(heard); if (ended) return
         var done = false   // ทำแล้วจบการคุย (เพลงเริ่ม/เปิดแอปอื่น)
-        val act = r.optString("do"); val q = r.optString("q").trim(); val where = r.optString("where"); var line = r.optString("say").trim()
+        var act = r.optString("do"); var q = r.optString("q").trim(); val where = r.optString("where"); var line = r.optString("say").trim()
+        // ปิด/รีสตาร์ทคอมร้าน: ไม่ให้ AI เดาเอง — จับจากคำพูดตรงๆ และต้องตอบ "ใช่" ต่อจากที่เราถามเท่านั้น
+        val ask0 = pending; pending = ""; val no = Regex("ไม่|อย่า|ยกเลิก|\\bno\\b", RegexOption.IGNORE_CASE).containsMatchIn(heard)
+        if (ask0.isNotEmpty() && !no && Regex("^(ใช่|ใช้|เอา|ปิด|โอเค|ได้|ตกลง|ครับ|ค่ะ|จ้ะ|yes|ok|sure)", RegexOption.IGNORE_CASE).containsMatchIn(heard)) { act = "pc"; q = ask0 }
+        else if (!no && Regex("(ปิด|ชัตดาวน์).{0,6}คอม").containsMatchIn(heard) && !heard.contains("จอ") && !heard.contains("เพลง")) { act = "pc"; q = "shutdown" }
+        else if (!no && heard.contains("คอม") && heard.contains("รีสตาร์ท")) { act = "pc"; q = "restart" }
+        else if (act == "answer" && ask0.isNotEmpty()) line = if (en) "Okay, I left it on." else "โอเคครับ ไม่ปิดนะ"
         fun obj(vararg p: Pair<String, String>) = JSONObject().also { o -> p.forEach { (k, v) -> if (v.isNotEmpty()) o.put(k, v) } }
         fun fail(x: JSONObject) = if (en) "I couldn't do that." else if (x.optString("error").contains("did not answer")) "คอมร้านไม่ตอบครับ อาจจะปิดหรือหลับอยู่" else "ทำให้ไม่ได้ครับ ลองใหม่อีกทีนะ"
         fun tell(x: JSONObject) { val r2 = post(JSONObject().put("text", heard).put("result", x.toString().take(2500))); line = r2?.optString("say")?.trim().orEmpty(); if (r2 == null) line = "" }
@@ -85,9 +92,8 @@ class Safe(private val ctx: Context, private val topic: String, private val cb: 
             "price" -> { val k = q.lowercase(); tell(tool("get_price", obj("kind" to when { k.contains("gold") -> "gold"; k.contains("fuel") || k.contains("oil") -> "fuel"; k.contains("bitcoin") || k.contains("crypto") -> "crypto"; else -> "currency" }, "name" to q), 25)) }
             "wiki" -> tell(tool("look_up", obj("query" to q.ifEmpty { heard }), 25))
             "pc" -> { val a = q.lowercase().trim()
-                if (a == "shutdown" || a == "restart") { if (hist.lastOrNull()?.let { !it.first && (it.second.contains("ใช่ไหม") || it.second.contains("?")) } == true) Brain.confirmed(a) }
                 val x = tool("pc_power", obj("action" to a), 40)
-                if (a == "status") tell(x) else if (x.optBoolean("not_done_yet")) line = if (en) "The shop PC will ${if (a == "restart") "restart" else "shut down"} and unsaved work may be lost. Are you sure?" else "จะ${if (a == "restart") "รีสตาร์ท" else "ปิด"}คอมร้านนะครับ งานที่ยังไม่เซฟอาจหาย ใช่ไหมครับ" else if (!x.optBoolean("ok")) line = fail(x) else if (line.isEmpty()) line = if (en) "Done." else "สั่งให้แล้วครับ" }
+                if (a == "status") tell(x) else if (x.optBoolean("not_done_yet")) { pending = a; line = if (en) "The shop PC will ${if (a == "restart") "restart" else "shut down"} and unsaved work may be lost. Are you sure?" else "จะ${if (a == "restart") "รีสตาร์ท" else "ปิด"}คอมร้านนะครับ งานที่ยังไม่เซฟอาจหาย ใช่ไหมครับ" } else if (!x.optBoolean("ok")) line = fail(x) else line = if (en) "Done." else "สั่งให้แล้วครับ" }
             "map" -> { val x = tool("open_maps", obj("destination" to q), 10); if (x.optBoolean("ok")) done = true else line = if (x.optBoolean("needs_tap")) (if (en) "Tap the notification to open the map." else "แตะที่แจ้งเตือนเพื่อเปิดแผนที่นะครับ") else fail(x) }
             "open" -> { val x = tool("open_app", obj("name" to q, "said" to q), 10); if (x.optBoolean("ok")) done = true else line = if (x.optBoolean("needs_tap")) (if (en) "Tap the notification to open it." else "แตะที่แจ้งเตือนเพื่อเปิดนะครับ") else if (en) "I can't find that app." else "ไม่เจอแอปนี้ในมือถือครับ" }
         }
