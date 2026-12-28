@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.arak.sabaijai.ProtoTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T17:51:17" hostname="runnervmee2he" time="0.178">
+<testsuite name="com.arak.sabaijai.ProtoTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-28T02:15:02" hostname="ip-10-0-135-81" time="0.174">
   <properties/>
-  <testcase name="pcAndVersion" classname="com.arak.sabaijai.ProtoTest" time="0.046"/>
-  <testcase name="leaveToAssistant" classname="com.arak.sabaijai.ProtoTest" time="0.028"/>
-  <testcase name="youtube" classname="com.arak.sabaijai.ProtoTest" time="0.003"/>
-  <testcase name="screen" classname="com.arak.sabaijai.ProtoTest" time="0.003"/>
-  <testcase name="controls" classname="com.arak.sabaijai.ProtoTest" time="0.028"/>
-  <testcase name="ai" classname="com.arak.sabaijai.ProtoTest" time="0.012"/>
-  <testcase name="play" classname="com.arak.sabaijai.ProtoTest" time="0.008"/>
-  <testcase name="where" classname="com.arak.sabaijai.ProtoTest" time="0.007"/>
-  <testcase name="unfinished" classname="com.arak.sabaijai.ProtoTest" time="0.016"/>
-  <testcase name="rssHeadlines" classname="com.arak.sabaijai.ProtoTest" time="0.025"/>
+  <testcase name="pcAndVersion" classname="com.arak.sabaijai.ProtoTest" time="0.044"/>
+  <testcase name="leaveToAssistant" classname="com.arak.sabaijai.ProtoTest" time="0.037"/>
+  <testcase name="youtube" classname="com.arak.sabaijai.ProtoTest" time="0.004"/>
+  <testcase name="screen" classname="com.arak.sabaijai.ProtoTest" time="0.001"/>
+  <testcase name="controls" classname="com.arak.sabaijai.ProtoTest" time="0.008"/>
+  <testcase name="ai" classname="com.arak.sabaijai.ProtoTest" time="0.006"/>
+  <testcase name="play" classname="com.arak.sabaijai.ProtoTest" time="0.001"/>
+  <testcase name="webParsing" classname="com.arak.sabaijai.ProtoTest" time="0.024"/>
+  <testcase name="where" classname="com.arak.sabaijai.ProtoTest" time="0.004"/>
+  <testcase name="unfinished" classname="com.arak.sabaijai.ProtoTest" time="0.007"/>
+  <testcase name="appNames" classname="com.arak.sabaijai.ProtoTest" time="0.004"/>
+  <testcase name="rssHeadlines" classname="com.arak.sabaijai.ProtoTest" time="0.02"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
