@@ -990,6 +990,7 @@ class MainActivity : Activity() {
     @Volatile var tapToListenMs = -1L
     /** v2.58 เหตุที่คุยสดไม่ได้ → ใช้แบบสั่งสั้นๆ แทน (โชว์ค้างไว้จนได้คำตอบ) */
     private var fallbackWhy = ""
+    private fun stopHint() = if (VoiceService.safeMode && Voices.canClaim()) t("คุยแบบปลอดภัยอยู่ · ถ้าเป็นคุณ แตะตรงนี้", "Safe talk · tap here if it's you") else t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop")
     /** บริการผู้ช่วยเปลี่ยนสถานะ → โชว์บนการ์ดใหญ่ */
     private fun voiceChanged() {
         if (!::statusT.isInitialized) { paintNav(); return }
@@ -998,9 +999,9 @@ class MainActivity : Activity() {
         val fb = v !in listOf("connecting", "listening", "thinking", "speaking") && VoiceService.takeFallback()
         when (v) {
             "connecting" -> show(t("กำลังเรียกผู้ช่วย", "Calling the assistant"), t("แตะลูกไมค์เพื่อยกเลิก", "Tap the mic to cancel"))
-            "listening" -> { if (tapAt > 0) { tapToListenMs = System.currentTimeMillis() - tapAt; tapAt = 0; Diag.log(this, "tap→listening $tapToListenMs ms"); micBtn.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) }; show(t("กำลังฟังอยู่ พูดได้เลย", "Listening, go ahead"), (if (VoiceService.withName.isEmpty()) "" else t("คุยกับ ${VoiceService.withName}", "With ${VoiceService.withName}") + (if (VoiceService.safeMode) t(" แบบปลอดภัย · ถ้าเป็นคุณ แตะตรงนี้", ", safe talk · tap here if it's you") else "") + " · ") + t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop")) }
-            "thinking" -> show(t("กำลังคิดคำตอบ", "Thinking"), t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop"))
-            "speaking" -> show(t("กำลังพูดตอบ", "Speaking"), VoiceService.note.ifEmpty { t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop") }, VoiceService.note.isNotEmpty())
+            "listening" -> { if (tapAt > 0) { tapToListenMs = System.currentTimeMillis() - tapAt; tapAt = 0; Diag.log(this, "tap→listening $tapToListenMs ms"); micBtn.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) }; show(t("กำลังฟังอยู่ พูดได้เลย", "Listening, go ahead"), (if (VoiceService.withName.isEmpty()) "" else t("คุยกับ ${VoiceService.withName}", "With ${VoiceService.withName}") + (if (VoiceService.safeMode) (if (Voices.canClaim()) t(" แบบปลอดภัย · ถ้าเป็นคุณ แตะตรงนี้", ", safe talk · tap here if it's you") else t(" แบบปลอดภัย", ", safe talk")) else "") + " · ") + t("แตะลูกไมค์เพื่อหยุดคุย", "Tap the mic to stop")) }
+            "thinking" -> show(t("กำลังคิดคำตอบ", "Thinking"), stopHint())
+            "speaking" -> show(t("กำลังพูดตอบ", "Speaking"), VoiceService.note.ifEmpty { stopHint() }, VoiceService.note.isNotEmpty())
             else -> if (fb || liveTried || was in listOf("connecting", "listening", "thinking", "speaking")) {
                 liveTried = false
                 val e = VoiceService.lastEnd
