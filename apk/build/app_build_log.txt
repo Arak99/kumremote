@@ -11,28 +11,28 @@ Daemon will be stopped at the end of the build
 > Task :app:packageReleaseResources
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
-> Task :app:mergeReleaseResources
 > Task :app:parseReleaseLocalResources
+> Task :app:mergeReleaseResources
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
-> Task :app:processReleaseManifestForPackage
-> Task :app:javaPreCompileRelease
 > Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileRelease
 > Task :app:javaPreCompileReleaseUnitTest
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:mergeReleaseArtProfile
 > Task :app:checkReleaseDuplicateClasses
 > Task :app:mergeReleaseNativeLibs
-> Task :app:processReleaseResources
+> Task :app:processReleaseManifestForPackage
 > Task :app:expandReleaseL8ArtProfileWildcards
 
 > Task :app:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libonnxruntime.so, libsherpa-onnx-c-api.so, libsherpa-onnx-cxx-api.so, libsherpa-onnx-jni.so.
 
-> Task :app:mergeReleaseStartupProfile
 > Task :app:extractReleaseNativeSymbolTables
-> Task :app:mergeReleaseShaders
+> Task :app:processReleaseResources
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseAssets
@@ -81,16 +81,16 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/co
 Note: /home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/yt/YoutubeHttpDataSource.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-> Task :app:bundleReleaseClassesToCompileJar
 > Task :app:processReleaseJavaRes
 > Task :app:bundleReleaseClassesToRuntimeJar
-> Task :app:compileReleaseUnitTestKotlin
+> Task :app:bundleReleaseClassesToCompileJar
 > Task :app:dexBuilderRelease
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:mergeReleaseJavaResource
+> Task :app:compileReleaseUnitTestKotlin
 > Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processReleaseUnitTestJavaRes
 > Task :app:testReleaseUnitTest
-> Task :app:mergeReleaseGlobalSynthetics
-> Task :app:mergeReleaseJavaResource
 > Task :app:mergeDexRelease
 
 > Task :app:l8DexDesugarLibRelease
@@ -129,8 +129,8 @@ Info: Proguard configuration rule does not match anything: `-keepclassmembers cl
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798434422318.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798436811493.json
 
-BUILD SUCCESSFUL in 1m 19s
+BUILD SUCCESSFUL in 1m 1s
 53 actionable tasks: 53 executed
-relay: {"ok":true,"version":"1.0","ai":true,"live":true,"backup":true}
+relay: {"ok":true,"version":"1.3","ai":true,"live":true,"backup":true}

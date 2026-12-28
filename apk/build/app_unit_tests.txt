@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.arak.sabaijai.ProtoTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-28T05:08:03" hostname="ip-10-0-137-17" time="0.146">
+<testsuite name="com.arak.sabaijai.ProtoTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-28T05:47:40" hostname="runnervmee2he" time="0.105">
   <properties/>
-  <testcase name="whoDecides" classname="com.arak.sabaijai.ProtoTest" time="0.018"/>
-  <testcase name="gateChild" classname="com.arak.sabaijai.ProtoTest" time="0.02"/>
-  <testcase name="gateOwner" classname="com.arak.sabaijai.ProtoTest" time="0.001"/>
+  <testcase name="whoDecides" classname="com.arak.sabaijai.ProtoTest" time="0.015"/>
+  <testcase name="gateChild" classname="com.arak.sabaijai.ProtoTest" time="0.015"/>
+  <testcase name="gateOwner" classname="com.arak.sabaijai.ProtoTest" time="0.002"/>
   <testcase name="gateShortWord" classname="com.arak.sabaijai.ProtoTest" time="0.0"/>
-  <testcase name="pcAndVersion" classname="com.arak.sabaijai.ProtoTest" time="0.027"/>
-  <testcase name="leaveToAssistant" classname="com.arak.sabaijai.ProtoTest" time="0.009"/>
-  <testcase name="youtube" classname="com.arak.sabaijai.ProtoTest" time="0.001"/>
-  <testcase name="screen" classname="com.arak.sabaijai.ProtoTest" time="0.004"/>
-  <testcase name="controls" classname="com.arak.sabaijai.ProtoTest" time="0.006"/>
-  <testcase name="ai" classname="com.arak.sabaijai.ProtoTest" time="0.003"/>
+  <testcase name="pcAndVersion" classname="com.arak.sabaijai.ProtoTest" time="0.012"/>
+  <testcase name="leaveToAssistant" classname="com.arak.sabaijai.ProtoTest" time="0.008"/>
+  <testcase name="youtube" classname="com.arak.sabaijai.ProtoTest" time="0.0"/>
+  <testcase name="screen" classname="com.arak.sabaijai.ProtoTest" time="0.002"/>
+  <testcase name="controls" classname="com.arak.sabaijai.ProtoTest" time="0.004"/>
+  <testcase name="ai" classname="com.arak.sabaijai.ProtoTest" time="0.004"/>
   <testcase name="play" classname="com.arak.sabaijai.ProtoTest" time="0.002"/>
-  <testcase name="webParsing" classname="com.arak.sabaijai.ProtoTest" time="0.014"/>
-  <testcase name="where" classname="com.arak.sabaijai.ProtoTest" time="0.003"/>
-  <testcase name="unfinished" classname="com.arak.sabaijai.ProtoTest" time="0.008"/>
-  <testcase name="appNames" classname="com.arak.sabaijai.ProtoTest" time="0.001"/>
-  <testcase name="gateResetKeepsAudio" classname="com.arak.sabaijai.ProtoTest" time="0.003"/>
-  <testcase name="rssHeadlines" classname="com.arak.sabaijai.ProtoTest" time="0.012"/>
+  <testcase name="webParsing" classname="com.arak.sabaijai.ProtoTest" time="0.011"/>
+  <testcase name="where" classname="com.arak.sabaijai.ProtoTest" time="0.001"/>
+  <testcase name="unfinished" classname="com.arak.sabaijai.ProtoTest" time="0.007"/>
+  <testcase name="appNames" classname="com.arak.sabaijai.ProtoTest" time="0.002"/>
+  <testcase name="gateResetKeepsAudio" classname="com.arak.sabaijai.ProtoTest" time="0.004"/>
+  <testcase name="rssHeadlines" classname="com.arak.sabaijai.ProtoTest" time="0.009"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
