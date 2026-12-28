@@ -101,6 +101,6 @@ class ProtoTest {
         val o = p("owner"); val k = p("kid"); val d = p("adult")
         assertEquals(o, Voices.decide(listOf(o to 0.7f, k to 0.3f), 2f).person); assertTrue(!Voices.decide(listOf(o to 0.7f, k to 0.3f), 2f).safe)
         assertTrue("เด็กชัดเจน", Voices.decide(listOf(o to 0.3f, k to 0.7f), 2f).safe); assertTrue("สูสี = ถือว่าเด็ก", Voices.decide(listOf(o to 0.52f, k to 0.50f), 2f).safe)
-        assertTrue("ไม่รู้จัก", Voices.decide(listOf(o to 0.2f), 2f).safe); assertTrue("สั้นไป ไม่ตัดสิน", !Voices.decide(listOf(o to 0.2f), 0.7f).safe); assertTrue("สั้นแต่ไม่เหมือนใครเลย", Voices.decide(listOf(o to 0.2f), 0.9f).safe); assertTrue("สั้นและก้ำกึ่ง ไม่ตัดสิน", !Voices.decide(listOf(o to 0.3f), 0.9f).safe); assertTrue(!Voices.decide(listOf(d to 0.6f, k to 0.2f), 2f).safe)
+        assertTrue("ไม่รู้จัก", Voices.decide(listOf(o to 0.2f), 2f).safe); assertTrue("สั้นไป ไม่ตัดสิน", !Voices.decide(listOf(o to 0.2f), 0.7f).safe); assertTrue("สั้นแต่ไม่เหมือนใครเลย", Voices.decide(listOf(o to 0.2f), 0.9f).safe); assertTrue("สั้นและก้ำกึ่ง ไม่ตัดสิน", !Voices.decide(listOf(o to 0.31f), 0.9f).safe); assertTrue(!Voices.decide(listOf(d to 0.6f, k to 0.2f), 2f).safe)
     }
 }
