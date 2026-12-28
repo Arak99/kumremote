@@ -73,7 +73,8 @@ class VoicesUi(private val a: MainActivity) {
         fun begin() { ui(t("กำลังเตรียม", "Getting ready")); bar.v = 0
             Thread { val e = Voices.download(a) { p -> ui(t("กำลังโหลดตัวแยกเสียง (ครั้งเดียว) $p%", "Downloading the voice tool (one time) $p%")); a.runOnUiThread { bar.v = p } }
                 if (rec !== this) return@Thread; if (e != null) { ui(e, true); return@Thread }; a.runOnUiThread { listen() } }.start() }
-        fun listen() { if (Quiet.musicOn(a)) { ui(t("มีเพลงเล่นอยู่ หยุดเพลงก่อน แล้วกดลองใหม่", "Music is playing. Stop it first, then try again"), true); return }
+        fun listen(again: Int = 0) { if (rec !== this) return; Quiet.hold(a, "learn")   // หยุดเพลงให้เอง จบแล้วเล่นต่อ (เสียงนักร้องปนในลายเสียงไม่ได้)
+            if (Quiet.musicOn(a)) { if (again < 6) { a.window.decorView.postDelayed({ listen(again + 1) }, 500); return }; ui(t("มีเพลงเล่นอยู่ หยุดเพลงก่อน แล้วกดลองใหม่", "Music is playing. Stop it first, then try again"), true); return }
             synchronized(buf) { buf.clear(); voice = 0; floor = 150.0 }; stage = 1; main = null; bar.v = 0; t0 = System.currentTimeMillis(); on = true
             if (!Mic.start(a, talk = true, who = "listen")) { on = false; ui(t("เปิดไมค์ไม่ได้ ปิดแอปที่ใช้ไมค์อยู่ก่อน แล้วกดลองใหม่", "Couldn't open the mic. Close the app that is using it and try again"), true); return }
             ui(t("พูดได้เลย พูดไปเรื่อยๆ จนแถบเต็ม", "Go ahead, keep talking until the bar is full"))
@@ -84,7 +85,7 @@ class VoicesUi(private val a: MainActivity) {
             if (stage == 2 && (full >= MORE || System.currentTimeMillis() - t0 > 25_000)) { on = false; a.runOnUiThread { finish2(full >= 1.2f) } }
             else if (stage == 1 && full >= NEED) { on = false; a.runOnUiThread { finish() } } else if (stage == 1 && System.currentTimeMillis() - t0 > 75_000) { on = false; a.runOnUiThread { stopMic(); ui(t("ได้ยินเสียงน้อยไป พูดใกล้มือถืออีกนิด แล้วกดลองใหม่", "Not enough speech. Hold the phone closer and try again"), true) } } }
         private fun stopMic() { Mic.stopIf("listen"); VoiceService.me?.micFree() }
-        fun stop() { if (on) { on = false }; stopMic() }
+        fun stop() { if (on) { on = false }; stopMic(); Quiet.release(a) }
         private fun take(): ShortArray = synchronized(buf) { val o = ShortArray(buf.sumOf { it.size }); var p = 0; for (x in buf) { x.copyInto(o, p); p += x.size }; o }
         private fun finish() { Mic.stopIf("listen")
             val pcm = take()

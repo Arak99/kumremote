@@ -425,7 +425,7 @@ class MainActivity : Activity() {
         // v3.5 เวลาข้างข้อความ + วันคั่น (เหมือนแอปแชททั่วไป) · ข้อความที่กำลังพูดยังไม่มีเวลา
         var day = ""
         fun at(m: Chat.Msg) = tv(ChatTime.clock(m.at), 11.5f, Ui.faint).apply { setSingleLine(); setPadding(dp(6), 0, dp(6), dp(3)) }
-        fun line(m: Chat.Msg) = row().apply { gravity = (if (m.me) Gravity.END else Gravity.START) or Gravity.BOTTOM
+        fun line(m: Chat.Msg) = row().apply { isBaselineAligned = false; gravity = (if (m.me) Gravity.END else Gravity.START) or Gravity.BOTTOM
             val b = bub(m.me, m.text, false).apply { layoutParams = LinearLayout.LayoutParams(-2, -2) }; if (m.me) { addView(at(m)); addView(b) } else { addView(b); addView(at(m)) }
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) } }
         for (m in msgs) { val dy = ChatTime.day(m.at, System.currentTimeMillis(), en()); if (dy != day) { day = dy; lastW = ""; box.addView(tv(dy, 12f, Ui.faint, 500).apply { gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12); bottomMargin = dp(2) } }) }
@@ -755,6 +755,9 @@ class MainActivity : Activity() {
     /** ชุดทดสอบ: หาข้อความที่ตกขอบ/โดนตัด/ทับกัน ในหน้าที่เปิดอยู่ */
     internal fun overflowForTest(): List<String> {
         val out = ArrayList<String>(); val root = frame ?: return out; val W = root.rootView.width; val rects = ArrayList<Pair<android.graphics.Rect, String>>()
+        // บทสนทนาที่เลื่อนพ้นกรอบไปแล้ว ไม่นับ (กล่องเราตั้งไม่ให้ตัดขอบ ระบบเลยบอกว่ายังเห็นอยู่)
+        fun inChat(v: View, r: android.graphics.Rect): Boolean { var p: android.view.ViewParent? = v.parent; while (p != null && p !== chatSv) p = p.parent; if (p == null) return true
+            val c = android.graphics.Rect(); return chatSv?.getGlobalVisibleRect(c) == true && r.intersect(c) }
         fun walk(v: View, inPage: Boolean) {
             if (v.visibility != View.VISIBLE || v.width == 0) return
             if (v is TextView && v.text.isNotEmpty() || v is EditText) { v as TextView
@@ -767,7 +770,7 @@ class MainActivity : Activity() {
                     if (l.height > v.height - v.compoundPaddingTop - v.compoundPaddingBottom + dp(3)) out += "สูงเกินช่อง [$s] ${l.height}>${v.height}"
                     if (v.maxLines in 1 until l.lineCount) out += "บรรทัดหาย [$s]"
                 }
-                val seen = android.graphics.Rect(); if (inPage && v.getGlobalVisibleRect(seen)) rects += seen to s
+                val seen = android.graphics.Rect(); if (inPage && v.getGlobalVisibleRect(seen) && inChat(v, seen)) rects += seen to s
             }
             if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i), inPage)
         }
