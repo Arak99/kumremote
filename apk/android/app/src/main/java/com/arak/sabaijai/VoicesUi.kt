@@ -21,7 +21,7 @@ class VoicesUi(private val a: MainActivity) {
     private fun people() {
         val b = box(); var d: AlertDialog? = null
         fun fill() { b.removeAllViews()
-            b.addView(a.tv(t("เรียก “สบายใจ” แล้วพูดได้เลย ไม่ต้องอัดเสียงไว้ก่อน\n\n• เสียงทุ้มแบบผู้ชายผู้ใหญ่ = ผู้ช่วยตัวเต็ม\n• เสียงเด็ก หรือเสียงแหลมที่ยังไม่รู้จัก = คุยแบบปลอดภัย ไม่ส่งเสียงไป Google\n\nเพิ่มชื่อไว้เฉพาะคนที่อยากให้เรียกชื่อถูก หรือผู้หญิงในบ้านที่อยากใช้ตัวเต็ม", "Just say “Sabaijai” and talk. No recording needed.\n\n• A low adult male voice = the full assistant\n• A child, or a high voice it doesn't know = safe talk, nothing goes to Google\n\nOnly add people you want called by name, or women at home who want the full assistant"), 15f, Ui.ink).apply { setPadding(0, 0, 0, a.dp(8)) })
+            b.addView(a.tv(t("พูดได้เลย ไม่ต้องตั้งอะไร\n\nเสียงเด็กจะคุยแบบปลอดภัยเอง ไม่ส่งไป Google\n\nผู้หญิงในบ้านที่อยากใช้ตัวเต็ม หรืออยากให้เรียกชื่อใคร กด “เพิ่มคน”", "Just talk, nothing to set up.\n\nChildren get the safe talk by themselves, nothing goes to Google.\n\nFor a woman at home who wants the full assistant, or to be called by name, tap “Add a person”"), 15f, Ui.ink).apply { setPadding(0, 0, 0, a.dp(8)) })
             for (p in Voices.all(a)) b.addView(a.row().apply { minimumHeight = a.dp(56)
                 addView(a.col().apply { addView(a.tv(p.name, 16f, Ui.ink, 500)); addView(a.tv(kindName(p.kind), 13f, Ui.sub)) }, a.flex())
                 addView(act(t("จำใหม่", "Redo"), Ui.accent) { d?.dismiss(); add(p, p.kind) })
