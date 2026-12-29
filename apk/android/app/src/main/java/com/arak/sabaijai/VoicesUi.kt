@@ -21,7 +21,7 @@ class VoicesUi(private val a: MainActivity) {
     private fun people() {
         val b = box(); var d: AlertDialog? = null
         fun fill() { b.removeAllViews()
-            b.addView(a.tv(t("พูดได้เลย ไม่ต้องตั้งอะไร\n\nเสียงเด็กจะคุยแบบปลอดภัยเอง ไม่ส่งไป Google\n\nผู้หญิงในบ้านที่อยากใช้ตัวเต็ม หรืออยากให้เรียกชื่อใคร กด “เพิ่มคน”", "Just talk, nothing to set up.\n\nChildren get the safe talk by themselves, nothing goes to Google.\n\nFor a woman at home who wants the full assistant, or to be called by name, tap “Add a person”"), 15f, Ui.ink).apply { setPadding(0, 0, 0, a.dp(8)) })
+            b.addView(a.tv(t("แนะนำตัวได้เลย เช่น “สบายใจ หนูชื่อมะลิ” แล้วมันจะจำชื่อกับเสียงให้\n\nเสียงเด็กคุยแบบปลอดภัยเอง ไม่ส่งไป Google\n\nให้ผู้ใหญ่คนอื่นใช้ตัวเต็ม: คุณพูดว่า “นกเป็นผู้ใหญ่ ให้ใช้ตัวเต็มได้”", "Just introduce yourself: “Sabaijai, my name is Lily”. It remembers the name and voice.\n\nChildren get the safe talk by themselves, nothing goes to Google.\n\nTo give another adult the full assistant, say: “Nok is an adult, let her use everything”"), 15f, Ui.ink).apply { setPadding(0, 0, 0, a.dp(8)) })
             for (p in Voices.all(a)) b.addView(a.row().apply { minimumHeight = a.dp(56)
                 addView(a.col().apply { addView(a.tv(p.name, 16f, Ui.ink, 500)); addView(a.tv(kindName(p.kind), 13f, Ui.sub)) }, a.flex())
                 addView(act(t("จำใหม่", "Redo"), Ui.accent) { d?.dismiss(); add(p, p.kind) })

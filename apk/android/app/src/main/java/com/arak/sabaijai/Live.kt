@@ -31,6 +31,8 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
         fun onNote(text: String) {}
         /** v3.0 จบหนึ่งรอบพูดคุย: ที่ผู้ใช้พูด + ที่ผู้ช่วยตอบ (เก็บลงบทสนทนา) */
         fun onTurn(heard: String, said: String) {}
+        /** v3.7 รู้ชื่อคนที่กำลังคุยแล้ว */
+        fun onMet(p: Voices.Person) {}
         /** v3.4 คนที่พูดเปลี่ยนไปต้องใช้สายอีกแบบ (เด็ก/คนไม่รู้จัก ↔ เจ้าของ) → true = รับช่วงไปแล้ว สายนี้เลิกได้ · frames = เสียงที่ยังไม่ได้ส่งให้ใคร */
         fun onOther(w: Voices.Who, frames: List<ShortArray>): Boolean = false
     }
@@ -113,7 +115,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             Diag.log(ctx, "voice: $w"); lastWho = w.toString()
             if (ended) true
             else if (w.safe) { if (cb.onOther(w, fr)) quit(); true }   // เสียงเด็ก/คนไม่รู้จัก ไม่ส่งไป Google ไม่ว่ากรณีไหน
-            else { val np = w.person?.takeIf { it.kind != "owner" }; if (w.full && np?.id != person?.id) { person = np; log("now talking with ${np?.name ?: "owner"}"); opening = null; reconnect("who") }; false }
+            else { val p0 = person; val np = if (w.person == null && p0 != null && p0.hz > 0f && p0.hz < Pitch.LOW_SOFT) p0 else w.person?.takeIf { it.kind != "owner" }; if (w.full && np?.id != person?.id) { person = np; log("now talking with ${np?.name ?: "owner"}"); opening = null; reconnect("who") }; false }
         }) }
     private fun micIn(f: ShortArray) { val g = gate; if (g == null) take(f) else if (speaking() && !bargeIn) g.reset() else g.feed(f) }
     private fun take(f: ShortArray) { synchronized(early) { if (ended) return; if (!ready) { if (early.size >= EARLY_MAX) early.removeFirst(); early.addLast(f) } else onMic(f) } }

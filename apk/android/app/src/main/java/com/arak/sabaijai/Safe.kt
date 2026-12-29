@@ -15,7 +15,9 @@ import org.json.JSONObject
 /** สายคุยหนึ่งสาย (ตัวเต็ม = Live · ปลอดภัย = Safe) */
 interface Talker { val ended: Boolean; val utterances: Int; val everReady: Boolean; fun stop(); fun typed(s: String); fun unsent(): ShortArray? }
 
-class Safe(private val ctx: Context, private val topic: String, private val cb: Live.Cb, private val greet: Boolean) : Talker {
+class Safe(private val ctx: Context, private val topic: String, private val cb: Live.Cb, private val greet: Boolean, person: Voices.Person? = null) : Talker {
+    /** v3.7 คนที่กำลังคุย (null = ยังไม่รู้ชื่อ) */
+    @Volatile var person: Voices.Person? = person; private set
     companion object {
         const val END_MS = 1200; const val IDLE_MS = 25_000L; const val MAX_FRAMES = 470   // พูดยาวสุด ~15 วิ
         /** ชุดทดสอบอ่าน */
@@ -59,24 +61,37 @@ class Safe(private val ctx: Context, private val topic: String, private val cb: 
         if (Voices.voiced(pcm) < 0.25f) return
         val w = Voices.who(ctx, pcm); Diag.log(ctx, "voice (safe): $w")
         if (w.full) { val l = ArrayList<ShortArray>(); var i = 0; while (i + Mic.FRAME <= pcm.size) { l.add(pcm.copyOfRange(i, i + Mic.FRAME)); i += Mic.FRAME }; ended = true; if (cb.onOther(w, l)) { close(); return } else ended = false }
+        val p0 = person; val wp = w.person
+        if (wp != null && wp.safe && wp.id != p0?.id) { person = wp; cb.onMet(wp) } else if (p0 != null) Voices.grow(ctx, p0, w)
         val b = ByteArray(pcm.size * 2); for (i in pcm.indices) { b[i * 2] = (pcm[i].toInt() and 0xff).toByte(); b[i * 2 + 1] = (pcm[i].toInt() shr 8).toByte() }
-        ask(JSONObject().put("audio", android.util.Base64.encodeToString(Listen.wav(b), android.util.Base64.NO_WRAP)))
+        ask(JSONObject().put("audio", android.util.Base64.encodeToString(Listen.wav(b), android.util.Base64.NO_WRAP)), true)
     }
     override fun typed(s: String) { if (ended) return; busy = true; cb.onState("thinking"); work.execute { ask(JSONObject().put("text", s)); relisten() } }
     private fun post(o: JSONObject): JSONObject? {
-        o.put("lang", if (en) "en" else "th").put("history", JSONArray().also { a -> hist.takeLast(10).forEach { a.put(JSONObject().put("me", it.first).put("t", it.second)) } }); calls++
+        person?.let { o.put("known", it.name) }; o.put("lang", if (en) "en" else "th").put("history", JSONArray().also { a -> hist.takeLast(10).forEach { a.put(JSONObject().put("me", it.first).put("t", it.second)) } }); calls++
         val (code, txt) = try { Net.post("${Proto.RELAY}/t/$topic/safe", o.toString(), 30000) } catch (e: Exception) { 0 to "" }
         if (code in 200..299) return try { JSONObject(txt) } catch (_: Exception) { null }
         Diag.log(ctx, "safe failed: $code ${txt.take(120)}")
         say(when { code == 0 -> if (en) "I can't reach the internet." else "ตอนนี้ต่อเน็ตไม่ได้ครับ"; code == 429 || txt.contains("quota") -> if (en) "I'm out of energy for today. Let's talk tomorrow." else "วันนี้คุยเต็มโควตาแล้วครับ พรุ่งนี้มาคุยกันใหม่นะ"; else -> if (en) "I can't answer right now." else "ตอนนี้ตอบไม่ได้ครับ ลองใหม่อีกทีนะ" })
         return null
     }
-    private fun ask(body: JSONObject) {
+    /** ถามชื่อได้ไม่เกินวันละ 3 ครั้ง และครั้งเดียวต่อการคุย */
+    private var asked = false; private val pf = ctx.getSharedPreferences("voices", 0); private val today get() = System.currentTimeMillis() / 86_400_000
+    private fun mayAsk() = !asked && person == null && Voices.ready(ctx) && (pf.getLong("askDay", 0) != today || pf.getInt("askN", 0) < 3)
+    internal fun askForTest(s: String) { work.execute { ask(JSONObject().put("text", s), true) } }
+    private fun ask(body: JSONObject, voice: Boolean = false) {
+        if (voice && mayAsk()) body.put("ask_name", true)
         var r = post(body) ?: return; val heard = r.optString("heard").trim(); if (heard.isEmpty()) return
         utterances++; Brain.userTurns++; cb.onHeard(heard); if (ended) return
         var done = false   // ทำแล้วจบการคุย (เพลงเริ่ม/เปิดแอปอื่น)
         var act = r.optString("do"); var q = r.optString("q").trim(); val where = r.optString("where"); var line = r.optString("say").trim()
         // ปิด/รีสตาร์ทคอมร้าน: ไม่ให้ AI เดาเอง — จับจากคำพูดตรงๆ และต้องตอบ "ใช่" ต่อจากที่เราถามเท่านั้น
+        if (r.optBoolean("asked")) { asked = true; pf.edit().putInt("askN", if (pf.getLong("askDay", 0) == today) pf.getInt("askN", 0) + 1 else 1).putLong("askDay", today).apply() }
+        // บอกชื่อเอง → จำเสียงไว้ (เป็นแบบปลอดภัยเสมอ จะใช้ตัวเต็มได้ต้องให้เจ้าของพูดอนุญาต)
+        val nm = r.optString("name").trim(); var hello = ""
+        if (voice && nm.isNotEmpty() && !nm.equals(person?.name, true) && !Voices.ownerNamed(ctx, nm)) { val p = Voices.meet(ctx, nm, "kid")
+            if (p != null) { person = p; cb.onMet(p); hello = if (en) "Nice to meet you, ${p.name}. I'll remember your voice." else "ยินดีที่รู้จักครับ ${p.name} จำเสียงไว้แล้วนะ" }
+            else if (Voices.nameTaken) hello = if (en) "I already know a $nm, but the voice is different." else "มี$nm อยู่แล้วครับ แต่เสียงไม่เหมือนที่จำไว้" }
         val ask0 = pending; pending = ""; val no = Regex("ไม่|อย่า|ยกเลิก|\\bno\\b", RegexOption.IGNORE_CASE).containsMatchIn(heard)
         if (ask0.isNotEmpty() && !no && Regex("^(ใช่|ใช้|เอา|ปิด|โอเค|ได้|ตกลง|ครับ|ค่ะ|จ้ะ|yes|ok|sure)", RegexOption.IGNORE_CASE).containsMatchIn(heard)) { act = "pc"; q = ask0 }
         else if (!no && Regex("(ปิด|ชัตดาวน์).{0,6}คอม").containsMatchIn(heard) && !heard.contains("จอ") && !heard.contains("เพลง")) { act = "pc"; q = "shutdown" }
@@ -98,6 +113,7 @@ class Safe(private val ctx: Context, private val topic: String, private val cb: 
             "open" -> { val x = tool("open_app", obj("name" to q, "said" to q), 10); if (x.optBoolean("ok")) done = true else line = if (x.optBoolean("needs_tap")) (if (en) "Tap the notification to open it." else "แตะที่แจ้งเตือนเพื่อเปิดนะครับ") else if (en) "I can't find that app." else "ไม่เจอแอปนี้ในมือถือครับ" }
         }
         if (line.isEmpty() && act !in listOf("answer", "none")) line = if (en) "Okay." else "ได้เลยครับ"
+        if (hello.isNotEmpty()) line = if (act in listOf("answer", "none") && heard.length <= nm.length + 16) hello else "$hello $line".trim()
         hist.add(true to heard); if (line.isNotEmpty()) hist.add(false to line); while (hist.size > 20) hist.removeAt(0)
         lastReply = line; if (line.isNotEmpty()) say(line); cb.onTurn(heard, line)
         if (done) end("bye")

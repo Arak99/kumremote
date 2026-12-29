@@ -308,6 +308,7 @@ class VoiceService : Service() {
         override fun onHeard(text: String) { h.post { if (!mine()) return@post; heard = text; if (turnDone) { turnDone = false; said = "" }; heardSomething = true; ui?.invoke(); refreshNotif() } }
         override fun onSaid(text: String) { h.post { if (!mine()) return@post; said = text; if (turnDone) { turnDone = false; heard = "" }; ui?.invoke() } }
         override fun onTool(name: String, args: JSONObject, reply: (JSONObject) -> Unit) { Brain.run(this@VoiceService, name, args, who(), reply) }
+        override fun onMet(p: Voices.Person) { h.post { if (!mine()) return@post; withName = p.name; ui?.invoke() } }
         override fun onNote(text: String) { note = text; h.post { ui?.invoke() } }
         override fun onTurn(heard: String, said: String) { val w = who(); Chat.add(this@VoiceService, true, heard, w); Chat.add(this@VoiceService, false, said, w); turnDone = true; h.post { ui?.invoke() } }
         override fun onOther(w: Voices.Who, frames: List<ShortArray>): Boolean {
@@ -326,8 +327,8 @@ class VoiceService : Service() {
     }
     /** v3.4 เด็ก หรือคนที่ไม่รู้จักเสียง → คุยแบบปลอดภัย ไม่ส่งเสียงไป Google */
     private fun startSafe(topic: String, w: Voices.Who, frames: List<ShortArray>, greet: Boolean) {
-        val id = w.person?.id ?: "guest"; var l: Safe? = null
-        l = Safe(this, topic, callbacks(topic, { l }, { id }), greet)
+        var l: Safe? = null
+        l = Safe(this, topic, callbacks(topic, { l }, { l?.person?.id ?: "guest" }), greet, w.person)
         withName = nameOf(w.person); safeMode = true; Diag.log(this, "safe talk: $w"); live = l; l.start(frames); ui?.invoke(); refreshNotif()
     }
     private var endMsg: String? = null

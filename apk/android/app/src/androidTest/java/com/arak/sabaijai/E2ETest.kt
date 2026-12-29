@@ -794,6 +794,32 @@ class E2ETest {
         assertTrue(Voices.canClaim()); main { MainActivity.current!!.claimAsk() }; Thread.sleep(900); shot("v35_claim"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(400); assertTrue(Voices.claim(ctx)); val w4 = Voices.who(ctx, shorts(b2)); log("WHO after claim→$w4"); assertEquals("บอกแล้วต้องจำได้", "owner", w4.person?.kind)
         val vf = Voices.owner(ctx)!!; Voices.put(ctx, vf.id, vf.name, "owner", vf.anchor)
     }
+    /** v3.7 แนะนำตัวด้วยคำพูด: เด็กบอกชื่อ → จำได้ครั้งหน้า · ชื่อผู้ใหญ่ใช้แทนไม่ได้ · เจ้าของอนุญาตด้วยคำพูด (ตัวกลางจริง /safe v1.5) */
+    @Test fun x4_introduceByVoice() {
+        val kid = f16("wake_not_16k.pcm")?.let { up(it) + up(it) }; val man = f16("wake_cmd_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ/ตัวจำเสียง", kid != null && man != null && Voices.ready(ctx))
+        val a = front(); sh("am force-stop com.arak.fakemusic"); Voices.all(ctx).forEach { Voices.remove(ctx, it.id) }; Voices.forgetRecent(); Voices.forgetHeard(); ctx.getSharedPreferences("voices", 0).edit().clear().commit()
+        fun tool(n: String, j: org.json.JSONObject, who: String?): org.json.JSONObject { var r: org.json.JSONObject? = null; main { Brain.run(ctx, n, j, who) { r = it } }; waitFor(10, "tool") { r != null }; log("X4 $n $j who=$who → $r"); return r ?: org.json.JSONObject() }
+        fun j(vararg p: Pair<String, Any>) = org.json.JSONObject().also { o -> p.forEach { (k, v) -> o.put(k, v) } }
+        assertFalse("ยังไม่ได้ยินเสียง ต้องไม่จำมั่ว", tool("meet_person", j("name" to "ทดสอบ"), "").optBoolean("ok"))
+        // เด็กคุยแบบปลอดภัย แล้วบอกชื่อ
+        val bridge = Voices.who(ctx, shorts(kid!!)); assertTrue("ต้องเป็นแขก: $bridge", bridge.safe && bridge.person == null)
+        val said = ArrayList<String>(); var met: Voices.Person? = null; val names = ArrayList<String>()
+        val cb = object : Live.Cb { override fun onState(s: String) {}; override fun onHeard(text: String) {}; override fun onSaid(text: String) { synchronized(said) { said.add(text) } }; override fun onTool(name: String, args: org.json.JSONObject, reply: (org.json.JSONObject) -> Unit) {}; override fun onEnd(why: String) {}; override fun onMet(p: Voices.Person) { met = p; names.add(p.name) } }
+        val s1 = Safe(ctx, topic, cb, false); fun last() = synchronized(said) { said.lastOrNull() ?: "" }; fun n() = synchronized(said) { said.size }
+        s1.askForTest("ช้างกินอะไร"); waitFor(40, "answer") { n() >= 1 }; log("X4 first: ${last()}"); assertTrue("เสียงใหม่ต้องถามชื่อ: ${last()}", last().contains("ชื่อเล่นอะไร"))
+        s1.askForTest("หนูชื่อมะลิค่ะ"); waitFor(40, "met") { met != null && n() >= 2 }; log("X4 met: ${met?.name} ${last()}"); assertEquals("มะลิ", met?.name); assertEquals("kid", met?.kind); assertTrue(last(), last().contains("มะลิ"))
+        val w = Voices.who(ctx, shorts(kid)); log("X4 next time → $w ${w.person?.name}"); assertEquals("ครั้งหน้าต้องจำได้", "มะลิ", w.person?.name); assertTrue(w.safe)
+        // ผู้ชายแนะนำตัว + เจ้าของ
+        Voices.who(ctx, shorts(man!!)); assertTrue(tool("meet_person", j("name" to "ต้น"), "").optBoolean("ok")); val t1 = Voices.who(ctx, shorts(man)); assertEquals("ต้น", t1.person?.name); assertEquals("adult", t1.person?.kind)
+        // เด็กอ้างชื่อผู้ใหญ่ → ไม่ได้สิทธิ์
+        Voices.who(ctx, shorts(kid)); assertTrue("ห้ามรวมเสียงเด็กเข้าผู้ใหญ่", Voices.meet(ctx, "ต้น", "kid") == null && Voices.nameTaken); assertTrue(Voices.who(ctx, shorts(kid)).safe)
+        assertFalse("เสียงแหลมเป็นเจ้าของไม่ได้", tool("meet_person", j("name" to "Arak", "is_arak" to true), "").optBoolean("ok"))
+        assertFalse("คนอื่นอนุญาตแทนเจ้าของไม่ได้", tool("trust_person", j("name" to "มะลิ", "is_adult" to true), t1.person!!.id).optBoolean("ok")); assertTrue(Voices.who(ctx, shorts(kid)).safe)
+        assertTrue(tool("trust_person", j("name" to "มะลิ", "is_adult" to true), "").optBoolean("ok")); assertTrue("เจ้าของอนุญาตแล้ว", Voices.who(ctx, shorts(kid)).full); assertTrue(tool("trust_person", j("name" to "มะลิ", "is_adult" to false), "").optBoolean("ok")); assertTrue(Voices.who(ctx, shorts(kid)).safe)
+        s1.stop(); main { a.setTabForTest("set") }; Thread.sleep(700); main { MainActivity.current!!.voices.open() }; Thread.sleep(1000); shot("v37_people"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(400)
+        front(); main { MainActivity.current!!.setTabForTest("mus") }; Thread.sleep(1500); shot("v37_music"); main { MainActivity.current!!.setTabForTest("home") }
+        Voices.all(ctx).forEach { Voices.remove(ctx, it.id) }; Voices.forgetRecent(); Voices.forgetHeard()
+    }
     /** เสียงแหลมขึ้นเท่าตัวแบบเด็ก */
     private fun up(b: ByteArray, k: Double = 2.1): ByteArray { val s = shorts(b); val n = (s.size / k).toInt() - 1; val o = ByteArray(n * 2); for (i in 0 until n) { val q = i * k; val j = q.toInt(); val v = (s[j] + (s[j + 1] - s[j]) * (q - j)).toInt(); o[i * 2] = v.toByte(); o[i * 2 + 1] = (v shr 8).toByte() }; return o }
     /** v3.4 คุยจริง: คนไม่รู้จักพูด → สลับไปแบบปลอดภัย ไม่ส่งเสียงไป Google · เจ้าของพูดต่อ → ผู้ช่วยตัวเต็มกลับมา */
