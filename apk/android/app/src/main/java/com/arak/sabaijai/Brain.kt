@@ -36,6 +36,7 @@ $style
 - Have a real opinion when asked. If he is wrong or a plan has a problem, say so kindly. If you don't know, say so.
 - Do NOT say goodbye and do NOT call end_conversation unless he clearly says he is finished (พอแล้ว, แค่นี้แหละ, บาย, วางสาย). "ขอบคุณ" alone is not finished.
 - When he tells you something lasting about himself or how he wants things (likes, names, routines) or says "จำไว้ว่า…", call remember. "ลืมเรื่อง…" → forget. Never store passwords, card or ID numbers.
+- If the person talking tells you their own name (ผมชื่อ…, เรียกผมว่า…) or says to remember their voice → meet_person. If Arak says someone who introduced themselves is an adult and may use everything ("นกเป็นผู้ใหญ่ ให้ใช้ตัวเต็มได้") → trust_person. Google allows only people 18 or over to use the full assistant: if he wants it for a child, say so kindly and that the child can still talk in safe mode.
 - You can find out ANYTHING by yourself. Never tell him to check a website, an app or Google himself, and never say you have no access to current information. Pick the tool and answer with the real number or fact, in one or two sentences, naming the source and time briefly:
   · gold, fuel/petrol, currency, crypto, shares → get_price (real numbers from the source).
   · news and what is happening → get_news. Weather → get_weather.
@@ -100,6 +101,10 @@ $style
             obj(JSONObject().put("fact", str("One short sentence in the user's language")), listOf("fact"))))
         .put(fn("forget", "Forget remembered facts containing these words.",
             obj(JSONObject().put("words", str("Words in the fact to forget")), listOf("words"))))
+        .put(fn("meet_person", "The person TALKING RIGHT NOW introduces themselves by name (ผมชื่อ…, ฉันชื่อ…, เรียกผมว่า…) or asks you to remember their voice: save their voice with that name. Never for someone they only talk about.",
+            obj(JSONObject().put("name", str("First name or nickname exactly as they said it")).put("is_arak", JSONObject().put("type", "BOOLEAN").put("description", "true only if they say they are Arak himself, the owner")), listOf("name"))))
+        .put(fn("trust_person", "Arak says out loud whether someone who has already introduced themselves by voice may use the full assistant. Allowed only for adults.",
+            obj(JSONObject().put("name", str("Their name. Empty = the person who introduced themselves last (คนนี้, คนเมื่อกี้)")).put("is_adult", JSONObject().put("type", "BOOLEAN").put("description", "true only if Arak clearly said this person is an adult / 18 or over (ผู้ใหญ่, เมีย, แม่, เพื่อน…). false = back to safe talk")), listOf("is_adult"))))
         .put(fn("end_conversation", "Close the microphone. Only when he clearly says he is finished talking.", obj(JSONObject())))
 
     /** ทำตามที่ผู้ช่วยสั่ง → reply(ผล) */
@@ -192,6 +197,16 @@ $style
             "open_maps" -> h.post { reply(Apps.maps(ctx, a.optString("destination"), a.optString("how"), a.optString("by"))) }
             "open_app" -> h.post { reply(Apps.open(ctx, listOf(a.optString("name"), a.optString("said")))) }
             "remember" -> reply(if (who == null) JSONObject().put("ok", false).put("error", "not remembered: unknown person") else JSONObject().put("ok", Mem.add(ctx, a.optString("fact"), who)))
+            "meet_person" -> { val n = a.optString("name").trim(); val own = a.optBoolean("is_arak") || Voices.ownerNamed(ctx, n)
+                if (who == null) return err("unknown person")
+                val p = if (own && who.isNotEmpty()) null else Voices.meet(ctx, n, if (own) "owner" else "adult", needLow = who.isEmpty())
+                reply(if (p != null) JSONObject().put("ok", true).put("name", p.name).put("note", "Voice and name saved on this phone. Greet them by name in one short sentence.")
+                    else JSONObject().put("ok", false).put("error", if (!Voices.ready(ctx)) "The voice files are not on this phone yet. Tell them: open Settings › ใครพูดอยู่ › เพิ่มคน once to download them." else "Didn't hear the voice clearly (too short or music playing). Ask them to say the full sentence again.")) }
+            "trust_person" -> { val adult = a.optBoolean("is_adult")
+                if (who != "") return err("Only Arak can allow this. Ask him to say it himself.")
+                val p = Voices.trust(ctx, a.optString("name"), adult); val names = Voices.all(ctx).filter { it.kind != "owner" }.joinToString(", ") { it.name }
+                reply(if (p != null) JSONObject().put("ok", true).put("name", p.name).put("now", if (adult) "full assistant" else "safe talk").put("note", "Confirm in one short sentence, with the name.")
+                    else JSONObject().put("ok", false).put("error", if (names.isEmpty()) "Nobody has introduced themselves yet. That person should first say สบายใจ and their name, e.g. ฉันชื่อนก." else "No such name. Saved people: $names")) }
             "forget" -> reply(JSONObject().put("ok", true).put("removed", if (who == null) 0 else Mem.forget(ctx, a.optString("words"), who)))
             else -> err("unknown tool")
         }

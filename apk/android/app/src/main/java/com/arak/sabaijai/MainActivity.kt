@@ -453,7 +453,7 @@ class MainActivity : Activity() {
                     override fun onState(s: String) {}
                     override fun onHeard(text: String) {}
                     override fun onSaid(text: String) { h.post { typedSaid = text; fillChat() } }
-                    override fun onTool(name: String, args: org.json.JSONObject, reply: (org.json.JSONObject) -> Unit) { Brain.run(this@MainActivity, name, args, "", reply) }
+                    override fun onTool(name: String, args: org.json.JSONObject, reply: (org.json.JSONObject) -> Unit) { if (name == "meet_person") reply(org.json.JSONObject().put("ok", false).put("error", "This was typed, not spoken. Ask them to say it out loud.")) else Brain.run(this@MainActivity, name, args, "", reply) }
                     override fun onTurn(heard: String, said: String) { h.post { typedSaid = ""; if (said.isNotEmpty()) { got = true; backupWhy = ""; Chat.add(this@MainActivity, false, said); setBusy(false); show(t("สบายใจตอบแล้ว", "Sabaijai answered"), t("พิมพ์หรือแตะลูกไมค์คุยต่อได้เลย", "Type or tap the mic to go on")); refreshNow() } } }
                     override fun onEnd(why: String) { h.post {
                         if (typedLive === l) typedLive = null
@@ -473,7 +473,9 @@ class MainActivity : Activity() {
     private fun pcAsleep() = !PcHub.stale() && PcHub.state in listOf("off", "sleeping", "shuttingdown")
     private fun musicInto(root: LinearLayout) {
         val linked = store.topic.isNotEmpty(); val asleep = pcAsleep()
-        val sg = seg(listOf("phone" to t("มือถือ", "Phone"), "pc" to t("คอมร้าน", "Shop PC")), where(), busy = moving) { movePlay(it) }
+        // v3.7 แถวนี้ = เสียงเพลงออกที่ไหน (เดิมเขียน "มือถือ / คอมร้าน" ดูเหมือนเมนูล่าง)
+        root.addView(row().apply { gravity = Gravity.CENTER; addView(Ic(this@MainActivity, "speaker", Ui.sub, 1.8f), wrap(16, 16)); addView(tv(t("เสียงเพลงออกที่", "Play the music on"), 13.5f, Ui.sub).apply { setSingleLine(); setPadding(dp(6), 0, 0, 0) }) }, lp(4))
+        val sg = seg(listOf("phone" to t("ลำโพงมือถือ", "Phone speaker"), "pc" to t("ลำโพงคอม", "PC speaker")), where(), busy = moving) { movePlay(it) }
         if (!linked || asleep) (sg.getChildAt(1) as? LinearLayout)?.let { b -> if (where() != "pc") { b.background = st("dis", 13); (b.getChildAt(0) as? TextView)?.setTextColor(Ui.off) } }
         root.addView(sg, lp(6))
         fun space() = root.addView(View(this), LinearLayout.LayoutParams(-1, dp(12), 1f))
@@ -892,13 +894,13 @@ class MainActivity : Activity() {
         put(nowT, if (title.isEmpty()) t("ยังไม่มีเพลง", "No song yet") else title + if (artist.isNotEmpty()) "\n$artist" else "")
         val pst = PcHub.state; val pcAsleep = pc && !PcHub.stale() && (pst == "off" || pst == "sleeping")
         val where = when {
-            moving == "pc" -> t("กำลังย้ายเพลงไปคอมร้าน", "Moving to the shop PC"); moving == "phone" -> t("กำลังย้ายเพลงมามือถือ", "Moving to the phone")
+            moving == "pc" -> t("กำลังย้ายเพลงไปลำโพงคอม", "Moving to the PC speaker"); moving == "phone" -> t("กำลังย้ายเพลงมามือถือ", "Moving to the phone")
             title.isEmpty() -> ""
             pc && pcAsleep -> t("คอมร้านหลับอยู่", "The shop PC is asleep")
             pc && PcHub.musWait -> t("กำลังสั่งคอมร้าน", "Sending to the shop PC")
             pc && PcHub.failCmd.startsWith("mus:") && PcHub.failNow(PcHub.failCmd) -> t("คอมร้านไม่ตอบ", "The shop PC didn't answer")
-            pc && PcHub.pcPlayKnown -> if (PcHub.pcPlaying) t("กำลังเล่นที่คอมร้าน", "Playing on the shop PC") else t("พักอยู่ที่คอมร้าน", "Paused on the shop PC")
-            pc -> t("ส่งไปเล่นที่คอมร้านแล้ว", "Sent to the shop PC")
+            pc && PcHub.pcPlayKnown -> if (PcHub.pcPlaying) t("กำลังเล่นที่ลำโพงคอม", "Playing on the PC speaker") else t("พักอยู่ที่ลำโพงคอม", "Paused on the shop PC")
+            pc -> t("ส่งไปลำโพงคอมแล้ว", "Sent to the PC speaker")
             mine -> if (Music.buffering()) t("กำลังโหลดเพลง", "Loading") else if (playing) t("กำลังเล่นที่มือถือ", "Playing on the phone") else t("พักอยู่ที่มือถือ", "Paused on the phone")
             else -> (if (playing) t("กำลังเล่นใน ", "Playing in ") else t("พักอยู่ใน ", "Paused in ")) + store.nowApp.ifEmpty { "YouTube Music" }
         }
@@ -918,7 +920,7 @@ class MainActivity : Activity() {
         seek.isEnabled = mine && d > 0
         // รู้เวลาเพลง = แถบเวลา · ไม่รู้ = ข้อความแทนในที่เดิม (ไม่กระโดด ไม่มีแถบหลอก)
         val tv1 = if (d > 0) View.VISIBLE else View.INVISIBLE; timeBox?.let { if (it.visibility != tv1) it.visibility = tv1 }
-        noTimeT?.let { put(it, if (d > 0 || title.isEmpty()) "" else if (pc) t("เพลงที่คอมร้านเลื่อนเวลาไม่ได้", "Can't seek on the shop PC") else if (mine) "" else t("เลื่อนเวลาได้ในแอปเพลงนั้น", "Seek inside that music app")) }
+        noTimeT?.let { put(it, if (d > 0 || title.isEmpty()) "" else if (pc) t("เพลงที่ลำโพงคอมเลื่อนเวลาไม่ได้", "Can't seek on the PC speaker") else if (mine) "" else t("เลื่อนเวลาได้ในแอปเพลงนั้น", "Seek inside that music app")) }
         if (!seeking) { val v = if (d > 0) (p * 1000 / d).toInt() else 0; if (seek.progress != v) seek.progress = v; put(posT, if (d > 0) fmt(p) else "") }
         put(durT, if (d > 0) fmt(d) else "")
         val art = if (mine) Music.art() else ""

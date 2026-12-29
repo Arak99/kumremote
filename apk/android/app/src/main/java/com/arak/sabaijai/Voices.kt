@@ -22,6 +22,8 @@ object Voices {
         val safe get() = kind == "kid"
         /** v3.5 เสียงแบบอื่นของคนเดียวกัน (ไมค์ตอนรอเรียก · ในรถ · ตอนเจ้าของบอกเองว่า "นี่ฉัน") */
         val extra = ArrayList<FloatArray>()
+        /** v3.7 ระดับเสียงตอนจำ (0 = ไม่รู้) */
+        @Volatile var hz = 0f
         fun score(v: FloatArray): Float = maxOf(dot(vec, v), extra.maxOfOrNull { dot(it, v) } ?: -1f)
     }
     /** person = null และ sure → คนที่ไม่รู้จัก · person = null และไม่ sure → พูดสั้นไป บอกไม่ได้ */
@@ -42,12 +44,12 @@ object Voices {
         list?.let { return it.toList() }
         val l = ArrayList<Person>()
         try { if (book(c).exists()) { val a = JSONArray(book(c).readText()); fun v(x: JSONArray) = FloatArray(x.length()) { x.getDouble(it).toFloat() }
-            for (i in 0 until a.length()) a.getJSONObject(i).let { l.add(Person(it.getString("id"), it.getString("name"), it.getString("kind"), v(it.getJSONArray("anchor")), v(it.getJSONArray("adapt")), it.optInt("n", 1)).also { p -> it.optJSONArray("extra")?.let { x -> for (k in 0 until x.length()) p.extra.add(v(x.getJSONArray(k))) } }) } } } catch (e: Exception) { Live.log("voices: $e") }
+            for (i in 0 until a.length()) a.getJSONObject(i).let { l.add(Person(it.getString("id"), it.getString("name"), it.getString("kind"), v(it.getJSONArray("anchor")), v(it.getJSONArray("adapt")), it.optInt("n", 1)).also { p -> p.hz = it.optDouble("hz", 0.0).toFloat(); it.optJSONArray("extra")?.let { x -> for (k in 0 until x.length()) p.extra.add(v(x.getJSONArray(k))) } }) } } } catch (e: Exception) { Live.log("voices: $e") }
         list = l; return l.toList()
     }
     @Synchronized private fun save(c: Context) {
         val a = JSONArray(); fun v(x: FloatArray) = JSONArray().also { o -> x.forEach { o.put(it.toDouble()) } }
-        for (p in list!!) a.put(JSONObject().put("id", p.id).put("name", p.name).put("kind", p.kind).put("anchor", v(p.anchor)).put("adapt", v(p.adapt)).put("n", p.n).put("extra", JSONArray().also { o -> p.extra.forEach { o.put(v(it)) } }))
+        for (p in list!!) a.put(JSONObject().put("id", p.id).put("name", p.name).put("kind", p.kind).put("anchor", v(p.anchor)).put("adapt", v(p.adapt)).put("n", p.n).put("hz", p.hz.toDouble()).put("extra", JSONArray().also { o -> p.extra.forEach { o.put(v(it)) } }))
         val t = File(dir(c), "people.tmp"); t.writeText(a.toString()); t.renameTo(book(c))
     }
     @Synchronized fun put(c: Context, id: String?, name: String, kind: String, vec: FloatArray, more: FloatArray? = null): Person {
@@ -96,10 +98,42 @@ object Voices {
         val v = if (secs < 0.5f) null else embed(c, cut)
         val w = mix(if (v == null) Who(null, 0f, secs >= 1.0f, secs) else decide(all(c).map { it to it.score(v) }, secs), hz, recent); if (w.low) lowAt = now
         if (v == null) return w
+        if (secs >= 0.6f && !Quiet.musicOn(c)) synchronized(heard) { heard.addLast(Heard(v, hz, now)); while (heard.size > 8) heard.removeFirst() }
         if (w.person == null && w.safe && secs >= 0.9f && !Quiet.musicOn(c)) { lastSafe = v; lastSafeAt = System.currentTimeMillis() }
         // แน่ใจมาก → ค่อยๆ ปรับให้คุ้นกับเสียงในรถ/ในร้าน (ลายเสียงตอนจำครั้งแรกยังมีน้ำหนักครึ่งหนึ่งเสมอ ไม่เพี้ยนไปเป็นคนอื่น)
         val p = w.person; if (p != null && w.score >= 0.62f && secs >= 1.8f) synchronized(this) { val k = minOf(p.n, 30).toFloat(); p.adapt = norm(FloatArray(v.size) { p.adapt[it] * k + v[it] }); p.n++; if (p.n % 5 == 0) save(c) }
         return w
+    }
+    // ---------- v3.7 แนะนำตัวด้วยคำพูด: "หนูชื่อมะลิ" → จำชื่อกับเสียงที่เพิ่งพูด (เก็บในมือถือเท่านั้น) ----------
+    private class Heard(val v: FloatArray, val hz: Float, val at: Long)
+    private val heard = ArrayDeque<Heard>()
+    internal fun forgetHeard() = synchronized(heard) { heard.clear() }
+    private fun near(a: Float, b: Float, k: Float = 0.2f) = a <= 0f || b <= 0f || kotlin.math.abs(a - b) <= minOf(a, b) * k
+    private fun born(p: Person) = try { p.id.drop(1).toLong(36) } catch (_: Exception) { 0L }
+    fun ownerNamed(c: Context, name: String): Boolean { val n = name.trim().lowercase(); return n == owner(c)?.name?.lowercase() || Regex("^(arak|อารักษ์|อารักษ|อารัก|อาหรัก|อาราค)$").matches(n) }
+    /** who = kid/adult/owner ตามที่ผู้เรียกแน่ใจแล้ว · คืน null = ไม่ได้ยินเสียงชัดพอ · ชื่อซ้ำกับผู้ใหญ่ที่จำไว้ = ไม่รวมเสียงให้ (กันเด็กบอกชื่อผู้ใหญ่) */
+    @Volatile var nameTaken = false; private set
+    @Synchronized fun meet(c: Context, name: String, kind: String, needLow: Boolean = false): Person? {
+        nameTaken = false; val now = System.currentTimeMillis(); val nm = name.trim().take(20); if (nm.isEmpty()) return null
+        val h = synchronized(heard) { heard.toList() }; val last = h.lastOrNull()?.takeIf { now - it.at < 90_000 && (!needLow || it.hz > 0f && it.hz < Pitch.LOW_SOFT) } ?: return null   // needLow: จะให้เป็นผู้ใหญ่/เจ้าของ ต้องแน่ใจว่าเสียงทุ้มจริง ไม่ใช่เสียงเด็กที่หลุดมา
+        val more = h.filter { it !== last && now - it.at < 180_000 && dot(it.v, last.v) >= 0.35f && near(it.hz, last.hz) }.takeLast(3).map { it.v }
+        fun add(p: Person): Person { for (x in more + last.v) p.extra.add(x); while (p.extra.size > 6) p.extra.removeAt(0); if (p.hz == 0f) p.hz = last.hz; save(c); return p }
+        val people = all(c)
+        if (kind == "owner") return add(owner(c) ?: put(c, null, nm, "owner", last.v))
+        people.firstOrNull { it.kind != "owner" && it.name.equals(nm, true) }?.let { if (it.kind == "adult" && kind != "adult") { nameTaken = true; return null }; return add(it) }
+        // "ไม่ใช่ ชื่อ…" → เสียงเดิมที่เพิ่งจำไปเมื่อกี้ = แก้ชื่อ ไม่ใช่คนใหม่
+        people.filter { it.kind == kind && it.kind != "owner" && now - born(it) < 600_000 }.maxByOrNull { it.score(last.v) }?.takeIf { it.score(last.v) >= 0.5f }?.let { it.name = nm; return add(it) }
+        val p = add(put(c, null, nm, kind, last.v)); Diag.log(c, "voices: met ${p.kind} · %.0fHz · samples=${p.extra.size} · total=${all(c).size}".format(java.util.Locale.US, last.hz)); return p
+    }
+    /** เด็กที่รู้ชื่อแล้ว คุยต่อในรอบเดียวกัน → เก็บเสียงเพิ่ม จะได้จำแม่นขึ้น (ผู้ใหญ่ไม่ทำแบบหลวมนี้) */
+    @Synchronized fun grow(c: Context, p: Person, w: Who) { val last = synchronized(heard) { heard.lastOrNull() } ?: return
+        if (!p.safe || w.person != null || w.low || w.secs < 1.2f || w.score < 0.25f || p.extra.size >= 6 || !near(p.hz, w.hz, 0.15f) || System.currentTimeMillis() - last.at > 5_000) return; p.extra.add(last.v); save(c) }
+    /** เจ้าของพูดว่า "นกเป็นผู้ใหญ่ ให้ใช้ตัวเต็มได้" · ชื่อว่าง = คนที่เพิ่งแนะนำตัวล่าสุด */
+    @Synchronized fun trust(c: Context, name: String, adult: Boolean): Person? {
+        val l = all(c).filter { it.kind != "owner" }; val n = name.trim().removePrefix("น้อง").trim()
+        val p = (if (n.isEmpty()) l.maxByOrNull { born(it) } else l.firstOrNull { it.name.equals(n, true) } ?: l.singleOrNull { it.name.contains(n, true) || n.contains(it.name, true) }) ?: return null
+        if (adult) p.extra.removeAll { dot(it, p.anchor) < 0.4f }   // ให้สิทธิ์เต็ม = เอาเฉพาะเสียงที่แน่ใจ
+        p.kind = if (adult) "adult" else "kid"; save(c); Diag.log(c, "voices: trust → ${p.kind}"); return p
     }
     /** ลายเสียงล่าสุดที่ถูกส่งไปคุยแบบปลอดภัย (อยู่ในหน่วยความจำ 10 นาที) → เจ้าของบอกได้ว่า "นี่ฉันเอง" */
     @Volatile private var lastSafe: FloatArray? = null; @Volatile private var lastSafeAt = 0L
