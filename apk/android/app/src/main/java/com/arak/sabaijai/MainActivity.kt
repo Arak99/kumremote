@@ -393,7 +393,7 @@ class MainActivity : Activity() {
     private fun field(hint: String, ic: String, desc: String, ime: Int, go: () -> Unit): Pair<LinearLayout, EditText> {
         val e = EditText(this).apply {
             this.hint = hint; setSingleLine(); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); setTextColor(Ui.ink); setHintTextColor(Ui.faint); typeface = Ui.font(this@MainActivity)
-            background = null; imeOptions = ime; setPadding(dp(18), 0, dp(6), 0)
+            background = null; Ui.cursor(this); imeOptions = ime; setPadding(dp(18), 0, dp(6), 0)
             setOnEditorActionListener { _, a, ev -> if (a == ime || ev?.keyCode == KeyEvent.KEYCODE_ENTER) { go(); true } else false }
         }
         val icon = Ic(this, ic, Ui.off, 2.1f)

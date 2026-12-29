@@ -111,6 +111,9 @@ object Ui {
     fun apply(ctx: Context) { val s = Store(ctx); val p = Tone.PRESETS.getOrNull(s.color); set(isDark(ctx), p?.h ?: s.ownHue.coerceIn(0, 359), p?.c ?: Tone.OWN_C) }
     fun withAlpha(c: Int, a: Int) = Color.argb(a, Color.red(c), Color.green(c), Color.blue(c))
 
+    /** ขีดกะพริบในช่องพิมพ์ = สีหลัก (เดิมสีเขียวของระบบ) — Android 10 ขึ้นไป */
+    fun cursor(e: android.widget.EditText) { if (android.os.Build.VERSION.SDK_INT >= 29) { val d = e.resources.displayMetrics.density; e.textCursorDrawable = android.graphics.drawable.GradientDrawable().apply { setColor(accent); setSize((2 * d).toInt(), 0); cornerRadius = d } }; e.highlightColor = withAlpha(accent, 90) }
+
     // ฟอนต์ (ฝังในแอป อยู่ใน assets/fonts — สัญญาอนุญาต OFL): Kanit = หัวข้อ/ปุ่ม · IBM Plex Sans Thai = ตัวหนังสือ
     private var fr: Typeface? = null; private var fm: Typeface? = null; private var fb: Typeface? = null
     private fun load(ctx: Context) {
