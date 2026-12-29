@@ -755,6 +755,7 @@ namespace SabaijaiMic
                 try { isDefault = cable && AudioDevices.CableIsDefaultMic(); } catch { isDefault = false; }
                 try { autoOn = installed && Installer.AutoStart; } catch { autoOn = false; }
             }
+            if (tick % 10 == 5) GuardSpeaker();
             if (tick % 60 == 1) { try { CheckBrowsers(); } catch { } }
             string upd = eng.LatestVersion;
             if (!installed)
@@ -846,6 +847,29 @@ namespace SabaijaiMic
             brBtn.Visible = brNeed != "" && !brPending;
             brState.Width = brBtn.Visible ? 300 - 68 : 300; brState.Left = (brBtn.Visible ? brBtn.Left - 4 : LW - 16) - brState.Width;
             autoT.Enabled = installed; if (installed && tick % 20 == 1) autoT.Checked = autoOn;
+        }
+        // ---------- v2.17 กันเสียงวิดีโอ/เพลงของคอมไหลเข้าไมค์ (เช็กทุกครึ่งวินาที) ----------
+        SpeakerGuard guard; bool toldGuard, toldLeak;
+        void GuardSpeaker()
+        {
+            if (!cable) return;
+            try
+            {
+                if (guard == null) guard = new SpeakerGuard { Speaker = eng.S.speaker ?? "", Parked = eng.S.parked ?? "" };
+                string cur = AudioDevices.DefaultId(AudioDevices.Render); if (cur == null) return;
+                if (cur == guard.Speaker && guard.Parked == "") return;   // ปกติ: ใช้ลำโพงเดิมอยู่ ไม่ต้องไล่ดูทั้งรายการ
+                var all = AudioDevices.List(AudioDevices.Render); string to = guard.Step(all, cur);
+                if (to != null)
+                {
+                    bool leak = false; string from = "", name = ""; foreach (var d in all) { if (d.Id == cur) { from = d.Name; leak = AudioDevices.IsCable(d); } if (d.Id == to) name = d.Name; }
+                    bool ok = AudioDevices.SetDefault(to); eng.Log("ลำโพงหลัก: " + from + " → " + name + (ok ? "" : " (ไม่สำเร็จ)"));
+                    if (ok && leak && !toldGuard) { toldGuard = true; tray.ShowBalloonTip(5000, Program.AppName, T("ลำโพงปิดอยู่ เลยกันเสียงคอมไม่ให้เข้าไมค์ให้แล้ว · เปิดลำโพงเมื่อไหร่ เสียงกลับไปเอง", "Your speaker is off, so PC sound is being kept out of the mic. It goes back when the speaker is on."), ToolTipIcon.Info); }
+                }
+                if (guard.Leaking && !toldLeak) { toldLeak = true; eng.Log("ลำโพงหลัก: ไม่มีลำโพงตัวอื่น เสียงคอมจะเข้าไมค์"); tray.ShowBalloonTip(5000, Program.AppName, T("คอมไม่มีลำโพงตัวอื่น เสียงวิดีโอ/เพลงจะเข้าไมค์ด้วย · หยุดวิดีโอหรือต่อลำโพงก่อนพูด", "This PC has no other speaker, so its sound goes into the mic. Pause it or connect a speaker first."), ToolTipIcon.Warning); }
+                if (!guard.Leaking) toldLeak = false;
+                if ((eng.S.speaker ?? "") != guard.Speaker || (eng.S.parked ?? "") != guard.Parked) { eng.S.speaker = guard.Speaker; eng.S.parked = guard.Parked; eng.Save(); }
+            }
+            catch { }
         }
         // ---------- v2.9 สลับไมค์หลักเอง ----------
         DateTime notSendingSince = DateTime.MinValue; bool micWantCable; int lastMicApply = -100; string normalName = ""; bool noOtherMic;

@@ -14,6 +14,15 @@ class AudioTest {
   static int pass=0, fail=0;
   static void Ok(bool c, string n){ if(c){pass++;Console.WriteLine("PASS "+n);} else {fail++;Console.WriteLine("FAIL "+n);} }
   static void Main(){
+    // v2.17 ลำโพงปิด → เสียงคอมห้ามเข้าไมค์ (จำลองรายการของคอมร้านจริง 29/12/2026)
+    var S = new AudioDevices.Dev { Id = "s", Name = "Headphones (S2025)" }; var SH = new AudioDevices.Dev { Id = "sh", Name = "Headset (S2025 Hands-Free)" }; var PH = new AudioDevices.Dev { Id = "ph", Name = "Speakers (A73 Hands-Free HF Audio)" };
+    var C1 = new AudioDevices.Dev { Id = "c1", Name = "CABLE Input (VB-Audio Virtual Cable)" }; var C2 = new AudioDevices.Dev { Id = "c2", Name = "CABLE In 16ch (VB-Audio Virtual Cable)" }; var C3 = new AudioDevices.Dev { Id = "c3", Name = "Speakers (VB-Audio Virtual Cable)" }; var R = new AudioDevices.Dev { Id = "r", Name = "Realtek Digital Output (Realtek(R) Audio)" };
+    var on = new System.Collections.Generic.List<AudioDevices.Dev> { C2, C1, PH, SH, S, R }; var off = new System.Collections.Generic.List<AudioDevices.Dev> { C2, C1, PH, R };
+    var g = new SpeakerGuard(); Ok(g.Step(on, "s") == null && g.Speaker == "s", "guard: speaker in use, nothing to do");
+    Ok(g.Step(off, "c1") == "r" && g.Parked == "r", "guard: speaker off -> away from the mic cable, not to the phone"); Ok(g.Step(off, "r") == null, "guard: stays parked"); Ok(g.Step(on, "r") == "s" && g.Parked == "", "guard: speaker back -> sound goes back"); Ok(g.Step(on, "s") == null, "guard: settled");
+    Ok(g.Step(off, "c2") == "r", "guard: 16ch cable too"); Ok(g.Step(on, "s") == null && g.Parked == "" && g.Speaker == "s", "guard: Windows switched back by itself");
+    g.Step(off, "c1"); Ok(g.Step(on, "sh") == null && g.Speaker == "sh", "guard: the user's own choice wins"); g = new SpeakerGuard { Speaker = "s" }; Ok(g.Step(on, "c1") == "s", "guard: already leaking while the speaker is on");
+    Ok(new SpeakerGuard().Step(new System.Collections.Generic.List<AudioDevices.Dev> { C1, C3, PH }, "c3") == "ph", "guard: call speaker only as last choice"); g = new SpeakerGuard(); Ok(g.Step(new System.Collections.Generic.List<AudioDevices.Dev> { C1, C2 }, "c1") == null && g.Leaking, "guard: no real speaker -> says so"); Ok(g.Step(on, null) == null, "guard: no default");
     Ok(WaveOutPlayer.FindCable() >= 0, "virtual cable input found (waveOut)");
     foreach (var d in AudioDevices.List(AudioDevices.Capture)) Console.WriteLine("capture: " + d.Name);
     foreach (var d in AudioDevices.List(AudioDevices.Render)) Console.WriteLine("render: " + d.Name);
