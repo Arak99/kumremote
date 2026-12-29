@@ -887,14 +887,14 @@ class E2ETest {
     private fun mid(v: android.view.View): Pair<Int, Int> { val l = IntArray(2); onMain { v.getLocationOnScreen(l) }; return l[0] + v.width / 2 to l[1] + v.height / 2 }
     /** v3.8 ทัชแพดในแอป: เปิดในแอป (ไม่เด้งเบราว์เซอร์) · ทุกท่าทาง/ปุ่ม ส่งถึงคอมจริง · สายหลุดต่อเอง · แนวนอน · ไม่ได้อยู่วงเดียวกันบอกก่อน */
     @Test fun u4_touchpadInApp() {
-        val s = Store(ctx); s.topic = topic; s.lang = "th"; s.theme = "dark"; s.color = 0; s.padSens = 2.5f; val a = front(); main { a.setTabForTest("pc") }
+        val s = Store(ctx); s.topic = topic; s.lang = "th"; s.theme = "dark"; s.color = 0; s.padSens = 2.5f; sh("wm size 1080x2400"); sh("wm density 480"); Thread.sleep(1500); val a = front(); main { a.setTabForTest("pc") }
         PcHub.askStatus(true); assertTrue(waitFor(25, "on") { PcHub.state == "on" }); val old = PcHub.padUrl; padGet("clear")
-        val ui = a.pcForTest.pad
+        val ui = a.pcForTest.pad; val cut = ArrayList<String>(); fun look(w: String) { for (x in onMain { ui.cutForTest() }) { log("PADCUT $w $x"); cut += "$w $x" } }
         try {
             // คนละวงเน็ต = บอกก่อน ไม่เปิดหน้าทัชแพด
             main { PcHub.padUrl = "http://192.168.77.5:8790/?k=ab12cd34"; a.pcForTest.pressForTest("pad") }; Thread.sleep(700); assertTrue("คนละวงต้องไม่เปิด", !ui.isOpen()); shot("v38_pad_wrong_net"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(400)
             main { PcHub.padUrl = "http://10.0.2.2:8790/?k=ab12cd34"; a.pcForTest.pressForTest("pad") }
-            assertTrue("ต้องเปิดในแอปทันที", waitFor(3, "pad open") { ui.isOpen() }); assertTrue("ต้องต่อคอมได้: ${ui.stateForTest()}", waitFor(12, "pad on") { ui.stateForTest() == "on" }); Thread.sleep(500); shot("v38_pad_dark_th")
+            assertTrue("ต้องเปิดในแอปทันที", waitFor(3, "pad open") { ui.isOpen() }); assertTrue("ต้องต่อคอมได้: ${ui.stateForTest()}", waitFor(12, "pad on") { ui.stateForTest() == "on" }); Thread.sleep(500); look("v38_pad_dark_th"); shot("v38_pad_dark_th")
             assertTrue("ต้องอยู่ในแอปสบายใจ ไม่ใช่เบราว์เซอร์", sh("dumpsys activity activities").lines().first { it.contains("ResumedActivity") }.contains("com.arak.sabaijai"))
             val (x, y) = mid(ui.padForTest()!!)
             fun step(what: String, act: () -> Unit, ok: (List<String>) -> Boolean) { padGet("clear"); act(); val r = waitFor(6, what) { ok(padGet("log").lines().filter { it.isNotBlank() }) }; val l = padGet("log").replace("\n", " | ").take(300); log("pad $what: $l"); assertTrue("$what ไม่ถูก: $l", r) }
@@ -909,7 +909,7 @@ class E2ETest {
             step("แตะ 2 นิ้ว = คลิกขวา", { two(0f, 60) }) { it == listOf("c r") }
             step("ลาก 2 นิ้ว = เลื่อนจอ", { two(300f, 200) }) { l -> l.filter { it.startsWith("w ") }.sumOf { it.drop(2).toInt() } > 200 && l.none { it.startsWith("m ") || it.startsWith("c ") } }
             for ((name, want) in listOf("คลิกซ้าย" to "c l", "คลิกขวา" to "c r", "กด Enter ที่คอม" to "k enter", "ลบ 1 ตัวที่คอม" to "k back")) step("ปุ่ม $name", { val (bx, by) = mid(onMain { ui.btnsForTest() }.getValue(name)); sh("input tap $bx $by") }) { it == listOf(want) }
-            step("กดค้าง", { val (bx, by) = mid(onMain { ui.btnsForTest() }.getValue("กดเมาส์ซ้ายค้างไว้")); sh("input tap $bx $by") }) { it == listOf("d l") }; shot("v38_pad_holding")
+            step("กดค้าง", { val (bx, by) = mid(onMain { ui.btnsForTest() }.getValue("กดเมาส์ซ้ายค้างไว้")); sh("input tap $bx $by") }) { it == listOf("d l") }; look("v38_pad_holding"); shot("v38_pad_holding")
             step("ลากระหว่างกดค้าง", { sh("input swipe $x $y ${x + 200} ${y + 200} 300") }) { val (mx, my) = moves(it); mx > 80 && my > 80 && it.none { c -> c.startsWith("u ") || c.startsWith("c ") } }
             step("ปล่อย", { val (bx, by) = mid(onMain { ui.btnsForTest() }.getValue("กดค้างอยู่ แตะเพื่อปล่อย")); sh("input tap $bx $by") }) { it == listOf("u l") }
             step("พิมพ์ข้อความ", { main { ui.typeForTest("สวัสดี Arak 123") } }) { it == listOf("t สวัสดี Arak 123") }
@@ -917,16 +917,17 @@ class E2ETest {
             padGet("drop"); assertTrue("หลุดแล้วต้องรู้", waitFor(8, "lost") { ui.stateForTest() != "on" }); assertTrue("ต้องต่อใหม่เอง", waitFor(12, "again") { ui.stateForTest() == "on" })
             step("หลังต่อใหม่", { sh("input tap $x $y") }) { it == listOf("c l") }
             // แนวนอน
-            main { ui.turnForTest() }; Thread.sleep(2500); assertEquals("หมุนแล้วสายต้องไม่หลุด", "on", ui.stateForTest()); shot("v38_pad_land"); val (lx, ly) = mid(ui.padForTest()!!)
+            main { ui.turnForTest() }; Thread.sleep(2500); assertEquals("หมุนแล้วสายต้องไม่หลุด", "on", ui.stateForTest()); look("v38_pad_land"); shot("v38_pad_land"); val (lx, ly) = mid(ui.padForTest()!!)
             step("แนวนอน ลากขวา", { sh("input swipe ${lx - 200} $ly ${lx + 200} $ly 400") }) { val (mx, my) = moves(it); mx > 200 && Math.abs(my) < 40 }
             main { ui.turnForTest() }; Thread.sleep(2500)
             sh("input keyevent KEYCODE_BACK"); Thread.sleep(900); assertTrue("ปุ่มกลับ = ปิดทัชแพด", !ui.isOpen()); assertTrue("ปิดแล้วต้องวางสาย", waitFor(5, "closed") { padGet("log").contains("(closed)") }); assertEquals("กลับมาหน้าคอมร้าน", "pc", s.tab); shot("v38_pad_back")
             // สว่าง + อังกฤษ + สีอื่น
-            main { s.theme = "light"; s.lang = "en"; a.setColorForTest(4); a.pcForTest.pressForTest("pad") }; assertTrue(waitFor(12, "pad on light") { ui.stateForTest() == "on" && ui.isOpen() }); Thread.sleep(500); shot("v38_pad_light_en"); main { ui.turnForTest() }; Thread.sleep(2500); shot("v38_pad_light_en_land"); main { ui.closeForTest() }; Thread.sleep(2000)
+            main { s.theme = "light"; s.lang = "en"; a.setColorForTest(4); a.pcForTest.pressForTest("pad") }; assertTrue(waitFor(12, "pad on light") { ui.stateForTest() == "on" && ui.isOpen() }); Thread.sleep(500); look("v38_pad_light_en"); shot("v38_pad_light_en"); main { ui.turnForTest() }; Thread.sleep(2500); look("v38_pad_light_en_land"); shot("v38_pad_light_en_land"); main { ui.closeForTest() }; Thread.sleep(2000)
             // คอมไม่ตอบ / รหัสผิด
-            main { a.setThemeForTest("dark"); a.setLangForTest("th"); PcHub.padUrl = "http://10.0.2.2:8799/?k=ab12cd34"; a.pcForTest.pressForTest("pad") }; assertTrue(waitFor(12, "retry") { ui.stateForTest() == "retry" }); Thread.sleep(400); shot("v38_pad_no_pc"); main { ui.closeForTest() }; Thread.sleep(500)
+            main { a.setThemeForTest("dark"); a.setLangForTest("th"); PcHub.padUrl = "http://10.0.2.2:8799/?k=ab12cd34"; a.pcForTest.pressForTest("pad") }; assertTrue(waitFor(12, "retry") { ui.stateForTest() == "retry" }); Thread.sleep(400); look("v38_pad_no_pc"); shot("v38_pad_no_pc"); main { ui.closeForTest() }; Thread.sleep(500)
             main { PcHub.padUrl = "http://10.0.2.2:8790/?k=ffff"; a.pcForTest.pressForTest("pad") }; assertTrue(waitFor(12, "badkey") { ui.stateForTest() == "badkey" }); main { ui.closeForTest() }
-        } finally { main { ui.closeForTest(); PcHub.padUrl = old; s.color = 0; s.theme = "auto"; s.lang = "th"; a.setTabForTest("home") }; Thread.sleep(600) }
+            assertTrue("ข้อความโดนตัด: $cut", cut.isEmpty())
+        } finally { main { ui.closeForTest(); PcHub.padUrl = old; s.color = 0; s.theme = "auto"; s.lang = "th"; a.setTabForTest("home") }; sh("wm density reset"); sh("wm size reset"); Thread.sleep(1500) }
     }
     /** v3.8 สีของแอป: แตะวงสี = เปลี่ยนทันทีทุกหน้า อยู่ที่เดิม · วงล้อเลือกเอง เก็บ/ยกเลิก · มืด/สว่างปุ่มเดียว */
     @Test fun u3_appColors() {
@@ -958,7 +959,7 @@ class E2ETest {
         for (n in listOf(3, 12, 17, 22, 30, 45, 70, 100)) { main { PcHub.pcVol = n; PcHub.pcVolAt = System.currentTimeMillis() / 1000; a.setTabForTest("mus") }; Thread.sleep(250); shot("v38_vol_$n") }
         assertEquals("หน้าเพลงต้องล็อก", 0, onMain { a.scrollRangeForTest() }); sh("input swipe 540 1500 540 600 300"); Thread.sleep(400); assertEquals(0, a.scrollYForTest())
         main { a.setTabForTest("pc") }; Thread.sleep(600); assertEquals("หน้าคอมร้านต้องล็อก", 0, onMain { a.scrollRangeForTest() }); sh("input swipe 540 1500 540 600 300"); Thread.sleep(400); assertEquals(0, a.scrollYForTest())
-        main { a.setTabForTest("mus") }; Thread.sleep(500); val h0 = onMain { a.volForTest()!!.height }; sh("input tap 400 ${mid(v).second.let { onMain { val l = IntArray(2); a.volForTest()!!.getLocationOnScreen(l); l[1] + a.volForTest()!!.height } } + 90}"); Thread.sleep(1800); shot("v38_music_keyboard"); assertEquals("แป้นพิมพ์ขึ้นแล้วหน้าต้องไม่หด", h0, onMain { a.volForTest()!!.height }); sh("input keyevent KEYCODE_BACK"); Thread.sleep(700)
+        main { a.setTabForTest("mus") }; Thread.sleep(500); val h0 = onMain { a.volForTest()!!.height }; sh("input tap 400 ${mid(v).second.let { onMain { val l = IntArray(2); a.volForTest()!!.getLocationOnScreen(l); l[1] + a.volForTest()!!.height } } + 90}"); Thread.sleep(1800); shot("v38_music_keyboard"); log("keyboard: scroll=${a.scrollYForTest()} left=${onMain { a.scrollRangeForTest() }}"); assertEquals("แป้นพิมพ์ขึ้น ช่องพิมพ์ต้องอยู่เหนือแถบเมนู", onMain { a.scrollRangeForTest() }, a.scrollYForTest()); assertEquals("แป้นพิมพ์ขึ้นแล้วหน้าต้องไม่หด", h0, onMain { a.volForTest()!!.height }); sh("input keyevent KEYCODE_BACK"); Thread.sleep(1000); assertEquals("แป้นพิมพ์ลงแล้วต้องกลับมาพอดีจอ", 0, a.scrollYForTest()); shot("v38_music_keyboard_closed")
         s.nowTitle = ""; s.nowWhere = ""; s.playAt = "phone"; s.theme = "auto"; main { a.setTabForTest("home") }
     }
 

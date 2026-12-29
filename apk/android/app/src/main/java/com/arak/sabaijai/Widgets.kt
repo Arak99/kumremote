@@ -67,7 +67,7 @@ class Pal(val dark: Boolean, val h: Int, val c: Double) {
     val faint = if (dark) k(0.68, 0.016) else k(0.5, 0.02)
     val nav = if (dark) k(0.19, 0.010) else k(0.995, 0.002)
     /** ส่วนที่เติมของแถบเสียง (มืดกว่าสีหลัก วางตัวหนังสือขาวได้) */
-    val fill = if (dark) k(0.44, minOf(c, 0.09)) else accent
+    val fill = if (dark) k(0.42, minOf(c, 0.065)) else accent
     // เตือน/อันตราย คงที่ทุกเฉด
     val warn = if (dark) 0xFFFF9F40.toInt() else 0xFFA44800.toInt()
     val danger = if (dark) 0xFFFF6B5E.toInt() else 0xFFB0261C.toInt()
@@ -341,7 +341,7 @@ class VolBar(ctx: Context) : View(ctx) {
         if (x > 0) { p.color = Ui.fill; c.drawRect(0f, 0f, x, height.toFloat(), p)
             // v3.8 ตัวจับ = ขีดสั้นบน+ล่าง (เดิมขีดกลางแถบ ทับตัวอักษรตอนเสียงเบา) → ไม่ทับข้อความที่ระดับไหนเลย
             val (t1, b1) = gripForTest(); p.color = Ui.withAlpha(Color.WHITE, 190)
-            val gx = maxOf(x - 5 * d, r * 0.55f); c.drawRoundRect(gx, t1.top, gx + 3 * d, t1.bottom, 2 * d, 2 * d, p); c.drawRoundRect(gx, b1.top, gx + 3 * d, b1.bottom, 2 * d, 2 * d, p) }
+            val gx = (x - 5 * d).coerceIn(r * 0.55f, width - r * 0.55f - 3 * d); c.drawRoundRect(gx, t1.top, gx + 3 * d, t1.bottom, 2 * d, 2 * d, p); c.drawRoundRect(gx, b1.top, gx + 3 * d, b1.bottom, 2 * d, 2 * d, p) }
         // ตัวหนังสือ 2 สี: บนส่วนที่เติม = ขาว · ส่วนว่าง = สีปกติ
         for (k in 0..1) {
             val s = c.save(); if (k == 0) c.clipRect(0f, 0f, x, height.toFloat()) else c.clipRect(x, 0f, width.toFloat(), height.toFloat())
@@ -512,6 +512,11 @@ class PageScroll(ctx: Context) : android.widget.ScrollView(ctx) {
     private var full = 0; private var fullW = 0
     /** เลื่อนได้อีกกี่พิกเซล (0 = ล็อกอยู่) */
     fun range() = maxOf(0, (getChildAt(0)?.height ?: 0) - height)
+    /** แป้นพิมพ์ขึ้นในหน้าที่ล็อก (เพลง) → เลื่อนลงสุด ช่องพิมพ์จะได้อยู่เหนือแถบเมนู ไม่โดนบัง · แป้นลง = กลับที่เดิม */
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+        super.onSizeChanged(w, h, ow, oh)
+        if (w == ow && oh > 0 && getChildAt(0) is FitCol && kotlin.math.abs(h - oh) > 140 * resources.displayMetrics.density) post { scrollTo(0, if (h < oh) range() else 0) }
+    }
     override fun onMeasure(w: Int, h: Int) {
         val hh = MeasureSpec.getSize(h); val ww = MeasureSpec.getSize(w)
         if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) { if (ww != fullW || hh > full || full - hh < 140 * resources.displayMetrics.density) { full = hh; fullW = ww }

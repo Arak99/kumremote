@@ -88,8 +88,11 @@ class PadLink(private val at: At, private val onState: (String) -> Unit) {
                     if (held) { held = false; q.offer("u l") }
                     if (stopped) q.offer(BYE)
                     Thread({ try { while (true) if (!readOne(inp, out)) break } catch (_: Exception) {}; open = false; try { s.close() } catch (_: Exception) {}; q.offer("") }, "pad-in").apply { isDaemon = true }.start()
+                    // ถามคอมทุก 4 วิว่ายังอยู่ไหม แม้กำลังลากนิ้วอยู่ (คอมไม่ตอบอะไรตอนรับคำสั่ง ถ้าไม่ถามจะนึกว่าหลุดทั้งที่ใช้อยู่) · เน็ตหลุดจะรู้ใน ~13 วิ
+                    var ask = System.nanoTime()
                     while (open) {
-                        val m = q.poll(4, TimeUnit.SECONDS) ?: "ping"   // เงียบ 4 วิ = ถามว่ายังอยู่ไหม (เน็ตหลุดจะรู้ใน ~13 วิ)
+                        val left = 4000 - (System.nanoTime() - ask) / 1_000_000
+                        val m = (if (left > 0) q.poll(left, TimeUnit.MILLISECONDS) else null) ?: "ping".also { ask = System.nanoTime() }
                         if (!open || m == "") break
                         if (m == BYE) { write(out, 8, ByteArray(0)); break }
                         write(out, 1, m.toByteArray())
@@ -229,7 +232,7 @@ class PadUi(private val a: MainActivity) {
             addView(a.fit(a.tv(label, 16f, Ui.ink, 500), 10, 16).apply { gravity = Gravity.CENTER; setPadding(a.dp(4), 0, a.dp(4), 0) }, LinearLayout.LayoutParams(-1, a.dp(28))) }
         val l = key(t("คลิกซ้าย", "Left click"), t("คลิกซ้าย", "Left click")) { send("c l") }; val r = key(t("คลิกขวา", "Right click"), t("คลิกขวา", "Right click")) { send("c r") }
         val m = key(t("กดค้าง", "Hold"), t("กดค้าง", "Hold")) { val p = pad ?: return@key; if (p.drag) { send("u l"); p.drag = false } else if (link?.send("d l") == true) p.drag = true }; holdBtn = m
-        val e = EditText(a).apply { hint = t("พิมพ์ข้อความส่งไปคอม", "Type text for the PC"); setSingleLine(); textSize = 15f; setTextColor(Ui.ink); setHintTextColor(Ui.faint); typeface = Ui.font(a); background = null; imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN; setPadding(a.dp(16), 0, a.dp(8), 0); setText(typed); setSelection(text.length)
+        val e = EditText(a).apply { hint = t("พิมพ์ส่งไปคอม", "Type to the PC"); contentDescription = t("พิมพ์ข้อความส่งไปคอม", "Type text for the PC"); setSingleLine(); textSize = 15f; setTextColor(Ui.ink); setHintTextColor(Ui.faint); typeface = Ui.font(a); background = null; imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN; setPadding(a.dp(16), 0, a.dp(8), 0); setText(typed); setSelection(text.length)
             setOnEditorActionListener { _, act, ev -> if (act == EditorInfo.IME_ACTION_SEND || ev?.keyCode == android.view.KeyEvent.KEYCODE_ENTER && ev.action == android.view.KeyEvent.ACTION_DOWN) { sendText(); true } else false } }; inp = e
         val go = FrameLayout(a).apply { isClickable = true; contentDescription = t("ส่งข้อความไปคอม", "Send the text to the PC"); setOnClickListener { sendText() }; addView(Ic(a, "send", Ui.accent, 2.1f), FrameLayout.LayoutParams(a.dp(20), a.dp(20), Gravity.CENTER)) }
         val field = a.row().apply { background = a.st("ready", 16); addView(e, LinearLayout.LayoutParams(0, -1, 1f)); addView(go, a.wrap(46, 46)) }
@@ -242,7 +245,7 @@ class PadUi(private val a: MainActivity) {
         if (!land) {
             root.addView(head, a.lp()); root.addView(area, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = a.dp(10) })
             root.addView(a.row().apply { addView(w(l, 56)); addView(w(m, 56, left = 8)); addView(w(r, 56, left = 8)) }, a.lp(10))
-            root.addView(a.row().apply { addView(w(field, 50, 2.2f)); addView(w(ent, 50, 1f, 8)); addView(w(del, 50, 0.8f, 8)) }, a.lp(8))
+            root.addView(a.row().apply { addView(w(field, 50, 2.7f)); addView(w(ent, 50, 1f, 8)); addView(w(del, 50, 0.75f, 8)) }, a.lp(8))
             root.addView(sens, a.lp(6))
         } else {
             val side = a.col().apply { addView(head, a.lp()); fun x(v: View, top: Int) = addView(v, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = a.dp(top) })
@@ -274,5 +277,11 @@ class PadUi(private val a: MainActivity) {
     internal fun closeForTest() { dlg?.dismiss() }
     internal fun turnForTest() = turn()
     internal fun typeForTest(s: String) { inp?.setText(s); sendText() }
+    /** ข้อความที่โดนตัด/ล้นช่อง (คำใบ้ช่องพิมพ์ด้วย) */
+    internal fun cutForTest(): List<String> { val o = ArrayList<String>(); fun f(v: View) { if (v.visibility != View.VISIBLE) return
+        if (v is TextView) { val s = v.text.toString().ifEmpty { v.hint?.toString() ?: "" }; val room = v.width - v.paddingLeft - v.paddingRight; val l = v.layout
+            if (v.text.isEmpty() && s.isNotEmpty() && v.paint.measureText(s) > room + 2) o += "คำใบ้โดนตัด [$s]"
+            if (v.text.isNotEmpty() && l != null) { if (l.height > v.height - v.paddingTop - v.paddingBottom + a.dp(3)) o += "สูงเกิน [$s]"; for (i in 0 until l.lineCount) if (l.getEllipsisCount(i) > 0 || l.getLineMax(i) > room + a.dp(2)) { o += "กว้างเกิน [$s]"; break } } }
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) f(v.getChildAt(i)) }; dlg?.window?.decorView?.let { f(it) }; return o }
     internal fun btnsForTest(): Map<String, View> { val o = HashMap<String, View>(); fun f(v: View) { if (v.isClickable && v.contentDescription != null) o[v.contentDescription.toString()] = v; if (v is android.view.ViewGroup) for (i in 0 until v.childCount) f(v.getChildAt(i)) }; dlg?.window?.decorView?.let { f(it) }; return o }
 }

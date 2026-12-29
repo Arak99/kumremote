@@ -1577,7 +1577,10 @@ class MainActivity : Activity() {
     // ================= หน้าต่างย่อย =================
     internal fun dialog(): AlertDialog.Builder = object : AlertDialog.Builder(this, if (Ui.dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert) {
         // ปุ่มในหน้าต่างใช้สีหลักของแอป (ไม่ใช่สีฟ้าของระบบ)
-        override fun create(): AlertDialog { val d = super.create(); d.setOnShowListener { for (k in intArrayOf(android.content.DialogInterface.BUTTON_POSITIVE, android.content.DialogInterface.BUTTON_NEGATIVE, android.content.DialogInterface.BUTTON_NEUTRAL)) d.getButton(k)?.setTextColor(Ui.accent) }; return d }
+        override fun create(): AlertDialog { val d = super.create()
+            // v3.8 พื้นหน้าต่างเป็นสีเดียวกับแอป (เดิมเป็นสีเทาฟ้าของระบบ)
+            d.window?.setBackgroundDrawable(android.graphics.drawable.InsetDrawable(rounded(Ui.card, 24, Ui.line), dp(16)))
+            d.setOnShowListener { for (k in intArrayOf(android.content.DialogInterface.BUTTON_POSITIVE, android.content.DialogInterface.BUTTON_NEGATIVE, android.content.DialogInterface.BUTTON_NEUTRAL)) d.getButton(k)?.setTextColor(Ui.accent) }; return d }
     }
     private fun pcDialog() {
         if (store.topic.isEmpty()) { pc.linkDialog(); return }   // v2.53 วางลิงก์ปลุกคอมในแอปนี้ได้เลย ไม่ต้องใช้แอปเว็บ
