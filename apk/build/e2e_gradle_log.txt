@@ -17,10 +17,10 @@ Daemon will be stopped at the end of the build
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
+> Task :app:processDebugManifestForPackage
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :app:processDebugManifestForPackage
 > Task :app:compressDebugAssets
 > Task :app:processDebugResources
 > Task :app:checkDebugDuplicateClasses
@@ -79,23 +79,23 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemusic:compileDebugKotlin
 > Task :fakemusic:javaPreCompileDebug
 > Task :fakemusic:compileDebugJavaWithJavac NO-SOURCE
-> Task :app:mergeExtDexDebug
 > Task :fakemusic:mergeDebugShaders
 > Task :fakemusic:compileDebugShaders NO-SOURCE
 > Task :fakemusic:generateDebugAssets UP-TO-DATE
+> Task :app:mergeExtDexDebug
 > Task :fakemusic:mergeDebugAssets
 > Task :fakemusic:compressDebugAssets
 > Task :fakemusic:desugarDebugFileDependencies
+> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:dexBuilderDebug
 > Task :fakemusic:mergeDebugGlobalSynthetics
 > Task :fakemusic:processDebugJavaRes
 > Task :fakemusic:checkDebugDuplicateClasses
 > Task :fakemusic:mergeDebugStartupProfile
-> Task :fakemusic:mergeDebugJavaResource
-> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:mergeLibDexDebug
-> Task :fakemusic:mergeProjectDexDebug
+> Task :fakemusic:mergeDebugJavaResource
 > Task :fakemusic:mergeDebugJniLibFolders
+> Task :fakemusic:mergeProjectDexDebug
 > Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
 > Task :fakemusic:mergeExtDexDebug
@@ -117,11 +117,11 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemic:extractDeepLinksDebug
 > Task :fakemic:processDebugMainManifest
 > Task :fakemic:processDebugManifest
+> Task :fakemic:processDebugManifestForPackage
+> Task :fakemic:javaPreCompileDebug
 > Task :fakemusic:packageDebug
 > Task :fakemusic:createDebugApkListingFileRedirect
 > Task :fakemusic:assembleDebug
-> Task :fakemic:processDebugManifestForPackage
-> Task :fakemic:javaPreCompileDebug
 > Task :fakemic:mergeDebugShaders
 > Task :fakemic:compileDebugShaders NO-SOURCE
 > Task :fakemic:generateDebugAssets UP-TO-DATE
@@ -130,7 +130,6 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemic:desugarDebugFileDependencies
 > Task :fakemic:checkDebugDuplicateClasses
 > Task :fakemic:mergeDebugStartupProfile
-> Task :fakemic:processDebugResources
 > Task :fakemic:mergeLibDexDebug
 > Task :fakemic:mergeDebugJniLibFolders
 > Task :fakemic:mergeDebugNativeLibs NO-SOURCE
@@ -138,6 +137,7 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemic:validateSigningDebug
 > Task :fakemic:writeDebugAppMetadata
 > Task :fakemic:writeDebugSigningConfigVersions
+> Task :fakemic:processDebugResources
 > Task :fakemic:mergeExtDexDebug
 
 > Task :fakemic:compileDebugKotlin
@@ -162,7 +162,7 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/co
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:189:64 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:201:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:202:35 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/MainActivity.kt:1175:13 Variable 'nums' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/MainActivity.kt:1172:13 Variable 'nums' is never used
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:365:33 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:365:47 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:366:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
@@ -181,6 +181,7 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/co
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcUi.kt:428:87 Unnecessary non-null assertion (!!) on a non-null receiver of type PcHub.Sd
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Quiet.kt:44:19 Variable 'res' initializer is redundant
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Songs.kt:46:108 There is more than one label with such a name in this scope
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Voices.kt:61:12 Parameter 'c' is never used
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/WebPanel.kt:49:81 'onBackPressed(): Unit' is deprecated. Deprecated in Java
 
 > Task :app:compileDebugJavaWithJavac
@@ -188,8 +189,8 @@ Note: /home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/ar
 Note: Recompile with -Xlint:deprecation for details.
 
 > Task :app:dexBuilderDebug
-> Task :app:processDebugJavaRes
 > Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
 > Task :app:bundleDebugClassesToCompileJar
 > Task :app:mergeProjectDexDebug
 > Task :app:mergeDebugJavaResource
@@ -198,7 +199,8 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:assembleDebug
 
 > Task :app:compileDebugAndroidTestKotlin
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/androidTest/java/com/arak/sabaijai/E2ETest.kt:973:20 Variable 'old' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/androidTest/java/com/arak/sabaijai/E2ETest.kt:789:80 Unnecessary non-null assertion (!!) on a non-null receiver of type ByteArray
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/androidTest/java/com/arak/sabaijai/E2ETest.kt:977:20 Variable 'old' is never used
 
 > Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebugAndroidTest
@@ -209,7 +211,7 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/androidTest/
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798474025107.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798536954206.json
 
-BUILD SUCCESSFUL in 1m 20s
+BUILD SUCCESSFUL in 1m 17s
 136 actionable tasks: 136 executed

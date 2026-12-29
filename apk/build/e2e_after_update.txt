@@ -2,28 +2,28 @@
 0
                 android.title=String (ตอนนี้เรียก “สบายใจ” ยังไม่ได้)
 --- after opening ---
-  * ServiceRecord{10f668c u0 com.arak.sabaijai/.VoiceService}
+  * ServiceRecord{a7d6360 u0 com.arak.sabaijai/.VoiceService}
     intent={act=ready cmp=com.arak.sabaijai/.VoiceService}
     infoAllowStartForeground=[callingPackage: com.arak.sabaijai; callingUid: 10145; uidState: TOP ; intent: Intent { act=ready cmp=com.arak.sabaijai/.VoiceService }; code:PROC_STATE_TOP; tempAllowListReason:<broadcast:1000:android.intent.action.MY_PACKAGE_REPLACED,reason:,reasonCode:PACKAGE_REPLACED,duration:20000,callingUid:1000>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null]
     isForeground=true foregroundId=21 foregroundNoti=Notification(channel=voice shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 actions=2 vis=PRIVATE)
-12-28 16:20:46:603 setStreamVolume(stream:STREAM_MUSIC index:5 flags:0x0) from com.arak.sabaijai
-12-28 16:20:49:039 setStreamVolume(stream:STREAM_MUSIC index:6 flags:0x0) from com.arak.sabaijai
-12-28 16:20:49:212 setStreamVolume(stream:STREAM_MUSIC index:7 flags:0x0) from com.arak.sabaijai
-12-28 16:20:49:275 setStreamVolume(stream:STREAM_MUSIC index:8 flags:0x0) from com.arak.sabaijai
-12-28 16:20:49:411 setStreamVolume(stream:STREAM_MUSIC index:9 flags:0x0) from com.arak.sabaijai
-12-28 16:35:46.477  2744  2744 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
-12-28 16:35:52.725  2744  2744 I SBJ_DIAG: fit set: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-28 16:36:04.078  2744  2744 I SBJ_DIAG: fit set+board: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-28 16:36:06.147  2744  2744 I SBJ_DIAG: fit set+board+more: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-28 16:36:06.227  2744  2744 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
-12-28 16:36:08.194  2744  2744 I SBJ_DIAG: fit set+more: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-28 16:36:23.315  2744 10939 I SBJ_DIAG: claude usage: s=null w=null err=blocked via=direct linked=true on=true
-12-28 16:36:23.397  2744 10948 I SBJ_DIAG: claude usage: s=null w=null err=blocked via=direct linked=true on=true
-12-28 16:36:37.247  2744  2744 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
-12-28 16:36:37.410  2744  2744 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
-12-28 16:36:39.925  2744  2744 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
-12-28 16:36:45.645  2744  2744 I SBJ_DIAG: fit set: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-28 16:37:01.207 11091 11091 I SBJ_VOICE: ensure: service=false listening=false → start
-12-28 16:37:01.218 11091 11091 I SBJ_VOICE: state ready
-12-28 16:37:16.210 11091 11091 I SBJ_DIAG: wake state: on=true file=true mic=true service=true listening=true yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
+12-29 09:50:00:054 setStreamVolume(stream:STREAM_MUSIC index:5 flags:0x0) from com.arak.sabaijai
+12-29 09:50:02:535 setStreamVolume(stream:STREAM_MUSIC index:6 flags:0x0) from com.arak.sabaijai
+12-29 09:50:02:649 setStreamVolume(stream:STREAM_MUSIC index:7 flags:0x0) from com.arak.sabaijai
+12-29 09:50:02:773 setStreamVolume(stream:STREAM_MUSIC index:8 flags:0x0) from com.arak.sabaijai
+12-29 09:50:02:861 setStreamVolume(stream:STREAM_MUSIC index:9 flags:0x0) from com.arak.sabaijai
+12-29 10:04:44.364  2823  2823 I SBJ_DIAG: fit set: 320x655dp dpi=540 font=1.0→1.0 bold=0 bad=0 
+12-29 10:04:56.378  2823  2823 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
+12-29 10:04:57.865  2823  2823 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
+12-29 10:05:04.232  2823  2823 I SBJ_DIAG: fit set: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-29 10:05:15.511  2823  2823 I SBJ_DIAG: fit set+board: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-29 10:05:17.569  2823  2823 I SBJ_DIAG: fit set+board+more: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-29 10:05:17.740  2823  2823 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
+12-29 10:05:19.616  2823  2823 I SBJ_DIAG: fit set+more: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-29 10:05:48.729  2823  2823 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
+12-29 10:05:48.965  2823  2823 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
+12-29 10:05:51.424  2823  2823 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
+12-29 10:05:57.197  2823  2823 I SBJ_DIAG: fit set: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-29 10:06:13.052 10940 10940 I SBJ_VOICE: ensure: service=false listening=false → start
+12-29 10:06:13.075 10940 10940 I SBJ_VOICE: state ready
+12-29 10:06:28.054 10940 10940 I SBJ_DIAG: wake state: on=true file=true mic=true service=true listening=true yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
 AFTER UPDATE: listening again
