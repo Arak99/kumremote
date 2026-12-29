@@ -15,6 +15,11 @@ class Store(ctx: Context) {
     var tab: String get() = s("tab", "home"); set(v) = put("tab", v)
     /** v2.58 หน้าตา: auto = ตามมือถือ · light = สว่าง · dark = มืด */
     var theme: String get() = s("theme", "auto"); set(v) = put("theme", v)
+    /** v3.8 สีของแอป: 0–5 = วงสีสำเร็จรูป (Tone.PRESETS · 0 ทอง = ค่าเริ่มต้น) · 6 = เลือกเองจากวงล้อ · ownHue = เฉดที่เลือกเอง (-1 ยังไม่เคย) */
+    var color: Int get() = sp.getInt("color", 0); set(v) = sp.edit().putInt("color", v).apply()
+    var ownHue: Int get() = sp.getInt("ownHue", -1); set(v) = sp.edit().putInt("ownHue", v).apply()
+    /** v3.8 ความไวทัชแพด 1–6 */
+    var padSens: Float get() = sp.getFloat("padSens", 2.5f); set(v) = sp.edit().putFloat("padSens", v).apply()
     /** ภาษา: th / en */
     var lang: String get() = s("lang", "th"); set(v) = put("lang", v)
     /** v2.55 เวอร์ชันที่เปิดครั้งล่าสุด (เปิดครั้งแรกหลังอัปเดต = บอกว่าอัปเดตเป็นเวอร์ชันไหนแล้ว) */

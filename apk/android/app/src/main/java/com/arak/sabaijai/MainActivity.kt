@@ -70,7 +70,7 @@ class MainActivity : Activity() {
     private var artShown = ""; private var seeking = false
     private lateinit var input: EditText
     private lateinit var verT: TextView; private lateinit var updRowT: TextView
-    private var scroller: ScrollView? = null
+    private var scroller: PageScroll? = null
     private var builtWith = ""
     private var visible = false
     internal val onScreen: Boolean get() = visible && !isFinishing
@@ -89,7 +89,7 @@ class MainActivity : Activity() {
     internal fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     internal fun dpf(v: Float) = v * resources.displayMetrics.density
     internal fun rounded(color: Int, r: Int, stroke: Int = 0) = GradientDrawable().apply { cornerRadius = dpf(r.toFloat()); setColor(color); if (stroke != 0) setStroke(dp(1), stroke) }
-    private fun look() = "${Ui.isDark(this)}|${store.lang}"
+    private fun look() = "${Ui.isDark(this)}|${store.color}|${store.ownHue}|${store.lang}"
     internal fun en() = store.lang == "en"
 
     // ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า: ซ้าย = หน้าถัดไป, ขวา = หน้าก่อนหน้า (หน้าบอร์ดมีการปัดของตัวเองอยู่แล้ว จึงไม่ใช้)
@@ -234,6 +234,8 @@ class MainActivity : Activity() {
         return box
     }
     internal fun ripple() = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Ui.withAlpha(Ui.ink, 30)), null, rounded(Color.WHITE, 0))
+    /** พื้นปุ่ม + แสงตอนนิ้วกด (กดแล้วเห็นทันที) */
+    internal fun ripOn(bg: android.graphics.drawable.Drawable) = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Ui.withAlpha(Ui.ink, 40)), bg, rounded(Color.WHITE, 16))
     internal fun chev() = Ic(this, "chev", Ui.faint, 2.4f).apply { layoutParams = wrap(18, 18) }
     internal fun trailT(s: String, color: Int = Ui.accent) = tv(s, 14f, color, 500).apply { setSingleLine(); setPadding(dp(8), 0, dp(2), 0) }
     /** ตัวเลือก: อันที่ใช้อยู่ = ชมพูเต็ม (v3.7 ไม่ใส่ ✓ แล้ว สีเต็มบอกอยู่แล้ว ใส่ซ้ำดูรก) · กำลังส่ง = ขอบม่วง + วงหมุน · คอมไม่ตอบ = ส้มแดง · dis = ใช้ไม่ได้ทั้งแถว */
@@ -283,7 +285,9 @@ class MainActivity : Activity() {
         window.decorView.systemUiVisibility = if (Ui.dark) 0 else (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or (if (Build.VERSION.SDK_INT >= 26) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0))
         if (store.tab == "board") { store.tab = "set"; foldBoard = true }   // v3.0 บอร์ดย้ายไปอยู่ในตั้งค่า
         val tab = store.tab
-        val root = col().apply { setPadding(dp(12), 0, dp(12), dp(92)) }
+        // v3.8 เพลง + คอมร้าน = จบใน 1 จอ เลื่อนไม่ได้ (FitCol ย่อให้พอดี) · คุย + ตั้งค่า เหมือนเดิม
+        val fits = tab == "mus" || tab == "pc"
+        val root = (if (fits) FitCol(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false } else col()).apply { setPadding(dp(12), 0, dp(12), dp(if (fits) 82 else 92)) }
 
         // หัว: ชื่อหน้า + ป้ายเวอร์ชัน (มีรุ่นใหม่ = ปุ่มสีหลัก "อัปเดตเป็น vX" — แสดงเลขเต็มเสมอ)
         root.addView(row().apply {
@@ -306,7 +310,7 @@ class MainActivity : Activity() {
         val path = touchPath?.takeIf { same && System.currentTimeMillis() - touchAt < 8000 }
         val off = path?.let { p -> rowTop(p)?.let { it - keepY } }   // แถวที่แตะอยู่ห่างขอบบนของจอเท่าไหร่
         builtTab = tab
-        val sv = scroller ?: ScrollView(this).also { v ->
+        val sv = scroller ?: PageScroll(this).also { v ->
             scroller = v
             frame = android.widget.FrameLayout(this).apply { fitsSystemWindows = true }
             setContentView(frame)
@@ -409,7 +413,7 @@ class MainActivity : Activity() {
         val msgs = Chat.all(this).takeLast(30)
         val live = if (VoiceService.talking() && !VoiceService.turnDone) VoiceService.heard else ""
         val liveAi = if (VoiceService.talking() && !VoiceService.turnDone) VoiceService.said else typedSaid
-        val sig = "${msgs.size}|${msgs.lastOrNull()?.at}|$live|$liveAi|${store.lang}|${Ui.dark}|${box.hashCode()}|${System.currentTimeMillis() / 60_000 / 60}"
+        val sig = "${msgs.size}|${msgs.lastOrNull()?.at}|$live|$liveAi|${store.lang}|${Ui.key}|${box.hashCode()}|${System.currentTimeMillis() / 60_000 / 60}"
         if (sig == chatSig) return
         chatSig = sig; box.removeAllViews()
         val any = msgs.isNotEmpty() || live.isNotEmpty() || liveAi.isNotEmpty()
@@ -477,10 +481,14 @@ class MainActivity : Activity() {
         val sg = seg(listOf("phone" to t("ลำโพงมือถือ", "Phone speaker"), "pc" to t("ลำโพงคอม", "PC speaker")), where(), busy = moving) { movePlay(it) }
         if (!linked || asleep) (sg.getChildAt(1) as? LinearLayout)?.let { b -> if (where() != "pc") { b.background = st("dis", 13); (b.getChildAt(0) as? TextView)?.setTextColor(Ui.off) } }
         root.addView(sg, lp(6))
-        fun space() = root.addView(View(this), LinearLayout.LayoutParams(-1, dp(12), 1f))
+        val fc = root as? FitCol; val fk = resources.configuration.fontScale.coerceIn(1f, 1.5f)
+        /** v3.8 ย่อได้ถึง lo เมื่อจอเตี้ย (หน้านี้เลื่อนไม่ได้) */
+        fun give(v: View, lo: Float, hi: Float, wide: Boolean = false) { fc?.give(v, dpf(lo).toInt(), dpf(hi).toInt(), wide) }
+        fun space() = View(this).let { root.addView(it, LinearLayout.LayoutParams(-1, dp(12), 1f)); give(it, 2f, 12f) }
         space()
         root.addView(row().apply {
             addView(android.widget.FrameLayout(this@MainActivity).apply {
+                give(this, 72f, 108f, true)
                 background = rounded(Ui.accentSoft, 22, Ui.line); clipToOutline = true; outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
                 addView(Ic(this@MainActivity, "music", Ui.accent, 1.7f), android.widget.FrameLayout.LayoutParams(dp(46), dp(46), Gravity.CENTER))
                 artV = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
@@ -488,8 +496,8 @@ class MainActivity : Activity() {
             }, wrap(108, 108))
             addView(col().apply {
                 setPadding(dp(16), 0, 0, 0)
-                nowT = tv("", 22f, Ui.ink, 500); addView(fit(nowT, 14, 22, 3), LinearLayout.LayoutParams(-1, dp((72 * resources.configuration.fontScale.coerceIn(1f, 1.5f)).toInt())))
-                nowSub = tv("", 14f, Ui.sub, 500); addView(fit(nowSub, 10, 14, 2), LinearLayout.LayoutParams(-1, dp((38 * resources.configuration.fontScale.coerceIn(1f, 1.5f)).toInt())))
+                nowT = tv("", 22f, Ui.ink, 500); addView(fit(nowT, 14, 22, 3), LinearLayout.LayoutParams(-1, dp((72 * fk).toInt()))); give(nowT, 48 * fk, 72 * fk)
+                nowSub = tv("", 14f, Ui.sub, 500); addView(fit(nowSub, 10, 14, 2), LinearLayout.LayoutParams(-1, dp((38 * fk).toInt()))); give(nowSub, 24 * fk, 38 * fk)
             }, flex())
         })
         space()
@@ -525,23 +533,23 @@ class MainActivity : Activity() {
             addView(prevBtn, wrap(60, 60))
             ppBtn = round("play", 78, t("พัก / เล่นต่อ", "Pause / play")) { musCtl(if (store.nowWhere == "pc") "pause" else if (Music.playing() || (!inApp() && Player.playing(this@MainActivity))) "pause" else "resume") }
             ppIc = (ppBtn as android.widget.FrameLayout).getChildAt(0) as Ic; ppMode = ""
-            addView(ppBtn, wrap(78, 78).apply { leftMargin = dp(28); rightMargin = dp(28) })
+            addView(ppBtn, wrap(78, 78).apply { leftMargin = dp(28); rightMargin = dp(28) }); give(ppBtn, 64f, 78f, true)
             nextBtn = round("next", 60, t("เพลงต่อไป", "Next song")) { musCtl("next") }; nextKey = ""; prevKey = ""
             addView(nextBtn!!, wrap(60, 60))
         }
         root.addView(ctlBox)
         space()
         queueBox = col(); queueSig = ""
-        root.addView(queueBox, LinearLayout.LayoutParams(-1, dp(118)))
+        root.addView(queueBox, LinearLayout.LayoutParams(-1, dp(118))); give(queueBox!!, 112f, 118f)
         space()
         // ความดัง: แท่งหนาสีม่วงล่างสุด ลากได้ มีชื่อบอกว่าเสียงของเครื่องไหน
         volBar = VolBar(this).apply { onSet = { v, end -> setVol(v, end) } }
-        root.addView(volBar, LinearLayout.LayoutParams(-1, dp(56)))
+        root.addView(volBar, LinearLayout.LayoutParams(-1, dp(56))); give(volBar!!, 48f, 56f)
         root.addView(field(t("พิมพ์ชื่อเพลงหรือศิลปิน", "Type a song or artist"), "play", t("เล่นเพลงนี้", "Play this song"), EditorInfo.IME_ACTION_SEARCH) {
             val q = musIn.text.toString().trim()
             if (q.isNotEmpty() && !busy) { musIn.setText(""); (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(musIn.windowToken, 0); exec(Cmd("play", q, store.playAt), false) }
             else if (busy) Toast.makeText(this, t("รอสักครู่ กำลังทำคำสั่งก่อนหน้า ข้อความยังอยู่ในช่อง", "One moment, still on the last command. Your text is kept"), Toast.LENGTH_SHORT).show()
-        }.also { musIn = it.second }.first, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(8); bottomMargin = dp(10) })
+        }.also { musIn = it.second }.first.also { give(it, 48f, 54f) }, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(8); bottomMargin = dp(4) })
     }
     // ---------- v3.2 ความดัง (มือถือ = ตั้งทันทีตามนิ้ว · คอมร้าน = ส่งตอนปล่อยนิ้ว) ----------
     private fun phoneVol(): Int { val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager; val s = android.media.AudioManager.STREAM_MUSIC; return Math.round(am.getStreamVolume(s) * 100f / am.getStreamMaxVolume(s).coerceAtLeast(1)) }
@@ -625,7 +633,42 @@ class MainActivity : Activity() {
     }
 
     // ---------- ตั้งค่า ----------
+    /** v3.8 สีของแอป: วงกลมสี 6 วง (ไม่มีชื่อ) + วงสีรุ้งเลือกเอง · ปุ่มมืด/สว่างปุ่มเดียว กว้างคงที่ — แตะแล้วทุกหน้าเปลี่ยนพร้อมกัน */
+    private fun colorInto(root: LinearLayout) {
+        val c = card().apply { setPadding(dp(14), dp(12), dp(14), dp(10)) }
+        c.addView(row().apply {
+            addView(Ic(this@MainActivity, "palette", Ui.sub, 2f), wrap(22, 22))
+            addView(tv(t("สีของแอป", "App color"), 15.5f).apply { setPadding(dp(12), 0, dp(8), 0) }, flex())
+            addView(row().apply {
+                gravity = Gravity.CENTER; isClickable = true; background = st("ready", 14); setPadding(dp(10), 0, dp(10), 0)
+                addView(Ic(this@MainActivity, if (Ui.dark) "moon" else "sun", Ui.accent, 2f), wrap(20, 20))
+                addView(fit(tv(if (Ui.dark) t("มืด", "Dark") else t("สว่าง", "Light"), 14f, Ui.ink, 500).apply { gravity = Gravity.CENTER; setPadding(dp(6), 0, 0, 0) }, 10, 14), LinearLayout.LayoutParams(0, dp(26), 1f))
+                contentDescription = if (Ui.dark) t("ตอนนี้มืด แตะเพื่อเปลี่ยนเป็นสว่าง", "Dark now, tap for light") else t("ตอนนี้สว่าง แตะเพื่อเปลี่ยนเป็นมืด", "Light now, tap for dark")
+                setOnClickListener { flipDark() }
+            }, wrap(104, 46))
+        })
+        c.addView(row().apply {
+            for (i in 0..Tone.OWN) { val on = store.color == i; val p = Tone.PRESETS.getOrNull(i)
+                addView(ColorDot(this@MainActivity, i, store.ownHue, on).apply {
+                    contentDescription = (if (p != null) t("สี${p.th}", p.en) else t("เลือกสีเอง", "Pick your own color")) + if (on) t(" (กำลังใช้อยู่)", " (in use)") else ""
+                    setOnClickListener { if (p != null) { if (!on) { store.color = i; rebuild() } } else wheel.open() }
+                }, LinearLayout.LayoutParams(0, dp(48), 1f)) }
+        }, lp(8))
+        root.addView(c)
+    }
+    internal val wheel by lazy { ColorSheet(this) }
+    /** กดสลับ: ตรงกับมือถืออยู่แล้ว = กลับไป "ตามมือถือ" (มือถือเปลี่ยนมืด/สว่างเอง แอปเปลี่ยนตาม) */
+    private fun flipDark() {
+        val want = !Ui.dark; val phone = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        store.theme = if (want == phone) "auto" else if (want) "dark" else "light"; rebuild()
+    }
+    internal fun flipDarkForTest() = flipDark()
+    /** เลื่อนหน้านี้ได้อีกกี่พิกเซล (0 = ล็อกพอดีจอ) */
+    internal fun scrollRangeForTest() = scroller?.range() ?: -1
+    internal fun setColorForTest(i: Int, own: Int = -1) { store.color = i; if (own >= 0) store.ownHue = own; rebuild() }
+
     private fun settingsInto(root: LinearLayout) {
+        colorInto(root)
         root.addView(sec(t("ผู้ช่วย", "Assistant")))
         val va = list()
         add(va, item("wave", t("เสียงผู้ช่วย", "Assistant voice"), null, null, seg(listOf("f" to t("ผู้หญิง", "Female"), "m" to t("ผู้ชาย", "Male")), store.voice) { store.voice = it; rebuild() }))
@@ -646,7 +689,6 @@ class MainActivity : Activity() {
 
         root.addView(sec(t("แอป", "App")))
         val g = list()
-        add(g, item("moon", t("หน้าตา", "Appearance"), null, null, seg(listOf("auto" to t("ตามมือถือ", "Phone"), "light" to t("สว่าง", "Light"), "dark" to t("มืด", "Dark")), store.theme) { store.theme = it; rebuild() }))
         add(g, item("globe", t("ภาษา", "Language"), null, null, seg(listOf("th" to "ไทย", "en" to "English"), store.lang) { store.lang = it; rebuild() }))
         add(g, item("music", t("เพลงในมือถือเล่นด้วย", "Phone music plays in"), null, null, seg(listOf("app" to t("สบายใจ", "Sabaijai"), "ytm" to "YT Music"), store.playWith) { store.playWith = it; rebuild() }))
         add(g, item("pc", t("เชื่อมคอมร้าน", "Shop PC link"), null, if (store.topic.isEmpty()) trailT(t("ยังไม่เชื่อม", "Not linked")) else trailT("● " + t("เชื่อมแล้ว", "Linked"), Ui.on)) { pcDialog() })
@@ -909,9 +951,9 @@ class MainActivity : Activity() {
         val icn = if (pc && PcHub.musWait) "hourglass" else if (isOn) "pause" else "play"
         val mode = if (title.isEmpty() || pcAsleep) "dis" else if (pc && PcHub.musWait) "work" else if (isOn) "act" else "off"
         if (ppMode != mode || ppIc.name != icn || force) { ppMode = mode; ppIc.name = icn; ppIc.color = StBg.icon(mode); ppBtn.background = st(mode, 39) }
-        val none = title.isEmpty() || pcAsleep; val nk = "$none|${Ui.dark}|${nextBtn.hashCode()}"
+        val none = title.isEmpty() || pcAsleep; val nk = "$none|${Ui.key}|${nextBtn.hashCode()}"
         if (nk != nextKey || force) { nextKey = nk; nextBtn?.let { it.background = st(if (none) "dis" else "ready", 30); (it.getChildAt(0) as? Ic)?.color = if (none) Ui.off else Ui.ink } }
-        val k2 = "$pc|$none|${Ui.dark}|${prevBtn.hashCode()}"
+        val k2 = "$pc|$none|${Ui.key}|${prevBtn.hashCode()}"
         if (prevKey != k2 || force) { prevKey = k2; prevBtn.background = st(if (pc || none) "dis" else "ready", 30); ((prevBtn as? android.widget.FrameLayout)?.getChildAt(0) as? Ic)?.color = if (pc || none) Ui.off else Ui.ink }
         paintVol()
         paintQueue(mine)

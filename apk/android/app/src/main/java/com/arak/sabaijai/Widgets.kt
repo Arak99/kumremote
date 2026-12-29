@@ -1,4 +1,4 @@
-// Sabaijai v3.2 — ชุดสี (โทนเดียว สว่าง/มืด), ฟอนต์, ภาษา (ไทย/English) และชิ้นส่วนหน้าตาที่วาดเอง
+// Sabaijai v3.8 — ชุดสี (เฉดเดียวทั้งแอป เลือกเองได้ สว่าง/มืด), ฟอนต์, ภาษา (ไทย/English) และชิ้นส่วนหน้าตาที่วาดเอง
 package com.arak.sabaijai
 
 import android.content.Context
@@ -11,7 +11,6 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.view.View
 import kotlin.math.cos
 import kotlin.math.min
@@ -25,48 +24,91 @@ object L {
     fun load(ctx: Context) { en = Store(ctx).lang == "en" }
 }
 
-/** สีทั้งแอป — v3.0 มืดม่วง-ชมพู · ชมพู = กำลังใช้ · ม่วง = กำลังทำ/ลิงก์ · เทา = ปิด/ใช้ไม่ได้ · ส้มแดง = ไม่สำเร็จ/อันตราย — เรียก Ui.apply() ก่อนสร้างหน้าจอ */
+/** v3.8 คิดสีจาก "เฉด" (0–359) + ความสด ด้วย OKLCH: ความสว่างที่ตาเห็นเท่ากันทุกเฉด → ตัวหนังสืออ่านออกทุกสี (ProtoTest ตรวจ ≥ 4.5:1 ครบ 360 เฉด)
+ *  ไม่เรียกของ Android เลย จะได้ทดสอบนอกเครื่องได้ */
+object Tone {
+    private fun lin(l: Double, c: Double, h: Double): DoubleArray {
+        val a = c * cos(Math.toRadians(h)); val b = c * sin(Math.toRadians(h))
+        val x = Math.pow(l + 0.3963377774 * a + 0.2158037573 * b, 3.0); val y = Math.pow(l - 0.1055613458 * a - 0.0638541728 * b, 3.0); val z = Math.pow(l - 0.0894841775 * a - 1.2914855480 * b, 3.0)
+        return doubleArrayOf(4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z, -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z, -0.0041960863 * x - 0.7034186147 * y + 1.7076147010 * z)
+    }
+    /** สดเกินที่จอแสดงได้ → ลดความสดทีละนิด (เฉดไม่เพี้ยน) */
+    fun of(l: Double, c0: Double, h: Double): Int {
+        var c = c0; var v = lin(l, c, h)
+        while (c > 0 && v.any { it < -0.001 || it > 1.001 }) { c -= 0.004; v = lin(l, maxOf(0.0, c), h) }
+        var out = 0xFF
+        for (x in v) { val k = x.coerceIn(0.0, 1.0); out = (out shl 8) or Math.round(255 * (if (k <= 0.0031308) 12.92 * k else 1.055 * Math.pow(k, 1 / 2.4) - 0.055)).toInt() }
+        return out
+    }
+    /** สีหลักของเฉดนี้ */
+    fun main(dark: Boolean, h: Int, c: Double) = if (dark) of(0.78, c, h.toDouble()) else of(0.5, minOf(c * 1.05, 0.11), h.toDouble())
+    /** ความต่างของสี (WCAG) — 4.5 ขึ้นไป = ตัวหนังสืออ่านสบาย */
+    fun contrast(a: Int, b: Int): Double {
+        fun lum(c: Int): Double { fun f(v: Int): Double { val x = v / 255.0; return if (x <= 0.04045) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4) }; return 0.2126 * f(c shr 16 and 255) + 0.7152 * f(c shr 8 and 255) + 0.0722 * f(c and 255) }
+        val x = lum(a); val y = lum(b); return (maxOf(x, y) + 0.05) / (minOf(x, y) + 0.05)
+    }
+    /** 6 สีสำเร็จรูป (เฉด, ความสด) + ชื่อไว้ให้โปรแกรมอ่านหน้าจอเท่านั้น (บนจอไม่มีชื่อ — Arak 29/12/2026) */
+    class Preset(val h: Int, val c: Double, val th: String, val en: String)
+    val PRESETS = listOf(Preset(85, 0.112, "ทอง", "Gold"), Preset(48, 0.1, "ทองแดง", "Copper"), Preset(10, 0.1, "ชมพูกุหลาบ", "Rose"), Preset(300, 0.1, "ม่วง", "Violet"), Preset(235, 0.06, "ฟ้าเงิน", "Silver blue"), Preset(165, 0.075, "เขียวหยก", "Jade"))
+    const val OWN = 6; const val OWN_C = 0.105
+}
+
+/** ชุดสีครบทั้งแอปของเฉดหนึ่ง */
+class Pal(val dark: Boolean, val h: Int, val c: Double) {
+    private fun k(l: Double, c: Double) = Tone.of(l, c, h.toDouble())
+    val accent = Tone.main(dark, h, c)
+    val accentInk = if (dark) k(0.19, 0.025) else -1
+    val bg = if (dark) k(0.165, 0.009) else k(0.965, 0.008)
+    val card = if (dark) k(0.225, 0.012) else k(0.995, 0.002)
+    val soft = if (dark) k(0.27, 0.014) else k(0.94, 0.010)
+    val line = if (dark) k(0.38, 0.018) else k(0.86, 0.015)
+    val ink = if (dark) k(0.955, 0.006) else k(0.23, 0.015)
+    val sub = if (dark) k(0.78, 0.014) else k(0.44, 0.02)
+    val faint = if (dark) k(0.68, 0.016) else k(0.5, 0.02)
+    val nav = if (dark) k(0.19, 0.010) else k(0.995, 0.002)
+    /** ส่วนที่เติมของแถบเสียง (มืดกว่าสีหลัก วางตัวหนังสือขาวได้) */
+    val fill = if (dark) k(0.44, minOf(c, 0.09)) else accent
+    // เตือน/อันตราย คงที่ทุกเฉด
+    val warn = if (dark) 0xFFFF9F40.toInt() else 0xFFA44800.toInt()
+    val danger = if (dark) 0xFFFF6B5E.toInt() else 0xFFB0261C.toInt()
+}
+
+/** สีทั้งแอป — v3.8 สีหลักสีเดียว: พื้นเต็ม = กำลังใช้ · ขอบ+วงหมุน = กำลังทำ · เทา = ปิด/ใช้ไม่ได้ · แดง = ไม่สำเร็จ/อันตราย — เรียก Ui.apply() ก่อนสร้างหน้าจอ */
 object Ui {
     var dark = true; private set
     var bg = 0; private set; var card = 0; private set; var soft = 0; private set; var line = 0; private set
     var ink = 0; private set; var sub = 0; private set; var faint = 0; private set
     var accent = 0; private set; var accentInk = 0; private set; var accentSoft = 0; private set
-    var on = 0; private set; var onSoft = 0; private set; var off = 0; private set; var offSoft = 0; private set
+    var on = 0; private set; var off = 0; private set; var offSoft = 0; private set
     var warn = 0; private set; var warnSoft = 0; private set; var danger = 0; private set; var nav = 0; private set
-    var segOn = 0; private set
-    /** v3.0 สีชมพูเรืองแสง = "กำลังใช้อยู่" ความหมายเดียวทั้งแอป */
+    /** สีหลักตอน "กำลังใช้อยู่" */
     var act = 0; private set; var actInk = 0; private set
+    var fill = 0; private set
+    /** เปลี่ยนเมื่อสี/มืดสว่างเปลี่ยน — ใส่ในตัวเช็ก "ต้องวาดใหม่ไหม" ทุกที่ */
+    var key = ""; private set
+    var hue = 85; private set; private var chroma = 0.112
     // ชื่อเดิม (ไฟล์อื่นยังใช้)
     val online get() = on; val idle get() = off; val err get() = danger; val pause get() = warn
     val line2 get() = line; val chip get() = soft; val errTitle get() = danger
 
-    init { set(true) }
-    private fun set(d: Boolean) {
-        dark = d
-        if (d) {
-            bg = Color.rgb(14, 10, 20); card = Color.rgb(24, 18, 31); soft = Color.rgb(35, 26, 46); line = Color.rgb(58, 45, 73)
-            ink = Color.rgb(247, 241, 251); sub = Color.rgb(192, 178, 205); faint = Color.rgb(156, 141, 171)
-            accent = Color.rgb(176, 140, 255); accentInk = Color.rgb(28, 14, 46); accentSoft = Color.argb(36, 176, 140, 255)
-            act = Color.rgb(255, 114, 182); actInk = Color.rgb(42, 10, 28)
-            on = act; onSoft = Color.argb(36, 255, 114, 182); off = Color.rgb(148, 134, 162); offSoft = Color.argb(30, 148, 134, 162)
-            warn = Color.rgb(255, 190, 122); warnSoft = Color.argb(34, 255, 147, 133); danger = Color.rgb(255, 147, 133); nav = Color.rgb(19, 14, 26)
-            segOn = act
-        } else {
-            bg = Color.rgb(250, 245, 251); card = Color.WHITE; soft = Color.rgb(244, 236, 247); line = Color.rgb(224, 210, 230)
-            ink = Color.rgb(33, 20, 41); sub = Color.rgb(90, 72, 102); faint = Color.rgb(115, 97, 127)
-            accent = Color.rgb(107, 63, 209); accentInk = Color.WHITE; accentSoft = Color.rgb(239, 232, 253)
-            act = Color.rgb(204, 33, 120); actInk = Color.WHITE
-            on = act; onSoft = Color.rgb(253, 231, 242); off = Color.rgb(115, 97, 127); offSoft = Color.rgb(241, 235, 244)
-            warn = Color.rgb(160, 90, 14); warnSoft = Color.rgb(253, 236, 232); danger = Color.rgb(190, 45, 34); nav = Color.WHITE
-            segOn = act
-        }
+    init { set(true, 85, 0.112) }
+    internal fun set(d: Boolean, h: Int, c: Double) {
+        val k = "$d|$h|$c"; if (k == key) return
+        key = k; dark = d; hue = h; chroma = c; val p = Pal(d, h, c)
+        bg = p.bg; card = p.card; soft = p.soft; line = p.line; ink = p.ink; sub = p.sub; faint = p.faint; nav = p.nav; fill = p.fill
+        accent = p.accent; accentInk = p.accentInk; accentSoft = withAlpha(p.accent, if (d) 36 else 28)
+        act = p.accent; actInk = p.accentInk; on = p.accent
+        off = p.faint; offSoft = withAlpha(p.faint, 30)
+        warn = p.warn; warnSoft = withAlpha(p.warn, 32); danger = p.danger
     }
+    /** สีอื่นในเฉดเดียวกัน (ลูกไมค์ไล่สี) */
+    fun tone(l: Double, k: Double = 1.0) = Tone.of(l, chroma * k, hue.toDouble())
     /** หน้าตา: ตามมือถือ / สว่าง / มืด (ตั้งค่า › ทั่วไป › หน้าตา) */
     fun isDark(ctx: Context): Boolean = when (Store(ctx).theme) {
         "dark" -> true; "light" -> false
         else -> (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
     }
-    fun apply(ctx: Context) { set(isDark(ctx)) }
+    fun apply(ctx: Context) { val s = Store(ctx); val p = Tone.PRESETS.getOrNull(s.color); set(isDark(ctx), p?.h ?: s.ownHue.coerceIn(0, 359), p?.c ?: Tone.OWN_C) }
     fun withAlpha(c: Int, a: Int) = Color.argb(a, Color.red(c), Color.green(c), Color.blue(c))
 
     // ฟอนต์ (ฝังในแอป อยู่ใน assets/fonts — สัญญาอนุญาต OFL): Kanit = หัวข้อ/ปุ่ม · IBM Plex Sans Thai = ตัวหนังสือ
@@ -169,7 +211,7 @@ class Ic(ctx: Context, var name: String, color: Int = Ui.ink, private val stroke
 }
 
 /** v3.0 พื้นปุ่มตามสถานะ ชุดเดียวทั้งแอป:
- *  ready พร้อมกด · act กำลังใช้ (ชมพูเต็ม เรืองแสง) · work กำลังทำ (ขอบม่วง) · off ปิดอยู่ (เส้นขอบ) · dis ใช้ไม่ได้ (เส้นประ) · bad ไม่สำเร็จ */
+ *  ready พร้อมกด · act กำลังใช้ (สีหลักเต็ม) · work กำลังทำ (ขอบสีหลัก + วงหมุน) · off ปิดอยู่ (เส้นขอบ) · dis ใช้ไม่ได้ (เส้นประ) · bad ไม่สำเร็จ */
 class StBg(val mode: String, private val r: Float, private val d: Float) : android.graphics.drawable.Drawable() {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val b = RectF()
     companion object {
@@ -178,8 +220,8 @@ class StBg(val mode: String, private val r: Float, private val d: Float) : andro
     }
     override fun draw(c: Canvas) {
         b.set(bounds)
-        if (mode == "act") for (i in 9 downTo 1) {   // แสงรอบปุ่ม: ซ้อนวงจางๆ วงนอกจางสุด (ไม่กินแรงเครื่อง ใช้ได้ทุกรุ่น)
-            val g = i * 1.25f * d; p.style = Paint.Style.FILL; p.color = Ui.withAlpha(Ui.act, ((10 - i) * (if (Ui.dark) 2.6f else 1.7f)).toInt())
+        if (mode == "act") for (i in 5 downTo 1) {   // แสงรอบปุ่ม: แคบและจาง (v3.8 เดิมกว้างจนดูเหมือนเกม)
+            val g = i * 1.1f * d; p.style = Paint.Style.FILL; p.color = Ui.withAlpha(Ui.act, ((6 - i) * (if (Ui.dark) 3f else 2.2f)).toInt())
             c.drawRoundRect(b.left - g, b.top - g, b.right + g, b.bottom + g, r + g, r + g, p)
         }
         p.style = Paint.Style.FILL
@@ -197,8 +239,8 @@ class StBg(val mode: String, private val r: Float, private val d: Float) : andro
     @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }
 
-/** ลูกไมค์เรืองแสง (v3.2 ลูกเต็มช่อง แสงและวงอยู่นอกช่อง ใช้ได้ทั้งใหญ่ 132 และเล็ก 64) — idle แตะเพื่อคุย (ม่วงเรืองอ่อน)
- *  stop กำลังฟัง (ชมพูเรืองแสง วงขยับตามเสียง) · speak กำลังพูดตอบ (แท่งเสียงขยับ) · think กำลังทำ (วงหมุน) · send ฟังแบบสั่งสั้นๆ (แตะ = ส่ง) */
+/** ลูกไมค์เรืองแสง (v3.2 ลูกเต็มช่อง แสงและวงอยู่นอกช่อง ใช้ได้ทั้งใหญ่ 132 และเล็ก 64) — idle แตะเพื่อคุย (สีหลักเข้ม)
+ *  stop กำลังฟัง (สีหลักสว่าง วงขยับตามเสียง) · speak กำลังพูดตอบ (แท่งเสียงขยับ) · think กำลังทำ (วงหมุน) · send ฟังแบบสั่งสั้นๆ (แตะ = ส่ง) */
 class MicButton(ctx: Context) : View(ctx) {
     var mode = "idle"; set(v) { if (field != v) { field = v; invalidate() } }
     var live: Boolean get() = mode == "send" || mode == "stop" || mode == "speak"; set(v) { mode = if (v) "stop" else "idle" }
@@ -219,7 +261,7 @@ class MicButton(ctx: Context) : View(ctx) {
         // แสงรอบลูก
         val gr = r * (if (on) 1.34f + lv * 0.16f else 1.24f)
         p.style = Paint.Style.FILL; p.color = Color.WHITE   // ความทึบของสีเดิมมีผลกับ shader → ตั้งทึบก่อนเสมอ
-        p.shader = RadialGradient(cx, cy, gr, intArrayOf(Ui.withAlpha(glow, if (on) 150 else 95), Ui.withAlpha(glow, 0)), floatArrayOf(0.7f, 1f), Shader.TileMode.CLAMP)
+        p.shader = RadialGradient(cx, cy, gr, intArrayOf(Ui.withAlpha(glow, if (on) 120 else 60), Ui.withAlpha(glow, 0)), floatArrayOf(0.7f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(cx, cy, gr, p); p.shader = null
         // วงขยับตามเสียง (กำลังฟัง/พูด) · วงหมุน (กำลังคิด)
         p.style = Paint.Style.STROKE
@@ -231,14 +273,13 @@ class MicButton(ctx: Context) : View(ctx) {
             p.color = Ui.act; c.drawArc(b, a, 60f, false, p); p.color = Ui.accent; c.drawArc(b, a + 60f, 60f, false, p); p.strokeCap = Paint.Cap.BUTT
         }
         // ลูก
-        val key = "$on|${Ui.dark}|$s"
+        val key = "$on|${Ui.key}|$s"
         if (key != gradKey) { gradKey = key; val hx = cx - r * 0.32f; val hy = cy - r * 0.45f
-            grad = if (on) RadialGradient(hx, hy, r * 1.75f, intArrayOf(Color.rgb(255, 196, 226), Color.rgb(255, 111, 181), Color.rgb(160, 80, 240)), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
-                else if (Ui.dark) RadialGradient(hx, hy, r * 1.75f, intArrayOf(Color.rgb(92, 60, 132), Color.rgb(44, 28, 64), Color.rgb(62, 26, 58)), floatArrayOf(0f, 0.62f, 1f), Shader.TileMode.CLAMP)
-                else RadialGradient(hx, hy, r * 1.75f, intArrayOf(Color.rgb(166, 124, 240), Color.rgb(112, 66, 204), Color.rgb(150, 50, 140)), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP) }
+            val col = if (on) intArrayOf(Ui.tone(0.93, 0.6), Ui.tone(0.80), Ui.tone(0.62)) else if (Ui.dark) intArrayOf(Ui.tone(0.44, 0.7), Ui.tone(0.28, 0.4), Ui.tone(0.35, 0.6)) else intArrayOf(Ui.tone(0.62), Ui.tone(0.48), Ui.tone(0.40))
+            grad = RadialGradient(hx, hy, r * 1.75f, col, floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP) }
         p.style = Paint.Style.FILL; p.color = Color.WHITE; p.shader = grad; c.drawCircle(cx, cy, r, p); p.shader = null
-        p.style = Paint.Style.STROKE; p.strokeWidth = 2f * d; p.color = if (on) Color.rgb(255, 196, 226) else Color.rgb(176, 127, 232); c.drawCircle(cx, cy, r, p)
-        val ink = if (on) Color.rgb(42, 10, 28) else Color.rgb(247, 236, 255)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 2f * d; p.color = if (on) Ui.tone(0.90, 0.7) else Ui.tone(0.74); c.drawCircle(cx, cy, r, p)
+        val ink = if (on) Ui.tone(0.19, 0.25) else Ui.tone(0.97, 0.1)
         if (mode == "speak") {   // แท่งเสียงขยับ
             p.style = Paint.Style.FILL; p.color = ink; val t = System.currentTimeMillis() / 160f; val bw = r * 0.10f
             for (i in -2..2) { val hh = r * (0.20f + 0.30f * kotlin.math.abs(sin(t + i * 1.3f))); val x = cx + i * bw * 2.1f; c.drawRoundRect(x - bw / 2, cy - hh, x + bw / 2, cy + hh, bw / 2, bw / 2, p) }
@@ -253,13 +294,13 @@ class MicButton(ctx: Context) : View(ctx) {
     }
 }
 
-/** v3.2 แถบเสียง: แท่งหนาสีม่วง ลากซ้าย/ขวาที่ไหนของแท่งก็ได้ (เลื่อนจากระดับเดิม ไม่กระโดดดังทันที) · แตะซ้าย/ขวา = ทีละ 5
- *  คนละหน้าตากับแถบเวลาเพลง (เส้นบางสีชมพู) จะได้ไม่สับสน */
+/** v3.2 แถบเสียง: แท่งหนา ลากซ้าย/ขวาที่ไหนของแท่งก็ได้ (เลื่อนจากระดับเดิม ไม่กระโดดดังทันที) · แตะซ้าย/ขวา = ทีละ 5
+ *  คนละหน้าตากับแถบเวลาเพลง (เส้นบาง) จะได้ไม่สับสน */
 class VolBar(ctx: Context) : View(ctx) {
     /** 0–100 · -1 = ยังไม่รู้ */
     var v = -1; set(x) { if (field != x && !dragging) { field = x; desc(); invalidate() } }
     var label = ""; set(x) { if (field != x) { field = x; desc(); invalidate() } }
-    /** รอคอมตอบ (ตัวเลขเป็นสีม่วง) · ใช้ไม่ได้ (เส้นประ) */
+    /** รอคอมตอบ (ตัวเลขเป็นสีหลัก) · ใช้ไม่ได้ (เส้นประ) */
     var wait = false; set(x) { if (field != x) { field = x; invalidate() } }
     var usable = true; set(x) { if (field != x) { field = x; isEnabled = x; invalidate() } }
     /** ข้อความแทนตัวเลข (เช่น คอมหลับอยู่) */
@@ -287,13 +328,20 @@ class VolBar(ctx: Context) : View(ctx) {
         }
         return true
     }
+    private fun textPx() = 15 * resources.displayMetrics.density * resources.configuration.fontScale.coerceAtMost(1.35f)
+    /** ขีดจับบน/ล่าง (แกน y) — อยู่นอกแถวตัวหนังสือเสมอ */
+    internal fun gripForTest(): Pair<RectF, RectF> { val d = resources.displayMetrics.density; val half = textPx() * 0.72f; val e = (height / 2f - half - 1 * d).coerceIn(4 * d, 11 * d)
+        return RectF(0f, 3 * d, 0f, e) to RectF(0f, height - e, 0f, height - 3 * d) }
     override fun onDraw(c: Canvas) {
         val d = resources.displayMetrics.density; val sp = d * resources.configuration.fontScale.coerceAtMost(1.35f); val r = 18 * d
         box.set(0f, 0f, width.toFloat(), height.toFloat()); clip.reset(); clip.addRoundRect(box, r, r, Path.Direction.CW)
         val n = c.save(); c.clipPath(clip)
         p.style = Paint.Style.FILL; p.color = Ui.soft; c.drawRect(box, p)
         val x = if (usable && v > 0) width * v / 100f else 0f
-        if (x > 0) { p.color = if (Ui.dark) Color.rgb(112, 70, 186) else Ui.accent; c.drawRect(0f, 0f, x, height.toFloat(), p); p.color = Ui.withAlpha(Color.WHITE, 150); c.drawRoundRect(x - 7 * d, height * 0.32f, x - 4 * d, height * 0.68f, 2 * d, 2 * d, p) }
+        if (x > 0) { p.color = Ui.fill; c.drawRect(0f, 0f, x, height.toFloat(), p)
+            // v3.8 ตัวจับ = ขีดสั้นบน+ล่าง (เดิมขีดกลางแถบ ทับตัวอักษรตอนเสียงเบา) → ไม่ทับข้อความที่ระดับไหนเลย
+            val (t1, b1) = gripForTest(); p.color = Ui.withAlpha(Color.WHITE, 190)
+            val gx = maxOf(x - 5 * d, r * 0.55f); c.drawRoundRect(gx, t1.top, gx + 3 * d, t1.bottom, 2 * d, 2 * d, p); c.drawRoundRect(gx, b1.top, gx + 3 * d, b1.bottom, 2 * d, 2 * d, p) }
         // ตัวหนังสือ 2 สี: บนส่วนที่เติม = ขาว · ส่วนว่าง = สีปกติ
         for (k in 0..1) {
             val s = c.save(); if (k == 0) c.clipRect(0f, 0f, x, height.toFloat()) else c.clipRect(x, 0f, width.toFloat(), height.toFloat())
@@ -341,7 +389,7 @@ class ZoomImg(ctx: Context) : View(ctx) {
     override fun onDraw(c: Canvas) { val b = bm ?: return; val k = fitK() * zoom; m.setScale(k, k); m.postTranslate((width - b.width * k) / 2 + dx, (height - b.height * k) / 2 + dy); c.drawBitmap(b, m, p) }
 }
 
-/** สวิตช์เปิด/ปิด (ชมพู = เปิดอยู่) */
+/** สวิตช์เปิด/ปิด (สีหลัก = เปิดอยู่) */
 class Toggle(ctx: Context, on: Boolean, private val pick: (Boolean) -> Unit) : View(ctx) {
     var on = on; private set
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -371,7 +419,7 @@ class Meter(ctx: Context) : View(ctx) {
     }
 }
 
-/** v3.3 ช่องตัวเลือก: ข้อความต้องเห็นครบเสมอ — ช่องแคบไป ซ่อน ✓ ก่อน (สีชมพูบอกอยู่แล้ว) ยังไม่พอค่อยย่อตัวหนังสือ */
+/** v3.3 ช่องตัวเลือก: ข้อความต้องเห็นครบเสมอ — ช่องแคบไป ซ่อน ✓ ก่อน (สีเต็มบอกอยู่แล้ว) ยังไม่พอค่อยย่อตัวหนังสือ */
 class SegCell(ctx: Context) : android.widget.LinearLayout(ctx) {
     private var base = 0f; private var pad0 = 0
     override fun onMeasure(w: Int, h: Int) {
@@ -387,6 +435,87 @@ class SegCell(ctx: Context) : android.widget.LinearLayout(ctx) {
             val free = room - pl - (if (showIc) icW else 0); val sz = if (need > free) base * free / need * 0.98f else base
             if (kotlin.math.abs(tx.textSize - sz) > 0.5f) tx.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sz)
         }
+        super.onMeasure(w, h)
+    }
+}
+
+/** v3.8 วงกลมสี 1 วง (ไม่มีชื่อบนจอ) · เลือกอยู่ = วงแหวนรอบ · วงสุดท้าย = สีรุ้ง ไว้เลือกเอง (เลือกแล้วโชว์สีนั้นตรงกลาง) */
+class ColorDot(ctx: Context, private val i: Int, private val own: Int, private val picked: Boolean) : View(ctx) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    init { isClickable = true; isSelected = picked }
+    override fun onDraw(c: Canvas) {
+        val d = resources.displayMetrics.density; val cx = width / 2f; val cy = height / 2f; val r = min(14 * d, min(width, height) / 2f - 6 * d)
+        val pre = Tone.PRESETS.getOrNull(i); p.style = Paint.Style.FILL
+        if (pre != null) { p.color = Tone.main(Ui.dark, pre.h, pre.c); c.drawCircle(cx, cy, r, p) }
+        else { p.color = Color.WHITE; p.shader = rainbow(cx, cy); c.drawCircle(cx, cy, r, p); p.shader = null
+            if (own >= 0) { p.color = Ui.card; c.drawCircle(cx, cy, r * 0.68f, p); p.color = Tone.main(Ui.dark, own, Tone.OWN_C); c.drawCircle(cx, cy, r * 0.56f, p) } }
+        if (picked) { p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f * d; p.color = Ui.ink; c.drawCircle(cx, cy, r + 4 * d, p) }
+    }
+    companion object {
+        /** สีรุ้งครบรอบ เฉด 0 อยู่บนสุด (ตรงกับวงล้อ) */
+        fun rainbow(cx: Float, cy: Float): Shader = android.graphics.SweepGradient(cx, cy, IntArray(37) { Tone.of(0.76, 0.115, (it * 10) % 360.0) }, null).apply { setLocalMatrix(android.graphics.Matrix().apply { setRotate(-90f, cx, cy) }) }
+    }
+}
+
+/** v3.8 วงล้อเฉดสี: ลากหรือแตะตรงไหนของวงก็ได้ */
+class HueWheel(ctx: Context, h: Int, private val pick: (Int) -> Unit) : View(ctx) {
+    var hue = h; set(v) { field = ((v % 360) + 360) % 360; invalidate() }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG); private var sh: Shader? = null; private var shAt = 0
+    init { isClickable = true; isFocusable = true }
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        when (e.actionMasked) { android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_MOVE -> {
+            parent?.requestDisallowInterceptTouchEvent(true)
+            val x = e.x - width / 2f; val y = e.y - height / 2f
+            if (kotlin.math.hypot(x, y) > 14 * resources.displayMetrics.density) { val n = ((Math.round(Math.toDegrees(kotlin.math.atan2(x.toDouble(), -y.toDouble()))).toInt()) + 360) % 360; if (n != hue) { hue = n; pick(n) } }   // กลางวงพอดี = ไม่รู้ทิศ ไม่เปลี่ยน
+        } }
+        return true
+    }
+    override fun onKeyDown(k: Int, e: android.view.KeyEvent?): Boolean { val s = when (k) { android.view.KeyEvent.KEYCODE_DPAD_RIGHT, android.view.KeyEvent.KEYCODE_DPAD_UP -> 5; android.view.KeyEvent.KEYCODE_DPAD_LEFT, android.view.KeyEvent.KEYCODE_DPAD_DOWN -> -5; else -> return super.onKeyDown(k, e) }; hue += s; pick(hue); return true }
+    override fun onDraw(c: Canvas) {
+        val d = resources.displayMetrics.density; val cx = width / 2f; val cy = height / 2f; val w = 34 * d; val r = min(cx, cy) - w / 2 - 2 * d
+        if (sh == null || shAt != width) { shAt = width; sh = ColorDot.rainbow(cx, cy) }
+        p.style = Paint.Style.STROKE; p.strokeWidth = w; p.color = Color.WHITE; p.shader = sh; c.drawCircle(cx, cy, r, p); p.shader = null
+        // กลางวง = สีที่จะได้จริง
+        p.style = Paint.Style.FILL; p.color = Tone.main(Ui.dark, hue, Tone.OWN_C); c.drawCircle(cx, cy, r - w / 2 - 14 * d, p)
+        val a = Math.toRadians(hue.toDouble()); val x = cx + r * sin(a).toFloat(); val y = cy - r * cos(a).toFloat()
+        p.color = Tone.of(0.76, 0.115, hue.toDouble()); c.drawCircle(x, y, 16 * d, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f * d; p.color = Color.rgb(30, 30, 30); c.drawCircle(x, y, 17.5f * d, p); p.strokeWidth = 3 * d; p.color = Color.WHITE; c.drawCircle(x, y, 15.5f * d, p)
+    }
+}
+
+/** v3.8 หน้าที่ต้องจบใน 1 จอ (เพลง · คอมร้าน): เนื้อหาสูงเกินที่ว่างจริง → ย่อส่วนที่ย่อได้ทุกชิ้นเท่าๆ กันจนพอดี แล้วหน้าเลื่อนไม่ได้
+ *  ย่อสุดแล้วยังไม่พอ (จอเล็กมาก/ตัวหนังสือใหญ่มาก) = ยังเลื่อนได้ ปุ่มไม่หาย */
+class FitCol(ctx: Context) : android.widget.LinearLayout(ctx) {
+    private class E(val v: View, val lo: Int, val hi: Int, val wide: Boolean)
+    private val es = ArrayList<E>()
+    /** ความสูงที่ใช้ได้จริง (กรอบเลื่อนบอกมา) */
+    var room = 0
+    /** wide = ย่อความกว้างด้วย (รูปสี่เหลี่ยม/ปุ่มกลม) */
+    fun give(v: View, lo: Int, hi: Int, wide: Boolean = false) { es += E(v, minOf(lo, hi), hi, wide) }
+    private fun at(k: Float) { for (e in es) { val h = (e.hi - (e.hi - e.lo) * k).toInt(); val l = e.v.layoutParams ?: continue
+        if (l.height != h) { l.height = h; if (e.wide) l.width = h; var x: View? = e.v; while (x != null && x !== this) { x.forceLayout(); x = x.parent as? View } } } }
+    override fun onMeasure(w: Int, h: Int) {
+        val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        if (room <= 0) { super.onMeasure(w, h); return }
+        at(0f); super.onMeasure(w, free)
+        if (measuredHeight > room) {
+            var k = ((measuredHeight - room).toFloat() / es.sumOf { it.hi - it.lo }.coerceAtLeast(1)).coerceAtMost(1f)
+            for (n in 0 until 6) { at(k); super.onMeasure(w, free); if (measuredHeight <= room || k >= 1f) break; k = (k + 0.04f + (measuredHeight - room).toFloat() / es.sumOf { it.hi - it.lo }).coerceAtMost(1f) }
+        }
+        if (measuredHeight <= room) super.onMeasure(w, MeasureSpec.makeMeasureSpec(room, MeasureSpec.EXACTLY))   // ที่เหลือ = แบ่งให้ช่องว่างระหว่างกลุ่ม
+    }
+}
+
+/** กรอบเลื่อนของทั้งแอป: บอกความสูงจริงให้ FitCol · แป้นพิมพ์ขึ้น = ใช้ความสูงเดิม (หน้าไม่หดตาม แค่เลื่อนให้เห็นช่องพิมพ์) */
+class PageScroll(ctx: Context) : android.widget.ScrollView(ctx) {
+    private var full = 0; private var fullW = 0
+    /** เลื่อนได้อีกกี่พิกเซล (0 = ล็อกอยู่) */
+    fun range() = maxOf(0, (getChildAt(0)?.height ?: 0) - height)
+    override fun onMeasure(w: Int, h: Int) {
+        val hh = MeasureSpec.getSize(h); val ww = MeasureSpec.getSize(w)
+        if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) { if (ww != fullW || hh > full || full - hh < 140 * resources.displayMetrics.density) { full = hh; fullW = ww }
+            (getChildAt(0) as? FitCol)?.let { if (it.room != full) { it.room = full; it.forceLayout() } } }
         super.onMeasure(w, h)
     }
 }
