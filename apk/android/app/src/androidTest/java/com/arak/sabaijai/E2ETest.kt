@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.FixMethodOrder
 import org.junit.Rule
@@ -805,7 +806,9 @@ class E2ETest {
         val bridge = Voices.who(ctx, shorts(kid!!)); assertTrue("ต้องเป็นแขก: $bridge", bridge.safe && bridge.person == null)
         val said = ArrayList<String>(); var met: Voices.Person? = null; val names = ArrayList<String>()
         val cb = object : Live.Cb { override fun onState(s: String) {}; override fun onHeard(text: String) {}; override fun onSaid(text: String) { synchronized(said) { said.add(text) } }; override fun onTool(name: String, args: org.json.JSONObject, reply: (org.json.JSONObject) -> Unit) {}; override fun onEnd(why: String) {}; override fun onMet(p: Voices.Person) { met = p; names.add(p.name) } }
-        val s1 = Safe(ctx, topic, cb, false); fun last() = synchronized(said) { said.lastOrNull() ?: "" }; fun n() = synchronized(said) { said.size }
+        val s1 = Safe(ctx, topic, cb, false)
+        fun last(): String = synchronized(said) { said.lastOrNull() ?: "" }
+        fun n(): Int = synchronized(said) { said.size }
         s1.askForTest("ช้างกินอะไร"); waitFor(40, "answer") { n() >= 1 }; log("X4 first: ${last()}"); assertTrue("เสียงใหม่ต้องถามชื่อ: ${last()}", last().contains("ชื่อเล่นอะไร"))
         s1.askForTest("หนูชื่อมะลิค่ะ"); waitFor(40, "met") { met != null && n() >= 2 }; log("X4 met: ${met?.name} ${last()}"); assertEquals("มะลิ", met?.name); assertEquals("kid", met?.kind); assertTrue(last(), last().contains("มะลิ"))
         val w = Voices.who(ctx, shorts(kid)); log("X4 next time → $w ${w.person?.name}"); assertEquals("ครั้งหน้าต้องจำได้", "มะลิ", w.person?.name); assertTrue(w.safe)
