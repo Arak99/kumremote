@@ -510,12 +510,13 @@ class FitCol(ctx: Context) : android.widget.LinearLayout(ctx) {
 /** กรอบเลื่อนของทั้งแอป: บอกความสูงจริงให้ FitCol · แป้นพิมพ์ขึ้น = ใช้ความสูงเดิม (หน้าไม่หดตาม แค่เลื่อนให้เห็นช่องพิมพ์) */
 class PageScroll(ctx: Context) : android.widget.ScrollView(ctx) {
     private var full = 0; private var fullW = 0
+    init { isSmoothScrollingEnabled = false }   // ระบบเลื่อนตามช่องพิมพ์แบบค่อยๆ ไหล จะแย่งกับการเลื่อนลงสุดของเรา
     /** เลื่อนได้อีกกี่พิกเซล (0 = ล็อกอยู่) */
     fun range() = maxOf(0, (getChildAt(0)?.height ?: 0) - height)
     /** แป้นพิมพ์ขึ้นในหน้าที่ล็อก (เพลง) → เลื่อนลงสุด ช่องพิมพ์จะได้อยู่เหนือแถบเมนู ไม่โดนบัง · แป้นลง = กลับที่เดิม */
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         super.onSizeChanged(w, h, ow, oh)
-        if (w == ow && oh > 0 && getChildAt(0) is FitCol && kotlin.math.abs(h - oh) > 140 * resources.displayMetrics.density) post { scrollTo(0, if (h < oh) range() else 0) }
+        if (w == ow && oh > 0 && getChildAt(0) is FitCol && kotlin.math.abs(h - oh) > 140 * resources.displayMetrics.density) { val go = Runnable { scrollTo(0, if (h < oh) range() else 0) }; post(go); postDelayed(go, 150) }
     }
     override fun onMeasure(w: Int, h: Int) {
         val hh = MeasureSpec.getSize(h); val ww = MeasureSpec.getSize(w)
