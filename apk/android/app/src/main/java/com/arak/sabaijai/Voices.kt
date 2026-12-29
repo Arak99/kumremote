@@ -25,10 +25,12 @@ object Voices {
         fun score(v: FloatArray): Float = maxOf(dot(vec, v), extra.maxOfOrNull { dot(it, v) } ?: -1f)
     }
     /** person = null และ sure → คนที่ไม่รู้จัก · person = null และไม่ sure → พูดสั้นไป บอกไม่ได้ */
-    class Who(val person: Person?, val score: Float, val sure: Boolean, val secs: Float) {
-        /** ต้องคุยแบบปลอดภัยไหม (เด็ก หรือคนที่แน่ใจว่าไม่รู้จัก) */
-        val safe get() = if (person != null) person.safe else sure
-        override fun toString() = "${person?.kind ?: if (sure) "guest" else "?"} %.2f %.1fs".format(java.util.Locale.US, score, secs)
+    class Who(val person: Person?, val score: Float, val sure: Boolean, val secs: Float, val hz: Float = 0f, val low: Boolean = false) {
+        /** ต้องคุยแบบปลอดภัยไหม: เด็กที่จำไว้ · เสียงแหลมหรือบอกไม่ได้ ที่ไม่ใช่คนที่จำไว้ */
+        val safe get() = if (person != null) person.safe else if (low) false else sure
+        /** ใช้ผู้ช่วยตัวเต็มได้แน่: ผู้ใหญ่ที่จำไว้ หรือเสียงทุ้มแบบผู้ชายผู้ใหญ่ */
+        val full get() = !safe && (person != null || low)
+        override fun toString() = "${person?.kind ?: if (low) "adult" else if (sure) "guest" else "?"} %.2f %.1fs %.0fHz".format(java.util.Locale.US, score, secs, hz)
     }
     private fun dir(c: Context) = File(c.noBackupFilesDir, "voices").apply { mkdirs() }   // ลายเสียงไม่ขึ้นที่สำรองของ Google
     private fun model(c: Context) = File(dir(c), "spk.onnx"); private fun book(c: Context) = File(dir(c), "people.json")
@@ -54,8 +56,19 @@ object Voices {
     }
     @Synchronized fun remove(c: Context, id: String) { all(c); list!!.removeAll { it.id == id }; Mem.wipe(c, id); save(c) }
     fun owner(c: Context) = all(c).firstOrNull { it.kind == "owner" }
-    /** ใช้งานอยู่ไหม: ต้องจำเสียงเจ้าของแล้ว (ไม่งั้นทุกคน = เจ้าของ เหมือนเดิม) */
-    fun on(c: Context) = ready(c) && owner(c) != null
+    /** v3.6 ทำงานเสมอ ไม่ต้องให้ใครจำเสียงก่อน (ดูจากเสียงทุ้ม/แหลม) · ปิดได้เฉพาะในชุดทดสอบ */
+    @Volatile internal var offForTest = false
+    fun on(c: Context) = !offForTest
+    /** v3.6 รวมสองทาง: ลายเสียงที่จำไว้ + เสียงทุ้ม/แหลม · recent = เพิ่งได้ยินเสียงผู้ใหญ่ในการคุยนี้ */
+    fun mix(w: Who, hz: Float, recent: Boolean): Who {
+        val low = hz > 0f && hz < (if (recent) Pitch.LOW_SOFT else Pitch.LOW)
+        if (w.person != null) return if (!w.person.safe && !low && hz > 230f && w.score < 0.5f) Who(null, w.score, true, w.secs, hz) else Who(w.person, w.score, w.sure, w.secs, hz, low && !w.person.safe)   // เหมือนเจ้าของแบบก้ำกึ่งแต่เสียงแหลมมาก = ไม่เชื่อ
+        if (low) return Who(null, w.score, w.sure, w.secs, hz, true)
+        if (hz > 0f) return Who(null, w.score, true, w.secs, hz)   // เสียงแหลม และไม่ใช่คนที่จำไว้
+        return Who(null, w.score, w.sure && !recent, w.secs, hz)
+    }
+    @Volatile private var lowAt = 0L
+    fun forgetRecent() { lowAt = 0L }
 
     // ---------- ตัวแยกเสียง ----------
     private var ex: SpeakerEmbeddingExtractor? = null
@@ -78,9 +91,11 @@ object Voices {
     }
     /** ใครพูด (เรียกจากเธรดเบื้องหลัง ~50 มิลลิวินาที) · secs = เวลาที่มีเสียงพูดจริง */
     fun who(c: Context, pcm: ShortArray, secs: Float = voiced(pcm)): Who {
-        if (secs < 0.5f) return Who(null, 0f, false, secs)
-        val v = embed(c, pcm.let { if (it.size > 96_000) it.copyOfRange(0, 96_000) else it }) ?: return Who(null, 0f, false, secs)
-        val w = decide(all(c).map { it to it.score(v) }, secs)
+        if (secs < 0.3f) return Who(null, 0f, false, secs)
+        val cut = pcm.let { if (it.size > 96_000) it.copyOfRange(0, 96_000) else it }; val hz = Pitch.of(cut); val now = System.currentTimeMillis(); val recent = now - lowAt < 60_000
+        val v = if (secs < 0.5f) null else embed(c, cut)
+        val w = mix(if (v == null) Who(null, 0f, secs >= 1.0f, secs) else decide(all(c).map { it to it.score(v) }, secs), hz, recent); if (w.low) lowAt = now
+        if (v == null) return w
         if (w.person == null && w.safe && secs >= 0.9f && !Quiet.musicOn(c)) { lastSafe = v; lastSafeAt = System.currentTimeMillis() }
         // แน่ใจมาก → ค่อยๆ ปรับให้คุ้นกับเสียงในรถ/ในร้าน (ลายเสียงตอนจำครั้งแรกยังมีน้ำหนักครึ่งหนึ่งเสมอ ไม่เพี้ยนไปเป็นคนอื่น)
         val p = w.person; if (p != null && w.score >= 0.62f && secs >= 1.8f) synchronized(this) { val k = minOf(p.n, 30).toFloat(); p.adapt = norm(FloatArray(v.size) { p.adapt[it] * k + v[it] }); p.n++; if (p.n % 5 == 0) save(c) }
@@ -89,7 +104,7 @@ object Voices {
     /** ลายเสียงล่าสุดที่ถูกส่งไปคุยแบบปลอดภัย (อยู่ในหน่วยความจำ 10 นาที) → เจ้าของบอกได้ว่า "นี่ฉันเอง" */
     @Volatile private var lastSafe: FloatArray? = null; @Volatile private var lastSafeAt = 0L
     fun canClaim() = lastSafe != null && System.currentTimeMillis() - lastSafeAt < 600_000
-    @Synchronized fun claim(c: Context): Boolean { val v = lastSafe ?: return false; if (!canClaim()) return false; val o = all(c).firstOrNull { it.kind == "owner" } ?: return false
+    @Synchronized fun claim(c: Context): Boolean { val v = lastSafe ?: return false; if (!canClaim()) return false; val o = all(c).firstOrNull { it.kind == "owner" } ?: put(c, null, L.t("เจ้าของ", "Owner"), "owner", v)
         val before = o.score(v); o.extra.add(v); while (o.extra.size > 6) o.extra.removeAt(0); save(c); lastSafe = null; Diag.log(c, "voices: owner said it was him · was %.2f · extra=${o.extra.size}".format(java.util.Locale.US, before)); return true }
     /** วินาทีที่มีเสียงพูดจริง (ไม่นับช่วงเงียบ) */
     fun voiced(pcm: ShortArray): Float {

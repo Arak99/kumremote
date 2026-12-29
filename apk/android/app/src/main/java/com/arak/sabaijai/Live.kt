@@ -113,7 +113,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
             Diag.log(ctx, "voice: $w"); lastWho = w.toString()
             if (ended) true
             else if (w.safe) { if (cb.onOther(w, fr)) quit(); true }   // เสียงเด็ก/คนไม่รู้จัก ไม่ส่งไป Google ไม่ว่ากรณีไหน
-            else { val np = w.person?.takeIf { it.kind != "owner" }; if (w.person != null && np?.id != person?.id) { person = np; log("now talking with ${np?.name ?: "owner"}"); opening = null; reconnect("who") }; false }
+            else { val np = w.person?.takeIf { it.kind != "owner" }; if (w.full && np?.id != person?.id) { person = np; log("now talking with ${np?.name ?: "owner"}"); opening = null; reconnect("who") }; false }
         }) }
     private fun micIn(f: ShortArray) { val g = gate; if (g == null) take(f) else if (speaking() && !bargeIn) g.reset() else g.feed(f) }
     private fun take(f: ShortArray) { synchronized(early) { if (ended) return; if (!ready) { if (early.size >= EARLY_MAX) early.removeFirst(); early.addLast(f) } else onMic(f) } }

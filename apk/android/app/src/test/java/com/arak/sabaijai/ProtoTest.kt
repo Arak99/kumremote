@@ -99,6 +99,15 @@ class ProtoTest {
     @Test fun gateQuietChild() { val r = Run(Voices.Who(p("kid"), 0.8f, true, 1.3f)); repeat(30) { r.g.feed(fr(20)) }; repeat(60) { r.g.feed(fr(160)) }; repeat(30) { r.g.feed(fr(20)) }
         assertEquals(1, r.asked); assertTrue("หลุด ${r.sent.count { it[0] > 100 }}", r.sent.count { it[0] > 100 } <= 3) }
     @Test fun gateSteadyNoise() { val r = Run(Voices.Who(null, 0f, true, 1.3f)); repeat(400) { r.g.feed(fr(if (it % 2 == 0) 100 else 120)) }; assertTrue("เสียงรถเรียบๆ ไม่ใช่คนพูด", r.other == 0) }
+    /** เสียงพูดจำลอง: ลูกคลื่นเส้นเสียง f Hz + เสียงรบกวน */
+    private fun say(f: Double, noise: Int, secs: Double = 1.4): ShortArray { val rnd = java.util.Random(4); var ph = 0.0; return ShortArray((16000 * secs).toInt()) { i -> ph += f * (1 + 0.06 * Math.sin(i / 2600.0)) / 16000; var v = 0.0; for (h in 1..12) if (h * f < 3500) v += Math.sin(2 * Math.PI * h * ph) / h; (v * 3000 + rnd.nextGaussian() * noise).toInt().coerceIn(-32000, 32000).toShort() } }
+    @Test fun pitchLowHigh() { for (nz in listOf(30, 900)) { for (f in listOf(95.0, 120.0, 150.0)) { val h = Pitch.of(say(f, nz)); assertTrue("ชาย $f → $h", h > 0 && h < Pitch.LOW) }; for (f in listOf(230.0, 280.0, 340.0)) { val h = Pitch.of(say(f, nz)); assertTrue("เด็ก $f → $h", h > 215) } }
+        val rnd = java.util.Random(9); assertEquals("เสียงซ่าไม่ใช่เสียงพูด", 0f, Pitch.of(ShortArray(20000) { (rnd.nextGaussian() * 900).toInt().toShort() })) }
+    /** v3.6 เจ้าของไม่ตรงกับเสียงที่จำไว้ ก็ต้องไม่โดนเป็นแขก */
+    @Test fun lowVoiceIsNeverGuest() { val g = Voices.Who(null, 0.08f, true, 2f); val o = p("owner"); val k = p("kid")
+        assertTrue(Voices.mix(g, 120f, false).let { !it.safe && it.full }); assertTrue("เสียงแหลม", Voices.mix(g, 260f, false).safe); assertTrue("แหลมแม้พูดสั้น", Voices.mix(Voices.Who(null, 0.1f, false, 0.6f), 260f, true).safe)
+        assertTrue("เด็กที่จำไว้ = ปลอดภัยเสมอ", Voices.mix(Voices.Who(k, 0.6f, true, 2f), 120f, true).safe); assertTrue("บอกไม่ได้ + ไม่รู้จัก", Voices.mix(g, 0f, false).safe); assertTrue("บอกไม่ได้ แต่เพิ่งคุยกับผู้ใหญ่", !Voices.mix(g, 0f, true).safe)
+        assertTrue("เหมือนเจ้าของก้ำกึ่งแต่แหลมมาก", Voices.mix(Voices.Who(o, 0.41f, true, 2f), 280f, false).safe); assertTrue("ผู้หญิงที่จำไว้", Voices.mix(Voices.Who(p("adult"), 0.6f, true, 2f), 220f, false).full) }
     @Test fun gateShortWord() { val r = Run(Voices.Who(null, 0f, false, 0.3f)); repeat(20) { r.g.feed(fr(30)) }; repeat(10) { r.g.feed(fr(2000)) }; repeat(40) { r.g.feed(fr(30)) }; assertEquals("คำสั้นๆ ต้องไม่หาย", 70, r.sent.size) }
     @Test fun gateResetKeepsAudio() { val r = Run(Voices.Who(p("owner"), 0.8f, true, 1f)); repeat(20) { r.g.feed(fr(30)) }; repeat(10) { r.g.feed(fr(2000)) }; r.g.reset(); assertEquals(30, r.sent.size) }
     @Test fun whoDecides() {

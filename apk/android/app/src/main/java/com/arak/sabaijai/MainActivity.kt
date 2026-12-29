@@ -637,7 +637,7 @@ class MainActivity : Activity() {
         val ov = Apps.overlayOk(this)
         add(va, item("grid", t("เปิดแอปอื่นให้ได้ทุกที่", "Open other apps from anywhere"), if (ov) t("เช่น “สบายใจ นำทางไปเซ็นทรัล”", "e.g. “Sabaijai, navigate to Central”") else t("เปิดสวิตช์ แล้วอนุญาตให้สบายใจแสดงทับแอปอื่น", "Turn on, then allow Sabaijai to appear on top"),
             tog(ov, t("เปิดแอปอื่นให้ได้ทุกที่", "Open other apps")) { try { startActivity(Apps.overlaySettings(this)) } catch (_: Exception) {}; rebuild() }))
-        add(va, item("user", t("จำเสียงคน", "Voices"), voices.sub(), chev()) { voices.open() })
+        add(va, item("user", t("ใครพูดอยู่", "Who is talking"), voices.sub(), chev()) { voices.open() })
         val n = Mem.all(this).size
         add(va, item("sparkle", t("เรื่องที่ผู้ช่วยจำไว้", "What the assistant remembers"), if (n == 0) t("ยังไม่มี บอกว่า “จำไว้ว่า” ตามด้วยเรื่องที่อยากให้จำ", "Nothing yet. Say “remember that” and the fact") else t("จำไว้ $n เรื่อง แตะเพื่อดูและลบ", "$n saved, tap to see and delete"), chev()) { memDialog() })
         add(va, item("chat", t("ล้างบทสนทนา", "Clear the conversation"), t("เรื่องที่จำไว้ยังอยู่", "Remembered facts stay"), chev()) { clearChatAsk() })
@@ -675,9 +675,6 @@ class MainActivity : Activity() {
     internal val voices by lazy { VoicesUi(this) }
     internal fun rebuildUi() = rebuild()
     internal fun askMic() = requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), RQ_MIC_READY)
-    /** v3.4 ครั้งแรกหลังอัปเดต: ชวนให้จำเสียง 1 ครั้ง (ไว้ทีหลังได้ อยู่ในตั้งค่า) */
-    private fun voicesOnce() { val sp = getSharedPreferences("sabaijai", MODE_PRIVATE); if (noAutoWake || store.lastVer.isEmpty() || !store.wakeEver || sp.getBoolean("askedVoices", false) || Voices.owner(this) != null) return
-        sp.edit().putBoolean("askedVoices", true).apply(); h.postDelayed({ if (visible && !VoiceService.talking()) voices.open() }, 1500) }
     private var foldBoard = false; private var foldMore = false
     /** เรื่องที่จำไว้: ดูครบทุกเรื่อง ลบทีละเรื่องได้ */
     private fun memDialog() {
@@ -820,9 +817,9 @@ class MainActivity : Activity() {
     }
     /** แตะบรรทัดบอกสถานะ: คุยอยู่ = ดูข้อความเต็ม · เรียกชื่อยังไม่ได้ = เปิดให้ตรงนั้นเลย */
     /** v3.5 จำผิดคน: เจ้าของบอกเองว่า "นี่ฉัน" → จำเสียงแบบนี้เพิ่ม แล้วกลับไปใช้ผู้ช่วยตัวเต็ม */
-    internal fun claimAsk() { val o = Voices.owner(this) ?: return
-        dialog().setTitle(t("เมื่อกี้ ${o.name} พูดเองใช่ไหม", "Was that ${o.name} talking?")).setMessage(t("ถ้าใช่ สบายใจจะจำเสียงแบบนี้เพิ่ม แล้วใช้ผู้ช่วยตัวเต็ม\n\nถ้าเป็นลูกหรือคนอื่นพูด กด “ไม่ใช่” เพื่อคุยแบบปลอดภัยต่อ", "If yes, Sabaijai learns this voice too and uses the full assistant.\n\nIf it was a child or someone else, tap “No” to stay in safe talk"))
-            .setPositiveButton(t("ใช่ ${o.name} เอง", "Yes, ${o.name}")) { _, _ -> claimLock(o.name) }
+    internal fun claimAsk() { val o = Voices.owner(this)?.name ?: "Arak"
+        dialog().setTitle(t("เมื่อกี้ $o พูดเองใช่ไหม", "Was that $o talking?")).setMessage(t("ถ้าใช่ สบายใจจะจำเสียงแบบนี้เพิ่ม แล้วใช้ผู้ช่วยตัวเต็ม\n\nถ้าเป็นลูกหรือคนอื่นพูด กด “ไม่ใช่” เพื่อคุยแบบปลอดภัยต่อ", "If yes, Sabaijai learns this voice too and uses the full assistant.\n\nIf it was a child or someone else, tap “No” to stay in safe talk"))
+            .setPositiveButton(t("ใช่ $o เอง", "Yes, $o")) { _, _ -> claimLock(o) }
             .setNegativeButton(t("ไม่ใช่", "No"), null).show() }
     /** ยืนยันด้วยนิ้ว/รหัสของมือถือก่อน กันลูกกดเองแล้วเสียงลูกกลายเป็นเสียงเจ้าของ */
     private fun claimLock(name: String) { val k = getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager
@@ -961,7 +958,7 @@ class MainActivity : Activity() {
         lastVState = VoiceService.state; VoiceService.takeFallback(); VoiceService.carry = null
         VoiceService.ui = { voiceChanged() }; voiceChanged()
         Chat.ui = { fillChat() }; fillChat()
-        autoWake(); VoiceService.ensure(this); wakeReport(); voicesOnce()
+        autoWake(); VoiceService.ensure(this); wakeReport()
         checkUpdate()
         if (store.claudeOn && ClaudeUsage.loggedIn() && System.currentTimeMillis() - store.claudeTry > 4 * 60_000L) bg { ClaudeUsage.update(this); ClaudeUsage.schedule(this); h.post { paintClaude() } }
         if (waitInstallPerm) { waitInstallPerm = false; if (packageManager.canRequestPackageInstalls()) readyFile()?.let { install(it) } }

@@ -13,28 +13,29 @@ class VoicesUi(private val a: MainActivity) {
     companion object { const val NEED = 12f; const val MORE = 4f }   // ช่วงสองใช้ไมค์แบบเดียวกับตอนรอคำเรียก (เสียงที่ได้ไม่เหมือนตอนคุย)
     private fun t(th: String, en: String) = L.t(th, en)
     private fun kindName(k: String) = when (k) { "owner" -> t("เจ้าของ", "Owner"); "kid" -> t("เด็ก · คุยแบบปลอดภัย", "Child · safe talk"); else -> t("ผู้ใหญ่ 18 ขึ้นไป", "Adult, 18 or over") }
-    fun sub(): String { val l = Voices.all(a); return if (l.isEmpty()) t("ยังไม่ได้จำเสียงใคร แตะเพื่อเริ่ม", "No voices yet, tap to start") else t("จำไว้ ${l.size} คน: ", "${l.size} saved: ") + l.joinToString(", ") { it.name } }
+    fun sub(): String { val l = Voices.all(a); return if (l.isEmpty()) t("รู้เอง ไม่ต้องตั้งอะไร", "Works by itself, nothing to set up") else t("รู้เอง · จำชื่อไว้ ${l.size} คน: ", "Works by itself · ${l.size} named: ") + l.joinToString(", ") { it.name } }
     private fun box() = a.col().apply { setPadding(a.dp(22), a.dp(8), a.dp(22), a.dp(6)) }
 
-    /** ครั้งแรก: จำเสียงเจ้าของก่อน · จำแล้ว: รายชื่อ */
-    fun open() { if (Voices.owner(a) == null) add(null, "owner") else people() }
+    /** v3.6 ไม่ต้องตั้งก่อนใช้ · หน้านี้มีไว้ดู/เพิ่มชื่อคนเท่านั้น */
+    fun open() = people()
     private fun people() {
         val b = box(); var d: AlertDialog? = null
         fun fill() { b.removeAllViews()
+            b.addView(a.tv(t("เรียก “สบายใจ” แล้วพูดได้เลย ไม่ต้องอัดเสียงไว้ก่อน\n\n• เสียงทุ้มแบบผู้ชายผู้ใหญ่ = ผู้ช่วยตัวเต็ม\n• เสียงเด็ก หรือเสียงแหลมที่ยังไม่รู้จัก = คุยแบบปลอดภัย ไม่ส่งเสียงไป Google\n\nเพิ่มชื่อไว้เฉพาะคนที่อยากให้เรียกชื่อถูก หรือผู้หญิงในบ้านที่อยากใช้ตัวเต็ม", "Just say “Sabaijai” and talk. No recording needed.\n\n• A low adult male voice = the full assistant\n• A child, or a high voice it doesn't know = safe talk, nothing goes to Google\n\nOnly add people you want called by name, or women at home who want the full assistant"), 15f, Ui.ink).apply { setPadding(0, 0, 0, a.dp(8)) })
             for (p in Voices.all(a)) b.addView(a.row().apply { minimumHeight = a.dp(56)
                 addView(a.col().apply { addView(a.tv(p.name, 16f, Ui.ink, 500)); addView(a.tv(kindName(p.kind), 13f, Ui.sub)) }, a.flex())
                 addView(act(t("จำใหม่", "Redo"), Ui.accent) { d?.dismiss(); add(p, p.kind) })
                 if (p.kind != "owner") addView(act(t("ลบ", "Delete"), Ui.danger) { ask(p) { fill() } })
             })
-            b.addView(a.tv(t("คนที่ไม่อยู่ในรายชื่อ คุยได้แบบปลอดภัย เสียงไม่ถูกส่งไป Google\nข้อความที่พิมพ์ถือว่าเป็นของเจ้าของเสมอ", "People not listed get the safe talk, their voice never goes to Google.\nTyped messages always count as the owner's"), 13f, Ui.faint).apply { setPadding(0, a.dp(10), 0, a.dp(4)) })
+            b.addView(a.tv(t("ข้อความที่พิมพ์ถือว่าเป็นของเจ้าของเสมอ", "Typed messages always count as the owner's"), 13f, Ui.faint).apply { setPadding(0, a.dp(10), 0, a.dp(4)) })
         }
         fill()
-        d = a.dialog().setTitle(t("จำเสียงคน", "Voices")).setView(ScrollView(a).apply { addView(b) }).setPositiveButton(t("เพิ่มคน", "Add a person")) { _, _ -> add(null, "") }.setNegativeButton(t("ปิด", "Close"), null).setNeutralButton(t("เลิกใช้ ลบทั้งหมด", "Turn off, delete all")) { _, _ -> wipeAll() }.create(); d.show()
+        d = a.dialog().setTitle(t("ใครพูดอยู่", "Who is talking")).setView(ScrollView(a).apply { addView(b) }).setPositiveButton(t("เพิ่มคน", "Add a person")) { _, _ -> add(null, "") }.setNegativeButton(t("ปิด", "Close"), null).apply { if (Voices.all(a).isNotEmpty()) setNeutralButton(t("ลบทุกคน", "Delete all")) { _, _ -> wipeAll() } }.create(); d.show()
     }
     private fun act(s: String, c: Int, f: () -> Unit) = a.tv(s, 14.5f, c, 500).apply { gravity = Gravity.CENTER; minWidth = a.dp(60); minHeight = a.dp(48); setOnClickListener { f() } }
     private fun ask(p: Voices.Person, done: () -> Unit) = a.dialog().setTitle(t("ลบเสียงของ ${p.name} ไหม", "Delete ${p.name}'s voice?")).setMessage(t("เสียงและเรื่องที่จำไว้ของ ${p.name} จะหายไปจากมือถือ ครั้งต่อไปจะคุยแบบแขก", "The voice and remembered facts are removed from this phone. Next time they are treated as a guest"))
         .setPositiveButton(t("ลบ", "Delete")) { _, _ -> Voices.remove(a, p.id); done(); a.rebuildUi() }.setNegativeButton(t("เก็บไว้", "Keep"), null).show()
-    private fun wipeAll() { a.dialog().setTitle(t("เลิกแยกเสียงคนไหม", "Stop telling voices apart?")).setMessage(t("เสียงของทุกคนจะถูกลบ แล้วใครพูดก็ใช้ผู้ช่วยตัวเต็ม (Gemini) เหมือนกันหมด Google กำหนดให้คนใช้ต้องอายุ 18 ขึ้นไป", "All voices are deleted and everyone gets the full assistant (Gemini). Google requires its users to be 18 or over"))
+    private fun wipeAll() { a.dialog().setTitle(t("ลบเสียงที่จำไว้ทุกคนไหม", "Delete all saved voices?")).setMessage(t("ชื่อ เสียง และเรื่องที่จำไว้ของแต่ละคนจะหายไป แต่ยังใช้ได้ตามปกติ เพราะดูจากเสียงทุ้มหรือแหลมเอง", "Names, voices and what was remembered per person are removed. It still works, by telling low voices from high ones"))
         .setPositiveButton(t("ลบทั้งหมด", "Delete all")) { _, _ -> Voices.all(a).forEach { Voices.remove(a, it.id) }; a.rebuildUi() }.setNegativeButton(t("เก็บไว้", "Keep"), null).show() }
 
     private fun add(p: Voices.Person?, kind0: String) {

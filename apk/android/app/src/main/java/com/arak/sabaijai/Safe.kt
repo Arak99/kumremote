@@ -58,7 +58,7 @@ class Safe(private val ctx: Context, private val topic: String, private val cb: 
     private fun turn(pcm: ShortArray) {
         if (Voices.voiced(pcm) < 0.25f) return
         val w = Voices.who(ctx, pcm); Diag.log(ctx, "voice (safe): $w")
-        if (w.person != null && !w.person.safe) { val l = ArrayList<ShortArray>(); var i = 0; while (i + Mic.FRAME <= pcm.size) { l.add(pcm.copyOfRange(i, i + Mic.FRAME)); i += Mic.FRAME }; ended = true; if (cb.onOther(w, l)) { close(); return } else ended = false }
+        if (w.full) { val l = ArrayList<ShortArray>(); var i = 0; while (i + Mic.FRAME <= pcm.size) { l.add(pcm.copyOfRange(i, i + Mic.FRAME)); i += Mic.FRAME }; ended = true; if (cb.onOther(w, l)) { close(); return } else ended = false }
         val b = ByteArray(pcm.size * 2); for (i in pcm.indices) { b[i * 2] = (pcm[i].toInt() and 0xff).toByte(); b[i * 2 + 1] = (pcm[i].toInt() shr 8).toByte() }
         ask(JSONObject().put("audio", android.util.Base64.encodeToString(Listen.wav(b), android.util.Base64.NO_WRAP)))
     }

@@ -22,7 +22,7 @@ function open(model, sys, opts = {}) {
     ws.on('error', (e) => { st.err = String(e); resolve(st); });
     ws.on('close', (c, why) => { st.closed = c + ' ' + String(why).slice(0, 300); if (!st.setup) resolve(st); });
     ws.on('open', () => {
-      const setup = { model: 'models/' + model, generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } },
+      const setup = { model: 'models/' + model, generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Charon' } } } },
         systemInstruction: { parts: [{ text: sys }] }, inputAudioTranscription: {}, outputAudioTranscription: {},
         realtimeInputConfig: { automaticActivityDetection: { silenceDurationMs: 1200, prefixPaddingMs: 200, endOfSpeechSensitivity: 'END_SENSITIVITY_LOW' } }, ...(opts.extra || {}) };
       if (opts.tools !== false) setup.tools = TOOLS;
