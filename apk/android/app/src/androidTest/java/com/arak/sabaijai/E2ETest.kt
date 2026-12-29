@@ -798,7 +798,10 @@ class E2ETest {
     /** v3.7 แนะนำตัวด้วยคำพูด: เด็กบอกชื่อ → จำได้ครั้งหน้า · ชื่อผู้ใหญ่ใช้แทนไม่ได้ · เจ้าของอนุญาตด้วยคำพูด (ตัวกลางจริง /safe v1.5) */
     @Test fun x4_introduceByVoice() {
         val kid = f16("wake_not_16k.pcm")?.let { up(it) + up(it) }; val man = f16("wake_cmd_16k.pcm"); org.junit.Assume.assumeTrue("ไม่มีเสียงทดสอบ/ตัวจำเสียง", kid != null && man != null && Voices.ready(ctx))
-        val a = front(); sh("am force-stop com.arak.fakemusic"); Voices.all(ctx).forEach { Voices.remove(ctx, it.id) }; Voices.forgetRecent(); Voices.forgetHeard(); ctx.getSharedPreferences("voices", 0).edit().clear().commit()
+        val a = front()
+        // เพลงจากข้อก่อน (เปิดมาช้าได้) ต้องเงียบสนิท 3 วิก่อน: เพลงดังอยู่ = แอปตั้งใจไม่จำเสียง
+        var calm = 0; for (i in 0 until 40) { if (Quiet.musicOn(ctx)) { calm = 0; sh("am force-stop com.arak.fakemusic"); main { Music.p()?.run { stop(); clearMediaItems() } } } else if (++calm >= 6) break; Thread.sleep(500) }; assertTrue("เพลงต้องหยุดก่อน", calm >= 6)
+        Voices.all(ctx).forEach { Voices.remove(ctx, it.id) }; Voices.forgetRecent(); Voices.forgetHeard(); ctx.getSharedPreferences("voices", 0).edit().clear().commit()
         fun tool(n: String, j: org.json.JSONObject, who: String?): org.json.JSONObject { var r: org.json.JSONObject? = null; main { Brain.run(ctx, n, j, who) { r = it } }; waitFor(10, "tool") { r != null }; log("X4 $n $j who=$who → $r"); return r ?: org.json.JSONObject() }
         fun j(vararg p: Pair<String, Any>) = org.json.JSONObject().also { o -> p.forEach { (k, v) -> o.put(k, v) } }
         assertFalse("ยังไม่ได้ยินเสียง ต้องไม่จำมั่ว", tool("meet_person", j("name" to "ทดสอบ"), "").optBoolean("ok"))

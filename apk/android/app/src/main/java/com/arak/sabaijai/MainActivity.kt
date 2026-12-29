@@ -236,17 +236,16 @@ class MainActivity : Activity() {
     internal fun ripple() = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Ui.withAlpha(Ui.ink, 30)), null, rounded(Color.WHITE, 0))
     internal fun chev() = Ic(this, "chev", Ui.faint, 2.4f).apply { layoutParams = wrap(18, 18) }
     internal fun trailT(s: String, color: Int = Ui.accent) = tv(s, 14f, color, 500).apply { setSingleLine(); setPadding(dp(8), 0, dp(2), 0) }
-    /** ตัวเลือก: อันที่ใช้อยู่ = ชมพูเต็ม + ✓ · กำลังส่ง = ขอบม่วง + วงหมุน · คอมไม่ตอบ = ส้มแดง · dis = ใช้ไม่ได้ทั้งแถว */
+    /** ตัวเลือก: อันที่ใช้อยู่ = ชมพูเต็ม (v3.7 ไม่ใส่ ✓ แล้ว สีเต็มบอกอยู่แล้ว ใส่ซ้ำดูรก) · กำลังส่ง = ขอบม่วง + วงหมุน · คอมไม่ตอบ = ส้มแดง · dis = ใช้ไม่ได้ทั้งแถว */
     internal fun seg(opts: List<Pair<String, String>>, cur: String, bad: String = "", busy: String = "", dis: Boolean = false, pick: (String) -> Unit) = row().apply {
         for ((i, o) in opts.withIndex()) {
             val (key, label) = o
             val mode = when { dis -> "dis"; key == busy -> "work"; key == bad -> "bad"; key == cur && busy.isEmpty() -> "act"; else -> "off" }
-            val tight = opts.size >= 4   // 4 ช่องขึ้นไป: ช่องแคบ → ไม่ใส่ ✓ (สีชมพูบอกอยู่แล้ว) ตัวหนังสือจะได้ไม่ชนขอบ
+            val tight = opts.size >= 4   // 4 ช่องขึ้นไป: ช่องแคบ → ตัวหนังสือจะได้ไม่ชนขอบ
             addView(SegCell(this@MainActivity).apply {
                 gravity = Gravity.CENTER; background = st(mode, 13); isClickable = true; setPadding(dp(if (tight) 2 else 4), 0, dp(if (tight) 2 else 4), 0)
-                if (mode == "act" && !tight) addView(Ic(this@MainActivity, "check", Ui.actInk, 2.6f), wrap(15, 15))
                 if (mode == "work") addView(Ic(this@MainActivity, "hourglass", Ui.accent), wrap(16, 16))
-                addView(tv(label, if (tight) minOf(14f, 17.5f / resources.configuration.fontScale) else 14f, StBg.ink(mode), if (mode == "act") 500 else 400).apply { gravity = Gravity.CENTER; setSingleLine(); setPadding(if (mode == "act" && !tight || mode == "work") dp(5) else 0, 0, 0, 0) })
+                addView(tv(label, if (tight) minOf(14f, 17.5f / resources.configuration.fontScale) else 14f, StBg.ink(mode), if (mode == "act") 500 else 400).apply { gravity = Gravity.CENTER; setSingleLine(); setPadding(if (mode == "work") dp(5) else 0, 0, 0, 0) })
                 contentDescription = label + when (mode) { "act" -> t(" (กำลังใช้อยู่)", " (in use)"); "work" -> t(" (กำลังทำ)", " (working)"); "dis" -> t(" (ใช้ไม่ได้ตอนนี้)", " (unavailable now)"); "bad" -> t(" (ไม่สำเร็จ)", " (failed)"); else -> "" }
                 setOnClickListener { if (mode != "act" && mode != "work") pick(key) }
             }, LinearLayout.LayoutParams(0, dp(44), 1f).apply { if (i > 0) leftMargin = dp(6) })

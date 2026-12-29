@@ -76,7 +76,7 @@ class Safe(private val ctx: Context, private val topic: String, private val cb: 
         return null
     }
     /** ถามชื่อได้ไม่เกินวันละ 3 ครั้ง และครั้งเดียวต่อการคุย */
-    private var asked = false; private val pf = ctx.getSharedPreferences("voices", 0); private val today get() = System.currentTimeMillis() / 86_400_000
+    private var asked = false; private var lateName = ""; private val pf = ctx.getSharedPreferences("voices", 0); private val today get() = System.currentTimeMillis() / 86_400_000
     private fun mayAsk() = !asked && person == null && Voices.ready(ctx) && (pf.getLong("askDay", 0) != today || pf.getInt("askN", 0) < 3)
     internal fun askForTest(s: String) { work.execute { ask(JSONObject().put("text", s), true) } }
     private fun ask(body: JSONObject, voice: Boolean = false) {
@@ -88,10 +88,12 @@ class Safe(private val ctx: Context, private val topic: String, private val cb: 
         // ปิด/รีสตาร์ทคอมร้าน: ไม่ให้ AI เดาเอง — จับจากคำพูดตรงๆ และต้องตอบ "ใช่" ต่อจากที่เราถามเท่านั้น
         if (r.optBoolean("asked")) { asked = true; pf.edit().putInt("askN", if (pf.getLong("askDay", 0) == today) pf.getInt("askN", 0) + 1 else 1).putLong("askDay", today).apply() }
         // บอกชื่อเอง → จำเสียงไว้ (เป็นแบบปลอดภัยเสมอ จะใช้ตัวเต็มได้ต้องให้เจ้าของพูดอนุญาต)
-        val nm = r.optString("name").trim(); var hello = ""
+        // จำเสียงไม่ทัน (สั้นไป/เพลงดัง) → เก็บชื่อไว้ก่อน แล้วจำจากประโยคถัดไปเอง
+        val nm = r.optString("name").trim().ifEmpty { if (voice && person == null) lateName else "" }; var hello = ""; lateName = ""
         if (voice && nm.isNotEmpty() && !nm.equals(person?.name, true) && !Voices.ownerNamed(ctx, nm)) { val p = Voices.meet(ctx, nm, "kid")
             if (p != null) { person = p; cb.onMet(p); hello = if (en) "Nice to meet you, ${p.name}. I'll remember your voice." else "ยินดีที่รู้จักครับ ${p.name} จำเสียงไว้แล้วนะ" }
-            else if (Voices.nameTaken) hello = if (en) "I already know a $nm, but the voice is different." else "มี$nm อยู่แล้วครับ แต่เสียงไม่เหมือนที่จำไว้" }
+            else if (Voices.nameTaken) hello = if (en) "I already know a $nm, but the voice is different." else "มี$nm อยู่แล้วครับ แต่เสียงไม่เหมือนที่จำไว้"
+            else lateName = nm }
         val ask0 = pending; pending = ""; val no = Regex("ไม่|อย่า|ยกเลิก|\\bno\\b", RegexOption.IGNORE_CASE).containsMatchIn(heard)
         if (ask0.isNotEmpty() && !no && Regex("^(ใช่|ใช้|เอา|ปิด|โอเค|ได้|ตกลง|ครับ|ค่ะ|จ้ะ|yes|ok|sure)", RegexOption.IGNORE_CASE).containsMatchIn(heard)) { act = "pc"; q = ask0 }
         else if (!no && Regex("(ปิด|ชัตดาวน์).{0,6}คอม").containsMatchIn(heard) && !heard.contains("จอ") && !heard.contains("เพลง")) { act = "pc"; q = "shutdown" }
