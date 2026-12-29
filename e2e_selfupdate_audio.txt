@@ -1,0 +1,7 @@
+RecordActivityMonitor dump time: 1:42:44 PM
+
+
+Audio event log: recording activity received by AudioService
+12-29 13:38:21:058 rec update riid:199 uid:10145 session:217 src:VOICE_COMMUNICATION silenced pack:com.arak.sabaijaimic
+12-29 13:38:21:071 rec start riid:207 uid:10147 session:225 src:VOICE_COMMUNICATION not silenced pack:com.arak.othermic
+12-29 13:38:21:351 rec stop riid:199 uid:10145 session:217 src:VOICE_COMMUNICATION silenced pack:com.arak.sabaijaimic

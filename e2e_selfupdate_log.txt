@@ -1,0 +1,4 @@
+--------- beginning of main
+12-29 13:41:34.228  8108  8123 I SBJMIC_UPD: commit 9.9
+12-29 13:41:34.230  8108  8123 I SBJMIC_UPD: test run=INSTALLING
+12-29 13:41:34.952  8150  8150 I SBJMIC_UPD: replaced now=9.9 expected=9.9

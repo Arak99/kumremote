@@ -1,0 +1,5 @@
+before: versionName=2.17
+SELFUPDATE-SILENT PASS
+mic service before: 3
+mic service after: 0
+RESUME-AFTER-UPDATE PASS (notification)
