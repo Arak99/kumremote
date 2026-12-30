@@ -17,9 +17,7 @@ import kotlin.math.*
 /** วิดีโอหนึ่งไฟล์ในชุด: ไฟล์อยู่ที่ไหน ขนาดเท่าไร เล่นถึงไหนแล้ว */
 class Clip(val src: Uri, var dur: Long, val w: Int, val h: Int, val frame: Float) { var at = 0L; var framed = true
     /** ตอนปัดออกไปกำลังเล่นอยู่ไหม กลับมาจะได้เป็นเหมือนที่ทิ้งไว้ */
-    var on = false
-    /** ค่าสีที่เทียบกับตัวเล่นแล้ว */
-    @Volatile var mix: IntArray? = null }
+    var on = false }
 
 object Videos {
     @Volatile private var vlc: LibVLC? = null

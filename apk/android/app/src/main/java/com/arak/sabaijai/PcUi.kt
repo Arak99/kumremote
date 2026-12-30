@@ -675,17 +675,26 @@ class PcUi(private val a: MainActivity) {
     // v2.61 การ์ดสถานะบอร์ด: วาดใหม่ทุกครั้งที่สถานะเปลี่ยน (เดิมคำนวณครั้งเดียว และไม่รู้ก็ขึ้นออนไลน์) + บรรทัดผลการตั้งค่าล่าสุด
     private var bdBox: android.widget.FrameLayout? = null; private var bdIc: Ic? = null; private var bdDot: View? = null; private var bdT: TextView? = null; private var bdAt: TextView? = null; private var bdNote: TextView? = null
     fun boardInto(col: LinearLayout) {
-        bound.clear(); root = null; bigT = null; bdSet2 = emptyList()
-        col.addView(a.card().apply {   // v3.10 บรรทัดบน = สถานะ · บรรทัดล่าง = ผลที่เพิ่งสั่ง หรือเวลาที่เช็ก
-            addView(a.row().apply { bdDot = View(a); addView(bdDot, LinearLayout.LayoutParams(a.dp(10), a.dp(10)).apply { rightMargin = a.dp(10) }); bdT = a.tv("", 20f, Ui.ink, 600).apply { setSingleLine(); a.fit(this, 14, 20) }; addView(bdT, LinearLayout.LayoutParams(0, a.dp(32), 1f)) })
-            bdNote = a.tv("", 13f, Ui.sub).apply { setSingleLine(); a.fit(this, 9, 13); gravity = Gravity.CENTER_VERTICAL }
-            if (a.store.topic.isNotEmpty()) addView(bdNote, LinearLayout.LayoutParams(-1, a.dp(26)).apply { topMargin = a.dp(2) })
+        bound.clear(); root = null; bigT = null
+        col.addView(a.card().apply {
+            addView(a.row().apply {
+                bdBox = android.widget.FrameLayout(a).apply { bdIc = Ic(a, "chip", Ui.off, 2f); addView(bdIc, android.widget.FrameLayout.LayoutParams(a.dp(24), a.dp(24), Gravity.CENTER)) }
+                addView(bdBox, a.wrap(46, 46))
+                addView(a.col().apply { setPadding(a.dp(12), 0, 0, 0)
+                    addView(a.tv(t("บอร์ดที่ร้าน (ตัวปลุกคอม)", "Shop board (wakes the PC)"), 13f, Ui.sub))
+                    addView(a.row().apply { bdDot = View(a); addView(bdDot, LinearLayout.LayoutParams(a.dp(9), a.dp(9)).apply { rightMargin = a.dp(8) }); bdT = a.tv("", 21f, Ui.ink, 600).apply { setSingleLine(); a.fit(this, 14, 21) }; addView(bdT, LinearLayout.LayoutParams(0, a.dp(30), 1f)) })
+                }, a.flex())
+                bdAt = a.tv("", 12f, Ui.faint).apply { gravity = Gravity.END; maxLines = 2 }; addView(bdAt)
+            })
+            bdNote = a.tv("", 12.5f, Ui.sub).apply { setSingleLine(); a.fit(this, 9, 12); setPadding(a.dp(2), a.dp(10), a.dp(2), 0) }
+            if (a.store.topic.isNotEmpty()) addView(bdNote, LinearLayout.LayoutParams(-1, a.dp(30)))
         })
         paintBoardCard()
         if (a.store.topic.isEmpty()) {
             val l = a.list(); a.add(l, a.item("link", t("เชื่อมคอมร้านก่อน", "Link the shop PC first"), t("แล้วตั้งค่าบอร์ดได้ที่นี่", "then set up the board here"), a.chev()) { linkDialog() }); col.addView(l)
             return
         }
+        col.addView(a.sec(t("จอบอร์ด", "Board screen")))
         val l = a.list(); bdSet = l
         briT = a.trailT("–")
         briBar = SeekBar(a).apply {
@@ -703,29 +712,20 @@ class PcUi(private val a: MainActivity) {
         a.add(l, a.item("eye", t("หรี่เองเมื่อไม่มีคนแตะ", "Dim when nobody touches it"), null,
             a.tog(dimOn, t("หรี่เองเมื่อไม่มีคนแตะ", "Dim when untouched")) { val old = hub.scrDim; hub.scrDim = it; hub.scrAt = System.currentTimeMillis() / 1000; hub.send("screen", false, "dim " + if (it) "on" else "off"); a.window.decorView.postDelayed({ if (hub.failNow("screen")) { hub.scrDim = old; a.rebuildSoon() } }, 15000) }))
         val st = a.store
-        a.add(l, a.item("show", t("โหมดโชว์", "Show mode"), null,
+        a.add(l, a.item("show", t("โหมดโชว์", "Show mode"), t("โชว์ลายสักวนบนจอให้ลูกค้าดู", "Loops tattoo pages for customers"),
             a.tog(st.showOn == "on", t("โหมดโชว์", "Show mode")) { val old = st.showOn; st.showOn = if (it) "on" else "off"; hub.postRaw("show ${st.showOn}", if (it) t("ส่งให้บอร์ดแล้ว: เปิดโหมดโชว์", "Sent: show mode on") else t("ส่งให้บอร์ดแล้ว: ปิดโหมดโชว์", "Sent: show mode off")) { st.showOn = old; a.rebuildSoon() } }))
-        a.add(l, a.item("sliders", t("ตั้งค่าโหมดโชว์", "Show mode settings"), null, a.chev()) { a.openSub("show") })
-        a.add(l, a.item("pencil", t("ตัวละครบนจอ", "Character"), charName(st.boardChar).ifEmpty { null }, a.chev()) { charDialog() })
-        a.add(l, a.item("clock", t("ตัวเลข Claude บนจอ", "Claude usage"), null, a.more(if (st.claudeOn) t("เปิด", "On") else t("ปิด", "Off"), if (st.claudeOn) Ui.accent else Ui.sub)) { a.openSub("claude") })
+        if (st.showOn == "on") {
+            a.add(l, a.item("clock", t("เริ่มโชว์เมื่อไม่มีคนแตะ", "Start after nobody touches it"), null, null,
+                a.seg(listOf("30" to t("30 วิ", "30 s"), "60" to t("1 นาที", "1 min"), "120" to t("2 นาที", "2 min"), "300" to t("5 นาที", "5 min")), st.showIdle) { val old = st.showIdle; st.showIdle = it; hub.postRaw("show idle $it", t("ส่งให้บอร์ดแล้ว: เริ่มโชว์เมื่อไม่แตะ $it วิ", "Sent: start after $it s")) { st.showIdle = old; a.rebuildSoon() }; a.rebuildSoon() }))
+            a.add(l, a.item("clock", t("สลับหน้าทุก", "Switch page every"), null, null,
+                a.seg(listOf("8" to t("8 วิ", "8 s"), "15" to t("15 วิ", "15 s"), "30" to t("30 วิ", "30 s")), st.showEvery) { val old = st.showEvery; st.showEvery = it; hub.postRaw("show every $it", t("ส่งให้บอร์ดแล้ว: สลับหน้าทุก $it วิ", "Sent: switch every $it s")) { st.showEvery = old; a.rebuildSoon() }; a.rebuildSoon() }))
+            a.add(l, a.item("grid", t("เลือกหน้าที่จะโชว์", "Choose show pages"), t("มีภาพตัวอย่าง", "With previews"), a.chev()) { a.openWebPanel("screen") })
+            a.add(l, a.item("play", t("โชว์บนบอร์ดตอนนี้", "Show on the board now"), t("แตะจอบอร์ดเพื่อกลับ", "Tap the board to go back"), a.trailT(t("โชว์เลย", "Show"))) { hub.postRaw("show now", t("สั่งบอร์ดแล้ว ✓ (แตะจอบอร์ดเพื่อกลับ)", "Sent ✓ (tap the board to go back)")) })
+        }
+        a.add(l, a.item("pencil", t("ตัวละครบนจอบอร์ด", "Character on the board"), charName(st.boardChar).ifEmpty { t("เลือกหรือวาดเอง", "Pick or draw one") }, a.chev()) { charDialog() })
         col.addView(l)
         paintBoard(); paintBoardCard()   // ตั้งค่าบอร์ดจางทันทีถ้าตัวปลุกไม่ตอบ (ไม่ต้องรอสถานะเปลี่ยน)
     }
-    /** ตั้งค่า › บอร์ดที่ร้าน › ตั้งค่าโหมดโชว์ */
-    fun showInto(col: LinearLayout) {
-        val st = a.store; val l = a.list()
-        a.add(l, a.item("clock", t("เริ่มโชว์เมื่อไม่มีคนแตะ", "Start after nobody touches it"), null, null,
-            a.seg(listOf("30" to t("30 วิ", "30 s"), "60" to t("1 นาที", "1 min"), "120" to t("2 นาที", "2 min"), "300" to t("5 นาที", "5 min")), st.showIdle) { val old = st.showIdle; st.showIdle = it; hub.postRaw("show idle $it", t("ส่งให้บอร์ดแล้ว: เริ่มโชว์เมื่อไม่แตะ $it วิ", "Sent: start after $it s")) { st.showIdle = old; a.rebuildSoon() }; a.rebuildSoon() }))
-        a.add(l, a.item("clock", t("สลับหน้าทุก", "Switch page every"), null, null,
-            a.seg(listOf("8" to t("8 วิ", "8 s"), "15" to t("15 วิ", "15 s"), "30" to t("30 วิ", "30 s")), st.showEvery) { val old = st.showEvery; st.showEvery = it; hub.postRaw("show every $it", t("ส่งให้บอร์ดแล้ว: สลับหน้าทุก $it วิ", "Sent: switch every $it s")) { st.showEvery = old; a.rebuildSoon() }; a.rebuildSoon() }))
-        a.add(l, a.item("grid", t("เลือกหน้าที่จะโชว์", "Choose show pages"), t("มีภาพตัวอย่าง", "With previews"), a.chev()) { a.openWebPanel("screen") })
-        a.add(l, a.item("play", t("โชว์บนบอร์ดตอนนี้", "Show on the board now"), t("แตะจอบอร์ดเพื่อกลับ", "Tap the board to go back"), a.trailT(t("โชว์เลย", "Show"))) { hub.postRaw("show now", t("สั่งบอร์ดแล้ว ✓ (แตะจอบอร์ดเพื่อกลับ)", "Sent ✓ (tap the board to go back)")) })
-        col.addView(l); dimWhenDown(l)
-    }
-    /** ตัวปลุกไม่ตอบ = หน้านี้จาง (ส่งไปตอนนี้บอร์ดไม่ได้รับ) */
-    fun dimWhenDown(v: View) { bdSet = null; bdSet2 = listOf(v); paintBoardCard() }
-    /** สถานะบอร์ดสั้นๆ ในเมนูตั้งค่า */
-    fun boardState(): Pair<String, Int> = when { a.store.topic.isEmpty() -> t("ยังไม่ได้เชื่อม", "Not linked") to Ui.sub; hub.boardDown || hub.state == "noboard" -> t("ไม่ตอบ", "Not answering") to Ui.danger; hub.stateAt == 0L || hub.state == "unknown" -> t("กำลังเช็ก", "Checking") to Ui.sub; else -> t("ออนไลน์", "Online") to Ui.accent }
     private val CHARS = listOf("pencil" to ("ดินสอใส่หมวก" to "Pencil in a hat"), "jelly" to ("เยลลี่สี่เหลี่ยม" to "Square jelly"),
         "inkdrop" to ("หยดหมึก" to "Ink drop"), "heart" to ("หัวใจ" to "Heart"), "crab" to ("ปูน้อย" to "Little crab"), "cloud" to ("ก้อนเมฆ" to "Cloud"))
     private fun charName(id: String) = if (id == "devil") t("ปีศาจน้อย (เลิกใช้แล้ว — เลือกตัวใหม่ได้)", "Little devil (retired — pick a new one)") else CHARS.firstOrNull { it.first == id }?.second?.let { t(it.first, it.second) } ?: if (id.isEmpty()) "" else t("ตัวที่วาดเอง", "Your own")
@@ -740,7 +740,6 @@ class PcUi(private val a: MainActivity) {
     private var bdSet: View? = null; var bdSet2: List<View> = emptyList()
     fun paintBoardNow() = paintBoardCard()
     private fun paintBoardCard() {
-        a.paintMenuBoard()
         val t0 = bdT ?: return
         val down = a.store.topic.isNotEmpty() && (hub.boardDown || hub.state == "noboard")
         for (v in listOf(bdSet) + bdSet2) v?.let { val al = if (down) 0.4f else 1f; if (it.alpha != al) it.alpha = al }   // ตัวปลุกไม่ตอบ = ตั้งค่าบอร์ดจาง (ส่งไปตอนนี้บอร์ดไม่ได้รับ)
@@ -752,7 +751,7 @@ class PcUi(private val a: MainActivity) {
         bdAt?.let { a.put(it, if (hub.stateAt > 0) t("เช็กเมื่อ", "Checked") + "\n" + hhmm(hub.stateAt) else "") }
         bdNote?.let {
             val fresh = hub.noteBoard && hub.noteNow().isNotEmpty() && System.currentTimeMillis() - noteAt < 30_000   // การ์ดบอร์ด = ผลตั้งค่าบอร์ดเท่านั้น
-            a.put(it, if (fresh) (if (hub.lastNoteBad) "✕ " else if (hub.lastNoteWait) "⏳ " else "✓ ") + hub.noteNow() else if (k == "down") t("ตัวปลุกไม่ตอบ — เช็กว่าบอร์ดมีไฟและต่อ Wi-Fi", "Not answering — check the board's power and Wi-Fi") else (if (hub.stateAt > 0) t("เช็กเมื่อ ", "Checked ") + hhmm(hub.stateAt) else ""))
+            a.put(it, if (fresh) (if (hub.lastNoteBad) "✕ " else if (hub.lastNoteWait) "⏳ " else "✓ ") + hub.noteNow() else if (k == "down") t("ตัวปลุกไม่ตอบ — เช็กว่าบอร์ดมีไฟและต่อ Wi-Fi", "Not answering — check the board's power and Wi-Fi") else t("ตั้งค่าด้านล่าง ส่งไปบอร์ดทันที ผลขึ้นตรงนี้", "Changes below go to the board now; results show here"))
             it.setTextColor(if (fresh && hub.lastNoteBad) Ui.danger else if (fresh && hub.lastNoteWait) Ui.accent else if (fresh) Ui.on else Ui.faint)
         }
     }

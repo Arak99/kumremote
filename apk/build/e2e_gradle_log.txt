@@ -16,11 +16,11 @@ Daemon will be stopped at the end of the build
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug
-> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
+> Task :app:processDebugManifestForPackage
 > Task :app:compressDebugAssets
 > Task :app:processDebugResources
 > Task :app:checkDebugDuplicateClasses
@@ -82,10 +82,10 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemusic:mergeDebugShaders
 > Task :fakemusic:compileDebugShaders NO-SOURCE
 > Task :fakemusic:generateDebugAssets UP-TO-DATE
-> Task :app:mergeExtDexDebug
 > Task :fakemusic:mergeDebugAssets
 > Task :fakemusic:compressDebugAssets
 > Task :fakemusic:desugarDebugFileDependencies
+> Task :app:mergeExtDexDebug
 > Task :fakemusic:dexBuilderDebug
 > Task :fakemusic:mergeDebugGlobalSynthetics
 > Task :fakemusic:processDebugJavaRes
@@ -95,8 +95,8 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemusic:mergeExtDexDebug
 > Task :fakemusic:mergeLibDexDebug
 > Task :fakemusic:mergeDebugJniLibFolders
-> Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemusic:mergeProjectDexDebug
+> Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
 > Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:validateSigningDebug
@@ -113,26 +113,24 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemic:mergeDebugResources
 > Task :fakemic:packageDebugResources
 > Task :fakemic:createDebugCompatibleScreenManifests
-> Task :fakemic:parseDebugLocalResources
 > Task :fakemic:extractDeepLinksDebug
+> Task :fakemic:parseDebugLocalResources
 > Task :fakemic:processDebugMainManifest
 > Task :fakemic:processDebugManifest
-> Task :fakemic:processDebugManifestForPackage
 > Task :fakemic:javaPreCompileDebug
-> Task :app:compileDebugKotlin
+> Task :fakemic:processDebugManifestForPackage
 > Task :fakemic:mergeDebugShaders
 > Task :fakemic:compileDebugShaders NO-SOURCE
 > Task :fakemic:generateDebugAssets UP-TO-DATE
 > Task :fakemic:mergeDebugAssets
 > Task :fakemic:compressDebugAssets
 > Task :fakemic:desugarDebugFileDependencies
-> Task :fakemic:checkDebugDuplicateClasses
-> Task :fakemic:mergeDebugStartupProfile
-> Task :fakemic:processDebugResources
 > Task :fakemusic:packageDebug
 > Task :fakemusic:createDebugApkListingFileRedirect
 > Task :fakemusic:assembleDebug
-> Task :fakemic:mergeExtDexDebug
+> Task :fakemic:checkDebugDuplicateClasses
+> Task :fakemic:mergeDebugStartupProfile
+> Task :fakemic:processDebugResources
 > Task :fakemic:mergeLibDexDebug
 > Task :fakemic:mergeDebugJniLibFolders
 > Task :fakemic:mergeDebugNativeLibs NO-SOURCE
@@ -140,6 +138,8 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemic:validateSigningDebug
 > Task :fakemic:writeDebugAppMetadata
 > Task :fakemic:writeDebugSigningConfigVersions
+> Task :app:compileDebugKotlin
+> Task :fakemic:mergeExtDexDebug
 
 > Task :fakemic:compileDebugKotlin
 w: file:///home/runner/work/kumremote/kumremote/apk/android/fakemic/src/main/java/com/arak/sabaijaimic/WakeShare.kt:83:18 Annotations on block-level expressions are being parsed differently depending on presence of a new line after them. Use new line if whole block-level expression must be annotated or wrap annotated expression in parentheses
@@ -164,7 +164,7 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/co
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:191:64 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:203:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:204:35 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
-w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/MainActivity.kt:1216:13 Variable 'nums' is never used
+w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/MainActivity.kt:1215:13 Variable 'nums' is never used
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:365:33 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:365:47 The corresponding parameter in the supertype 'WebSocketListener' is named 'response'. This may cause problems when calling this function with named arguments.
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/PcHub.kt:366:36 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
@@ -191,8 +191,8 @@ Note: /home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/ar
 Note: Recompile with -Xlint:deprecation for details.
 
 > Task :app:dexBuilderDebug
-> Task :app:mergeDebugGlobalSynthetics
 > Task :app:processDebugJavaRes
+> Task :app:mergeDebugGlobalSynthetics
 > Task :app:bundleDebugClassesToCompileJar
 > Task :app:mergeProjectDexDebug
 > Task :app:mergeDebugJavaResource
@@ -214,7 +214,7 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/androidTest/
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798606892737.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798592642686.json
 
-BUILD SUCCESSFUL in 1m 47s
+BUILD SUCCESSFUL in 1m 40s
 136 actionable tasks: 136 executed

@@ -201,7 +201,7 @@ $style
                 if (who == null) return err("unknown person")
                 val p = if (own && who.isNotEmpty()) null else Voices.meet(ctx, n, if (own) "owner" else "adult", needLow = who.isEmpty())
                 reply(if (p != null) JSONObject().put("ok", true).put("name", p.name).put("note", "Voice and name saved on this phone. Greet them by name in one short sentence.")
-                    else JSONObject().put("ok", false).put("error", if (!Voices.ready(ctx)) "The voice files are not on this phone yet. Tell them: open ตั้งค่า › ผู้ช่วยเสียง › ใครพูดอยู่ › เพิ่มคน once to download them." else "Didn't hear the voice clearly (too short or music playing). Ask them to say the full sentence again.")) }
+                    else JSONObject().put("ok", false).put("error", if (!Voices.ready(ctx)) "The voice files are not on this phone yet. Tell them: open Settings › ใครพูดอยู่ › เพิ่มคน once to download them." else "Didn't hear the voice clearly (too short or music playing). Ask them to say the full sentence again.")) }
             "trust_person" -> { val adult = a.optBoolean("is_adult")
                 if (who != "") return err("Only Arak can allow this. Ask him to say it himself.")
                 val p = Voices.trust(ctx, a.optString("name"), adult); val names = Voices.all(ctx).filter { it.kind != "owner" }.joinToString(", ") { it.name }

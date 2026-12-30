@@ -81,7 +81,7 @@ object Apps {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val a = MainActivity.current?.takeIf { it.onScreen }
         if (a == null && !overlayOk(ctx)) return if (notify(ctx, label, i)) no("The phone doesn't let Sabaijai open another app while he is outside Sabaijai. A notification \"เปิด $label\" is showing: tell him to tap it once.").put("needs_tap", true)
-                .put("fix_forever", "He can allow it for good in Sabaijai: ตั้งค่า › ผู้ช่วยเสียง › เปิดแอปอื่นให้ได้ทุกที่")
+                .put("fix_forever", "He can allow it for good in Sabaijai: ตั้งค่า › เปิดแอปอื่นให้ได้ทุกที่")
             else no("The phone blocked it and notifications are off. He should open Sabaijai first and ask again.")
         return try {
             (a ?: ctx).startActivity(i); last = "$label ${i.`package` ?: i.component?.packageName ?: ""} ${i.data ?: ""}"; Diag.log(ctx, "open app: $label · from=${if (a != null) "screen" else "background"}")
