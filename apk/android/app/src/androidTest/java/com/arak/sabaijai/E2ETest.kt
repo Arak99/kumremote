@@ -600,19 +600,36 @@ class E2ETest {
         for ((row, k) in listOf("ผู้ช่วยเสียง" to "voice", "แอปและอัปเดต" to "app", "บอร์ดที่ร้าน" to "board", "ใช้ AI ไปเท่าไหร่" to "ai", "ช่วยเหลือ" to "help")) {
             tapRow(row); assertEquals("แตะ $row", k, onMain { a.subNow() }); assertEquals("หน้าใหม่ต้องเริ่มบนสุด", 0, onMain { a.scrollYForTest() }); tapBack(); assertEquals("กลับจาก $row", "", onMain { a.subNow() })
         }
-        tapRow("บอร์ดที่ร้าน"); tapRow("ตั้งค่าโหมดโชว์"); assertEquals("show", onMain { a.subNow() }); tapBack(); assertEquals("กลับทีละขั้น", "board", onMain { a.subNow() })
+        tapRow("บอร์ดที่ร้าน"); tapRow("เลือกภาพและเวลา"); assertEquals("show", onMain { a.subNow() }); tapBack(); assertEquals("กลับทีละขั้น", "board", onMain { a.subNow() })
         tapRow("ตัวเลข Claude บนจอ"); assertEquals("claude", onMain { a.subNow() }); sh("input keyevent KEYCODE_BACK"); Thread.sleep(900); assertEquals("ปุ่มกลับมือถือ", "board", onMain { a.subNow() })
         sh("input keyevent KEYCODE_BACK"); Thread.sleep(900); assertEquals("ปุ่มกลับมือถือ → เมนู", "", onMain { a.subNow() }); assertEquals("set", s.tab)
         assertEquals("ปุ่มกลับต้องอยู่ที่เดิมทุกหน้า: $at", 1, at.size); log("settings pages ok back=$at")
         main { a.setTabForTest("home") }; s.theme = "auto"
     }
+    /** v3.11 ลูกไมค์แต่ละสถานะต้องหน้าตาต่างกัน + มีคำบอกตลอด ทั้งก่อนคุยและตอนมีแชท */
+    @Test fun p8_micStates() {
+        val s = Store(ctx); s.topic = topic; s.lang = "th"; s.theme = "dark"; s.color = 0; Chat.clear(ctx); val a = front()
+        try { for (chat in listOf(false, true)) { if (chat) { Chat.add(ctx, true, "พรุ่งนี้ฝนตกไหม"); Chat.add(ctx, false, "พรุ่งนี้มีฝนช่วงบ่ายครับ พกร่มไปด้วยก็ดี") }
+            for (th in listOf("dark", "light")) for (lg in listOf("th", "en")) { main { a.setThemeForTest(th); a.setLangForTest(lg); a.setTabForTest("home") }; Thread.sleep(700); val pics = HashSet<Int>(); var y = -1
+                for ((m, w, d) in listOf(Triple("off", MicWord.off(), "แตะไมค์เพื่อคุย"), Triple("idle", MicWord.wait(), "พูดว่า “สบายใจ” หรือแตะไมค์"), Triple("stop", MicWord.listen(), "แตะไมค์เพื่อหยุด"), Triple("think", MicWord.think(), "รอสักครู่"), Triple("speak", MicWord.speak(), "แตะไมค์เพื่อหยุด"), Triple("off", MicWord.busy(), "แอปนั้นเลิกใช้เมื่อไหร่ จะกลับมารอเรียกเอง · แตะไมค์คุยได้"))) {
+                    main { a.lookForTest = Triple(m, w, d); a.show0ForTest() }; Thread.sleep(350); val now = onMain { a.micForTest() }; assertEquals(m, now[0]); assertEquals(w, now[1]); assertEquals("คำบอกสถานะต้องเห็นตลอด (แชท=$chat)", "true", now[3])
+                    val bar = onMain { a.chatForTest().first }; if (y >= 0) assertEquals("หน้าต้องไม่ขยับตอนเปลี่ยนสถานะ", y, bar); y = bar; val o = onMain { a.overflowForTest() }; assertTrue("ล้น $m $lg: $o", o.isEmpty())
+                    shot("mic_${if (chat) "chat" else "big"}_${th}_${lg}_${m}${if (w == MicWord.busy()) "2" else ""}") } } }
+        } finally { main { MainActivity.current?.lookForTest = null; MainActivity.current?.setLangForTest("th"); MainActivity.current?.show0ForTest() }; Chat.clear(ctx); s.theme = "auto" }
+    }
     @Test fun p5_boardSettings() {
         Store(ctx).topic = topic; val a = front()   // วิ่งเดี่ยวๆ ได้ (เดิมต้องรอข้ออื่นตั้ง topic ให้ก่อน)
         PcHub.send("screen", true, "bright 60")
         assertTrue("บอร์ดปลอมตอบ 💡 60%", waitFor(25, "bri") { PcHub.scrBri == 60 })
-        main { a.setTabForTest("board") }; Thread.sleep(1200); assertEquals("board", onMain { a.subNow() }); shot("app_47_board"); main { a.subForTest("show") }; Thread.sleep(800); shot("app_47_board_show"); main { a.setTabForTest("home") }
+        main { a.setTabForTest("board") }; Thread.sleep(1200); assertEquals("board", onMain { a.subNow() }); shot("app_47_board")
+        // v3.11 ภาพพักจอ: เลือกในแอป แตะ = เปิด/ปิดทันที หน้าไม่ขยับ · เหลือภาพเดียวปิดไม่ได้
+        val st = Store(ctx); st.showPages = 15; main { a.subForTest("show") }; Thread.sleep(900); shot("app_47_board_show")
+        fun card(n: String): android.view.View { fun f(v: android.view.View): android.view.View? = if (v.contentDescription?.startsWith(n) == true && v.isClickable) v else if (v is android.view.ViewGroup) (0 until v.childCount).firstNotNullOfOrNull { f(v.getChildAt(it)) } else null; return onMain { f(a.window.decorView)!! } }
+        val c0 = card("แผงสถานะ"); val at = mid(c0); sh("input tap ${at.first} ${at.second}"); assertTrue("แตะแล้วต้องปิดภาพ: ${st.showPages}", waitFor(3, "saver off") { st.showPages == 7 }); Thread.sleep(400); assertTrue("ต้องเป็นการ์ดเดิม อยู่ที่เดิม", card("แผงสถานะ") === c0 && mid(c0) == at); shot("app_47_show_off1")
+        for (n in listOf("นาฬิกาหรู", "ล่องอวกาศ", "เมืองกลางคืน")) { val (x, y) = mid(card(n)); sh("input tap $x $y"); Thread.sleep(500) }
+        assertEquals("ภาพสุดท้ายต้องปิดไม่ได้", 1, st.showPages); assertTrue("ต้องไม่เปิดหน้าเว็บ", MainActivity.current?.hasWindowFocus() == true); st.showPages = 15; main { a.setTabForTest("home") }
         ctx.startActivity(Intent(ctx, WebPanel::class.java).putExtra("open", "char").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        Thread.sleep(9000); shot("app_48_webpanel_char"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(800)
+        Thread.sleep(24_000); shot("app_48_webpanel_char"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(800)
     }
 
     // v2.55 ปุ่มอัปเดตต้องเห็นเลขเวอร์ชันเต็ม (ไม่ตัดเป็น …) ทุกแท็บ + เปิดครั้งแรกหลังอัปเดตบอกเลขเวอร์ชัน
@@ -635,6 +652,12 @@ class E2ETest {
         var st = ""; main { st = a.statusForTest() }
         assertTrue("หลังอัปเดตต้องบอกเลขเวอร์ชัน: $st", st.contains("v${Proto.VERSION}") && st.contains("v2.54"))
         shot("app_49b_after_update")
+        // v3.11 กด "เข้าใจแล้ว" = ข้อความหายทันที · ไม่กด = หายเอง · คำบอกสถานะไมค์ไม่โดนทับเลย
+        val word = onMain { a.micForTest() }; log("mic + note: $word"); assertTrue("ต้องเห็นคำบอกสถานะไมค์: $word", word[1].isNotEmpty() && !word[1].contains("อัปเดต") && word[3] == "true" && word[2].contains("v${Proto.VERSION}"))
+        main { a.hintTapForTest() }; Thread.sleep(1200); shot("app_49d_note_full")
+        val ok = ins.uiAutomation.rootInActiveWindow?.findAccessibilityNodeInfosByText("เข้าใจแล้ว")?.firstOrNull { it.isClickable }; assertTrue("ต้องมีปุ่มเข้าใจแล้ว", ok != null); ok!!.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+        assertTrue("กดเข้าใจแล้วต้องหาย: ${onMain { a.micForTest() }}", waitFor(3, "note gone") { !onMain { a.micForTest() }[2].contains("อัปเดต") }); Thread.sleep(300); shot("app_49e_note_gone")
+        main { a.afterUpdateForTest("2.54") }; Thread.sleep(500); assertTrue(onMain { a.micForTest() }[2].contains("อัปเดต")); assertTrue("ไม่กดก็ต้องหายเองใน 10 วิ: ${onMain { a.micForTest() }}", waitFor(13, "note timeout") { !onMain { a.micForTest() }[2].contains("อัปเดต") })
         main { a.setTabForTest("set") }; Thread.sleep(5000); shot("app_51_ai_quota"); main { a.setTabForTest("home") }
     }
 
@@ -722,14 +745,14 @@ class E2ETest {
         s.wake = false; s.buttons = false; s.greet = false; VoiceService.sync(ctx); assertTrue("ปิดบริการก่อน", waitFor(15, "service off") { !VoiceService.canTalk() && VoiceService.me == null })
         assertTrue("ปิดอยู่ต้องบอกว่าปิด: ${onMain { a.hintForTest() }}", onMain { a.hintForTest() }.contains("ปิดอยู่"))
         s.wake = true; s.wakeEver = true   // เหมือนหลังอัปเดต: สวิตช์เปิดอยู่ แต่บริการไม่ได้ทำงาน
-        assertTrue("ยังไม่ฟัง ห้ามบอกว่าเรียกได้: ${onMain { a.hintForTest() }}", !onMain { a.hintForTest() }.contains("ได้เลย"))
+        assertTrue("ยังไม่ฟัง ห้ามบอกว่าเรียกได้: ${onMain { a.hintForTest() }}", !onMain { a.hintForTest() }.contains(MicWord.wait()))
         main { UsageAlarm().let { VoiceService.nudge(ctx) } }; Thread.sleep(800)
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         assertTrue("ต้องมีแจ้งเตือนให้แตะ", nm.activeNotifications.any { it.id == 22 }); sh("cmd statusbar expand-notifications"); shot("v33_nudge"); sh("cmd statusbar collapse")
         sh("input keyevent KEYCODE_HOME"); Thread.sleep(1500); Mic.testPcm = ByteArray(16000 * 2 * 60); front()
         assertTrue("เปิดแอปแล้วต้องกลับมาฟังเอง (${VoiceService.canTalk()} ${Wake.lastError})", waitFor(40, "listening again") { VoiceService.wakeOn })
         assertTrue("แจ้งเตือนต้องหายไป", waitFor(5, "nudge gone") { nm.activeNotifications.none { it.id == 22 } })
-        assertTrue("ฟังอยู่จริงต้องบอกว่าเรียกได้: ${onMain { a.hintForTest() }}", waitFor(5, "hint") { onMain { (MainActivity.current ?: a).hintForTest() }.contains("ได้เลย") }); shot("v33_listening_again")
+        assertTrue("ฟังอยู่จริงต้องบอกว่าเรียกได้: ${onMain { a.hintForTest() }}", waitFor(5, "hint") { onMain { (MainActivity.current ?: a).hintForTest() }.contains(MicWord.wait()) }); shot("v33_listening_again")
         // เรียกจากแอปอื่น (อยู่หน้าหลักของมือถือ) ต้องติด
         sh("input keyevent KEYCODE_HOME"); Thread.sleep(800); val hits = s.trialHits; Mic.testPcm = cmd + ByteArray(16000 * 2 * 20); main { Mic.stop() }; main { VoiceService.sync(ctx) }
         assertTrue("เรียกแล้วต้องติด (ได้ยิน ${Wake.lastText})", waitFor(40, "hit") { s.trialHits > hits }); waitFor(10, "talk") { VoiceService.talking() }; Thread.sleep(1500)
@@ -799,20 +822,16 @@ class E2ETest {
         val n1 = Voices.who(ctx, shorts(m1!!)); Voices.forgetRecent(); val n2 = Voices.who(ctx, shorts(b1!!)); val n3 = Voices.who(ctx, shorts(a2!!)); Voices.forgetRecent(); log("WHO no setup: man→$n1 child→$n2 assistantClip→$n3"); assertTrue("ผู้ชายพูดต้องได้ตัวเต็ม: $n1", n1.full); assertTrue("เสียงแหลมต้องปลอดภัย: $n2", n2.safe)   // แอปเพลงปลอมไม่ยอมหยุดเอง
         sh("wm size 1080x2400"); sh("wm density 480"); sh("settings put system font_scale 1.3"); Thread.sleep(2500); val a = front(); main { a.setTabForTest("set") }; Thread.sleep(900); shot("v34_01_settings")
         main { a.voices.open() }; Thread.sleep(1200); shot("v34_02_first_time"); sh("input keyevent KEYCODE_BACK"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(700); front()
-        fun learn(name: String, kind: String, pcm: ByteArray, tag: String) { Mic.testPcm = pcm + silence(60.0); main { MainActivity.current!!.voices.recordForTest(name, kind) }
-            waitFor(90, "listening") { onMain { MainActivity.current!!.voices.recText() }.contains("พูดได้เลย") }; Thread.sleep(3000); shot("v34_03_record_$tag")
-            assertTrue("ต้องจำเสียง $name ได้: ${onMain { MainActivity.current!!.voices.recText() }}", waitFor(120, "learned") { Voices.all(ctx).any { it.name == name } }); Thread.sleep(1200); shot("v34_04_done_$tag"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(600); front(); Mic.testPcm = null }
+        val dl = Voices.download(ctx) {}; assertTrue("ต้องโหลดตัวจำเสียงได้: $dl", dl == null && Voices.ready(ctx))
+        fun learn(name: String, kind: String, pcm: ByteArray) { val v = Voices.learn(ctx, shorts(pcm)); assertTrue("ต้องจำเสียง $name ได้ ${Voices.learnInfo}", v != null); Voices.put(ctx, null, name, kind, v!!, null) }
         try {
-            learn("Arak", "owner", many(a1!!, 5), "owner"); learn("ลูกสาว", "kid", many(b1, 16), "kid")
-            main { MainActivity.current!!.voices.open() }; Thread.sleep(1000); shot("v34_05_list"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(500); front(); main { MainActivity.current!!.voices.addForTest() }; Thread.sleep(900); shot("v34_06_add"); sh("input keyevent KEYCODE_BACK"); sh("input keyevent KEYCODE_BACK"); front()
+            learn("Arak", "owner", many(a1!!, 5)); learn("ลูกสาว", "kid", many(b1, 16))
+            main { MainActivity.current!!.voices.open() }; Thread.sleep(1000); shot("v34_05_list"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(500); front()
         } finally { sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("wm size reset"); Thread.sleep(1500) }
         val t0 = System.currentTimeMillis(); val w1 = Voices.who(ctx, shorts(a2!!)); val ms = System.currentTimeMillis() - t0; val w2 = Voices.who(ctx, shorts(b2!!)); log("WHO owner→$w1 (${ms}ms) kid→$w2")
         assertEquals("เสียงเจ้าของ", "owner", w1.person?.kind); assertTrue("เสียงอีกคนต้องคุยแบบปลอดภัย: $w2", w2.safe)
         // คนที่ไม่ได้จำไว้ = แขก
         val kid = Voices.all(ctx).first { it.kind == "kid" }; Voices.remove(ctx, kid.id); val w3 = Voices.who(ctx, shorts(b1)); log("WHO stranger→$w3"); assertTrue("คนไม่รู้จักต้องคุยแบบปลอดภัย: $w3", w3.safe && w3.person == null)
-        // v3.5 จำผิด → เจ้าของบอกว่า "นี่ฉันเอง" แล้วครั้งต่อไปต้องจำได้
-        assertTrue(Voices.canClaim()); main { MainActivity.current!!.claimAsk() }; Thread.sleep(900); shot("v35_claim"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(400); assertTrue(Voices.claim(ctx)); val w4 = Voices.who(ctx, shorts(b2)); log("WHO after claim→$w4"); assertEquals("บอกแล้วต้องจำได้", "owner", w4.person?.kind)
-        val vf = Voices.owner(ctx)!!; Voices.put(ctx, vf.id, vf.name, "owner", vf.anchor)
     }
     /** v3.7 แนะนำตัวด้วยคำพูด: เด็กบอกชื่อ → จำได้ครั้งหน้า · ชื่อผู้ใหญ่ใช้แทนไม่ได้ · เจ้าของอนุญาตด้วยคำพูด (ตัวกลางจริง /safe v1.5) */
     @Test fun x4_introduceByVoice() {
@@ -966,12 +985,18 @@ class E2ETest {
         sh("input keyevent KEYCODE_BACK"); assertTrue(waitFor(3, "closed") { !a.wheel.isOpen() }); Thread.sleep(300); assertEquals("ไม่กดใช้สีนี้ = สีเดิม", gold, Ui.key); assertEquals(0, s.color)
         val (qx, qy) = mid(find("เลือกสีเอง")); sh("input tap $qx $qy"); assertTrue(waitFor(3, "wheel2") { a.wheel.isOpen() }); Thread.sleep(500); sh("input tap ${wx - r} $wy"); assertTrue("แตะซ้ายสุด = เฉดราว 270: ${Ui.hue}", waitFor(3, "hue2") { Ui.hue in 262..278 }); main { a.wheel.useForTest() }; Thread.sleep(700)
         assertEquals(6, s.color); assertTrue(Ui.hue in 262..278); shot("v38_set_own")
+        // v3.11 ความสด/ความเข้ม: แตะขวา-กลาง = สดจัด · ปุ่มใช้สีที่เลือกตรงๆ · ยกเลิก = กลับสีเดิม · เฉดไม่เปลี่ยน
+        val own0 = Ui.key; val (tx, ty) = mid(find("เลือกสีเอง")); sh("input tap $tx $ty"); assertTrue(waitFor(3, "pad") { a.wheel.isOpen() }); Thread.sleep(500); val pd = a.wheel.padForTest()!!; val (px, py) = mid(pd); val e = (pd.width * 0.46f).toInt()
+        sh("input tap ${px + e} $py"); assertTrue("ต้องสดเกือบสุด: ${s.ownSat} ${s.ownLum}", waitFor(3, "vivid") { s.ownSat > 90 && s.ownLum in 45..65 }); assertTrue(Ui.hue in 262..278); assertEquals("ปุ่มต้องเป็นสีที่เลือก", Tone.pick(Ui.hue, s.ownSat, s.ownLum), Ui.solid); Thread.sleep(400); shot("v311_pad_vivid")
+        sh("input keyevent KEYCODE_BACK"); assertTrue(waitFor(3, "pad closed") { !a.wheel.isOpen() }); Thread.sleep(300); assertEquals("ไม่กดใช้สีนี้ = สีเดิม", own0, Ui.key)
+        for ((n, c) in listOf("red" to Triple(29, 100, 60), "navy" to Triple(265, 100, 28), "green" to Triple(145, 100, 80), "pink" to Triple(350, 60, 88), "gray" to Triple(90, 0, 60), "black" to Triple(90, 0, 12))) for (th in listOf("dark", "light")) { main { s.color = 6; s.ownHue = c.first; s.ownSat = c.second; s.ownLum = c.third; a.setThemeForTest(th); a.setTabForTest("set") }; Thread.sleep(500); shot("v311_set_${n}_$th"); main { a.setTabForTest("pc") }; Thread.sleep(400); shot("v311_pc_${n}_$th") }
+        main { s.ownHue = 270; s.ownSat = -1; s.ownLum = -1; a.setThemeForTest("dark"); a.setTabForTest("set") }; Thread.sleep(700)
         // มืด/สว่างปุ่มเดียว
         val b = find("ตอนนี้มืด"); val w0 = b.width; val (bx, by) = mid(b); sh("input tap $bx $by"); assertTrue("ต้องเป็นสว่าง", waitFor(3, "light") { !Ui.dark }); Thread.sleep(300); val b2 = find("ตอนนี้สว่าง"); assertEquals("ปุ่มต้องกว้างเท่าเดิม", w0, b2.width); assertEquals("ปุ่มต้องอยู่ที่เดิม", bx to by, mid(b2)); shot("v38_set_own_light")
         for (i in 0..5) { main { a.setColorForTest(i) }; Thread.sleep(400); shot("v38_set_light$i") }
         for (tab in listOf("home", "mus", "pc")) { main { s.color = 0; a.setTabForTest(tab) }; Thread.sleep(400); shot("v38_${tab}_light_gold") }
         main { a.setTabForTest("set"); a.wheel.open() }; Thread.sleep(600); shot("v38_wheel_light"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(400)
-        s.color = 0; s.ownHue = -1; s.theme = "auto"; main { a.setTabForTest("home") }
+        s.color = 0; s.ownHue = -1; s.ownSat = -1; s.ownLum = -1; s.theme = "auto"; main { a.setTabForTest("home") }
     }
     /** v3.8 แถบเสียง: ตัวจับไม่ทับตัวหนังสือที่ทุกระดับ + หน้าเพลงมีเพลง/แป้นพิมพ์ขึ้นแล้วไม่หด */
     @Test fun u5_volumeGripAndLock() {

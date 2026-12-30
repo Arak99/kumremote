@@ -29,6 +29,12 @@ import android.os.IBinder
 import android.os.Looper
 import org.json.JSONObject
 
+/** v3.11 คำบอกสถานะไมค์ ชุดเดียวใช้ทั้งหน้าคุย ตั้งค่า และแจ้งเตือน */
+object MicWord {
+    fun wait() = L.t("รอเรียก", "Waiting for you"); fun listen() = L.t("ฟังอยู่ พูดเลย", "Listening, speak now"); fun think() = L.t("กำลังคิด", "Thinking"); fun speak() = L.t("กำลังตอบ", "Answering")
+    fun off() = L.t("ปิดอยู่", "Off"); fun busy() = L.t("แอปอื่นใช้ไมค์อยู่", "Another app is using the mic"); fun cant() = L.t("เรียกชื่อยังไม่ได้", "Can't hear its name yet"); fun open() = L.t("กำลังเปิดไมค์", "Opening the mic"); fun load() = L.t("กำลังเปิดตัวฟัง", "Starting the listener")
+}
+
 class VoiceService : Service() {
     companion object {
         const val READY = "ready"; const val TALK = "talk"; const val STOP_TALK = "stop_talk"; const val SAFE = "safe"; const val OFF = "off"
@@ -426,21 +432,21 @@ class VoiceService : Service() {
         val word = if (st.wakeWord == "hey") L.t("เฮ้ สบายใจ", "Hey Sabaijai") else L.t("สบายใจ", "Sabaijai")
         val wakeErr = Wake.lastError
         val title = when (state) {
-            "connecting" -> L.t("กำลังเรียกผู้ช่วย", "Calling the assistant")
-            "listening" -> L.t("กำลังฟังอยู่ พูดได้เลย", "Listening, go ahead")
-            "thinking" -> L.t("กำลังคิด", "Thinking")
-            "speaking" -> L.t("กำลังพูดตอบ", "Speaking")
+            "connecting" -> MicWord.open()
+            "listening" -> MicWord.listen()
+            "thinking" -> MicWord.think()
+            "speaking" -> MicWord.speak()
             else -> when {
-                wakeOn -> L.t("กำลังรอคำว่า “$word”", "Waiting for “$word”")
-                yielding -> L.t("หลบให้แอปอื่นใช้ไมค์อยู่", "Letting another app use the mic")
-                st.wake && wakeErr != null -> L.t("เรียกชื่อยังใช้ไม่ได้", "Wake word not working")
+                wakeOn -> MicWord.wait()
+                yielding -> MicWord.busy()
+                st.wake && wakeErr != null -> MicWord.cant()
                 else -> L.t("สบายใจพร้อม", "Sabaijai is ready")
             }
         }
         val text = when {
             !talkingNow && System.currentTimeMillis() - failAt < 60_000 -> L.t("เมื่อกี้คุยไม่ได้: ", "Couldn't talk just now: ") + failText
             talkingNow -> (heard.ifEmpty { said }).ifEmpty { L.t("แตะ \"หยุดคุย\" เพื่อจบ", "Tap \"Stop\" to end") }
-            yielding -> L.t("จะกลับมาฟังเองเมื่อแอปนั้นเลิกใช้ไมค์", "Will listen again when that app is done")
+            yielding -> L.t("แอปนั้นเลิกใช้เมื่อไหร่ จะกลับมารอเรียกเอง", "Waits for you again when that app is done")
             st.wake && !wakeOn && wakeErr != null -> wakeErr
             else -> listOfNotNull(if (wakeOn) L.t("พูด “$word”", "say “$word”") else null,
                 if (st.buttons) L.t("กดเล่น/หยุด 2 ครั้ง", "double-press play/pause") else null, L.t("แตะ 🎤 คุยเลย", "tap 🎤 Talk")).joinToString(" · ")

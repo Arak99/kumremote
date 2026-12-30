@@ -18,6 +18,11 @@ class Store(ctx: Context) {
     /** v3.8 สีของแอป: 0–5 = วงสีสำเร็จรูป (Tone.PRESETS · 0 ทอง = ค่าเริ่มต้น) · 6 = เลือกเองจากวงล้อ · ownHue = เฉดที่เลือกเอง (-1 ยังไม่เคย) */
     var color: Int get() = sp.getInt("color", 0); set(v) = sp.edit().putInt("color", v).apply()
     var ownHue: Int get() = sp.getInt("ownHue", -1); set(v) = sp.edit().putInt("ownHue", v).apply()
+    /** v3.11 สีที่เลือกเอง: ความสด 0–100 · ความสว่าง 0–100 (−1 = เลือกแค่เฉดแบบ v3.8 → สีเดิมไม่เปลี่ยน) */
+    var ownSat: Int get() = sp.getInt("ownSat", -1); set(v) = sp.edit().putInt("ownSat", v).apply()
+    var ownLum: Int get() = sp.getInt("ownLum", -1); set(v) = sp.edit().putInt("ownLum", v).apply()
+    /** v3.11 ภาพพักจอที่เปิดไว้ (บิต 1 เมือง · 2 นาฬิกา · 4 อวกาศ · 8 แผงสถานะ) */
+    var showPages: Int get() = sp.getInt("showPages", 15); set(v) = sp.edit().putInt("showPages", v).apply()
     /** v3.8 ความไวทัชแพด 1–6 */
     var padSens: Float get() = sp.getFloat("padSens", 2.5f); set(v) = sp.edit().putFloat("padSens", v).apply()
     /** ภาษา: th / en */
