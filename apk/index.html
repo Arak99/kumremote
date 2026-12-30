@@ -42,7 +42,7 @@ fetch('version.json?t=' + Date.now()).then(function (r) { return r.json(); }).th
   if (!j.android) return; var a = document.getElementById('apk'); a.href = 'Sabaijai_v' + j.android + '.apk'; a.textContent = 'โหลดแอป Sabaijai v' + j.android;
 }).catch(function () {});
 fetch('CHANGELOG.md?t=' + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
-  document.getElementById('log').textContent = t.replace(/^# .*\n+/, '').replace(/^## /gm, '');
+  document.getElementById('log').textContent = t.replace(/^# .*\n+/, '').replace(/^## /gm, '').split('\n').filter(function (l) { return l.slice(0, 2) !== '- ' || /[\u0E00-\u0E7F]/.test(l); }).join('\n');
 }).catch(function () { document.getElementById('log').textContent = ''; });
 </script>
 </body>

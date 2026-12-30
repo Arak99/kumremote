@@ -663,7 +663,8 @@ namespace SabaijaiMic
             string txt = "";
             try { using (var st = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("Changelog")) if (st != null) using (var r = new StreamReader(st, Encoding.UTF8)) txt = r.ReadToEnd(); } catch { }
             if (txt == "") txt = Program.AppPage;
-            txt = txt.Replace("\r\n", "\n").Replace("\n", "\r\n").Replace("**", "");
+            bool thai = T("ไทย", "en") == "ไทย";   // ประวัติมีทั้งไทยและอังกฤษ โชว์เฉพาะภาษาที่เลือก
+            txt = string.Join("\r\n", Array.FindAll(txt.Replace("\r\n", "\n").Split('\n'), l => !l.StartsWith("- ") || System.Text.RegularExpressions.Regex.IsMatch(l, "[\u0E00-\u0E7F]") == thai)).Replace("**", "");
             using (var f = new Form { Text = T("มีอะไรใหม่ — PhoneMic v", "What's new — PhoneMic v") + Proto.Version, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(640, 480), BackColor = Theme.Card, Font = Theme.F(9.5f), MinimizeBox = false, ShowIcon = false, KeyPreview = true })
             {
                 var tb = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, Text = txt, BorderStyle = BorderStyle.None, BackColor = Theme.Card, ForeColor = Theme.Ink, Font = Theme.F(9.5f) };

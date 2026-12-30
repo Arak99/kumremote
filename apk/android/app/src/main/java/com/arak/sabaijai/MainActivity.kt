@@ -163,7 +163,7 @@ class MainActivity : Activity() {
         val old = store.lastVer; store.lastVer = Proto.VERSION
         if (old != Proto.VERSION) Diag.log(this, "open after update $old→${Proto.VERSION}: linked=${store.topic.isNotEmpty()} claudeLogin=${ClaudeUsage.loggedIn()} claudeOn=${store.claudeOn}")
         if (old.isEmpty() || old == Proto.VERSION) return
-        val first = try { assets.open("CHANGELOG.md").bufferedReader().readLines().dropWhile { !it.startsWith("## ") }.drop(1).takeWhile { !it.startsWith("## ") }.filter { it.startsWith("- ") }.joinToString("\n\n") { it.replace("**", "") } } catch (e: Exception) { "" }
+        val first = try { assets.open("CHANGELOG.md").bufferedReader().readLines().dropWhile { !it.startsWith("## ") }.drop(1).takeWhile { !it.startsWith("## ") }.filter { it.startsWith("- ") && mine(it) }.joinToString("\n\n") { it.replace("**", "") } } catch (e: Exception) { "" }
         show(t("✓ อัปเดตเป็น v${Proto.VERSION} แล้ว (จาก v$old)", "✓ Updated to v${Proto.VERSION} (from v$old)"), first)
     }
     internal fun afterUpdateForTest(old: String) { store.lastVer = old; afterUpdate() }
@@ -1651,8 +1651,10 @@ class MainActivity : Activity() {
                 "Tap the mic and speak (or type):\n\n🎵 Play: \"play Kid Tueng by Bodyslam\" · \"some chill music\" → starts in YouTube Music\n⏯ \"pause\" · \"resume\" · \"next\" · \"previous\"\n🔊 \"louder\" · \"quieter\"\n🖥️ Add \"on the PC\" to do it on the shop PC\n💬 Ask anything — the assistant answers out loud\n\n🎤 Tap the mic and speak — waits 10 s if you haven't started · pauses are fine · 2 s of silence ends · tap again to send now\n\nIn the music app: pull down notifications › \"🎤 Speak\""))
             .setPositiveButton(t("เข้าใจแล้ว", "Got it"), null).show()
     }
+    /** ประวัติมีทั้งไทยและอังกฤษ โชว์เฉพาะภาษาที่เลือก */
+    private fun mine(l: String) = !l.startsWith("- ") || l.any { it in '\u0E00'..'\u0E7F' } == (t("ไทย", "en") == "ไทย")
     private fun changelog() {
-        val txt = try { assets.open("CHANGELOG.md").bufferedReader().readText() } catch (e: Exception) { "" }
+        val txt = try { assets.open("CHANGELOG.md").bufferedReader().readLines().filter { mine(it) }.joinToString("\n") { it.replace(Regex("^- "), "• ") } } catch (e: Exception) { "" }
         val sv = ScrollView(this); val v = tv(txt.replace("## ", "").replace("# ", "").trim(), 13f, Ui.ink).apply { setPadding(dp(22), dp(8), dp(22), dp(8)); setTextIsSelectable(true) }
         sv.addView(v)
         dialog().setTitle(t("มีอะไรใหม่", "What's new")).setView(sv).setPositiveButton(t("ปิด", "Close"), null).show()
