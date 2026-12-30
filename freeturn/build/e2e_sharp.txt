@@ -1,9 +1,15 @@
 --------- beginning of main
-12-30 15:33:29.214  5811  5832 I TestRunner: run started: 3 tests
-12-30 15:33:29.215  5811  5832 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
-12-30 15:35:07.787  5811  5832 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
-12-30 15:35:08.317  5811  5832 I TestRunner: started: i_x_dragSelect(com.arak.freeturn.E2ETest)
-12-30 15:35:24.906  5811  5832 I TestRunner: finished: i_x_dragSelect(com.arak.freeturn.E2ETest)
-12-30 15:35:25.887  5811  5832 I TestRunner: started: k_openFromOtherApp(com.arak.freeturn.E2ETest)
-12-30 15:35:29.834  5811  5832 I TestRunner: finished: k_openFromOtherApp(com.arak.freeturn.E2ETest)
-12-30 15:35:30.434  5811  5832 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
+12-30 16:57:02.121  5966  5989 I TestRunner: run started: 6 tests
+12-30 16:57:02.122  5966  5989 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
+12-30 16:57:29.313  5966  5989 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
+12-30 16:57:29.970  5966  5989 I TestRunner: started: g8_fixes(com.arak.freeturn.E2ETest)
+12-30 16:57:46.824  5966  5989 I TestRunner: finished: g8_fixes(com.arak.freeturn.E2ETest)
+12-30 16:57:47.331  5966  5989 I TestRunner: started: g9_updateLine(com.arak.freeturn.E2ETest)
+12-30 16:58:07.574  5966  5989 I TestRunner: finished: g9_updateLine(com.arak.freeturn.E2ETest)
+12-30 16:58:07.575  5966  5989 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
+12-30 16:59:34.871  5966  5989 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
+12-30 16:59:35.260  5966  5989 I TestRunner: started: i_y_updateFaults(com.arak.freeturn.E2ETest)
+12-30 16:59:58.031  5966  5989 I TestRunner: finished: i_y_updateFaults(com.arak.freeturn.E2ETest)
+12-30 16:59:58.684  5966  5989 I TestRunner: started: k_openFromOtherApp(com.arak.freeturn.E2ETest)
+12-30 17:00:02.792  5966  5989 I TestRunner: finished: k_openFromOtherApp(com.arak.freeturn.E2ETest)
+12-30 17:00:03.242  5966  5989 I TestRunner: run finished: 6 tests, 0 failed, 0 ignored
