@@ -40,6 +40,12 @@ object Tone {
         for (x in v) { val k = x.coerceIn(0.0, 1.0); out = (out shl 8) or Math.round(255 * (if (k <= 0.0031308) 12.92 * k else 1.055 * Math.pow(k, 1 / 2.4) - 0.055)).toInt() }
         return out
     }
+    /** v3.11 สดได้สุดเท่าไหร่ที่ความสว่างนี้ */
+    fun maxC(l: Double, h: Double): Double { var a = 0.0; var b = 0.4; for (i in 0 until 14) { val m = (a + b) / 2; if (lin(l, m, h).any { it < -0.001 || it > 1.001 }) b = m else a = m }; return a }
+    /** สีที่เลือกเองตรงๆ (ความสด/ความสว่าง 0–100) */
+    fun pick(h: Int, sat: Int, lum: Int): Int { val l = lum.coerceIn(LOW, HIGH) / 100.0; return of(l, maxC(l, h.toDouble()) * sat.coerceIn(0, 100) / 100, h.toDouble()) }
+    const val LOW = 12; const val HIGH = 97
+    fun over(f: Int, b: Int, a: Int): Int { fun m(s: Int): Int { return ((f shr s and 255) * a + (b shr s and 255) * (255 - a)) / 255 }; return (255 shl 24) or (m(16) shl 16) or (m(8) shl 8) or m(0) }
     /** สีหลักของเฉดนี้ */
     fun main(dark: Boolean, h: Int, c: Double) = if (dark) of(0.78, c, h.toDouble()) else of(0.5, minOf(c * 1.05, 0.11), h.toDouble())
     /** ความต่างของสี (WCAG) — 4.5 ขึ้นไป = ตัวหนังสืออ่านสบาย */
@@ -54,10 +60,11 @@ object Tone {
 }
 
 /** ชุดสีครบทั้งแอปของเฉดหนึ่ง */
-class Pal(val dark: Boolean, val h: Int, val c: Double) {
+class Pal(val dark: Boolean, val h: Int, c0: Double, private val sat: Int = -1, private val lum: Int = -1) {
     private fun k(l: Double, c: Double) = Tone.of(l, c, h.toDouble())
-    val accent = Tone.main(dark, h, c)
-    val accentInk = if (dark) k(0.19, 0.025) else -1
+    private val own = sat >= 0 && lum >= 0; private val l0 = lum.coerceIn(Tone.LOW, Tone.HIGH) / 100.0
+    /** ความสดของสีหลัก */
+    val c = if (own) Tone.maxC(l0, h.toDouble()) * sat / 100 else c0
     val bg = if (dark) k(0.165, 0.009) else k(0.965, 0.008)
     val card = if (dark) k(0.225, 0.012) else k(0.995, 0.002)
     val soft = if (dark) k(0.27, 0.014) else k(0.94, 0.010)
@@ -66,6 +73,15 @@ class Pal(val dark: Boolean, val h: Int, val c: Double) {
     val sub = if (dark) k(0.78, 0.014) else k(0.44, 0.02)
     val faint = if (dark) k(0.68, 0.016) else k(0.5, 0.02)
     val nav = if (dark) k(0.19, 0.010) else k(0.995, 0.002)
+    /** สีหลักสำหรับตัวหนังสือ/เส้น: สีที่เลือก แต่ปรับสว่างขึ้น (มืด) หรือเข้มลง (สว่าง) จนอ่านออก */
+    val accent = if (!own) Tone.main(dark, h, c0) else { var l = l0; var x = k(l, c); val on = listOf(bg, card, soft, nav)
+        while (l in 0.05..0.985 && (on.any { Tone.contrast(x, it) < 4.6 } || Tone.contrast(x, Tone.over(x, card, if (dark) 36 else 28)) < 4.6)) { l += if (dark) 0.01 else -0.01; x = k(l, c) }; x }
+    val accentInk = if (dark) k(0.19, 0.025) else -1
+    /** สีหลักสำหรับพื้นปุ่ม: ตรงกับที่เลือก (ขยับเฉพาะตอนกลืนไปกับการ์ดจนไม่เห็นปุ่ม) */
+    val solid = if (!own) accent else { var l = l0; var x = k(l, c); while (l in 0.05..0.985 && Tone.contrast(x, card) < 1.6) { l += if (dark) 0.01 else -0.01; x = k(l, c) }; x }
+    val solidInk = if (!own) accentInk else if (Tone.contrast(-1, solid) >= 4.5) -1 else k(0.16, 0.02).let { if (Tone.contrast(it, solid) >= 4.5) it else 0xFF000000.toInt() }
+    /** v3.11 เขียว "ฟังอยู่" คงที่ทุกสี */
+    val live = 0xFF4FC38A.toInt(); val liveInk = 0xFF06301C.toInt(); val liveText = if (dark) 0xFF6FD6A3.toInt() else 0xFF14693F.toInt()
     /** ส่วนที่เติมของแถบเสียง (มืดกว่าสีหลัก วางตัวหนังสือขาวได้) */
     val fill = if (dark) k(0.42, minOf(c, 0.065)) else accent
     // เตือน/อันตราย คงที่ทุกเฉด
@@ -84,6 +100,8 @@ object Ui {
     /** สีหลักตอน "กำลังใช้อยู่" */
     var act = 0; private set; var actInk = 0; private set
     var fill = 0; private set
+    /** v3.11 พื้นปุ่มเต็มสี + ตัวหนังสือบนปุ่ม · เขียว "ฟังอยู่" */
+    var solid = 0; private set; var solidInk = 0; private set; var live = 0; private set; var liveInk = 0; private set; var liveText = 0; private set
     /** เปลี่ยนเมื่อสี/มืดสว่างเปลี่ยน — ใส่ในตัวเช็ก "ต้องวาดใหม่ไหม" ทุกที่ */
     var key = ""; private set
     var hue = 85; private set; private var chroma = 0.112
@@ -92,12 +110,13 @@ object Ui {
     val line2 get() = line; val chip get() = soft; val errTitle get() = danger
 
     init { set(true, 85, 0.112) }
-    internal fun set(d: Boolean, h: Int, c: Double) {
-        val k = "$d|$h|$c"; if (k == key) return
-        key = k; dark = d; hue = h; chroma = c; val p = Pal(d, h, c)
+    internal fun set(d: Boolean, h: Int, c: Double, sat: Int = -1, lum: Int = -1) {
+        val k = "$d|$h|$c" + if (sat >= 0 && lum >= 0) "|$sat|$lum" else ""; if (k == key) return
+        key = k; dark = d; hue = h; val p = Pal(d, h, c, sat, lum); chroma = minOf(p.c, 0.16)
+        solid = p.solid; solidInk = p.solidInk; live = p.live; liveInk = p.liveInk; liveText = p.liveText
         bg = p.bg; card = p.card; soft = p.soft; line = p.line; ink = p.ink; sub = p.sub; faint = p.faint; nav = p.nav; fill = p.fill
         accent = p.accent; accentInk = p.accentInk; accentSoft = withAlpha(p.accent, if (d) 36 else 28)
-        act = p.accent; actInk = p.accentInk; on = p.accent
+        act = p.accent; actInk = p.solidInk; on = p.accent
         off = p.faint; offSoft = withAlpha(p.faint, 30)
         warn = p.warn; warnSoft = withAlpha(p.warn, 32); danger = p.danger
     }
@@ -108,7 +127,7 @@ object Ui {
         "dark" -> true; "light" -> false
         else -> (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
     }
-    fun apply(ctx: Context) { val s = Store(ctx); val p = Tone.PRESETS.getOrNull(s.color); set(isDark(ctx), p?.h ?: s.ownHue.coerceIn(0, 359), p?.c ?: Tone.OWN_C) }
+    fun apply(ctx: Context) { val s = Store(ctx); val p = Tone.PRESETS.getOrNull(s.color); set(isDark(ctx), p?.h ?: s.ownHue.coerceIn(0, 359), p?.c ?: Tone.OWN_C, if (p != null) -1 else s.ownSat, if (p != null) -1 else s.ownLum) }
     fun withAlpha(c: Int, a: Int) = Color.argb(a, Color.red(c), Color.green(c), Color.blue(c))
 
     /** ขีดกะพริบในช่องพิมพ์ = สีหลัก (เดิมสีเขียวของระบบ) — Android 10 ขึ้นไป */
@@ -228,7 +247,7 @@ class StBg(val mode: String, private val r: Float, private val d: Float) : andro
             c.drawRoundRect(b.left - g, b.top - g, b.right + g, b.bottom + g, r + g, r + g, p)
         }
         p.style = Paint.Style.FILL
-        p.color = when (mode) { "act" -> Ui.act; "work" -> Ui.accentSoft; "off" -> Color.TRANSPARENT; "dis" -> Ui.withAlpha(Ui.soft, 90); "bad" -> Ui.withAlpha(Ui.danger, 30); else -> Ui.soft }
+        p.color = when (mode) { "act" -> Ui.solid; "work" -> Ui.accentSoft; "off" -> Color.TRANSPARENT; "dis" -> Ui.withAlpha(Ui.soft, 90); "bad" -> Ui.withAlpha(Ui.danger, 30); else -> Ui.soft }
         c.drawRoundRect(b, r, r, p)
         if (mode == "act") return
         val w = 1.4f * d; b.inset(w / 2, w / 2)
@@ -242,14 +261,13 @@ class StBg(val mode: String, private val r: Float, private val d: Float) : andro
     @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }
 
-/** ลูกไมค์เรืองแสง (v3.2 ลูกเต็มช่อง แสงและวงอยู่นอกช่อง ใช้ได้ทั้งใหญ่ 132 และเล็ก 64) — idle แตะเพื่อคุย (สีหลักเข้ม)
- *  stop กำลังฟัง (สีหลักสว่าง วงขยับตามเสียง) · speak กำลังพูดตอบ (แท่งเสียงขยับ) · think กำลังทำ (วงหมุน) · send ฟังแบบสั่งสั้นๆ (แตะ = ส่ง) */
+/** ลูกไมค์ (v3.11 แต่ละสถานะมีรูปของตัวเอง ดูออกโดยไม่ต้องอ่าน — Arak 30/12/2026 "ไม่รู้ว่ากำลังรับฟังหรือสแตนด์บาย")
+ *  off เรียกชื่อไม่ได้ (เส้นประ ไมค์ขีดฆ่า) · idle รอเรียก (วงโปร่งสีหลัก) · stop/send ฟังอยู่ (เขียวเต็ม วงขยับตามเสียง) · think กำลังคิด (วงหมุน 3 จุด) · speak กำลังตอบ (แท่งเสียง) */
 class MicButton(ctx: Context) : View(ctx) {
     var mode = "idle"; set(v) { if (field != v) { field = v; invalidate() } }
     var live: Boolean get() = mode == "send" || mode == "stop" || mode == "speak"; set(v) { mode = if (v) "stop" else "idle" }
     var level = 0f; set(v) { field = v; if (live) invalidate() }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG); private var lv = 0f; private val m = android.graphics.Matrix(); private val path = Path()
-    private var grad: Shader? = null; private var gradKey = ""
     init { isClickable = true }
     override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
         // แตะติดเฉพาะบนลูกไมค์กับวงแรก (มุมสี่เหลี่ยมรอบๆ ไม่ติด)
@@ -258,42 +276,38 @@ class MicButton(ctx: Context) : View(ctx) {
     }
     override fun onDraw(c: Canvas) {
         val s = min(width, height).toFloat(); if (s <= 0) return
-        val cx = width / 2f; val cy = height / 2f; val d = resources.displayMetrics.density; val r = s / 2f - 1.5f * d; val on = live
-        if (on) { lv += (sqrt(level.coerceIn(0f, 1f)) - lv) * 0.35f } else lv = 0f
-        val glow = if (on) Ui.act else Ui.accent
-        // แสงรอบลูก
-        val gr = r * (if (on) 1.34f + lv * 0.16f else 1.24f)
-        p.style = Paint.Style.FILL; p.color = Color.WHITE   // ความทึบของสีเดิมมีผลกับ shader → ตั้งทึบก่อนเสมอ
-        p.shader = RadialGradient(cx, cy, gr, intArrayOf(Ui.withAlpha(glow, if (on) 120 else 60), Ui.withAlpha(glow, 0)), floatArrayOf(0.7f, 1f), Shader.TileMode.CLAMP)
-        c.drawCircle(cx, cy, gr, p); p.shader = null
-        // วงขยับตามเสียง (กำลังฟัง/พูด) · วงหมุน (กำลังคิด)
+        val cx = width / 2f; val cy = height / 2f; val d = resources.displayMetrics.density; val r = s / 2f - 1.5f * d; val hear = mode == "send" || mode == "stop"
+        if (live) { lv += (sqrt(level.coerceIn(0f, 1f)) - lv) * 0.35f } else lv = 0f
+        val now = System.currentTimeMillis(); val main = if (hear) Ui.live else if (mode == "speak") Ui.solid else Ui.accent
+        // แสงรอบลูก (ปิดอยู่ = ไม่มี)
+        if (mode != "off") { val gr = r * (if (live) 1.34f + lv * 0.16f else 1.2f)
+            p.style = Paint.Style.FILL; p.color = Color.WHITE   // ความทึบของสีเดิมมีผลกับ shader → ตั้งทึบก่อนเสมอ
+            p.shader = RadialGradient(cx, cy, gr, intArrayOf(Ui.withAlpha(main, if (live) 120 else 44), Ui.withAlpha(main, 0)), floatArrayOf(0.7f, 1f), Shader.TileMode.CLAMP)
+            c.drawCircle(cx, cy, gr, p); p.shader = null }
+        // พื้นลูก
+        p.style = Paint.Style.FILL; p.color = if (live) main else if (mode == "off") Ui.bg else Ui.card; c.drawCircle(cx, cy, r, p)
+        if (mode == "idle") { p.color = Ui.accentSoft; c.drawCircle(cx, cy, r, p) }
+        // ขอบ
         p.style = Paint.Style.STROKE
-        if (on) { p.strokeWidth = 1.8f * d; p.color = Ui.withAlpha(glow, 190); c.drawCircle(cx, cy, r + (3f + lv * 7f) * d, p) }
-        if (mode == "think") {
-            val r1 = r + 4f * d
-            p.strokeWidth = 3f * d; p.color = Ui.withAlpha(Ui.accent, 60); c.drawCircle(cx, cy, r1, p)
-            p.strokeCap = Paint.Cap.ROUND; val a = (System.currentTimeMillis() % 1100) / 1100f * 360f; val b = RectF(cx - r1, cy - r1, cx + r1, cy + r1)
-            p.color = Ui.act; c.drawArc(b, a, 60f, false, p); p.color = Ui.accent; c.drawArc(b, a + 60f, 60f, false, p); p.strokeCap = Paint.Cap.BUTT
+        when {
+            hear -> { val beat = (now % 1500) / 1500f; p.strokeWidth = 2f * d; p.color = Ui.withAlpha(main, (150 * (1 - beat)).toInt()); c.drawCircle(cx, cy, r + (2f + beat * 5f + lv * 6f) * d, p) }
+            mode == "speak" -> { p.strokeWidth = 1.8f * d; p.color = Ui.withAlpha(main, 170); c.drawCircle(cx, cy, r + (3f + lv * 6f) * d, p) }
+            mode == "think" -> { val r1 = r - 1.5f * d; p.strokeWidth = 3.5f * d; p.color = Ui.withAlpha(Ui.accent, 60); c.drawCircle(cx, cy, r1, p); p.strokeCap = Paint.Cap.ROUND; p.color = Ui.accent; c.drawArc(RectF(cx - r1, cy - r1, cx + r1, cy + r1), (now % 1100) / 1100f * 360f, 100f, false, p); p.strokeCap = Paint.Cap.BUTT }
+            mode == "off" -> { val g = (2 * Math.PI * r / 22).toFloat(); p.strokeWidth = 1.8f * d; p.color = Ui.faint; p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(g * 0.55f, g * 0.45f), 0f); c.drawCircle(cx, cy, r - d, p); p.pathEffect = null }
+            else -> { p.strokeWidth = 2.6f * d; p.color = Ui.accent; c.drawCircle(cx, cy, r - 1.3f * d, p) }
         }
-        // ลูก
-        val key = "$on|${Ui.key}|$s"
-        if (key != gradKey) { gradKey = key; val hx = cx - r * 0.32f; val hy = cy - r * 0.45f
-            val col = if (on) intArrayOf(Ui.tone(0.93, 0.6), Ui.tone(0.80), Ui.tone(0.62)) else if (Ui.dark) intArrayOf(Ui.tone(0.44, 0.7), Ui.tone(0.28, 0.4), Ui.tone(0.35, 0.6)) else intArrayOf(Ui.tone(0.62), Ui.tone(0.48), Ui.tone(0.40))
-            grad = RadialGradient(hx, hy, r * 1.75f, col, floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP) }
-        p.style = Paint.Style.FILL; p.color = Color.WHITE; p.shader = grad; c.drawCircle(cx, cy, r, p); p.shader = null
-        p.style = Paint.Style.STROKE; p.strokeWidth = 2f * d; p.color = if (on) Ui.tone(0.90, 0.7) else Ui.tone(0.74); c.drawCircle(cx, cy, r, p)
-        val ink = if (on) Ui.tone(0.19, 0.25) else Ui.tone(0.97, 0.1)
-        if (mode == "speak") {   // แท่งเสียงขยับ
-            p.style = Paint.Style.FILL; p.color = ink; val t = System.currentTimeMillis() / 160f; val bw = r * 0.10f
-            for (i in -2..2) { val hh = r * (0.20f + 0.30f * kotlin.math.abs(sin(t + i * 1.3f))); val x = cx + i * bw * 2.1f; c.drawRoundRect(x - bw / 2, cy - hh, x + bw / 2, cy + hh, bw / 2, bw / 2, p) }
-        } else {
-            val (st, fi) = Icons.get(if (mode == "send") "send" else "mic"); val k = r * 0.86f / 24f
-            m.setScale(k, k); m.postTranslate(cx - 12 * k, cy - 12 * k)
-            p.color = ink
-            if (st != null) { path.set(st); path.transform(m); p.style = Paint.Style.STROKE; p.strokeWidth = 2.1f * k; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; c.drawPath(path, p); p.strokeCap = Paint.Cap.BUTT }
-            if (fi != null) { path.set(fi); path.transform(m); p.style = Paint.Style.FILL; c.drawPath(path, p) }
+        when (mode) {
+            "speak" -> { p.style = Paint.Style.FILL; p.color = Ui.solidInk; val t = now / 160f; val bw = r * 0.12f
+                for (i in -2..2) { val hh = r * (0.16f + 0.32f * kotlin.math.abs(sin(t + i * 1.3f))); val x = cx + i * bw * 2f; c.drawRoundRect(x - bw / 2, cy - hh, x + bw / 2, cy + hh, bw / 2, bw / 2, p) } }
+            "think" -> { p.style = Paint.Style.FILL; for (i in -1..1) { val k = kotlin.math.abs(sin(now / 260f - i * 0.7f)); p.color = Ui.withAlpha(Ui.accent, (110 + 145 * k).toInt()); c.drawCircle(cx + i * r * 0.34f, cy, r * (0.09f + 0.035f * k), p) } }
+            else -> { val ink = if (hear) Ui.liveInk else if (mode == "off") Ui.sub else Ui.accent; val (st, fi) = Icons.get("mic"); val k = r * 0.86f / 24f
+                m.setScale(k, k); m.postTranslate(cx - 12 * k, cy - 12 * k); p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
+                if (st != null) { path.set(st); path.transform(m); p.style = Paint.Style.STROKE; p.strokeWidth = 2.1f * k; p.color = ink; c.drawPath(path, p) }
+                if (fi != null) { path.set(fi); path.transform(m); p.style = Paint.Style.FILL; p.color = ink; c.drawPath(path, p) }
+                if (mode == "off") { val q = 8.5f * k; p.style = Paint.Style.STROKE; p.strokeWidth = 5.6f * k; p.color = Ui.bg; c.drawLine(cx - q, cy - q, cx + q, cy + q, p); p.strokeWidth = 2.1f * k; p.color = ink; c.drawLine(cx - q, cy - q, cx + q, cy + q, p) }
+                p.strokeCap = Paint.Cap.BUTT }
         }
-        if (isShown && (on || mode == "think")) postInvalidateOnAnimation()
+        if (isShown && (live || mode == "think")) postInvalidateOnAnimation()
     }
 }
 
@@ -404,7 +418,7 @@ class Toggle(ctx: Context, on: Boolean, private val pick: (Boolean) -> Unit) : V
         anim += (target - anim) * 0.35f; if (kotlin.math.abs(target - anim) > 0.01f) postInvalidateOnAnimation() else anim = target
         val w = 46 * d; val h = 28 * d; val l = (width - w) / 2f; val t = (height - h) / 2f
         p.color = Ui.line; c.drawRoundRect(RectF(l, t, l + w, t + h), h / 2, h / 2, p)
-        if (anim > 0f) { p.color = Ui.withAlpha(Ui.act, (255 * anim).toInt()); c.drawRoundRect(RectF(l, t, l + w, t + h), h / 2, h / 2, p) }
+        if (anim > 0f) { p.color = Ui.withAlpha(Ui.solid, (255 * anim).toInt()); c.drawRoundRect(RectF(l, t, l + w, t + h), h / 2, h / 2, p) }
         val kr = 11 * d; val kx = l + 3 * d + kr + (w - 6 * d - 2 * kr) * anim
         p.color = Color.argb(60, 0, 0, 0); c.drawCircle(kx, t + h / 2 + d * 0.8f, kr, p)
         p.color = if (on) Ui.actInk else Ui.off; c.drawCircle(kx, t + h / 2, kr, p)
@@ -443,7 +457,7 @@ class SegCell(ctx: Context) : android.widget.LinearLayout(ctx) {
 }
 
 /** v3.8 วงกลมสี 1 วง (ไม่มีชื่อบนจอ) · เลือกอยู่ = วงแหวนรอบ · วงสุดท้าย = สีรุ้ง ไว้เลือกเอง (เลือกแล้วโชว์สีนั้นตรงกลาง) */
-class ColorDot(ctx: Context, private val i: Int, private val own: Int, private val picked: Boolean) : View(ctx) {
+class ColorDot(ctx: Context, private val i: Int, private val own: Int, private val picked: Boolean, private val ownColor: Int = 0) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     init { isClickable = true; isSelected = picked }
     override fun onDraw(c: Canvas) {
@@ -451,7 +465,7 @@ class ColorDot(ctx: Context, private val i: Int, private val own: Int, private v
         val pre = Tone.PRESETS.getOrNull(i); p.style = Paint.Style.FILL
         if (pre != null) { p.color = Tone.main(Ui.dark, pre.h, pre.c); c.drawCircle(cx, cy, r, p) }
         else { p.color = Color.WHITE; p.shader = rainbow(cx, cy); c.drawCircle(cx, cy, r, p); p.shader = null
-            if (own >= 0) { p.color = Ui.card; c.drawCircle(cx, cy, r * 0.68f, p); p.color = Tone.main(Ui.dark, own, Tone.OWN_C); c.drawCircle(cx, cy, r * 0.56f, p) } }
+            if (own >= 0) { p.color = Ui.card; c.drawCircle(cx, cy, r * 0.68f, p); p.color = ownColor; c.drawCircle(cx, cy, r * 0.56f, p) } }
         if (picked) { p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f * d; p.color = Ui.ink; c.drawCircle(cx, cy, r + 4 * d, p) }
     }
     companion object {
@@ -461,7 +475,8 @@ class ColorDot(ctx: Context, private val i: Int, private val own: Int, private v
 }
 
 /** v3.8 วงล้อเฉดสี: ลากหรือแตะตรงไหนของวงก็ได้ */
-class HueWheel(ctx: Context, h: Int, private val pick: (Int) -> Unit) : View(ctx) {
+class HueWheel(ctx: Context, h: Int, private val face: () -> Int, private val pick: (Int) -> Unit) : View(ctx) {
+    override fun onMeasure(w: Int, hs: Int) { val s = MeasureSpec.getSize(w); setMeasuredDimension(s, s) }
     var hue = h; set(v) { field = ((v % 360) + 360) % 360; invalidate() }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG); private var sh: Shader? = null; private var shAt = 0
     init { isClickable = true; isFocusable = true }
@@ -476,14 +491,42 @@ class HueWheel(ctx: Context, h: Int, private val pick: (Int) -> Unit) : View(ctx
     }
     override fun onKeyDown(k: Int, e: android.view.KeyEvent?): Boolean { val s = when (k) { android.view.KeyEvent.KEYCODE_DPAD_RIGHT, android.view.KeyEvent.KEYCODE_DPAD_UP -> 5; android.view.KeyEvent.KEYCODE_DPAD_LEFT, android.view.KeyEvent.KEYCODE_DPAD_DOWN -> -5; else -> return super.onKeyDown(k, e) }; hue += s; pick(hue); return true }
     override fun onDraw(c: Canvas) {
-        val d = resources.displayMetrics.density; val cx = width / 2f; val cy = height / 2f; val w = 34 * d; val r = min(cx, cy) - w / 2 - 2 * d
+        val d = resources.displayMetrics.density; val cx = width / 2f; val cy = height / 2f; val w = min(34 * d, width * 0.18f); val r = min(cx, cy) - maxOf(w / 2, 17.5f * d) - 2 * d
         if (sh == null || shAt != width) { shAt = width; sh = ColorDot.rainbow(cx, cy) }
         p.style = Paint.Style.STROKE; p.strokeWidth = w; p.color = Color.WHITE; p.shader = sh; c.drawCircle(cx, cy, r, p); p.shader = null
         // กลางวง = สีที่จะได้จริง
-        p.style = Paint.Style.FILL; p.color = Tone.main(Ui.dark, hue, Tone.OWN_C); c.drawCircle(cx, cy, r - w / 2 - 14 * d, p)
+        p.style = Paint.Style.FILL; p.color = face(); c.drawCircle(cx, cy, r - w / 2 - 10 * d, p)
         val a = Math.toRadians(hue.toDouble()); val x = cx + r * sin(a).toFloat(); val y = cy - r * cos(a).toFloat()
         p.color = Tone.of(0.76, 0.115, hue.toDouble()); c.drawCircle(x, y, 16 * d, p)
         p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f * d; p.color = Color.rgb(30, 30, 30); c.drawCircle(x, y, 17.5f * d, p); p.strokeWidth = 3 * d; p.color = Color.WHITE; c.drawCircle(x, y, 15.5f * d, p)
+    }
+}
+
+/** v3.11 ช่องเลือกความสด (ซ้าย→ขวา) และความสว่าง (ล่าง→บน) ของเฉดที่เลือกอยู่ — แตะหรือลากได้ทั้งช่อง */
+class TonePad(ctx: Context, h: Int, s0: Int, l0: Int, private val pick: (Int, Int) -> Unit) : View(ctx) {
+    var hue = h; set(v) { if (field != v) { field = v; bmp = null; invalidate() } }
+    var sat = s0; private set; var lum = l0; private set
+    fun put(s: Int, l: Int) { sat = s; lum = l; invalidate() }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG); private var bmp: android.graphics.Bitmap? = null; private val clip = Path()
+    init { isClickable = true; isFocusable = true }
+    override fun onMeasure(w: Int, hs: Int) { val s = MeasureSpec.getSize(w); setMeasuredDimension(s, s) }
+    private fun paintBmp(): android.graphics.Bitmap { val n = 32; val px = IntArray(n * n); val h = hue.toDouble()
+        for (y in 0 until n) { val l = (Tone.HIGH - (Tone.HIGH - Tone.LOW) * y / (n - 1.0)) / 100; val m = Tone.maxC(l, h); for (x in 0 until n) px[y * n + x] = Tone.of(l, m * x / (n - 1), h) }
+        return android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888) }
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        when (e.actionMasked) { android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_MOVE -> { parent?.requestDisallowInterceptTouchEvent(true); if (width > 0) go(Math.round(e.x / width * 100), Math.round(Tone.HIGH - (Tone.HIGH - Tone.LOW) * e.y / height)) } }
+        return true
+    }
+    private fun go(s: Int, l: Int) { val a = s.coerceIn(0, 100); val b = l.coerceIn(Tone.LOW, Tone.HIGH); if (a != sat || b != lum) { sat = a; lum = b; invalidate(); pick(a, b) } }
+    override fun onKeyDown(k: Int, e: android.view.KeyEvent?): Boolean { when (k) { android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> go(sat + 5, lum); android.view.KeyEvent.KEYCODE_DPAD_LEFT -> go(sat - 5, lum); android.view.KeyEvent.KEYCODE_DPAD_UP -> go(sat, lum + 5); android.view.KeyEvent.KEYCODE_DPAD_DOWN -> go(sat, lum - 5); else -> return super.onKeyDown(k, e) }; return true }
+    override fun onDraw(c: Canvas) {
+        val d = resources.displayMetrics.density; val b = bmp ?: paintBmp().also { bmp = it }; val r = RectF(0f, 0f, width.toFloat(), height.toFloat())
+        clip.reset(); clip.addRoundRect(r, 14 * d, 14 * d, Path.Direction.CW); c.save(); c.clipPath(clip); c.drawBitmap(b, null, r, p); c.restore()
+        p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = Ui.line; c.drawRoundRect(RectF(d / 2, d / 2, width - d / 2, height - d / 2), 14 * d, 14 * d, p)
+        val x = (width * sat / 100f).coerceIn(15 * d, width - 15 * d); val y = (height * (Tone.HIGH - lum) / (Tone.HIGH - Tone.LOW).toFloat()).coerceIn(15 * d, height - 15 * d)
+        p.style = Paint.Style.FILL; p.color = Tone.pick(hue, sat, lum); c.drawCircle(x, y, 11 * d, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f * d; p.color = Color.rgb(30, 30, 30); c.drawCircle(x, y, 13.5f * d, p); p.strokeWidth = 3 * d; p.color = Color.WHITE; c.drawCircle(x, y, 11.5f * d, p); p.style = Paint.Style.FILL
     }
 }
 
