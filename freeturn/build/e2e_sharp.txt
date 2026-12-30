@@ -1,99 +1,128 @@
 --------- beginning of main
-12-30 15:09:40.170  5799  5818 I TestRunner: run started: 7 tests
-12-30 15:09:40.170  5799  5818 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
-12-30 15:10:05.309  5799  5818 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
-12-30 15:10:06.129  5799  5818 I TestRunner: started: g3_set(com.arak.freeturn.E2ETest)
-12-30 15:10:53.415  5799  5818 I TestRunner: finished: g3_set(com.arak.freeturn.E2ETest)
-12-30 15:10:54.671  5799  5818 I TestRunner: started: g99_choiceAir(com.arak.freeturn.E2ETest)
-12-30 15:12:42.962  5799  5818 I TestRunner: finished: g99_choiceAir(com.arak.freeturn.E2ETest)
-12-30 15:12:42.963  5799  5818 I TestRunner: started: g9b_dragSelect(com.arak.freeturn.E2ETest)
-12-30 15:12:55.801  5799  5818 E TestRunner: failed: g9b_dragSelect(com.arak.freeturn.E2ETest)
-12-30 15:12:55.804  5799  5818 E TestRunner: ----- begin exception -----
-12-30 15:12:55.804  5799  5818 E TestRunner: java.lang.AssertionError: timeout
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at com.arak.freeturn.E2ETest.until(E2ETest.kt:39)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at com.arak.freeturn.E2ETest.until$default(E2ETest.kt:38)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at com.arak.freeturn.E2ETest.g9b_dragSelect(E2ETest.kt:490)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
-12-30 15:12:55.804  5799  5818 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
-12-30 15:12:55.810  5799  5818 E TestRunner: ----- end exception -----
-12-30 15:12:55.813  5799  5818 I TestRunner: finished: g9b_dragSelect(com.arak.freeturn.E2ETest)
-12-30 15:12:55.817  5799  5818 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
-12-30 15:13:03.976  5799  5818 E TestRunner: failed: i_oneTapOpens(com.arak.freeturn.E2ETest)
-12-30 15:13:04.039  5799  5818 E TestRunner: ----- begin exception -----
-12-30 15:13:04.039  5799  5818 E TestRunner: java.lang.AssertionError
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.Assert.fail(Assert.java:87)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:53)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at com.arak.freeturn.E2ETest.i_oneTapOpens(E2ETest.kt:600)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
-12-30 15:13:04.039  5799  5818 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
-12-30 15:13:04.046  5799  5818 E TestRunner: ----- end exception -----
-12-30 15:13:04.048  5799  5818 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
-12-30 15:13:04.684  5799  5818 I TestRunner: started: i_v_filter(com.arak.freeturn.E2ETest)
-12-30 15:13:49.314  5799  5818 I TestRunner: finished: i_v_filter(com.arak.freeturn.E2ETest)
-12-30 15:13:49.315  5799  5818 I TestRunner: started: k_openFromOtherApp(com.arak.freeturn.E2ETest)
-12-30 15:13:52.075  5799  5818 I TestRunner: finished: k_openFromOtherApp(com.arak.freeturn.E2ETest)
-12-30 15:13:52.315  5799  5818 I TestRunner: run finished: 7 tests, 2 failed, 0 ignored
+12-30 15:20:39.796  5886  5904 I TestRunner: run started: 8 tests
+12-30 15:20:39.796  5886  5904 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
+12-30 15:21:04.062  5886  5904 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
+12-30 15:21:04.794  5886  5904 I TestRunner: started: g2_narrowAndContrast(com.arak.freeturn.E2ETest)
+12-30 15:21:45.232  5886  5904 I TestRunner: finished: g2_narrowAndContrast(com.arak.freeturn.E2ETest)
+12-30 15:21:45.234  5886  5904 I TestRunner: started: g91_videoControls(com.arak.freeturn.E2ETest)
+12-30 15:21:50.448  5886  5886 I FT_VID  : tune [5918, 5918, 40356, 9756, 40516, 7478, 39758] -> 0
+12-30 15:22:22.168  5886  6337 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-30 15:22:22.415  5886  5886 I FT_VID  : vlc: error 1 -2147483648
+12-30 15:22:22.474  5886  5886 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-30 15:22:22.474  5886  5886 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-30 15:22:22.474  5886  5886 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-30 15:22:22.474  5886  5886 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-30 15:22:22.474  5886  5886 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-30 15:22:22.474  5886  5886 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-30 15:22:22.474  5886  5886 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-30 15:22:22.475  5886  5886 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-30 15:22:22.475  5886  5886 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-30 15:22:22.475  5886  5886 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-30 15:22:22.475  5886  5886 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-30 15:22:22.475  5886  5886 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-30 15:22:22.475  5886  5886 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-30 15:22:22.509  5886  5886 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-30 15:22:22.510  5886  5886 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-30 15:22:22.511  5886  5886 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-30 15:22:22.588  5886  5886 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-30 15:22:23.684  5886  5886 D FT_VID  : ev 109 prepared=true playing=true want=true ended=false
+12-30 15:22:23.723  5886  5886 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-30 15:22:23.726  5886  5886 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-30 15:22:23.726  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:23.726  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:23.726  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:23.726  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:23.727  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:23.727  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:23.727  5886  5886 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-30 15:22:23.727  5886  5886 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-30 15:22:23.727  5886  5886 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-30 15:22:23.727  5886  5886 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-30 15:22:23.727  5886  5886 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-30 15:22:23.727  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:23.727  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:23.727  5886  5886 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-30 15:22:23.753  5886  5886 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-30 15:22:23.883  5886  6424 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
+12-30 15:22:23.895  5886  5886 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-30 15:22:25.836  5886  5886 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-30 15:22:28.019  5886  5886 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
+12-30 15:22:28.069  5886  5886 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-30 15:22:28.074  5886  5886 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-30 15:22:28.079  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:28.079  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:28.079  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:28.079  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:28.079  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:28.080  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:28.080  5886  5886 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-30 15:22:28.080  5886  5886 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-30 15:22:28.080  5886  5886 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-30 15:22:28.080  5886  5886 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-30 15:22:28.080  5886  5886 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-30 15:22:28.080  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:28.081  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:28.081  5886  5886 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-30 15:22:28.114  5886  5886 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-30 15:22:28.508  5886  5886 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-30 15:22:30.418  5886  5886 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-30 15:22:32.703  5886  5886 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
+12-30 15:22:32.745  5886  5886 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-30 15:22:32.747  5886  5886 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-30 15:22:32.747  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:32.747  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:32.747  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:32.747  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:32.747  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:32.747  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:32.747  5886  5886 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-30 15:22:32.747  5886  5886 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-30 15:22:32.748  5886  5886 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-30 15:22:32.748  5886  5886 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-30 15:22:32.748  5886  5886 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-30 15:22:32.748  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:32.748  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:32.748  5886  5886 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-30 15:22:32.770  5886  5886 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-30 15:22:33.225  5886  5886 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-30 15:22:35.177  5886  5886 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-30 15:22:37.315  5886  5886 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
+12-30 15:22:37.354  5886  5886 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-30 15:22:37.359  5886  5886 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-30 15:22:37.359  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:37.359  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:37.359  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:37.359  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:37.359  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:37.359  5886  5886 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-30 15:22:37.359  5886  5886 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-30 15:22:37.359  5886  5886 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-30 15:22:37.359  5886  5886 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-30 15:22:37.359  5886  5886 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-30 15:22:37.360  5886  5886 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-30 15:22:37.360  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:37.360  5886  5886 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-30 15:22:37.360  5886  5886 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-30 15:22:37.367  5886  5886 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-30 15:22:37.501  5886  5886 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-30 15:22:37.653  5886  5886 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-30 15:22:37.818  5886  5886 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-30 15:22:37.963  5886  5886 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-30 15:22:38.139  5886  5886 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-30 15:22:38.274  5886  5886 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-30 15:22:38.428  5886  5886 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-30 15:22:40.547  5886  5886 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-30 15:22:43.033  5886  5886 I FT_VID  : tune [3036, 3036, 74916, 6876, 75078, 4598, 74318] -> 0
+12-30 15:23:31.586  5886  5904 I TestRunner: finished: g91_videoControls(com.arak.freeturn.E2ETest)
+12-30 15:23:31.686  5886  5904 I TestRunner: started: g9c_holdFast(com.arak.freeturn.E2ETest)
+12-30 15:23:41.136  5886  5886 I FT_VID  : tune [2918, 2918, 39854, 6760, 40328, 4480, 39254] -> 0
+12-30 15:23:44.711  5886  5904 I TestRunner: finished: g9c_holdFast(com.arak.freeturn.E2ETest)
+12-30 15:23:44.962  5886  5904 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
+12-30 15:25:06.586  5886  5904 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
+12-30 15:25:06.836  5886  5904 I TestRunner: started: i_v_filter(com.arak.freeturn.E2ETest)
+12-30 15:25:51.321  5886  5904 I TestRunner: finished: i_v_filter(com.arak.freeturn.E2ETest)
+12-30 15:25:51.322  5886  5904 I TestRunner: started: i_x_dragSelect(com.arak.freeturn.E2ETest)
+12-30 15:26:06.642  5886  5904 I TestRunner: finished: i_x_dragSelect(com.arak.freeturn.E2ETest)
+12-30 15:26:06.918  5886  5904 I TestRunner: started: k_openFromOtherApp(com.arak.freeturn.E2ETest)
+12-30 15:26:09.963  5886  5904 I TestRunner: finished: k_openFromOtherApp(com.arak.freeturn.E2ETest)
+12-30 15:26:10.296  5886  5904 I TestRunner: run finished: 8 tests, 0 failed, 0 ignored
