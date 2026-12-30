@@ -1,10 +1,6 @@
 
-com.arak.sabaijai.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
+com.arak.sabaijai.E2ETest:.s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name localCoord
-...
-
-Time: 105.427
-
-AFTER-UPDATE FAIL (3 tests)
-
-
+.INSTRUMENTATION_RESULT: longMsg=Input dispatching timed out (a9694c4 com.arak.sabaijai/com.arak.sabaijai.WebPanel (server) is not responding. Waited 5001ms for FocusEvent(hasFocus=false))
+INSTRUMENTATION_RESULT: shortMsg=keyDispatchingTimedOut
+INSTRUMENTATION_CODE: 0

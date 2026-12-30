@@ -1,39 +1,18 @@
 --------- beginning of main
-12-30 05:05:17.697  2990  2990 I SBJ_DIAG: open after update →3.9: linked=false claudeLogin=false claudeOn=false
-12-30 05:05:21.981  2990  3208 I SBJ_E2E : shot app_49_update_pill
-12-30 05:05:27.472  2990  3208 I SBJ_E2E : shot app_49c_pct_th_7
-12-30 05:05:28.997  2990  3208 I SBJ_E2E : shot app_49c_pct_th_11
-12-30 05:05:32.673  2990  3208 I SBJ_E2E : shot app_49c_pct_th_48
-12-30 05:05:32.727  2990  2990 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
-12-30 05:05:37.061  2990  3208 I SBJ_E2E : shot app_49c_pct_th_100
-12-30 05:05:37.062  2990  3208 I SBJ_E2E : pct positions th: [(388, 524359.6, 524419.6)]
-12-30 05:05:39.479  2990  3208 I SBJ_E2E : shot app_49c_pct_en_7
-12-30 05:05:41.124  2990  3208 I SBJ_E2E : shot app_49c_pct_en_11
-12-30 05:05:44.838  2990  3208 I SBJ_E2E : shot app_49c_pct_en_48
-12-30 05:05:49.577  2990  3208 I SBJ_E2E : shot app_49c_pct_en_100
-12-30 05:05:49.577  2990  3208 I SBJ_E2E : pct positions en: [(441, 524385.75, 524445.75)]
-12-30 05:05:49.721  2990  2990 I SBJ_DIAG: open after update 2.54→3.9: linked=false claudeLogin=false claudeOn=false
-12-30 05:05:51.684  2990  3208 I SBJ_E2E : shot app_49b_after_update
-12-30 05:05:53.229  2990  2990 I SBJ_DIAG: fit set: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-30 05:05:58.040  2990  3208 I SBJ_E2E : shot app_51_ai_quota
-12-30 05:06:03.762  2990  2990 I SBJ_DIAG: fit set: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-30 05:06:04.083  2990  2990 I SBJ_DIAG: update: start v3.9
-12-30 05:06:04.668  2990  3208 I SBJ_E2E : update dialog at once: กำลังโหลด v3.9 แล้ว 0%
-12-30 05:06:04.668  2990  3208 I SBJ_E2E : ซ่อนหน้าต่างนี้แล้วใช้แอปต่อได้ โหลดเสร็จจะเปิดหน้าติดตั้งให้
-12-30 05:06:06.493  2990  3208 I SBJ_E2E : shot up_01_downloading
-12-30 05:06:14.919  2990  2990 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
-12-30 05:06:25.774  2990  2990 I SBJ_DIAG: update: download v3.9 ok 86846247 · visible=true
-12-30 05:06:25.796  2990  2990 I SBJ_DIAG: update: open installer Sabaijai_v3.9.apk
-12-30 05:06:29.332  2990  3208 I SBJ_E2E : shot up_02_installer
-12-30 05:06:30.993  2990  3208 I SBJ_E2E : after cancel: โหลด v3.9 เสร็จแล้ว
-12-30 05:06:30.993  2990  3208 I SBJ_E2E : กด “ติดตั้ง” แล้วกดยืนยันที่ Android ถามอีกครั้ง
-12-30 05:06:32.334  2990  3208 I SBJ_E2E : shot up_03_after_cancel
-12-30 05:06:36.815  2990  2990 I SBJ_DIAG: update: start v3.9
-12-30 05:06:50.851  2990  2990 I SBJ_DIAG: update: download v3.9 ok 86846247 · visible=false
-12-30 05:06:50.890  2990  2990 I SBJ_DIAG: update: notified v3.9
-12-30 05:06:51.305  2990  2990 I SBJ_DIAG: update: open installer Sabaijai_v3.9.apk
-12-30 05:06:55.424  2990  3208 I SBJ_E2E : shot up_05_installer_on_return
-12-30 05:06:57.429  2990  2990 I SBJ_DIAG: update: start v0.0
-12-30 05:06:58.053  2990  2990 I SBJ_DIAG: update: download v0.0 FAIL http 404 · visible=true
-12-30 05:06:59.669  2990  3208 I SBJ_E2E : shot up_04_failed
-12-30 05:07:25.993  7303  7303 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 07:12:38.022  2604  2604 I SBJ_DIAG: open after update →3.10: linked=false claudeLogin=false claudeOn=false
+12-30 07:12:42.492  2604  2686 I SBJ_E2E : language row y: 296 → 296 → 296
+12-30 07:12:44.253  2604  2686 I SBJ_E2E : language row y: 296 → 296 → 296
+12-30 07:12:45.986  2604  2686 I SBJ_E2E : language row y: 296 → 296 → 296
+12-30 07:12:49.234  2604  2604 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 07:12:51.265  2604  2604 I SBJ_DIAG: fit set/board: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 07:12:52.745  2604  2686 I SBJ_E2E : shot app_47_board
+12-30 07:12:53.102  2604  2604 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 07:12:54.294  2604  2604 I SBJ_DIAG: fit set/show: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 07:12:55.010  2604  2686 I SBJ_E2E : shot app_47_board_show
+12-30 07:13:02.776  2604  2604 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 07:13:05.482  2604  2686 I SBJ_E2E : shot app_48_webpanel_char
+12-30 07:13:19.595  4726  4726 I SBJ_DIAG: wake auto: ready=false on=false mic=true
+12-30 07:13:34.598  4726  4726 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 07:13:43.885  4726  4792 I SBJ_DIAG: wake download: ok
+12-30 07:13:44.228  4726  4726 I SBJ_VOICE: state ready
+12-30 07:13:44.506  4726  4726 I SBJ_VOICE: ensure: service=true listening=false → start
