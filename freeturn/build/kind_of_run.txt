@@ -1,1 +1,1 @@
-quick=1 com.arak.freeturn.E2ETest#i_oneTapOpens,com.arak.freeturn.E2ETest#i_x_dragSelect,com.arak.freeturn.E2ETest#k_openFromOtherApp
+quick=0 com.arak.freeturn.E2ETest

@@ -1,0 +1,15 @@
+Starting: Intent { cmp=com.arak.freeturn/.MainActivity }
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=image/png flg=0x1 cmp=com.arak.freeturn/.MainActivity }
+card: []
+Running job [FORCED]
+in use 2.15
+Running job [FORCED]
+after 9.9
+Starting: Intent { cmp=com.arak.freeturn/.MainActivity }
+AUTO-UPDATE PASS
+--------- beginning of main
+12-30 17:00:53.073 13060 13082 I FT_UPD  : NEWER 9.9 
+12-30 17:00:55.897 13060 13091 I FT_UPD  : auto waits 9.9
+12-30 17:01:05.401 13060 13148 I FT_UPD  : auto waits 9.9
+12-30 17:02:23.131 13060 13174 I FT_UPD  : auto install 9.9
+12-30 17:02:23.793 13203 13203 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
