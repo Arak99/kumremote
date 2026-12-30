@@ -15,9 +15,9 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
+> Task :app:processDebugManifestForPackage
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
@@ -78,11 +78,11 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :app:desugarDebugFileDependencies
 > Task :fakemusic:compileDebugKotlin
 > Task :fakemusic:javaPreCompileDebug
+> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:compileDebugJavaWithJavac NO-SOURCE
 > Task :fakemusic:mergeDebugShaders
 > Task :fakemusic:compileDebugShaders NO-SOURCE
 > Task :fakemusic:generateDebugAssets UP-TO-DATE
-> Task :app:mergeExtDexDebug
 > Task :fakemusic:mergeDebugAssets
 > Task :fakemusic:compressDebugAssets
 > Task :fakemusic:desugarDebugFileDependencies
@@ -92,9 +92,9 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemusic:checkDebugDuplicateClasses
 > Task :fakemusic:mergeDebugStartupProfile
 > Task :fakemusic:mergeDebugJavaResource
-> Task :app:l8DexDesugarLibDebug
 > Task :fakemusic:mergeLibDexDebug
 > Task :fakemusic:mergeProjectDexDebug
+> Task :app:mergeExtDexDebug
 > Task :fakemusic:mergeDebugJniLibFolders
 > Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
@@ -106,8 +106,8 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemic:preDebugBuild UP-TO-DATE
 > Task :fakemic:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :fakemic:checkKotlinGradlePluginConfigurationErrors
-> Task :fakemic:checkDebugAarMetadata
 > Task :fakemic:generateDebugResValues
+> Task :fakemic:checkDebugAarMetadata
 > Task :fakemic:mapDebugSourceSetPaths
 > Task :fakemic:generateDebugResources
 > Task :fakemic:mergeDebugResources
@@ -130,8 +130,8 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemusic:packageDebug
 > Task :fakemusic:createDebugApkListingFileRedirect
 > Task :fakemusic:assembleDebug
-> Task :fakemic:mergeLibDexDebug
 > Task :fakemic:processDebugResources
+> Task :fakemic:mergeLibDexDebug
 > Task :fakemic:mergeDebugJniLibFolders
 > Task :fakemic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemic:stripDebugDebugSymbols NO-SOURCE
@@ -190,8 +190,8 @@ Note: /home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/ar
 Note: Recompile with -Xlint:deprecation for details.
 
 > Task :app:dexBuilderDebug
-> Task :app:mergeDebugGlobalSynthetics
 > Task :app:processDebugJavaRes
+> Task :app:mergeDebugGlobalSynthetics
 > Task :app:bundleDebugClassesToCompileJar
 > Task :app:mergeProjectDexDebug
 > Task :app:mergeDebugJavaResource
@@ -214,7 +214,7 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/androidTest/
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798650802399.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798651388134.json
 
-BUILD SUCCESSFUL in 1m 13s
+BUILD SUCCESSFUL in 1m 10s
 136 actionable tasks: 136 executed

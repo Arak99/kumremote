@@ -1,45 +1,63 @@
 --------- beginning of main
-12-30 17:16:27.253  2979  2979 I SBJ_DIAG: open after update →3.12: linked=false claudeLogin=false claudeOn=false
-12-30 17:16:31.228  2979  3147 I SBJ_E2E : shot app_49_update_pill
-12-30 17:16:36.076  2979  3147 I SBJ_E2E : shot app_49c_pct_th_7
-12-30 17:16:37.540  2979  3147 I SBJ_E2E : shot app_49c_pct_th_11
-12-30 17:16:40.925  2979  3147 I SBJ_E2E : shot app_49c_pct_th_48
-12-30 17:16:42.271  2979  2979 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
-12-30 17:16:45.013  2979  3147 I SBJ_E2E : shot app_49c_pct_th_100
-12-30 17:16:45.013  2979  3147 I SBJ_E2E : pct positions th: [(388, 524359.6, 524419.6)]
-12-30 17:16:47.194  2979  3147 I SBJ_E2E : shot app_49c_pct_en_7
-12-30 17:16:48.601  2979  3147 I SBJ_E2E : shot app_49c_pct_en_11
-12-30 17:16:52.086  2979  3147 I SBJ_E2E : shot app_49c_pct_en_48
-12-30 17:16:56.068  2979  3147 I SBJ_E2E : shot app_49c_pct_en_100
-12-30 17:16:56.068  2979  3147 I SBJ_E2E : pct positions en: [(441, 524385.75, 524445.75)]
-12-30 17:16:56.156  2979  2979 I SBJ_DIAG: open after update 2.54→3.12: linked=false claudeLogin=false claudeOn=false
-12-30 17:16:57.937  2979  3147 I SBJ_E2E : shot app_49b_after_update
-12-30 17:16:57.948  2979  3147 I SBJ_E2E : mic + note: [off, ปิดอยู่, ✓ อัปเดตเป็น v3.12 แล้ว (จาก v2.54)
-12-30 17:16:57.948  2979  3147 I SBJ_E2E : - ปรับปรุงการแสดงผล, true]
-12-30 17:17:00.409  2979  3147 I SBJ_E2E : shot app_49d_note_full
-12-30 17:17:01.869  2979  3147 I SBJ_E2E : shot app_49e_note_gone
-12-30 17:17:01.869  2979  2979 I SBJ_DIAG: open after update 2.54→3.12: linked=false claudeLogin=false claudeOn=false
-12-30 17:17:13.506  2979  2979 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-30 17:17:18.087  2979  3147 I SBJ_E2E : shot app_51_ai_quota
-12-30 17:17:23.019  2979  2979 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-30 17:17:23.249  2979  2979 I SBJ_DIAG: update: start v3.11
-12-30 17:17:23.674  2979  3147 I SBJ_E2E : update dialog at once: กำลังโหลด v3.11 แล้ว 0%
-12-30 17:17:23.674  2979  3147 I SBJ_E2E : ซ่อนหน้าต่างนี้แล้วใช้แอปต่อได้ โหลดเสร็จจะเปิดหน้าติดตั้งให้
-12-30 17:17:24.883  2979  3147 I SBJ_E2E : shot up_01_downloading
-12-30 17:17:34.227  2979  2979 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
-12-30 17:17:34.620  2979  2979 I SBJ_DIAG: update: download v3.11 ok 86882487 · visible=true
-12-30 17:17:34.674  2979  2979 I SBJ_DIAG: update: open installer Sabaijai_v3.11.apk
-12-30 17:17:37.628  2979  3147 I SBJ_E2E : shot up_02_installer
-12-30 17:17:39.164  2979  3147 I SBJ_E2E : after cancel: โหลด v3.11 เสร็จแล้ว
-12-30 17:17:39.164  2979  3147 I SBJ_E2E : กด “ติดตั้ง” แล้วกดยืนยันที่ Android ถามอีกครั้ง
-12-30 17:17:40.258  2979  3147 I SBJ_E2E : shot up_03_after_cancel
-12-30 17:17:44.526  2979  2979 I SBJ_DIAG: update: start v3.11
-12-30 17:17:50.004  2979  2979 I SBJ_DIAG: update: download v3.11 ok 86882487 · visible=false
-12-30 17:17:50.013  2979  2979 I SBJ_DIAG: update: notified v3.11
-12-30 17:17:50.211  2979  2979 I SBJ_DIAG: update: open installer Sabaijai_v3.11.apk
-12-30 17:17:53.097  2979  3147 I SBJ_E2E : shot up_05_installer_on_return
-12-30 17:17:54.942  2979  2979 I SBJ_DIAG: update: start v0.0
-12-30 17:17:55.280  2979  2979 I SBJ_DIAG: update: download v0.0 FAIL http 404 · visible=true
-12-30 17:17:56.606  2979  3147 I SBJ_E2E : shot up_04_failed
-12-30 17:18:07.992  6731  6839 I SBJ_DIAG: voices tool: ok
-12-30 17:18:20.996  6731  6731 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 17:25:56.172  2968  2968 I SBJ_DIAG: open after update →3.12: linked=false claudeLogin=false claudeOn=false
+12-30 17:26:00.507  2968  3149 I SBJ_E2E : shot app_49_update_pill
+12-30 17:26:05.548  2968  3149 I SBJ_E2E : shot app_49c_pct_th_7
+12-30 17:26:06.972  2968  3149 I SBJ_E2E : shot app_49c_pct_th_11
+12-30 17:26:10.232  2968  3149 I SBJ_E2E : shot app_49c_pct_th_48
+12-30 17:26:11.215  2968  2968 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 17:26:14.411  2968  3149 I SBJ_E2E : shot app_49c_pct_th_100
+12-30 17:26:14.412  2968  3149 I SBJ_E2E : pct positions th: [(388, 524359.6, 524419.6)]
+12-30 17:26:16.491  2968  3149 I SBJ_E2E : shot app_49c_pct_en_7
+12-30 17:26:17.885  2968  3149 I SBJ_E2E : shot app_49c_pct_en_11
+12-30 17:26:21.026  2968  3149 I SBJ_E2E : shot app_49c_pct_en_48
+12-30 17:26:25.285  2968  3149 I SBJ_E2E : shot app_49c_pct_en_100
+12-30 17:26:25.285  2968  3149 I SBJ_E2E : pct positions en: [(441, 524385.75, 524445.75)]
+12-30 17:26:25.411  2968  2968 I SBJ_DIAG: open after update 2.54→3.12: linked=false claudeLogin=false claudeOn=false
+12-30 17:26:27.187  2968  3149 I SBJ_E2E : shot app_49b_after_update
+12-30 17:26:27.187  2968  3149 I SBJ_E2E : mic + note: [off, ปิดอยู่, ✓ อัปเดตเป็น v3.12 แล้ว (จาก v2.54)
+12-30 17:26:27.187  2968  3149 I SBJ_E2E : - ปรับปรุงการแสดงผล, true]
+12-30 17:26:29.668  2968  3149 I SBJ_E2E : shot app_49d_note_full
+12-30 17:26:31.183  2968  3149 I SBJ_E2E : shot app_49e_note_gone
+12-30 17:26:31.184  2968  2968 I SBJ_DIAG: open after update 2.54→3.12: linked=false claudeLogin=false claudeOn=false
+12-30 17:26:42.820  2968  2968 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 17:26:47.442  2968  3149 I SBJ_E2E : shot app_51_ai_quota
+12-30 17:26:52.361  2968  2968 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 17:26:52.594  2968  2968 I SBJ_DIAG: update: start v3.11
+12-30 17:26:53.043  2968  3149 I SBJ_E2E : update dialog at once: กำลังโหลด v3.11 แล้ว 0%
+12-30 17:26:53.043  2968  3149 I SBJ_E2E : ซ่อนหน้าต่างนี้แล้วใช้แอปต่อได้ โหลดเสร็จจะเปิดหน้าติดตั้งให้
+12-30 17:26:54.153  2968  3149 I SBJ_E2E : shot up_01_downloading
+12-30 17:27:03.395  2968  2968 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 17:27:06.029  2968  2968 I SBJ_DIAG: update: download v3.11 ok 86882487 · visible=true
+12-30 17:27:06.038  2968  2968 I SBJ_DIAG: update: open installer Sabaijai_v3.11.apk
+12-30 17:27:09.109  2968  3149 I SBJ_E2E : shot up_02_installer
+12-30 17:27:10.731  2968  3149 I SBJ_E2E : after cancel: โหลด v3.11 เสร็จแล้ว
+12-30 17:27:10.731  2968  3149 I SBJ_E2E : กด “ติดตั้ง” แล้วกดยืนยันที่ Android ถามอีกครั้ง
+12-30 17:27:11.848  2968  3149 I SBJ_E2E : shot up_03_after_cancel
+12-30 17:27:16.131  2968  2968 I SBJ_DIAG: update: start v3.11
+12-30 17:27:20.044  2968  2968 I SBJ_DIAG: update: download v3.11 ok 86882487 · visible=false
+12-30 17:27:20.071  2968  2968 I SBJ_DIAG: update: notified v3.11
+12-30 17:27:20.621  2968  2968 I SBJ_DIAG: update: open installer Sabaijai_v3.11.apk
+12-30 17:27:23.551  2968  3149 I SBJ_E2E : shot up_05_installer_on_return
+12-30 17:27:25.386  2968  2968 I SBJ_DIAG: update: start v0.0
+12-30 17:27:25.756  2968  2968 I SBJ_DIAG: update: download v0.0 FAIL http 404 · visible=true
+12-30 17:27:27.199  2968  3149 I SBJ_E2E : shot up_04_failed
+12-30 17:27:40.094  2968  3149 I SBJ_E2E : wake download: ok in 9s
+12-30 17:27:42.897  2968  3149 I SBJ_E2E : wake load 2802ms
+12-30 17:27:43.143  2968  2968 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 17:27:44.575  2968  6778 I SBJ_WAKE: heard: สบายใจให้ค้องหลับ
+12-30 17:27:44.587  2968  6778 I SBJ_WAKE: hit · rest="ให้ค้องหลับ"
+12-30 17:27:45.539  2968  3149 I SBJ_E2E : wake: heard=[สบายใจให้ค้องหลับ] rest=[ให้ค้องหลับ]
+12-30 17:27:46.908  2968  6778 I SBJ_WAKE: heard: สบายใจ
+12-30 17:27:46.918  2968  6778 I SBJ_WAKE: hit · rest=""
+12-30 17:27:47.891  2968  3149 I SBJ_E2E : wake: heard=[สบายใจ] rest=[]
+12-30 17:27:50.025  2968  6778 I SBJ_WAKE: heard: ทุกวันนี้ไม่สบายใจเลยจ้ะ
+12-30 17:27:58.586  2968  3149 I SBJ_E2E : TIMEOUT wake result
+12-30 17:27:58.887  2968  3149 I SBJ_E2E : wake: heard=[ทุกวันนี้ไม่สบายใจเลยจ้ะ] rest=[null]
+12-30 17:28:00.656  2968  6778 I SBJ_WAKE: heard: สบายใจให้คล้องหลับ
+12-30 17:28:00.656  2968  6778 I SBJ_WAKE: hit · rest="ให้คล้องหลับ"
+12-30 17:28:01.497  2968  3149 I SBJ_E2E : wake: heard=[สบายใจให้คล้องหลับ] rest=[ให้คล้องหลับ]
+12-30 17:28:01.497  2968  3149 I SBJ_E2E : wake with music: [ให้คล้องหลับ] heard=สบายใจให้คล้องหลับ
+12-30 17:28:10.456  6789  6789 I SBJ_VOICE: ensure: service=false listening=false → start
+12-30 17:28:10.467  6789  6789 I SBJ_VOICE: state ready
+12-30 17:28:12.478  6789  6951 I SBJ_DIAG: voices tool: ok
+12-30 17:28:25.459  6789  6789 I SBJ_DIAG: wake state: on=true file=true mic=true service=true listening=true yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
