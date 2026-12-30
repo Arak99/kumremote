@@ -14,11 +14,31 @@ import android.widget.*
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
-/** ตารางรูป: แตะรูป = เปิดเลย · แตะวงกลมมุมขวาบน = ติ๊กเข้าชุด 1 2 3 · 3 แท็บ: ทุกรูป · เปิดล่าสุด · อัลบั้ม */
+/** ตารางรูป: แตะรูป = เปิดเลย · แตะวงกลมมุมขวาบน = ติ๊กเข้าชุด 1 2 3 · กดค้างแล้วลาก = ติ๊กหลายไฟล์ · 3 แท็บ: ทุกรูป · เปิดล่าสุด · อัลบั้ม */
 class Gallery(private val a: Activity, private val sets: Sets, private val face: Typeface, private val thin: Typeface, private val onPick: (Uri) -> Unit, private val onRecent: (Sets.One) -> Unit) {
     class Photo(val id: Long, val album: Long, val date: Long = 0, val video: Boolean = false, val dur: Long = 0, val name: String = "")
     private var vids = setOf<Long>()
-    val grid = GridView(a)
+    /** กดค้างแล้วลาก = ติ๊กทุกไฟล์ตั้งแต่จุดเริ่มถึงนิ้ว · ที่ติ๊กไว้ก่อนแล้วยังอยู่เสมอ · ลากย้อนกลับ = เลิกติ๊กเฉพาะที่เพิ่งเพิ่ม · ชิดขอบบนล่างเลื่อนเอง */
+    inner class Grid : GridView(a) {
+        private var from = -1; private var to = -1; private var base = listOf<Long>(); private var fresh = false; private var told = false; private var fx = 0f; private var fy = 0f
+        val sweeping get() = from >= 0
+        fun begin(i: Int): Boolean { if (inRecent || i !in shown.indices) return false; from = i; to = -1; base = ArrayList(picked); fresh = true; told = false; parent?.requestDisallowInterceptTouchEvent(true); reach(i); return true }
+        private fun reach(i: Int) { if (i == to || i !in shown.indices || from !in shown.indices) return; to = i
+            val add = (if (i >= from) from..i else from downTo i).map { shown[it].id }.filter { it !in base }; val room = MAX - base.size
+            picked.clear(); picked += base; picked += add.take(room); if (add.size > room && !told) { told = true; onFull() }; remark(); onChange() }
+        private fun follow() { val y = fy.coerceIn(1f, maxOf(1f, height - 2f)); val i = pointToPosition(fx.coerceIn(1f, maxOf(1f, width - 2f)).toInt(), y.toInt()); if (i != AdapterView.INVALID_POSITION) reach(i) }
+        private val roll = object : Runnable { override fun run() { if (!sweeping) return; val e = 56 * den; val v = if (fy < e) fy - e else if (fy > height - e) fy - height + e else 0f
+            if (v != 0f) { scrollListBy((v.coerceIn(-e, e) * .22f).toInt()); follow() }; postOnAnimation(this) } }
+        private fun finish() { from = -1; to = -1; removeCallbacks(roll) }
+        override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+            if (!sweeping) return super.dispatchTouchEvent(e)
+            if (fresh) { fresh = false; val c = MotionEvent.obtain(e); c.action = MotionEvent.ACTION_CANCEL; super.dispatchTouchEvent(c); c.recycle(); fx = e.x; fy = e.y; postOnAnimation(roll) }
+            when (e.actionMasked) { MotionEvent.ACTION_MOVE -> { fx = e.x; fy = e.y; follow() }; MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> finish(); MotionEvent.ACTION_DOWN -> { finish(); return super.dispatchTouchEvent(e) } }
+            return true
+        }
+        override fun onDetachedFromWindow() { finish(); super.onDetachedFromWindow() }
+    }
+    val grid = Grid()
     /** หน้ารวมอัลบั้ม: รูปปก ชื่อ จำนวน */
     val albumGrid = ListView(a)
     class Album(val id: Long, val name: String, var n: Int, val covers: ArrayList<Long>) { var v = 0; val coversP = ArrayList<Long>(); val coversV = ArrayList<Long>() }
@@ -63,7 +83,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     }
     inner class Cell : FrameLayout(a) {
         val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
-        val tick = Tick().apply { isFocusable = false; setOnClickListener { toggle(this@Cell.tag as Long) } }
+        val tick = Tick().apply { isFocusable = false; setOnClickListener { toggle(this@Cell.tag as Long) }; setOnLongClickListener { grid.begin(grid.getPositionForView(this@Cell)) } }
         val badge = TextView(a).apply { setTextColor(-1); textSize = 12f; typeface = face; includeFontPadding = false; setBackgroundColor(0xA6000000.toInt()); val h = (7 * den).toInt(); val v = (5 * den).toInt(); setPadding(h, v, h, v) }
         /** ไม่มีรูปย่อ: ขึ้นไอคอนรูปแทนช่องว่าง */
         fun miss(on: Boolean, video: Boolean = false) { img.scaleType = if (on) ImageView.ScaleType.CENTER else ImageView.ScaleType.CENTER_CROP; if (on) img.setImageDrawable(a.getDrawable(if (video) R.drawable.ic_film else R.drawable.ic_open)!!.mutate().apply { setTint(0xFF868E96.toInt()) }) }
@@ -116,6 +136,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         grid.numColumns = GridView.AUTO_FIT; grid.columnWidth = (112 * den).toInt(); grid.stretchMode = GridView.STRETCH_COLUMN_WIDTH
         grid.horizontalSpacing = gap; grid.verticalSpacing = gap; grid.selector = ColorDrawable(0x55FFFFFF); grid.isDrawSelectorOnTop = true
         grid.adapter = adapter
+        grid.setOnItemLongClickListener { _, _, i, _ -> grid.begin(i) }
         grid.setOnItemClickListener { _, _, i, _ -> if (inRecent) recent.getOrNull(i)?.let(onRecent) else shown.getOrNull(i)?.let { onPick(uri(it.id)) } }
     }
 

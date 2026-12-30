@@ -148,7 +148,7 @@ class MainActivity : Activity() {
         partBtn.visibility = if (allPhotos) View.GONE else View.VISIBLE
         player?.pause(); keep(); clearing = false; hideTip(); dropScrub(); counter.visibility = View.GONE
         pickPage.visibility = View.VISIBLE; place(); pickBar(); gallery.reload(); updTexts()
-        if (!sp.getBoolean("hintPick", false)) { sp.edit().putBoolean("hintPick", true).apply(); say(s("แตะรูปเพื่อเปิด\nติ๊กวงกลมบนรูปเพื่อเลือกหลายไฟล์", "Tap a photo to open it.\nTick its circle to choose several files")) }
+        if (!sp.getBoolean("hintPick", false)) { sp.edit().putBoolean("hintPick", true).apply(); say(s("แตะรูปเพื่อเปิด\nกดค้างแล้วลากเพื่อเลือกหลายไฟล์", "Tap a photo to open it.\nHold and drag to choose several files")) }
     }
     fun closeGallery() { if (pickPage.visibility != View.GONE) { hush(); pickPage.visibility = View.GONE; place(); updTexts() } }
 
@@ -435,11 +435,14 @@ class MainActivity : Activity() {
         sp.edit().putBoolean("names9", true).apply(); hush()
         val l = listOf(s("เปิดไฟล์", "Open"), s("นำออก", "Take out"), s("ตั้งตรง", "Straight"), s("กลับด้าน", "Mirror"), s("ล็อก", "Lock"), s("สีพื้น", "Color"), s("จอไม่ดับ", "Screen"), s("ตั้งค่า", "Settings")); val all = if (fabLeft) listOf(s("ซ่อน", "Hide")) + l else l + s("ซ่อน", "Hide")
         all.forEachIndexed { i, n -> (names.getChildAt(i) as TextView).text = n }
-        val bw = bar.layoutParams.width; names.layoutParams = names.layoutParams.apply { width = bw }; spread(names, (0 until 9).map { names.getChildAt(it) }, bw); names.x = bar.x; bar.post { beside(names, dp(30)) }; beside(names, dp(30)); names.visibility = View.VISIBLE; ui.postDelayed(tipOff, 7000)
+        val bw = bar.layoutParams.width; names.layoutParams = names.layoutParams.apply { width = bw }; spread(names, (0 until 9).map { names.getChildAt(it) }, bw); sizeNames(); names.x = bar.x; bar.post { beside(names, dp(30)) }; beside(names, dp(30)); names.visibility = View.VISIBLE; ui.postDelayed(tipOff, 7000)
     }
 
     // ---------- หน้าจอไม่ดับ ----------
     /** สามช่องกว้างเท่ากัน ช่องที่ใช้อยู่เป็นสีน้ำเงิน ใช้ทั้งในหน้าตั้งค่าและกล่องใต้หลอดไฟ */
+    /** ชื่อปุ่มทุกคำขนาดเดียวกัน และห่างกันอย่างน้อย 5dp แม้ตั้งตัวหนังสือมือถือใหญ่ */
+    private fun sizeNames() { val all = (0 until 9).map { names.getChildAt(it) as TextView }; val top = 11 * resources.displayMetrics.scaledDensity; val p = Paint().apply { typeface = bold; textSize = top }
+        val k = all.minOf { val w = p.measureText(it.text.toString()); if (w > 0) (it.layoutParams.width - dp(5)) / w else 1f }.coerceIn(.5f, 1f); for (v in all) v.setTextSize(TypedValue.COMPLEX_UNIT_PX, kotlin.math.floor(top * k)) }
     inner class Pick3(press: (Int) -> Unit) : LinearLayout(this) {
         var ink = -1; private var on = -1
         init { setPadding(dp(4), dp(4), dp(4), dp(4)); for (k in 0..2) addView(text(15f).apply { maxLines = 1; gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press(k) } }, LayoutParams(0, -1, 1f)) }
@@ -451,8 +454,12 @@ class MainActivity : Activity() {
                 for (k in 0..2) (getChildAt(k) as TextView).apply { if (textSize != z) setTextSize(TypedValue.COMPLEX_UNIT_PX, z) } }
             super.onMeasure(w, h)
         }
+        private val thin = Paint()
+        /** เส้นคั่นเฉพาะระหว่างสองช่องที่ยังไม่ได้เลือก */
+        override fun dispatchDraw(c: Canvas) { super.dispatchDraw(c); val cell = (width - paddingLeft - paddingRight) / 3f; val h = dp(19) / 2f; val t = dp(1) / 2f; thin.color = 0x59000000 or (ink and 0xFFFFFF)
+            for (k in 1..2) if (on != k && on != k - 1) { val x = paddingLeft + cell * k; c.drawRect(x - t, height / 2f - h, x + t, height / 2f + h, thin) } }
         fun words() { listOf(s("ปกติ", "Normal"), s("เฉพาะแอปนี้", "This app"), s("ทั้งโทรศัพท์", "Whole phone")).forEachIndexed { k, t -> (getChildAt(k) as TextView).text = t } }
-        fun look(m: Int) { on = m; for (k in 0..2) (getChildAt(k) as TextView).apply { isSelected = k == m; setTextColor(if (k == m) -1 else ink); typeface = if (k == m) bold else reg; background = round(if (k == m) Gallery.MAIN else 0, if (this@Pick3 === awakePop) 22 else 10, 0x33808080) } }
+        fun look(m: Int) { on = m; invalidate(); for (k in 0..2) (getChildAt(k) as TextView).apply { isSelected = k == m; setTextColor(if (k == m) -1 else ink); typeface = if (k == m) bold else reg; background = round(if (k == m) Gallery.MAIN else 0, if (this@Pick3 === awakePop) 22 else 10, 0x33808080) } }
     }
     private fun bulb() = if (awake) R.drawable.ic_bulb_on else R.drawable.ic_bulb
     private var noteQuiet = false; private var wantAwake = -1
@@ -901,7 +908,7 @@ class MainActivity : Activity() {
 
         tip = text(14f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1); setPadding(dp(14), dp(9), dp(14), dp(9)); background = round(SMOKE, 18); visibility = View.GONE; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         root.addView(tip, lp(-2, -2))
-        names = FrameLayout(this).apply { background = round(SMOKE, 15); visibility = View.GONE; for (k in 0 until 9) addView(text(11f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1) }.shrink(11f), lp(dp(48), dp(30))) }
+        names = FrameLayout(this).apply { background = round(SMOKE, 15); visibility = View.GONE; for (k in 0 until 9) addView(text(11f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1); maxLines = 1 }, lp(dp(48), dp(30))) }
         root.addView(names, lp(dp(200), dp(30)))
 
         fun choice(ic: Int, press: () -> Unit) = text(16f, bold).apply { gravity = Gravity.CENTER_VERTICAL; setTextColor(-1); setPadding(dp(18), 0, dp(24), 0); compoundDrawablePadding = dp(14); isClickable = true; isFocusable = true; background = round(0, 22, 0x40FFFFFF)
@@ -1108,7 +1115,7 @@ class MainActivity : Activity() {
     private fun howText() {
         val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(); val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt()
         val l = listOf(R.drawable.ic_bar to s("ไอคอนลอย กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบไหนก็ได้ สัญลักษณ์บนหัวบอกว่าไฟล์นี้เป็นรูปหรือวิดีโอ", "Floating icon. Press to show or hide the buttons, drag it to any edge. The mark above it tells you if this file is a photo or a video"),
-            R.drawable.ic_folder to s("เปิดไฟล์ แตะรูปหรือวิดีโอเปิดเลย หรือติ๊กวงกลมเพื่อจัดเป็นชุด 1 2 3 ปุ่มมุมขวาบนใช้ดูเฉพาะรูปหรือเฉพาะวิดีโอ", "Open. Tap a photo or video to open it, or tick circles to make a set 1 2 3. The buttons at the top right show only photos or only videos"),
+            R.drawable.ic_folder to s("เปิดไฟล์ แตะรูปหรือวิดีโอเปิดเลย หรือกดค้างแล้วลากเพื่อเลือกหลายไฟล์ ติ๊กวงกลมทีละไฟล์ก็ได้ ปุ่มมุมขวาบนใช้ดูเฉพาะรูปหรือเฉพาะวิดีโอ", "Open. Tap a photo or video to open it, or hold and drag to choose several. You can also tick circles one by one. The buttons at the top right show only photos or only videos"),
             R.drawable.ic_out to s("นำไฟล์นี้ออกจากจอหรือจากชุด ไฟล์จริงในมือถือไม่ถูกลบ กดพลาดก็เอากลับมาได้", "Take out this file from the screen or the set. The real file on your phone is not deleted, and you can undo it"),
             R.drawable.ic_fit to s("ตั้งตรง รูปกลับมาตรงและพอดีจอ", "Straight. The photo goes back upright and fits the screen"),
             R.drawable.ic_flip to s("กลับด้าน กลับซ้ายขวาแบบกระจก", "Mirror. Flips left and right"),

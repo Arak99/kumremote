@@ -159,7 +159,7 @@ class E2ETest {
         ins.runOnMainSync { a.iconBar.progress = 5 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
         // เปิดหัวข้อท้ายหน้า: เลื่อนให้หัวข้อกับเนื้อหาเห็น · ปิด: กลับที่เดิม
         ins.runOnMainSync { a.scroll.scrollTo(0, 99999) }; SystemClock.sleep(200); val y0 = a.scroll.scrollY; ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); val top = box(a.logRow).top - box(a.scroll).top; check(a.sheet); shot("ft_13d_history_open"); assertTrue("$top", top >= 0 && (top <= 200 || box(a.tLog).bottom <= box(a.scroll).bottom))
-        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.12")); assertFalse(log, log.contains("one finger")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
+        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.13")); assertFalse(log, log.contains("one finger")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
         ins.runOnMainSync { a.howRow.performClick() }; SystemClock.sleep(900); shot("ft_13e_how_open"); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); check(a.sheet); ins.runOnMainSync { a.scroll.scrollTo(0, 500) }; val sy = a.scroll.scrollY; assertTrue(sy > 100); shot("ft_13c_settings_scrolled"); ins.runOnMainSync { a.langBtn.performClick() }; SystemClock.sleep(300); assertEquals(sy, a.scroll.scrollY); ins.runOnMainSync { a.langBtn.performClick() }
         assertTrue(a.view.keepScreenOn); ins.runOnMainSync { a.awakeSet.getChildAt(0).performClick() }; assertFalse(a.view.keepScreenOn); ins.runOnMainSync { a.awakeSet.getChildAt(1).performClick() }; assertTrue(a.view.keepScreenOn)
         ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); ins.runOnMainSync { a.resetBtn.performClick() }; bar(false); assertEquals(75 * 255 / 100, a.barBtn.see); shot("ft_14b_dark_hidden"); lang("en"); 
@@ -485,7 +485,28 @@ class E2ETest {
         } finally { File(ctx.getExternalFilesDir(null), "shots/video_sharp.txt").writeText("$log") }
     }
 
+    /** กดค้างแล้วลากเลือกหลายไฟล์ · ที่เลือกไว้แล้วไม่หาย · ปล่อยแล้วไม่เปิดไฟล์ · ไถธรรมดายังไถได้ */
+    @Test fun g9b_dragSelect() {
+        lang("th"); wipe(); pref { putInt("tab", 0); remove("album"); putBoolean("hintPick", true); putBoolean("names9", true) }; start(); load(pic("f2.jpg", 700, 700)); bar(true); tap(a.openBtn); until { a.pickPage.isShown && a.gallery.loaded }; SystemClock.sleep(1500)
+        val g = a.gallery; assertTrue("${g.grid.count}", g.grid.count >= 7); fun id(i: Int) = (g.grid.getItemAtPosition(i) as Gallery.Photo).id
+        fun mid(i: Int): Pair<Float, Float> { val b = box(g.grid.getChildAt(i - g.grid.firstVisiblePosition)); return b.exactCenterX() to b.exactCenterY() }
+        fun drag(l: List<Int>, each: (Int) -> Unit = {}) { val t = SystemClock.uptimeMillis(); val (x, y) = mid(l[0]); touch(MotionEvent.ACTION_DOWN, t, x, y); SystemClock.sleep(1000); var px = x; var py = y
+            for (i in l.drop(1)) { val (qx, qy) = mid(i); for (k in 1..6) { touch(MotionEvent.ACTION_MOVE, t, px + (qx - px) * k / 6, py + (qy - py) * k / 6); SystemClock.sleep(20) }; px = qx; py = qy; ins.waitForIdleSync(); each(i) }
+            touch(MotionEvent.ACTION_UP, t, px, py); SystemClock.sleep(500) }
+        drag(listOf(0, 2, 4)); assertEquals((0..4).map { id(it) }, g.picked.toList()); assertTrue("ปล่อยแล้วเปิดไฟล์", a.pickPage.isShown); shot("ft_m0_drag")
+        // เริ่มจากรูปที่เลือกแล้ว ลากต่อ ของเดิมยังอยู่ ลากย้อนกลับเลิกเฉพาะที่เพิ่งเพิ่ม
+        drag(listOf(1, 6, 3, 5)) { i -> assertEquals((0..maxOf(4, i)).map { id(it) }, g.picked.toList()) }; assertEquals((0..5).map { id(it) }, g.picked.toList()); shot("ft_m1_more")
+        tap((g.grid.getChildAt(0) as Gallery.Cell).tick); assertEquals(5, g.picked.size); val was = g.picked.toList()
+        if (g.grid.count > 24) { val (x, y) = mid(4); val t = SystemClock.uptimeMillis(); touch(MotionEvent.ACTION_DOWN, t, x, y); for (k in 1..8) { touch(MotionEvent.ACTION_MOVE, t, x, y - 40 * k); SystemClock.sleep(16) }; touch(MotionEvent.ACTION_UP, t, x, y - 320); SystemClock.sleep(900); assertTrue(g.grid.firstVisiblePosition > 0 || g.grid.getChildAt(0).top < 0) }
+        assertEquals(was, g.picked.toList()); assertTrue(a.pickPage.isShown)
+    }
+
     /** สามช่องเลือกและแท็บ: ตัวหนังสือต้องไม่เบียดขอบช่อง ทั้งตัวหนังสือปกติและใหญ่ จอปกติและแคบ */
+    private fun line(im: Bitmap, v: ViewGroup, k: Int): Boolean { val b = box(v); val x = b.left + v.paddingLeft + (v.width - v.paddingLeft - v.paddingRight) * k / 3; val y = b.exactCenterY().toInt(); val off = (5 * a.resources.displayMetrics.density).toInt()
+        val l = im.getPixel(x - off, y); val q = im.getPixel(x + off, y); return abs(Color.blue(l) - Color.blue(q)) < 12 && abs(Color.green(im.getPixel(x, y)) - Color.green(l)) in 15..150 }
+    /** ชื่อปุ่ม: ขนาดเท่ากันทุกคำ และไม่ติดกัน */
+    private fun evenNames() = ins.runOnMainSync { val d = a.resources.displayMetrics.density; val l = (0 until a.names.childCount).map { a.names.getChildAt(it) as android.widget.TextView }; assertEquals("ชื่อปุ่มขนาดไม่เท่ากัน", 1, l.map { it.textSize }.toSet().size)
+        l.zipWithNext().forEach { (p, q) -> val gap = (q.x + (q.width - q.layout.getLineWidth(0)) / 2 - p.x - (p.width + p.layout.getLineWidth(0)) / 2) / d; assertTrue("ชิดกัน ${p.text} ${q.text} $gap", gap >= 3.5f) } }
     @Test fun g99_choiceAir() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         fun air(g: ViewGroup, least: Int, same: Boolean) = ins.runOnMainSync { val d = a.resources.displayMetrics.density; val l = (0 until g.childCount).map { g.getChildAt(it) as android.widget.TextView }
@@ -493,9 +514,9 @@ class E2ETest {
             if (same) assertEquals("ขนาดไม่เท่ากัน", 1, l.map { it.textSize }.toSet().size); assertTrue("เล็กไป ${l[0].textSize / d}", l[0].textSize / d >= if (least < 11) 10f else 11f) }
         try { for ((z, den) in listOf("1.0" to 0, "1.15" to 0, "1.3" to 0, "1.5" to 0, "1.3" to 540)) {
             end(); sh("settings put system font_scale $z"); if (den > 0) sh("wm density $den")
-            for (l in listOf("th", "en")) { lang(l); pref { putBoolean("names9", false); putBoolean("hintVid", true); putFloat("fabY", 0f); putInt("awMode", 1) }; start(); load(pic("n.jpg", 900, 1200)); bar(true); if (a.names.isShown) { check(a.names); shot("ft_k0_names_${z}_${den}_$l") }
-                tap(a.bulbBtn); assertTrue(a.awakePop.isShown); check(a.awakePop); air(a.awakePop, 11, true); shot("ft_k1_pick_${z}_${den}_$l"); tap(a.bulbBtn)
-                tap(a.infoBtn); SystemClock.sleep(400); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); ins.runOnMainSync { a.noteBox.visibility = View.VISIBLE; a.awakeSet.look(2) }; SystemClock.sleep(300); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); shot("ft_k2_set_${z}_${den}_$l"); ins.runOnMainSync { a.closeSheet() }; end() } }
+            for (l in listOf("th", "en")) { lang(l); pref { putBoolean("names9", false); putBoolean("hintVid", true); putFloat("fabY", 0f); putInt("awMode", 1) }; start(); load(pic("n.jpg", 900, 1200)); bar(true); if (a.names.isShown) { check(a.names); evenNames(); shot("ft_k0_names_${z}_${den}_$l") }
+                tap(a.bulbBtn); assertTrue(a.awakePop.isShown); check(a.awakePop); air(a.awakePop, 11, true); val im = shot("ft_k1_pick_${z}_${den}_$l"); assertFalse("เลือกช่องกลางต้องไม่มีเส้น", line(im, a.awakePop, 1) || line(im, a.awakePop, 2)); tap(a.bulbBtn)
+                tap(a.infoBtn); SystemClock.sleep(400); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); ins.runOnMainSync { a.noteBox.visibility = View.VISIBLE; a.awakeSet.look(2) }; SystemClock.sleep(300); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); val se = shot("ft_k2_set_${z}_${den}_$l"); assertTrue("ไม่เห็นเส้นคั่น", line(se, a.awakeSet, 1)); ins.runOnMainSync { a.closeSheet() }; end() } }
         } finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); lang("th") }
     }
 

@@ -1,6 +1,8 @@
-2.12
+2.13
 f_settings
-g91_videoControls
-g93_scrub
-g9a_sharpDrag
+g3_set
+i_v_filter
+i_oneTapOpens
+g99_choiceAir
+g9b_dragSelect
 k_openFromOtherApp
