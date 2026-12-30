@@ -1,4 +1,7 @@
-2.14
+2.15
 i_oneTapOpens
-i_x_dragSelect
+f_settings
+g8_fixes
+g9_updateLine
+i_y_updateFaults
 k_openFromOtherApp
