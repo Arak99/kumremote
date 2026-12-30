@@ -178,11 +178,11 @@ class PcUi(private val a: MainActivity) {
         val tile = b.kind == "tile"; val r = if (tile) 14 else if (b.kind == "primary") 16 else 14
         val base = if (s.mode == "danger") "danger" else b.kind
         val (bg, fg, icc) = when (s.mode) {
-            "pending" -> Triple(if (base == "primary") a.rounded(Ui.withAlpha(Ui.accent, 200), r) else a.rounded(Ui.accentSoft, r, Ui.withAlpha(Ui.accent, 90)), if (base == "primary") Ui.accentInk else Ui.accent, if (base == "primary") Ui.accentInk else Ui.accent)
+            "pending" -> Triple(if (base == "primary") a.rounded(Ui.withAlpha(Ui.solid, 200), r) else a.rounded(Ui.accentSoft, r, Ui.withAlpha(Ui.accent, 90)), if (base == "primary") Ui.solidInk else Ui.accent, if (base == "primary") Ui.solidInk else Ui.accent)
             "on" -> Triple(a.rounded(Ui.accentSoft, r, Ui.accent), Ui.accent, Ui.accent)
             "fail" -> Triple(a.rounded(Ui.withAlpha(Ui.danger, 30), r, Ui.danger), Ui.danger, Ui.danger)
             else -> when (base) {
-                "primary" -> Triple(a.rounded(Ui.accent, r), Ui.accentInk, Ui.accentInk)
+                "primary" -> Triple(a.rounded(Ui.solid, r), Ui.solidInk, Ui.solidInk)
                 "danger" -> Triple(a.rounded(Color.TRANSPARENT, r, Ui.withAlpha(Ui.danger, 140)), Ui.danger, Ui.danger)
                 "tile" -> Triple(a.rounded(Ui.soft, r, Ui.line), Ui.ink, Ui.sub)
                 else -> Triple(a.rounded(Ui.soft, r, Ui.line), Ui.ink, Ui.ink)
@@ -303,10 +303,10 @@ class PcUi(private val a: MainActivity) {
         lateinit var d: android.app.AlertDialog
         fun fill() {
             msgT.text = msg(); col.removeAllViews()
-            for ((label, main, cb) in opts()) col.addView(a.tv(label, 14.5f, if (main) Ui.accentInk else Ui.ink, 500).apply {
+            for ((label, main, cb) in opts()) col.addView(a.tv(label, 14.5f, if (main) (if (label.contains("🔌") || label.contains("🔄")) Ui.accentInk else Ui.solidInk) else Ui.ink, 500).apply {
                 gravity = Gravity.CENTER; setPadding(a.dp(12), a.dp(12), a.dp(12), a.dp(12))
                 val dz = label.contains("🔌") || label.contains("🔄")
-                background = if (main) a.rounded(if (dz) Ui.danger else Ui.accent, 14) else a.rounded(Ui.soft, 14, Ui.line)
+                background = if (main) a.rounded(if (dz) Ui.danger else Ui.solid, 14) else a.rounded(Ui.soft, 14, Ui.line)
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = a.dp(8) }
                 setOnClickListener { d.dismiss(); cb() }
             })
@@ -703,25 +703,41 @@ class PcUi(private val a: MainActivity) {
         a.add(l, a.item("eye", t("หรี่เองเมื่อไม่มีคนแตะ", "Dim when nobody touches it"), null,
             a.tog(dimOn, t("หรี่เองเมื่อไม่มีคนแตะ", "Dim when untouched")) { val old = hub.scrDim; hub.scrDim = it; hub.scrAt = System.currentTimeMillis() / 1000; hub.send("screen", false, "dim " + if (it) "on" else "off"); a.window.decorView.postDelayed({ if (hub.failNow("screen")) { hub.scrDim = old; a.rebuildSoon() } }, 15000) }))
         val st = a.store
-        a.add(l, a.item("show", t("โหมดโชว์", "Show mode"), null,
-            a.tog(st.showOn == "on", t("โหมดโชว์", "Show mode")) { val old = st.showOn; st.showOn = if (it) "on" else "off"; hub.postRaw("show ${st.showOn}", if (it) t("ส่งให้บอร์ดแล้ว: เปิดโหมดโชว์", "Sent: show mode on") else t("ส่งให้บอร์ดแล้ว: ปิดโหมดโชว์", "Sent: show mode off")) { st.showOn = old; a.rebuildSoon() } }))
-        a.add(l, a.item("sliders", t("ตั้งค่าโหมดโชว์", "Show mode settings"), null, a.chev()) { a.openSub("show") })
+        a.add(l, a.item("show", t("ภาพพักจอ", "Screen saver"), null,
+            a.tog(st.showOn == "on", t("ภาพพักจอ", "Screen saver")) { val old = st.showOn; st.showOn = if (it) "on" else "off"; hub.postRaw("show ${st.showOn}", if (it) t("ส่งให้บอร์ดแล้ว: เปิดภาพพักจอ", "Sent: screen saver on") else t("ส่งให้บอร์ดแล้ว: ปิดภาพพักจอ", "Sent: screen saver off")) { st.showOn = old; a.rebuildSoon() } }))
+        a.add(l, a.item("sliders", t("เลือกภาพและเวลา", "Pictures and timing"), null, a.chev()) { a.openSub("show") })
         a.add(l, a.item("pencil", t("ตัวละครบนจอ", "Character"), charName(st.boardChar).ifEmpty { null }, a.chev()) { charDialog() })
         a.add(l, a.item("clock", t("ตัวเลข Claude บนจอ", "Claude usage"), null, a.more(if (st.claudeOn) t("เปิด", "On") else t("ปิด", "Off"), if (st.claudeOn) Ui.accent else Ui.sub)) { a.openSub("claude") })
         col.addView(l)
         paintBoard(); paintBoardCard()   // ตั้งค่าบอร์ดจางทันทีถ้าตัวปลุกไม่ตอบ (ไม่ต้องรอสถานะเปลี่ยน)
     }
-    /** ตั้งค่า › บอร์ดที่ร้าน › ตั้งค่าโหมดโชว์ */
+    /** ตั้งค่า › บอร์ดที่ร้าน › เลือกภาพและเวลา — v3.11 ทำในแอปทั้งหมด (เดิมเด้งไปหน้าตั้งค่าของแอปเว็บเก่าที่จำค่าแยกกัน) */
+    private val SAVERS = listOf(R.drawable.saver_city to ("เมืองกลางคืน" to "Night city"), R.drawable.saver_clock to ("นาฬิกาหรู" to "Clock"), R.drawable.saver_space to ("ล่องอวกาศ" to "Space"), R.drawable.saver_panel to ("แผงสถานะ" to "Status panel"))
     fun showInto(col: LinearLayout) {
-        val st = a.store; val l = a.list()
-        a.add(l, a.item("clock", t("เริ่มโชว์เมื่อไม่มีคนแตะ", "Start after nobody touches it"), null, null,
-            a.seg(listOf("30" to t("30 วิ", "30 s"), "60" to t("1 นาที", "1 min"), "120" to t("2 นาที", "2 min"), "300" to t("5 นาที", "5 min")), st.showIdle) { val old = st.showIdle; st.showIdle = it; hub.postRaw("show idle $it", t("ส่งให้บอร์ดแล้ว: เริ่มโชว์เมื่อไม่แตะ $it วิ", "Sent: start after $it s")) { st.showIdle = old; a.rebuildSoon() }; a.rebuildSoon() }))
-        a.add(l, a.item("clock", t("สลับหน้าทุก", "Switch page every"), null, null,
-            a.seg(listOf("8" to t("8 วิ", "8 s"), "15" to t("15 วิ", "15 s"), "30" to t("30 วิ", "30 s")), st.showEvery) { val old = st.showEvery; st.showEvery = it; hub.postRaw("show every $it", t("ส่งให้บอร์ดแล้ว: สลับหน้าทุก $it วิ", "Sent: switch every $it s")) { st.showEvery = old; a.rebuildSoon() }; a.rebuildSoon() }))
-        a.add(l, a.item("grid", t("เลือกหน้าที่จะโชว์", "Choose show pages"), t("มีภาพตัวอย่าง", "With previews"), a.chev()) { a.openWebPanel("screen") })
-        a.add(l, a.item("play", t("โชว์บนบอร์ดตอนนี้", "Show on the board now"), t("แตะจอบอร์ดเพื่อกลับ", "Tap the board to go back"), a.trailT(t("โชว์เลย", "Show"))) { hub.postRaw("show now", t("สั่งบอร์ดแล้ว ✓ (แตะจอบอร์ดเพื่อกลับ)", "Sent ✓ (tap the board to go back)")) })
-        col.addView(l); dimWhenDown(l)
+        val st = a.store; val box = a.col()
+        box.addView(a.tv(if (st.showOn == "off") t("ตอนนี้ปิดอยู่ เปิดได้ที่สวิตช์ “ภาพพักจอ” หน้าก่อนนี้", "It's off now. Turn it on with the “Screen saver” switch on the previous page") else t("ไม่มีคนแตะจอที่ร้าน จะเปลี่ยนเป็นภาพพวกนี้วนไปเอง", "When nobody touches the shop screen, it cycles through these pictures"), 14f, Ui.sub).apply { setPadding(a.dp(6), 0, a.dp(6), a.dp(8)) })
+        for (r in 0..1) box.addView(a.row().apply { for (k in 0..1) addView(saver(r * 2 + k), LinearLayout.LayoutParams(0, -2, 1f).apply { if (k == 0) rightMargin = a.dp(10) }) }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = a.dp(10) })
+        val l = a.list()
+        a.add(l, a.item("clock", t("ขึ้นเมื่อไม่มีคนแตะนาน", "Start after no touch for"), null, null,
+            a.seg(listOf("30" to t("30 วิ", "30 s"), "60" to t("1 นาที", "1 min"), "120" to t("2 นาที", "2 min"), "300" to t("5 นาที", "5 min")), st.showIdle) { val old = st.showIdle; st.showIdle = it; hub.postRaw("show idle $it", t("ส่งให้บอร์ดแล้ว: ขึ้นเมื่อไม่แตะ $it วิ", "Sent: start after $it s")) { st.showIdle = old; a.rebuildSoon() }; a.rebuildSoon() }))
+        a.add(l, a.item("show", t("เปลี่ยนภาพทุก", "Change picture every"), null, null,
+            a.seg(listOf("8" to t("8 วิ", "8 s"), "15" to t("15 วิ", "15 s"), "30" to t("30 วิ", "30 s")), st.showEvery) { val old = st.showEvery; st.showEvery = it; hub.postRaw("show every $it", t("ส่งให้บอร์ดแล้ว: เปลี่ยนภาพทุก $it วิ", "Sent: change every $it s")) { st.showEvery = old; a.rebuildSoon() }; a.rebuildSoon() }))
+        box.addView(l)
+        box.addView(a.btn(t("ลองดูที่จอร้านเลย", "Show it on the shop screen now"), "play") { hub.postRaw("show now", t("สั่งจอที่ร้านแล้ว ✓ แตะจอที่ร้านเพื่อกลับ", "Sent ✓ tap the shop screen to go back")); android.widget.Toast.makeText(a, t("สั่งจอที่ร้านแล้ว แตะจอที่ร้านเพื่อกลับหน้าปกติ", "Sent. Tap the shop screen to go back to normal"), android.widget.Toast.LENGTH_LONG).show() }, LinearLayout.LayoutParams(-1, a.dp(52)).apply { topMargin = a.dp(12); bottomMargin = a.dp(8) })
+        col.addView(box); dimWhenDown(box)
     }
+    /** ภาพ 1 แบบ: แตะ = เปิด/ปิด (เปลี่ยนตรงนั้นเลย หน้าไม่ขยับ) */
+    private fun saver(i: Int): View { val (pic, nm) = SAVERS[i]; val name = t(nm.first, nm.second); val bit = 1 shl i; val st = a.store
+        val im = object : android.widget.ImageView(a) { override fun onMeasure(w: Int, h: Int) { val x = View.MeasureSpec.getSize(w); setMeasuredDimension(x, x * 3 / 4) } }.apply { setImageResource(pic); scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
+        val ck = android.widget.FrameLayout(a); val mark = Ic(a, "check", Ui.solidInk, 3f); ck.addView(mark, android.widget.FrameLayout.LayoutParams(a.dp(14), a.dp(14), Gravity.CENTER))
+        val box = a.col().apply { isClickable = true; isFocusable = true; setPadding(a.dp(2), a.dp(2), a.dp(2), a.dp(2)); clipToOutline = true; outlineProvider = android.view.ViewOutlineProvider.BACKGROUND; addView(im)
+            addView(a.row().apply { setPadding(a.dp(10), 0, a.dp(8), 0); addView(a.fit(a.tv(name, 15f).apply { gravity = Gravity.CENTER_VERTICAL }, 9, 15), LinearLayout.LayoutParams(0, a.dp(34), 1f)); addView(ck, a.wrap(24, 24)) }) }
+        fun paint() { val on = st.showPages and bit != 0; box.background = a.rounded(Ui.card, 16, if (on) Ui.accent else Ui.line); im.alpha = if (on) 1f else 0.4f; mark.visibility = if (on) View.VISIBLE else View.INVISIBLE
+            ck.background = if (on) a.rounded(Ui.solid, 12) else a.rounded(Color.TRANSPARENT, 12, Ui.faint); box.contentDescription = name + if (on) t(" เปิดอยู่", ", on") else t(" ปิดอยู่", ", off") }
+        box.setOnClickListener { val old = st.showPages; val n = old xor bit
+            if (n and 15 == 0) { android.widget.Toast.makeText(a, t("ต้องเหลืออย่างน้อย 1 ภาพ ถ้าไม่อยากให้ขึ้น ปิดสวิตช์ภาพพักจอหน้าก่อนนี้", "Keep at least one picture. To stop it, turn off the screen saver on the previous page"), android.widget.Toast.LENGTH_LONG).show(); return@setOnClickListener }
+            st.showPages = n and 15; paint(); hub.postRaw("show pages ${n and 15}", t("ส่งให้บอร์ดแล้ว: $name ", "Sent: $name ") + (if (n and bit != 0) t("เปิด", "on") else t("ปิด", "off"))) { st.showPages = old; a.rebuildSoon() } }
+        paint(); return box }
     /** ตัวปลุกไม่ตอบ = หน้านี้จาง (ส่งไปตอนนี้บอร์ดไม่ได้รับ) */
     fun dimWhenDown(v: View) { bdSet = null; bdSet2 = listOf(v); paintBoardCard() }
     /** สถานะบอร์ดสั้นๆ ในเมนูตั้งค่า */

@@ -83,6 +83,17 @@ class ProtoTest {
                 val k = Tone.contrast(f, b); if (k < 4.5) bad += "$dark h=$h $n ${"%.2f".format(k)}" }
         }
         assertTrue("อ่านยาก ${bad.size}: ${bad.take(12)}", bad.isEmpty())
+        // v3.11 สีที่เลือกเองทุกแบบ (สด/ซีด · เข้ม/อ่อน) ตัวหนังสือและปุ่มต้องอ่านออก ปุ่มต้องไม่กลืนกับการ์ด
+        val far = ArrayList<String>()
+        for (dark in listOf(true, false)) for (h in 0..350 step 10) for (sat in listOf(0, 30, 60, 100)) for (lum in listOf(12, 20, 30, 40, 50, 60, 70, 80, 90, 97)) {
+            val p = Pal(dark, h, Tone.OWN_C, sat, lum); val pick = Tone.pick(h, sat, lum)
+            for ((n, f, b) in listOf(Triple("main/bg", p.accent, p.bg), Triple("main/card", p.accent, p.card), Triple("main/soft", p.accent, p.soft), Triple("main/nav", p.accent, p.nav), Triple("main/tint", p.accent, over(p.accent, p.card, if (dark) 36 else 28)), Triple("on button", p.solidInk, p.solid), Triple("white/fill", -1, p.fill), Triple("live", p.liveInk, p.live), Triple("live text", p.liveText, p.bg))) { val k = Tone.contrast(f, b); if (k < 4.5) far += "$dark h=$h s=$sat l=$lum $n ${"%.2f".format(k)}" }
+            if (Tone.contrast(p.solid, p.card) < 1.55) far += "$dark h=$h s=$sat l=$lum ปุ่มกลืนกับการ์ด"
+            if (Tone.contrast(pick, p.card) >= 1.6 && p.solid != pick) far += "$dark h=$h s=$sat l=$lum ปุ่มไม่ตรงกับสีที่เลือก"
+        }
+        assertTrue("สีเลือกเองอ่านยาก ${far.size}: ${far.take(12)}", far.isEmpty())
+        for (h in 0..350 step 10) assertEquals("สีเดิมของคนที่เลือกแค่เฉดต้องไม่เปลี่ยน", Tone.main(true, h, Tone.OWN_C), Pal(true, h, Tone.OWN_C).solid)
+        val red = Tone.pick(29, 100, 63); assertTrue("ต้องได้แดงสดจริง: ${Integer.toHexString(red)}", (red shr 16 and 255) > 235 && (red shr 8 and 255) < 50 && (red and 255) < 60)
         val g = Tone.main(true, 85, 0.112); assertTrue("ทองต้องออกทอง: ${Integer.toHexString(g)}", (g shr 16 and 255) > 200 && (g shr 8 and 255) in 160..200 && (g and 255) in 70..120)
     }
     /** v3.8 ทัชแพด: อ่านที่อยู่จากคอม · รู้ว่าอยู่เน็ตวงเดียวกันไหม · เฟรมที่ส่งต้องถอดกลับได้แบบที่ KumPad ถอด */
