@@ -296,7 +296,7 @@ class MainActivity : Activity() {
         // หัว: ชื่อหน้า + ป้ายเวอร์ชัน (มีรุ่นใหม่ = ปุ่มสีหลัก "อัปเดตเป็น vX" — แสดงเลขเต็มเสมอ)
         root.addView(row().apply {
             setPadding(dp(8), dp(12), dp(4), dp(4)); minimumHeight = dp(56)
-            if (sub.isNotEmpty()) addView(row().apply { gravity = Gravity.CENTER; isClickable = true; background = ripOn(st("ready", 14)); contentDescription = t("กลับ", "Back"); setOnClickListener { goBack() }; backV = this
+            if (sub.isNotEmpty()) addView(row().apply { gravity = Gravity.CENTER; setPadding(dp(8), 0, dp(6), 0); isClickable = true; background = ripOn(st("ready", 14)); contentDescription = t("กลับ", "Back"); setOnClickListener { goBack() }; backV = this
                 addView(Ic(this@MainActivity, "chev", Ui.ink, 2.4f).apply { rotation = 180f }, wrap(18, 18)); addView(fit(tv(t("กลับ", "Back"), 14.5f, Ui.ink, 500).apply { gravity = Gravity.CENTER }, 10, 14), LinearLayout.LayoutParams(0, dp(26), 1f)) }, wrap(82, 46).apply { rightMargin = dp(12) })
             if (sub.isNotEmpty()) addView(fit(tv(subTitle(sub), 22f, Ui.ink, 600), 13, 22), LinearLayout.LayoutParams(0, dp(36), 1f))
             else addView(tv(when (tab) { "pc" -> t("คอมร้าน", "Shop PC"); "mus" -> t("เพลง", "Music"); "set" -> t("ตั้งค่า", "Settings"); else -> t("สบายใจ", "Sabaijai") }, 24f, Ui.ink, 600).apply { setSingleLine() }, flex())

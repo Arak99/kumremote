@@ -607,7 +607,7 @@ class E2ETest {
         main { a.setTabForTest("home") }; s.theme = "auto"
     }
     @Test fun p5_boardSettings() {
-        val a = front()
+        Store(ctx).topic = topic; val a = front()   // วิ่งเดี่ยวๆ ได้ (เดิมต้องรอข้ออื่นตั้ง topic ให้ก่อน)
         PcHub.send("screen", true, "bright 60")
         assertTrue("บอร์ดปลอมตอบ 💡 60%", waitFor(25, "bri") { PcHub.scrBri == 60 })
         main { a.setTabForTest("board") }; Thread.sleep(1200); assertEquals("board", onMain { a.subNow() }); shot("app_47_board"); main { a.subForTest("show") }; Thread.sleep(800); shot("app_47_board_show"); main { a.setTabForTest("home") }
