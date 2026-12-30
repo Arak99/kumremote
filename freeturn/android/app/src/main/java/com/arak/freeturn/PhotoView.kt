@@ -155,19 +155,24 @@ class PhotoView(c: Context) : View(c) {
             else if (id2 < 0) { id2 = e.getPointerId(i); x2 = e.getX(i); y2 = e.getY(i) }
         }
     }
+    // ---- กดค้างนิ่งๆ (วิดีโอเล่นอยู่ = เร็ว 2 เท่า) · เริ่มแล้วนิ้วขยับไม่เลื่อนภาพ ปล่อยแล้วไม่นับเป็นแตะ
+    var onHoldStart: () -> Boolean = { false }; var onHoldEnd: () -> Unit = {}
+    private var holding = false; private var held = false
+    private val holdTask = Runnable { if (id1 != -1 && !moved && !many && onHoldStart()) { holding = true; held = true; performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) } }
+    fun cancelHold() { removeCallbacks(holdTask); if (holding) { holding = false; onHoldEnd() } }
     private fun lockedTouch() { if (!told) { told = true; onLockedTouch() } }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                onDown(); stop(); rebase(e, -1); downX = e.x; downY = e.y; moved = false; many = false; told = false; cx0 = pose.cx; cy0 = pose.cy
+                cancelHold(); held = false; postDelayed(holdTask, 450); onDown(); stop(); rebase(e, -1); downX = e.x; downY = e.y; moved = false; many = false; told = false; cx0 = pose.cx; cy0 = pose.cy
                 vel?.recycle(); vel = VelocityTracker.obtain()
             }
-            MotionEvent.ACTION_POINTER_DOWN -> { many = true; rebase(e, -1) }
-            MotionEvent.ACTION_POINTER_UP -> rebase(e, e.actionIndex)
-            MotionEvent.ACTION_MOVE -> move(e)
-            MotionEvent.ACTION_UP -> { if (moved && !many) release(e) else if (!moved && !many && e.eventTime - e.downTime < 400) onTap(); end() }
-            MotionEvent.ACTION_CANCEL -> end()
+            MotionEvent.ACTION_POINTER_DOWN -> { cancelHold(); many = true; if (!held) rebase(e, -1) }
+            MotionEvent.ACTION_POINTER_UP -> if (!held) rebase(e, e.actionIndex)
+            MotionEvent.ACTION_MOVE -> if (!held) { move(e); if (moved) cancelHold() }
+            MotionEvent.ACTION_UP -> { cancelHold(); if (held) {} else if (moved && !many) release(e) else if (!moved && !many && e.eventTime - e.downTime < 400) onTap(); end() }
+            MotionEvent.ACTION_CANCEL -> { cancelHold(); end() }
         }
         if (e.pointerCount == 1) vel?.addMovement(e)
         return true

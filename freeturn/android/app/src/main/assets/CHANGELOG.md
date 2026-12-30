@@ -1,6 +1,10 @@
 v2.13 (30/12/2026)
-- เพิ่มการกดค้างแล้วลากเพื่อเลือกหลายไฟล์ ปรับปรุงการแสดงผล
-- Added press, hold and drag to choose several files. Improved display
+- เพิ่มการกดค้างที่วิดีโอเพื่อเล่นเร็ว 2 เท่า
+- เพิ่มการกดค้างแล้วลากเพื่อเลือกหลายไฟล์
+- ปรับปรุงการแสดงผล
+- Hold a playing video to play it at 2x
+- Hold and drag to choose several files
+- Improved display
 
 v2.12 (30/12/2026)
 - ปรับปรุงการเล่นวิดีโอ

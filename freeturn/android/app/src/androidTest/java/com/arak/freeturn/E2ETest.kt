@@ -485,8 +485,22 @@ class E2ETest {
         } finally { File(ctx.getExternalFilesDir(null), "shots/video_sharp.txt").writeText("$log") }
     }
 
+    /** กดค้างที่วิดีโอ = 2 เท่า ปล่อย = ค่าที่ตั้งไว้ ไม่เลื่อนภาพ ไม่นับเป็นแตะ */
+    @Test fun g9c_holdFast() {
+        lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); putFloat("rate", .5f); remove("loop"); putBoolean("names9", true); putBoolean("hintVid", true) }; start(); film(vid("clip.mp4")); SystemClock.sleep(500); if (!a.player!!.playing) tap(a.playBtn)
+        val x = W * .5f; val y = H * .5f; fun speed(): Float { var r = 0f; ins.runOnMainSync { r = a.player!!.speed }; return r }
+        for (lock in listOf(false, true)) { if (lock) ins.runOnMainSync { a.view.locked = true }
+            assertEquals(.5f, speed(), .01f); val cx = a.view.pose.cx; val panel = a.vbar.isShown; val t = SystemClock.uptimeMillis(); touch(MotionEvent.ACTION_DOWN, t, x, y); SystemClock.sleep(900); assertEquals(2f, speed(), .01f); assertTrue(a.fast.isShown); if (!lock) { shot("ft_n0_fast"); assertFalse(Rect.intersects(box(a.fast), box(a.barBtn))) }
+            for (k in 1..4) { touch(MotionEvent.ACTION_MOVE, t, x + 40 * k, y); SystemClock.sleep(30) }; assertEquals(2f, speed(), .01f); touch(MotionEvent.ACTION_UP, t, x + 160, y); SystemClock.sleep(600)
+            assertEquals(.5f, speed(), .01f); assertFalse(a.fast.isShown); assertEquals(cx, a.view.pose.cx, .5f); assertEquals(panel, a.vbar.isShown); assertTrue(a.player!!.playing) }
+        ins.runOnMainSync { a.view.locked = false }; assertEquals(.5f, ctx.getSharedPreferences("freeturn", 0).getFloat("rate", 0f), .01f)
+        // หยุดอยู่ กดค้างแล้วไม่เกิดอะไร · ลากธรรมดายังเลื่อนภาพได้
+        tap(a.playBtn); assertFalse(a.player!!.playing); var t = SystemClock.uptimeMillis(); touch(MotionEvent.ACTION_DOWN, t, x, y); SystemClock.sleep(900); assertFalse(a.fast.isShown); touch(MotionEvent.ACTION_UP, t, x, y); SystemClock.sleep(400); assertFalse(a.player!!.playing); assertEquals(.5f, speed(), .01f)
+        tap(a.playBtn); val c0 = a.view.pose.cx; t = SystemClock.uptimeMillis(); touch(MotionEvent.ACTION_DOWN, t, x, y); for (k in 1..10) { touch(MotionEvent.ACTION_MOVE, t, x + 12 * k, y); SystemClock.sleep(70) }; assertFalse(a.fast.isShown); touch(MotionEvent.ACTION_UP, t, x + 120, y); assertTrue(abs(a.view.pose.cx - c0) > 60)
+    }
+
     /** กดค้างแล้วลากเลือกหลายไฟล์ · ที่เลือกไว้แล้วไม่หาย · ปล่อยแล้วไม่เปิดไฟล์ · ไถธรรมดายังไถได้ */
-    @Test fun g9b_dragSelect() {
+    @Test fun i_x_dragSelect() {
         lang("th"); wipe(); pref { putInt("tab", 0); remove("album"); putBoolean("hintPick", true); putBoolean("names9", true) }; start(); load(pic("f2.jpg", 700, 700)); bar(true); tap(a.openBtn); until { a.pickPage.isShown && a.gallery.loaded }; SystemClock.sleep(1500)
         val g = a.gallery; assertTrue("${g.grid.count}", g.grid.count >= 7); fun id(i: Int) = (g.grid.getItemAtPosition(i) as Gallery.Photo).id
         fun mid(i: Int): Pair<Float, Float> { val b = box(g.grid.getChildAt(i - g.grid.firstVisiblePosition)); return b.exactCenterX() to b.exactCenterY() }
@@ -597,7 +611,7 @@ class E2ETest {
     /** ครั้งแรก: กดปุ่ม → มือถือถามสิทธิ์ → อนุญาต → ตารางรูป → แตะรูปทีเดียว → เปิดเลย */
     @Test fun i_oneTapOpens() {
         wipe(); lang("th"); start(); tap(a.bigBtn); SystemClock.sleep(1500); shot("ft_18_permission")
-        press("Allow all"); until { a.pickPage.isShown && a.gallery.grid.count >= 49 }; assertTrue(a.noteText().contains("ติ๊กวงกลม")); SystemClock.sleep(2500); shot("ft_19_gallery")
+        press("Allow all"); until { a.pickPage.isShown && a.gallery.grid.count >= 49 }; assertTrue(a.noteText().contains("กดค้างแล้วลาก")); SystemClock.sleep(2500); shot("ft_19_gallery")
         tap(a.gallery.grid.getChildAt(1)); until(15000) { a.view.bitmap != null }; assertFalse(a.pickPage.isShown); shot("ft_19b_opened")
         // เลื่อนลง ปิด เปิดใหม่ = อยู่ที่เดิม
         bar(true); tap(a.openBtn); until { a.pickPage.isShown }; ins.runOnMainSync { a.gallery.grid.setSelection(30) }; SystemClock.sleep(1500)

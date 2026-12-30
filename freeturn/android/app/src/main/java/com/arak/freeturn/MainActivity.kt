@@ -106,10 +106,10 @@ class MainActivity : Activity() {
     private var outside = false
     override fun onStart() { super.onStart(); outside = false; Updater.live += this }
     override fun onStop() { super.onStop(); if (!outside) Updater.leave(this) }
-    override fun onPause() { super.onPause(); dropScrub(); player?.pause(); keep() }
+    override fun onPause() { super.onPause(); view.cancelHold(); dropScrub(); player?.pause(); keep() }
     override fun onDestroy() { super.onDestroy(); Updater.leave(this); dropScrub(); player?.release(); player = null; ui.removeCallbacks(clock); if (Updater.owner === this) { Updater.onChange = {}; Updater.confirm = null; Updater.owner = null; Awake.onChange = null }; job++; work.shutdown(); gallery.close(); view.close() }
     override fun onResume() { super.onResume(); near(); backAwake(); Updater.back(this); continueUpdate(); checkUpdate(); if (pickPage.visibility == View.VISIBLE) { if (allPhotos || somePhotos) showGallery() else closeGallery() } }
-    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) fullScreen() }
+    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) fullScreen() else view.cancelHold() }
     override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); paint(); texts() }
     override fun onTrimMemory(l: Int) { super.onTrimMemory(l); if (scrubAt < 0) dropScrub(); view.pages.forEachIndexed { i, p -> if (i != view.at) p.drop() } }
     @Deprecated("") override fun onBackPressed() { if (sheet.visibility == View.VISIBLE) closeSheet() else if (pickPage.visibility == View.VISIBLE) { if (!gallery.back()) closeGallery() }
@@ -571,7 +571,7 @@ class MainActivity : Activity() {
     private fun film(start: Boolean) {
         val p = view.page; val old = player
         if (old != null && old.clip === p?.clip) return
-        old?.let { it.clip.on = it.playing || scrubAt >= 0 && resumeAfter }; dropScrub(); old?.release(); player = null; vbox.removeAllViews(); ui.removeCallbacks(clock); stepIcons = ""
+        view.cancelHold(); old?.let { it.clip.on = it.playing || scrubAt >= 0 && resumeAfter }; dropScrub(); old?.release(); player = null; vbox.removeAllViews(); ui.removeCallbacks(clock); stepIcons = ""
         val k = p?.clip; if (k == null) { vlook(); return }
         val i = p.file.name.toInt(); val dir = p.file.parentFile!!; val t = TextureView(this).apply { isClickable = false; pivotX = 0f; pivotY = 0f; alpha = 0f }
         vbox.addView(t, FrameLayout.LayoutParams(2, 2)); strip = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_XY; visibility = View.GONE; pivotX = 0f; pivotY = 0f }; vbox.addView(strip, FrameLayout.LayoutParams(2, 2)); vboxLight = Int.MIN_VALUE
@@ -718,7 +718,15 @@ class MainActivity : Activity() {
     private fun blink(play: Boolean) { flash.animate().cancel(); flash.setImageDrawable(tinted(if (play) R.drawable.ic_play else R.drawable.ic_pause, -1)); flash.visibility = View.VISIBLE; flash.alpha = 1f
         flash.animate().alpha(0f).setStartDelay(350).setDuration(200).withEndAction { flash.visibility = View.GONE }.start() }
 
+    // ---- กดค้างที่วิดีโอ = เล่น 2 เท่าจนกว่าจะปล่อย ไม่แตะค่าความเร็วที่ตั้งไว้
+    lateinit var fast: TextView; private var fastOn: Player? = null
+    private fun holdFast(): Boolean { val p = player ?: return false; if (!p.playing || scrubAt >= 0 || p.speed >= 2f || pickPage.visibility == View.VISIBLE) return false
+        fastOn = p; p.speed = 2f; fast.visibility = View.VISIBLE; fast.bringToFront(); val h = root.height; val t = dp(34)
+        fast.translationY = listOf(.2f, .3f, .4f).map { h * it }.first { y -> listOf<View>(bar, barBtn).none { it.isShown && y < it.y + it.height + dp(6) && y + t > it.y - dp(30) } || y > h * .39f }; return true }
+    private fun holdDone() { fastOn?.speed = sp.getFloat("rate", 1f); fastOn = null; fast.visibility = View.GONE }
+
     private fun buildVideo() {
+        fast = text(15f, bold).apply { text = "2x"; gravity = Gravity.CENTER; setTextColor(-1); background = round(SMOKE, 17); setPadding(dp(14), 0, dp(12), 0); compoundDrawablePadding = dp(5); setCompoundDrawablesRelative(null, null, tinted(R.drawable.ic_fast, -1).apply { setBounds(0, 0, dp(18), dp(18)) }, null); visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(fast, lp(-2, dp(34), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         flash = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; val m = dp(20); setPadding(m, m, m, m); background = round(SMOKE, 38); visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(flash, lp(dp(76), dp(76), Gravity.CENTER))
         nowText = num(); durText = num(); rateBtn = num().apply { setAutoSizeTextTypeUniformWithConfiguration(dp(10), dp(14), 1, TypedValue.COMPLEX_UNIT_PX); isClickable = true; isFocusable = true; background = round(0, 22, 0x55FFFFFF); setOnClickListener { setRate(sp.getFloat("rate", 1f)); pop(rateBox) } }
         seekBar = slide(1, { v, u -> if (u) scrubTo(v.toLong()) }, { h -> seekHeld = h; if (h) grab() else drop() }).apply { edge = true }
@@ -880,7 +888,7 @@ class MainActivity : Activity() {
         view = PhotoView(this)
         view.onPose = { sync() }
         view.onPage = { hideTip(); film(view.page?.clip?.on ?: false); fab(); if (view.page?.clip != null && !sp.getBoolean("hintVid", false)) firstHint(); showCount(); lockLook(); near(); keep() }
-        view.onMove = { follow() }; view.onTap = { tapped() }; view.onDown = { tapDown() }
+        view.onMove = { follow() }; view.onTap = { tapped() }; view.onDown = { tapDown() }; view.onHoldStart = { holdFast() }; view.onHoldEnd = { holdDone() }
         view.onLockedTouch = { shakeLock() }
         root.addView(view, lp(-1, -1)); vbox = FrameLayout(this).apply { clipChildren = true; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(vbox, lp(-1, -1)); volumeControlStream = android.media.AudioManager.STREAM_MUSIC
 
@@ -1121,7 +1129,7 @@ class MainActivity : Activity() {
             R.drawable.ic_flip to s("กลับด้าน กลับซ้ายขวาแบบกระจก", "Mirror. Flips left and right"),
             R.drawable.ic_lock to s("ล็อก รูปไม่ขยับและจอไม่พลิก แต่ยังปัดเปลี่ยนไฟล์ได้", "Lock. The photo stays still and the screen does not rotate. You can still flick to change file"),
             R.drawable.ic_drop to s("สีพื้นหลังและความสว่างของภาพ แต่ละไฟล์จำความสว่างของตัวเอง ปุ่มท้ายแถบคือกลับเท่าเดิม", "Background and picture brightness. Each file keeps its own brightness. The button at the end of the bar goes back to the original"),
-            R.drawable.ic_film to s("วิดีโอ แตะที่ภาพ 2 ทีเพื่อเล่นหรือหยุด แตะ 1 ทีเพื่อซ่อนหรือแสดงแผงเล่น ตอนหยุดอยู่ ลากแถบขีดหรือกดปุ่มข้างปุ่มเล่นเพื่อเลื่อนทีละเฟรม", "Video. Double tap the picture to play or pause, tap once to hide or show the controls. While paused, drag the ruler or press the buttons beside Play to move one frame at a time"),
+            R.drawable.ic_film to s("วิดีโอ แตะที่ภาพ 2 ทีเพื่อเล่นหรือหยุด กดค้างตอนเล่นอยู่เพื่อดูเร็ว 2 เท่า แตะ 1 ทีเพื่อซ่อนหรือแสดงแผงเล่น ตอนหยุดอยู่ ลากแถบขีดหรือกดปุ่มข้างปุ่มเล่นเพื่อเลื่อนทีละเฟรม", "Video. Double tap the picture to play or pause, hold it while playing to watch at 2x, tap once to hide or show the controls. While paused, drag the ruler or press the buttons beside Play to move one frame at a time"),
             R.drawable.ic_vol to s("เสียง ลากเร่งได้ถึง 200% ช่วงสีเหลืองเสียงอาจแตก", "Volume. Goes up to 200%. In the yellow part the sound may distort"),
             R.drawable.ic_bulb_on to s("หน้าจอไม่ดับ เลือกให้มีผลเฉพาะแอปนี้หรือทั้งโทรศัพท์ สีเหลืองคือใช้กับทั้งโทรศัพท์อยู่ แบตเหลือ 15% จะกลับเป็นปกติเอง", "Keep the screen on, in this app only or for the whole phone. Yellow means the whole phone. It goes back to normal by itself when the battery is at 15%"),
             0 to s("สองนิ้ว: หมุน ซูม และเลื่อนรูปพร้อมกัน", "Two fingers: turn, zoom and move the photo together"),

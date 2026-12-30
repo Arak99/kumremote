@@ -1,8 +1,9 @@
 2.13
 f_settings
-g3_set
-i_v_filter
+g2_narrowAndContrast
+g91_videoControls
+g9c_holdFast
 i_oneTapOpens
-g99_choiceAir
-g9b_dragSelect
+i_v_filter
+i_x_dragSelect
 k_openFromOtherApp
