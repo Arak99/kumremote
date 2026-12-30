@@ -481,7 +481,7 @@ class E2ETest {
                 touch(MotionEvent.ACTION_UP, t, x + 84 * d, y); until(12000) { a.scrubAt < 0 }; SystemClock.sleep(600); val rest = shot("ft_l2_${n}_${name}_rest")
                 val o = a.view.page!!.pose; val pb = a.view.bitmap!!; val hw = (pb.width * o.scale / 2).toInt(); val hh = (pb.height * o.scale / 2).toInt(); val r = Rect(maxOf(20, o.cx.toInt() - hw), maxOf(400, o.cy.toInt() - hh), minOf(live.width - 20, o.cx.toInt() + hw), minOf(o.cy.toInt() + hh, live.height * 3 / 4))
                 val c1 = crisp(live, r); val c2 = crisp(rest, r); log.append("$n $name ภาพ $size เห็น $vis/$still คม $c1 / $c2 เฟรม $seen\n")
-                assertTrue("$n $name ไม่ได้โชว์ภาพลาก", vis && still); assertEquals("$n $name", 1920, size); assertTrue("$n $name ไม่คม $c1 $c2", c1 >= c2 * .85) } }
+                assertTrue("$n $name ไม่ได้โชว์ภาพลาก", vis && still); assertEquals("$n $name", 1920, size); for (f in listOf(.1f, .3f, .6f, .9f)) { val px = r.left + (r.width() * f).toInt(); val py = r.top + (r.height() * .3f).toInt(); val c = live.getPixel(px, py); val e = rest.getPixel(px, py); val off = maxOf(abs(Color.red(c) - Color.red(e)), abs(Color.green(c) - Color.green(e)), abs(Color.blue(c) - Color.blue(e))); assertTrue("$n $name สีกระโดด $f $off", off <= 14) }; assertTrue("$n $name ไม่คม $c1 $c2", c1 >= c2 * .85) } }
         } finally { File(ctx.getExternalFilesDir(null), "shots/video_sharp.txt").writeText("$log") }
     }
 

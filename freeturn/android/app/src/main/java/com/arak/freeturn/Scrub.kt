@@ -14,8 +14,12 @@ import kotlin.math.*
 /** เตรียมเฟรมเต็มความละเอียด (ด้านยาวไม่เกิน 1920) รอบจุดที่กำลังดู เก็บเป็นภาพดิบ แปลงเป็นสีเฉพาะเฟรมที่จะโชว์ ลากแล้วภาพเดินตามนิ้วโดยไม่ต้องรอตัวเล่น · ถอดภาพเองในเธรดแยก · ไฟล์ไหนทำไม่ได้ ok = false แล้วใช้วิธีเลื่อนแบบเดิม */
 class Scrub(private val c: Context, private val clip: Clip, private val room: Long, private val fresh: () -> Unit, private val shown: (Long, Bitmap?) -> Unit) {
     class Frame(val us: Long)
+    private companion object {
+        /** ความสว่าง x, ฐานดำ, แดงจาก V, เขียวจาก U, เขียวจาก V, น้ำเงินจาก U · 601, 709, 2020 อย่างละช่วงแคบและเต็ม */
+        val MIXES = listOf(intArrayOf(298, 16, 409, 100, 208, 516), intArrayOf(256, 0, 359, 88, 183, 454), intArrayOf(298, 16, 459, 55, 136, 541), intArrayOf(256, 0, 403, 48, 120, 475), intArrayOf(298, 16, 430, 48, 167, 548), intArrayOf(256, 0, 377, 42, 146, 482))
+    }
     /** ภาพดิบหนึ่งเฟรม: สว่าง w x h ต่อด้วยสีสองระนาบครึ่งขนาด เก็บใน Bitmap ชนิด 1 ไบต์เพราะอยู่นอกหน่วยความจำของ Java */
-    private class Raw(val w: Int, val h: Int, val box: Bitmap, val mix: IntArray)
+    private class Raw(val w: Int, val h: Int, val box: Bitmap)
     @Volatile var ok = true; private set
     @Volatile private var dead = false; @Volatile private var want = -1L; @Volatile private var dir = 1
     private val lock = Object(); private val cache = TreeMap<Long, Raw>(); var bytes = 0L; private set
@@ -59,7 +63,7 @@ class Scrub(private val c: Context, private val clip: Clip, private val room: Lo
             b.copyPixelsFromBuffer(IntBuffer.wrap(ints)); return b
         }
         private fun rows(r: Raw, from: Int, to: Int) { val w = r.w; val h = r.h; val cw = (w + 1) / 2; val u0 = w * h; val v0 = u0 + cw * ((h + 1) / 2); val a = flat; val out = ints
-            val m = r.mix; val yk = m[0]; val yo = m[1]; val rv = m[2]; val gu = m[3]; val gv = m[4]; val bu = m[5]
+            val m = tone ?: mix(null); val yk = m[0]; val yo = m[1]; val rv = m[2]; val gu = m[3]; val gv = m[4]; val bu = m[5]
             for (j in from until to) { val yl = j * w; val cl = (j / 2) * cw
                 // ตำแหน่งปลายทางของจุดแรกในแถว และก้าวต่อจุด ตามทิศที่กล้องบันทึก
                 var at: Int; val step: Int
@@ -140,19 +144,28 @@ class Scrub(private val c: Context, private val clip: Clip, private val room: Lo
     private fun output(): Int { val m = co!!; val x = ex!!; if (done) return -1
         while (!fed) { val i = m.dequeueInputBuffer(0); if (i < 0) break; used = true; val n = x.readSampleData(m.getInputBuffer(i)!!, 0)
             if (n < 0) { m.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); fed = true } else { m.queueInputBuffer(i, 0, n, x.sampleTime, 0); x.advance() } }
-        val o = m.dequeueOutputBuffer(info, 10_000); if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) tone = mix(m.outputFormat); if (o < 0) return -2
+        val o = m.dequeueOutputBuffer(info, 10_000); if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED && !tuned) tone = mix(m.outputFormat); if (o < 0) return -2
         val end = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0; if (end) done = true
         if (info.size == 0) { m.releaseOutputBuffer(o, false); return if (end) -1 else -2 }
         return o }
 
-    private var tone: IntArray? = null
+    @Volatile private var tone: IntArray? = clip.mix
+    /** เทียบสีกับตัวเล่นแล้ว */
+    @Volatile var tuned = clip.mix != null; private set
+    /** เทียบกับภาพจริงจากตัวเล่นที่เวลาเดียวกัน แล้วเลือกค่าสีที่ใกล้สุด (มือถือแต่ละรุ่นแปลงสีไม่เหมือนกัน) ลากแล้วสีจะไม่กระโดด */
+    fun tune(ms: Long, tv: Bitmap) { val us = best(ms)?.us ?: return; if (abs(us / 1000 - ms) > clip.frame * .6f) return
+        var a = ByteArray(0); val r = synchronized(lock) { val q = cache[us]; if (dead || q == null) null else { a = ByteArray(q.box.byteCount); q.box.copyPixelsToBuffer(ByteBuffer.wrap(a)); q } } ?: return
+        val w = r.w; val h = r.h; val cw = (w + 1) / 2; val u0 = w * h; val v0 = u0 + cw * ((h + 1) / 2); val now = tone ?: mix(null); val all = listOf(now) + MIXES; val err = LongArray(all.size)
+        for (y in 0 until tv.height) for (x in 0 until tv.width) { val fx = (x + .5f) / tv.width; val fy = (y + .5f) / tv.height
+            val i = ((when (turn) { 90 -> fy; 180 -> 1 - fx; 270 -> 1 - fy; else -> fx }) * w).toInt().coerceIn(0, w - 1); val j = ((when (turn) { 90 -> 1 - fx; 180 -> 1 - fy; 270 -> fx; else -> fy }) * h).toInt().coerceIn(0, h - 1)
+            val l0 = a[j * w + i].toInt() and 255; val c = (j / 2) * cw + i / 2; val cb = (a[u0 + c].toInt() and 255) - 128; val cr = (a[v0 + c].toInt() and 255) - 128; val p = tv.getPixel(x, y)
+            for ((k, m) in all.withIndex()) { val l = m[0] * (l0 - m[1]) + 128; val e = abs((l + m[2] * cr shr 8).coerceIn(0, 255) - (p shr 16 and 255)) + abs((l - m[3] * cb - m[4] * cr shr 8).coerceIn(0, 255) - (p shr 8 and 255)) + abs((l + m[5] * cb shr 8).coerceIn(0, 255) - (p and 255)); err[k] += min(e, 120) } }
+        val k = err.indices.minByOrNull { err[it] }!!; if (err[k] < err[0] * .9) tone = all[k]; clip.mix = tone ?: now; tuned = true; Log.i("FT_VID", "tune ${err.toList()} -> $k") }
     /** ค่าแปลงสีตามที่ไฟล์บอก · ไม่บอกก็เดาจากขนาดแบบเดียวกับตัวเล่น */
     private fun mix(f: MediaFormat?): IntArray { fun get(k: String): Int { for (q in listOf(f, form)) if (q != null && q.containsKey(k)) { val v = q.getInteger(k); if (v > 0) return v }; return 0 }
         val full = get(MediaFormat.KEY_COLOR_RANGE) == MediaFormat.COLOR_RANGE_FULL; val std = get(MediaFormat.KEY_COLOR_STANDARD)
         val hd = if (std == 0) min(clip.w, clip.h) >= 720 else std == MediaFormat.COLOR_STANDARD_BT709
-        return when { std == MediaFormat.COLOR_STANDARD_BT2020 -> if (full) intArrayOf(256, 0, 377, 42, 146, 482) else intArrayOf(298, 16, 430, 48, 167, 548)
-            hd -> if (full) intArrayOf(256, 0, 403, 48, 120, 475) else intArrayOf(298, 16, 459, 55, 136, 541)
-            else -> if (full) intArrayOf(256, 0, 359, 88, 183, 454) else intArrayOf(298, 16, 409, 100, 208, 516) } }
+        return MIXES[(if (std == MediaFormat.COLOR_STANDARD_BT2020) 4 else if (hd) 2 else 0) + if (full) 1 else 0] }
     private var pack = ByteArray(0); private var ra = ByteArray(0); private var rb = ByteArray(0)
     /** ภาพจากตัวถอด → ภาพดิบที่เก็บไว้ · ใหญ่กว่า 1920 ย่อโดยเฉลี่ยจุดข้างเคียง ไม่ให้เป็นรอยหยัก */
     private fun hold(p: Image): Raw {
@@ -162,7 +175,7 @@ class Scrub(private val c: Context, private val clip: Clip, private val room: Lo
         val box = synchronized(lock) { val q = pool.indexOfFirst { it.width == wide && it.height == tall }; if (q >= 0) pool.removeAt(q) else null } ?: Bitmap.createBitmap(wide, tall, Bitmap.Config.ALPHA_8)
         if (pack.size != box.byteCount) pack = ByteArray(box.byteCount)
         plane(p.planes[0], r.left, r.top, sw, sh, w, h, 0); plane(p.planes[1], r.left / 2, r.top / 2, (sw + 1) / 2, (sh + 1) / 2, cw, ch, w * h); plane(p.planes[2], r.left / 2, r.top / 2, (sw + 1) / 2, (sh + 1) / 2, cw, ch, w * h + cw * ch)
-        box.copyPixelsFromBuffer(ByteBuffer.wrap(pack)); return Raw(w, h, box, tone ?: mix(null).also { tone = it })
+        box.copyPixelsFromBuffer(ByteBuffer.wrap(pack)); if (tone == null) tone = mix(null); return Raw(w, h, box)
     }
     private fun plane(q: Image.Plane, left: Int, top: Int, sw: Int, sh: Int, w: Int, h: Int, base: Int) {
         val b = q.buffer.duplicate(); val ps = q.pixelStride; val rs = q.rowStride; val n = (sw - 1) * ps + 1; if (ra.size < n) { ra = ByteArray(n); rb = ByteArray(n) }
