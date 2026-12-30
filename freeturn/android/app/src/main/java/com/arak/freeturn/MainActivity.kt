@@ -578,18 +578,23 @@ class MainActivity : Activity() {
     /** เวลาของเฟรมที่เห็นอยู่ตอนลาก */
     var seenAt = -1L; private set
     private fun ready(): Scrub? { val p = player ?: return null; scrub?.let { return it }; if (!p.ready) return null
-        val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager; val room = if (am.isLowRamDevice) 32L else minOf(96L, am.memoryClass / 3L).coerceAtLeast(40L)
-        return Scrub(applicationContext, p.clip, room shl 20) { ui.post { if (scrubAt >= 0) showFrame() } }.also { scrub = it } }
-    private fun dropScrub() { ui.removeCallbacks(rest); ui.removeCallbacks(settle); if (scrubAt >= 0) player?.seek(scrubAt); scrubAt = -1; seenAt = -1; if (::strip.isInitialized) { strip.visibility = View.GONE; strip.setImageDrawable(null) }; scrub?.close(); scrub = null }
+        val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager; val all = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.totalMem shr 20; val room = if (am.isLowRamDevice) 48L else (all / 24).coerceIn(64L, 192L)
+        return Scrub(applicationContext, p.clip, room shl 20, { ui.post { if (scrubAt >= 0) showFrame() } }, { us, b -> ui.post { painted(us, b) } }).also { scrub = it } }
+    private fun dropScrub() { ui.removeCallbacks(rest); ui.removeCallbacks(settle); if (scrubAt >= 0) player?.seek(scrubAt); scrubAt = -1; seenAt = -1; wanted = -1; if (::strip.isInitialized) { strip.visibility = View.GONE; strip.setImageDrawable(null) }; scrub?.close(); scrub = null }
     private fun grab() { val p = player ?: return; hidePops(); if (scrubAt < 0) { resumeAfter = p.playing; seenAt = p.pos; scrubAt = p.pos }; if (p.playing) p.pause(true); ready()?.aim(scrubAt) }
     private fun scrubTo(ms: Long) { val p = player ?: return; val t = ms.coerceIn(0, maxOf(0L, p.dur - 1)); if (scrubAt < 0) grab(); ui.removeCallbacks(settle); ui.removeCallbacks(rest); scrubAt = t
         val q = ready(); if (q != null && q.ok) { q.aim(t); showFrame(); ui.postDelayed(rest, 220) } else p.seek(t); times() }
     private fun showFrame() { val f = scrub?.best(scrubAt) ?: return; val ms = f.us / 1000; if (kotlin.math.abs(ms - scrubAt) >= kotlin.math.abs(seenAt - scrubAt) && strip.visibility == View.VISIBLE) return
         if (strip.visibility != View.VISIBLE && kotlin.math.abs(ms - scrubAt) > kotlin.math.abs(seenAt - scrubAt)) return
-        seenAt = ms; strip.setImageBitmap(f.bmp); if (strip.visibility != View.VISIBLE) strip.visibility = View.VISIBLE }
+        if (f.us == wanted) return; wanted = f.us; scrub?.show(f.us) }
+    private var wanted = -1L
+    /** ภาพสีเสร็จแล้ว: โชว์ถ้ายังลากอยู่และไม่ได้ห่างกว่าภาพที่เห็นอยู่ */
+    private fun painted(us: Long, b: Bitmap?) { if (us == wanted || us < 0) wanted = -1; if (scrubAt < 0 || b == null) return; val ms = us / 1000
+        if (kotlin.math.abs(ms - scrubAt) > kotlin.math.abs(seenAt - scrubAt)) return
+        seenAt = ms; strip.setImageBitmap(b); if (strip.visibility != View.VISIBLE) strip.visibility = View.VISIBLE; showFrame() }
     private var landBy = 0L
     /** นิ้วนิ่งหรือปล่อยแล้ว: ให้ตัวเล่นไปที่เฟรมเดียวกัน ภาพคมเต็ม */
-    private val rest = Runnable { val p = player; if (p != null && scrubAt >= 0) { p.seek(if (kotlin.math.abs(seenAt - scrubAt) <= p.clip.frame) seenAt else scrubAt); landBy = SystemClock.uptimeMillis() + 4000; ui.removeCallbacks(settle); ui.postDelayed(settle, 80) } }
+    private val rest = Runnable { val p = player; if (p != null && scrubAt >= 0) { val near = scrub?.takeIf { it.ok }?.best(scrubAt)?.let { it.us / 1000 } ?: seenAt; p.seek(if (kotlin.math.abs(near - scrubAt) <= p.clip.frame) near else scrubAt); landBy = SystemClock.uptimeMillis() + 4000; ui.removeCallbacks(settle); ui.postDelayed(settle, 80) } }
     private var held = false
     private val settle: Runnable = object : Runnable { override fun run() { val p = player ?: return; if (scrubAt < 0) return
         if (!p.settled && SystemClock.uptimeMillis() < landBy) { ui.postDelayed(this, 40); return }
