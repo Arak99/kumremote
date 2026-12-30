@@ -83,7 +83,7 @@ class MainActivity : Activity() {
     private var tts: TextToSpeech? = null; private var ttsReady = false; private var sayLater: String? = null
     private var pendingListen = false
     // อัปเดต
-    private var newVer: String? = null; private var dlPct = -1; private var apkReady: File? = null; private var waitInstallPerm = false
+    private var newVer: String? = null; private var dlPct = -1; private var apkReady: File? = null; private var waitInstallPerm = false; private var autoInst = ""   // autoInst = ไฟล์ที่เปิดหน้าติดตั้งให้แล้ว (เขากดยกเลิก = ไม่เด้งซ้ำ)
     private var lastUpdCheck = 0L
 
     internal fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -152,6 +152,7 @@ class MainActivity : Activity() {
         ClaudeUsage.init(this)
         L.load(this)
         idleText()
+        restoreUpd()
         build()
         handleIntent(intent)
         afterUpdate()
@@ -1005,7 +1006,7 @@ class MainActivity : Activity() {
         checkUpdate()
         if (store.claudeOn && ClaudeUsage.loggedIn() && System.currentTimeMillis() - store.claudeTry > 4 * 60_000L) bg { ClaudeUsage.update(this); ClaudeUsage.schedule(this); h.post { paintClaude() } }
         if (waitInstallPerm) { waitInstallPerm = false; if (packageManager.canRequestPackageInstalls()) readyFile()?.let { install(it) } }
-        if (readyFile() != null) showUpd()   // โหลดเสร็จแล้วยังไม่ได้ติดตั้ง → บอกขั้นต่อไปเสมอ
+        readyFile()?.let { f -> showUpd(); if (autoInst != f.name) install(f) }   // โหลดเสร็จตอนไม่ได้เปิดแอปอยู่ → กลับมาแล้วเปิดหน้าติดตั้งให้ (ครั้งเดียว)
     }
     override fun onPause() { super.onPause(); visible = false; VoiceService.ui = null; Chat.ui = null; if (wantListen) stopListening(); pc.stop() }
     override fun onDestroy() { super.onDestroy(); typedLive?.stop(); tts?.shutdown(); tts = null; if (current === this) current = null }
@@ -1641,19 +1642,29 @@ class MainActivity : Activity() {
         val d = updDlg ?: return; if (!d.isShowing) return
         updMsg?.let { put(it, updText()); it.setTextColor(if (updErr.isNotEmpty()) Ui.danger else Ui.ink) }
         updBar?.let { it.v = if (readyFile() != null) 100 else dlPct.coerceIn(0, 100) }
-        d.getButton(AlertDialog.BUTTON_POSITIVE)?.let { b -> val on = readyFile() != null || updErr.isNotEmpty(); b.isEnabled = on; b.alpha = if (on) 1f else 0.4f; b.text = if (updErr.isNotEmpty()) t("ลองใหม่", "Retry") else t("ติดตั้ง", "Install") }
+        paintUpdBtn()
+    }
+    /** v3.9 ปุ่มใหญ่ปุ่มเดียวใต้ข้อความ: ติดตั้ง / ลองใหม่ (กำลังโหลด = จาง กดไม่ได้ จองที่ไว้ หน้าต่างไม่ยืด) */
+    private var updBtnBox: LinearLayout? = null; private var updWeb: View? = null; private var updBtnSig = ""
+    private fun paintUpdBtn() {
+        val box = updBtnBox ?: return; val bad = updErr.isNotEmpty(); val on = readyFile() != null || bad; val sig = "$on|$bad|$newVer|${Ui.key}"
+        updWeb?.visibility = if (bad) View.VISIBLE else View.GONE
+        if (sig == updBtnSig && box.childCount > 0) return
+        updBtnSig = sig; box.removeAllViews()
+        box.addView(btn(if (bad) t("ลองใหม่", "Try again") else t("ติดตั้ง v$newVer", "Install v$newVer"), if (bad) "restart" else "check") { val f = readyFile(); if (f != null) install(f) else if (updErr.isNotEmpty()) { updErr = ""; update() } }.apply { isEnabled = on; isClickable = on; alpha = if (on) 1f else 0.4f }, LinearLayout.LayoutParams(-1, dp(56)))
     }
     private fun showUpd() {
         if (updDlg?.isShowing == true) { paintUpd(); return }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(10), dp(22), dp(8)) }
         updMsg = tv(updText(), 15f, Ui.ink).apply { minLines = 3 }; box.addView(updMsg)
         updBar = Meter(this).apply { color = Ui.act }; box.addView(updBar, LinearLayout.LayoutParams(-1, dp(8)).apply { topMargin = dp(10) })
-        val d = dialog().setTitle(t("อัปเดตสบายใจ", "Update Sabaijai")).setView(box).setPositiveButton(t("ติดตั้ง", "Install"), null)
-            .setNegativeButton(t("ซ่อน", "Hide"), null).setNeutralButton(t("โหลดผ่านเบราว์เซอร์", "Use browser")) { _, _ -> open(Proto.PAGE) }.create()
+        updBtnSig = ""; updBtnBox = LinearLayout(this); box.addView(updBtnBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
+        updWeb = btn(t("โหลดผ่านเบราว์เซอร์", "Use browser"), "", "plain") { open(Proto.PAGE) }; box.addView(updWeb, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(10) })
+        val d = dialog().setTitle(t("อัปเดตสบายใจ", "Update Sabaijai")).setView(box).setNegativeButton(t("ซ่อน", "Hide"), null).create()
         updDlg = d; d.show()
-        d.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { val f = readyFile(); if (f != null) install(f) else if (updErr.isNotEmpty()) { updErr = ""; update() } }
         paintUpd()
     }
+    internal fun forgetUpdForTest() { apkReady = null; autoInst = ""; store.updReady = ""; dlPct = -1; updErr = "" }
     internal fun updForTest(v: String) { newVer = v; update() }
     internal fun updTextForTest() = if (updDlg?.isShowing == true) (updMsg?.text ?: "").toString() else ""
     private fun update() {
@@ -1676,12 +1687,30 @@ class MainActivity : Activity() {
                 dlPct = -1
                 Diag.log(this, "update: download v$use ${if (err.isEmpty()) "ok ${f.length()}" else "FAIL $err"} · visible=$visible")
                 if (err.isNotEmpty()) { updErr = t("โหลดไม่สำเร็จ เช็กเน็ตแล้วกด “ลองใหม่” หรือกด “โหลดผ่านเบราว์เซอร์”", "Download failed. Check the internet and tap “Retry”, or use the browser"); if (visible) showUpd(); refreshVer(); return@post }
-                apkReady = f
-                if (visible) { showUpd(); install(f) } else refreshVer()   // ออกจากแอปไปแล้ว Android ไม่ให้เปิดหน้าติดตั้งเอง → กลับมาแล้วเปิดให้
+                apkReady = f; store.updReady = "$use|${f.length()}"
+                if (visible) { showUpd(); install(f) } else { refreshVer(); updNotify(use) }   // ออกจากแอปไปแล้ว Android ไม่ให้เปิดหน้าติดตั้งเอง → แจ้งเตือน + กลับมาแล้วเปิดให้ (onResume)
             }
         }.start()
     }
+    /** v3.9 เคยโหลดครบไว้แล้วแต่แอปโดนปิดไป → ใช้ไฟล์เดิมต่อได้เลย (ขนาดต้องตรงกับตอนโหลดเสร็จ) */
+    private fun restoreUpd() {
+        val p = store.updReady.split("|"); if (p.size < 2) return
+        val f = File(File(cacheDir, "update"), "Sabaijai_v${p[0]}.apk")
+        if (Proto.newer(p[0], Proto.VERSION) && f.exists() && f.length() == p[1].toLongOrNull()) { newVer = p[0]; apkReady = f; if (p.size > 2) autoInst = f.name } else store.updReady = ""
+    }
+    private fun updNotify(v: String) {
+        try {
+            val nm = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+            if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(android.app.NotificationChannel("update", t("อัปเดตแอป", "App updates"), android.app.NotificationManager.IMPORTANCE_HIGH).apply { setShowBadge(false) })
+            @Suppress("DEPRECATION") val b = if (Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(this, "update") else android.app.Notification.Builder(this)
+            nm.notify(UPD_NID, b.setSmallIcon(R.drawable.ic_stat).setContentTitle(t("โหลดสบายใจ v$v เสร็จแล้ว", "Sabaijai v$v is downloaded")).setContentText(t("แตะเพื่อติดตั้ง", "Tap to install")).setAutoCancel(true)
+                .setContentIntent(android.app.PendingIntent.getActivity(this, 39, Intent(this, MainActivity::class.java), android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)).build())
+            Diag.log(this, "update: notified v$v")
+        } catch (e: Exception) { Diag.log(this, "update: notify failed $e") }
+    }
+    private val UPD_NID = 3909
     private fun install(f: File) {
+        autoInst = f.name; store.updReady = "$newVer|${f.length()}|shown"; try { (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager).cancel(UPD_NID) } catch (_: Exception) {}
         if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
             waitInstallPerm = true
             Toast.makeText(this, t("ครั้งแรก: เปิด \"อนุญาตจากแหล่งนี้\" ให้สบายใจ แล้วกดย้อนกลับ", "First time: turn on \"Allow from this source\" for Sabaijai, then go back"), Toast.LENGTH_LONG).show()

@@ -6,8 +6,8 @@ android {
         applicationId = "com.arak.sabaijai"
         minSdk = 24
         targetSdk = 34
-        versionCode = 308
-        versionName = "3.8"
+        versionCode = 309
+        versionName = "3.9"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }   // v2.61 มือถือจริง (arm64) + เครื่องจำลองที่ใช้ทดสอบ (x86_64) — ไฟล์แอปไม่บวม
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

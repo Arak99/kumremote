@@ -1149,7 +1149,14 @@ class E2ETest {
         assertTrue("หน้าติดตั้งของ Android ต้องขึ้น: ${top()}", waitFor(240, "installer") { top().contains("packageinstaller", true) }); Thread.sleep(1500); shot("up_02_installer")
         sh("input keyevent KEYCODE_BACK"); Thread.sleep(1500)
         val back = onMain { a.updTextForTest() }; log("after cancel: $back"); shot("up_03_after_cancel"); assertTrue("ยกเลิกแล้วต้องบอกว่าติดตั้งต่อได้: $back", back.contains("ติดตั้ง"))
+        // v3.9 ยกเลิกแล้วห้ามเด้งซ้ำเอง: ออกไปหน้าโฮมแล้วกลับมา ต้องยังอยู่ในแอป
+        fun open() { sh("am start -n com.arak.sabaijai/.MainActivity") }
+        sh("input keyevent KEYCODE_HOME"); Thread.sleep(1200); open(); Thread.sleep(2500); assertTrue("ยกเลิกแล้วห้ามเด้งซ้ำ: ${top()}", top().contains("com.arak.sabaijai"))
         sh("input keyevent KEYCODE_BACK"); Thread.sleep(500)
+        // v3.9 โหลดเสร็จตอนอยู่แอปอื่น → มีแจ้งเตือน + กลับมาแล้วหน้าติดตั้งขึ้นเอง (ที่คุณ Arak เจอ 30/12)
+        main { a.forgetUpdForTest(); a.updForTest(v!!) }; sh("input keyevent KEYCODE_HOME"); assertTrue("ต้องโหลดจนเสร็จ + แจ้งเตือน", waitFor(240, "notified") { sh("dumpsys notification --noredact").contains("แตะเพื่อติดตั้ง") }); assertTrue("อยู่แอปอื่นห้ามเด้ง: ${top()}", !top().contains("packageinstaller", true))
+        open(); assertTrue("กลับมาแล้วหน้าติดตั้งต้องขึ้นเอง: ${top()}", waitFor(15, "installer on return") { top().contains("packageinstaller", true) }); Thread.sleep(800); shot("up_05_installer_on_return")
+        sh("input keyevent KEYCODE_BACK"); Thread.sleep(1200); sh("input keyevent KEYCODE_BACK"); Thread.sleep(500)
         // โหลดไม่ได้ → บอกเป็นภาษาคน ไม่เงียบ
         java.io.File(ctx.cacheDir, "update").listFiles()?.forEach { it.delete() }
         main { a.updForTest("0.0") }; val bad = Net.latest()?.let { !Proto.newer(it, Proto.VERSION) } ?: true

@@ -15,6 +15,7 @@ adb logcat -c; adb logcat -G 4M || true
 # v3.5 แก้แค่หน้าตา (หัวข้อ commit มี [หน้าตา]) → ทดสอบเฉพาะหน้าจอ + ตัวฟังคำเรียก + อัปเดตทับ (~12 นาที แทน ~35)
 C=com.arak.sabaijai.E2ETest; ONLY=""
 if git log -1 --format=%s | grep -q "\[หน้าตา\]"; then ONLY="-e class $C#u1_chatShowsTime,$C#u3_appColors,$C#u4_touchpadInApp,$C#u5_volumeGripAndLock,$C#p4c_volumeBars,$C#p4d_languageDoesNotJump,$C#z_screens,$C#h6_typedConversationKeepsContext,$C#k1_memoryAndHistorySaved,$C#p6_versionFull,$C#w1_wakeWordOnPhone,$C#w4_listensAgainAfterRestart,$C#z4_samsungA73NothingCut,$C#zz_leaveWakeOn"; echo "UI only"; fi
+if git log -1 --format=%s | grep -q "\[อัปเดต\]"; then ONLY="-e class $C#q1_updateButtonReallyWorks,$C#p6_versionFull,$C#zz_leaveWakeOn"; echo "update only"; fi   # v3.9 แก้แค่หน้าต่างอัปเดต
 if git log -1 --format=%s | grep -q "\[เสียงคน\]"; then ONLY="-e class $C#x2_learnVoicesAndTellApart,$C#x3_switchesByVoice,$C#x4_introduceByVoice,$C#z4_samsungA73NothingCut,$C#w1_wakeWordOnPhone,$C#w2_wakeHandsFree,$C#w4_listensAgainAfterRestart,$C#h1_liveTalkPlaysMusic,$C#h4_sharesMicWithPhoneMic,$C#h7_fallbackAtOnce,$C#zz_leaveWakeOn"; echo "voices only"; fi   # ลองเร็วในสาขาทดลองเท่านั้น
 adb shell am instrument -w $ONLY -e topic "$TOPIC" -e dead "$DEAD" com.arak.sabaijai.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
 # v3.3 อัปเดตจริง: ติดตั้งแอปทับ → ตัวฟังโดนปิด → เปิดแอป ต้องกลับมาฟังเอง (ข้อที่พลาดกับมือถือ Arak 28/12)
