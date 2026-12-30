@@ -82,9 +82,9 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemusic:mergeDebugShaders
 > Task :fakemusic:compileDebugShaders NO-SOURCE
 > Task :fakemusic:generateDebugAssets UP-TO-DATE
+> Task :app:mergeExtDexDebug
 > Task :fakemusic:mergeDebugAssets
 > Task :fakemusic:compressDebugAssets
-> Task :app:mergeExtDexDebug
 > Task :fakemusic:desugarDebugFileDependencies
 > Task :fakemusic:dexBuilderDebug
 > Task :fakemusic:mergeDebugGlobalSynthetics
@@ -92,14 +92,13 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemusic:checkDebugDuplicateClasses
 > Task :fakemusic:mergeDebugStartupProfile
 > Task :fakemusic:mergeDebugJavaResource
-> Task :fakemusic:mergeLibDexDebug
-> Task :fakemusic:mergeExtDexDebug
-> Task :fakemusic:mergeDebugJniLibFolders
-> Task :fakemusic:mergeProjectDexDebug
 > Task :app:l8DexDesugarLibDebug
+> Task :fakemusic:mergeLibDexDebug
+> Task :fakemusic:mergeProjectDexDebug
+> Task :fakemusic:mergeDebugJniLibFolders
 > Task :fakemusic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemusic:stripDebugDebugSymbols NO-SOURCE
-> Task :app:compileDebugKotlin
+> Task :fakemusic:mergeExtDexDebug
 > Task :fakemusic:validateSigningDebug
 > Task :fakemusic:writeDebugAppMetadata
 > Task :fakemusic:writeDebugSigningConfigVersions
@@ -113,8 +112,8 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemic:generateDebugResources
 > Task :fakemic:mergeDebugResources
 > Task :fakemic:packageDebugResources
-> Task :fakemic:parseDebugLocalResources
 > Task :fakemic:createDebugCompatibleScreenManifests
+> Task :fakemic:parseDebugLocalResources
 > Task :fakemic:extractDeepLinksDebug
 > Task :fakemic:processDebugMainManifest
 > Task :fakemic:processDebugManifest
@@ -124,15 +123,15 @@ Unable to strip the following libraries, packaging them as they are: libonnxrunt
 > Task :fakemic:compileDebugShaders NO-SOURCE
 > Task :fakemic:generateDebugAssets UP-TO-DATE
 > Task :fakemic:mergeDebugAssets
-> Task :fakemusic:packageDebug
-> Task :fakemusic:createDebugApkListingFileRedirect
-> Task :fakemusic:assembleDebug
 > Task :fakemic:compressDebugAssets
 > Task :fakemic:desugarDebugFileDependencies
 > Task :fakemic:checkDebugDuplicateClasses
 > Task :fakemic:mergeDebugStartupProfile
-> Task :fakemic:processDebugResources
+> Task :fakemusic:packageDebug
+> Task :fakemusic:createDebugApkListingFileRedirect
+> Task :fakemusic:assembleDebug
 > Task :fakemic:mergeLibDexDebug
+> Task :fakemic:processDebugResources
 > Task :fakemic:mergeDebugJniLibFolders
 > Task :fakemic:mergeDebugNativeLibs NO-SOURCE
 > Task :fakemic:stripDebugDebugSymbols NO-SOURCE
@@ -153,7 +152,6 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/fakemic/src/main/jav
 > Task :fakemic:packageDebug
 > Task :fakemic:createDebugApkListingFileRedirect
 > Task :fakemic:assembleDebug
-
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/ClaudeLogin.kt:154:81 'onBackPressed(): Unit' is deprecated. Deprecated in Java
 w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/main/java/com/arak/sabaijai/Live.kt:188:33 The corresponding parameter in the supertype 'WebSocketListener' is named 'webSocket'. This may cause problems when calling this function with named arguments.
@@ -216,7 +214,7 @@ w: file:///home/runner/work/kumremote/kumremote/apk/android/app/src/androidTest/
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798638485431.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798650802399.json
 
-BUILD SUCCESSFUL in 1m 47s
+BUILD SUCCESSFUL in 1m 13s
 136 actionable tasks: 136 executed

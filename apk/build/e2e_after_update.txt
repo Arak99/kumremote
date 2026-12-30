@@ -1,29 +1,19 @@
 --- after update, before opening ---
 0
-                android.title=String (ตอนนี้เรียก “สบายใจ” ยังไม่ได้)
 --- after opening ---
-  * ServiceRecord{1ec37b6 u0 com.arak.sabaijai/.VoiceService}
-    intent={act=ready cmp=com.arak.sabaijai/.VoiceService}
-    infoAllowStartForeground=[callingPackage: com.arak.sabaijai; callingUid: 10145; uidState: TOP ; intent: Intent { act=ready cmp=com.arak.sabaijai/.VoiceService }; code:PROC_STATE_TOP; tempAllowListReason:<broadcast:1000:android.intent.action.MY_PACKAGE_REPLACED,reason:,reasonCode:PACKAGE_REPLACED,duration:20000,callingUid:1000>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null]
-    isForeground=true foregroundId=21 foregroundNoti=Notification(channel=voice shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 actions=2 vis=PRIVATE)
-12-30 14:03:20:149 requestAudioFocus() from uid/pid 10145/2701 AA=USAGE_ASSISTANT/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@1f39ab4com.arak.sabaijai.Quiet$$ExternalSyntheticLambda1@913e6dd callingPack=com.arak.sabaijai req=4 flags=0x0 sdk=34
-12-30 14:03:51:683 requestAudioFocus() from uid/pid 10145/2701 AA=USAGE_MEDIA/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@d338291androidx.media3.exoplayer.AudioFocusManager$AudioFocusListener@ddcf5f6 callingPack=com.arak.sabaijai req=1 flags=0x0 sdk=34
-12-30 14:03:55:450 abandonAudioFocus() from uid/pid 10145/2701 clientId=android.media.AudioManager@1f39ab4com.arak.sabaijai.Quiet$$ExternalSyntheticLambda1@913e6dd
-  session:201 -- source client=VOICE_RECOGNITION, dev=2ch 44100Hz ENCODING_PCM_16BIT -- uid:10145 -- patch:28 -- pack:com.arak.sabaijai -- format client=1ch 16000Hz ENCODING_PCM_16BIT, dev=2ch 44100Hz ENCODING_PCM_16BIT -- silenced:false -- effects client=, dev=
-12-30 14:12:35:236 rec start riid:167 uid:10145 session:201 src:VOICE_RECOGNITION not silenced pack:com.arak.sabaijai
-12-30 14:11:15.494  2701  2701 I SBJ_DIAG: fit set/board: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-30 14:11:15.914  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
-12-30 14:11:17.515  2701  2701 I SBJ_DIAG: fit set/show: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-30 14:11:19.556  2701  2701 I SBJ_DIAG: fit set/claude: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-30 14:11:21.362  2701  2701 I SBJ_DIAG: fit set/ai: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-30 14:11:23.168  2701  2701 I SBJ_DIAG: fit set/help: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-30 14:11:55.468  2701  2701 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-30 14:11:57.211  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
-12-30 14:11:57.475  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
-12-30 14:12:00.270  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
-12-30 14:12:08.412  2701  2701 I SBJ_DIAG: fit set/: 411x499dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-30 14:12:12.723  2701  2701 I SBJ_DIAG: fit set/voice: 411x499dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-30 14:12:29.179  9213  9213 I SBJ_VOICE: ensure: service=false listening=false → start
-12-30 14:12:29.196  9213  9213 I SBJ_VOICE: state ready
-12-30 14:12:44.182  9213  9213 I SBJ_DIAG: wake state: on=true file=true mic=true service=true listening=true yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
-AFTER UPDATE: listening again
+12-30 17:17:01.869  2979  2979 I SBJ_DIAG: open after update 2.54→3.12: linked=false claudeLogin=false claudeOn=false
+12-30 17:17:13.506  2979  2979 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 17:17:23.019  2979  2979 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 17:17:23.249  2979  2979 I SBJ_DIAG: update: start v3.11
+12-30 17:17:34.227  2979  2979 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 17:17:34.620  2979  2979 I SBJ_DIAG: update: download v3.11 ok 86882487 · visible=true
+12-30 17:17:34.674  2979  2979 I SBJ_DIAG: update: open installer Sabaijai_v3.11.apk
+12-30 17:17:44.526  2979  2979 I SBJ_DIAG: update: start v3.11
+12-30 17:17:50.004  2979  2979 I SBJ_DIAG: update: download v3.11 ok 86882487 · visible=false
+12-30 17:17:50.013  2979  2979 I SBJ_DIAG: update: notified v3.11
+12-30 17:17:50.211  2979  2979 I SBJ_DIAG: update: open installer Sabaijai_v3.11.apk
+12-30 17:17:54.942  2979  2979 I SBJ_DIAG: update: start v0.0
+12-30 17:17:55.280  2979  2979 I SBJ_DIAG: update: download v0.0 FAIL http 404 · visible=true
+12-30 17:18:07.992  6731  6839 I SBJ_DIAG: voices tool: ok
+12-30 17:18:20.996  6731  6731 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+AFTER UPDATE: NOT LISTENING
