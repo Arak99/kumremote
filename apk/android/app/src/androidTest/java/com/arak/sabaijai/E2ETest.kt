@@ -624,7 +624,8 @@ class E2ETest {
         main { a.setTabForTest("board") }; Thread.sleep(1200); assertEquals("board", onMain { a.subNow() }); shot("app_47_board")
         // v3.11 ภาพพักจอ: เลือกในแอป แตะ = เปิด/ปิดทันที หน้าไม่ขยับ · เหลือภาพเดียวปิดไม่ได้
         val st = Store(ctx); st.showPages = 15; main { a.subForTest("show") }; Thread.sleep(900); shot("app_47_board_show")
-        fun card(n: String): android.view.View { fun f(v: android.view.View): android.view.View? = if (v.contentDescription?.startsWith(n) == true && v.isClickable) v else if (v is android.view.ViewGroup) (0 until v.childCount).firstNotNullOfOrNull { f(v.getChildAt(it)) } else null; return onMain { f(a.window.decorView)!! } }
+        fun card(n: String): android.view.View { fun f(v: android.view.View): android.view.View? = if (v.contentDescription?.startsWith(n) == true && v.isClickable) v else if (v is android.view.ViewGroup) (0 until v.childCount).firstNotNullOfOrNull { f(v.getChildAt(it)) } else null
+            return onMain { f(a.window.decorView)!! } }
         val c0 = card("แผงสถานะ"); val at = mid(c0); sh("input tap ${at.first} ${at.second}"); assertTrue("แตะแล้วต้องปิดภาพ: ${st.showPages}", waitFor(3, "saver off") { st.showPages == 7 }); Thread.sleep(400); assertTrue("ต้องเป็นการ์ดเดิม อยู่ที่เดิม", card("แผงสถานะ") === c0 && mid(c0) == at); shot("app_47_show_off1")
         for (n in listOf("นาฬิกาหรู", "ล่องอวกาศ", "เมืองกลางคืน")) { val (x, y) = mid(card(n)); sh("input tap $x $y"); Thread.sleep(500) }
         assertEquals("ภาพสุดท้ายต้องปิดไม่ได้", 1, st.showPages); assertTrue("ต้องไม่เปิดหน้าเว็บ", MainActivity.current?.hasWindowFocus() == true); st.showPages = 15; main { a.setTabForTest("home") }
