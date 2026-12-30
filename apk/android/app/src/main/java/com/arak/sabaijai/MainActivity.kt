@@ -134,6 +134,7 @@ class MainActivity : Activity() {
     private fun tabSwipe(dir: Int) {
         val cur = store.tab
         if (cur !in tabOrder) return
+        if (sub.isNotEmpty()) { if (dir < 0) goBack(); return }   // หน้าย่อยของตั้งค่า: ปัดขวา = กลับ
         val next = tabOrder.getOrNull(tabOrder.indexOf(cur) + dir) ?: return
         store.tab = next; rebuild()
     }
@@ -284,8 +285,10 @@ class MainActivity : Activity() {
         window.statusBarColor = Ui.bg; window.navigationBarColor = Ui.nav
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = if (Ui.dark) 0 else (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or (if (Build.VERSION.SDK_INT >= 26) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0))
-        if (store.tab == "board") { store.tab = "set"; foldBoard = true }   // v3.0 บอร์ดย้ายไปอยู่ในตั้งค่า
+        if (store.tab == "board") { store.tab = "set"; sub = "board" }   // v3.0 บอร์ดย้ายไปอยู่ในตั้งค่า
         val tab = store.tab
+        if (tab != "set") sub = ""   // ออกจากตั้งค่า → กลับมาเริ่มที่เมนู
+        val page = if (sub.isEmpty()) tab else "$tab/$sub"
         // v3.8 เพลง + คอมร้าน = จบใน 1 จอ เลื่อนไม่ได้ (FitCol ย่อให้พอดี) · คุย + ตั้งค่า เหมือนเดิม
         val fits = tab == "mus" || tab == "pc"
         val root = (if (fits) FitCol(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false } else col()).apply { setPadding(dp(12), 0, dp(12), dp(if (fits) 82 else 92)) }
@@ -293,24 +296,27 @@ class MainActivity : Activity() {
         // หัว: ชื่อหน้า + ป้ายเวอร์ชัน (มีรุ่นใหม่ = ปุ่มสีหลัก "อัปเดตเป็น vX" — แสดงเลขเต็มเสมอ)
         root.addView(row().apply {
             setPadding(dp(8), dp(12), dp(4), dp(4)); minimumHeight = dp(56)
-            addView(tv(when (tab) { "pc" -> t("คอมร้าน", "Shop PC"); "mus" -> t("เพลง", "Music"); "set" -> t("ตั้งค่า", "Settings"); else -> t("สบายใจ", "Sabaijai") }, 24f, Ui.ink, 600).apply { setSingleLine() }, flex())
+            if (sub.isNotEmpty()) addView(row().apply { gravity = Gravity.CENTER; isClickable = true; background = ripOn(st("ready", 14)); contentDescription = t("กลับ", "Back"); setOnClickListener { goBack() }; backV = this
+                addView(Ic(this@MainActivity, "chev", Ui.ink, 2.4f).apply { rotation = 180f }, wrap(18, 18)); addView(fit(tv(t("กลับ", "Back"), 14.5f, Ui.ink, 500).apply { gravity = Gravity.CENTER }, 10, 14), LinearLayout.LayoutParams(0, dp(26), 1f)) }, wrap(82, 46).apply { rightMargin = dp(12) })
+            if (sub.isNotEmpty()) addView(fit(tv(subTitle(sub), 22f, Ui.ink, 600), 13, 22), LinearLayout.LayoutParams(0, dp(36), 1f))
+            else addView(tv(when (tab) { "pc" -> t("คอมร้าน", "Shop PC"); "mus" -> t("เพลง", "Music"); "set" -> t("ตั้งค่า", "Settings"); else -> t("สบายใจ", "Sabaijai") }, 24f, Ui.ink, 600).apply { setSingleLine() }, flex())
             verT = tv("", 13f, Ui.sub).apply { setSingleLine(); ellipsize = null; gravity = Gravity.CENTER; minHeight = dp(32); setPadding(dp(12), 0, dp(12), 0); setOnClickListener { if (newVer != null) update() } }
-            addView(verT)
+            addView(verT); if (sub.isNotEmpty()) verT.visibility = View.GONE   // หน้าย่อย: ที่ตรงนี้เป็นของชื่อหน้า (ปุ่มอัปเดตอยู่ที่เมนูตั้งค่า + หน้าแอปและอัปเดต)
         })
 
         when (tab) {
             "pc" -> pc.pageInto(root)
             "mus" -> musicInto(root)
-            "set" -> settingsInto(root)
+            "set" -> when (sub) { "voice" -> voiceInto(root); "app" -> appInto(root); "board" -> pc.boardInto(root); "show" -> pc.showInto(root); "claude" -> claudeBoardInto(root); "ai" -> aiInto(root); "help" -> helpInto(root); else -> settingsInto(root) }
             else -> homeInto(root)
         }
 
         // กรอบเลื่อนเดิม เปลี่ยนแค่ข้างใน + เลื่อนกลับก่อนวาดภาพแรก → ไม่กระพริบ ไม่เด้งขึ้นบน · แถบล่างกว้างเต็ม อยู่กับที่
-        val same = tab == builtTab
-        val keepY = if (same) scroller?.scrollY ?: 0 else 0
+        val same = page == builtTab
+        val keepY = if (same) scroller?.scrollY ?: 0 else if (backing) pageY[page] ?: 0 else 0; backing = false
         val path = touchPath?.takeIf { same && System.currentTimeMillis() - touchAt < 8000 }
         val off = path?.let { p -> rowTop(p)?.let { it - keepY } }   // แถวที่แตะอยู่ห่างขอบบนของจอเท่าไหร่
-        builtTab = tab
+        builtTab = page
         val sv = scroller ?: PageScroll(this).also { v ->
             scroller = v
             frame = android.widget.FrameLayout(this).apply { fitsSystemWindows = true }
@@ -341,8 +347,8 @@ class MainActivity : Activity() {
         if (!visible || store.tab == "home" || store.tab == "mus") return@Runnable
         val c = resources.configuration; val sys = Settings.System.getFloat(contentResolver, Settings.System.FONT_SCALE, 1f)
         val o = try { overflowForTest() } catch (_: Exception) { return@Runnable }
-        val k = "${store.tab}$foldBoard$foldMore${c.fontScale}|${o.size}"; if (k in fitSeen) return@Runnable; fitSeen += k
-        Diag.log(this, "fit ${store.tab}${if (foldBoard) "+board" else ""}${if (foldMore) "+more" else ""}: ${c.screenWidthDp}x${c.screenHeightDp}dp dpi=${c.densityDpi} font=$sys→${c.fontScale} bold=${if (Build.VERSION.SDK_INT >= 31) c.fontWeightAdjustment else 0} bad=${o.size} ${o.take(8).joinToString(" ; ")}")
+        val k = "${store.tab}/$sub/${c.fontScale}|${o.size}"; if (k in fitSeen) return@Runnable; fitSeen += k
+        Diag.log(this, "fit ${store.tab}/$sub: ${c.screenWidthDp}x${c.screenHeightDp}dp dpi=${c.densityDpi} font=$sys→${c.fontScale} bold=${if (Build.VERSION.SDK_INT >= 31) c.fontWeightAdjustment else 0} bad=${o.size} ${o.take(8).joinToString(" ; ")}")
     }
 
     // ---------- v3.0 หน้าคุย: บทสนทนา · ลูกไมค์ · ช่องพิมพ์ (แตะได้ 3 จุด) ----------
@@ -610,27 +616,31 @@ class MainActivity : Activity() {
         dialog().setMessage(s).setPositiveButton(t("เข้าใจแล้ว", "Got it"), null).show()
     }
 
-    // ---------- จอใช้ Claude (แท็บบอร์ด) ----------
-    private fun claudeInto(root: LinearLayout) {
-        root.addView(sec(t("จอใช้ Claude", "Claude usage screen")))
+    // ---------- ใช้ AI ไปเท่าไหร่ (v3.10 รวมตัวเลข Claude + โควตาผู้ช่วยไว้หน้าเดียว) ----------
+    private fun aiInto(root: LinearLayout) {
         val c = card()
-        clS = tv("–", 15f, Ui.on, 500); clW = tv("–", 15f, Ui.warn, 500)
+        clS = tv("–", 20f, Ui.on, 600); clW = tv("–", 20f, Ui.warn, 600)
         clMS = Meter(this); clMW = Meter(this)
-        c.addView(row().apply { addView(tv(t("รอบนี้ (5 ชม.)", "This session (5 h)"), 15.5f), flex()); addView(clS) })
-        c.addView(clMS, LinearLayout.LayoutParams(-1, dp(8)).apply { topMargin = dp(6); bottomMargin = dp(12) })
-        c.addView(row().apply { addView(tv(t("สัปดาห์นี้", "This week"), 15.5f), flex()); addView(clW) })
-        c.addView(clMW, LinearLayout.LayoutParams(-1, dp(8)).apply { topMargin = dp(6); bottomMargin = dp(8) })
-        claudeT = tv("", 12.5f, Ui.faint).apply { minLines = 2; setOnClickListener { claudeNow() } }
+        c.addView(row().apply { addView(tv(t("Claude รอบนี้ (5 ชม.)", "Claude, this session (5 h)"), 16f), flex()); addView(clS) })
+        c.addView(clMS, LinearLayout.LayoutParams(-1, dp(10)).apply { topMargin = dp(8); bottomMargin = dp(16) })
+        c.addView(row().apply { addView(tv(t("Claude สัปดาห์นี้", "Claude, this week"), 16f), flex()); addView(clW) })
+        c.addView(clMW, LinearLayout.LayoutParams(-1, dp(10)).apply { topMargin = dp(8); bottomMargin = dp(12) })
+        claudeT = tv("", 13f, Ui.sub).apply { minLines = 2; setOnClickListener { claudeNow() } }
         c.addView(claudeT)
         root.addView(c)
         val l = list()
-        val st = if (ClaudeUsage.loggedIn()) trailT(t("ล็อกอินแล้ว", "Signed in"), Ui.on) else trailT(t("ล็อกอิน", "Sign in"))
-        add(l, item("user", t("บัญชี claude.ai", "claude.ai account"), t("ล็อกอินในแอปนี้ · ส่งไปแค่ตัวเลข %", "Signed in here · only the % numbers leave the phone"), st) { if (ClaudeUsage.loggedIn()) claudeLogoutAsk() else startActivity(Intent(this, ClaudeLogin::class.java)) })
-        add(l, item("send", t("ส่งตัวเลขไปบอร์ด", "Send the numbers to the board"), t("โชว์บนจอที่ร้าน", "Shows on the shop screen"), tog(store.claudeOn, t("ส่งตัวเลข Claude ไปที่บอร์ด", "Send Claude usage to the board")) { setClaude(it) }))
-        add(l, item("show", t("โชว์ตัวเลขบนบอร์ดตอนนี้", "Show the numbers on the board now"), t("บอร์ดสลับไปหน้าตัวเลข Claude ทันที (ปัดขวาที่บอร์ด = กลับ)", "The board switches to the Claude page now (swipe right on it to go back)"), trailT(t("โชว์เลย", "Show"))) { boardClaudePage() })
-        add(l, item("palette", t("สีบนบอร์ด", "Board colors"), clThemeNames()[(store.clTheme - 1).coerceIn(0, 3)], chev()) { clThemeDialog() })
-        root.addView(l); pc.bdSet2 = (l.childCount - 5 until l.childCount step 2).map { l.getChildAt(it) }; pc.paintBoardNow()   // 3 แถวที่ส่งไปบอร์ด (ไม่รวมบัญชี)   // v2.62 ตัวปลุกไม่ตอบ = ส่วนนี้จางด้วย (เหมือนจอบอร์ด)
+        add(l, item("clock", t("ผู้ช่วยเสียง (Gemini)", "Voice assistant (Gemini)"), null, chev()) { quotaDialog() })
+        add(l, item("user", t("บัญชี claude.ai", "claude.ai account"), null, if (ClaudeUsage.loggedIn()) trailT(t("ล็อกอินแล้ว", "Signed in"), Ui.on) else trailT(t("ล็อกอิน", "Sign in"))) { if (ClaudeUsage.loggedIn()) claudeLogoutAsk() else startActivity(Intent(this, ClaudeLogin::class.java)) })
+        root.addView(l)
         paintClaude()
+    }
+    /** ตั้งค่า › บอร์ดที่ร้าน › ตัวเลข Claude บนจอ */
+    private fun claudeBoardInto(root: LinearLayout) {
+        val l = list()
+        add(l, item("send", t("โชว์ตัวเลข Claude บนจอ", "Show Claude usage on the board"), null, tog(store.claudeOn, t("ส่งตัวเลข Claude ไปที่บอร์ด", "Send Claude usage to the board")) { setClaude(it) }))
+        add(l, item("show", t("เปิดหน้าตัวเลขที่บอร์ดเลย", "Open that page on the board now"), t("ปัดขวาที่บอร์ดเพื่อกลับ", "Swipe right on the board to go back"), trailT(t("โชว์เลย", "Show"))) { boardClaudePage() })
+        add(l, item("palette", t("สีของตัวเลข", "Number colors"), clThemeNames()[(store.clTheme - 1).coerceIn(0, 3)], chev()) { clThemeDialog() })
+        root.addView(l); pc.dimWhenDown(l)
     }
 
     // ---------- ตั้งค่า ----------
@@ -668,13 +678,34 @@ class MainActivity : Activity() {
     internal fun scrollRangeForTest() = scroller?.range() ?: -1
     internal fun setColorForTest(i: Int, own: Int = -1) { store.color = i; if (own >= 0) store.ownHue = own; rebuild() }
 
+    // ---------- v3.10 ตั้งค่า = เมนู 5 เรื่อง จบในจอเดียว แตะแล้วเปิดเป็นหน้าของเรื่องนั้น (เดิมกาง/พับกลางหน้ายาว กดแล้วจอกระโดด — Arak 30/12/2026) ----------
+    /** หน้าย่อยที่เปิดอยู่ ("" = เมนูตั้งค่า) */
+    private var sub = ""; private var backing = false; private val pageY = HashMap<String, Int>(); private var backV: View? = null; private var menuBdT: TextView? = null
+    private fun subTitle(k: String) = when (k) { "voice" -> t("ผู้ช่วยเสียง", "Voice assistant"); "app" -> t("แอปและอัปเดต", "App and updates"); "board" -> t("บอร์ดที่ร้าน", "Shop board"); "show" -> t("ตั้งค่าโหมดโชว์", "Show mode settings"); "claude" -> t("ตัวเลข Claude บนจอ", "Claude usage on the board"); "ai" -> t("ใช้ AI ไปเท่าไหร่", "AI usage"); else -> t("ช่วยเหลือ", "Help") }
+    internal fun openSub(k: String) { pageY[builtTab] = scroller?.scrollY ?: 0; sub = k; rebuild() }
+    internal fun goBack() { sub = if (sub == "show" || sub == "claude") "board" else ""; backing = true; rebuild() }
+    @Deprecated("Deprecated in Java") override fun onBackPressed() { if (store.tab == "set" && sub.isNotEmpty()) goBack() else @Suppress("DEPRECATION") super.onBackPressed() }
+    /** ค่าปัจจุบัน + ลูกศร (ด้านขวาของแถวที่เปิดหน้าต่อ) */
+    internal fun more(s: String, color: Int = Ui.accent): LinearLayout = row().apply { addView(trailT(s, color)); addView(chev()) }
+    /** สถานะบอร์ดในเมนู เปลี่ยนตามจริงโดยไม่ต้องวาดหน้าใหม่ */
+    internal fun paintMenuBoard() { val v = menuBdT ?: return; val (s, c) = pc.boardState(); put(v, s); v.setTextColor(c) }
+
     private fun settingsInto(root: LinearLayout) {
         colorInto(root)
-        root.addView(sec(t("ผู้ช่วย", "Assistant")))
+        val l = list()
+        fun menu(ic: String, k: String, trail: View) = add(l, item(ic, subTitle(k), null, trail) { openSub(k) }.apply { minimumHeight = dp(68); gravity = Gravity.CENTER_VERTICAL })
+        menu("mic", "voice", chev())
+        menu("download", "app", if (newVer != null) more(t("มีรุ่นใหม่ v$newVer", "New: v$newVer")) else more("v${Proto.VERSION}", Ui.sub))
+        val (bs, bc) = pc.boardState(); menu("chip", "board", more(bs, bc).also { menuBdT = it.getChildAt(0) as TextView })
+        menu("clock", "ai", chev())
+        menu("help", "help", chev())
+        root.addView(l)
+    }
+    private fun voiceInto(root: LinearLayout) {
         val va = list()
         add(va, item("wave", t("เสียงผู้ช่วย", "Assistant voice"), null, null, seg(listOf("f" to t("ผู้หญิง", "Female"), "m" to t("ผู้ชาย", "Male")), store.voice) { store.voice = it; rebuild() }))
         add(va, item("headset", t("ปุ่มหูฟัง / พวงมาลัย", "Headset / wheel button"), t("กด 2 ครั้ง เรียกผู้ช่วย", "Press twice to call the assistant"), tog(store.buttons, t("ปุ่มหูฟัง", "Headset button")) { setButtons(it) }))
-        add(va, item("car", t("ทักเมื่อขึ้นรถ", "Greet me in the car"), t("ต่อบลูทูธรถแล้วทักก่อน และตอบสั้นระหว่างขับ", "Greets you when the car Bluetooth connects"), tog(store.greet && btOk(), t("ทักเมื่อขึ้นรถ", "Greet in the car")) { setGreet(it) }))
+        add(va, item("car", t("ทักเมื่อขึ้นรถ", "Greet me in the car"), t("ต่อบลูทูธรถแล้วทักก่อน", "When the car Bluetooth connects"), tog(store.greet && btOk(), t("ทักเมื่อขึ้นรถ", "Greet in the car")) { setGreet(it) }))
         val wakeOn = store.wake && Wake.ready(this)
         add(va, item("mic", t("เรียก “สบายใจ” ได้ตลอด", "Say “Sabaijai” any time"), wakeSub(),
             tog(wakeOn, t("เรียก สบายใจ ได้ตลอด", "Wake word")) { setWake(it) }) { wakeDialog() })
@@ -684,11 +715,11 @@ class MainActivity : Activity() {
             tog(ov, t("เปิดแอปอื่นให้ได้ทุกที่", "Open other apps")) { try { startActivity(Apps.overlaySettings(this)) } catch (_: Exception) {}; rebuild() }))
         add(va, item("user", t("ใครพูดอยู่", "Who is talking"), voices.sub(), chev()) { voices.open() })
         val n = Mem.all(this).size
-        add(va, item("sparkle", t("เรื่องที่ผู้ช่วยจำไว้", "What the assistant remembers"), if (n == 0) t("ยังไม่มี บอกว่า “จำไว้ว่า” ตามด้วยเรื่องที่อยากให้จำ", "Nothing yet. Say “remember that” and the fact") else t("จำไว้ $n เรื่อง แตะเพื่อดูและลบ", "$n saved, tap to see and delete"), chev()) { memDialog() })
-        add(va, item("chat", t("ล้างบทสนทนา", "Clear the conversation"), t("เรื่องที่จำไว้ยังอยู่", "Remembered facts stay"), chev()) { clearChatAsk() })
+        add(va, item("sparkle", t("เรื่องที่ผู้ช่วยจำไว้", "What the assistant remembers"), if (n == 0) t("ยังไม่มี", "Nothing yet") else t("จำไว้ $n เรื่อง", "$n saved"), chev()) { memDialog() })
+        add(va, item("chat", t("ล้างบทสนทนา", "Clear the conversation"), null, chev()) { clearChatAsk() })
         root.addView(va)
-
-        root.addView(sec(t("แอป", "App")))
+    }
+    private fun appInto(root: LinearLayout) {
         val g = list()
         add(g, item("globe", t("ภาษา", "Language"), null, null, seg(listOf("th" to "ไทย", "en" to "English"), store.lang) { store.lang = it; rebuild() }))
         add(g, item("music", t("เพลงในมือถือเล่นด้วย", "Phone music plays in"), null, null, seg(listOf("app" to t("สบายใจ", "Sabaijai"), "ytm" to "YT Music"), store.playWith) { store.playWith = it; rebuild() }))
@@ -696,30 +727,20 @@ class MainActivity : Activity() {
         val upd = item("download", t("เช็กอัปเดต", "Check for updates"), t("ตอนนี้ v${Proto.VERSION}", "Now v${Proto.VERSION}"), trailT(t("เช็กเลย", "Check"))) { if (newVer != null) update() else checkUpdate(true) }
         updRowT = lastTitle!!
         add(g, upd)
-        add(g, item("sparkle", t("มีอะไรใหม่", "What's new"), t("ประวัติเวอร์ชัน", "Version history"), chev()) { changelog() })
+        add(g, item("sparkle", t("มีอะไรใหม่", "What's new"), null, chev()) { changelog() })
         root.addView(g)
-
-        // ของที่นานๆ ใช้ที: พับไว้ แตะเพื่อกาง (อยู่ที่เดิม ไม่เด้ง)
-        val fb = list()
-        add(fb, item("chip", t("บอร์ดที่ร้าน", "Shop board"), t("จอบอร์ด โหมดโชว์ ตัวเลขการใช้ Claude", "Board screen, show mode, Claude usage"), trailT(if (foldBoard) t("พับเก็บ", "Hide") else t("เปิดดู", "Open"))) { foldBoard = !foldBoard; rebuild() })
-        root.addView(fb)
-        if (foldBoard) { pc.boardInto(root); claudeInto(root) }
+    }
+    private fun helpInto(root: LinearLayout) {
         val hp = list()
-        add(hp, item("help", t("เพิ่มเติม", "More"), t("โควตา AI วิธีใช้ ส่งบันทึกปัญหา ถอนแอป", "AI quota, how to use, logs, uninstall"), trailT(if (foldMore) t("พับเก็บ", "Hide") else t("เปิดดู", "Open"))) { foldMore = !foldMore; rebuild() })
-        if (foldMore) {
-            add(hp, item("clock", t("ใช้ AI ไปเท่าไหร่", "AI usage"), t("ผู้ช่วย (Gemini) และ Claude ของคุณ", "The assistant (Gemini) and your Claude plan"), chev()) { quotaDialog() })
-            add(hp, item("doc", t("ส่งบันทึกให้ Claude ช่วยแก้", "Send logs to Claude"), t("ส่งแค่ตัวเลขและข้อความสั้น ไม่ส่งเสียง", "Short text only, never audio"), tog(store.diag, t("ส่งบันทึก", "Send logs")) { store.diag = it }))
-            add(hp, item("help", t("วิธีใช้", "How to use"), null, chev()) { howTo() })
-            add(hp, item("link", t("หน้าโหลดแอป", "Download page"), null, chev()) { open(Proto.PAGE) })
-            add(hp, item("trash", t("ถอนการติดตั้งแอปนี้", "Uninstall this app"), null, null, titleColor = Ui.danger) { uninstall() })
-        }
+        add(hp, item("help", t("วิธีใช้", "How to use"), null, chev()) { howTo() })
+        add(hp, item("doc", t("ส่งบันทึกให้ Claude ช่วยแก้", "Send logs to Claude"), t("ไม่ส่งเสียง", "Never audio"), tog(store.diag, t("ส่งบันทึก", "Send logs")) { store.diag = it }))
+        add(hp, item("link", t("หน้าโหลดแอป", "Download page"), null, chev()) { open(Proto.PAGE) })
         root.addView(hp)
-        root.addView(tv(t("สบายใจ", "Sabaijai") + " v${Proto.VERSION}", 12f, Ui.faint).apply { gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(4)) }, lp())
+        val un = list(); add(un, item("trash", t("ถอนการติดตั้งแอปนี้", "Uninstall this app"), null, null, titleColor = Ui.danger) { uninstall() }); root.addView(un)
     }
     internal val voices by lazy { VoicesUi(this) }
     internal fun rebuildUi() = rebuild()
     internal fun askMic() = requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), RQ_MIC_READY)
-    private var foldBoard = false; private var foldMore = false
     /** เรื่องที่จำไว้: ดูครบทุกเรื่อง ลบทีละเรื่องได้ */
     private fun memDialog() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(6), dp(22), dp(6)) }
@@ -739,7 +760,7 @@ class MainActivity : Activity() {
     }
     /** การใช้ Claude จริงของบัญชีที่ล็อกอินไว้ เป็นภาษาคน */
     private fun claudeLine(): String {
-        if (!ClaudeUsage.loggedIn()) return t("Claude: ยังไม่ได้ล็อกอิน claude.ai ในแอปนี้ เปิดได้ที่ ตั้งค่า › บอร์ดที่ร้าน › บัญชี claude.ai", "Claude: not signed in. Go to Settings › Shop board › claude.ai account")
+        if (!ClaudeUsage.loggedIn()) return t("Claude: ยังไม่ได้ล็อกอิน claude.ai ในแอปนี้ เปิดได้ที่ ตั้งค่า › ใช้ AI ไปเท่าไหร่ › บัญชี claude.ai", "Claude: not signed in. Go to Settings › AI usage › claude.ai account")
         val j = try { org.json.JSONObject(store.claudeLast) } catch (e: Exception) { null } ?: return t("Claude: ยังอ่านตัวเลขไม่ได้ ลองแตะ \"ดูใหม่\"", "Claude: no numbers yet, tap Refresh")
         fun n(k: String) = if (j.isNull(k)) "-" else "${j.optInt(k)}%"
         val at = java.text.SimpleDateFormat("d/M HH:mm", java.util.Locale.US).format(java.util.Date(j.optLong("at") * 1000))
@@ -780,7 +801,7 @@ class MainActivity : Activity() {
                     addView(View(this@MainActivity).apply { background = rounded(Ui.act, 5); visibility = View.INVISIBLE; navDots[k] = this }, android.widget.FrameLayout.LayoutParams(dp(9), dp(9), Gravity.TOP or Gravity.END).apply { rightMargin = dp(9); topMargin = dp(2) })
                 }, wrap(60, 32))
                 addView(tv(l, 12.5f, if (on) Ui.ink else Ui.faint, 500).apply { setSingleLine(); gravity = Gravity.CENTER; setPadding(0, dp(3), 0, 0); if (resources.configuration.fontScale > 1.2f) { includeFontPadding = false; setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15.5f) } }, LinearLayout.LayoutParams(-1, -2))
-                setOnClickListener { if (store.tab != k) { store.tab = k; rebuild() } }
+                setOnClickListener { if (store.tab != k) { store.tab = k; rebuild() } else if (sub.isNotEmpty()) { sub = ""; rebuild() } }
             }, LinearLayout.LayoutParams(0, -1, 1f))
         }
         paintNav()
@@ -824,9 +845,11 @@ class MainActivity : Activity() {
     internal fun chatForTest() = Triple(chatSv?.height ?: 0, micBtn.width, frame?.height ?: 0)
     internal fun rowYForTest(text: String): Int { fun f(v: View): View? = if (v is TextView && v.text.toString() == text) v else if (v is ViewGroup) (0 until v.childCount).firstNotNullOfOrNull { f(v.getChildAt(it)) } else null
         val v = scroller?.let { f(it) } ?: return -1; val l = IntArray(2); v.getLocationOnScreen(l); return l[1] }
-    internal fun foldsForTest(board: Boolean, more: Boolean) { foldBoard = board; foldMore = more; rebuild() }
     internal fun scrollForTest(y: Int) { scroller?.scrollTo(0, y) }
-    fun setTabForTest(k: String) { store.tab = k; rebuild() }
+    fun setTabForTest(k: String) { sub = ""; store.tab = k; rebuild() }
+    internal fun subForTest(k: String) { store.tab = "set"; sub = k; rebuild() }
+    internal fun subNow() = sub
+    internal fun backForTest() = backV
     /** สร้างหน้าใหม่หลังกดเลือก (รอให้ปุ่มกดเสร็จก่อน) */
     internal fun rebuildSoon() { h.post { rebuild() } }
     /** เพิ่งเชื่อมคอมร้าน → สร้างหน้าใหม่ + เริ่มฟังสถานะ */
@@ -1184,13 +1207,13 @@ class MainActivity : Activity() {
     }
     private fun claudeNow() {
         if (!ClaudeUsage.loggedIn()) { startActivity(Intent(this, ClaudeLogin::class.java)); return }
-        claudeT.text = t("กำลังอ่านตัวเลข", "Reading")
+        if (::claudeT.isInitialized) claudeT.text = t("กำลังอ่านตัวเลข", "Reading")
         bg { ClaudeUsage.update(this); h.post { paintClaude() } }
     }
     private fun clThemeNames() = arrayOf(t("ดำทอง", "Black & gold"), t("นีออน", "Neon"), t("ซากุระ", "Sakura"), t("สีตามค่า (เขียว→แดง)", "By value (green→red)"))
     /** v2.52 เลือกสีหน้าจอใช้ Claude → ส่ง "cltheme N" ไปบอร์ด (ช่องคอมร้าน) แล้วรอบอร์ดตอบ 🎨 */
     private fun clThemeDialog() {
-        if (store.topic.isEmpty()) { Toast.makeText(this, t("เชื่อมคอมร้านก่อน (ตั้งค่า › คอมร้าน)", "Link the shop PC first"), Toast.LENGTH_LONG).show(); return }
+        if (store.topic.isEmpty()) { Toast.makeText(this, t("เชื่อมคอมร้านก่อน (ตั้งค่า › แอปและอัปเดต › เชื่อมคอมร้าน)", "Link the shop PC first"), Toast.LENGTH_LONG).show(); return }
         dialog().setTitle(t("สีหน้าจอใช้ Claude บนบอร์ด", "Board Claude-screen colors"))
             .setSingleChoiceItems(clThemeNames(), (store.clTheme - 1).coerceIn(0, 3)) { d, w ->
                 d.dismiss()
@@ -1219,7 +1242,7 @@ class MainActivity : Activity() {
             !ClaudeUsage.loggedIn() -> t("ล็อกอินก่อน แล้วแอปจะอ่านตัวเลขทุก ~5 นาที", "Sign in first — the app then reads every ~5 minutes")
             store.claudeErr.isNotEmpty() -> "⚠ " + ClaudeUsage.errText(store.claudeErr)
             !store.claudeOn -> t("ไม่ได้ส่งไปบอร์ด (ปิดอยู่)", "Not sending to the board (off)")
-            store.topic.isEmpty() -> t("⚠ ยังไม่ได้เชื่อมคอมร้าน — บอร์ดยังไม่ได้ตัวเลข (ตั้งค่า › คอมร้าน)", "⚠ Shop PC not linked — the board gets nothing yet")
+            store.topic.isEmpty() -> t("⚠ ยังไม่ได้เชื่อมคอมร้าน — บอร์ดยังไม่ได้ตัวเลข (ตั้งค่า › แอปและอัปเดต › เชื่อมคอมร้าน)", "⚠ Shop PC not linked — the board gets nothing yet")
             store.claudeSent > 0 -> t("ส่งไปบอร์ดล่าสุด ${fmt.format(java.util.Date(store.claudeSent))} · แตะเพื่ออัปเดตตอนนี้", "Sent to the board ${fmt.format(java.util.Date(store.claudeSent))} · tap to update now")
             else -> t("แตะเพื่ออัปเดตตอนนี้", "Tap to update now")
         }
@@ -1404,7 +1427,7 @@ class MainActivity : Activity() {
             "play" -> if (where == "pc") pcDo(c, said) else phonePlay(c.q, said)
             // v2.64 เปิด/ปิดจอคอมด้วยเสียง/พิมพ์ — ใช้ทางเดียวกับปุ่ม "ปิดจอคอม" (ปุ่มเปลี่ยนสถานะตาม · คอมไม่ตอบ = แดง)
             "scr_on", "scr_off" -> {
-                if (store.topic.isEmpty()) { show(t("ยังไม่ได้เชื่อมคอมร้าน", "Shop PC not linked"), t("ดูวิธีเชื่อมที่ ตั้งค่า › คอมร้าน", "See Settings › Shop PC to link it"), true); return }
+                if (store.topic.isEmpty()) { show(t("ยังไม่ได้เชื่อมคอมร้าน", "Shop PC not linked"), t("ดูวิธีเชื่อมที่ ตั้งค่า › แอปและอัปเดต › เชื่อมคอมร้าน", "See Settings › App and updates › Shop PC link to link it"), true); return }
                 val on = c.what == "scr_on"
                 PcHub.pcScreen(if (on) "on" else "off")
                 show(if (on) t("กำลังเปิดจอคอม", "Turning the PC screen on") else t("กำลังปิดจอคอม", "Turning the PC screen off"), said + t("ปุ่มที่หน้าคอมร้านจะเปลี่ยนเมื่อคอมตอบ", "The button on the Shop PC page changes when the PC answers"))
@@ -1516,7 +1539,7 @@ class MainActivity : Activity() {
     /** สั่งคอมร้าน (KumCom → KumPad) แล้วรอคอมตอบ */
     private fun pcDo(c: Cmd, said: String) {
         val topic = store.topic
-        if (topic.isEmpty()) { show(t("ยังไม่ได้เชื่อมคอมร้าน", "Shop PC not linked"), t("ดูวิธีเชื่อมที่ ตั้งค่า › คอมร้าน", "See Settings › Shop PC to link it"), true); return }
+        if (topic.isEmpty()) { show(t("ยังไม่ได้เชื่อมคอมร้าน", "Shop PC not linked"), t("ดูวิธีเชื่อมที่ ตั้งค่า › แอปและอัปเดต › เชื่อมคอมร้าน", "See Settings › App and updates › Shop PC link to link it"), true); return }
         if (c.what == "prev") { show(t("คอมร้านย้อนเพลงไม่ได้", "The PC can't go back a song"), t("ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง", "On the PC you can: play, pause, next, louder, quieter"), true); return }
         val msg = Proto.pcText(c) ?: run { show(t("คอมร้านทำคำสั่งนี้ไม่ได้", "The PC can't do this"), t("ที่คอมสั่งได้: เปิดเพลง หยุด ต่อไป ดังขึ้น เบาลง", "On the PC you can: play, pause, next, louder, quieter"), true); return }
         setBusy(true)
@@ -1618,7 +1641,7 @@ class MainActivity : Activity() {
     private fun checkUpdate(manual: Boolean = false) {
         if (!manual && System.currentTimeMillis() - lastUpdCheck < 3600_000) return
         lastUpdCheck = System.currentTimeMillis()
-        if (manual) put(updRowT, t("กำลังเช็ก", "Checking"))
+        if (manual && ::updRowT.isInitialized) put(updRowT, t("กำลังเช็ก", "Checking"))
         bg {
             val v = Net.latest()
             h.post {

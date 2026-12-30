@@ -194,7 +194,7 @@ class Live(private val ctx: Context, private val topic: String, private val cb: 
                 log("failure $code $t")
                 when {
                     code == 429 -> end("error:" + L.t("ใช้คุยสดถี่เกินไป รอสักครู่แล้วลองใหม่", "Too many live chats — wait a moment"))
-                    code == 403 -> end("error:" + L.t("ยังไม่ได้เชื่อมคอมร้าน (ตั้งค่า › คอมร้าน)", "Shop PC not linked (Settings › Shop PC)"))
+                    code == 403 -> end("error:" + L.t("ยังไม่ได้เชื่อมคอมร้าน (ตั้งค่า › แอปและอัปเดต › เชื่อมคอมร้าน)", "Shop PC not linked (Settings › App and updates › Shop PC link)"))
                     !ready && code == 0 && models.size > 1 && t is java.io.EOFException -> { models.removeAt(0); connect() }
                     else -> end("error:" + if (ready) L.t("สายหลุด — เช็กเน็ตแล้วเรียกใหม่", "Connection dropped — check the internet") else L.t("ต่อผู้ช่วยไม่ได้ — เช็กเน็ต", "Can't reach the assistant — check the internet"))
                 }
