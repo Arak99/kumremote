@@ -54,6 +54,8 @@ class Store(ctx: Context) {
     /** v2.56 เคยอ่านตัวเลขสำเร็จด้วยคุกกี้ชุดนี้ (claude.ai อาจไม่ใช้ชื่อคุกกี้ sessionKey แล้ว) */
     var claudeOk: Boolean get() = sp.getBoolean("claudeOk", false); set(v) = sp.edit().putBoolean("claudeOk", v).apply()
     var claudeErr: String get() = s("claudeErr", ""); set(v) = put("claudeErr", v)
+    /** v3.9 ไฟล์อัปเดตที่โหลดครบแล้วรอติดตั้ง: "รุ่น|ขนาดไฟล์" (แอปโดนปิดไปก็ไม่ต้องโหลดใหม่) */
+    var updReady: String get() = sp.getString("updReady", "") ?: ""; set(v) = sp.edit().putString("updReady", v).apply()
     var claudeTry: Long get() = sp.getLong("claudeTry", 0); set(v) = sp.edit().putLong("claudeTry", v).apply()
     var claudeSent: Long get() = sp.getLong("claudeSent", 0); set(v) = sp.edit().putLong("claudeSent", v).apply()
     // ---------- v2.49 ผู้ช่วยคุยสด ----------

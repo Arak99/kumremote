@@ -1,29 +1,19 @@
 --- after update, before opening ---
 0
-                android.title=String (ตอนนี้เรียก “สบายใจ” ยังไม่ได้)
 --- after opening ---
-  * ServiceRecord{5433f93 u0 com.arak.sabaijai/.VoiceService}
-    intent={act=ready cmp=com.arak.sabaijai/.VoiceService}
-    infoAllowStartForeground=[callingPackage: com.arak.sabaijai; callingUid: 10145; uidState: TOP ; intent: Intent { act=ready cmp=com.arak.sabaijai/.VoiceService }; code:PROC_STATE_TOP; tempAllowListReason:<broadcast:1000:android.intent.action.MY_PACKAGE_REPLACED,reason:,reasonCode:PACKAGE_REPLACED,duration:20000,callingUid:1000>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null]
-    isForeground=true foregroundId=21 foregroundNoti=Notification(channel=voice shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 actions=2 vis=PRIVATE)
-12-29 15:06:28:491 setStreamVolume(stream:STREAM_MUSIC index:5 flags:0x0) from com.arak.sabaijai
-12-29 15:06:30:936 setStreamVolume(stream:STREAM_MUSIC index:6 flags:0x0) from com.arak.sabaijai
-12-29 15:06:31:070 setStreamVolume(stream:STREAM_MUSIC index:7 flags:0x0) from com.arak.sabaijai
-12-29 15:06:31:178 setStreamVolume(stream:STREAM_MUSIC index:8 flags:0x0) from com.arak.sabaijai
-12-29 15:06:31:268 setStreamVolume(stream:STREAM_MUSIC index:9 flags:0x0) from com.arak.sabaijai
-12-29 15:21:34.831  3044  3044 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
-12-29 15:21:41.244  3044  3044 I SBJ_DIAG: fit set: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-29 15:21:52.611  3044  3044 I SBJ_DIAG: fit set+board: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-29 15:21:54.674  3044  3044 I SBJ_DIAG: fit set+board+more: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-29 15:21:54.746  3044  3044 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
-12-29 15:21:56.727  3044  3044 I SBJ_DIAG: fit set+more: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
-12-29 15:22:12.090  3044 11013 I SBJ_DIAG: claude usage: s=null w=null err=blocked via=direct linked=true on=true
-12-29 15:22:12.091  3044 11027 I SBJ_DIAG: claude usage: s=null w=null err=blocked via=direct linked=true on=true
-12-29 15:22:25.875  3044  3044 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
-12-29 15:22:26.161  3044  3044 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
-12-29 15:22:28.762  3044  3044 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
-12-29 15:22:34.457  3044  3044 I SBJ_DIAG: fit set: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-29 15:22:50.086 11209 11209 I SBJ_VOICE: ensure: service=false listening=false → start
-12-29 15:22:50.102 11209 11209 I SBJ_VOICE: state ready
-12-29 15:23:05.090 11209 11209 I SBJ_DIAG: wake state: on=true file=true mic=true service=true listening=true yield=false phonemic=false talking=false err=- hits=3 false=1 near=0 hours=0.0
-AFTER UPDATE: listening again
+12-30 05:05:32.727  2990  2990 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 05:05:49.721  2990  2990 I SBJ_DIAG: open after update 2.54→3.9: linked=false claudeLogin=false claudeOn=false
+12-30 05:05:53.229  2990  2990 I SBJ_DIAG: fit set: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 05:06:03.762  2990  2990 I SBJ_DIAG: fit set: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 05:06:04.083  2990  2990 I SBJ_DIAG: update: start v3.9
+12-30 05:06:14.919  2990  2990 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 05:06:25.774  2990  2990 I SBJ_DIAG: update: download v3.9 ok 86846247 · visible=true
+12-30 05:06:25.796  2990  2990 I SBJ_DIAG: update: open installer Sabaijai_v3.9.apk
+12-30 05:06:36.815  2990  2990 I SBJ_DIAG: update: start v3.9
+12-30 05:06:50.851  2990  2990 I SBJ_DIAG: update: download v3.9 ok 86846247 · visible=false
+12-30 05:06:50.890  2990  2990 I SBJ_DIAG: update: notified v3.9
+12-30 05:06:51.305  2990  2990 I SBJ_DIAG: update: open installer Sabaijai_v3.9.apk
+12-30 05:06:57.429  2990  2990 I SBJ_DIAG: update: start v0.0
+12-30 05:06:58.053  2990  2990 I SBJ_DIAG: update: download v0.0 FAIL http 404 · visible=true
+12-30 05:07:25.993  7303  7303 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+AFTER UPDATE: NOT LISTENING

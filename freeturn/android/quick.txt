@@ -1,4 +1,6 @@
-2.11
+2.12
 f_settings
-g99_choiceAir
+g91_videoControls
+g93_scrub
+g9a_sharpDrag
 k_openFromOtherApp
