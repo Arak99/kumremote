@@ -1,18 +1,1492 @@
 --------- beginning of main
-12-30 07:12:38.022  2604  2604 I SBJ_DIAG: open after update →3.10: linked=false claudeLogin=false claudeOn=false
-12-30 07:12:42.492  2604  2686 I SBJ_E2E : language row y: 296 → 296 → 296
-12-30 07:12:44.253  2604  2686 I SBJ_E2E : language row y: 296 → 296 → 296
-12-30 07:12:45.986  2604  2686 I SBJ_E2E : language row y: 296 → 296 → 296
-12-30 07:12:49.234  2604  2604 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-30 07:12:51.265  2604  2604 I SBJ_DIAG: fit set/board: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-30 07:12:52.745  2604  2686 I SBJ_E2E : shot app_47_board
-12-30 07:12:53.102  2604  2604 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
-12-30 07:12:54.294  2604  2604 I SBJ_DIAG: fit set/show: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
-12-30 07:12:55.010  2604  2686 I SBJ_E2E : shot app_47_board_show
-12-30 07:13:02.776  2604  2604 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
-12-30 07:13:05.482  2604  2686 I SBJ_E2E : shot app_48_webpanel_char
-12-30 07:13:19.595  4726  4726 I SBJ_DIAG: wake auto: ready=false on=false mic=true
-12-30 07:13:34.598  4726  4726 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
-12-30 07:13:43.885  4726  4792 I SBJ_DIAG: wake download: ok
-12-30 07:13:44.228  4726  4726 I SBJ_VOICE: state ready
-12-30 07:13:44.506  4726  4726 I SBJ_VOICE: ensure: service=true listening=false → start
+12-30 13:51:37.175  2701  2701 I SBJ_DIAG: open after update →3.11: linked=true claudeLogin=false claudeOn=false
+12-30 13:51:39.679  2701  2701 I SBJ_DIAG: quiet: hold[talk] musicBefore=false own=false focus=1
+12-30 13:51:39.680  2701  2701 I SBJ_DIAG: talk start: wake=false shared=false mode=0 musicNow=false live=true hold[talk] musicBefore=false own=false focus=1
+12-30 13:51:39.692  2701  2701 I SBJ_LIVE: connect gemini-3.8-live
+12-30 13:51:40.007  2701  2701 I SBJ_VOICE: state listening
+12-30 13:51:40.040  2701  2701 I SBJ_DIAG: tap→listening 739 ms
+12-30 13:51:40.960  2701  2974 I SBJ_LIVE: < { "setupComplete": {} } 
+12-30 13:51:40.982  2701  2974 I SBJ_DIAG: live ready gemini-3.8-live in 1290 ms · held 1216 ms · spoke=false gate=true
+12-30 13:51:41.798  2701  2974 I SBJ_LIVE: < { "sessionResumptionUpdate": { "newHandle": "f046224a-9b80-40d1-bbd9-8d0c7c1161ac", "resumable": true } } 
+12-30 13:51:42.927  2701  2792 I SBJ_E2E : shot app_20_live_listening
+12-30 13:51:42.927  2701  2792 I SBJ_E2E : listening · state=listening heard=[] said=[] end=
+12-30 13:51:45.077  2701  3093 I SBJ_DIAG: voice: adult 0.00 1.3s 100Hz
+12-30 13:51:45.642  2701  2974 I SBJ_LIVE: < { "voiceActivity": { "type": "ACTIVITY_START", "audioOffset": "3.240s" } } 
+12-30 13:51:48.083  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:51:48.106  2701  2974 I SBJ_LIVE: < { "serverContent": { "inputTranscription": { "text": "สบายใจเปิดเพลงคิดถึงของ Bodyslam หน่อย" } } } 
+12-30 13:51:48.106  2701  2974 I SBJ_LIVE: < { "voiceActivity": { "type": "ACTIVITY_END", "audioOffset": "8.200s" } } 
+12-30 13:51:48.107  2701  2974 I SBJ_LIVE: < { "serverContent": {} } 
+12-30 13:51:48.107  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:51:48.116  2701  2974 I SBJ_LIVE: < { "toolCall": { "functionCalls": [ { "name": "play_songs", "args": { "mood": "เพลงร็อกไทยซึ้งๆ ความหมายดี", "songs": [ { "title": "คิดถึง", "artist": "Bodyslam" }, { "title": "ความรัก", "artist": "Bodyslam" }, { "title": "ยาพิษ", "artist": "Bodyslam" }, { "title": "ทิ้งรักลงแม่น้ำ", "artist": "Potat
+12-30 13:51:48.116  2701  2974 I SBJ_LIVE: tool play_songs {"mood":"เพลงร็อกไทยซึ้งๆ ความหมายดี","songs":[{"title":"คิดถึง","artist":"Bodyslam"},{"title":"ความรัก","artist":"Bodyslam"},{"title":"ยาพิษ","artist":"Bodyslam"},{"title":"ทิ้งรักลงแม่น้ำ","artist":"Potato"},{"artist":"Labanoon","title":"แพ้ทาง"},{"title":"เล่นของสูง","artist":"Big Ass"},{"title":"คิด(แต่ไม่)ถึง","artist":"Tilly Birds"},{"title":"ฝนตกไหม","artist":"Three Man Down"}]}
+12-30 13:51:48.119  2701  2974 I SBJ_LIVE: < { "serverContent": { "generationComplete": true } } 
+12-30 13:51:48.120  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:51:48.121  2701  2974 I SBJ_LIVE: < { "serverContent": { "turnComplete": true }, "usageMetadata": { "promptTokenCount": 7769, "responseTokenCount": 480, "totalTokenCount": 8410, "promptTokensDetails": [ { "modality": "TEXT", "tokenCount": 2907 }, { "modality": "AUDIO", "tokenCount": 306 } ], "thoughtsTokenCount": 161 } } 
+12-30 13:51:48.267  2701  2701 I SBJ_VOICE: state thinking
+12-30 13:51:48.300  2701  2792 I SBJ_E2E : heard · state=thinking heard=[สบายใจเปิดเพลงคิดถึงของ Bodyslam หน่อย] said=[] end=
+12-30 13:51:52.511  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=true err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:51:52.658  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:51:52.980  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:51:54.309  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:51:56.772  2701  3304 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal: Playback error
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:712)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:201)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:288)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:   Caused by: java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$SyntheticClass:0)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.datasource.ResolvingDataSource.open(ResolvingDataSource.java:108)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:86)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1045)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:920)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:   Caused by: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:51:56.783  2701  3267 E ExoPlayerImplInternal:       ... 10 more
+12-30 13:51:56.933  2701  2701 W SBJ_PLAYER: error on K_X1M8ZzXpo: ERROR_CODE_IO_UNSPECIFIED java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:51:58.368  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:51:59.006  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:52:00.283  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:52:03.064  2701  3497 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal: Playback error
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:712)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:201)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:288)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:   Caused by: java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$SyntheticClass:0)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.datasource.ResolvingDataSource.open(ResolvingDataSource.java:108)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:86)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1045)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:920)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:   Caused by: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:52:03.072  2701  3267 E ExoPlayerImplInternal:       ... 10 more
+12-30 13:52:03.201  2701  2701 W SBJ_PLAYER: error on K_X1M8ZzXpo: ERROR_CODE_IO_UNSPECIFIED java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: resolve q58SFhkLkdk: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:52:03.420  2701  3699 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:52:03.533  2701  2701 I SBJ_LIVE: reply play_songs {"ok":true,"playing":"คิดถึง - bodyslam","where":"phone","note":"Couldn't play inside Sabaijai, so it was opened in YouTube Music (only this one song, no queue)."}
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: resolve q58SFhkLkdk: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:52:03.737  2701  3699 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:52:04.060  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:04.061  2701  2974 I SBJ_LIVE: < { "serverContent": {} } 
+12-30 13:52:04.321  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:04.322  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": "เปิดเพลง คิดถึง " } } } 
+12-30 13:52:04.324  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:04.346  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:04.357  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:04.376  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:04.387  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:04.394  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:04.398  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:04.409  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:04.410  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:04.535  3746  3746 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=K_X1M8ZzXpo
+12-30 13:52:04.542  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:04.547  2701  2986 I SBJ_LIVE: route out=speaker→speaker mode=normal vol=5/15
+12-30 13:52:04.547  2701  2986 I SBJ_DIAG: live speak: route out=speaker→speaker mode=normal vol=5/15
+12-30 13:52:04.559  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": "ของ Bodyslam" } } } 
+12-30 13:52:04.583  3746  3746 I FAKEMUSIC: STATE playing
+12-30 13:52:04.846  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:04.847  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:04.847  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:04.951  2701  2701 I SBJ_VOICE: state speaking
+12-30 13:52:04.987  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " ให้แล้วนะครับ" } } } 
+12-30 13:52:04.987  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:04.988  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:04.989  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:05.147  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:05.148  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:05.281  2701  2792 I SBJ_E2E : music · title= launch=com.arak.fakemusic https://music.youtube.com/watch?v=K_X1M8ZzXpo botBlocked=true · state=speaking heard=[สบายใจเปิดเพลงคิดถึงของ Bodyslam หน่อย] said=[เปิดเพลง คิดถึง ของ Bodyslam] end=
+12-30 13:52:05.393  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:05.393  2701  2974 I SBJ_LIVE: < { "serverContent": { "generationComplete": true } } 
+12-30 13:52:07.658  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:07.659  2701  2974 I SBJ_LIVE: < { "serverContent": { "turnComplete": true }, "usageMetadata": { "promptTokenCount": 8199, "responseTokenCount": 262, "totalTokenCount": 8522, "promptTokensDetails": [ { "modality": "TEXT", "tokenCount": 3028 }, { "modality": "AUDIO", "tokenCount": 306 } ], "responseTokensDetails": [ { "modality": "A
+12-30 13:52:08.285  2701  2701 I SBJ_VOICE: state listening
+12-30 13:52:09.036  2701  2987 I SBJ_LIVE: end bye
+12-30 13:52:09.036  2701  2987 I SBJ_DIAG: live end: bye · audio=12 · heardTurns=1 · route=route out=speaker→speaker mode=normal vol=5/15
+12-30 13:52:09.317  2701  2701 I SBJ_DIAG: quiet: release own=false later=0
+12-30 13:52:09.318  2701  2701 I SBJ_DIAG: talk end: bye · heard="สบายใจเปิดเพลงคิดถึงของ Bodyslam หน่อย" · note=- · micPeak=1.000
+12-30 13:52:09.650  2701  2792 I SBJ_E2E : shot app_21_live_speaking
+12-30 13:52:09.650  2701  2792 I SBJ_E2E : said · state=off heard=[สบายใจเปิดเพลงคิดถึงของ Bodyslam หน่อย] said=[เปิดเพลง คิดถึง ของ Bodyslam ให้แล้วนะครับ] end=bye
+12-30 13:52:09.650  2701  2792 I SBJ_E2E : ended · state=off heard=[สบายใจเปิดเพลงคิดถึงของ Bodyslam หน่อย] said=[เปิดเพลง คิดถึง ของ Bodyslam ให้แล้วนะครับ] end=bye
+12-30 13:52:12.336  2701  2792 I SBJ_E2E : shot app_22_live_ended
+12-30 13:52:17.299  2701  2792 I SBJ_E2E : shot v3_01_talk_empty
+12-30 13:52:17.350  2701  2701 I SBJ_LIVE: connect gemini-3.8-live
+12-30 13:52:18.348  2701  2974 I SBJ_LIVE: < { "setupComplete": {} } 
+12-30 13:52:18.349  2701  2974 I SBJ_DIAG: live ready gemini-3.8-live in 999 ms · held 0 ms · spoke=false gate=false
+12-30 13:52:18.349  2701  2974 I SBJ_LIVE: < { "sessionResumptionUpdate": { "newHandle": "d7327717-583d-4610-b6bc-4772f1a7a6d7", "resumable": true } } 
+12-30 13:52:18.854  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:18.854  2701  2974 I SBJ_LIVE: < { "serverContent": {} } 
+12-30 13:52:19.091  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.092  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": "สำหรับลูกค้านชื่อมะลิที่จะสักลายดอกบัวพรุ่งนี้ตอนบ่ายสาม" } } } 
+12-30 13:52:19.092  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.121  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:19.168  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.168  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:19.250  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.252  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": {} } } 
+12-30 13:52:19.253  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.254  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:19.256  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.258  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:19.364  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.389  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " ควรเตรียม" } } } 
+12-30 13:52:19.391  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.392  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:19.464  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.494  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " แบบลายให้พร้อม" } } } 
+12-30 13:52:19.520  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.525  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:19.526  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.530  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:19.591  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.604  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " ปรึกษาเรื่องตำแหน่ง" } } } 
+12-30 13:52:19.661  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.668  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:19.674  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.676  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:19.718  2701  2792 I SBJ_E2E : shot v3_02_talk_thinking
+12-30 13:52:19.793  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.830  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " และขนาด" } } } 
+12-30 13:52:19.830  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.833  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:19.923  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.926  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " รวมถึงเตรียมอุปกรณ์สัก" } } } 
+12-30 13:52:19.958  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.970  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:19.973  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:19.974  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:20.041  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.062  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " ถุงมือ" } } } 
+12-30 13:52:20.090  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.101  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:20.102  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.102  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:20.179  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.194  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " และน้ำยา" } } } 
+12-30 13:52:20.223  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.226  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:20.226  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.247  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:20.324  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.348  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " ทำความสะอาด" } } } 
+12-30 13:52:20.354  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.364  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:20.472  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.484  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " ให้เรียบร้อยครับ" } } } 
+12-30 13:52:20.507  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.514  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:20.576  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.581  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:20.592  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.593  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:20.635  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.684  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:20.685  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:20.696  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:20.706  2701  2974 I SBJ_LIVE: < { "serverContent": { "generationComplete": true } } 
+12-30 13:52:28.064  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:52:30.995  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:30.995  2701  2974 I SBJ_LIVE: < { "serverContent": { "turnComplete": true }, "usageMetadata": { "promptTokenCount": 7723, "responseTokenCount": 800, "totalTokenCount": 8630, "promptTokensDetails": [ { "modality": "TEXT", "tokenCount": 2987 }, { "modality": "AUDIO", "tokenCount": 205 } ], "responseTokensDetails": [ { "modality": "A
+12-30 13:52:31.202  2701  2792 I SBJ_E2E : TYPED [พรุ่งนี้มีลูกค้าชื่อมะลิจองสักลายดอกบัวตอนบ่ายสาม ช่วยเตือนผมทีว่าควรเตรียมอะไรบ้าง สั้นๆ] → สำหรับลูกค้านชื่อมะลิที่จะสักลายดอกบัวพรุ่งนี้ตอนบ่ายสาม ควรเตรียม แบบลายให้พร้อม ปรึกษาเรื่องตำแหน่ง และขนาด รวมถึงเตรียมอุปกรณ์สัก ถุงมือ และน้ำยา ทำความสะอาด ให้เรียบร้อยครับ
+12-30 13:52:31.789  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:31.789  2701  2974 I SBJ_LIVE: < { "serverContent": {} } 
+12-30 13:52:31.963  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:31.965  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": "คุณ Arak " } } } 
+12-30 13:52:32.005  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.010  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:32.031  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.064  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:32.152  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.159  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": "อาจจะบอกลูกค้าว่าความรู้สึก" } } } 
+12-30 13:52:32.173  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.182  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:32.246  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.247  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " เจ็บเป็นเรื่องปกติ" } } } 
+12-30 13:52:32.271  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.273  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:32.299  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.307  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:32.372  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.377  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " แต่สามารถ" } } } 
+12-30 13:52:32.424  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.425  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:32.450  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.512  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:32.513  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.513  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:32.549  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.563  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " จัดการได้ด้วยการพัก" } } } 
+12-30 13:52:32.575  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.576  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:32.639  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.782  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:32.783  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.813  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " เป็นระยะ ผ่อนคลายกล้ามเนื้อ" } } } 
+12-30 13:52:32.830  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.831  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:32.933  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:32.949  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " และการเตรียม" } } } 
+12-30 13:52:32.982  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.030  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:33.031  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.034  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:33.124  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.125  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " สภาพจิตใจ" } } } 
+12-30 13:52:33.147  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.167  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:33.255  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.256  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " ให้พร้อม ก็จะช่วย" } } } 
+12-30 13:52:33.316  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.322  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:33.463  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.651  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " ให้ผ่านไปได้ด้วยดีครับ" } } } 
+12-30 13:52:33.715  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.716  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:33.717  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.724  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:33.725  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.779  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:33.779  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.781  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:33.781  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.783  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:33.785  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.786  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:33.841  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:33.849  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:33.852  2701  2974 I SBJ_LIVE: < { "serverContent": { "generationComplete": true } } 
+12-30 13:52:43.506  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:43.506  2701  2974 I SBJ_LIVE: < { "serverContent": { "turnComplete": true }, "usageMetadata": { "promptTokenCount": 8539, "responseTokenCount": 764, "totalTokenCount": 9398, "promptTokensDetails": [ { "modality": "TEXT", "tokenCount": 3057 }, { "modality": "AUDIO", "tokenCount": 511 } ], "responseTokensDetails": [ { "modality": "A
+12-30 13:52:43.656  2701  2792 I SBJ_E2E : TYPED [แล้วถ้าเขากลัวเจ็บ ผมควรคุยกับเขายังไงดี] → คุณ Arak อาจจะบอกลูกค้าว่าความรู้สึก เจ็บเป็นเรื่องปกติ แต่สามารถ จัดการได้ด้วยการพัก เป็นระยะ ผ่อนคลายกล้ามเนื้อ และการเตรียม สภาพจิตใจ ให้พร้อม ก็จะช่วย ให้ผ่านไปได้ด้วยดีครับ
+12-30 13:52:44.154  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.154  2701  2974 I SBJ_LIVE: < { "serverContent": {} } 
+12-30 13:52:44.274  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.278  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": "ลูกค้าชื่อคุณมะลิครับ " } } } 
+12-30 13:52:44.286  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.327  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.328  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.342  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.368  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.428  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.471  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.519  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.561  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.664  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": "นัดสักลาย" } } } 
+12-30 13:52:44.693  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.741  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.815  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.821  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " ดอกบัวพรุ่งนี้" } } } 
+12-30 13:52:44.824  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.830  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.831  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.834  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.834  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.836  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" }, "outputTranscription": { "text": " ตอนบ่ายสามโมงตรงครับ" } } } 
+12-30 13:52:44.836  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.838  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.838  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.839  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.875  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.897  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.936  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.939  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.954  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:44.957  2701  2974 I SBJ_LIVE: < { "serverContent": { "modelTurn": { "parts": [ { "inlineData": { "mimeType": "audio/pcm;rate=24000", "data":".." } } ], "role": "model" } } } 
+12-30 13:52:44.973  2701  2974 I SBJ_LIVE: < { "serverContent": { "generationComplete": true } } 
+12-30 13:52:49.244  2701  2974 I SBJ_LIVE: < {} 
+12-30 13:52:49.247  2701  2974 I SBJ_LIVE: < { "serverContent": { "turnComplete": true }, "usageMetadata": { "promptTokenCount": 9311, "responseTokenCount": 370, "totalTokenCount": 9751, "promptTokensDetails": [ { "modality": "TEXT", "tokenCount": 3118 }, { "modality": "AUDIO", "tokenCount": 806 } ], "responseTokensDetails": [ { "modality": "A
+12-30 13:52:49.431  2701  2792 I SBJ_E2E : TYPED [ลูกค้าคนนี้ชื่ออะไร นัดกี่โมง] → ลูกค้าชื่อคุณมะลิครับ นัดสักลาย ดอกบัวพรุ่งนี้ ตอนบ่ายสามโมงตรงครับ
+12-30 13:52:50.644  2701  2792 I SBJ_E2E : shot v3_03_talk_conversation
+12-30 13:52:50.960  2701  2701 I SBJ_LIVE: end stopped
+12-30 13:52:50.961  2701  2701 I SBJ_DIAG: live end: stopped · audio=83 · heardTurns=0 · route=route out=speaker→speaker mode=normal vol=5/15
+12-30 13:52:53.626  2701  2701 I SBJ_DIAG: talk end: error:ทดสอบ · heard="สบายใจเปิดเพลงคิดถึงของ Bodyslam หน่อย" · note=- · micPeak=1.000
+12-30 13:52:53.719  2701  2701 I SBJ_DIAG: quiet: hold[listen] musicBefore=true own=false focus=1
+12-30 13:52:53.785  2701  2792 I SBJ_E2E : FALLBACK in 200 ms: ฟังอยู่ (แบบสั่งสั้นๆ) — พูดได้เลย | คุยสดใช้ไม่ได้ตอนนี้: ทดสอบ — คำตอบจะขึ้นเป็นตัวหนังสือและอ่านด้วยเสียงของมือถือ
+12-30 13:53:00.899  2701  2701 I SBJ_LISTEN: why=silence voice=1900 wait=1601ms len=4768ms floor=0 peak=8686 waitMax=1118 total=7171ms
+12-30 13:53:00.928  2701  2701 I SBJ_DIAG: quiet: release own=false later=0
+12-30 13:53:01.548  2701  5219 I SBJ_DIAG: voice (short): adult 0.00 2.8s 101Hz
+12-30 13:53:05.898  2701  5248 I SBJ_DIAG: listen: why=silence voice=1900 wait=1601ms len=4768ms floor=0 peak=8686 waitMax=1118 total=7171ms · ai 4149ms · heard="สบายใจเปิดเพลงคิดถึงของ Body Slam หน่อย" do=play q=เพลงคิดถึง Body Slam where=
+12-30 13:53:06.563  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:53:07.726  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:53:08.143  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:53:09.564  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:53:12.225  2701  5473 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal: Playback error
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:712)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:201)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:288)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:   Caused by: java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$SyntheticClass:0)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.datasource.ResolvingDataSource.open(ResolvingDataSource.java:108)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:86)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1045)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:920)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:   Caused by: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 13:53:12.249  2701  3267 E ExoPlayerImplInternal:       ... 10 more
+12-30 13:53:12.378  2701  2701 W SBJ_PLAYER: error on K_X1M8ZzXpo: ERROR_CODE_IO_UNSPECIFIED java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 13:53:12.405  2701  2701 I SBJ_DIAG: play FAIL in-app: คิดถึง · error=เล่นเพลงนี้ไม่ได้ · botBlocked=true · detail=ERROR_CODE_IO_UNSPECIFIED java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in
+12-30 13:53:14.408  2701  2792 I SBJ_E2E : fallback heard=[สบายใจเปิดเพลงคิดถึงของ Body Slam หน่อย] why=silence voice=1900 wait=1601ms len=4768ms floor=0 peak=8686 waitMax=1118 total=7171ms
+12-30 13:53:14.451  3746  3746 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=DWyajy8sJcU
+12-30 13:53:14.475  3746  3746 I FAKEMUSIC: STATE playing
+12-30 13:53:21.536  2701  2792 I SBJ_E2E : language row y: 296 → 296 → 296
+12-30 13:53:23.281  2701  2792 I SBJ_E2E : language row y: 296 → 296 → 296
+12-30 13:53:25.050  2701  2792 I SBJ_E2E : language row y: 296 → 296 → 296
+12-30 13:53:27.427  2701  2701 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:53:30.024  2701  2701 I SBJ_DIAG: fit set/board: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:53:31.118  2701  2792 I SBJ_E2E : shot app_47_board
+12-30 13:53:31.821  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:53:32.680  2701  2701 I SBJ_DIAG: fit set/show: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:53:33.802  2701  2792 I SBJ_E2E : shot app_47_board_show
+12-30 13:53:35.623  2701  2792 I SBJ_E2E : shot app_47_show_off1
+12-30 13:53:53.841  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:54:02.460  2701  2792 I SBJ_E2E : shot app_48_webpanel_char
+12-30 13:54:08.127  2701  2792 I SBJ_E2E : shot app_49_update_pill
+12-30 13:54:12.932  2701  2792 I SBJ_E2E : shot app_49c_pct_th_7
+12-30 13:54:14.292  2701  2792 I SBJ_E2E : shot app_49c_pct_th_11
+12-30 13:54:17.596  2701  2792 I SBJ_E2E : shot app_49c_pct_th_48
+12-30 13:54:18.604  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:54:21.678  2701  2792 I SBJ_E2E : shot app_49c_pct_th_100
+12-30 13:54:21.678  2701  2792 I SBJ_E2E : pct positions th: [(388, 524359.6, 524419.6)]
+12-30 13:54:23.710  2701  2792 I SBJ_E2E : shot app_49c_pct_en_7
+12-30 13:54:25.101  2701  2792 I SBJ_E2E : shot app_49c_pct_en_11
+12-30 13:54:28.238  2701  2792 I SBJ_E2E : shot app_49c_pct_en_48
+12-30 13:54:32.237  2701  2792 I SBJ_E2E : shot app_49c_pct_en_100
+12-30 13:54:32.237  2701  2792 I SBJ_E2E : pct positions en: [(441, 524385.75, 524445.75)]
+12-30 13:54:32.282  2701  2701 I SBJ_DIAG: open after update 2.54→3.11: linked=true claudeLogin=false claudeOn=false
+12-30 13:54:34.050  2701  2792 I SBJ_E2E : shot app_49b_after_update
+12-30 13:54:34.050  2701  2792 I SBJ_E2E : mic + note: [off, ปิดอยู่, ✓ อัปเดตเป็น v3.11 แล้ว (จาก v2.54) · แตะเพื่ออ่าน, true]
+12-30 13:54:36.444  2701  2792 I SBJ_E2E : shot app_49d_note_full
+12-30 13:54:37.929  2701  2792 I SBJ_E2E : shot app_49e_note_gone
+12-30 13:54:37.929  2701  2701 I SBJ_DIAG: open after update 2.54→3.11: linked=true claudeLogin=false claudeOn=false
+12-30 13:54:49.560  2701  2701 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:54:54.212  2701  2792 I SBJ_E2E : shot app_51_ai_quota
+12-30 13:54:59.399  2701  2701 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:54:59.943  2701  2792 I SBJ_E2E : shot set_dark_th_0menu
+12-30 13:55:01.455  2701  2701 I SBJ_DIAG: fit set/voice: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:55:01.812  2701  2792 I SBJ_E2E : shot set_dark_th_voice
+12-30 13:55:03.320  2701  2701 I SBJ_DIAG: fit set/app: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:55:03.672  2701  2792 I SBJ_E2E : shot set_dark_th_app
+12-30 13:55:05.188  2701  2701 I SBJ_DIAG: fit set/board: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:55:05.542  2701  2792 I SBJ_E2E : shot set_dark_th_board
+12-30 13:55:07.065  2701  2701 I SBJ_DIAG: fit set/show: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:55:07.474  2701  2792 I SBJ_E2E : shot set_dark_th_show
+12-30 13:55:08.982  2701  2701 I SBJ_DIAG: fit set/claude: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:55:09.331  2701  2792 I SBJ_E2E : shot set_dark_th_claude
+12-30 13:55:09.624  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:55:10.841  2701  2701 I SBJ_DIAG: fit set/ai: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:55:11.189  2701  2792 I SBJ_E2E : shot set_dark_th_ai
+12-30 13:55:12.697  2701  2701 I SBJ_DIAG: fit set/help: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:55:13.045  2701  2792 I SBJ_E2E : shot set_dark_th_help
+12-30 13:55:15.119  2701  2792 I SBJ_E2E : shot set_dark_en_0menu
+12-30 13:55:17.003  2701  2792 I SBJ_E2E : shot set_dark_en_voice
+12-30 13:55:18.873  2701  2792 I SBJ_E2E : shot set_dark_en_app
+12-30 13:55:20.736  2701  2792 I SBJ_E2E : shot set_dark_en_board
+12-30 13:55:22.660  2701  2792 I SBJ_E2E : shot set_dark_en_show
+12-30 13:55:24.515  2701  2792 I SBJ_E2E : shot set_dark_en_claude
+12-30 13:55:26.375  2701  2792 I SBJ_E2E : shot set_dark_en_ai
+12-30 13:55:28.225  2701  2792 I SBJ_E2E : shot set_dark_en_help
+12-30 13:55:30.305  2701  2792 I SBJ_E2E : shot set_light_th_0menu
+12-30 13:55:32.163  2701  2792 I SBJ_E2E : shot set_light_th_voice
+12-30 13:55:34.020  2701  2792 I SBJ_E2E : shot set_light_th_app
+12-30 13:55:35.887  2701  2792 I SBJ_E2E : shot set_light_th_board
+12-30 13:55:37.819  2701  2792 I SBJ_E2E : shot set_light_th_show
+12-30 13:55:39.679  2701  2792 I SBJ_E2E : shot set_light_th_claude
+12-30 13:55:41.541  2701  2792 I SBJ_E2E : shot set_light_th_ai
+12-30 13:55:43.394  2701  2792 I SBJ_E2E : shot set_light_th_help
+12-30 13:55:45.459  2701  2792 I SBJ_E2E : shot set_light_en_0menu
+12-30 13:55:47.317  2701  2792 I SBJ_E2E : shot set_light_en_voice
+12-30 13:55:49.169  2701  2792 I SBJ_E2E : shot set_light_en_app
+12-30 13:55:51.033  2701  2792 I SBJ_E2E : shot set_light_en_board
+12-30 13:55:52.957  2701  2792 I SBJ_E2E : shot set_light_en_show
+12-30 13:55:54.806  2701  2792 I SBJ_E2E : shot set_light_en_claude
+12-30 13:55:56.655  2701  2792 I SBJ_E2E : shot set_light_en_ai
+12-30 13:55:58.507  2701  2792 I SBJ_E2E : shot set_light_en_help
+12-30 13:56:14.056  2701  2792 I SBJ_E2E : settings pages ok back=[(159, 154)]
+12-30 13:56:19.082  2701  2792 I SBJ_E2E : shot mic_big_dark_th_off
+12-30 13:56:20.587  2701  2792 I SBJ_E2E : shot mic_big_dark_th_idle
+12-30 13:56:22.433  2701  2792 I SBJ_E2E : shot mic_big_dark_th_stop
+12-30 13:56:24.395  2701  2792 I SBJ_E2E : shot mic_big_dark_th_think
+12-30 13:56:26.430  2701  2792 I SBJ_E2E : shot mic_big_dark_th_speak
+12-30 13:56:27.963  2701  2792 I SBJ_E2E : shot mic_big_dark_th_off2
+12-30 13:56:29.377  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:56:30.181  2701  2792 I SBJ_E2E : shot mic_big_dark_en_off
+12-30 13:56:31.701  2701  2792 I SBJ_E2E : shot mic_big_dark_en_idle
+12-30 13:56:33.737  2701  2792 I SBJ_E2E : shot mic_big_dark_en_stop
+12-30 13:56:35.653  2701  2792 I SBJ_E2E : shot mic_big_dark_en_think
+12-30 13:56:37.741  2701  2792 I SBJ_E2E : shot mic_big_dark_en_speak
+12-30 13:56:39.294  2701  2792 I SBJ_E2E : shot mic_big_dark_en_off2
+12-30 13:56:41.519  2701  2792 I SBJ_E2E : shot mic_big_light_th_off
+12-30 13:56:43.021  2701  2792 I SBJ_E2E : shot mic_big_light_th_idle
+12-30 13:56:44.915  2701  2792 I SBJ_E2E : shot mic_big_light_th_stop
+12-30 13:56:46.895  2701  2792 I SBJ_E2E : shot mic_big_light_th_think
+12-30 13:56:48.930  2701  2792 I SBJ_E2E : shot mic_big_light_th_speak
+12-30 13:56:50.465  2701  2792 I SBJ_E2E : shot mic_big_light_th_off2
+12-30 13:56:52.685  2701  2792 I SBJ_E2E : shot mic_big_light_en_off
+12-30 13:56:54.188  2701  2792 I SBJ_E2E : shot mic_big_light_en_idle
+12-30 13:56:56.187  2701  2792 I SBJ_E2E : shot mic_big_light_en_stop
+12-30 13:56:58.112  2701  2792 I SBJ_E2E : shot mic_big_light_en_think
+12-30 13:57:00.246  2701  2792 I SBJ_E2E : shot mic_big_light_en_speak
+12-30 13:57:01.788  2701  2792 I SBJ_E2E : shot mic_big_light_en_off2
+12-30 13:57:04.021  2701  2792 I SBJ_E2E : shot mic_chat_dark_th_off
+12-30 13:57:05.523  2701  2792 I SBJ_E2E : shot mic_chat_dark_th_idle
+12-30 13:57:07.457  2701  2792 I SBJ_E2E : shot mic_chat_dark_th_stop
+12-30 13:57:09.797  2701  2792 I SBJ_E2E : shot mic_chat_dark_th_think
+12-30 13:57:11.889  2701  2792 I SBJ_E2E : shot mic_chat_dark_th_speak
+12-30 13:57:13.412  2701  2792 I SBJ_E2E : shot mic_chat_dark_th_off2
+12-30 13:57:15.647  2701  2792 I SBJ_E2E : shot mic_chat_dark_en_off
+12-30 13:57:17.148  2701  2792 I SBJ_E2E : shot mic_chat_dark_en_idle
+12-30 13:57:18.910  2701  2792 I SBJ_E2E : shot mic_chat_dark_en_stop
+12-30 13:57:20.928  2701  2792 I SBJ_E2E : shot mic_chat_dark_en_think
+12-30 13:57:22.841  2701  2792 I SBJ_E2E : shot mic_chat_dark_en_speak
+12-30 13:57:24.394  2701  2792 I SBJ_E2E : shot mic_chat_dark_en_off2
+12-30 13:57:26.615  2701  2792 I SBJ_E2E : shot mic_chat_light_th_off
+12-30 13:57:28.116  2701  2792 I SBJ_E2E : shot mic_chat_light_th_idle
+12-30 13:57:30.227  2701  2792 I SBJ_E2E : shot mic_chat_light_th_stop
+12-30 13:57:32.527  2701  2792 I SBJ_E2E : shot mic_chat_light_th_think
+12-30 13:57:34.430  2701  2792 I SBJ_E2E : shot mic_chat_light_th_speak
+12-30 13:57:36.043  2701  2792 I SBJ_E2E : shot mic_chat_light_th_off2
+12-30 13:57:38.271  2701  2792 I SBJ_E2E : shot mic_chat_light_en_off
+12-30 13:57:39.782  2701  2792 I SBJ_E2E : shot mic_chat_light_en_idle
+12-30 13:57:41.909  2701  2792 I SBJ_E2E : shot mic_chat_light_en_stop
+12-30 13:57:44.046  2701  2792 I SBJ_E2E : shot mic_chat_light_en_think
+12-30 13:57:46.084  2701  2792 I SBJ_E2E : shot mic_chat_light_en_speak
+12-30 13:57:47.619  2701  2792 I SBJ_E2E : shot mic_chat_light_en_off2
+12-30 13:57:48.273  3746  3746 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=DWyajy8sJcU
+12-30 13:57:48.282  3746  3746 I FAKEMUSIC: STATE playing
+12-30 13:57:55.047  2701  2792 I SBJ_E2E : shot v35_chat_450_1.0
+12-30 13:57:55.048  2701  2792 I SBJ_E2E : chat texts: [28 ธ.ค., 13:57, พรุ่งนี้มีนัดกี่โมง, พรุ่งนี้มีลูกค้านัดบ่ายสามโมง สักลายดอกบัวครับ, 13:57, เมื่อวาน, 13:57, ราคาทองวันนี้เท่าไหร่, ทองคำแท่งขายออก 58,350 บาท ส่วนทองรูปพรรณขายออก 59,150 บาทครับ, 13:57, วันนี้, 13:56, ขอเพลงฟังสบายๆ ตอนขับรถหน่อย, ได้เลยครับ, 13:56]
+12-30 13:58:01.976  2701  2792 I SBJ_E2E : shot v35_chat_480_1.3
+12-30 13:58:01.976  2701  2792 I SBJ_E2E : chat texts: [28 ธ.ค., 13:57, พรุ่งนี้มีนัดกี่โมง, พรุ่งนี้มีลูกค้านัดบ่ายสามโมง สักลายดอกบัวครับ, 13:57, เมื่อวาน, 13:57, ราคาทองวันนี้เท่าไหร่, ทองคำแท่งขายออก 58,350 บาท ส่วนทองรูปพรรณขายออก 59,150 บาทครับ, 13:57, วันนี้, 13:56, ขอเพลงฟังสบายๆ ตอนขับรถหน่อย, ได้เลยครับ, 13:56]
+12-30 13:58:05.532  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:58:08.922  2701  2792 I SBJ_E2E : shot v35_chat_540_1.3
+12-30 13:58:08.922  2701  2792 I SBJ_E2E : chat texts: [28 ธ.ค., 13:57, พรุ่งนี้มีนัดกี่โมง, พรุ่งนี้มีลูกค้านัดบ่ายสามโมง สักลายดอกบัวครับ, 13:57, เมื่อวาน, 13:57, ราคาทองวันนี้เท่าไหร่, ทองคำแท่งขายออก 58,350 บาท ส่วนทองรูปพรรณขายออก 59,150 บาทครับ, 13:57, วันนี้, 13:56, ขอเพลงฟังสบายๆ ตอนขับรถหน่อย, ได้เลยครับ, 13:56]
+12-30 13:58:10.290  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:58:10.557  3746  3746 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=DWyajy8sJcU
+12-30 13:58:10.557  3746  3746 I FAKEMUSIC: STATE playing
+12-30 13:58:10.684  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:58:14.813  2701  2701 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:58:15.159  2701  2792 I SBJ_E2E : shot v38_set_gold
+12-30 13:58:16.324  2701  2792 I SBJ_E2E : shot v38_set_color1
+12-30 13:58:17.167  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:58:17.487  2701  2792 I SBJ_E2E : shot v38_set_color2
+12-30 13:58:18.658  2701  2792 I SBJ_E2E : shot v38_set_color3
+12-30 13:58:19.819  2701  2792 I SBJ_E2E : shot v38_set_color4
+12-30 13:58:20.989  2701  2792 I SBJ_E2E : shot v38_set_color5
+12-30 13:58:22.545  2701  2792 I SBJ_E2E : shot v38_home_color0
+12-30 13:58:24.125  2701  2792 I SBJ_E2E : shot v38_mus_color0
+12-30 13:58:24.202  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:58:24.432  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:58:25.639  2701  2701 I SBJ_DIAG: fit pc/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 13:58:25.696  2701  2792 I SBJ_E2E : shot v38_pc_color0
+12-30 13:58:25.899  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 13:58:27.271  2701  2792 I SBJ_E2E : shot v38_pc_color1
+12-30 13:58:28.827  2701  2792 I SBJ_E2E : shot v38_home_color2
+12-30 13:58:30.391  2701  2792 I SBJ_E2E : shot v38_mus_color3
+12-30 13:58:31.975  2701  2792 I SBJ_E2E : shot v38_pc_color4
+12-30 13:58:33.535  2701  2792 I SBJ_E2E : shot v38_home_color5
+12-30 13:58:35.940  2701  2792 I SBJ_E2E : shot v38_wheel_open
+12-30 13:58:38.214  2701  2792 I SBJ_E2E : shot v38_wheel_drag
+12-30 13:58:41.244  2701  2792 I SBJ_E2E : shot v38_set_own
+12-30 13:58:43.574  2701  2792 I SBJ_E2E : shot v311_pad_vivid
+12-30 13:58:45.566  2701  2792 I SBJ_E2E : shot v311_set_red_dark
+12-30 13:58:47.133  2701  2792 I SBJ_E2E : shot v311_pc_red_dark
+12-30 13:58:48.804  2701  2792 I SBJ_E2E : shot v311_set_red_light
+12-30 13:58:50.367  2701  2792 I SBJ_E2E : shot v311_pc_red_light
+12-30 13:58:52.034  2701  2792 I SBJ_E2E : shot v311_set_navy_dark
+12-30 13:58:53.607  2701  2792 I SBJ_E2E : shot v311_pc_navy_dark
+12-30 13:58:55.288  2701  2792 I SBJ_E2E : shot v311_set_navy_light
+12-30 13:58:56.860  2701  2792 I SBJ_E2E : shot v311_pc_navy_light
+12-30 13:58:58.528  2701  2792 I SBJ_E2E : shot v311_set_green_dark
+12-30 13:59:00.102  2701  2792 I SBJ_E2E : shot v311_pc_green_dark
+12-30 13:59:01.766  2701  2792 I SBJ_E2E : shot v311_set_green_light
+12-30 13:59:03.332  2701  2792 I SBJ_E2E : shot v311_pc_green_light
+12-30 13:59:05.003  2701  2792 I SBJ_E2E : shot v311_set_pink_dark
+12-30 13:59:06.573  2701  2792 I SBJ_E2E : shot v311_pc_pink_dark
+12-30 13:59:08.246  2701  2792 I SBJ_E2E : shot v311_set_pink_light
+12-30 13:59:09.826  2701  2792 I SBJ_E2E : shot v311_pc_pink_light
+12-30 13:59:11.499  2701  2792 I SBJ_E2E : shot v311_set_gray_dark
+12-30 13:59:13.067  2701  2792 I SBJ_E2E : shot v311_pc_gray_dark
+12-30 13:59:14.917  2701  2792 I SBJ_E2E : shot v311_set_gray_light
+12-30 13:59:16.578  2701  2792 I SBJ_E2E : shot v311_pc_gray_light
+12-30 13:59:18.299  2701  2792 I SBJ_E2E : shot v311_set_black_dark
+12-30 13:59:19.867  2701  2792 I SBJ_E2E : shot v311_pc_black_dark
+12-30 13:59:21.538  2701  2792 I SBJ_E2E : shot v311_set_black_light
+12-30 13:59:23.108  2701  2792 I SBJ_E2E : shot v311_pc_black_light
+12-30 13:59:25.301  2701  2792 I SBJ_E2E : shot v38_set_own_light
+12-30 13:59:26.856  2701  2792 I SBJ_E2E : shot v38_set_light0
+12-30 13:59:28.523  2701  2792 I SBJ_E2E : shot v38_set_light1
+12-30 13:59:30.079  2701  2792 I SBJ_E2E : shot v38_set_light2
+12-30 13:59:31.634  2701  2792 I SBJ_E2E : shot v38_set_light3
+12-30 13:59:33.191  2701  2792 I SBJ_E2E : shot v38_set_light4
+12-30 13:59:34.745  2701  2792 I SBJ_E2E : shot v38_set_light5
+12-30 13:59:36.302  2701  2792 I SBJ_E2E : shot v38_home_light_gold
+12-30 13:59:37.868  2701  2792 I SBJ_E2E : shot v38_mus_light_gold
+12-30 13:59:39.438  2701  2792 I SBJ_E2E : shot v38_pc_light_gold
+12-30 13:59:41.299  2701  2792 I SBJ_E2E : shot v38_wheel_light
+12-30 13:59:57.161  2701  2701 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 14:00:04.892  2701  2792 I SBJ_E2E : wake download: ok in 20s
+12-30 14:00:09.521  2701  2792 I SBJ_E2E : wake load 4629ms
+12-30 14:00:11.373  2701  7525 I SBJ_WAKE: heard: สบายใจให้ค้องหลับ
+12-30 14:00:11.374  2701  7525 I SBJ_WAKE: hit · rest="ให้ค้องหลับ"
+12-30 14:00:12.178  2701  2792 I SBJ_E2E : wake: heard=[สบายใจให้ค้องหลับ] rest=[ให้ค้องหลับ]
+12-30 14:00:13.591  2701  7525 I SBJ_WAKE: heard: สบายใจ
+12-30 14:00:13.592  2701  7525 I SBJ_WAKE: hit · rest=""
+12-30 14:00:14.537  2701  2792 I SBJ_E2E : wake: heard=[สบายใจ] rest=[]
+12-30 14:00:16.631  2701  7525 I SBJ_WAKE: heard: ทุกวันนี้ไม่สบายใจเลยจ้ะ
+12-30 14:00:25.229  2701  2792 I SBJ_E2E : TIMEOUT wake result
+12-30 14:00:25.529  2701  2792 I SBJ_E2E : wake: heard=[ทุกวันนี้ไม่สบายใจเลยจ้ะ] rest=[null]
+12-30 14:00:27.419  2701  7525 I SBJ_WAKE: heard: สบายใจให้คล้องหลับ
+12-30 14:00:27.420  2701  7525 I SBJ_WAKE: hit · rest="ให้คล้องหลับ"
+12-30 14:00:28.174  2701  2792 I SBJ_E2E : wake: heard=[สบายใจให้คล้องหลับ] rest=[ให้คล้องหลับ]
+12-30 14:00:28.175  2701  2792 I SBJ_E2E : wake with music: [ให้คล้องหลับ] heard=สบายใจให้คล้องหลับ
+12-30 14:00:33.110  2701  2792 I SBJ_E2E : shot v33_nudge
+12-30 14:00:34.999  2701  2701 I SBJ_VOICE: ensure: service=false listening=false → start
+12-30 14:00:35.311  2701  2701 I SBJ_VOICE: state ready
+12-30 14:00:41.055  2701  2792 I SBJ_E2E : shot v33_listening_again
+12-30 14:00:43.944  2701  2701 I SBJ_DIAG: wake state: on=true file=true mic=true service=true listening=true yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 14:00:44.970  2701  7525 I SBJ_WAKE: heard: สบายใจให้ค้องหลับ
+12-30 14:00:44.971  2701  7525 I SBJ_WAKE: hit · rest="ให้ค้องหลับ"
+12-30 14:00:44.974  2701  2701 I SBJ_DIAG: wake hit: rest="ให้ค้องหลับ" more=0ms via=own
+12-30 14:00:45.021  2701  2701 I SBJ_DIAG: wake voice: adult 0.00 1.1s 133Hz music=true
+12-30 14:00:45.056  2701  2701 I SBJ_DIAG: quiet: hold[wake] musicBefore=true own=false focus=1
+12-30 14:00:45.057  2701  2701 I SBJ_DIAG: talk start: wake=true shared=false mode=0 musicNow=true live=true hold[wake] musicBefore=true own=false focus=1
+12-30 14:00:45.058  2701  2701 I SBJ_LIVE: connect gemini-3.8-live
+12-30 14:00:45.088  2701  2701 I SBJ_VOICE: state listening
+12-30 14:00:45.620  2701  7598 I SBJ_LIVE: < { "setupComplete": {} } 
+12-30 14:00:45.620  2701  7598 I SBJ_DIAG: live ready gemini-3.8-live in 562 ms · held 544 ms · spoke=false gate=true
+12-30 14:00:45.688  2701  2701 I SBJ_VOICE: state thinking
+12-30 14:00:45.707  2701  7598 I SBJ_LIVE: < { "sessionResumptionUpdate": { "newHandle": "bd762542-3acb-47a2-802b-5a665789c7f2", "resumable": true } } 
+12-30 14:00:45.979  2701  7598 I SBJ_LIVE: < { "voiceActivity": { "type": "ACTIVITY_START", "audioOffset": "0.680s" } } 
+12-30 14:00:46.639  2701  2701 I SBJ_LIVE: end stopped
+12-30 14:00:46.640  2701  2701 I SBJ_DIAG: live end: stopped · audio=0 · heardTurns=0 · route=route out=speaker→speaker mode=normal vol=5/15
+12-30 14:00:46.672  2701  2701 I SBJ_DIAG: quiet: release own=false later=0
+12-30 14:00:46.672  2701  2701 I SBJ_DIAG: talk end: stopped · heard="" · note=- · micPeak=0.953
+12-30 14:00:46.673  2701  2701 I SBJ_VOICE: wake: nobody spoke → counted as false trigger
+12-30 14:00:46.892  2701  2701 I SBJ_VOICE: state off
+12-30 14:00:47.171  2701  2792 I SBJ_E2E : WHO no setup: man→adult 0.00 1.2s 134Hz child→guest 0.00 1.1s 222Hz assistantClip→adult 0.00 3.7s 102Hz
+12-30 14:00:53.995  2701  2701 I SBJ_DIAG: fit set/: 360x737dp dpi=480 font=1.3→1.21875 bold=0 bad=0 
+12-30 14:00:54.560  2701  2792 I SBJ_E2E : shot v34_01_settings
+12-30 14:00:56.935  2701  2792 I SBJ_E2E : shot v34_02_first_time
+12-30 14:01:05.127  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:01:05.482  2701  2792 I SBJ_LIVE: voices learn: parts=8 worst=0.92
+12-30 14:01:05.855  2701  2792 I SBJ_LIVE: voices learn: parts=9 worst=0.96
+12-30 14:01:08.161  2701  2792 I SBJ_E2E : shot v34_05_list
+12-30 14:01:13.118  2701  2701 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 14:01:13.206  2701  2792 I SBJ_E2E : WHO owner→owner 0.72 3.7s 102Hz (234ms) kid→kid 0.69 1.6s 222Hz
+12-30 14:01:13.317  2701  2792 I SBJ_E2E : WHO stranger→guest 0.27 1.1s 222Hz
+12-30 14:01:16.095  2701  2701 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 14:01:16.877  2701  2701 I SBJ_DIAG: quiet: hold[talk] musicBefore=false own=false focus=1
+12-30 14:01:16.877  2701  2701 I SBJ_DIAG: talk start: wake=false shared=false mode=0 musicNow=false live=true hold[talk] musicBefore=false own=false focus=1
+12-30 14:01:16.878  2701  2701 I SBJ_LIVE: connect gemini-3.8-live
+12-30 14:01:16.929  2701  2701 I SBJ_VOICE: state listening
+12-30 14:01:16.935  2701  2701 I SBJ_DIAG: tap→listening 94 ms
+12-30 14:01:17.438  2701  7598 I SBJ_LIVE: < { "setupComplete": {} } 
+12-30 14:01:17.438  2701  7598 I SBJ_DIAG: live ready gemini-3.8-live in 560 ms · held 544 ms · spoke=false gate=true
+12-30 14:01:17.618  2701  7598 I SBJ_LIVE: < { "sessionResumptionUpdate": { "newHandle": "0eaf47c1-8c1a-4508-a805-8eecf3931b49", "resumable": true } } 
+12-30 14:01:20.581  2701  7780 I SBJ_DIAG: voice: guest 0.00 1.0s 222Hz
+12-30 14:01:20.582  2701  7780 I SBJ_LIVE: handed over
+12-30 14:01:20.660  2701  2701 I SBJ_DIAG: safe talk: guest 0.00 1.0s 222Hz
+12-30 14:01:20.712  2701  2792 I SBJ_E2E : SAFE as แขก who=guest 0.00 1.0s 222Hz
+12-30 14:01:23.138  2701  2701 I SBJ_VOICE: state thinking
+12-30 14:01:25.077  2701  7785 I SBJ_DIAG: voice (safe): guest 0.00 1.7s 222Hz
+12-30 14:01:26.463  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=true err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:01:26.674  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=true err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:01:29.801  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=true err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:01:31.772  2701  2792 I SBJ_E2E : shot v34_07_safe_talk
+12-30 14:01:31.772  2701  2792 I SBJ_E2E : safe reply=[] said=[]
+12-30 14:01:32.263  2701  2701 I SBJ_VOICE: state speaking
+12-30 14:01:44.357  2701  2701 I SBJ_VOICE: state listening
+12-30 14:02:09.671  2701  7786 I SBJ_DIAG: safe end: idle · turns=1
+12-30 14:02:09.755  2701  2701 I SBJ_DIAG: quiet: release own=false later=0
+12-30 14:02:09.755  2701  2701 I SBJ_DIAG: talk end: idle · heard="วันมีมีสมัดท้ายรึกับ วันมีมีสมัดท้ายรึกับ" · note=- · micPeak=1.000
+12-30 14:02:12.575  2701  2792 I SBJ_E2E : TIMEOUT back to owner
+12-30 14:02:12.575  2701  2792 W SBJ_E2E : retry x3_switchesByVoice (1) after: เจ้าของพูดแล้วต้องกลับมาใช้ผู้ช่วยตัวเต็ม
+12-30 14:03:20.150  2701  2701 I SBJ_DIAG: quiet: hold[talk] musicBefore=false own=false focus=1
+12-30 14:03:20.150  2701  2701 I SBJ_DIAG: talk start: wake=false shared=false mode=0 musicNow=false live=true hold[talk] musicBefore=false own=false focus=1
+12-30 14:03:20.151  2701  2701 I SBJ_LIVE: connect gemini-3.8-live
+12-30 14:03:20.181  2701  2701 I SBJ_VOICE: state listening
+12-30 14:03:20.184  2701  2701 I SBJ_DIAG: tap→listening 74 ms
+12-30 14:03:20.843  2701  7979 I SBJ_LIVE: < { "setupComplete": {} } 
+12-30 14:03:20.843  2701  7979 I SBJ_DIAG: live ready gemini-3.8-live in 692 ms · held 672 ms · spoke=false gate=true
+12-30 14:03:20.973  2701  7979 I SBJ_LIVE: < { "sessionResumptionUpdate": { "newHandle": "f1c32997-d99a-4eff-b613-ec6753b416c0", "resumable": true } } 
+12-30 14:03:23.853  2701  7994 I SBJ_DIAG: voice: guest 0.00 1.0s 222Hz
+12-30 14:03:23.860  2701  7994 I SBJ_LIVE: handed over
+12-30 14:03:23.910  2701  2701 I SBJ_DIAG: safe talk: guest 0.00 1.0s 222Hz
+12-30 14:03:23.956  2701  2792 I SBJ_E2E : SAFE as แขก who=guest 0.00 1.0s 222Hz
+12-30 14:03:26.367  2701  2701 I SBJ_VOICE: state thinking
+12-30 14:03:28.135  2701  7998 I SBJ_DIAG: voice (safe): guest 0.00 1.7s 222Hz
+12-30 14:03:34.583  2701  2792 I SBJ_E2E : shot v34_07_safe_talk
+12-30 14:03:34.583  2701  2792 I SBJ_E2E : safe reply=[หนูพูดว่าอะไรนะครับ? ไม่ค่อยเข้าใจครับ ลองพูดใหม่อีกครั้งได้ไหมครับ? ว่าแต่ ชื่อเล่นอะไรครับ จะได้จำเสียงไว้] said=[]
+12-30 14:03:35.008  2701  2701 I SBJ_VOICE: state speaking
+12-30 14:03:44.002  2701  2701 I SBJ_VOICE: state listening
+12-30 14:03:47.123  2701  2701 I SBJ_VOICE: state thinking
+12-30 14:03:47.923  2701  7998 I SBJ_DIAG: voice (safe): adult 0.00 1.8s 90Hz
+12-30 14:03:47.955  2701  2701 I SBJ_LIVE: connect gemini-3.8-live
+12-30 14:03:48.001  2701  2701 I SBJ_VOICE: state listening
+12-30 14:03:48.563  2701  7979 I SBJ_LIVE: < { "setupComplete": {} } 
+12-30 14:03:48.563  2701  7979 I SBJ_DIAG: live ready gemini-3.8-live in 608 ms · held 608 ms · spoke=false gate=true
+12-30 14:03:49.175  2701  2701 I SBJ_VOICE: state thinking
+12-30 14:03:49.261  2701  7979 I SBJ_LIVE: < { "sessionResumptionUpdate": { "newHandle": "e0e94b45-e24e-4a76-9a10-1d93c29c7a46", "resumable": true } } 
+12-30 14:03:49.261  2701  7979 I SBJ_LIVE: < { "voiceActivity": { "type": "ACTIVITY_START", "audioOffset": "0.200s" } } 
+12-30 14:03:49.676  2701  7979 I SBJ_LIVE: < { "serverContent": { "inputTranscription": { "text": "คิดถึงของบอดี้สแลมหน่อย" } } } 
+12-30 14:03:49.677  2701  7979 I SBJ_LIVE: < { "voiceActivity": { "type": "ACTIVITY_END", "audioOffset": "3.360s" } } 
+12-30 14:03:49.919  2701  2792 I SBJ_E2E : owner heard=[คิดถึงของบอดี้สแลมหน่อย]
+12-30 14:03:50.095  2701  7979 I SBJ_LIVE: < {} 
+12-30 14:03:50.097  2701  7979 I SBJ_LIVE: < { "serverContent": {} } 
+12-30 14:03:50.099  2701  7979 I SBJ_LIVE: < {} 
+12-30 14:03:50.101  2701  7979 I SBJ_LIVE: < { "toolCall": { "functionCalls": [ { "name": "play_songs", "args": { "mood": "เพลงร็อกไทยซึ้งๆ ความหมายดี", "songs": [ { "artist": "Bodyslam", "title": "คิดถึง" }, { "title": "ความรัก", "artist": "Bodyslam" }, { "title": "อกหัก", "artist": "Bodyslam" }, { "artist": "Bodyslam", "title": "ยาพิษ" }, { 
+12-30 14:03:50.101  2701  7979 I SBJ_LIVE: tool play_songs {"mood":"เพลงร็อกไทยซึ้งๆ ความหมายดี","songs":[{"artist":"Bodyslam","title":"คิดถึง"},{"title":"ความรัก","artist":"Bodyslam"},{"title":"อกหัก","artist":"Bodyslam"},{"artist":"Bodyslam","title":"ยาพิษ"},{"title":"แสงสุดท้าย","artist":"Bodyslam"},{"artist":"Bodyslam","title":"เปราะบาง"},{"title":"ปล่อยไปตามลมเลย","artist":"Bodyslam"},{"artist":"Bodyslam","title":"ครึ่งๆ กลางๆ"}]}
+12-30 14:03:50.102  2701  7979 I SBJ_LIVE: < { "serverContent": { "generationComplete": true } } 
+12-30 14:03:50.104  2701  7979 I SBJ_LIVE: < {} 
+12-30 14:03:50.125  2701  7979 I SBJ_LIVE: < { "serverContent": { "turnComplete": true }, "usageMetadata": { "promptTokenCount": 7697, "responseTokenCount": 413, "totalTokenCount": 8204, "promptTokensDetails": [ { "modality": "TEXT", "tokenCount": 2919 }, { "modality": "AUDIO", "tokenCount": 258 } ], "thoughtsTokenCount": 94 } } 
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 14:03:52.268  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 14:03:52.609  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 14:03:53.760  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 14:03:55.332  2701  2792 I SBJ_E2E : shot v34_08_back_to_owner
+12-30 14:03:55.399  2701  2701 I SBJ_LIVE: end stopped
+12-30 14:03:55.399  2701  2701 I SBJ_DIAG: live end: stopped · audio=0 · heardTurns=1 · route=route out=speaker→speaker mode=normal vol=5/15
+12-30 14:03:55.450  2701  2701 I SBJ_DIAG: quiet: release own=false later=0
+12-30 14:03:55.450  2701  2701 I SBJ_DIAG: talk end: stopped · heard="คิดถึงของบอดี้สแลมหน่อย" · note=- · micPeak=1.000
+12-30 14:03:55.536  2701  2792 I SBJ_E2E : owner history: Arak: คิดถึงของบอดี้สแลมหน่อย · all=[guest:วันมีมีสมัยที่รอค่ะ , guest:หนูพูดอะไรครับ? สบาย, :คิดถึงของบอดี้สแลมหน]
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: resolve K_X1M8ZzXpo: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 14:03:55.990  2701  8202 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal: Playback error
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:712)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:201)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:288)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:   Caused by: java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$SyntheticClass:0)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.datasource.ResolvingDataSource.open(ResolvingDataSource.java:108)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:86)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1045)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:920)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:   Caused by: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 14:03:56.001  2701  3267 E ExoPlayerImplInternal:       ... 10 more
+12-30 14:03:56.125  2701  2701 W SBJ_PLAYER: error on K_X1M8ZzXpo: ERROR_CODE_IO_UNSPECIFIED java.io.IOException: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 14:03:56.533  2701  2701 I SBJ_LIVE: reply play_songs {"ok":true,"playing":"คิดถึง - bodyslam","where":"phone","note":"Couldn't play inside Sabaijai, so it was opened in YouTube Music (only this one song, no queue)."}
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: resolve q58SFhkLkdk: org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: "Sign in to confirm that you're not a bot"
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:895)
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve(Yt.kt:57)
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: 	at com.arak.sabaijai.yt.Yt.resolve$default(Yt.kt:55)
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.onCreate$lambda$0(PlayerService.kt:57)
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService.$r8$lambda$NZiv_fsC8EjYch4HMDeFGfNNEf4(Unknown Source:0)
+12-30 14:03:56.734  2701  8232 W SBJ_PLAYER: 	at com.arak.sabaijai.PlayerService$$ExternalSyntheticLambda0.resolveDataSpec(D8$$
+12-30 14:03:57.263  8234  8234 I FAKEMUSIC: OPEN https://music.youtube.com/watch?v=K_X1M8ZzXpo
+12-30 14:03:57.321  8234  8234 I FAKEMUSIC: STATE playing
+12-30 14:04:01.614  2701  2792 I SBJ_E2E : X4 meet_person {"name":"ทดสอบ"} who= → {"ok":false,"error":"Didn't hear the voice clearly (too short or music playing). Ask them to say the full sentence again."}
+12-30 14:04:03.280  2701  2792 I SBJ_E2E : X4 first: ช้างกินใบไม้ ผลไม้ แล้วก็หญ้าครับ หนูรู้ไหมว่าช้างมีงวงยาวๆ เอาไว้ทำอะไรครับ? งวงของช้างเอาไว้ดึงใบไม้กิน แล้วก็ดื่มน้ำได้ด้วยนะครับ ว่าแต่ ชื่อเล่นอะไรครับ จะได้จำเสียงไว้
+12-30 14:04:10.286  2701  8286 I SBJ_DIAG: voices: met kid · 222Hz · samples=1 · total=1
+12-30 14:04:10.486  2701  2792 I SBJ_E2E : X4 met: มะลิ ยินดีที่รู้จักครับ มะลิ จำเสียงไว้แล้วนะ
+12-30 14:04:10.550  2701  2792 I SBJ_E2E : X4 next time → kid 1.00 1.6s 222Hz มะลิ
+12-30 14:04:10.615  2701  2701 I SBJ_DIAG: voices: met adult · 134Hz · samples=1 · total=2
+12-30 14:04:10.616  2701  2792 I SBJ_E2E : X4 meet_person {"name":"ต้น"} who= → {"ok":true,"name":"ต้น","note":"Voice and name saved on this phone. Greet them by name in one short sentence."}
+12-30 14:04:10.809  2701  2792 I SBJ_E2E : X4 meet_person {"name":"Arak","is_arak":true} who= → {"ok":false,"error":"Didn't hear the voice clearly (too short or music playing). Ask them to say the full sentence again."}
+12-30 14:04:10.809  2701  2792 I SBJ_E2E : X4 trust_person {"name":"มะลิ","is_adult":true} who=pmya7hm9c → {"ok":false,"error":"Only Arak can allow this. Ask him to say it himself."}
+12-30 14:04:10.875  2701  2701 I SBJ_DIAG: voices: trust → adult
+12-30 14:04:10.878  2701  2792 I SBJ_E2E : X4 trust_person {"name":"มะลิ","is_adult":true} who= → {"ok":true,"name":"มะลิ","now":"full assistant","note":"Confirm in one short sentence, with the name."}
+12-30 14:04:10.944  2701  2701 I SBJ_DIAG: voices: trust → kid
+12-30 14:04:10.945  2701  2792 I SBJ_E2E : X4 trust_person {"name":"มะลิ","is_adult":false} who= → {"ok":true,"name":"มะลิ","now":"safe talk","note":"Confirm in one short sentence, with the name."}
+12-30 14:04:11.014  2701  2792 I SBJ_DIAG: safe end: stopped · turns=2
+12-30 14:04:11.715  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:04:12.524  2701  2701 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 14:04:13.954  2701  2792 I SBJ_E2E : shot v37_people
+12-30 14:04:19.557  2701  2792 I SBJ_E2E : shot v37_music
+12-30 14:04:28.274  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_home0
+12-30 14:04:28.940  2701  2792 I SBJ_E2E : chat 450/1.0/th: chatH=1394 mic=180 page=2211
+12-30 14:04:30.119  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_home1
+12-30 14:04:30.786  2701  2792 I SBJ_E2E : lock 450/1.0/th/mus0: เลื่อนได้อีก 0px
+12-30 14:04:31.932  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_mus0
+12-30 14:04:32.596  2701  2792 I SBJ_E2E : lock 450/1.0/th/mus1: เลื่อนได้อีก 0px
+12-30 14:04:33.742  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_mus1
+12-30 14:04:34.403  2701  2792 I SBJ_E2E : lock 450/1.0/th/pc: เลื่อนได้อีก 0px
+12-30 14:04:35.254  2701  2701 I SBJ_DIAG: fit pc/: 384x786dp dpi=450 font=1.0→1.0 bold=0 bad=0 
+12-30 14:04:35.559  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_pc
+12-30 14:04:36.217  2701  2792 I SBJ_E2E : settings 450/1.0/th/set: เลื่อนได้อีก 0px
+12-30 14:04:37.066  2701  2701 I SBJ_DIAG: fit set/: 384x786dp dpi=450 font=1.0→1.0 bold=0 bad=0 
+12-30 14:04:37.374  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_set
+12-30 14:04:38.035  2701  2792 I SBJ_E2E : settings 450/1.0/th/set/voice: เลื่อนได้อีก 0px
+12-30 14:04:38.884  2701  2701 I SBJ_DIAG: fit set/voice: 384x786dp dpi=450 font=1.0→1.0 bold=0 bad=0 
+12-30 14:04:39.009  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:04:39.189  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_set-voice
+12-30 14:04:39.846  2701  2792 I SBJ_E2E : settings 450/1.0/th/set/app: เลื่อนได้อีก 0px
+12-30 14:04:40.696  2701  2701 I SBJ_DIAG: fit set/app: 384x786dp dpi=450 font=1.0→1.0 bold=0 bad=0 
+12-30 14:04:40.993  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_set-app
+12-30 14:04:41.659  2701  2792 I SBJ_E2E : settings 450/1.0/th/set/board: เลื่อนได้อีก 0px
+12-30 14:04:42.508  2701  2701 I SBJ_DIAG: fit set/board: 384x786dp dpi=450 font=1.0→1.0 bold=0 bad=0 
+12-30 14:04:42.806  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_set-board
+12-30 14:04:43.476  2701  2792 I SBJ_E2E : settings 450/1.0/th/set/show: เลื่อนได้อีก 146px
+12-30 14:04:44.326  2701  2701 I SBJ_DIAG: fit set/show: 384x786dp dpi=450 font=1.0→1.0 bold=0 bad=0 
+12-30 14:04:44.875  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_set-show
+12-30 14:04:45.531  2701  2792 I SBJ_E2E : settings 450/1.0/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:04:46.380  2701  2701 I SBJ_DIAG: fit set/claude: 384x786dp dpi=450 font=1.0→1.0 bold=0 bad=0 
+12-30 14:04:46.675  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_set-claude
+12-30 14:04:47.355  2701  2792 I SBJ_E2E : settings 450/1.0/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:04:48.204  2701  2701 I SBJ_DIAG: fit set/ai: 384x786dp dpi=450 font=1.0→1.0 bold=0 bad=0 
+12-30 14:04:48.496  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_set-ai
+12-30 14:04:49.156  2701  2792 I SBJ_E2E : settings 450/1.0/th/set/help: เลื่อนได้อีก 0px
+12-30 14:04:50.006  2701  2701 I SBJ_DIAG: fit set/help: 384x786dp dpi=450 font=1.0→1.0 bold=0 bad=0 
+12-30 14:04:50.300  2701  2792 I SBJ_E2E : shot a73_450_1.0_th_set-help
+12-30 14:04:52.105  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_home0
+12-30 14:04:52.772  2701  2792 I SBJ_E2E : chat 450/1.0/en: chatH=1394 mic=180 page=2211
+12-30 14:04:53.932  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_home1
+12-30 14:04:54.597  2701  2792 I SBJ_E2E : lock 450/1.0/en/mus0: เลื่อนได้อีก 0px
+12-30 14:04:55.742  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_mus0
+12-30 14:04:56.403  2701  2792 I SBJ_E2E : lock 450/1.0/en/mus1: เลื่อนได้อีก 0px
+12-30 14:04:57.553  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_mus1
+12-30 14:04:58.213  2701  2792 I SBJ_E2E : lock 450/1.0/en/pc: เลื่อนได้อีก 0px
+12-30 14:04:59.369  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_pc
+12-30 14:05:00.027  2701  2792 I SBJ_E2E : settings 450/1.0/en/set: เลื่อนได้อีก 0px
+12-30 14:05:01.174  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_set
+12-30 14:05:01.843  2701  2792 I SBJ_E2E : settings 450/1.0/en/set/voice: เลื่อนได้อีก 0px
+12-30 14:05:02.998  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_set-voice
+12-30 14:05:03.656  2701  2792 I SBJ_E2E : settings 450/1.0/en/set/app: เลื่อนได้อีก 0px
+12-30 14:05:04.821  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_set-app
+12-30 14:05:05.488  2701  2792 I SBJ_E2E : settings 450/1.0/en/set/board: เลื่อนได้อีก 0px
+12-30 14:05:06.630  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_set-board
+12-30 14:05:07.300  2701  2792 I SBJ_E2E : settings 450/1.0/en/set/show: เลื่อนได้อีก 211px
+12-30 14:05:08.718  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_set-show
+12-30 14:05:09.374  2701  2792 I SBJ_E2E : settings 450/1.0/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:05:10.523  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_set-claude
+12-30 14:05:11.184  2701  2792 I SBJ_E2E : settings 450/1.0/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:05:12.330  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_set-ai
+12-30 14:05:12.991  2701  2792 I SBJ_E2E : settings 450/1.0/en/set/help: เลื่อนได้อีก 0px
+12-30 14:05:14.142  2701  2792 I SBJ_E2E : shot a73_450_1.0_en_set-help
+12-30 14:05:15.817  2701  2701 I SBJ_DIAG: fit set/: 384x786dp dpi=450 font=1.15→1.15 bold=0 bad=0 
+12-30 14:05:19.802  2701  2792 I SBJ_E2E : chat 450/1.15/th: chatH=1370 mic=180 page=2211
+12-30 14:05:20.466  2701  2792 I SBJ_E2E : lock 450/1.15/th/mus0: เลื่อนได้อีก 0px
+12-30 14:05:21.127  2701  2792 I SBJ_E2E : lock 450/1.15/th/mus1: เลื่อนได้อีก 0px
+12-30 14:05:21.787  2701  2792 I SBJ_E2E : lock 450/1.15/th/pc: เลื่อนได้อีก 0px
+12-30 14:05:22.443  2701  2792 I SBJ_E2E : settings 450/1.15/th/set: เลื่อนได้อีก 0px
+12-30 14:05:23.102  2701  2792 I SBJ_E2E : settings 450/1.15/th/set/voice: เลื่อนได้อีก 0px
+12-30 14:05:23.759  2701  2792 I SBJ_E2E : settings 450/1.15/th/set/app: เลื่อนได้อีก 0px
+12-30 14:05:24.425  2701  2792 I SBJ_E2E : settings 450/1.15/th/set/board: เลื่อนได้อีก 0px
+12-30 14:05:25.094  2701  2792 I SBJ_E2E : settings 450/1.15/th/set/show: เลื่อนได้อีก 154px
+12-30 14:05:25.952  2701  2792 I SBJ_E2E : settings 450/1.15/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:05:26.614  2701  2792 I SBJ_E2E : settings 450/1.15/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:05:27.273  2701  2792 I SBJ_E2E : settings 450/1.15/th/set/help: เลื่อนได้อีก 0px
+12-30 14:05:28.597  2701  2792 I SBJ_E2E : chat 450/1.15/en: chatH=1370 mic=180 page=2211
+12-30 14:05:29.260  2701  2792 I SBJ_E2E : lock 450/1.15/en/mus0: เลื่อนได้อีก 0px
+12-30 14:05:29.335  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:05:29.921  2701  2792 I SBJ_E2E : lock 450/1.15/en/mus1: เลื่อนได้อีก 0px
+12-30 14:05:30.582  2701  2792 I SBJ_E2E : lock 450/1.15/en/pc: เลื่อนได้อีก 0px
+12-30 14:05:31.240  2701  2792 I SBJ_E2E : settings 450/1.15/en/set: เลื่อนได้อีก 0px
+12-30 14:05:31.900  2701  2792 I SBJ_E2E : settings 450/1.15/en/set/voice: เลื่อนได้อีก 97px
+12-30 14:05:32.759  2701  2792 I SBJ_E2E : settings 450/1.15/en/set/app: เลื่อนได้อีก 0px
+12-30 14:05:33.425  2701  2792 I SBJ_E2E : settings 450/1.15/en/set/board: เลื่อนได้อีก 0px
+12-30 14:05:34.094  2701  2792 I SBJ_E2E : settings 450/1.15/en/set/show: เลื่อนได้อีก 229px
+12-30 14:05:34.951  2701  2792 I SBJ_E2E : settings 450/1.15/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:05:35.613  2701  2792 I SBJ_E2E : settings 450/1.15/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:05:36.273  2701  2792 I SBJ_E2E : settings 450/1.15/en/set/help: เลื่อนได้อีก 0px
+12-30 14:05:37.932  2701  2701 I SBJ_DIAG: fit set/: 384x786dp dpi=450 font=1.3→1.3 bold=0 bad=0 
+12-30 14:05:42.475  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_home0
+12-30 14:05:43.137  2701  2792 I SBJ_E2E : chat 450/1.3/th: chatH=1326 mic=180 page=2211
+12-30 14:05:44.301  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_home1
+12-30 14:05:44.964  2701  2792 I SBJ_E2E : lock 450/1.3/th/mus0: เลื่อนได้อีก 0px
+12-30 14:05:46.111  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_mus0
+12-30 14:05:46.774  2701  2792 I SBJ_E2E : lock 450/1.3/th/mus1: เลื่อนได้อีก 0px
+12-30 14:05:47.922  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_mus1
+12-30 14:05:48.584  2701  2792 I SBJ_E2E : lock 450/1.3/th/pc: เลื่อนได้อีก 0px
+12-30 14:05:49.434  2701  2701 I SBJ_DIAG: fit pc/: 384x786dp dpi=450 font=1.3→1.3 bold=0 bad=0 
+12-30 14:05:49.740  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_pc
+12-30 14:05:50.396  2701  2792 I SBJ_E2E : settings 450/1.3/th/set: เลื่อนได้อีก 0px
+12-30 14:05:51.438  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:05:51.543  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_set
+12-30 14:05:52.203  2701  2792 I SBJ_E2E : settings 450/1.3/th/set/voice: เลื่อนได้อีก 145px
+12-30 14:05:53.054  2701  2701 I SBJ_DIAG: fit set/voice: 384x786dp dpi=450 font=1.3→1.3 bold=0 bad=0 
+12-30 14:05:53.563  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_set-voice
+12-30 14:05:54.222  2701  2792 I SBJ_E2E : settings 450/1.3/th/set/app: เลื่อนได้อีก 0px
+12-30 14:05:55.071  2701  2701 I SBJ_DIAG: fit set/app: 384x786dp dpi=450 font=1.3→1.3 bold=0 bad=0 
+12-30 14:05:55.365  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_set-app
+12-30 14:05:56.029  2701  2792 I SBJ_E2E : settings 450/1.3/th/set/board: เลื่อนได้อีก 0px
+12-30 14:05:56.879  2701  2701 I SBJ_DIAG: fit set/board: 384x786dp dpi=450 font=1.3→1.3 bold=0 bad=0 
+12-30 14:05:57.173  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_set-board
+12-30 14:05:57.841  2701  2792 I SBJ_E2E : settings 450/1.3/th/set/show: เลื่อนได้อีก 247px
+12-30 14:05:58.691  2701  2701 I SBJ_DIAG: fit set/show: 384x786dp dpi=450 font=1.3→1.3 bold=0 bad=0 
+12-30 14:05:59.242  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_set-show
+12-30 14:05:59.898  2701  2792 I SBJ_E2E : settings 450/1.3/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:06:00.747  2701  2701 I SBJ_DIAG: fit set/claude: 384x786dp dpi=450 font=1.3→1.3 bold=0 bad=0 
+12-30 14:06:01.046  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_set-claude
+12-30 14:06:01.706  2701  2792 I SBJ_E2E : settings 450/1.3/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:06:02.556  2701  2701 I SBJ_DIAG: fit set/ai: 384x786dp dpi=450 font=1.3→1.3 bold=0 bad=0 
+12-30 14:06:02.853  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_set-ai
+12-30 14:06:03.512  2701  2792 I SBJ_E2E : settings 450/1.3/th/set/help: เลื่อนได้อีก 0px
+12-30 14:06:04.362  2701  2701 I SBJ_DIAG: fit set/help: 384x786dp dpi=450 font=1.3→1.3 bold=0 bad=0 
+12-30 14:06:04.659  2701  2792 I SBJ_E2E : shot a73_450_1.3_th_set-help
+12-30 14:06:06.463  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_home0
+12-30 14:06:07.127  2701  2792 I SBJ_E2E : chat 450/1.3/en: chatH=1326 mic=180 page=2211
+12-30 14:06:08.287  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_home1
+12-30 14:06:08.949  2701  2792 I SBJ_E2E : lock 450/1.3/en/mus0: เลื่อนได้อีก 0px
+12-30 14:06:10.094  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_mus0
+12-30 14:06:10.755  2701  2792 I SBJ_E2E : lock 450/1.3/en/mus1: เลื่อนได้อีก 0px
+12-30 14:06:11.901  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_mus1
+12-30 14:06:12.560  2701  2792 I SBJ_E2E : lock 450/1.3/en/pc: เลื่อนได้อีก 0px
+12-30 14:06:13.719  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_pc
+12-30 14:06:14.375  2701  2792 I SBJ_E2E : settings 450/1.3/en/set: เลื่อนได้อีก 0px
+12-30 14:06:15.521  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_set
+12-30 14:06:16.180  2701  2792 I SBJ_E2E : settings 450/1.3/en/set/voice: เลื่อนได้อีก 301px
+12-30 14:06:17.532  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_set-voice
+12-30 14:06:18.190  2701  2792 I SBJ_E2E : settings 450/1.3/en/set/app: เลื่อนได้อีก 0px
+12-30 14:06:19.351  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_set-app
+12-30 14:06:20.014  2701  2792 I SBJ_E2E : settings 450/1.3/en/set/board: เลื่อนได้อีก 0px
+12-30 14:06:21.158  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_set-board
+12-30 14:06:21.825  2701  2792 I SBJ_E2E : settings 450/1.3/en/set/show: เลื่อนได้อีก 247px
+12-30 14:06:23.233  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_set-show
+12-30 14:06:23.891  2701  2792 I SBJ_E2E : settings 450/1.3/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:06:25.042  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_set-claude
+12-30 14:06:25.702  2701  2792 I SBJ_E2E : settings 450/1.3/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:06:26.854  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_set-ai
+12-30 14:06:27.513  2701  2792 I SBJ_E2E : settings 450/1.3/en/set/help: เลื่อนได้อีก 0px
+12-30 14:06:28.665  2701  2792 I SBJ_E2E : shot a73_450_1.3_en_set-help
+12-30 14:06:30.263  2701  2701 I SBJ_DIAG: fit set/: 384x786dp dpi=450 font=1.3→1.3 bold=300 bad=0 
+12-30 14:06:34.320  2701  2792 I SBJ_E2E : chat 450/1.3b/th: chatH=1326 mic=180 page=2211
+12-30 14:06:34.983  2701  2792 I SBJ_E2E : lock 450/1.3b/th/mus0: เลื่อนได้อีก 0px
+12-30 14:06:35.643  2701  2792 I SBJ_E2E : lock 450/1.3b/th/mus1: เลื่อนได้อีก 0px
+12-30 14:06:36.302  2701  2792 I SBJ_E2E : lock 450/1.3b/th/pc: เลื่อนได้อีก 0px
+12-30 14:06:36.958  2701  2792 I SBJ_E2E : settings 450/1.3b/th/set: เลื่อนได้อีก 0px
+12-30 14:06:37.617  2701  2792 I SBJ_E2E : settings 450/1.3b/th/set/voice: เลื่อนได้อีก 145px
+12-30 14:06:38.475  2701  2792 I SBJ_E2E : settings 450/1.3b/th/set/app: เลื่อนได้อีก 0px
+12-30 14:06:39.137  2701  2792 I SBJ_E2E : settings 450/1.3b/th/set/board: เลื่อนได้อีก 0px
+12-30 14:06:39.805  2701  2792 I SBJ_E2E : settings 450/1.3b/th/set/show: เลื่อนได้อีก 247px
+12-30 14:06:40.662  2701  2792 I SBJ_E2E : settings 450/1.3b/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:06:41.323  2701  2792 I SBJ_E2E : settings 450/1.3b/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:06:41.982  2701  2792 I SBJ_E2E : settings 450/1.3b/th/set/help: เลื่อนได้อีก 0px
+12-30 14:06:43.304  2701  2792 I SBJ_E2E : chat 450/1.3b/en: chatH=1326 mic=180 page=2211
+12-30 14:06:43.765  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:06:43.964  2701  2792 I SBJ_E2E : lock 450/1.3b/en/mus0: เลื่อนได้อีก 0px
+12-30 14:06:44.624  2701  2792 I SBJ_E2E : lock 450/1.3b/en/mus1: เลื่อนได้อีก 0px
+12-30 14:06:45.284  2701  2792 I SBJ_E2E : lock 450/1.3b/en/pc: เลื่อนได้อีก 0px
+12-30 14:06:45.942  2701  2792 I SBJ_E2E : settings 450/1.3b/en/set: เลื่อนได้อีก 0px
+12-30 14:06:46.602  2701  2792 I SBJ_E2E : settings 450/1.3b/en/set/voice: เลื่อนได้อีก 301px
+12-30 14:06:47.460  2701  2792 I SBJ_E2E : settings 450/1.3b/en/set/app: เลื่อนได้อีก 0px
+12-30 14:06:48.123  2701  2792 I SBJ_E2E : settings 450/1.3b/en/set/board: เลื่อนได้อีก 0px
+12-30 14:06:48.790  2701  2792 I SBJ_E2E : settings 450/1.3b/en/set/show: เลื่อนได้อีก 247px
+12-30 14:06:49.648  2701  2792 I SBJ_E2E : settings 450/1.3b/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:06:50.309  2701  2792 I SBJ_E2E : settings 450/1.3b/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:06:50.968  2701  2792 I SBJ_E2E : settings 450/1.3b/en/set/help: เลื่อนได้อีก 0px
+12-30 14:06:52.731  2701  2701 I SBJ_DIAG: fit set/: 384x786dp dpi=450 font=1.5→1.3 bold=0 bad=0 
+12-30 14:06:56.659  2701  2792 I SBJ_E2E : chat 450/1.5/th: chatH=1326 mic=180 page=2211
+12-30 14:06:57.321  2701  2792 I SBJ_E2E : lock 450/1.5/th/mus0: เลื่อนได้อีก 0px
+12-30 14:06:57.980  2701  2792 I SBJ_E2E : lock 450/1.5/th/mus1: เลื่อนได้อีก 0px
+12-30 14:06:58.641  2701  2792 I SBJ_E2E : lock 450/1.5/th/pc: เลื่อนได้อีก 0px
+12-30 14:06:59.298  2701  2792 I SBJ_E2E : settings 450/1.5/th/set: เลื่อนได้อีก 0px
+12-30 14:06:59.957  2701  2792 I SBJ_E2E : settings 450/1.5/th/set/voice: เลื่อนได้อีก 145px
+12-30 14:07:00.816  2701  2792 I SBJ_E2E : settings 450/1.5/th/set/app: เลื่อนได้อีก 0px
+12-30 14:07:01.479  2701  2792 I SBJ_E2E : settings 450/1.5/th/set/board: เลื่อนได้อีก 0px
+12-30 14:07:02.146  2701  2792 I SBJ_E2E : settings 450/1.5/th/set/show: เลื่อนได้อีก 247px
+12-30 14:07:03.005  2701  2792 I SBJ_E2E : settings 450/1.5/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:07:03.665  2701  2792 I SBJ_E2E : settings 450/1.5/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:07:04.325  2701  2792 I SBJ_E2E : settings 450/1.5/th/set/help: เลื่อนได้อีก 0px
+12-30 14:07:05.652  2701  2792 I SBJ_E2E : chat 450/1.5/en: chatH=1326 mic=180 page=2211
+12-30 14:07:06.110  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:07:06.233  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:07:06.315  2701  2792 I SBJ_E2E : lock 450/1.5/en/mus0: เลื่อนได้อีก 0px
+12-30 14:07:06.976  2701  2792 I SBJ_E2E : lock 450/1.5/en/mus1: เลื่อนได้อีก 0px
+12-30 14:07:07.637  2701  2792 I SBJ_E2E : lock 450/1.5/en/pc: เลื่อนได้อีก 0px
+12-30 14:07:08.294  2701  2792 I SBJ_E2E : settings 450/1.5/en/set: เลื่อนได้อีก 0px
+12-30 14:07:08.956  2701  2792 I SBJ_E2E : settings 450/1.5/en/set/voice: เลื่อนได้อีก 301px
+12-30 14:07:09.818  2701  2792 I SBJ_E2E : settings 450/1.5/en/set/app: เลื่อนได้อีก 0px
+12-30 14:07:10.481  2701  2792 I SBJ_E2E : settings 450/1.5/en/set/board: เลื่อนได้อีก 0px
+12-30 14:07:11.150  2701  2792 I SBJ_E2E : settings 450/1.5/en/set/show: เลื่อนได้อีก 247px
+12-30 14:07:12.008  2701  2792 I SBJ_E2E : settings 450/1.5/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:07:12.669  2701  2792 I SBJ_E2E : settings 450/1.5/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:07:13.329  2701  2792 I SBJ_E2E : settings 450/1.5/en/set/help: เลื่อนได้อีก 0px
+12-30 14:07:14.946  2701  2701 I SBJ_DIAG: fit set/: 384x786dp dpi=450 font=2.0→1.3 bold=0 bad=0 
+12-30 14:07:19.019  2701  2792 I SBJ_E2E : chat 450/2.0/th: chatH=1326 mic=180 page=2211
+12-30 14:07:19.684  2701  2792 I SBJ_E2E : lock 450/2.0/th/mus0: เลื่อนได้อีก 0px
+12-30 14:07:20.347  2701  2792 I SBJ_E2E : lock 450/2.0/th/mus1: เลื่อนได้อีก 0px
+12-30 14:07:21.008  2701  2792 I SBJ_E2E : lock 450/2.0/th/pc: เลื่อนได้อีก 0px
+12-30 14:07:21.665  2701  2792 I SBJ_E2E : settings 450/2.0/th/set: เลื่อนได้อีก 0px
+12-30 14:07:22.812  2701  2792 I SBJ_E2E : shot a73_450_2.0_th_set
+12-30 14:07:23.470  2701  2792 I SBJ_E2E : settings 450/2.0/th/set/voice: เลื่อนได้อีก 145px
+12-30 14:07:24.319  2701  2701 I SBJ_DIAG: fit set/voice: 384x786dp dpi=450 font=2.0→1.3 bold=0 bad=0 
+12-30 14:07:24.821  2701  2792 I SBJ_E2E : shot a73_450_2.0_th_set-voice
+12-30 14:07:25.478  2701  2792 I SBJ_E2E : settings 450/2.0/th/set/app: เลื่อนได้อีก 0px
+12-30 14:07:26.328  2701  2701 I SBJ_DIAG: fit set/app: 384x786dp dpi=450 font=2.0→1.3 bold=0 bad=0 
+12-30 14:07:26.633  2701  2792 I SBJ_E2E : shot a73_450_2.0_th_set-app
+12-30 14:07:27.297  2701  2792 I SBJ_E2E : settings 450/2.0/th/set/board: เลื่อนได้อีก 0px
+12-30 14:07:28.147  2701  2701 I SBJ_DIAG: fit set/board: 384x786dp dpi=450 font=2.0→1.3 bold=0 bad=0 
+12-30 14:07:28.451  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:07:28.467  2701  2792 I SBJ_E2E : shot a73_450_2.0_th_set-board
+12-30 14:07:29.135  2701  2792 I SBJ_E2E : settings 450/2.0/th/set/show: เลื่อนได้อีก 247px
+12-30 14:07:29.984  2701  2701 I SBJ_DIAG: fit set/show: 384x786dp dpi=450 font=2.0→1.3 bold=0 bad=0 
+12-30 14:07:30.543  2701  2792 I SBJ_E2E : shot a73_450_2.0_th_set-show
+12-30 14:07:31.211  2701  2792 I SBJ_E2E : settings 450/2.0/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:07:32.061  2701  2701 I SBJ_DIAG: fit set/claude: 384x786dp dpi=450 font=2.0→1.3 bold=0 bad=0 
+12-30 14:07:32.361  2701  2792 I SBJ_E2E : shot a73_450_2.0_th_set-claude
+12-30 14:07:33.022  2701  2792 I SBJ_E2E : settings 450/2.0/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:07:33.872  2701  2701 I SBJ_DIAG: fit set/ai: 384x786dp dpi=450 font=2.0→1.3 bold=0 bad=0 
+12-30 14:07:34.166  2701  2792 I SBJ_E2E : shot a73_450_2.0_th_set-ai
+12-30 14:07:34.826  2701  2792 I SBJ_E2E : settings 450/2.0/th/set/help: เลื่อนได้อีก 0px
+12-30 14:07:35.675  2701  2701 I SBJ_DIAG: fit set/help: 384x786dp dpi=450 font=2.0→1.3 bold=0 bad=0 
+12-30 14:07:35.987  2701  2792 I SBJ_E2E : shot a73_450_2.0_th_set-help
+12-30 14:07:37.312  2701  2792 I SBJ_E2E : chat 450/2.0/en: chatH=1326 mic=180 page=2211
+12-30 14:07:37.973  2701  2792 I SBJ_E2E : lock 450/2.0/en/mus0: เลื่อนได้อีก 0px
+12-30 14:07:38.634  2701  2792 I SBJ_E2E : lock 450/2.0/en/mus1: เลื่อนได้อีก 0px
+12-30 14:07:39.298  2701  2792 I SBJ_E2E : lock 450/2.0/en/pc: เลื่อนได้อีก 0px
+12-30 14:07:39.956  2701  2792 I SBJ_E2E : settings 450/2.0/en/set: เลื่อนได้อีก 0px
+12-30 14:07:41.104  2701  2792 I SBJ_E2E : shot a73_450_2.0_en_set
+12-30 14:07:41.763  2701  2792 I SBJ_E2E : settings 450/2.0/en/set/voice: เลื่อนได้อีก 301px
+12-30 14:07:43.119  2701  2792 I SBJ_E2E : shot a73_450_2.0_en_set-voice
+12-30 14:07:43.776  2701  2792 I SBJ_E2E : settings 450/2.0/en/set/app: เลื่อนได้อีก 0px
+12-30 14:07:44.923  2701  2792 I SBJ_E2E : shot a73_450_2.0_en_set-app
+12-30 14:07:45.586  2701  2792 I SBJ_E2E : settings 450/2.0/en/set/board: เลื่อนได้อีก 0px
+12-30 14:07:46.735  2701  2792 I SBJ_E2E : shot a73_450_2.0_en_set-board
+12-30 14:07:47.404  2701  2792 I SBJ_E2E : settings 450/2.0/en/set/show: เลื่อนได้อีก 247px
+12-30 14:07:48.817  2701  2792 I SBJ_E2E : shot a73_450_2.0_en_set-show
+12-30 14:07:49.475  2701  2792 I SBJ_E2E : settings 450/2.0/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:07:50.626  2701  2792 I SBJ_E2E : shot a73_450_2.0_en_set-claude
+12-30 14:07:51.287  2701  2792 I SBJ_E2E : settings 450/2.0/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:07:52.436  2701  2792 I SBJ_E2E : shot a73_450_2.0_en_set-ai
+12-30 14:07:53.096  2701  2792 I SBJ_E2E : settings 450/2.0/en/set/help: เลื่อนได้อีก 0px
+12-30 14:07:54.238  2701  2792 I SBJ_E2E : shot a73_450_2.0_en_set-help
+12-30 14:07:55.875  2701  2701 I SBJ_DIAG: fit set/: 360x737dp dpi=480 font=1.0→1.21875 bold=0 bad=0 
+12-30 14:07:57.542  2701  2701 I SBJ_DIAG: fit set/: 360x737dp dpi=480 font=1.0→1.0 bold=0 bad=0 
+12-30 14:08:02.036  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_home0
+12-30 14:08:02.698  2701  2792 I SBJ_E2E : chat 480/1.0/th: chatH=1335 mic=192 page=2211
+12-30 14:08:03.853  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_home1
+12-30 14:08:04.517  2701  2792 I SBJ_E2E : lock 480/1.0/th/mus0: เลื่อนได้อีก 0px
+12-30 14:08:05.669  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_mus0
+12-30 14:08:06.331  2701  2792 I SBJ_E2E : lock 480/1.0/th/mus1: เลื่อนได้อีก 0px
+12-30 14:08:07.480  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_mus1
+12-30 14:08:08.141  2701  2792 I SBJ_E2E : lock 480/1.0/th/pc: เลื่อนได้อีก 0px
+12-30 14:08:08.991  2701  2701 I SBJ_DIAG: fit pc/: 360x737dp dpi=480 font=1.0→1.0 bold=0 bad=0 
+12-30 14:08:09.307  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_pc
+12-30 14:08:09.391  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:08:09.965  2701  2792 I SBJ_E2E : settings 480/1.0/th/set: เลื่อนได้อีก 0px
+12-30 14:08:11.054  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:08:11.143  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_set
+12-30 14:08:11.803  2701  2792 I SBJ_E2E : settings 480/1.0/th/set/voice: เลื่อนได้อีก 0px
+12-30 14:08:12.653  2701  2701 I SBJ_DIAG: fit set/voice: 360x737dp dpi=480 font=1.0→1.0 bold=0 bad=0 
+12-30 14:08:12.978  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_set-voice
+12-30 14:08:13.637  2701  2792 I SBJ_E2E : settings 480/1.0/th/set/app: เลื่อนได้อีก 0px
+12-30 14:08:14.486  2701  2701 I SBJ_DIAG: fit set/app: 360x737dp dpi=480 font=1.0→1.0 bold=0 bad=0 
+12-30 14:08:14.796  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_set-app
+12-30 14:08:15.472  2701  2792 I SBJ_E2E : settings 480/1.0/th/set/board: เลื่อนได้อีก 0px
+12-30 14:08:16.322  2701  2701 I SBJ_DIAG: fit set/board: 360x737dp dpi=480 font=1.0→1.0 bold=0 bad=0 
+12-30 14:08:16.634  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_set-board
+12-30 14:08:17.318  2701  2792 I SBJ_E2E : settings 480/1.0/th/set/show: เลื่อนได้อีก 259px
+12-30 14:08:18.168  2701  2701 I SBJ_DIAG: fit set/show: 360x737dp dpi=480 font=1.0→1.0 bold=0 bad=0 
+12-30 14:08:18.757  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_set-show
+12-30 14:08:19.414  2701  2792 I SBJ_E2E : settings 480/1.0/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:08:20.264  2701  2701 I SBJ_DIAG: fit set/claude: 360x737dp dpi=480 font=1.0→1.0 bold=0 bad=0 
+12-30 14:08:20.565  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_set-claude
+12-30 14:08:21.238  2701  2792 I SBJ_E2E : settings 480/1.0/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:08:22.088  2701  2701 I SBJ_DIAG: fit set/ai: 360x737dp dpi=480 font=1.0→1.0 bold=0 bad=0 
+12-30 14:08:22.398  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_set-ai
+12-30 14:08:23.060  2701  2792 I SBJ_E2E : settings 480/1.0/th/set/help: เลื่อนได้อีก 0px
+12-30 14:08:23.910  2701  2701 I SBJ_DIAG: fit set/help: 360x737dp dpi=480 font=1.0→1.0 bold=0 bad=0 
+12-30 14:08:24.208  2701  2792 I SBJ_E2E : shot a73_480_1.0_th_set-help
+12-30 14:08:26.020  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_home0
+12-30 14:08:26.686  2701  2792 I SBJ_E2E : chat 480/1.0/en: chatH=1335 mic=192 page=2211
+12-30 14:08:27.842  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_home1
+12-30 14:08:28.506  2701  2792 I SBJ_E2E : lock 480/1.0/en/mus0: เลื่อนได้อีก 0px
+12-30 14:08:29.657  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_mus0
+12-30 14:08:30.318  2701  2792 I SBJ_E2E : lock 480/1.0/en/mus1: เลื่อนได้อีก 0px
+12-30 14:08:31.476  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_mus1
+12-30 14:08:32.149  2701  2792 I SBJ_E2E : lock 480/1.0/en/pc: เลื่อนได้อีก 0px
+12-30 14:08:33.309  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_pc
+12-30 14:08:33.966  2701  2792 I SBJ_E2E : settings 480/1.0/en/set: เลื่อนได้อีก 0px
+12-30 14:08:35.116  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_set
+12-30 14:08:35.775  2701  2792 I SBJ_E2E : settings 480/1.0/en/set/voice: เลื่อนได้อีก 163px
+12-30 14:08:37.131  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_set-voice
+12-30 14:08:37.789  2701  2792 I SBJ_E2E : settings 480/1.0/en/set/app: เลื่อนได้อีก 0px
+12-30 14:08:38.939  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_set-app
+12-30 14:08:39.603  2701  2792 I SBJ_E2E : settings 480/1.0/en/set/board: เลื่อนได้อีก 0px
+12-30 14:08:40.752  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_set-board
+12-30 14:08:41.423  2701  2792 I SBJ_E2E : settings 480/1.0/en/set/show: เลื่อนได้อีก 328px
+12-30 14:08:42.835  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_set-show
+12-30 14:08:43.493  2701  2792 I SBJ_E2E : settings 480/1.0/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:08:44.653  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_set-claude
+12-30 14:08:45.314  2701  2792 I SBJ_E2E : settings 480/1.0/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:08:46.459  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_set-ai
+12-30 14:08:47.119  2701  2792 I SBJ_E2E : settings 480/1.0/en/set/help: เลื่อนได้อีก 0px
+12-30 14:08:48.274  2701  2792 I SBJ_E2E : shot a73_480_1.0_en_set-help
+12-30 14:08:49.901  2701  2701 I SBJ_DIAG: fit set/: 360x737dp dpi=480 font=1.15→1.15 bold=0 bad=0 
+12-30 14:08:53.957  2701  2792 I SBJ_E2E : chat 480/1.15/th: chatH=1308 mic=192 page=2211
+12-30 14:08:54.620  2701  2792 I SBJ_E2E : lock 480/1.15/th/mus0: เลื่อนได้อีก 0px
+12-30 14:08:55.279  2701  2792 I SBJ_E2E : lock 480/1.15/th/mus1: เลื่อนได้อีก 0px
+12-30 14:08:55.940  2701  2792 I SBJ_E2E : lock 480/1.15/th/pc: เลื่อนได้อีก 0px
+12-30 14:08:56.597  2701  2792 I SBJ_E2E : settings 480/1.15/th/set: เลื่อนได้อีก 0px
+12-30 14:08:57.256  2701  2792 I SBJ_E2E : settings 480/1.15/th/set/voice: เลื่อนได้อีก 191px
+12-30 14:08:58.114  2701  2792 I SBJ_E2E : settings 480/1.15/th/set/app: เลื่อนได้อีก 0px
+12-30 14:08:58.778  2701  2792 I SBJ_E2E : settings 480/1.15/th/set/board: เลื่อนได้อีก 0px
+12-30 14:08:59.445  2701  2792 I SBJ_E2E : settings 480/1.15/th/set/show: เลื่อนได้อีก 347px
+12-30 14:09:00.303  2701  2792 I SBJ_E2E : settings 480/1.15/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:09:00.963  2701  2792 I SBJ_E2E : settings 480/1.15/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:09:01.623  2701  2792 I SBJ_E2E : settings 480/1.15/th/set/help: เลื่อนได้อีก 0px
+12-30 14:09:02.948  2701  2792 I SBJ_E2E : chat 480/1.15/en: chatH=1308 mic=192 page=2211
+12-30 14:09:03.417  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:09:03.609  2701  2792 I SBJ_E2E : lock 480/1.15/en/mus0: เลื่อนได้อีก 0px
+12-30 14:09:04.269  2701  2792 I SBJ_E2E : lock 480/1.15/en/mus1: เลื่อนได้อีก 0px
+12-30 14:09:04.931  2701  2792 I SBJ_E2E : lock 480/1.15/en/pc: เลื่อนได้อีก 0px
+12-30 14:09:05.588  2701  2792 I SBJ_E2E : settings 480/1.15/en/set: เลื่อนได้อีก 0px
+12-30 14:09:06.247  2701  2792 I SBJ_E2E : settings 480/1.15/en/set/voice: เลื่อนได้อีก 337px
+12-30 14:09:07.106  2701  2792 I SBJ_E2E : settings 480/1.15/en/set/app: เลื่อนได้อีก 0px
+12-30 14:09:07.782  2701  2792 I SBJ_E2E : settings 480/1.15/en/set/board: เลื่อนได้อีก 0px
+12-30 14:09:08.449  2701  2792 I SBJ_E2E : settings 480/1.15/en/set/show: เลื่อนได้อีก 347px
+12-30 14:09:09.307  2701  2792 I SBJ_E2E : settings 480/1.15/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:09:09.968  2701  2792 I SBJ_E2E : settings 480/1.15/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:09:10.628  2701  2792 I SBJ_E2E : settings 480/1.15/en/set/help: เลื่อนได้อีก 0px
+12-30 14:09:12.242  2701  2701 I SBJ_DIAG: fit set/: 360x737dp dpi=480 font=1.3→1.21875 bold=0 bad=0 
+12-30 14:09:16.291  2701  2792 I SBJ_E2E : chat 480/1.3/th: chatH=1286 mic=192 page=2211
+12-30 14:09:16.952  2701  2792 I SBJ_E2E : lock 480/1.3/th/mus0: เลื่อนได้อีก 0px
+12-30 14:09:17.612  2701  2792 I SBJ_E2E : lock 480/1.3/th/mus1: เลื่อนได้อีก 0px
+12-30 14:09:18.271  2701  2792 I SBJ_E2E : lock 480/1.3/th/pc: เลื่อนได้อีก 0px
+12-30 14:09:18.928  2701  2792 I SBJ_E2E : settings 480/1.3/th/set: เลื่อนได้อีก 0px
+12-30 14:09:19.587  2701  2792 I SBJ_E2E : settings 480/1.3/th/set/voice: เลื่อนได้อีก 243px
+12-30 14:09:20.445  2701  2792 I SBJ_E2E : settings 480/1.3/th/set/app: เลื่อนได้อีก 0px
+12-30 14:09:21.111  2701  2792 I SBJ_E2E : settings 480/1.3/th/set/board: เลื่อนได้อีก 0px
+12-30 14:09:21.781  2701  2792 I SBJ_E2E : settings 480/1.3/th/set/show: เลื่อนได้อีก 356px
+12-30 14:09:22.639  2701  2792 I SBJ_E2E : settings 480/1.3/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:09:23.300  2701  2792 I SBJ_E2E : settings 480/1.3/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:09:23.961  2701  2792 I SBJ_E2E : settings 480/1.3/th/set/help: เลื่อนได้อีก 0px
+12-30 14:09:25.285  2701  2792 I SBJ_E2E : chat 480/1.3/en: chatH=1286 mic=192 page=2211
+12-30 14:09:25.744  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:09:25.947  2701  2792 I SBJ_E2E : lock 480/1.3/en/mus0: เลื่อนได้อีก 0px
+12-30 14:09:26.607  2701  2792 I SBJ_E2E : lock 480/1.3/en/mus1: เลื่อนได้อีก 0px
+12-30 14:09:27.268  2701  2792 I SBJ_E2E : lock 480/1.3/en/pc: เลื่อนได้อีก 0px
+12-30 14:09:27.925  2701  2792 I SBJ_E2E : settings 480/1.3/en/set: เลื่อนได้อีก 0px
+12-30 14:09:28.586  2701  2792 I SBJ_E2E : settings 480/1.3/en/set/voice: เลื่อนได้อีก 678px
+12-30 14:09:29.444  2701  2792 I SBJ_E2E : settings 480/1.3/en/set/app: เลื่อนได้อีก 0px
+12-30 14:09:30.107  2701  2792 I SBJ_E2E : settings 480/1.3/en/set/board: เลื่อนได้อีก 0px
+12-30 14:09:30.769  2701  2792 I SBJ_E2E : settings 480/1.3/en/set/show: เลื่อนได้อีก 356px
+12-30 14:09:31.626  2701  2792 I SBJ_E2E : settings 480/1.3/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:09:32.286  2701  2792 I SBJ_E2E : settings 480/1.3/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:09:32.947  2701  2792 I SBJ_E2E : settings 480/1.3/en/set/help: เลื่อนได้อีก 0px
+12-30 14:09:34.583  2701  2701 I SBJ_DIAG: fit set/: 360x737dp dpi=480 font=1.5→1.21875 bold=0 bad=0 
+12-30 14:09:38.608  2701  2792 I SBJ_E2E : chat 480/1.5/th: chatH=1286 mic=192 page=2211
+12-30 14:09:39.273  2701  2792 I SBJ_E2E : lock 480/1.5/th/mus0: เลื่อนได้อีก 0px
+12-30 14:09:39.934  2701  2792 I SBJ_E2E : lock 480/1.5/th/mus1: เลื่อนได้อีก 0px
+12-30 14:09:40.594  2701  2792 I SBJ_E2E : lock 480/1.5/th/pc: เลื่อนได้อีก 0px
+12-30 14:09:41.251  2701  2792 I SBJ_E2E : settings 480/1.5/th/set: เลื่อนได้อีก 0px
+12-30 14:09:41.911  2701  2792 I SBJ_E2E : settings 480/1.5/th/set/voice: เลื่อนได้อีก 243px
+12-30 14:09:42.770  2701  2792 I SBJ_E2E : settings 480/1.5/th/set/app: เลื่อนได้อีก 0px
+12-30 14:09:43.434  2701  2792 I SBJ_E2E : settings 480/1.5/th/set/board: เลื่อนได้อีก 0px
+12-30 14:09:44.102  2701  2792 I SBJ_E2E : settings 480/1.5/th/set/show: เลื่อนได้อีก 356px
+12-30 14:09:44.959  2701  2792 I SBJ_E2E : settings 480/1.5/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:09:45.620  2701  2792 I SBJ_E2E : settings 480/1.5/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:09:46.281  2701  2792 I SBJ_E2E : settings 480/1.5/th/set/help: เลื่อนได้อีก 0px
+12-30 14:09:47.605  2701  2792 I SBJ_E2E : chat 480/1.5/en: chatH=1286 mic=192 page=2211
+12-30 14:09:48.092  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:09:48.268  2701  2792 I SBJ_E2E : lock 480/1.5/en/mus0: เลื่อนได้อีก 0px
+12-30 14:09:48.928  2701  2792 I SBJ_E2E : lock 480/1.5/en/mus1: เลื่อนได้อีก 0px
+12-30 14:09:49.588  2701  2792 I SBJ_E2E : lock 480/1.5/en/pc: เลื่อนได้อีก 0px
+12-30 14:09:50.246  2701  2792 I SBJ_E2E : settings 480/1.5/en/set: เลื่อนได้อีก 0px
+12-30 14:09:50.906  2701  2792 I SBJ_E2E : settings 480/1.5/en/set/voice: เลื่อนได้อีก 678px
+12-30 14:09:51.766  2701  2792 I SBJ_E2E : settings 480/1.5/en/set/app: เลื่อนได้อีก 0px
+12-30 14:09:52.429  2701  2792 I SBJ_E2E : settings 480/1.5/en/set/board: เลื่อนได้อีก 0px
+12-30 14:09:53.114  2701  2792 I SBJ_E2E : settings 480/1.5/en/set/show: เลื่อนได้อีก 356px
+12-30 14:09:53.972  2701  2792 I SBJ_E2E : settings 480/1.5/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:09:54.632  2701  2792 I SBJ_E2E : settings 480/1.5/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:09:55.291  2701  2792 I SBJ_E2E : settings 480/1.5/en/set/help: เลื่อนได้อีก 0px
+12-30 14:09:56.905  2701  2701 I SBJ_DIAG: fit set/: 360x737dp dpi=480 font=2.0→1.21875 bold=0 bad=0 
+12-30 14:10:01.003  2701  2792 I SBJ_E2E : chat 480/2.0/th: chatH=1286 mic=192 page=2211
+12-30 14:10:01.663  2701  2792 I SBJ_E2E : lock 480/2.0/th/mus0: เลื่อนได้อีก 0px
+12-30 14:10:02.324  2701  2792 I SBJ_E2E : lock 480/2.0/th/mus1: เลื่อนได้อีก 0px
+12-30 14:10:02.984  2701  2792 I SBJ_E2E : lock 480/2.0/th/pc: เลื่อนได้อีก 0px
+12-30 14:10:03.641  2701  2792 I SBJ_E2E : settings 480/2.0/th/set: เลื่อนได้อีก 0px
+12-30 14:10:04.794  2701  2792 I SBJ_E2E : shot a73_480_2.0_th_set
+12-30 14:10:05.458  2701  2792 I SBJ_E2E : settings 480/2.0/th/set/voice: เลื่อนได้อีก 243px
+12-30 14:10:06.307  2701  2701 I SBJ_DIAG: fit set/voice: 360x737dp dpi=480 font=2.0→1.21875 bold=0 bad=0 
+12-30 14:10:06.831  2701  2792 I SBJ_E2E : shot a73_480_2.0_th_set-voice
+12-30 14:10:07.489  2701  2792 I SBJ_E2E : settings 480/2.0/th/set/app: เลื่อนได้อีก 0px
+12-30 14:10:08.338  2701  2701 I SBJ_DIAG: fit set/app: 360x737dp dpi=480 font=2.0→1.21875 bold=0 bad=0 
+12-30 14:10:08.670  2701  2792 I SBJ_E2E : shot a73_480_2.0_th_set-app
+12-30 14:10:09.338  2701  2792 I SBJ_E2E : settings 480/2.0/th/set/board: เลื่อนได้อีก 0px
+12-30 14:10:10.188  2701  2701 I SBJ_DIAG: fit set/board: 360x737dp dpi=480 font=2.0→1.21875 bold=0 bad=0 
+12-30 14:10:10.407  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:10:10.487  2701  2792 I SBJ_E2E : shot a73_480_2.0_th_set-board
+12-30 14:10:11.156  2701  2792 I SBJ_E2E : settings 480/2.0/th/set/show: เลื่อนได้อีก 356px
+12-30 14:10:12.006  2701  2701 I SBJ_DIAG: fit set/show: 360x737dp dpi=480 font=2.0→1.21875 bold=0 bad=0 
+12-30 14:10:12.566  2701  2792 I SBJ_E2E : shot a73_480_2.0_th_set-show
+12-30 14:10:13.223  2701  2792 I SBJ_E2E : settings 480/2.0/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:10:14.074  2701  2701 I SBJ_DIAG: fit set/claude: 360x737dp dpi=480 font=2.0→1.21875 bold=0 bad=0 
+12-30 14:10:14.398  2701  2792 I SBJ_E2E : shot a73_480_2.0_th_set-claude
+12-30 14:10:15.059  2701  2792 I SBJ_E2E : settings 480/2.0/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:10:15.908  2701  2701 I SBJ_DIAG: fit set/ai: 360x737dp dpi=480 font=2.0→1.21875 bold=0 bad=0 
+12-30 14:10:16.219  2701  2792 I SBJ_E2E : shot a73_480_2.0_th_set-ai
+12-30 14:10:16.879  2701  2792 I SBJ_E2E : settings 480/2.0/th/set/help: เลื่อนได้อีก 0px
+12-30 14:10:17.728  2701  2701 I SBJ_DIAG: fit set/help: 360x737dp dpi=480 font=2.0→1.21875 bold=0 bad=0 
+12-30 14:10:18.025  2701  2792 I SBJ_E2E : shot a73_480_2.0_th_set-help
+12-30 14:10:19.349  2701  2792 I SBJ_E2E : chat 480/2.0/en: chatH=1286 mic=192 page=2211
+12-30 14:10:20.010  2701  2792 I SBJ_E2E : lock 480/2.0/en/mus0: เลื่อนได้อีก 0px
+12-30 14:10:20.671  2701  2792 I SBJ_E2E : lock 480/2.0/en/mus1: เลื่อนได้อีก 0px
+12-30 14:10:21.331  2701  2792 I SBJ_E2E : lock 480/2.0/en/pc: เลื่อนได้อีก 0px
+12-30 14:10:21.990  2701  2792 I SBJ_E2E : settings 480/2.0/en/set: เลื่อนได้อีก 0px
+12-30 14:10:23.141  2701  2792 I SBJ_E2E : shot a73_480_2.0_en_set
+12-30 14:10:23.801  2701  2792 I SBJ_E2E : settings 480/2.0/en/set/voice: เลื่อนได้อีก 678px
+12-30 14:10:25.155  2701  2792 I SBJ_E2E : shot a73_480_2.0_en_set-voice
+12-30 14:10:25.813  2701  2792 I SBJ_E2E : settings 480/2.0/en/set/app: เลื่อนได้อีก 0px
+12-30 14:10:26.972  2701  2792 I SBJ_E2E : shot a73_480_2.0_en_set-app
+12-30 14:10:27.638  2701  2792 I SBJ_E2E : settings 480/2.0/en/set/board: เลื่อนได้อีก 0px
+12-30 14:10:28.785  2701  2792 I SBJ_E2E : shot a73_480_2.0_en_set-board
+12-30 14:10:29.454  2701  2792 I SBJ_E2E : settings 480/2.0/en/set/show: เลื่อนได้อีก 356px
+12-30 14:10:30.863  2701  2792 I SBJ_E2E : shot a73_480_2.0_en_set-show
+12-30 14:10:31.520  2701  2792 I SBJ_E2E : settings 480/2.0/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:10:32.676  2701  2792 I SBJ_E2E : shot a73_480_2.0_en_set-claude
+12-30 14:10:33.337  2701  2792 I SBJ_E2E : settings 480/2.0/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:10:34.495  2701  2792 I SBJ_E2E : shot a73_480_2.0_en_set-ai
+12-30 14:10:35.155  2701  2792 I SBJ_E2E : settings 480/2.0/en/set/help: เลื่อนได้อีก 0px
+12-30 14:10:36.307  2701  2792 I SBJ_E2E : shot a73_480_2.0_en_set-help
+12-30 14:10:39.524  2701  2701 I SBJ_DIAG: fit set/: 320x655dp dpi=540 font=1.0→1.0 bold=0 bad=0 
+12-30 14:10:43.589  2701  2792 I SBJ_E2E : chat 540/1.0/th: chatH=1228 mic=216 page=2211
+12-30 14:10:44.253  2701  2792 I SBJ_E2E : lock 540/1.0/th/mus0: เลื่อนได้อีก 0px
+12-30 14:10:44.914  2701  2792 I SBJ_E2E : lock 540/1.0/th/mus1: เลื่อนได้อีก 0px
+12-30 14:10:45.574  2701  2792 I SBJ_E2E : lock 540/1.0/th/pc: เลื่อนได้อีก 0px
+12-30 14:10:46.231  2701  2792 I SBJ_E2E : settings 540/1.0/th/set: เลื่อนได้อีก 0px
+12-30 14:10:46.891  2701  2792 I SBJ_E2E : settings 540/1.0/th/set/voice: เลื่อนได้อีก 369px
+12-30 14:10:47.751  2701  2792 I SBJ_E2E : settings 540/1.0/th/set/app: เลื่อนได้อีก 0px
+12-30 14:10:48.413  2701  2792 I SBJ_E2E : settings 540/1.0/th/set/board: เลื่อนได้อีก 11px
+12-30 14:10:49.284  2701  2792 I SBJ_E2E : settings 540/1.0/th/set/show: เลื่อนได้อีก 534px
+12-30 14:10:50.141  2701  2792 I SBJ_E2E : settings 540/1.0/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:10:50.802  2701  2792 I SBJ_E2E : settings 540/1.0/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:10:51.461  2701  2792 I SBJ_E2E : settings 540/1.0/th/set/help: เลื่อนได้อีก 0px
+12-30 14:10:51.523  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:10:52.791  2701  2792 I SBJ_E2E : chat 540/1.0/en: chatH=1228 mic=216 page=2211
+12-30 14:10:53.026  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:10:53.452  2701  2792 I SBJ_E2E : lock 540/1.0/en/mus0: เลื่อนได้อีก 0px
+12-30 14:10:54.113  2701  2792 I SBJ_E2E : lock 540/1.0/en/mus1: เลื่อนได้อีก 0px
+12-30 14:10:54.774  2701  2792 I SBJ_E2E : lock 540/1.0/en/pc: เลื่อนได้อีก 0px
+12-30 14:10:55.430  2701  2792 I SBJ_E2E : settings 540/1.0/en/set: เลื่อนได้อีก 0px
+12-30 14:10:56.090  2701  2792 I SBJ_E2E : settings 540/1.0/en/set/voice: เลื่อนได้อีก 727px
+12-30 14:10:56.949  2701  2792 I SBJ_E2E : settings 540/1.0/en/set/app: เลื่อนได้อีก 0px
+12-30 14:10:57.614  2701  2792 I SBJ_E2E : settings 540/1.0/en/set/board: เลื่อนได้อีก 11px
+12-30 14:10:58.483  2701  2792 I SBJ_E2E : settings 540/1.0/en/set/show: เลื่อนได้อีก 534px
+12-30 14:10:59.341  2701  2792 I SBJ_E2E : settings 540/1.0/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:11:00.002  2701  2792 I SBJ_E2E : settings 540/1.0/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:11:00.667  2701  2792 I SBJ_E2E : settings 540/1.0/en/set/help: เลื่อนได้อีก 0px
+12-30 14:11:02.406  2701  2701 I SBJ_DIAG: fit set/: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-30 14:11:06.335  2701  2792 I SBJ_E2E : chat 540/1.3/th: chatH=1215 mic=216 page=2211
+12-30 14:11:06.996  2701  2792 I SBJ_E2E : lock 540/1.3/th/mus0: เลื่อนได้อีก 0px
+12-30 14:11:07.656  2701  2792 I SBJ_E2E : lock 540/1.3/th/mus1: เลื่อนได้อีก 0px
+12-30 14:11:08.316  2701  2792 I SBJ_E2E : lock 540/1.3/th/pc: เลื่อนได้อีก 0px
+12-30 14:11:08.975  2701  2792 I SBJ_E2E : settings 540/1.3/th/set: เลื่อนได้อีก 0px
+12-30 14:11:10.137  2701  2792 I SBJ_E2E : shot a73_540_1.3_th_set
+12-30 14:11:10.796  2701  2792 I SBJ_E2E : settings 540/1.3/th/set/voice: เลื่อนได้อีก 515px
+12-30 14:11:11.646  2701  2701 I SBJ_DIAG: fit set/voice: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-30 14:11:12.161  2701  2792 I SBJ_E2E : shot a73_540_1.3_th_set-voice
+12-30 14:11:12.819  2701  2792 I SBJ_E2E : settings 540/1.3/th/set/app: เลื่อนได้อีก 0px
+12-30 14:11:13.669  2701  2701 I SBJ_DIAG: fit set/app: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-30 14:11:13.979  2701  2792 I SBJ_E2E : shot a73_540_1.3_th_set-app
+12-30 14:11:14.644  2701  2792 I SBJ_E2E : settings 540/1.3/th/set/board: เลื่อนได้อีก 23px
+12-30 14:11:15.494  2701  2701 I SBJ_DIAG: fit set/board: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-30 14:11:15.914  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:11:15.996  2701  2792 I SBJ_E2E : shot a73_540_1.3_th_set-board
+12-30 14:11:16.665  2701  2792 I SBJ_E2E : settings 540/1.3/th/set/show: เลื่อนได้อีก 546px
+12-30 14:11:17.515  2701  2701 I SBJ_DIAG: fit set/show: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-30 14:11:18.051  2701  2792 I SBJ_E2E : shot a73_540_1.3_th_set-show
+12-30 14:11:18.707  2701  2792 I SBJ_E2E : settings 540/1.3/th/set/claude: เลื่อนได้อีก 0px
+12-30 14:11:19.556  2701  2701 I SBJ_DIAG: fit set/claude: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-30 14:11:19.851  2701  2792 I SBJ_E2E : shot a73_540_1.3_th_set-claude
+12-30 14:11:20.512  2701  2792 I SBJ_E2E : settings 540/1.3/th/set/ai: เลื่อนได้อีก 0px
+12-30 14:11:21.362  2701  2701 I SBJ_DIAG: fit set/ai: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-30 14:11:21.658  2701  2792 I SBJ_E2E : shot a73_540_1.3_th_set-ai
+12-30 14:11:22.318  2701  2792 I SBJ_E2E : settings 540/1.3/th/set/help: เลื่อนได้อีก 0px
+12-30 14:11:23.168  2701  2701 I SBJ_DIAG: fit set/help: 320x655dp dpi=540 font=1.3→1.0833333 bold=0 bad=0 
+12-30 14:11:23.480  2701  2792 I SBJ_E2E : shot a73_540_1.3_th_set-help
+12-30 14:11:24.815  2701  2792 I SBJ_E2E : chat 540/1.3/en: chatH=1215 mic=216 page=2211
+12-30 14:11:25.479  2701  2792 I SBJ_E2E : lock 540/1.3/en/mus0: เลื่อนได้อีก 0px
+12-30 14:11:26.139  2701  2792 I SBJ_E2E : lock 540/1.3/en/mus1: เลื่อนได้อีก 0px
+12-30 14:11:26.805  2701  2792 I SBJ_E2E : lock 540/1.3/en/pc: เลื่อนได้อีก 0px
+12-30 14:11:27.463  2701  2792 I SBJ_E2E : settings 540/1.3/en/set: เลื่อนได้อีก 0px
+12-30 14:11:28.631  2701  2792 I SBJ_E2E : shot a73_540_1.3_en_set
+12-30 14:11:29.291  2701  2792 I SBJ_E2E : settings 540/1.3/en/set/voice: เลื่อนได้อีก 833px
+12-30 14:11:30.677  2701  2792 I SBJ_E2E : shot a73_540_1.3_en_set-voice
+12-30 14:11:31.345  2701  2792 I SBJ_E2E : settings 540/1.3/en/set/app: เลื่อนได้อีก 0px
+12-30 14:11:32.494  2701  2792 I SBJ_E2E : shot a73_540_1.3_en_set-app
+12-30 14:11:33.158  2701  2792 I SBJ_E2E : settings 540/1.3/en/set/board: เลื่อนได้อีก 23px
+12-30 14:11:34.520  2701  2792 I SBJ_E2E : shot a73_540_1.3_en_set-board
+12-30 14:11:35.189  2701  2792 I SBJ_E2E : settings 540/1.3/en/set/show: เลื่อนได้อีก 546px
+12-30 14:11:36.582  2701  2792 I SBJ_E2E : shot a73_540_1.3_en_set-show
+12-30 14:11:37.239  2701  2792 I SBJ_E2E : settings 540/1.3/en/set/claude: เลื่อนได้อีก 0px
+12-30 14:11:38.400  2701  2792 I SBJ_E2E : shot a73_540_1.3_en_set-claude
+12-30 14:11:39.060  2701  2792 I SBJ_E2E : settings 540/1.3/en/set/ai: เลื่อนได้อีก 0px
+12-30 14:11:40.211  2701  2792 I SBJ_E2E : shot a73_540_1.3_en_set-ai
+12-30 14:11:40.872  2701  2792 I SBJ_E2E : settings 540/1.3/en/set/help: เลื่อนได้อีก 0px
+12-30 14:11:42.023  2701  2792 I SBJ_E2E : shot a73_540_1.3_en_set-help
+12-30 14:11:49.486  2701  2792 I SBJ_E2E : shot app_01_first_open
+12-30 14:11:53.960  2701  2792 I SBJ_E2E : shot app_10_dark
+12-30 14:11:55.468  2701  2701 I SBJ_DIAG: fit set/: 411x842dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 14:11:55.823  2701  2792 I SBJ_E2E : shot app_11_dark_settings
+12-30 14:11:57.211  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:11:57.475  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:12:00.270  2701  2701 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0
+12-30 14:12:00.335  2701  2792 I SBJ_E2E : shot app_12_dark_english
+12-30 14:12:04.797  2701  2792 I SBJ_E2E : shot app_13_english
+12-30 14:12:06.748  2701  2792 I SBJ_E2E : shot app_14_english_settings
+12-30 14:12:08.412  2701  2701 I SBJ_DIAG: fit set/: 411x499dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 14:12:12.723  2701  2701 I SBJ_DIAG: fit set/voice: 411x499dp dpi=420 font=1.0→1.0 bold=0 bad=0 
+12-30 14:12:13.945  2701  2792 I SBJ_E2E : switch ภาษา→ไทย frames=2 scrolls=[300]
+12-30 14:12:14.755  2701  2792 I SBJ_E2E : switch หน้าตา→มืด frames=2 scrolls=[300]
+12-30 14:12:15.564  2701  2792 I SBJ_E2E : switch ภาษา→อังกฤษ frames=2 scrolls=[300]
+12-30 14:12:16.373  2701  2792 I SBJ_E2E : switch หน้าตา→สว่าง frames=2 scrolls=[300]
+12-30 14:12:18.180  2701  2792 I SBJ_E2E : shot app_15_thai_bottom_after_switch
+12-30 14:12:29.179  9213  9213 I SBJ_VOICE: ensure: service=false listening=false → start
+12-30 14:12:29.196  9213  9213 I SBJ_VOICE: state ready
+12-30 14:12:44.182  9213  9213 I SBJ_DIAG: wake state: on=true file=true mic=true service=true listening=true yield=false phonemic=false talking=false err=- hits=1 false=1 near=0 hours=0.0

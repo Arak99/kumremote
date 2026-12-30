@@ -1,7 +1,51 @@
-fake pc listening sbje2e_52700383786x since 1
+fake pc listening sbje2e_52763006498x since 1
 fake touchpad on 8790
 old picture pieces ready
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got bright 60 → 💡 จอตัวปลุก: 60% · หรี่เอง: เปิด
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got music vol → 🎵 เสียงคอมอยู่ที่ 40%
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
