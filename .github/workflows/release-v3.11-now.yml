@@ -1,0 +1,32 @@
+# ใช้ครั้งเดียว: คุณ Arak สั่งทำและปล่อย v3.11 30/12/2026 20:05 — ทดสอบและดูภาพใน sbj-dev แล้ว
+# เอาไฟล์แอปที่รอบ main สร้างเสร็จแล้วขึ้นให้มือถือโหลด · อยู่เฉพาะสาขานี้ ไม่เข้า main
+name: release-v3.11-now
+on: { push: { branches: ["release-v3.11-now"] } }
+permissions: { contents: write, actions: read }
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    env: { RUN: "52763006498", SHA: "8aeacc23", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 50 }
+      - shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 90); do
+            gh run view $RUN --json headSha,headBranch,jobs > /tmp/run.json; c=$(jq -r '.jobs[]|select(.name=="android")|.conclusion' /tmp/run.json)
+            [ -n "$c" ] && break; sleep 8
+          done
+          jq -e --arg s "$SHA" '(.headSha|startswith($s)) and .headBranch=="main" and ([.jobs[]|select(.name=="android")|.conclusion]==["success"])' /tmp/run.json
+          gh run download $RUN -n app -D /tmp/art
+          ls -la /tmp/art; test -f /tmp/art/Sabaijai_v3.11.apk
+          S=$(ls -d $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          cert() { "$S" verify --print-certs "$1" | grep "SHA-256 digest" | head -1; }
+          echo "new: $(cert /tmp/art/Sabaijai_v3.11.apk)"; echo "old: $(cert apk/Sabaijai_v3.10.apk)"
+          [ "$(cert /tmp/art/Sabaijai_v3.11.apk)" = "$(cert apk/Sabaijai_v3.10.apk)" ]
+          git config user.name "app-build"; git config user.email "actions@users.noreply.github.com"
+          rm -f apk/*.apk; cp /tmp/art/Sabaijai_v3.11.apk apk/
+          cp apk/android/app/src/main/assets/CHANGELOG.md apk/CHANGELOG.md
+          echo '{"android":"3.11"}' > apk/version.json
+          git add apk && git commit -q -m "แอป Android สบายใจ: ปล่อย v3.11 ($SHA)" && git push -q origin HEAD:main
+          git log -1 --stat | cat
