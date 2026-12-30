@@ -1,4 +1,7 @@
-fake pc listening sbje2e_52683256390x since 1
+fake pc listening sbje2e_52700383786x since 1
 fake touchpad on 8790
 old picture pieces ready
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got bright 60 → 💡 จอตัวปลุก: 60% · หรี่เอง: เปิด
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)

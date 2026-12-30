@@ -99,7 +99,6 @@ object Voices {
         val w = mix(if (v == null) Who(null, 0f, secs >= 1.0f, secs) else decide(all(c).map { it to it.score(v) }, secs), hz, recent); if (w.low) lowAt = now
         if (v == null) return w
         if (secs >= 0.6f && !Quiet.musicOn(c)) synchronized(heard) { heard.addLast(Heard(v, hz, now)); while (heard.size > 8) heard.removeFirst() }
-        if (w.person == null && w.safe && secs >= 0.9f && !Quiet.musicOn(c)) { lastSafe = v; lastSafeAt = System.currentTimeMillis() }
         // แน่ใจมาก → ค่อยๆ ปรับให้คุ้นกับเสียงในรถ/ในร้าน (ลายเสียงตอนจำครั้งแรกยังมีน้ำหนักครึ่งหนึ่งเสมอ ไม่เพี้ยนไปเป็นคนอื่น)
         val p = w.person; if (p != null && w.score >= 0.62f && secs >= 1.8f) synchronized(this) { val k = minOf(p.n, 30).toFloat(); p.adapt = norm(FloatArray(v.size) { p.adapt[it] * k + v[it] }); p.n++; if (p.n % 5 == 0) save(c) }
         return w
@@ -135,11 +134,6 @@ object Voices {
         if (adult) p.extra.removeAll { dot(it, p.anchor) < 0.4f }   // ให้สิทธิ์เต็ม = เอาเฉพาะเสียงที่แน่ใจ
         p.kind = if (adult) "adult" else "kid"; save(c); Diag.log(c, "voices: trust → ${p.kind}"); return p
     }
-    /** ลายเสียงล่าสุดที่ถูกส่งไปคุยแบบปลอดภัย (อยู่ในหน่วยความจำ 10 นาที) → เจ้าของบอกได้ว่า "นี่ฉันเอง" */
-    @Volatile private var lastSafe: FloatArray? = null; @Volatile private var lastSafeAt = 0L
-    fun canClaim() = lastSafe != null && System.currentTimeMillis() - lastSafeAt < 600_000
-    @Synchronized fun claim(c: Context): Boolean { val v = lastSafe ?: return false; if (!canClaim()) return false; val o = all(c).firstOrNull { it.kind == "owner" } ?: put(c, null, L.t("เจ้าของ", "Owner"), "owner", v)
-        val before = o.score(v); o.extra.add(v); while (o.extra.size > 6) o.extra.removeAt(0); save(c); lastSafe = null; Diag.log(c, "voices: owner said it was him · was %.2f · extra=${o.extra.size}".format(java.util.Locale.US, before)); return true }
     /** วินาทีที่มีเสียงพูดจริง (ไม่นับช่วงเงียบ) */
     fun voiced(pcm: ShortArray): Float {
         val n = pcm.size / Mic.FRAME; if (n < 4) return 0f
