@@ -51,7 +51,34 @@ echo "after $(ver)"; adb shell am start -n $P/.MainActivity; sleep 2; adb exec-o
 if [ "$(ver)" = 9.9 ] && adb shell run-as $P ls files/sets | grep -q '^[0-9]'; then echo "UPDATE-IN-APP PASS"; else echo "UPDATE-IN-APP FAIL"; fi; } > out/e2e_update.txt 2>&1
 adb logcat -d -s FT_UPD:* AndroidRuntime:E >> out/e2e_update.txt 2>&1; cat out/e2e_update.txt
 grep -q "UPDATE-IN-APP PASS" out/e2e_update.txt || { sed -i 's/^OK (/was OK (/' out/e2e_instrument.txt; echo "FAILED: in-app update" >> out/e2e_instrument.txt; }
+# ---- สลับแอป แอปถูกปิด รอยืนยัน เน็ตหลุด: ต้องทำต่อเองจนเสร็จ ไม่ขึ้นว่าไม่สำเร็จ ----
+SRV=/tmp/upd/log.txt
+snap() { adb exec-out screencap -p > "out/ft_8u_$1.png"; }
+come() { adb shell am start -n $P/.MainActivity >/dev/null; }
+away() { adb shell input keyevent HOME; sleep 1; adb shell am start -a android.settings.SETTINGS >/dev/null; }
+net() { adb shell svc wifi $1; adb shell svc data $1; }
+fresh() {   # ลงรุ่นปัจจุบันใหม่ เปิดรูป แล้วกดอัปเดตเลย ($1 = ให้ Android ถามยืนยันก่อนติดตั้งไหม)
+  adb uninstall $P >/dev/null 2>&1; adb install -r /tmp/now.apk >/dev/null || return 1; net enable; adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
+  echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"lang\">th</string><boolean name=\"auto\" value=\"false\" /><boolean name=\"askInstall\" value=\"$1\" /><string name=\"base\">http://10.0.2.2:8765/slow/</string></map>" > /tmp/pref.xml
+  adb push /tmp/pref.xml /data/local/tmp/pref.xml >/dev/null; adb shell chmod 644 /data/local/tmp/pref.xml; adb shell "run-as $P sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/pref.xml shared_prefs/freeturn.xml'"
+  adb logcat -c; adb shell am start -a android.intent.action.VIEW -t image/png -d content://media/external/images/media/$ID --grant-read-uri-permission -n $P/.MainActivity >/dev/null; sleep 4; hit 'text="อัปเดตเลย"'; }
+done99() { for k in $(seq 1 $1); do [ "$(ver)" = 9.9 ] && return 0; sleep 1; done; echo "still $(ver)"; return 1; }
+nofail() { if adb logcat -d -s FT_UPD:I | grep 'FAILED '; then return 1; fi; }
+ranged() { tail -n +$(($1 + 1)) $SRV | grep -Eq 'path=/slow/FreeTurn_v9\.9\.apk Range=bytes=[1-9][0-9]*- status=206'; }   # โหลดต่อจากเดิมจริง ไม่ได้เริ่มใหม่
+u_switch() { fresh false || return 1; sleep 4; snap switch_1; away; sleep 12; come; sleep 2; snap switch_2; nofail && done99 60 && nofail; }
+u_killed() { local L=$(wc -l < $SRV) A; fresh false || return 1; sleep 5; away; A=$(adb shell pidof $P | tr -d '\r'); adb shell run-as $P kill -9 $A; sleep 2; [ "$(adb shell pidof $P | tr -d '\r')" != "$A" ] || return 1
+  come; sleep 3; snap killed; done99 60 && nofail && ranged $L; }
+u_confirm() { fresh true || return 1; sleep 4; away; local W=0; for k in $(seq 1 60); do adb logcat -d -s FT_UPD:I | grep -q 'result -1 ' && { W=1; break; }; sleep 1; done; [ $W = 1 ] || return 1
+  sleep 5; snap confirm_away; [ "$(ver)" != 9.9 ] || return 1; come; sleep 4; snap confirm_ask; nofail || return 1; hit 'text="(Update|UPDATE)"' && done99 60 && nofail; }
+u_cancel() { fresh true || return 1; for k in $(seq 1 60); do adb logcat -d -s FT_UPD:I | grep -q 'result -1 ' && break; sleep 1; done; sleep 4; snap cancel_ask; hit 'text="(Cancel|CANCEL)"' || return 1; sleep 5; snap cancel_after
+  adb logcat -d -s FT_UPD:I | grep -q 'FAILED 9.9 cancel' && [ "$(ver)" != 9.9 ] && [ -n "$(where 'text="ลองใหม่"')" ]; }
+u_net() { fresh false || return 1; sleep 4; net disable; sleep 8; snap net_8s; nofail || return 1; local L=$(wc -l < $SRV); net enable; local R=0; for k in $(seq 1 40); do ranged $L && { R=1; break; }; sleep .5; done; [ $R = 1 ] || return 1; nofail || return 1
+  net disable; sleep 24; snap net_24s; adb logcat -d -s FT_UPD:I | grep -q 'FAILED 9.9 net' || return 1; L=$(wc -l < $SRV); net enable; done99 90 && ranged $L; }
+for t in switch killed confirm cancel net; do if u_$t; then echo "RESUME-$t PASS"; else echo "RESUME-$t FAIL"; snap ${t}_fail; fi; adb logcat -d -s FT_UPD:* AndroidRuntime:E | tail -60 | sed 's/^/   /'; done > out/e2e_resume.txt 2>&1
+net enable; cat out/e2e_resume.txt; cp $SRV out/upd_server.txt
+[ $(grep -c '^RESUME-.* PASS$' out/e2e_resume.txt) = 5 ] || { sed -i 's/^OK (/was OK (/' out/e2e_instrument.txt; echo "FAILED: resume update" >> out/e2e_instrument.txt; }
 [ $QUICK = 1 ] && { cat out/e2e_instrument.txt; exit 0; }
+adb shell svc wifi enable; sleep 5
 # ---- อัปเดตให้เอง: เปิดแอปไม่มีการ์ดกวน → ออกจากแอป → ติดตั้งเงียบ → เปิดมาเป็นรุ่นใหม่ · ตอนใช้แอปอยู่ต้องไม่ติดตั้ง
 adb uninstall $P; adb install -r /tmp/now.apk; adb logcat -c
 { adb shell appops set $P REQUEST_INSTALL_PACKAGES allow; adb shell am start -n $P/.MainActivity; sleep 6; adb shell am force-stop $P

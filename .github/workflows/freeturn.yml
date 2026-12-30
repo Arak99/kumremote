@@ -11,7 +11,7 @@ concurrency: { group: "freeturn-${{ github.ref }}", cancel-in-progress: false }
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: kvm
@@ -36,7 +36,7 @@ jobs:
           for d in good missing bad; do echo '{"android":"9.9"}' > /tmp/upd/$d/version.json; done
           cp freeturn/android/app/build/outputs/apk/debug/app-debug.apk /tmp/upd/good/FreeTurn_v9.9.apk; head -c 300000 /dev/urandom > /tmp/upd/bad/FreeTurn_v9.9.apk
           cp /tmp/now.apk freeturn/android/app/build/outputs/apk/debug/app-debug.apk
-          nohup python3 -m http.server 8765 -d /tmp/upd > /dev/null 2>&1 &
+          nohup python3 freeturn/android/tools/updserver.py 8765 /tmp/upd > /dev/null 2>&1 &
           cat freeturn/android/app/build/test-results/testReleaseUnitTest/*.xml | grep -E "<testsuite|<testcase|<failure" > out/unit_tests.txt || true
       - name: emulator test
         uses: reactivecircus/android-emulator-runner@v2

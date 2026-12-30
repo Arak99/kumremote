@@ -159,7 +159,7 @@ class E2ETest {
         ins.runOnMainSync { a.iconBar.progress = 5 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
         // เปิดหัวข้อท้ายหน้า: เลื่อนให้หัวข้อกับเนื้อหาเห็น · ปิด: กลับที่เดิม
         ins.runOnMainSync { a.scroll.scrollTo(0, 99999) }; SystemClock.sleep(200); val y0 = a.scroll.scrollY; ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); val top = box(a.logRow).top - box(a.scroll).top; check(a.sheet); shot("ft_13d_history_open"); assertTrue("$top", top >= 0 && (top <= 200 || box(a.tLog).bottom <= box(a.scroll).bottom))
-        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.14")); assertFalse(log, log.contains("one finger")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
+        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.15")); assertFalse(log, log.contains("one finger")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
         ins.runOnMainSync { a.howRow.performClick() }; SystemClock.sleep(900); shot("ft_13e_how_open"); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); check(a.sheet); ins.runOnMainSync { a.scroll.scrollTo(0, 500) }; val sy = a.scroll.scrollY; assertTrue(sy > 100); shot("ft_13c_settings_scrolled"); ins.runOnMainSync { a.langBtn.performClick() }; SystemClock.sleep(300); assertEquals(sy, a.scroll.scrollY); ins.runOnMainSync { a.langBtn.performClick() }
         assertTrue(a.view.keepScreenOn); ins.runOnMainSync { a.awakeSet.getChildAt(0).performClick() }; assertFalse(a.view.keepScreenOn); ins.runOnMainSync { a.awakeSet.getChildAt(1).performClick() }; assertTrue(a.view.keepScreenOn)
         ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); ins.runOnMainSync { a.resetBtn.performClick() }; bar(false); assertEquals(75 * 255 / 100, a.barBtn.see); shot("ft_14b_dark_hidden"); lang("en"); 
@@ -585,8 +585,24 @@ class E2ETest {
         bar(true); tap(a.lockBtn); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); ua.setRotation(android.app.UiAutomation.ROTATION_UNFREEZE); assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED, a.requestedOrientation); tap(a.lockBtn); assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, a.requestedOrientation); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0)
         val old = a.view.bitmap; a.sets.needFree = Long.MAX_VALUE; ins.runOnMainSync { a.open(pic("full.jpg", 500, 500)) }; until { a.noteText().contains("พื้นที่") }; assertSame(old, a.view.bitmap); shot("ft_85_no_room"); a.sets.needFree = 40L shl 20
         fun set(n: String, v: Any) = Updater::class.java.getDeclaredField(n).apply { isAccessible = true }.set(null, v)
-        set("state", Updater.S.INSTALLING); set("asking", true); try { ins.runOnMainSync { Updater.back(a) }; until(5000) { !Updater.busy }; assertEquals("cancel", Updater.why) } finally { set("state", Updater.S.IDLE) }
+        try { ins.runOnMainSync { set("state", Updater.S.INSTALLING); set("asking", true); set("why", ""); Updater.back(a) }; SystemClock.sleep(2500); assertEquals("กลับมาเฉยๆ ห้ามถือว่ายกเลิก", Updater.S.INSTALLING, Updater.state); assertEquals("", Updater.why) } finally { set("asking", false); set("state", Updater.S.IDLE) }
         val one = a; ins.runOnMainSync { one.finish() }; start(); SystemClock.sleep(1500); assertSame(a, Updater.owner); assertNotNull(Updater.confirm)
+    }
+
+    /** เส้นโหลดในหน้าตั้งค่า: หนา 3dp เริ่มตรงตัวหนังสือ จบตรงตัวเลข แถวไม่ขยับ */
+    @Test fun g9_updateLine() {
+        fun set(n: String, v: Any) = Updater::class.java.getDeclaredField(n).apply { isAccessible = true }.set(null, v)
+        fun pos(v: View) = IntArray(2).also { v.getLocationOnScreen(it) }
+        try { for ((l, look) in listOf("th" to "light", "en" to "dark")) {
+            lang(l, look); start(); ins.runOnMainSync { a.openSheet() }; until { a.updBtn.height > 0 }; val h = a.updBtn.height; val d = a.resources.displayMetrics.density
+            ins.runOnMainSync { a.scroll.scrollTo(0, 9999) }; SystemClock.sleep(300); val y1 = pos(a.updBtn)[1]
+            for ((st, p) in listOf(Updater.S.NEWER to 0, Updater.S.LOADING to 2, Updater.S.LOADING to 45, Updater.S.LOADING to 100, Updater.S.INSTALLING to 100, Updater.S.NEWER to 0)) {
+                ins.runOnMainSync { set("newer", "9.9"); set("state", st); set("pct", p); Updater.onChange() }; SystemClock.sleep(300); val on = st != Updater.S.NEWER
+                assertEquals(if (on) View.VISIBLE else View.INVISIBLE, a.updBar.visibility); assertEquals(h, a.updBtn.height); assertEquals(y1, pos(a.updBtn)[1])
+                if (on) { assertEquals(3 * d, a.updBar.height.toFloat(), 1.5f); assertEquals("ซ้าย", pos(a.updBtn.label)[0].toFloat(), pos(a.updBar)[0].toFloat(), 2f); assertEquals("ขวา", (pos(a.updBtn.value)[0] + a.updBtn.value.width).toFloat(), (pos(a.updBar)[0] + a.updBar.width).toFloat(), 2f)
+                    if (p == 45) shot("ft_8l_loading_$l") else if (st == Updater.S.INSTALLING) shot("ft_8l_installing_$l") }
+            }; ins.runOnMainSync { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0) }; end() }
+        } finally { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0); lang("th") }
     }
 
     /** อัปเดตจากรุ่นเก่า: รูปและท่าที่ค้างไว้ต้องยังอยู่ */

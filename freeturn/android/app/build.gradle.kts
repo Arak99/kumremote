@@ -6,8 +6,8 @@ android {
         applicationId = "com.arak.freeturn"
         minSdk = 26
         targetSdk = 34
-        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 25
-        versionName = (project.findProperty("vn") as String?) ?: "2.14"
+        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 26
+        versionName = (project.findProperty("vn") as String?) ?: "2.15"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

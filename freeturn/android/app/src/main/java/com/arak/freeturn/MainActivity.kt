@@ -54,7 +54,7 @@ class MainActivity : Activity() {
     lateinit var langBtn: Row; lateinit var lookBtn: Row; private lateinit var awakeLine: Row; lateinit var awakeSet: Pick3; lateinit var awakePop: Pick3; lateinit var bulbBtn: ImageView; lateinit var noteRow: Switch; private lateinit var noteLine: Row; lateinit var noteBox: LinearLayout; private lateinit var noteHint: TextView; lateinit var autoLine: Row; lateinit var autoRow: Switch
     lateinit var demo: Demo; private lateinit var tIcon: TextView; private lateinit var vIcon: TextView;
     lateinit var iconBar: SeekBar; lateinit var resetBtn: Row
-    lateinit var updBtn: Row; private lateinit var updBar: ProgressBar; lateinit var howRow: Row; lateinit var logRow: Row
+    lateinit var updBtn: Row; lateinit var updBar: ProgressBar; lateinit var howRow: Row; lateinit var logRow: Row
     private val foldFrom = HashMap<Row, Int>(); private var allLog = false; private lateinit var logMore: TextView
     private val heads = ArrayList<TextView>(); private val groups = ArrayList<LinearLayout>(); private val rows = ArrayList<Row>()
     lateinit var offerBox: LinearLayout; lateinit var offerText: TextView; lateinit var offerGo: TextView; lateinit var offerLater: TextView; private lateinit var offerRow: LinearLayout; private lateinit var offerBar: ProgressBar
@@ -81,7 +81,7 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
         build(); paint(); texts()
-        Updater.owner = this; Updater.onChange = { if (!isDestroyed) updTexts() }; Updater.confirm = { q -> try { startActivity(q) } catch (e: Exception) {} }
+        Updater.owner = this; Updater.onChange = { if (Updater.owner === this && !isDestroyed) updTexts() }; Updater.confirm = { q -> startActivity(q) }
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         val sent = if (b == null && !fromHistory) sentPhotos(intent) else emptyList()
         sets.adopt(File(filesDir, "photo"), sp.getString("pose", "") ?: "")?.let { sp.edit().putString("cur", it).remove("pose").apply() }
@@ -106,10 +106,10 @@ class MainActivity : Activity() {
     private var outside = false
     override fun onStart() { super.onStart(); outside = false; Updater.live += this }
     override fun onStop() { super.onStop(); if (!outside) Updater.leave(this) }
-    override fun onPause() { super.onPause(); view.cancelHold(); dropScrub(); player?.pause(); keep() }
+    override fun onPause() { Updater.pause(this); super.onPause(); view.cancelHold(); dropScrub(); player?.pause(); keep() }
     override fun onDestroy() { super.onDestroy(); Updater.leave(this); dropScrub(); player?.release(); player = null; ui.removeCallbacks(clock); if (Updater.owner === this) { Updater.onChange = {}; Updater.confirm = null; Updater.owner = null; Awake.onChange = null }; job++; work.shutdown(); gallery.close(); view.close() }
     override fun onResume() { super.onResume(); near(); backAwake(); Updater.back(this); continueUpdate(); checkUpdate(); if (pickPage.visibility == View.VISIBLE) { if (allPhotos || somePhotos) showGallery() else closeGallery() } }
-    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) fullScreen() else view.cancelHold() }
+    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) { fullScreen(); Updater.focus(this) } else view.cancelHold() }
     override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); paint(); texts() }
     override fun onTrimMemory(l: Int) { super.onTrimMemory(l); if (scrubAt < 0) dropScrub(); view.pages.forEachIndexed { i, p -> if (i != view.at) p.drop() } }
     @Deprecated("") override fun onBackPressed() { if (sheet.visibility == View.VISIBLE) closeSheet() else if (pickPage.visibility == View.VISIBLE) { if (!gallery.back()) closeGallery() }
@@ -852,6 +852,17 @@ class MainActivity : Activity() {
         fun paint(ink: Int, soft: Int, link: Int) { label.setTextColor(ink); value.setTextColor(if (hot) link else soft); value.typeface = if (hot) bold else reg; for (v in listOf(icon, tail)) v.imageTintList = ColorStateList.valueOf(soft); this.soft = soft; background = round(0, 0, 0x33808080) }
         fun say(n: String, v: String = "") { label.text = n; if (value.text.toString() != v) value.text = v; value.visibility = if (v == "") View.GONE else View.VISIBLE; contentDescription = if (v == "") n else "$n $v" }
     }
+    /** เส้นโหลดบางปลายมน วาดเองเพราะเส้นของ Android มีระยะเผื่อและหนาไม่เท่ากันแต่ละรุ่น */
+    inner class ThinBar : ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal) {
+        private val pen = Paint(Paint.ANTI_ALIAS_FLAG)
+        init { max = 100; isIndeterminate = false; progressDrawable = null; indeterminateDrawable = null; setPadding(0, 0, 0, 0); minimumHeight = 0; visibility = View.INVISIBLE }
+        override fun onDraw(c: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat(); fun line(a: Float, b: Float, k: Int) { pen.color = k; c.drawRoundRect(a, 0f, b, h, h / 2, h / 2, pen) }
+            line(0f, w, 0x40808890)
+            if (isIndeterminate) { val t = (android.os.SystemClock.uptimeMillis() % 2600L) / 2600.0; val x = ((1 - Math.cos(t * Math.PI * 2)) / 2 * w * .72).toFloat(); line(x, x + w * .28f, 0xFF91A7FF.toInt()); if (isShown) postInvalidateOnAnimation() }
+            else if (progress > 0) line(0f, maxOf(h, w * progress / 100f), 0xFF91A7FF.toInt())
+        }
+    }
     private fun group(vararg v: View) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE; clipToOutline = true; v.forEach { addView(it, LinearLayout.LayoutParams(-1, -2)) }; groups += this }
     private fun head() = text(13f).shrink(13f, 9f).apply { heads += this; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, 0, 0) }
 
@@ -993,8 +1004,8 @@ class MainActivity : Activity() {
         howRow = Row(R.drawable.ic_help, R.drawable.ic_right) { fold(howRow, tHow) }; logRow = Row(R.drawable.ic_clock, R.drawable.ic_right) { fold(logRow, logBox) }
         fun inside(v: View) = FrameLayout(this).apply { v.visibility = View.GONE; visibility = View.GONE; setPadding(dp(14), dp(12), dp(14), dp(14)); addView(v, lp(-1, -2)) }
         fun bar3() = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; visibility = View.INVISIBLE }
-        updBtn = Row(R.drawable.ic_down, 0) { update() }; updBar = bar3()
-        val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, dp(52))); addView(updBar, lp(-1, dp(4), Gravity.BOTTOM)) }
+        updBtn = Row(R.drawable.ic_down, 0) { update() }; updBar = ThinBar()
+        val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, dp(52))); addView(updBar, lp(-1, dp(3), Gravity.BOTTOM).apply { leftMargin = dp(50); rightMargin = dp(14); bottomMargin = dp(5) }) }   // เริ่มตรงตัวหนังสือ จบตรงตัวเลข
         card.addView(head(), row(0, -1, dp(22))); card.addView(group(langBtn, lookBtn, awakeBox, noteBox), row(5))
         card.addView(head(), row(15, -1, dp(22))); card.addView(group(levelsBox, resetBtn), row(5))
         card.addView(head(), row(15, -1, dp(22))); card.addView(group(updLine, autoLine, howRow, inside(tHow), logRow, inside(logBox)), row(5))
@@ -1076,7 +1087,7 @@ class MainActivity : Activity() {
         for (b in listOf(iconBar)) { b.progressTintList = ColorStateList.valueOf(tone); b.thumbTintList = ColorStateList.valueOf(tone); b.progressBackgroundTintList = ColorStateList.valueOf(soft) }
         val st = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
         for (w in listOf(noteRow, autoRow)) { w.thumbTintList = ColorStateList(st, intArrayOf(tone, if (d) 0xFFCED4DA.toInt() else 0xFF868E96.toInt())); w.trackTintList = ColorStateList(st, intArrayOf(tone, soft)) }
-        for (b in listOf(updBar, offerBar)) { b.progressTintList = ColorStateList.valueOf(0xFF91A7FF.toInt()); b.indeterminateTintList = ColorStateList.valueOf(0xFF91A7FF.toInt()) }
+        offerBar.progressTintList = ColorStateList.valueOf(0xFF91A7FF.toInt()); offerBar.indeterminateTintList = ColorStateList.valueOf(0xFF91A7FF.toInt())
         levels(); updTexts()
     }
 
@@ -1147,7 +1158,7 @@ class MainActivity : Activity() {
     fun closeSheet() { if (sheet.visibility != View.GONE) { sheet.visibility = View.GONE; updTexts() } }
 
     // ---------- รุ่นใหม่ ----------
-    private fun checkUpdate() { if (System.currentTimeMillis() - sp.getLong("asked", 0) > 30 * 60_000L || Updater.state == Updater.S.IDLE && sp.getString("base", null) != null) Updater.ask(this, true) }
+    private fun checkUpdate() { if (Updater.pending(this) || Updater.busy) return; if (System.currentTimeMillis() - sp.getLong("asked", 0) > 30 * 60_000L || Updater.state == Updater.S.IDLE && sp.getString("base", null) != null) Updater.ask(this, true) }
 
     /** ปุ่มเดียวจบ: ยังไม่รู้ = ถามรุ่น · มีรุ่นใหม่ = โหลดและติดตั้งให้ */
     private fun update() {
@@ -1158,6 +1169,7 @@ class MainActivity : Activity() {
         }
     }
     private fun startUpdate() {
+        if (Updater.busy) return
         if (Updater.newer == "") { Updater.ask(this, false); return }
         if (Updater.allowed(this)) { sp.edit().remove("updWait").apply(); keep(); Updater.install(this); return }
         // Android ให้เจ้าของเครื่องเปิดสวิตช์นี้เองครั้งแรกครั้งเดียว เปิดแล้วกลับมาแอปทำต่อเอง
@@ -1166,7 +1178,7 @@ class MainActivity : Activity() {
     }
     /** กลับจากหน้าอนุญาตแล้วทำต่อเอง (Android บางรุ่นปิดแอปตอนเปิดสวิตช์ จึงจำไว้ด้วย) */
     private fun continueUpdate() {
-        val t = sp.getLong("updWait", 0); if (t == 0L || !Updater.allowed(this)) return
+        val t = sp.getLong("updWait", 0); if (t == 0L || Updater.pending(this) || Updater.busy || !Updater.allowed(this)) return
         sp.edit().remove("updWait").apply()
         if (System.currentTimeMillis() - t > 10 * 60_000L) return
         if (Updater.newer != "") startUpdate() else { goOn = true; Updater.ask(this, true) }
@@ -1202,7 +1214,7 @@ class MainActivity : Activity() {
         val note1 = "$st${Updater.why}"   // รายละเอียดเต็มขึ้นเป็นข้อความลอย แถวในหน้าตั้งค่าไม่ยืดไม่ขยับ
         if (note1 != lastUpd) { if (lastUpd != "" && sheet.visibility == View.VISIBLE && m != "" && st != Updater.S.LOADING) say(m); lastUpd = note1 }
         updBar.visibility = if (st == Updater.S.LOADING || st == Updater.S.INSTALLING) View.VISIBLE else View.INVISIBLE
-        updBar.isIndeterminate = st == Updater.S.INSTALLING; updBar.progress = Updater.pct
+        updBar.isIndeterminate = st == Updater.S.INSTALLING; updBar.progress = Updater.pct; updBar.invalidate()
         val wait = st == Updater.S.NEWER && Updater.hold(this)   // จะอัปเดตให้เองอยู่แล้ว ไม่ต้องกวน
         dot.visibility = if (hot && !wait) View.VISIBLE else View.GONE
         offer(hot && !wait, st, m)
