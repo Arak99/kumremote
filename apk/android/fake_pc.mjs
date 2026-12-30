@@ -14,6 +14,35 @@ const pub = (body, t = B) => fetch(t + "/pub", { method: "POST", body });
 // v3.2 เหมือนของจริงที่ใช้มานาน: ช่องภาพมีชิ้นเก่าค้างเต็ม 200 ชิ้น → แอปต้องยังได้ภาพใหม่
 let vol = 40;
 (async () => { for (let i = 0; i < 220; i += 10) await Promise.all(Array.from({ length: 10 }, (_, k) => pub(`old${(i + k) % 9} ${i + k} QUFB`, B + "-shot").catch(() => {}))); console.log("old picture pieces ready"); })();
+// v3.8 ทัชแพดปลอม: อ่านสายแบบเดียวกับ KumPad v1.6 ทุกขั้น (อ่านหัว → 101 → เฟรมที่ mask) · GET /log = คำสั่งที่ได้รับ · /drop = ตัดสายทิ้ง (ลองต่อใหม่)
+{
+  const net = await import("node:net"), { createHash } = await import("node:crypto"); const KEY = "ab12cd34"; let got = [], socks = new Set();
+  net.createServer((s) => {
+    let buf = Buffer.alloc(0), ws = false; s.on("error", () => {}); s.on("close", () => { if (socks.delete(s)) got.push("(closed)"); });
+    s.on("data", (d) => {
+      buf = Buffer.concat([buf, d]);
+      if (!ws) {
+        const i = buf.indexOf("\r\n\r\n"); if (i < 0) return;
+        const lines = buf.subarray(0, i).toString().split("\r\n"), path = lines[0].split(" ")[1]; buf = buf.subarray(i + 4);
+        const say = (st, b) => s.end(`HTTP/1.1 ${st}\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: ${Buffer.byteLength(b)}\r\nConnection: close\r\n\r\n${b}`);
+        if (path === "/log") return say("200 OK", got.join("\n")); if (path === "/clear") { got = []; return say("200 OK", "ok"); }
+        if (path === "/drop") { for (const x of socks) x.destroy(); return say("200 OK", "ok"); }
+        const wk = (lines.find((l) => /^Sec-WebSocket-Key:/i.test(l)) || "").slice(18).trim();
+        if (!path.startsWith("/ws") || new URL(path, "http://x").searchParams.get("k") !== KEY || !wk) return say("403 Forbidden", "bad key");
+        s.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + createHash("sha1").update(wk + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64") + "\r\n\r\n");
+        ws = true; socks.add(s); got.push("(open)");
+      }
+      for (;;) {
+        if (buf.length < 2) return; const op = buf[0] & 15, masked = !!(buf[1] & 128); let len = buf[1] & 127, o = 2;
+        if (len === 126) { if (buf.length < 4) return; len = buf.readUInt16BE(2); o = 4; }
+        if (buf.length < o + (masked ? 4 : 0) + len) return; const mask = masked ? buf.subarray(o, o + 4) : null; if (masked) o += 4; else got.push("!unmasked");
+        const data = Buffer.from(buf.subarray(o, o + len)); if (mask) for (let k = 0; k < len; k++) data[k] ^= mask[k % 4]; buf = buf.subarray(o + len);
+        if (op === 8) { s.end(Buffer.from([0x88, 0])); return; }
+        if (op === 1) { const t = data.toString(); if (t === "ping") s.write(Buffer.concat([Buffer.from([0x81, 4]), Buffer.from("pong")])); else got.push(...t.split("\n")); }
+      }
+    });
+  }).listen(8790, "0.0.0.0", () => console.log("fake touchpad on 8790"));
+}
 console.log("fake pc listening", topic, "since", since);
 while (Date.now() < end) {
   try {

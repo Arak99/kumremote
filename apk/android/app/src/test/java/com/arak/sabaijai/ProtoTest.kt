@@ -72,6 +72,32 @@ class ProtoTest {
         assertTrue(Proto.validTopic("abcd1234")); assertTrue(!Proto.validTopic("ab")); assertTrue(!Proto.validTopic("a b c d e f g h"))
     }
 
+    /** v3.8 ทุกเฉดที่เลือกได้ (360 เฉด + 6 สีสำเร็จรูป) ทั้งมืดและสว่าง ตัวหนังสือต้องอ่านออก (≥ 4.5:1) */
+    @Test fun everyColorReadable() {
+        fun over(f: Int, b: Int, a: Int): Int { fun m(s: Int): Int { return ((f shr s and 255) * a + (b shr s and 255) * (255 - a)) / 255 }; return (255 shl 24) or (m(16) shl 16) or (m(8) shl 8) or m(0) }
+        val bad = ArrayList<String>()
+        for (dark in listOf(true, false)) for ((h, c) in Tone.PRESETS.map { it.h to it.c } + (0..359).map { it to Tone.OWN_C }) {
+            val p = Pal(dark, h, c)
+            for ((n, f, b) in listOf(Triple("ink/bg", p.ink, p.bg), Triple("sub/card", p.sub, p.card), Triple("sub/soft", p.sub, p.soft), Triple("faint/bg", p.faint, p.bg), Triple("faint/card", p.faint, p.card), Triple("faint/soft", p.faint, p.soft), Triple("main/bg", p.accent, p.bg), Triple("main/card", p.accent, p.card),
+                Triple("main/soft", p.accent, p.soft), Triple("on main", p.accentInk, p.accent), Triple("white/fill", -1, p.fill), Triple("danger/soft", p.danger, p.soft), Triple("warn/soft", p.warn, p.soft), Triple("main/tint", p.accent, over(p.accent, p.card, if (dark) 36 else 28)), Triple("danger/tint", p.danger, over(p.danger, p.bg, 30)))) {
+                val k = Tone.contrast(f, b); if (k < 4.5) bad += "$dark h=$h $n ${"%.2f".format(k)}" }
+        }
+        assertTrue("อ่านยาก ${bad.size}: ${bad.take(12)}", bad.isEmpty())
+        val g = Tone.main(true, 85, 0.112); assertTrue("ทองต้องออกทอง: ${Integer.toHexString(g)}", (g shr 16 and 255) > 200 && (g shr 8 and 255) in 160..200 && (g and 255) in 70..120)
+    }
+    /** v3.8 ทัชแพด: อ่านที่อยู่จากคอม · รู้ว่าอยู่เน็ตวงเดียวกันไหม · เฟรมที่ส่งต้องถอดกลับได้แบบที่ KumPad ถอด */
+    @Test fun touchpadLink() {
+        val a = PadLink.parse("http://192.168.1.50:8790/?k=ab12cd")!!; assertEquals("192.168.1.50", a.host); assertEquals(8790, a.port); assertEquals("ab12cd", a.key)
+        assertNull(PadLink.parse("")); assertNull(PadLink.parse("https://evil.example/?k=ab")); assertNull(PadLink.parse("http://192.168.1.50:8790/?k=ZZ"))
+        fun ip(s: String) = s.split(".").map { it.toInt().toByte() }.toByteArray()
+        assertTrue(PadLink.inNet(ip("192.168.1.7"), ip("192.168.1.250"), 24)); assertTrue(!PadLink.inNet(ip("192.168.2.7"), ip("192.168.1.250"), 24)); assertTrue(PadLink.inNet(ip("192.168.2.7"), ip("192.168.1.250"), 16)); assertTrue(!PadLink.inNet(ip("10.21.4.9"), ip("192.168.1.250"), 8))
+        for (s in listOf("m 3 -4", "t สวัสดีครับ " + "ยาว".repeat(60))) {
+            val d = s.toByteArray(); val f = PadLink.frame(1, d, byteArrayOf(1, -2, 77, -128)); assertEquals(0x81.toByte(), f[0])
+            var o = 2; var n = f[1].toInt() and 0x7f; assertTrue(f[1].toInt() and 0x80 != 0); if (n == 126) { n = ((f[2].toInt() and 255) shl 8) or (f[3].toInt() and 255); o = 4 }
+            assertEquals(d.size, n); val m = f.copyOfRange(o, o + 4); val b = ByteArray(n) { (f[o + 4 + it].toInt() xor m[it % 4].toInt()).toByte() }; assertEquals(s, String(b))
+        }
+    }
+
     @Test fun rssHeadlines() {
         val x = "<rss><channel><title>x</title><item><title>ราคาทองวันนี้ &amp; แนวโน้ม - ไทยรัฐ</title><link>a</link><pubDate>Sun, 27 Dec 2026 02:00:00 GMT</pubDate><source url=\"https://a\">ไทยรัฐ</source></item><item><title><![CDATA[ข่าวสอง]]></title><pubDate>b</pubDate></item></channel></rss>"
         val l = Lookup.parseRss(x, 8)
