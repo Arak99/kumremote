@@ -2,10 +2,38 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-.....
+...
+Error in g9b_dragSelect(com.arak.freeturn.E2ETest):
+java.lang.AssertionError: timeout
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.arak.freeturn.E2ETest.until(E2ETest.kt:39)
+	at com.arak.freeturn.E2ETest.until$default(E2ETest.kt:38)
+	at com.arak.freeturn.E2ETest.g9b_dragSelect(E2ETest.kt:490)
 
-Time: 309.73
+Error in i_oneTapOpens(com.arak.freeturn.E2ETest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.arak.freeturn.E2ETest.i_oneTapOpens(E2ETest.kt:600)
+..
 
-OK (5 tests)
+Time: 252.145
+There were 2 failures:
+1) g9b_dragSelect(com.arak.freeturn.E2ETest)
+java.lang.AssertionError: timeout
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.arak.freeturn.E2ETest.until(E2ETest.kt:39)
+	at com.arak.freeturn.E2ETest.until$default(E2ETest.kt:38)
+	at com.arak.freeturn.E2ETest.g9b_dragSelect(E2ETest.kt:490)
+2) i_oneTapOpens(com.arak.freeturn.E2ETest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.arak.freeturn.E2ETest.i_oneTapOpens(E2ETest.kt:600)
+
+FAILURES!!!
+Tests run: 7,  Failures: 2
 
 
