@@ -159,7 +159,7 @@ class E2ETest {
         ins.runOnMainSync { a.iconBar.progress = 5 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
         // เปิดหัวข้อท้ายหน้า: เลื่อนให้หัวข้อกับเนื้อหาเห็น · ปิด: กลับที่เดิม
         ins.runOnMainSync { a.scroll.scrollTo(0, 99999) }; SystemClock.sleep(200); val y0 = a.scroll.scrollY; ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); val top = box(a.logRow).top - box(a.scroll).top; check(a.sheet); shot("ft_13d_history_open"); assertTrue("$top", top >= 0 && (top <= 200 || box(a.tLog).bottom <= box(a.scroll).bottom))
-        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.11")); assertFalse(log, log.contains("one finger")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
+        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.12")); assertFalse(log, log.contains("one finger")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
         ins.runOnMainSync { a.howRow.performClick() }; SystemClock.sleep(900); shot("ft_13e_how_open"); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); check(a.sheet); ins.runOnMainSync { a.scroll.scrollTo(0, 500) }; val sy = a.scroll.scrollY; assertTrue(sy > 100); shot("ft_13c_settings_scrolled"); ins.runOnMainSync { a.langBtn.performClick() }; SystemClock.sleep(300); assertEquals(sy, a.scroll.scrollY); ins.runOnMainSync { a.langBtn.performClick() }
         assertTrue(a.view.keepScreenOn); ins.runOnMainSync { a.awakeSet.getChildAt(0).performClick() }; assertFalse(a.view.keepScreenOn); ins.runOnMainSync { a.awakeSet.getChildAt(1).performClick() }; assertTrue(a.view.keepScreenOn)
         ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); ins.runOnMainSync { a.resetBtn.performClick() }; bar(false); assertEquals(75 * 255 / 100, a.barBtn.see); shot("ft_14b_dark_hidden"); lang("en"); 
@@ -376,14 +376,14 @@ class E2ETest {
         val s = box(a.seekBar); for (way in listOf(1, -1)) { val t = SystemClock.uptimeMillis(); fun at(k: Int) = s.left + s.width() * (if (way == 1) .1f + .8f * k / 40 else .9f - .8f * k / 40)
             touch(MotionEvent.ACTION_DOWN, t, at(0), s.exactCenterY()); val seen = ArrayList<Long>(); val lag = ArrayList<Long>()
             for (k in 1..40) { SystemClock.sleep(45); touch(MotionEvent.ACTION_MOVE, t, at(k), s.exactCenterY()); ins.runOnMainSync { seen += a.seenAt; lag += abs(a.seenAt - a.scrubAt) } }
-            val end = a.scrubAt; touch(MotionEvent.ACTION_UP, t, at(40), s.exactCenterY()); log.append("bar $way end $end: $seen lag $lag\n"); assertTrue("ภาพไม่ตาม $seen", seen.distinct().size >= 6); until(10000) { a.scrubAt < 0 }; SystemClock.sleep(400); assertEquals(end.toFloat(), vpos().toFloat(), 90f); assertTrue(a.scrub!!.bytes <= 97L shl 20) }
+            val end = a.scrubAt; touch(MotionEvent.ACTION_UP, t, at(40), s.exactCenterY()); log.append("bar $way end $end: $seen lag $lag\n"); assertTrue("ภาพไม่ตาม $seen", seen.distinct().size >= 6); until(10000) { a.scrubAt < 0 }; SystemClock.sleep(400); assertEquals(end.toFloat(), vpos().toFloat(), 90f); assertTrue(a.scrub!!.bytes <= 193L shl 20) }
         // ปล่อยแล้วภาพจริงตรงกับที่เห็นตอนลาก · เล่นต่อได้
         tap(a.playBtn); assertTrue(a.player!!.playing); SystemClock.sleep(700); tap(a.playBtn)
         // ทุกชนิด: สี ทิศ และเวลาของเฟรมที่เตรียมไว้ ตรงกับตัวเล่น
-        for (n in listOf("clip.mp4", "clip.mov", "clip.mkv", "clip.webm", "turned.mp4", "clip.3gp", "clip.ts", "clip.avi", "clip.wmv")) { film(vid(n)); on { a.player!!.pause() }; on { a.player!!.seek(3000) }; SystemClock.sleep(1800); val f = a.scrub?.takeIf { it.ok }?.best(vpos())
-            if (f == null) { log.append("$n ไม่มีเฟรมเตรียมไว้ ใช้วิธีเดิม\n"); assertTrue(n, n in listOf("clip.avi", "clip.wmv", "clip.ts", "clip.3gp")) }
-            else { val tv = a.player!!.tv.getBitmap(f.bmp.width, f.bmp.height)!!; log.append("$n t=${f.us / 1000}/${vpos()} ${f.bmp.width}x${f.bmp.height} g=${bmpGreen(f.bmp)}/${bmpGreen(tv)}\n"); assertTrue("$n เวลา", abs(f.us / 1000 - vpos()) < 60); assertTrue("$n สี ${bmpGreen(f.bmp)} ${bmpGreen(tv)}", abs(bmpGreen(f.bmp) - bmpGreen(tv)) <= 12)
-                for ((px, py) in listOf(.5f to .02f, .5f to .98f, .02f to .5f, .98f to .5f)) { val g = f.bmp.getPixel((f.bmp.width * px).toInt(), (f.bmp.height * py).toInt()); val h = tv.getPixel((tv.width * px).toInt(), (tv.height * py).toInt()); assertTrue("$n ทิศ $px $py", (Color.red(g) > 150 && Color.green(g) < 90) == (Color.red(h) > 150 && Color.green(h) < 90)) } }
+        for (n in listOf("clip.mp4", "clip.mov", "clip.mkv", "clip.webm", "turned.mp4", "clip.3gp", "clip.ts", "clip.avi", "clip.wmv")) { film(vid(n)); on { a.player!!.pause() }; on { a.player!!.seek(3000) }; SystemClock.sleep(1800); val f = a.scrub?.takeIf { it.ok }?.best(vpos()); val pic = f?.let { a.scrub?.picture(it.us) }
+            if (f == null || pic == null) { log.append("$n ไม่มีเฟรมเตรียมไว้ ใช้วิธีเดิม\n"); assertTrue(n, n in listOf("clip.avi", "clip.wmv", "clip.ts", "clip.3gp")) }
+            else { val tv = a.player!!.tv.getBitmap(pic.width, pic.height)!!; log.append("$n t=${f.us / 1000}/${vpos()} ${pic.width}x${pic.height} g=${bmpGreen(pic)}/${bmpGreen(tv)}\n"); assertTrue("$n เวลา", abs(f.us / 1000 - vpos()) < 60); assertTrue("$n สี ${bmpGreen(pic)} ${bmpGreen(tv)}", abs(bmpGreen(pic) - bmpGreen(tv)) <= 12)
+                for ((px, py) in listOf(.5f to .02f, .5f to .98f, .02f to .5f, .98f to .5f)) { val g = pic.getPixel((pic.width * px).toInt(), (pic.height * py).toInt()); val h = tv.getPixel((tv.width * px).toInt(), (tv.height * py).toInt()); assertTrue("$n ทิศ $px $py", (Color.red(g) > 150 && Color.green(g) < 90) == (Color.red(h) > 150 && Color.green(h) < 90)) } }
             val x = w.exactCenterX(); val t = SystemClock.uptimeMillis(); val p0 = vpos(); touch(MotionEvent.ACTION_DOWN, t, x, y); for (k in 1..20) { SystemClock.sleep(40); touch(MotionEvent.ACTION_MOVE, t, x + k * 7 * d, y) }; touch(MotionEvent.ACTION_UP, t, x + 140 * d, y); until(8000) { a.scrubAt < 0 }; SystemClock.sleep(900); assertTrue("$n ลากแล้วถึง ${vpos()} จาก $p0", vpos() - p0 in 400..1200); assertFalse(a.player!!.playing) }
         // แตะปุ่มทีละเฟรมค้าง ภาพเดินต่อเนื่อง ปล่อยแล้วหยุด
         film(vid("sparse.mp4")); on { a.player!!.pause(); a.player!!.seek(2000) }; SystemClock.sleep(2500); val b = box(a.fwdStep); val t = SystemClock.uptimeMillis(); touch(MotionEvent.ACTION_DOWN, t, b.exactCenterX(), b.exactCenterY()); SystemClock.sleep(1800); touch(MotionEvent.ACTION_UP, t, b.exactCenterX(), b.exactCenterY()); until(8000) { a.scrubAt < 0 }; SystemClock.sleep(300); val e = vpos(); assertTrue("กดค้าง $e", e in 2250..3700); SystemClock.sleep(600); assertEquals(e, vpos())
@@ -466,6 +466,25 @@ class E2ETest {
     }
 
     /** ล็อกอยู่แล้วลากรูป: สั่นเฉพาะแม่กุญแจ ไอคอนลอยและปุ่มอื่นอยู่นิ่ง ทั้งหุบและกางเมนู */
+    /** ความคมของภาพ: ผลรวมความต่างของจุดข้างกัน */
+    private fun crisp(b: Bitmap, r: Rect): Double { val px = IntArray(r.width() * r.height()); b.getPixels(px, 0, r.width(), r.left, r.top, r.width(), r.height()); var n = 0L
+        for (y in 0 until r.height()) for (x in 1 until r.width()) n += abs((px[y * r.width() + x] shr 8 and 255) - (px[y * r.width() + x - 1] shr 8 and 255)); return n.toDouble() / px.size }
+    /** ลากอยู่ภาพต้องคมเท่าตอนหยุด ทั้งแถบเลื่อนละเอียดและแถบเวลา · Full HD, 4K, แนวตั้ง */
+    @Test fun g9a_sharpDrag() {
+        lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); remove("rate"); remove("loop"); putBoolean("names9", true); putBoolean("hintVid", true) }; start(); val log = StringBuilder()
+        try { for (n in listOf("hd.mp4", "tall.mp4", "uhd.mp4")) { film(vid(n)); on { a.player!!.pause(); a.player!!.seek(1000) }; SystemClock.sleep(4000); val d = a.resources.displayMetrics.density
+            for ((name, v) in listOf("wheel" to a.wheel as View, "bar" to a.seekBar as View)) { val b = box(v); val y = b.exactCenterY(); val x = if (name == "wheel") b.exactCenterX() else b.left + b.width() * .5f; val t = SystemClock.uptimeMillis()
+                touch(MotionEvent.ACTION_DOWN, t, x, y); val seen = ArrayList<Long>(); for (k in 1..12) { SystemClock.sleep(50); touch(MotionEvent.ACTION_MOVE, t, x + k * 7 * d, y); ins.runOnMainSync { seen += a.seenAt } }
+                // ถ่ายจอระหว่างที่นิ้วยังขยับอยู่
+                var go = true; var k = 0; val mover = Thread { while (go) { touch(MotionEvent.ACTION_MOVE, t, x + (if (k++ % 2 == 0) 84 else 91) * d, y); SystemClock.sleep(60) } }; mover.start(); SystemClock.sleep(if (n == "uhd.mp4") 6000 else 2500)
+                var size = 0; var vis = false; ins.runOnMainSync { vis = a.strip.isShown; size = stripBmp()?.let { maxOf(it.width, it.height) } ?: 0 }; val live = shot("ft_l1_${n}_${name}_drag"); var still = false; ins.runOnMainSync { still = a.strip.isShown }; go = false; mover.join()
+                touch(MotionEvent.ACTION_UP, t, x + 84 * d, y); until(12000) { a.scrubAt < 0 }; SystemClock.sleep(600); val rest = shot("ft_l2_${n}_${name}_rest")
+                val o = a.view.page!!.pose; val pb = a.view.bitmap!!; val hw = (pb.width * o.scale / 2).toInt(); val hh = (pb.height * o.scale / 2).toInt(); val r = Rect(maxOf(20, o.cx.toInt() - hw), maxOf(400, o.cy.toInt() - hh), minOf(live.width - 20, o.cx.toInt() + hw), minOf(o.cy.toInt() + hh, live.height * 3 / 4))
+                val c1 = crisp(live, r); val c2 = crisp(rest, r); log.append("$n $name ภาพ $size เห็น $vis/$still คม $c1 / $c2 เฟรม $seen\n")
+                assertTrue("$n $name ไม่ได้โชว์ภาพลาก", vis && still); assertEquals("$n $name", 1920, size); for (f in listOf(.1f, .3f, .6f, .9f)) { val px = r.left + (r.width() * f).toInt(); val py = r.top + (r.height() * .3f).toInt(); val c = live.getPixel(px, py); val e = rest.getPixel(px, py); val off = maxOf(abs(Color.red(c) - Color.red(e)), abs(Color.green(c) - Color.green(e)), abs(Color.blue(c) - Color.blue(e))); assertTrue("$n $name สีกระโดด $f $off", off <= 14) }; assertTrue("$n $name ไม่คม $c1 $c2", c1 >= c2 * .85) } }
+        } finally { File(ctx.getExternalFilesDir(null), "shots/video_sharp.txt").writeText("$log") }
+    }
+
     /** สามช่องเลือกและแท็บ: ตัวหนังสือต้องไม่เบียดขอบช่อง ทั้งตัวหนังสือปกติและใหญ่ จอปกติและแคบ */
     @Test fun g99_choiceAir() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }

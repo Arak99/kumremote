@@ -318,8 +318,7 @@ class E2ETest {
         // เวลารีเซ็ต ~2:14 ชม.
         val sr = org.json.JSONObject(st.claudeLast).optLong("sr") - System.currentTimeMillis() / 1000
         assertTrue("เวลารีเซ็ตรอบนี้ต้องราว 2 ชม. 14 นาที: $sr", sr in 7600..8100)
-        val fb = front(); main { fb.setTabForTest("board") }; Thread.sleep(800)
-        sh("input swipe 500 1800 500 400 300"); Thread.sleep(800); shot("app_31_claude_settings"); main { fb.setTabForTest("home") }
+        val fb = front(); main { fb.subForTest("ai") }; Thread.sleep(800); shot("app_31_claude_settings"); main { fb.subForTest("claude") }; Thread.sleep(800); shot("app_32_claude_board"); main { fb.setTabForTest("home") }
         // ออกจาก claude.ai → ปิดส่ง
         main { ClaudeUsage.logout() }; st.claudeOn = false; ClaudeUsage.schedule(ctx)
         ClaudeUsage.base = "https://claude.ai"
@@ -579,21 +578,41 @@ class E2ETest {
     }
     /** v3.2 สลับภาษาแล้วแถวที่แตะต้องอยู่ที่เดิม ไม่เด้ง */
     @Test fun p4d_languageDoesNotJump() {
-        val s = Store(ctx); s.lang = "th"; val a = front(); main { a.setTabForTest("home"); a.setTabForTest("set") }; Thread.sleep(800)
-        for (y in listOf(250, 500, 900)) {   // ที่ 0 แถวภาษาอยู่ใต้แถบล่าง แตะไม่ได้ (v3.3 มีแถวเพิ่ม)
+        val s = Store(ctx); s.lang = "th"; val a = front(); main { a.setTabForTest("home"); a.subForTest("app") }; Thread.sleep(800)
+        for (y in listOf(0, 100, 300)) {   // v3.10 แถวภาษาย้ายไปหน้า แอปและอัปเดต
             main { a.scrollForTest(y) }; Thread.sleep(300)
             val y0 = onMain { a.rowYForTest("ภาษา") }; main { a.touchForTest(y0 + 5f); a.setLangForTest("en") }; Thread.sleep(700); val y1 = onMain { a.rowYForTest("Language") }
             main { a.touchForTest(y1 + 5f); a.setLangForTest("th") }; Thread.sleep(700); val y2 = onMain { a.rowYForTest("ภาษา") }
             log("language row y: $y0 → $y1 → $y2"); assertTrue("แถวภาษาเด้ง $y0→$y1→$y2", Math.abs(y1 - y0) < 12 && Math.abs(y2 - y0) < 12)
         }
     }
+    /** v3.10 ตั้งค่าแบบหน้าย่อย: แตะแถวจริง → เปิดหน้านั้น · ปุ่มกลับอยู่ที่เดิมทุกหน้า · ปุ่มกลับของมือถือ · แตะแท็บซ้ำ = เมนู · กลับแล้วอยู่ที่เดิม */
+    @Test fun p7_settingsPages() {
+        val s = Store(ctx); s.topic = topic; s.lang = "th"; s.theme = "dark"; s.color = 0; val a = front(); main { a.setTabForTest("home"); a.setTabForTest("set") }; Thread.sleep(800)
+        val w = a.window.decorView.width; val at = HashSet<Pair<Int, Int>>()
+        fun tapRow(x: String) { val y = onMain { a.rowYForTest(x) }; assertTrue("ไม่เจอแถว $x", y > 0); sh("input tap ${w / 3} ${y + 12}"); Thread.sleep(900) }
+        fun tapBack() { val (x, y) = mid(onMain { a.backForTest()!! }); at += x to y; sh("input tap $x $y"); Thread.sleep(900) }
+        for (th in listOf("dark", "light")) for (lg in listOf("th", "en")) {
+            main { a.setThemeForTest(th); a.setLangForTest(lg); a.setTabForTest("set") }; Thread.sleep(900); shot("set_${th}_${lg}_0menu")
+            for (k in listOf("voice", "app", "board", "show", "claude", "ai", "help")) { main { a.subForTest(k) }; Thread.sleep(700); shot("set_${th}_${lg}_$k") }
+        }
+        main { a.setThemeForTest("dark"); a.setLangForTest("th"); a.setTabForTest("set") }; Thread.sleep(900)
+        for ((row, k) in listOf("ผู้ช่วยเสียง" to "voice", "แอปและอัปเดต" to "app", "บอร์ดที่ร้าน" to "board", "ใช้ AI ไปเท่าไหร่" to "ai", "ช่วยเหลือ" to "help")) {
+            tapRow(row); assertEquals("แตะ $row", k, onMain { a.subNow() }); assertEquals("หน้าใหม่ต้องเริ่มบนสุด", 0, onMain { a.scrollYForTest() }); tapBack(); assertEquals("กลับจาก $row", "", onMain { a.subNow() })
+        }
+        tapRow("บอร์ดที่ร้าน"); tapRow("ตั้งค่าโหมดโชว์"); assertEquals("show", onMain { a.subNow() }); tapBack(); assertEquals("กลับทีละขั้น", "board", onMain { a.subNow() })
+        tapRow("ตัวเลข Claude บนจอ"); assertEquals("claude", onMain { a.subNow() }); sh("input keyevent KEYCODE_BACK"); Thread.sleep(900); assertEquals("ปุ่มกลับมือถือ", "board", onMain { a.subNow() })
+        sh("input keyevent KEYCODE_BACK"); Thread.sleep(900); assertEquals("ปุ่มกลับมือถือ → เมนู", "", onMain { a.subNow() }); assertEquals("set", s.tab)
+        assertEquals("ปุ่มกลับต้องอยู่ที่เดิมทุกหน้า: $at", 1, at.size); log("settings pages ok back=$at")
+        main { a.setTabForTest("home") }; s.theme = "auto"
+    }
     @Test fun p5_boardSettings() {
-        Store(ctx).topic = topic; val a = front()
+        Store(ctx).topic = topic; val a = front()   // วิ่งเดี่ยวๆ ได้ (เดิมต้องรอข้ออื่นตั้ง topic ให้ก่อน)
         PcHub.send("screen", true, "bright 60")
         assertTrue("บอร์ดปลอมตอบ 💡 60%", waitFor(25, "bri") { PcHub.scrBri == 60 })
-        main { a.setTabForTest("board") }; Thread.sleep(1200); for (k in 0..3) { sh("input swipe 540 1700 540 500 500"); Thread.sleep(600); shot("app_47_board_settings_$k") }; main { a.setTabForTest("home") }
+        main { a.setTabForTest("board") }; Thread.sleep(1200); assertEquals("board", onMain { a.subNow() }); shot("app_47_board"); main { a.subForTest("show") }; Thread.sleep(800); shot("app_47_board_show"); main { a.setTabForTest("home") }
         ctx.startActivity(Intent(ctx, WebPanel::class.java).putExtra("open", "char").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        Thread.sleep(9000); shot("app_48_webpanel_char"); sh("input keyevent KEYCODE_BACK"); Thread.sleep(800)
+        val sm = { n: Int -> for (i in 1..n) { Thread.sleep(500); log("STK $i " + android.os.Looper.getMainLooper().thread.stackTrace.take(14).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber }) } }; sm(24); shot("app_48_webpanel_char"); log("STK back"); Thread { sh("input keyevent KEYCODE_BACK") }.start(); sm(24)
     }
 
     // v2.55 ปุ่มอัปเดตต้องเห็นเลขเวอร์ชันเต็ม (ไม่ตัดเป็น …) ทุกแท็บ + เปิดครั้งแรกหลังอัปเดตบอกเลขเวอร์ชัน
@@ -863,23 +882,25 @@ class E2ETest {
             for (den in listOf(450, 480, 540)) { sh("wm density $den"); Thread.sleep(1500)
                 for (fs in listOf("1.0", "1.15", "1.3", "1.3b", "1.5", "2.0")) { if (den == 540 && fs != "1.0" && fs != "1.3" || den == 480 && fs == "1.3b") continue   // b = ตัวหนาแบบ Samsung
                     sh("settings put system font_scale ${fs.trimEnd('b')}"); sh("settings put secure font_weight_adjustment ${if (fs.endsWith("b")) 300 else 0}"); Thread.sleep(1800); front()
-                    for (lg in listOf("th", "en")) for (pg in listOf("home0", "home1", "mus0", "mus1", "pc", "set", "set2", "set3", "set4", "set5")) {
-                        val tab = pg.trimEnd('0', '1', '2', '3', '4', '5')
+                    for (lg in listOf("th", "en")) for (pg in listOf("home0", "home1", "mus0", "mus1", "pc", "set", "set/voice", "set/app", "set/board", "set/show", "set/claude", "set/ai", "set/help")) {
+                        val tab = pg.substringBefore('/').trimEnd('0', '1')
                         main {
                             if (pg == "home0") Chat.clear(ctx); if (pg == "home1") for ((m, x) in talk) Chat.add(ctx, m, x)
                             if (tab == "mus") { s.nowTitle = if (pg == "mus1") "คนตีเหล็ก (Official Music Video)" else ""; s.nowWhere = if (pg == "mus1") "pc" else ""; s.nowApp = ""; s.playAt = if (pg == "mus1") "pc" else "phone" }
-                            s.lang = lg; val a = MainActivity.current!!; if (pg == "home0" || lg == "en") a.show0ForTest(); if (tab == "set") { s.theme = when (pg) { "set2" -> "auto"; "set3" -> "light"; else -> "dark" }; s.voice = if (pg == "set2") "f" else "m"; s.playWith = if (pg == "set2") "ytm" else "app" }; a.setTabForTest(tab); if (tab == "set") a.foldsForTest(pg == "set3" || pg == "set4", pg == "set4" || pg == "set5")
+                            s.lang = lg; val a = MainActivity.current!!; if (pg == "home0" || lg == "en") a.show0ForTest(); if (tab == "set") { s.theme = if (pg == "set/board" || pg == "set/ai") "light" else "dark"; s.voice = "m"; s.playWith = "app" }; if (tab == "set" && pg != "set") a.subForTest(pg.drop(4)) else a.setTabForTest(tab)
                         }
-                        Thread.sleep(650); if (pg == "set3" || pg == "set4" || pg == "set5") { main { MainActivity.current!!.scrollForTest(if (pg == "set3") 1900 else 9000) }; Thread.sleep(250) }; if (pg == "set2") { main { MainActivity.current!!.scrollForTest(1600) }; Thread.sleep(250) }
-                        val o = onMain { MainActivity.current!!.overflowForTest() }
+                        Thread.sleep(650)
+                        val o = onMain { MainActivity.current!!.overflowForTest() }.toMutableList()
+                        if (tab == "set") { val r = onMain { MainActivity.current!!.scrollRangeForTest() }; log("settings ${den}/$fs/$lg/$pg: เลื่อนได้อีก ${r}px"); if (pg == "set" && r != 0 && den != 540 && fs in listOf("1.0", "1.15")) bad += "$den/$fs/$lg/$pg เมนูตั้งค่าต้องจบในจอเดียว เกิน ${r}px"
+                            if (r > 0) { main { MainActivity.current!!.scrollForTest(9000) }; Thread.sleep(200); o += onMain { MainActivity.current!!.overflowForTest() } } }
                         for (x in o) { log("OVERFLOW ${den}/$fs/$lg/$pg: $x"); if (!x.startsWith("ตัดท้าย [คนตี")) bad += "$den/$fs/$lg/$pg $x" }
                         if (tab == "mus" || tab == "pc") { val r = onMain { MainActivity.current!!.scrollRangeForTest() }; log("lock ${den}/$fs/$lg/$pg: เลื่อนได้อีก ${r}px"); if (r != 0 && den != 540 && fs in listOf("1.0", "1.15", "1.3")) bad += "$den/$fs/$lg/$pg หน้ายังเลื่อนได้ ${r}px" }
                         if (pg == "home1") { val c = onMain { MainActivity.current!!.chatForTest() }; s.theme = "dark"; log("chat ${den}/$fs/$lg: chatH=${c.first} mic=${c.second} page=${c.third}"); assertTrue("บทสนทนาต้องได้อย่างน้อยครึ่งจอ: $c", c.first > c.third * 0.5) }
-                        if (fs == "1.0" && den != 540 || fs == "1.3" && den == 450 || (fs == "2.0" || den == 540 && fs == "1.3") && tab == "set") shot("a73_${den}_${fs}_${lg}_$pg")
+                        if (fs == "1.0" && den != 540 || fs == "1.3" && den == 450 || (fs == "2.0" || den == 540 && fs == "1.3") && tab == "set") shot("a73_${den}_${fs}_${lg}_${pg.replace('/', '-')}")
                     }
                 }
             }
-        } finally { main { MainActivity.current?.foldsForTest(false, false) }; sh("settings put secure font_weight_adjustment 0"); sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("wm size reset"); Thread.sleep(1500); main { Chat.clear(ctx) }; s.theme = "auto"; s.voice = "m"; s.playWith = "app"; s.lang = "th"; s.tab = "home"; s.nowTitle = ""; s.nowWhere = ""; s.playAt = "phone" }
+        } finally { sh("settings put secure font_weight_adjustment 0"); sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("wm size reset"); Thread.sleep(1500); main { Chat.clear(ctx) }; s.theme = "auto"; s.voice = "m"; s.playWith = "app"; s.lang = "th"; s.tab = "home"; s.nowTitle = ""; s.nowWhere = ""; s.playAt = "phone" }
         assertTrue("ข้อความตกขอบ/โดนตัด ${bad.size} จุด:\n" + bad.take(40).joinToString("\n"), bad.isEmpty())
     }
 
@@ -970,11 +991,11 @@ class E2ETest {
         home(); s.topic = ""; s.nowTitle = ""; s.nowWhere = ""; val a0 = front(); ins.runOnMainSync { a0.setLangForTest("th") }; Thread.sleep(600); shot("app_01_first_open")
         s.topic = topic; s.nowTitle = "คิดถึง ≠ bodyslam「Official MV」"; s.nowWhere = "phone"; s.nowApp = MainActivity.APP
         home(); s.theme = "dark"; front(); shot("app_10_dark")
-        sh("input swipe 540 1700 540 300 300"); shot("app_11_dark_settings"); sh("input swipe 540 400 540 1700 300")
+        main { MainActivity.current!!.setTabForTest("set") }; Thread.sleep(700); shot("app_11_dark_settings"); main { MainActivity.current!!.setTabForTest("home") }
         home(); s.lang = "en"; front(); shot("app_12_dark_english")
-        home(); s.theme = "light"; val a = front(); shot("app_13_english")
-        ins.runOnMainSync { a.setTabForTest("set") }; Thread.sleep(800)
-        shot("app_14_english_settings"); sh("input swipe 540 1500 540 1000 600"); Thread.sleep(500)   // เลื่อนครึ่งทาง (ล่างสุดของแต่ละภาษาสูงไม่เท่ากัน)
+        home(); s.theme = "light"; val a1 = front(); shot("app_13_english")
+        ins.runOnMainSync { a1.setTabForTest("set") }; Thread.sleep(800)
+        shot("app_14_english_settings"); sh("wm size 1080x1500"); Thread.sleep(1800); val a = front(); ins.runOnMainSync { a.subForTest("voice") }; Thread.sleep(800); sh("input swipe 540 1100 540 800 600"); Thread.sleep(500)   // เลื่อนครึ่งทาง (ล่างสุดของแต่ละภาษาสูงไม่เท่ากัน)
         // เปลี่ยนภาษา/หน้าตาแล้วต้องอยู่ที่เดิม และทุกภาพที่ขึ้นจอระหว่างนั้นต้องไม่เด้ง (ไม่กระพริบ)
         val y1 = a.scrollYForTest(); assertTrue("ยังไม่ได้เลื่อนลง", y1 > 100)
         for ((what, act) in listOf<Pair<String, () -> Unit>>("ภาษา→ไทย" to { a.setLangForTest("th") }, "หน้าตา→มืด" to { a.setThemeForTest("dark") }, "ภาษา→อังกฤษ" to { a.setLangForTest("en") }, "หน้าตา→สว่าง" to { a.setThemeForTest("light") })) {
@@ -986,7 +1007,7 @@ class E2ETest {
             assertTrue("$what: ไม่มีภาพวาดใหม่", frames.isNotEmpty())
             assertTrue("$what: มีภาพที่เด้ง/กระพริบ ${frames.distinct()} (ควรเป็น $y1)", frames.all { it == y1 })
         }
-        ins.runOnMainSync { a.setLangForTest("th") }; Thread.sleep(700); shot("app_15_thai_bottom_after_switch")
+        ins.runOnMainSync { a.setLangForTest("th") }; Thread.sleep(700); shot("app_15_thai_bottom_after_switch"); sh("wm size reset"); Thread.sleep(1500)
         s.theme = "auto"; s.lang = "th"; s.tab = "home"
     }
 

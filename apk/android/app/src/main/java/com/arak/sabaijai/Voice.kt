@@ -96,8 +96,8 @@ class VoiceService : Service() {
         }
         /** บอกผู้ช่วยว่าตอนนี้เรียกชื่อได้ไหม (เดิมไม่รู้ เลยตอบผิดว่า "ระบบยังไม่รองรับ") */
         fun wakeFacts(ctx: Context): String { val s = Store(ctx); return when {
-            !Wake.ready(ctx) -> "NOT SET UP YET: the listener file has not been downloaded. He can turn it on in the app: ตั้งค่า › เรียก “สบายใจ” ได้ตลอด."
-            !s.wake -> "SWITCHED OFF right now. He can turn it on in the app: ตั้งค่า › เรียก “สบายใจ” ได้ตลอด."
+            !Wake.ready(ctx) -> "NOT SET UP YET: the listener file has not been downloaded. He can turn it on in the app: ตั้งค่า › ผู้ช่วยเสียง › เรียก “สบายใจ” ได้ตลอด."
+            !s.wake -> "SWITCHED OFF right now. He can turn it on in the app: ตั้งค่า › ผู้ช่วยเสียง › เรียก “สบายใจ” ได้ตลอด."
             Wake.lastError != null -> "switched on, but the listener failed to start: ${Wake.lastError}"
             else -> "SWITCHED ON. It pauses while you two are talking and listens again when this talk ends."
         } }
