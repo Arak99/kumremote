@@ -21,14 +21,14 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :app:desugarDebugFileDependencies
 > Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
 > Task :app:mergeDebugStartupProfile
 > Task :app:mergeDebugJniLibFolders
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugNativeLibs NO-SOURCE
-> Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:processDebugResources
+> Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:mergeLibDexDebug
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
@@ -48,9 +48,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:extractDeepLinksDebug
 > Task :othermic:processDebugMainManifest
 > Task :othermic:processDebugManifest
-> Task :othermic:processDebugManifestForPackage
 > Task :othermic:javaPreCompileDebug
-> Task :othermic:processDebugResources
+> Task :othermic:processDebugManifestForPackage
 > Task :othermic:mergeDebugShaders
 > Task :othermic:compileDebugShaders NO-SOURCE
 > Task :othermic:generateDebugAssets UP-TO-DATE
@@ -58,10 +57,11 @@ Daemon will be stopped at the end of the build
 > Task :othermic:compressDebugAssets
 > Task :othermic:desugarDebugFileDependencies
 > Task :othermic:checkDebugDuplicateClasses
+> Task :othermic:processDebugResources
 > Task :othermic:mergeDebugStartupProfile
 > Task :app:mergeExtDexDebug
-> Task :othermic:mergeExtDexDebug
 > Task :othermic:mergeLibDexDebug
+> Task :othermic:mergeExtDexDebug
 > Task :othermic:mergeDebugJniLibFolders
 > Task :othermic:mergeDebugNativeLibs NO-SOURCE
 > Task :othermic:stripDebugDebugSymbols NO-SOURCE
@@ -86,16 +86,16 @@ w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/co
 
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebug
-> Task :app:mergeDebugGlobalSynthetics
 > Task :app:processDebugJavaRes
+> Task :app:mergeDebugGlobalSynthetics
 > Task :app:mergeProjectDexDebug
 > Task :app:mergeDebugJavaResource
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798551899419.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798650791445.json
 
-BUILD SUCCESSFUL in 54s
+BUILD SUCCESSFUL in 47s
 70 actionable tasks: 70 executed
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -116,8 +116,8 @@ Daemon will be stopped at the end of the build
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug UP-TO-DATE
 > Task :app:mergeDebugShaders UP-TO-DATE
-> Task :app:processDebugManifestForPackage
 > Task :app:compileDebugShaders NO-SOURCE
+> Task :app:processDebugManifestForPackage
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets UP-TO-DATE
 > Task :app:compressDebugAssets UP-TO-DATE
@@ -143,14 +143,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:mergeDebugResources UP-TO-DATE
 > Task :othermic:packageDebugResources UP-TO-DATE
 > Task :othermic:parseDebugLocalResources UP-TO-DATE
-> Task :othermic:createDebugCompatibleScreenManifests UP-TO-DATE
-> Task :othermic:extractDeepLinksDebug UP-TO-DATE
-> Task :othermic:processDebugMainManifest UP-TO-DATE
-> Task :othermic:processDebugManifest UP-TO-DATE
-> Task :othermic:processDebugManifestForPackage UP-TO-DATE
-> Task :othermic:processDebugResources UP-TO-DATE
 > Task :app:processDebugResources
-> Task :othermic:compileDebugKotlin UP-TO-DATE
+> Task :othermic:createDebugCompatibleScreenManifests UP-TO-DATE
 > Task :app:compileDebugKotlin UP-TO-DATE
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebug UP-TO-DATE
@@ -158,6 +152,12 @@ Daemon will be stopped at the end of the build
 > Task :app:processDebugJavaRes UP-TO-DATE
 > Task :app:mergeDebugJavaResource UP-TO-DATE
 > Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :othermic:extractDeepLinksDebug UP-TO-DATE
+> Task :othermic:processDebugMainManifest UP-TO-DATE
+> Task :othermic:processDebugManifest UP-TO-DATE
+> Task :othermic:processDebugManifestForPackage UP-TO-DATE
+> Task :othermic:processDebugResources UP-TO-DATE
+> Task :othermic:compileDebugKotlin UP-TO-DATE
 > Task :othermic:javaPreCompileDebug UP-TO-DATE
 > Task :othermic:compileDebugJavaWithJavac NO-SOURCE
 > Task :othermic:mergeDebugShaders UP-TO-DATE
@@ -187,7 +187,7 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798551953750.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798650839050.json
 
-BUILD SUCCESSFUL in 13s
+BUILD SUCCESSFUL in 12s
 70 actionable tasks: 9 executed, 61 up-to-date
