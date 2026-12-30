@@ -1,4 +1,5 @@
-fake pc listening sbje2e_52545857202x since 1
+fake pc listening sbje2e_52651128858x since 1
+fake touchpad on 8790
 old picture pieces ready
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
@@ -34,18 +35,24 @@ got sleep → 😴 RUBY_PC กำลัง Sleep (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got pcshot → 📸 tmy8u9jh9 2
+got pcshot → 📸 tmy9g4nrk 2
 got music next → 🎵 RUBY_PC เพลง: next ✓
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got pcshot → 📸 tmy8u9rtr 2
+got pcshot → 📸 tmy9g4w9g 2
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got music vol → 🎵 เสียงคอมอยู่ที่ 40%
-got music vol 17 → 🎵 เสียงคอมอยู่ที่ 17%
+got music vol 18 → 🎵 เสียงคอมอยู่ที่ 18%
 got bright 60 → 💡 จอตัวปลุก: 60% · หรี่เอง: เปิด
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
@@ -63,17 +70,26 @@ got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got pcscreen on → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen on → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got pcscreen off → 🌑 จอคอมดับแล้ว (ทดสอบ)
 got pcscreen on → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got busy → 🔎 RUBY_PC ว่างอยู่ ไม่มีงานค้าง
-got music vol → 🎵 เสียงคอมอยู่ที่ 17%
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got music vol → 🎵 เสียงคอมอยู่ที่ 18%
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got status → 📡 สถานะ RUBY_PC (ทดสอบ)
+got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
@@ -81,14 +97,5 @@ got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got status → 📡 สถานะ RUBY_PC (ทดสอบ)
-got pcscreen → 🔆 จอคอมเปิดอยู่ (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
 got status → 📡 สถานะ RUBY_PC (ทดสอบ)
