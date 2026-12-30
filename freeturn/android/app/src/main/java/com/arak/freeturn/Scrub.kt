@@ -159,7 +159,7 @@ class Scrub(private val c: Context, private val clip: Clip, private val room: Lo
         for (y in 0 until tv.height) for (x in 0 until tv.width) { val fx = (x + .5f) / tv.width; val fy = (y + .5f) / tv.height
             val i = ((when (turn) { 90 -> fy; 180 -> 1 - fx; 270 -> 1 - fy; else -> fx }) * w).toInt().coerceIn(0, w - 1); val j = ((when (turn) { 90 -> 1 - fx; 180 -> 1 - fy; 270 -> fx; else -> fy }) * h).toInt().coerceIn(0, h - 1)
             val l0 = a[j * w + i].toInt() and 255; val c = (j / 2) * cw + i / 2; val cb = (a[u0 + c].toInt() and 255) - 128; val cr = (a[v0 + c].toInt() and 255) - 128; val p = tv.getPixel(x, y)
-            for ((k, m) in all.withIndex()) { val l = m[0] * (l0 - m[1]) + 128; val e = abs((l + m[2] * cr shr 8).coerceIn(0, 255) - (p shr 16 and 255)) + abs((l - m[3] * cb - m[4] * cr shr 8).coerceIn(0, 255) - (p shr 8 and 255)) + abs((l + m[5] * cb shr 8).coerceIn(0, 255) - (p and 255)); err[k] += min(e, 120) } }
+            for ((k, m) in all.withIndex()) { val l = m[0] * (l0 - m[1]) + 128; val e = abs((l + m[2] * cr shr 8).coerceIn(0, 255) - (p shr 16 and 255)) + abs((l - m[3] * cb - m[4] * cr shr 8).coerceIn(0, 255) - (p shr 8 and 255)) + abs((l + m[5] * cb shr 8).coerceIn(0, 255) - (p and 255)); err[k] = err[k] + min(e, 120).toLong() } }
         val k = err.indices.minByOrNull { err[it] }!!; if (err[k] < err[0] * .9) tone = all[k]; clip.mix = tone ?: now; tuned = true; Log.i("FT_VID", "tune ${err.toList()} -> $k") }
     /** ค่าแปลงสีตามที่ไฟล์บอก · ไม่บอกก็เดาจากขนาดแบบเดียวกับตัวเล่น */
     private fun mix(f: MediaFormat?): IntArray { fun get(k: String): Int { for (q in listOf(f, form)) if (q != null && q.containsKey(k)) { val v = q.getInteger(k); if (v > 0) return v }; return 0 }
