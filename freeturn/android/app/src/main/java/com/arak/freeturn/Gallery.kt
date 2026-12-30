@@ -134,7 +134,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     init {
         val gap = (3 * den).toInt()
         grid.numColumns = GridView.AUTO_FIT; grid.columnWidth = (112 * den).toInt(); grid.stretchMode = GridView.STRETCH_COLUMN_WIDTH
-        grid.horizontalSpacing = gap; grid.verticalSpacing = gap; grid.selector = ColorDrawable(0x55FFFFFF); grid.isDrawSelectorOnTop = true
+        grid.horizontalSpacing = gap; grid.verticalSpacing = gap; grid.selector = android.graphics.drawable.StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_pressed), ColorDrawable(0x55FFFFFF)); addState(intArrayOf(), ColorDrawable(0)) }; grid.isDrawSelectorOnTop = true
         grid.adapter = adapter
         grid.setOnItemLongClickListener { _, _, i, _ -> grid.begin(i) }
         grid.setOnItemClickListener { _, _, i, _ -> if (inRecent) recent.getOrNull(i)?.let(onRecent) else shown.getOrNull(i)?.let { onPick(uri(it.id)) } }

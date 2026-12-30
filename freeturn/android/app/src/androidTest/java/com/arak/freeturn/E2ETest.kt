@@ -159,7 +159,7 @@ class E2ETest {
         ins.runOnMainSync { a.iconBar.progress = 5 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
         // เปิดหัวข้อท้ายหน้า: เลื่อนให้หัวข้อกับเนื้อหาเห็น · ปิด: กลับที่เดิม
         ins.runOnMainSync { a.scroll.scrollTo(0, 99999) }; SystemClock.sleep(200); val y0 = a.scroll.scrollY; ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); val top = box(a.logRow).top - box(a.scroll).top; check(a.sheet); shot("ft_13d_history_open"); assertTrue("$top", top >= 0 && (top <= 200 || box(a.tLog).bottom <= box(a.scroll).bottom))
-        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.13")); assertFalse(log, log.contains("one finger")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
+        val log = a.tLog.text.toString(); assertTrue(log.startsWith("v2.14")); assertFalse(log, log.contains("one finger")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)
         ins.runOnMainSync { a.howRow.performClick() }; SystemClock.sleep(900); shot("ft_13e_how_open"); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); check(a.sheet); ins.runOnMainSync { a.scroll.scrollTo(0, 500) }; val sy = a.scroll.scrollY; assertTrue(sy > 100); shot("ft_13c_settings_scrolled"); ins.runOnMainSync { a.langBtn.performClick() }; SystemClock.sleep(300); assertEquals(sy, a.scroll.scrollY); ins.runOnMainSync { a.langBtn.performClick() }
         assertTrue(a.view.keepScreenOn); ins.runOnMainSync { a.awakeSet.getChildAt(0).performClick() }; assertFalse(a.view.keepScreenOn); ins.runOnMainSync { a.awakeSet.getChildAt(1).performClick() }; assertTrue(a.view.keepScreenOn)
         ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.sheet.isShown); assertEquals(r, a.view.pose.rot, 0f); shot("ft_14_dark"); ins.runOnMainSync { a.resetBtn.performClick() }; bar(false); assertEquals(75 * 255 / 100, a.barBtn.see); shot("ft_14b_dark_hidden"); lang("en"); 
@@ -507,7 +507,9 @@ class E2ETest {
         fun drag(l: List<Int>, each: (Int) -> Unit = {}) { val t = SystemClock.uptimeMillis(); val (x, y) = mid(l[0]); touch(MotionEvent.ACTION_DOWN, t, x, y); SystemClock.sleep(1000); var px = x; var py = y
             for (i in l.drop(1)) { val (qx, qy) = mid(i); for (k in 1..6) { touch(MotionEvent.ACTION_MOVE, t, px + (qx - px) * k / 6, py + (qy - py) * k / 6); SystemClock.sleep(20) }; px = qx; py = qy; ins.waitForIdleSync(); each(i) }
             touch(MotionEvent.ACTION_UP, t, px, py); SystemClock.sleep(500) }
-        drag(listOf(0, 2, 4)); assertEquals((0..4).map { id(it) }, g.picked.toList()); assertTrue("ปล่อยแล้วเปิดไฟล์", a.pickPage.isShown); shot("ft_m0_drag")
+        drag(listOf(0, 2, 4)); assertEquals((0..4).map { id(it) }, g.picked.toList()); assertTrue("ปล่อยแล้วเปิดไฟล์", a.pickPage.isShown); val im = shot("ft_m0_drag")
+        fun rim(i: Int): Int { val b = box(g.grid.getChildAt(i)); return im.getPixel(b.left + 3, b.centerY()) }
+        assertEquals("รูปที่กดค้างยังซีดอยู่", rim(1), rim(0))
         // เริ่มจากรูปที่เลือกแล้ว ลากต่อ ของเดิมยังอยู่ ลากย้อนกลับเลิกเฉพาะที่เพิ่งเพิ่ม
         drag(listOf(1, 6, 3, 5)) { i -> assertEquals((0..maxOf(4, i)).map { id(it) }, g.picked.toList()) }; assertEquals((0..5).map { id(it) }, g.picked.toList()); shot("ft_m1_more")
         tap((g.grid.getChildAt(0) as Gallery.Cell).tick); assertEquals(5, g.picked.size); val was = g.picked.toList()

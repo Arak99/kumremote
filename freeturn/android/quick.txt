@@ -1,9 +1,4 @@
-2.13
-f_settings
-g2_narrowAndContrast
-g91_videoControls
-g9c_holdFast
+2.14
 i_oneTapOpens
-i_v_filter
 i_x_dragSelect
 k_openFromOtherApp
