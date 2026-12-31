@@ -53,7 +53,7 @@ object Awake {
     fun setNote(c: Context, on: Boolean) { p(c).edit().putBoolean("awNote", on).commit(); notice(c) }
     private fun s(c: Context, t: String, e: String) = if ((p(c).getString("lang", "") ?: "").ifEmpty { if (java.util.Locale.getDefault().language == "th") "th" else "en" } == "th") t else e
     private fun build(c: Context, t: String): Notification.Builder {
-        nm(c).createNotificationChannel(NotificationChannel(CH, s(c, "หน้าจอไม่ดับ", "Screen stays on"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+        nm(c).createNotificationChannel(NotificationChannel(CH, s(c, "ไม่ให้หน้าจอดับ", "Screen stays on"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
         return Notification.Builder(c, CH).setSmallIcon(R.drawable.ic_bulb_on).setColor(0xFF3B5BDB.toInt()).setContentTitle(t).setShowWhen(false).setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
     }

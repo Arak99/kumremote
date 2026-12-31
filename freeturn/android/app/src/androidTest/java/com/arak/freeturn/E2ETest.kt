@@ -445,7 +445,14 @@ class E2ETest {
             assertTrue(a.bulbBtn.contentDescription.contains("ทั้งโทรศัพท์"))
             // หน้าตั้งค่า: สวิตช์แจ้งเตือนขึ้นเฉพาะตอนนี้ ปิดแล้วจอยังไม่ดับ
             for ((l, k) in listOf("light" to "th", "dark" to "en")) { end(); lang(k, l); start(); bar(true); tap(a.infoBtn); assertTrue(a.noteBox.isShown); check(a.sheet); shot("ft_j4_settings_$l"); ins.runOnMainSync { a.closeSheet() } }
-            end(); lang("th"); start(); ins.runOnMainSync { a.openSheet(); a.noteRow.performClick() }; until { !note() }; assertEquals(max, time()); ins.runOnMainSync { a.noteRow.performClick() }; until { note() }; ins.runOnMainSync { a.awakeSet.getChildAt(1).performClick() }; until { !note() }; assertEquals("15000", time()); assertFalse(a.noteBox.isShown); shot("ft_j5_settings_app"); ins.runOnMainSync { a.awakeSet.getChildAt(2).performClick(); a.closeSheet() }; assertEquals(max, time())
+            end(); lang("th"); start(); ins.runOnMainSync { a.openSheet(); a.noteRow.performClick() }; until { !note() }; assertEquals(max, time()); ins.runOnMainSync { a.noteRow.performClick() }; until { note() }; ins.runOnMainSync { a.awakeSet.getChildAt(1).performClick() }; until { !note() }; assertEquals("15000", time()); assertTrue(a.noteBox.isShown); shot("ft_j5_settings_app"); ins.runOnMainSync { a.awakeSet.getChildAt(2).performClick(); a.closeSheet() }; assertEquals(max, time())
+            // สลับทั้งสามช่อง: แถวแจ้งเตือนและทุกแถวข้างล่างอยู่ที่เดิม ความสูงไม่เปลี่ยน
+            for (g in listOf("th", "en")) { end(); lang(g); start(); bar(true); tap(a.infoBtn); SystemClock.sleep(400); fun all(v: View): List<String> = if (v is android.widget.TextView) listOf("${v.text}") else if (v is ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it)) } else listOf()
+                val card = a.scroll.getChildAt(0); val seen = all(card); assertTrue("$seen", (if (g == "th") "ไม่ให้หน้าจอดับ" else "Keep the screen on") in seen); assertFalse("หน้าจอไม่ดับ" in seen)
+                fun spots() = listOf(a.awakeSet, a.noteBox, a.noteRow, a.resetBtn, a.updBtn).map { box(it) }; val h0 = card.height; val at = spots()
+                for (k in listOf(0, 1, 2, 1, 2, 0, 2)) { tap(a.awakeSet.getChildAt(k)); SystemClock.sleep(350); assertEquals(k, Awake.mode(ctx)); assertEquals("แถวขยับตอนเลือกช่อง $k", at, spots()); assertEquals(h0, card.height); if (k != 2) shot("ft_j8_still_${g}_$k") }
+                shot("ft_j8_still_${g}_2"); ins.runOnMainSync { a.closeSheet() } }
+            end(); lang("th"); start(); ins.runOnMainSync { a.openSheet(); a.awakeSet.getChildAt(1).performClick(); a.awakeSet.getChildAt(2).performClick(); a.closeSheet() }; until { note() }
             // ของจริง: ออกจากแอปแล้วจอไม่ดับ · กดปิดจากแจ้งเตือนแล้วดับตามเดิม
             sh("svc power stayon false"); sh("dumpsys battery unplug"); ua.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME); SystemClock.sleep(2000); ua.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS); SystemClock.sleep(1800); shot("ft_j6_shade"); ua.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME)
             SystemClock.sleep(26000); assertTrue("จอดับทั้งที่เลือกทั้งโทรศัพท์", pm.isInteractive); shot("ft_j7_home")
@@ -532,7 +539,7 @@ class E2ETest {
             end(); sh("settings put system font_scale $z"); if (den > 0) sh("wm density $den")
             for (l in listOf("th", "en")) { lang(l); pref { putBoolean("names9", false); putBoolean("hintVid", true); putFloat("fabY", 0f); putInt("awMode", 1) }; start(); load(pic("n.jpg", 900, 1200)); bar(true); if (a.names.isShown) { check(a.names); evenNames(); shot("ft_k0_names_${z}_${den}_$l") }
                 tap(a.bulbBtn); assertTrue(a.awakePop.isShown); check(a.awakePop); air(a.awakePop, 11, true); val im = shot("ft_k1_pick_${z}_${den}_$l"); assertFalse("เลือกช่องกลางต้องไม่มีเส้น", line(im, a.awakePop, 1) || line(im, a.awakePop, 2)); tap(a.bulbBtn)
-                tap(a.infoBtn); SystemClock.sleep(400); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); ins.runOnMainSync { a.noteBox.visibility = View.VISIBLE; a.awakeSet.look(2) }; SystemClock.sleep(300); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); val se = shot("ft_k2_set_${z}_${den}_$l"); assertTrue("ไม่เห็นเส้นคั่น", line(se, a.awakeSet, 1)); ins.runOnMainSync { a.closeSheet() }; end() } }
+                tap(a.infoBtn); SystemClock.sleep(400); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); ins.runOnMainSync { a.awakeSet.look(2) }; SystemClock.sleep(300); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); val se = shot("ft_k2_set_${z}_${den}_$l"); assertTrue("ไม่เห็นเส้นคั่น", line(se, a.awakeSet, 1)); ins.runOnMainSync { a.closeSheet() }; end() } }
         } finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); lang("th") }
     }
 

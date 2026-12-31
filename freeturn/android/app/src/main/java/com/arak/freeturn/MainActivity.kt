@@ -465,9 +465,9 @@ class MainActivity : Activity() {
     private var noteQuiet = false; private var wantAwake = -1
     private fun awakeLook() {
         val m = Awake.mode(this); awakeSet.look(m); awakePop.look(m)
-        bulbBtn.setImageDrawable(edged(bulb(), if (m == 2) AMBER else -1)); name(bulbBtn, s("หน้าจอไม่ดับ ", "Keep the screen on: ") + (awakeSet.getChildAt(m) as TextView).text)
+        bulbBtn.setImageDrawable(edged(bulb(), if (m == 2) AMBER else -1)); name(bulbBtn, s("ไม่ให้หน้าจอดับ ", "Keep the screen on: ") + (awakeSet.getChildAt(m) as TextView).text)
         awakeLine.icon.setImageResource(bulb()); awakeLine.icon.imageTintList = ColorStateList.valueOf(if (m == 2) (if (dark) AMBER else 0xFFE8A200.toInt()) else awakeLine.soft)
-        noteBox.visibility = if (m == 2) View.VISIBLE else View.GONE; noteQuiet = true; noteRow.isChecked = Awake.noteOn(this); noteQuiet = false; demo.invalidate(); sync()
+        noteQuiet = true; noteRow.isChecked = Awake.noteOn(this); noteQuiet = false; demo.invalidate(); sync()
     }
     private fun toggleAwake() {
         val was = awakePop.visibility == View.VISIBLE; hideTip(); if (was) return
@@ -995,7 +995,8 @@ class MainActivity : Activity() {
         noteRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) setNote(on) } }
         noteLine = Row(R.drawable.ic_bulb, 0) { noteRow.toggle() }.apply { icon.visibility = View.INVISIBLE; addView(noteRow, LinearLayout.LayoutParams(-2, dp(48))) }; noteHint = text(12.5f)
         val awakeBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(awakeLine, LinearLayout.LayoutParams(-1, -2)); addView(awakeSet, LinearLayout.LayoutParams(-1, dp(52)).apply { leftMargin = dp(14); rightMargin = dp(14); bottomMargin = dp(14) }) }
-        noteBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE; addView(noteLine, LinearLayout.LayoutParams(-1, -2)); addView(noteHint, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = dp(50); rightMargin = dp(14); topMargin = -dp(8); bottomMargin = dp(12) }) }
+        // อยู่กับที่เสมอ เลือกช่องไหนแถวข้างล่างก็ไม่ขยับ
+        noteBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(noteLine, LinearLayout.LayoutParams(-1, -2)); addView(noteHint, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = dp(50); rightMargin = dp(14); topMargin = -dp(8); bottomMargin = dp(12) }) }
         autoRow = Switch(this).apply { isChecked = sp.getBoolean("auto", true); setOnCheckedChangeListener { _, on -> sp.edit().putBoolean("auto", on).apply(); AutoUpdate.plan(this@MainActivity); updTexts() } }
         autoLine = Row(R.drawable.ic_loop, 0) { autoRow.toggle() }.apply { addView(autoRow, LinearLayout.LayoutParams(-2, dp(48))); if (Build.VERSION.SDK_INT < 31) visibility = View.GONE }   // Android 11 ลงไปติดตั้งเงียบไม่ได้
         demo = Demo()
@@ -1137,7 +1138,7 @@ class MainActivity : Activity() {
         val l = if (th) "ไทย" else "English"; langBtn.say(s("ภาษา", "Language"), l); emptyLang.text = l; emptyLang.contentDescription = langBtn.contentDescription; lookText(); emptyInfo.text = s("ตั้งค่า", "Settings")
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icon and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("หน้าจอไม่ดับ", "Keep the screen on")); noteLine.say(s("แสดงแจ้งเตือน", "Show notification")); noteHint.text = s("ปิดแล้วหายแค่แจ้งเตือน\nถ้าจะให้จอดับเอง กด \"ปกติ\"", "Off hides only the notification.\nTo let the screen turn off, press Normal"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตให้เอง", "Update by itself")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); noteLine.say(s("แสดงแจ้งเตือน", "Show notification")); noteHint.text = s("ขึ้นเฉพาะตอนเลือก \"ทั้งโทรศัพท์\"\nปิดแล้วหายแค่แจ้งเตือน", "Shows only with Whole phone.\nOff hides only the notification"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตให้เอง", "Update by itself")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
@@ -1162,12 +1163,12 @@ class MainActivity : Activity() {
             R.drawable.ic_drop to s("สีพื้นหลังและความสว่างของภาพ แต่ละไฟล์จำความสว่างของตัวเอง ปุ่มท้ายแถบคือกลับเท่าเดิม", "Background and picture brightness. Each file keeps its own brightness. The button at the end of the bar goes back to the original"),
             R.drawable.ic_film to s("วิดีโอ แตะที่ภาพ 2 ทีเพื่อเล่นหรือหยุด กดค้างตอนเล่นอยู่เพื่อดูเร็ว 2 เท่า แตะ 1 ทีเพื่อซ่อนหรือแสดงแผงเล่น ตอนหยุดอยู่ ลากแถบขีดหรือกดปุ่มข้างปุ่มเล่นเพื่อเลื่อนทีละเฟรม", "Video. Double tap the picture to play or pause, hold it while playing to watch at 2x, tap once to hide or show the controls. While paused, drag the ruler or press the buttons beside Play to move one frame at a time"),
             R.drawable.ic_vol to s("เสียง ลากเร่งได้ถึง 200% ช่วงสีเหลืองเสียงอาจแตก", "Volume. Goes up to 200%. In the yellow part the sound may distort"),
-            R.drawable.ic_bulb_on to s("หน้าจอไม่ดับ เลือกให้มีผลเฉพาะแอปนี้หรือทั้งโทรศัพท์ สีเหลืองคือใช้กับทั้งโทรศัพท์อยู่ แบตเหลือ 15% จะกลับเป็นปกติเอง", "Keep the screen on, in this app only or for the whole phone. Yellow means the whole phone. It goes back to normal by itself when the battery is at 15%"),
+            R.drawable.ic_bulb_on to s("ไม่ให้หน้าจอดับ เลือกให้มีผลเฉพาะแอปนี้หรือทั้งโทรศัพท์ สีเหลืองคือใช้กับทั้งโทรศัพท์อยู่ แบตเหลือ 15% จะกลับเป็นปกติเอง", "Keep the screen on, in this app only or for the whole phone. Yellow means the whole phone. It goes back to normal by itself when the battery is at 15%"),
             0 to s("สองนิ้ว: หมุน ซูม และเลื่อนรูปพร้อมกัน", "Two fingers: turn, zoom and move the photo together"),
             0 to s("นิ้วเดียว: ลากเพื่อเลื่อนรูป ปัดเร็วซ้ายหรือขวาเพื่อเปลี่ยนไฟล์ในชุด", "One finger: drag to move the photo. Flick left or right to change file in a set"),
             0 to s("เปิดล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด", "Recent: go back to a set with every photo as you left it. 12 sets are kept"),
             0 to s("จากแอปรูปภาพของมือถือ: เลือกรูปเดียวหรือหลายรูป กดแชร์ แล้วเลือก FreeTurn", "From your phone's photo app: share one or more photos and choose FreeTurn"),
-            0 to s("หน้าจอไม่ดับใช้แบตมากขึ้น ถ้าจะลบแอปนี้ เลือก ปกติ ก่อน เวลาดับจอของมือถือจะได้กลับเป็นค่าเดิม", "Keeping the screen on uses more battery. Before you uninstall this app, choose Normal so your phone gets its own screen timeout back"),
+            0 to s("ไม่ให้หน้าจอดับจะใช้แบตมากขึ้น ถ้าจะลบแอปนี้ เลือก ปกติ ก่อน เวลาดับจอของมือถือจะได้กลับเป็นค่าเดิม", "Keeping the screen on uses more battery. Before you uninstall this app, choose Normal so your phone gets its own screen timeout back"),
             0 to s("อัปเดตให้เอง: โหลดตอนต่อ Wi-Fi และติดตั้งตอนไม่ได้ใช้แอป ปิดได้ในกลุ่มแอป", "Update by itself: downloads on Wi-Fi and installs while you are not using the app. Turn it off under App"),
             0 to s("รูปต้นฉบับในมือถือไม่ถูกแก้ไข", "The original photos on your phone are never changed"))
         if (tHow.childCount == 0) l.forEach { tHow.addView(LinearLayout(this).apply { addView(ImageView(context), LinearLayout.LayoutParams(dp(22), dp(22))); addView(text(14f), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(14) }) }, row(if (tHow.childCount == 0) 0 else 12)) }
