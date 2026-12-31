@@ -706,7 +706,11 @@ class MainActivity : Activity() {
     private fun slide(max0: Int, move: (Int, Boolean) -> Unit, hold: (Boolean) -> Unit) = Rail().apply { max = max0; setPadding(dp(12), 0, dp(12), 0); splitTrack = false
             progressTintList = ColorStateList.valueOf(-1); thumbTintList = ColorStateList.valueOf(-1); progressBackgroundTintList = ColorStateList.valueOf(0xB3FFFFFF.toInt())
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(b: SeekBar, v: Int, u: Boolean) = move(v, u); override fun onStartTrackingTouch(b: SeekBar) = hold(true); override fun onStopTrackingTouch(b: SeekBar) = hold(false) }) }
-    private fun num() = text(13f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1); setShadowLayer(dp(2).toFloat(), 0f, 0f, 0xFF000000.toInt()) }.shrink(13f, 9f)
+    /** ตัวเลขบนแผงเล่น: ขอบดำบางรอบตัวหนังสือเหมือนไอคอน อ่านออกแม้พื้นสีอ่อน */
+    inner class Num : TextView(this) {
+        override fun onDraw(c: Canvas) { val l = layout; if (l != null) { val p = paint; c.save(); c.translate(totalPaddingLeft.toFloat(), totalPaddingTop.toFloat()); p.style = Paint.Style.STROKE; p.strokeJoin = Paint.Join.ROUND; p.strokeWidth = dp(2.5f).toFloat(); p.color = EDGE; l.draw(c); p.style = Paint.Style.FILL; c.restore() }
+            super.onDraw(c) } }
+    private fun num(): TextView = Num().apply { textSize = 13f; typeface = bold; includeFontPadding = false; gravity = Gravity.CENTER; setTextColor(-1) }.shrink(13f, 9f)
 
     private fun playPause() { val p = player ?: return; if (scrubAt >= 0) { resumeAfter = !resumeAfter; land(scrubAt) } else p.toggle() }
     // ---- แตะที่ตัววิดีโอ: 1 ที = เปิดหรือซ่อนแผงเล่น · 2 ที = เล่นหรือหยุด
@@ -1079,7 +1083,7 @@ class MainActivity : Activity() {
     private fun emptyIcons() { val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()
         for ((b, ic) in listOf(emptyLang to R.drawable.ic_globe, emptyLook to if (dark) R.drawable.ic_moon else R.drawable.ic_sun, emptyInfo to R.drawable.ic_set)) b.setCompoundDrawablesWithIntrinsicBounds(tinted(ic, ink), null, null, null) }
     private fun levels() {
-        tIcon.text = s("ไอคอน", "Icon"); vIcon.text = "$iconA%"
+        tIcon.text = s("ความเข้มของไอคอน", "Icon strength"); vIcon.text = "$iconA%"
         iconBar.contentDescription = s("ความเข้มของไอคอน", "Icon strength")
         if (barOpen) { bar.animate().cancel(); bar.scaleX = 1f; bar.alpha = iconA / 100f }; demo.invalidate(); fab()
     }
@@ -1146,8 +1150,8 @@ class MainActivity : Activity() {
         gallery.words(); pickBar()
         val l = if (th) "ไทย" else "English"; langBtn.say(s("ภาษา", "Language"), l); emptyLang.text = l; emptyLang.contentDescription = langBtn.contentDescription; lookText(); emptyInfo.text = s("ตั้งค่า", "Settings")
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
-        listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icon and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); noteLine.say(s("แสดงในแถบแจ้งเตือน", "Show in notifications")); noteHint.text = s("ขึ้นตอนเลือก \"ทั้งโทรศัพท์\"\nปิดแจ้งเตือนนี้ได้ หน้าจอยังไม่ดับเหมือนเดิม", "Shows with Whole phone.\nYou can turn it off. The screen still stays on"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตให้เอง", "Update by itself")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icons and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); noteLine.say(s("แสดงในแถบแจ้งเตือน", "Show in notifications")); noteHint.text = s("ขึ้นตอนเลือก \"ทั้งโทรศัพท์\"\nปิดแจ้งเตือนนี้ได้ หน้าจอยังไม่ดับเหมือนเดิม", "Shows with Whole phone.\nYou can turn it off. The screen still stays on"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
@@ -1178,7 +1182,7 @@ class MainActivity : Activity() {
             0 to s("เปิดล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด", "Recent: go back to a set with every photo as you left it. 12 sets are kept"),
             0 to s("จากแอปรูปภาพของมือถือ: เลือกรูปเดียวหรือหลายรูป กดแชร์ แล้วเลือก FreeTurn", "From your phone's photo app: share one or more photos and choose FreeTurn"),
             0 to s("ไม่ให้หน้าจอดับจะใช้แบตมากขึ้น ถ้าจะลบแอปนี้ เลือก ปกติ ก่อน เวลาดับจอของมือถือจะได้กลับเป็นค่าเดิม", "Keeping the screen on uses more battery. Before you uninstall this app, choose Normal so your phone gets its own screen timeout back"),
-            if (Build.VERSION.SDK_INT < 31) null else 0 to s("อัปเดตให้เอง: โหลดตอนต่อ Wi-Fi และติดตั้งตอนไม่ได้ใช้แอป ปิดได้ในกลุ่มแอป", "Update by itself: downloads on Wi-Fi and installs while you are not using the app. Turn it off under App"),
+            if (Build.VERSION.SDK_INT < 31) null else 0 to s("อัปเดตอัตโนมัติ: โหลดตอนต่อ Wi-Fi และติดตั้งตอนไม่ได้ใช้แอป ปิดได้ในกลุ่มแอป", "Auto update: downloads on Wi-Fi and installs while you are not using the app. Turn it off under App"),
             0 to s("รูปต้นฉบับในมือถือไม่ถูกแก้ไข", "The original photos on your phone are never changed"))
         if (tHow.childCount == 0) l.forEach { tHow.addView(LinearLayout(this).apply { addView(ImageView(context), LinearLayout.LayoutParams(dp(22), dp(22))); addView(text(14f), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(14) }) }, row(if (tHow.childCount == 0) 0 else 12)) }
         l.forEachIndexed { i, (ic, t) -> val r = tHow.getChildAt(i) as LinearLayout; (r.getChildAt(0) as ImageView).setImageDrawable(if (ic == 0) InsetDrawable(round(soft, 3), dp(8)) else tinted(ic, ink)); (r.getChildAt(1) as TextView).apply { text = t; setTextColor(soft) } }
@@ -1266,7 +1270,7 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val AMBER = 0xFFFFD43B.toInt(); const val INK = 0xFF15171A.toInt(); const val EDGE = 0x99000000.toInt(); const val SMOKE = 0xD9141517.toInt(); const val MIN_ICON = 15; const val D_ICON = 75
+        const val AMBER = 0xFFFFD43B.toInt(); const val INK = 0xFF15171A.toInt(); const val EDGE = 0xB8000000.toInt(); const val SMOKE = 0xD9141517.toInt(); const val MIN_ICON = 15; const val D_ICON = 75
         private const val MID = 0xFF808080.toInt()   // เทากลาง ดูรูปขาวดำง่าย
         private const val IMAGES = "android.permission.READ_MEDIA_IMAGES"; private const val VIDEO = "android.permission.READ_MEDIA_VIDEO"
         const val BIG = 1.18f   // ไอคอนในเมนู 26dp Arak เลือก (ไฟล์ต้นฉบับ 22) แผงเล่นตามสัดส่วนเดียวกัน
