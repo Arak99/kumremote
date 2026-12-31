@@ -483,7 +483,7 @@ class MainActivity : Activity() {
         }
         if (!Awake.set(this, m)) { toast(s("มือถือเครื่องนี้ไม่ยอมให้เปลี่ยนเวลาดับจอ", "This phone did not allow the change")); awakeLook(); return }
         awakeLook()
-        if (menu) tell(bulbBtn, listOf(s("หน้าจอดับตามปกติ", "Screen turns off as usual"), s("หน้าจอไม่ดับเฉพาะในแอปนี้", "Screen stays on in this app"), s("หน้าจอไม่ดับทั้งโทรศัพท์", "Screen stays on for the whole phone"))[m])
+        if (menu) tell(bulbBtn, listOf(s("หน้าจอจะดับตามปกติ", "Screen turns off as usual"), s("หน้าจอจะไม่ดับตอนใช้แอปนี้", "Screen stays on in this app"), s("หน้าจอจะไม่ดับ ไม่ว่าใช้แอปไหน", "Screen stays on in every app"))[m])
         if (m == 2 && Build.VERSION.SDK_INT >= 33 && sp.getBoolean("awNote", true) && !has(Manifest.permission.POST_NOTIFICATIONS) && !sp.getBoolean("askNote", false)) { sp.edit().putBoolean("askNote", true).apply(); requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 3) }
     }
     private fun backAwake() {
@@ -1141,7 +1141,7 @@ class MainActivity : Activity() {
         val l = if (th) "ไทย" else "English"; langBtn.say(s("ภาษา", "Language"), l); emptyLang.text = l; emptyLang.contentDescription = langBtn.contentDescription; lookText(); emptyInfo.text = s("ตั้งค่า", "Settings")
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icon and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); noteLine.say(s("แสดงแจ้งเตือน", "Show notification")); noteHint.text = s("ใช้กับ \"ทั้งโทรศัพท์\"\nปิดแล้วหายแค่แจ้งเตือน", "Shows only with Whole phone.\nOff hides only the notification"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตให้เอง", "Update by itself")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); noteLine.say(s("แสดงในแถบแจ้งเตือน", "Show in notifications")); noteHint.text = s("ขึ้นตอนเลือก \"ทั้งโทรศัพท์\"\nถ้าปิด หน้าจอก็ยังไม่ดับ", "Shows with Whole phone.\nIf off, the screen still stays on"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตให้เอง", "Update by itself")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }

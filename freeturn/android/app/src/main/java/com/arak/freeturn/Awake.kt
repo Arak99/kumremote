@@ -61,8 +61,8 @@ object Awake {
     fun notice(c: Context) {
         if (mode(c) != 2 || !noteOn(c)) { nm(c).cancel(NOTE); return }
         val off = PendingIntent.getBroadcast(c, 0, Intent(c, AwakeOff::class.java), PendingIntent.FLAG_IMMUTABLE)
-        nm(c).notify(NOTE, build(c, s(c, "หน้าจอไม่ดับทั้งโทรศัพท์", "Screen stays on for the whole phone")).setOngoing(true)
-            .addAction(Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_bulb), s(c, "ปิด", "Turn off"), off).build()).build())
+        nm(c).notify(NOTE, build(c, s(c, "ตั้งไม่ให้หน้าจอดับอยู่", "Screen is being kept on")).setOngoing(true)
+            .addAction(Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_bulb), s(c, "ให้จอดับตามปกติ", "Let the screen turn off"), off).build()).build())
     }
 
     private fun watch(c: Context, on: Boolean) { val js = c.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
@@ -73,7 +73,7 @@ object Awake {
         val i = c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return
         val pc = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 100) * 100 / maxOf(1, i.getIntExtra(BatteryManager.EXTRA_SCALE, 100))
         if (pc > 15 || i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0) { notice(c); return }
-        if (back(c) && noteOn(c)) nm(c).notify(LOW, build(c, s(c, "แบตเหลือน้อย หน้าจอกลับมาดับตามปกติแล้ว", "Battery is low. The screen turns off as usual again")).setAutoCancel(true).build())
+        if (back(c) && noteOn(c)) nm(c).notify(LOW, build(c, s(c, "แบตใกล้หมด หน้าจอจะดับตามปกติแล้ว", "Battery is low. The screen will turn off as usual")).setAutoCancel(true).build())
     }
 }
 
