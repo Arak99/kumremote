@@ -1,1 +1,1 @@
-quick=1 com.arak.freeturn.E2ETest#p_menuPictures,com.arak.freeturn.E2ETest#g9c_darkMode
+quick=1 com.arak.freeturn.E2ETest#p_menuPictures

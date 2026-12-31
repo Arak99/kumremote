@@ -2,9 +2,9 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-.
+
 Error in p_menuPictures(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: ตั้งค่า expected:<1> but was:<2>
+java.lang.AssertionError: Settings expected:<1> but was:<2>
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.failNotEquals(Assert.java:835)
 	at org.junit.Assert.assertEquals(Assert.java:120)
@@ -30,10 +30,10 @@ java.lang.AssertionError: ตั้งค่า expected:<1> but was:<2>
 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
 
 
-Time: 255.697
+Time: 106.227
 There was 1 failure:
 1) p_menuPictures(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: ตั้งค่า expected:<1> but was:<2>
+java.lang.AssertionError: Settings expected:<1> but was:<2>
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.failNotEquals(Assert.java:835)
 	at org.junit.Assert.assertEquals(Assert.java:120)
@@ -59,6 +59,6 @@ java.lang.AssertionError: ตั้งค่า expected:<1> but was:<2>
 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
 
 FAILURES!!!
-Tests run: 2,  Failures: 1
+Tests run: 1,  Failures: 1
 
 
