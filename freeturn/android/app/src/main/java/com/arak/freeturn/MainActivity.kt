@@ -1127,7 +1127,7 @@ class MainActivity : Activity() {
         // จอแคบหรือตัวหนังสือใหญ่: ย่อสามปุ่มพร้อมกันให้พอดีแถวเดียว ไม่ตกบรรทัด
         run { val three = listOf(emptyLang to listOf("ไทย", "English"), emptyLook to listOf("สว่าง", "มืด", "Light", "Dark"), emptyInfo to listOf("ตั้งค่า", "Settings")); val top = minOf(14 * resources.displayMetrics.scaledDensity, dp(16).toFloat())
             for ((t, _) in three) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, top)
-            val need = three.sumOf { (t, l) -> l.maxOf { t.paint.measureText(it) }.toDouble() }; val room = w - emptyTop.paddingLeft - emptyTop.paddingRight - dp(16) - three.sumOf { (t, _) -> t.compoundPaddingLeft + t.compoundPaddingRight } - 6.0
+            val need = three.sumOf { (t, l) -> l.maxOf { t.paint.measureText(it) }.toDouble() }; val room = w - 2 * (maxOf(cutL, cutR) + dp(10)) - dp(16) - three.sumOf { (t, _) -> t.compoundPaddingLeft + t.compoundPaddingRight } - 12.0
             if (need > room) for ((t, _) in three) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, kotlin.math.floor(top * room / need).toFloat()) }
         wide(emptyLang, "ไทย", "English"); wide(emptyLook, "สว่าง", "มืด", "Light", "Dark"); wide(emptyInfo, "ตั้งค่า", "Settings"); wide(bigBtn, wBig.first, wBig.second)
         for ((t, p) in listOf(emptyTitle to wTitle, emptyHint to wHint)) { val now = t.text; t.minHeight = 0
