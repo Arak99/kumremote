@@ -106,7 +106,7 @@ class MainActivity : Activity() {
     private var outside = false
     override fun onStart() { super.onStart(); outside = false; Updater.live += this }
     override fun onStop() { super.onStop(); if (!outside) Updater.leave(this) }
-    override fun onPause() { Updater.pause(this); super.onPause(); view.cancelHold(); dropScrub(); player?.pause(); keep() }
+    override fun onPause() { Updater.pause(this); super.onPause(); view.cancelHold(); dropScrub(); player?.pause(); still(false); keep() }
     override fun onDestroy() { super.onDestroy(); Updater.leave(this); dropScrub(); player?.release(); player = null; ui.removeCallbacks(clock); if (Updater.owner === this) { Updater.onChange = {}; Updater.confirm = null; Updater.owner = null; Awake.onChange = null }; job++; work.shutdown(); gallery.close(); view.close() }
     override fun onResume() { super.onResume(); near(); backAwake(); Updater.back(this); continueUpdate(); checkUpdate(); if (pickPage.visibility == View.VISIBLE) { if (allPhotos || somePhotos) showGallery() else closeGallery() } }
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) { fullScreen(); Updater.focus(this) } else view.cancelHold() }
@@ -226,7 +226,11 @@ class MainActivity : Activity() {
     }
 
     /** เข้าดูชุดรูป ทุกรูปอยู่ท่าเดิมที่จำไว้ */
-    private fun firstOf(o: Sets.One) = try { Photos.decode(o.file(o.at.coerceIn(0, o.n - 1))) } catch (e: Throwable) { null }
+    private fun firstOf(o: Sets.One) = try { val i = o.at.coerceIn(0, o.n - 1); picOf(o.file(i), sets.clip(o, i)) } catch (e: Throwable) { null }
+    /** ภาพนิ่งของหน้า: วิดีโอที่เล่นค้างไว้ใช้ภาพของเวลานั้น ไม่ใช่ต้นคลิป */
+    private fun picOf(f: File, k: Clip?): Bitmap? {
+        if (k != null && k.midway) { val l = File(f.path + ".last"); if (l.exists()) try { Photos.decode(l)?.let { return it } } catch (e: Throwable) {} }
+        val b = Photos.decode(f); return if (k != null && k.midway && b != null) Videos.still(this, k, b.width, b.height) ?: b else b }
     private fun enter(o: Sets.One, fresh: Boolean, first: Bitmap? = null) {
         if (cur != o.dir.name) keep(); forget()
         cur = o.dir.name; curKey = o.key; curTime = o.time; sp.edit().putString("cur", cur).apply()
@@ -254,7 +258,7 @@ class MainActivity : Activity() {
         for (k in listOf(i, i + 1, i - 1)) { val p = ps.getOrNull(k) ?: continue; if (p.bmp != null || p.bad || k != i && !roomy) continue
             try { work.execute {
                 if (view.pages !== ps || abs(view.at - k) > 1 || p.bmp != null) return@execute
-                val b = try { Photos.decode(p.file) } catch (e: Throwable) { null }
+                val b = try { picOf(p.file, p.clip) } catch (e: Throwable) { null }
                 ui.post {
                     if (isDestroyed || view.pages !== ps || abs(view.at - k) > 1) return@post
                     if (b == null) { p.bad = true; if (k == view.at) say(s("เปิดรูปนี้ไม่ได้ ลองเลือกรูปใหม่", "This photo could not be opened. Try choosing it again.")) }
@@ -575,7 +579,7 @@ class MainActivity : Activity() {
     private fun film(start: Boolean) {
         val p = view.page; val old = player
         if (old != null && old.clip === p?.clip) return
-        view.cancelHold(); old?.let { it.clip.on = it.playing || scrubAt >= 0 && resumeAfter }; dropScrub(); old?.release(); player = null; vbox.removeAllViews(); ui.removeCallbacks(clock); stepIcons = ""
+        still(true); filmed = p; view.cancelHold(); old?.let { it.clip.on = it.playing || scrubAt >= 0 && resumeAfter }; dropScrub(); old?.release(); player = null; vbox.removeAllViews(); ui.removeCallbacks(clock); stepIcons = ""
         val k = p?.clip; if (k == null) { vlook(); return }
         val i = p.file.name.toInt(); val dir = p.file.parentFile!!; val t = TextureView(this).apply { isClickable = false; pivotX = 0f; pivotY = 0f; alpha = 0f }
         vbox.addView(t, FrameLayout.LayoutParams(2, 2)); strip = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_XY; visibility = View.GONE; pivotX = 0f; pivotY = 0f }; vbox.addView(strip, FrameLayout.LayoutParams(2, 2)); vboxLight = Int.MIN_VALUE
@@ -584,6 +588,14 @@ class MainActivity : Activity() {
         follow(); vlook(); ui.post(clock)   // แผงเล่นค้างตามที่ซ่อนหรือโชว์ไว้ล่าสุด
     }
     private var vboxLight = 0
+    private var filmed: Page? = null
+    /** จำภาพที่เห็นอยู่ไว้ใต้ตัวเล่น: ปัดกลับมาหรือกลับเข้าแอป เห็นภาพเดิมทันที ไม่แวบต้นคลิป */
+    private fun still(leave: Boolean) { val q = player ?: return; val p = filmed ?: return; val was = p.bmp ?: return; if (p.clip !== q.clip || !q.ready) return
+        val at = if (scrubAt >= 0) scrubAt else q.pos; if (at <= 0 || at >= q.dur - 200) { if (leave) { p.last.delete(); p.drop() }; return }   // จบแล้วหรืออยู่ต้นคลิป: ครั้งหน้าเริ่มจากต้น
+        val b = try { val s = (strip.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
+            if (strip.visibility == View.VISIBLE && s != null) Bitmap.createScaledBitmap(s, was.width, was.height, true).let { if (it === s) it.copy(Bitmap.Config.ARGB_8888, false) else it } else q.tv.getBitmap(was.width, was.height) } catch (e: Throwable) { null } ?: return
+        p.give(b); view.invalidate()
+        try { work.execute { try { if (p.file.exists()) { val t = File(p.file.path + ".tmp"); t.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }; t.renameTo(p.last) } } catch (e: Exception) {} } } catch (e: RejectedExecutionException) {} }
     // ---- ลากแล้วภาพเดินตามนิ้ว: โชว์เฟรมที่เตรียมไว้ทับตัวเล่น พอนิ้วนิ่งตัวเล่นตามมาถึงแล้วค่อยเอาออก
     var scrubAt = -1L; private set
     /** เวลาของเฟรมที่เห็นอยู่ตอนลาก */

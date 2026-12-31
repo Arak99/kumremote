@@ -277,6 +277,24 @@ class E2ETest {
     }
 
     /** ทุกปุ่มบนแถบเล่น */
+    /** คลิปที่เล่นค้างไว้: สลับไปแล้วกลับมา ปิดเปิดแอป พับแอป ต้องเห็นภาพเวลานั้นตั้งแต่แรก ไม่แวบต้นคลิป (เฟรมแรกของคลิปทดสอบเป็นสีดำ) */
+    @Test fun g97_clipStays() {
+        fun mid(b: Bitmap?) = if (b == null) -1 else Color.green(b.getPixel(b.width / 2, b.height / 2))
+        for ((n, m) in listOf("clip.mp4" to "clip.mp4", "clip.avi" to "clip.avi")) {
+            lang("th"); wipe(); pref { putBoolean("names9", true); putBoolean("loop", true); remove("rate") }; start(); val two = File(ctx.cacheDir, "two_$m").apply { ins.context.assets.open(m).use { i -> outputStream().use { i.copyTo(it) } } }
+            loadAll(vid(n), Uri.fromFile(two)); until(20000) { a.player?.ready == true }; ins.runOnMainSync { a.player!!.pause() }; SystemClock.sleep(600); on { a.player!!.seek(3000) }; SystemClock.sleep(1500); val want = lum(); assertTrue("$n $want", want > 60)
+            fun seen(tag: String) { val t = SystemClock.uptimeMillis(); val log = StringBuilder(); var bad = 0; var up = false; while (SystemClock.uptimeMillis() - t < 3500) { var v = -1; var r = false; ins.runOnMainSync { val p = a.player; r = p?.ready == true; v = if (r) mid(p!!.tv.getBitmap(320, 180)) else mid(a.view.page?.bmp) }
+                    if (v >= 0 && abs(v - want) > 25) { bad++; log.append(" ${SystemClock.uptimeMillis() - t}ms:$v/$r") }; if (r) up = true; SystemClock.sleep(25) }
+                assertEquals("$n $tag want=$want$log", 0, bad); assertTrue("$n $tag ไม่ขึ้น", up); assertEquals("$n $tag", 3000f, vpos().toFloat(), 250f) }
+            swipe(-W * .6f); assertEquals(1, a.view.at); until(20000) { a.player?.ready == true }; SystemClock.sleep(600); assertEquals("ภาพใต้ตัวเล่น $n", want.toFloat(), mid(a.view.pages[0].bmp).toFloat(), 25f)
+            swipe(W * .6f); assertEquals(0, a.view.at); seen("สลับกลับ")
+            end(); start(); until(15000) { a.view.bitmap != null }; seen("ปิดเปิดแอป")
+            end(); File(ctx.filesDir, "sets").walk().filter { it.name.endsWith(".last") }.forEach { it.delete() }; start(); until(15000) { a.view.bitmap != null }; if (n.endsWith("mp4")) seen("มาจากรุ่นเก่า") else until(20000) { a.player?.ready == true }
+            ua.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME); SystemClock.sleep(1500); ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); SystemClock.sleep(300); seen("กลับจากแอปอื่น"); assertEquals("พับแอป $n", want.toFloat(), mid(a.view.page?.bmp).toFloat(), 25f)
+            // กลับมาเล่นต่อจากเดิม
+            ins.runOnMainSync { a.player!!.play() }; SystemClock.sleep(1200); assertTrue(vpos() > 3200); end()
+        }
+    }
     @Test fun g91_videoControls() {
         lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); remove("vol"); remove("mute"); remove("rate"); remove("loop"); putBoolean("names9", true); putBoolean("hintVid", true) }; start(); pref { remove("hintVid") }; film(vid("clip.mp4")); assertTrue(a.vbar.isShown); assertFalse("เมนูบนต้องไม่กางเอง", a.bar.isShown); assertTrue(a.noteText().contains("2 ที")); videoTidy(); shot("ft_a2_controls"); until { a.wheel.still }
         tap(a.playBtn); assertFalse(a.player!!.playing); until { !a.wheel.still }; shot("ft_a3_paused")

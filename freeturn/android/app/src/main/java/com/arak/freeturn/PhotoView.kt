@@ -17,6 +17,8 @@ class Page(val file: File, private var saved: String, val clip: Clip? = null, va
     val pose = Pose()
     var bmp: Bitmap? = null; private set
     var bad = false
+    /** ภาพล่าสุดที่เห็นของวิดีโอ (ไม่ใช่ต้นคลิป) */
+    val last get() = File(file.path + ".last")
     private var restored = false
     fun give(b: Bitmap) {
         if (restored && b.width.toFloat() != pose.iw) pose.scale *= pose.iw / b.width   // เครื่องแรมน้อยได้ภาพเล็กลง ขนาดบนจอต้องเท่าเดิม
