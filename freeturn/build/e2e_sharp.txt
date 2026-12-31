@@ -1,9 +1,9 @@
 --------- beginning of main
-12-31 15:55:32.240  5899  5918 I TestRunner: run started: 3 tests
-12-31 15:55:32.241  5899  5918 I TestRunner: started: a_firstOpen(com.arak.freeturn.E2ETest)
-12-31 15:55:53.035  5899  5918 I TestRunner: finished: a_firstOpen(com.arak.freeturn.E2ETest)
-12-31 15:55:54.008  5899  5918 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
-12-31 15:56:22.075  5899  5918 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
-12-31 15:56:22.487  5899  5918 I TestRunner: started: g9b_updateTextSize(com.arak.freeturn.E2ETest)
-12-31 15:58:47.331  5899  5918 I TestRunner: finished: g9b_updateTextSize(com.arak.freeturn.E2ETest)
-12-31 15:58:47.333  5899  5918 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
+12-31 16:15:03.483  5855  5875 I TestRunner: run started: 3 tests
+12-31 16:15:03.483  5855  5875 I TestRunner: started: a_firstOpen(com.arak.freeturn.E2ETest)
+12-31 16:15:21.613  5855  5875 I TestRunner: finished: a_firstOpen(com.arak.freeturn.E2ETest)
+12-31 16:15:22.244  5855  5875 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
+12-31 16:15:47.459  5855  5875 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
+12-31 16:15:47.905  5855  5875 I TestRunner: started: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+12-31 16:18:08.727  5855  5875 I TestRunner: finished: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+12-31 16:18:08.729  5855  5875 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
