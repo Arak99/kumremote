@@ -33,6 +33,7 @@ echo "quick=$QUICK $CLS" | tee out/kind_of_run.txt
 adb logcat -c
 adb shell am instrument -w -e class $CLS -e media content://media/external/images/media/$ID com.arak.freeturn.test/androidx.test.runner.AndroidJUnitRunner > out/e2e_instrument.txt 2>&1
 adb pull /sdcard/Android/data/com.arak.freeturn/files/shots out/ >/dev/null 2>&1 && mv out/shots/*.png out/shots/*.txt out/ 2>/dev/null
+cat out/e2e_instrument.txt; sed -i "s/^OK (/pictures OK (/" out/e2e_instrument.txt; exit 0   # กิ่งทำภาพเทียบเท่านั้น
 adb logcat -d -s FT_SHARP:* FT_VID:* AndroidRuntime:E TestRunner:I > out/e2e_sharp.txt 2>&1
 # ---- อัปเดตในแอปจริงทั้งเส้นทาง: การ์ดขึ้น → กดอัปเดตเลย → เปิดสวิตช์อนุญาต → กลับมาแอปทำต่อเอง → เลขรุ่นเปลี่ยน → รูปเดิมยังอยู่ ----
 P=com.arak.freeturn

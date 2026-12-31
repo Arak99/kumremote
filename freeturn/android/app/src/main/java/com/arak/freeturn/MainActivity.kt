@@ -353,7 +353,7 @@ class MainActivity : Activity() {
         vbar.x = cutL + (w - cutL - cutR - vw) / 2f; vbar.y = if (up) roof() else (root.height - dp(20) - dp(V_H)).toFloat()
         // ชุดที่มีวิดีโอปนอยู่: ตัวนับอยู่เหนือแผงเล่นตลอดทั้งชุด ปัดเจอรูปหรือซ่อนแผงก็ไม่เลื่อนขึ้นลง
         val lift = if ((vbar.visibility == View.VISIBLE || view.pages.size > 1 && view.pages.any { it.clip != null }) && pickPage.visibility != View.VISIBLE && sheet.visibility != View.VISIBLE) dp(V_H) + dp(4) else 0
-        val t = if (up) roof().toInt() + lift else 0; val m = if (up) 0 else if (pickPage.visibility == View.VISIBLE) dp(96) else if (lift > 0) dp(20) + lift else dp(36)
+        val t = if (up) roof().toInt() + lift else 0; val m = if (up) 0 else if (pickPage.visibility == View.VISIBLE) dp(96) else if (lift > 0) dp(20) + lift else if (menuLow && emptyTop.visibility == View.VISIBLE) dp(84) else dp(36)
         if (f.gravity != g || f.topMargin != t || f.bottomMargin != m) { f.gravity = g; f.topMargin = t; f.bottomMargin = m; floaters.layoutParams = f }
         fab(); hatHere()
     }
@@ -931,7 +931,7 @@ class MainActivity : Activity() {
         emptyLang = button(14f) { flipLang() }; emptyLook = button(14f) { flipLook() }; emptyInfo = button(14f) { openSheet() }
         emptyTop = LinearLayout(this).apply { gravity = Gravity.CENTER_HORIZONTAL; visibility = View.GONE }
         for (b in listOf(emptyLang, emptyLook, emptyInfo)) { b.maxLines = 1; b.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(14 * resources.displayMetrics.scaledDensity, dp(16).toFloat())); b.setPadding(dp(12), 0, dp(14), 0); b.compoundDrawablePadding = dp(8); emptyTop.addView(b, LinearLayout.LayoutParams(-2, dp(48)).apply { if (b !== emptyLang) leftMargin = dp(8) }) }
-        root.addView(emptyTop, lp(-1, -2, Gravity.TOP))
+        root.addView(emptyTop, lp(-1, -2, if (menuLow) Gravity.BOTTOM else Gravity.TOP))
 
         bar = FrameLayout(this).apply { isClickable = true; visibility = View.INVISIBLE }
         openBtn = tool { pick() }; outBtn = tool { free(outBtn) { if (view.pages.size > 1) askOut() else takeOut() } }; fitBtn = tool { free(fitBtn) { view.fitAnimated(); tell(fitBtn, s("ตั้งตรงแล้ว", "Straightened")) } }; flipBtn = tool { free(flipBtn) { view.flip(); lockLook(); keep(); tell(flipBtn, if (view.pose.flip) s("กลับซ้ายขวาแล้ว", "Mirrored") else s("กลับเป็นปกติแล้ว", "Back to normal")) } }; lockBtn = tool { toggleLock() }; infoBtn = tool { openSheet() }
@@ -1057,13 +1057,14 @@ class MainActivity : Activity() {
             val c = if (Build.VERSION.SDK_INT >= 28) i.displayCutout else null
             cutL = c?.safeInsetLeft ?: 0; cutT = c?.safeInsetTop ?: 0; cutR = c?.safeInsetRight ?: 0
             val t = maxOf(dp(16), cutT)
-            pickPage.setPadding(cutL, t, cutR, 0); sheet.setPadding(cutL + dp(14), t + dp(6), cutR + dp(14), dp(26)); maxOf(cutL, cutR).let { emptyTop.setPadding(it + dp(10), t + dp(6), it + dp(10), 0) }
+            pickPage.setPadding(cutL, t, cutR, 0); sheet.setPadding(cutL + dp(14), t + dp(6), cutR + dp(14), dp(26)); maxOf(cutL, cutR).let { emptyTop.setPadding(it + dp(10), if (menuLow) 0 else t + dp(6), it + dp(10), if (menuLow) dp(24) else 0) }
             root.post { place() }; i
         }
         root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob -> if (r - l != or - ol || b - t != ob - ot) root.post { place() } }
         setContentView(root)
     }
 
+    private val menuLow get() = sp.getBoolean("menuLow", false)   // ภาพเทียบตำแหน่งเมนูหน้าแรก
     private fun flipLang() { sp.edit().putString("lang", if (th) "en" else "th").apply(); texts(); Awake.notice(this) }
     /** กดทีเดียวสลับสว่าง/มืด ถ้าตรงกับที่เครื่องตั้งไว้ก็กลับไปตามเครื่อง */
     private fun flipLook() { val d = !dark; sp.edit().putString("look", if (d == phoneDark) "" else if (d) "dark" else "light").apply(); paint(); lookText() }

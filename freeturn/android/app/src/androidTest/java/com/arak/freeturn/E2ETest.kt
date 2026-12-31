@@ -613,6 +613,24 @@ class E2ETest {
         } finally { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0); lang("th") }
     }
 
+    /** ภาพเทียบเมนูหน้าแรกอยู่บนกับอยู่ล่าง + แจ้งเตือนตอนตัวหนังสือใหญ่ */
+    @Test fun p_menuPictures() {
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
+        fun set(n: String, v: Any) = Updater::class.java.getDeclaredField(n).apply { isAccessible = true }.set(null, v)
+        val P = ctx.packageName; wipe()
+        try { for ((z, den) in listOf("1.0" to 0, "1.3" to 540)) { end(); sh("settings put system font_scale $z"); if (den > 0) sh("wm density $den")
+            for (low in listOf(false, true)) for ((l, look) in listOf("th" to "light", "th" to "dark", "en" to "light")) { lang(l, look); pref { putBoolean("menuLow", low) }; start(); SystemClock.sleep(700)
+                assertTrue(a.emptyTop.isShown); check(a.window.decorView); val n = "ft_m_${if (low) "low" else "top"}_${z}_${l}_$look"; shot(n)
+                ins.runOnMainSync { set("newer", "9.9"); set("state", Updater.S.NEWER); pref { remove("laterV"); putBoolean("auto", false) }; Updater.onChange() }; SystemClock.sleep(600); shot("${n}_card")
+                val c = box(a.offerBox); val t = Rect(box(a.emptyTop.getChildAt(0))).apply { union(box(a.emptyTop.getChildAt(2))) }; assertFalse("การ์ดทับเมนู $c $t", Rect.intersects(c, t))
+                ins.runOnMainSync { set("state", Updater.S.IDLE); set("newer", ""); Updater.onChange() }; end() }
+            // แจ้งเตือนจริงในแถบแจ้งเตือน และแถวในตั้งค่า
+            sh("pm grant $P android.permission.POST_NOTIFICATIONS"); sh("appops set $P WRITE_SETTINGS allow")
+            for (l in listOf("th", "en")) { lang(l); pref { putBoolean("menuLow", false); putBoolean("askNote", true) }; start(); ins.runOnMainSync { a.openSheet(); a.awakeSet.getChildAt(2).performClick() }; SystemClock.sleep(700); check(a.sheet); shot("ft_m_set_${z}_$l")
+                ua.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS); SystemClock.sleep(2000); shot("ft_m_shade_${z}_$l"); ua.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); SystemClock.sleep(900); ins.runOnMainSync { a.awakeSet.getChildAt(1).performClick() }; end() } }
+        } finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); pref { remove("menuLow"); remove("auto") }; lang("th") }
+    }
+
     /** โหมดมืด: ค่าเดิมของเครื่องที่อัปเดตมาใช้ได้เหมือนเดิม · กดวนครบ 3 แบบ สีเปลี่ยนจริง และไม่มีคำไหนถูกตัด */
     @Test fun g9c_darkMode() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
