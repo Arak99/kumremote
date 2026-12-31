@@ -1,11 +1,4 @@
 2.22
 a_firstOpen
 f_settings
-g9c_darkMode
 g9b_updateTextSize
-g99_choiceAir
-g95_takeOut
-h_landscape
-i_oneTapOpens
-i_v_filter
-i_x_albumsLikeRealPhone
