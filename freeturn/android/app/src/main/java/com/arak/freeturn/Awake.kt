@@ -53,7 +53,7 @@ object Awake {
     fun setNote(c: Context, on: Boolean) { p(c).edit().putBoolean("awNote", on).commit(); notice(c) }
     private fun s(c: Context, t: String, e: String) = if ((p(c).getString("lang", "") ?: "").ifEmpty { if (java.util.Locale.getDefault().language == "th") "th" else "en" } == "th") t else e
     private fun build(c: Context, t: String): Notification.Builder {
-        nm(c).createNotificationChannel(NotificationChannel(CH, s(c, "ไม่ให้หน้าจอดับ", "Screen stays on"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+        nm(c).createNotificationChannel(NotificationChannel(CH, s(c, "ไม่ให้หน้าจอดับ", "Keep the screen on"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
         return Notification.Builder(c, CH).setSmallIcon(R.drawable.ic_bulb_on).setColor(0xFF3B5BDB.toInt()).setContentTitle(t).setShowWhen(false).setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
     }
@@ -61,7 +61,7 @@ object Awake {
     fun notice(c: Context) {
         if (mode(c) != 2 || !noteOn(c)) { nm(c).cancel(NOTE); return }
         val off = PendingIntent.getBroadcast(c, 0, Intent(c, AwakeOff::class.java), PendingIntent.FLAG_IMMUTABLE)
-        nm(c).notify(NOTE, build(c, s(c, "ไม่ให้หน้าจอดับ: เปิดอยู่", "Keep the screen on: On")).setOngoing(true)
+        nm(c).notify(NOTE, build(c, s(c, "ไม่ให้หน้าจอดับ: ทั้งโทรศัพท์", "Keep the screen on: Whole phone")).setOngoing(true)
             .addAction(Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_bulb), s(c, "ให้จอดับตามปกติ", "Let the screen turn off"), off).build()).build())
     }
 

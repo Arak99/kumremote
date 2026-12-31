@@ -28,7 +28,10 @@ class E2ETest {
         a = ins.startActivitySync(i) as MainActivity; SystemClock.sleep(1500); W = a.view.width; H = a.view.height
     }
     private fun lang(l: String, look: String = "light") = ctx.getSharedPreferences("freeturn", 0).edit().putString("lang", l).putString("look", look).commit()
-    @After fun end() { if (::a.isInitialized) { ins.runOnMainSync { a.finish() }; SystemClock.sleep(600) } }
+    /** หน้าที่เปิดอยู่จริงตอนนี้ (เปลี่ยนขนาดตัวหนังสือระหว่างใช้ = Android สร้างหน้าใหม่) */
+    private fun live(): List<MainActivity> { val l = ArrayList<MainActivity>(); val m = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+        ins.runOnMainSync { for (g in androidx.test.runner.lifecycle.Stage.values()) if (g != androidx.test.runner.lifecycle.Stage.DESTROYED) m.getActivitiesInStage(g).forEach { if (it is MainActivity && !it.isDestroyed) l += it } }; return l }
+    @After fun end() { if (::a.isInitialized) { val l = live(); ins.runOnMainSync { (l + a).distinct().forEach { it.finish() } }; SystemClock.sleep(600) } }
     private fun wipe() { File(ctx.filesDir, "photo").delete(); File(ctx.filesDir, "sets").deleteRecursively(); pref { remove("cur") } }
     private fun pref(f: SharedPreferences.Editor.() -> Unit) { val e = ctx.getSharedPreferences("freeturn", 0).edit(); e.f(); e.commit() }
     private fun shot(n: String): Bitmap { ins.waitForIdleSync(); SystemClock.sleep(350)
@@ -632,6 +635,19 @@ class E2ETest {
             sh("$night no"); for ((z, den) in listOf("1.3" to 540, "2.0" to 540)) { sh("settings put system font_scale $z"); sh("wm density $den"); for (g in listOf("th", "en")) { lang(g, ""); start(); SystemClock.sleep(500); check(a.emptyTop); shot("ft_8n_first_big_${z}_$g"); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; SystemClock.sleep(300); if (z == "1.3") check(a.sheet); shot("ft_8n_dark_big_${z}_$g"); end() } }
         } finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("$night no"); lang("th") }
     }
+
+    /** เปลี่ยนขนาดตัวหนังสือในมือถือระหว่างเปิดแอปค้าง: ตัวหนังสือในแอปเปลี่ยนตาม ไฟล์และท่าเดิมยังอยู่ · เลือกเฉพาะแอปนี้ หน้าแรกจอก็ต้องไม่ดับ */
+    @Test fun g9d_liveTextSize() {
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(3500) }
+        fun renew() { val old = a; until { live().any { it !== old && it.hasWindowFocus() } }; a = live().first { it !== old }; SystemClock.sleep(1200); W = a.view.width; H = a.view.height }
+        lang("th"); wipe(); pref { putInt("awMode", 1); putBoolean("names9", true) }; start(); assertTrue(a.bigBtn.isShown); assertTrue("หน้าแรกจอต้องไม่ดับ", a.view.keepScreenOn); ins.runOnMainSync { a.awakeSet.getChildAt(0).performClick() }; assertFalse(a.view.keepScreenOn); ins.runOnMainSync { a.awakeSet.getChildAt(1).performClick() }
+        val z = a.bigBtn.textSize
+        try { sh("settings put system font_scale 1.3"); renew(); assertTrue("$z ${a.bigBtn.textSize}", a.bigBtn.textSize > z * 1.15f); check(a.window.decorView); shot("ft_8p_first_after_big")
+            load(art("art.png")); twist(25f, 1.2f); val r = a.view.pose.rot; assertTrue(kotlin.math.abs(r) > 10f)
+            sh("wm density 540"); renew(); assertEquals(1, a.view.pages.size); assertEquals(r, a.view.pose.rot, .1f); bar(true); noOverlap(); shot("ft_8p_photo_after_density"); ins.runOnMainSync { a.openSheet() }; SystemClock.sleep(400); check(a.sheet); shot("ft_8p_set_after_density")
+        } finally { end(); sh("wm density reset"); sh("settings put system font_scale 1.0") }
+    }
+
     /** สีพื้นจริงบนจอตรงมุมในของแถว */
     private fun shotNow(r: Rect): Int { val b = ua.takeScreenshot(); return b.copy(Bitmap.Config.ARGB_8888, false).getPixel(r.centerX(), r.top + 8) }
 

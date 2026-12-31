@@ -77,7 +77,7 @@ class MainActivity : Activity() {
     private fun dp(v: Number) = (v.toFloat() * resources.displayMetrics.density + .5f).toInt()
 
     override fun onCreate(b: Bundle?) {
-        super.onCreate(b)
+        super.onCreate(b); resources.configuration.let { fontWas = it.fontScale; denWas = it.densityDpi }
         if (Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
         build(); paint(); texts()
@@ -110,7 +110,11 @@ class MainActivity : Activity() {
     override fun onDestroy() { super.onDestroy(); Updater.leave(this); dropScrub(); player?.release(); player = null; ui.removeCallbacks(clock); if (Updater.owner === this) { Updater.onChange = {}; Updater.confirm = null; Updater.owner = null; Awake.onChange = null }; job++; work.shutdown(); gallery.close(); view.close() }
     override fun onResume() { super.onResume(); near(); backAwake(); Updater.back(this); continueUpdate(); checkUpdate(); if (pickPage.visibility == View.VISIBLE) { if (allPhotos || somePhotos) showGallery() else closeGallery() } }
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) { fullScreen(); Updater.focus(this) } else view.cancelHold() }
-    override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); paint(); texts() }
+    override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c)
+        // เปลี่ยนขนาดตัวหนังสือหรือขนาดหน้าจอในมือถือ: วัดทั้งหน้าใหม่ ไฟล์ที่เปิดอยู่และท่าเดิมยังอยู่
+        if (c.fontScale != fontWas || c.densityDpi != denWas) { fontWas = c.fontScale; denWas = c.densityDpi; keep(); outside = true; recreate(); return }
+        paint(); texts() }
+    private var fontWas = 1f; private var denWas = 0
     override fun onTrimMemory(l: Int) { super.onTrimMemory(l); if (scrubAt < 0) dropScrub(); view.pages.forEachIndexed { i, p -> if (i != view.at) p.drop() } }
     @Deprecated("") override fun onBackPressed() { if (sheet.visibility == View.VISIBLE) closeSheet() else if (pickPage.visibility == View.VISIBLE) { if (!gallery.back()) closeGallery() }
         else if (popOpen) hideTip() else if (barOpen) flipBar() else @Suppress("DEPRECATION") super.onBackPressed() }
@@ -148,7 +152,7 @@ class MainActivity : Activity() {
         partBtn.visibility = if (allPhotos) View.GONE else View.VISIBLE
         player?.pause(); keep(); clearing = false; hideTip(); dropScrub(); counter.visibility = View.GONE
         pickPage.visibility = View.VISIBLE; place(); pickBar(); gallery.reload(); updTexts()
-        if (!sp.getBoolean("hintPick", false)) { sp.edit().putBoolean("hintPick", true).apply(); say(s("แตะรูปเพื่อเปิด\nกดค้างแล้วลากเพื่อเลือกหลายไฟล์", "Tap a photo to open it.\nHold and drag to choose several files")) }
+        if (!sp.getBoolean("hintPick", false)) { sp.edit().putBoolean("hintPick", true).apply(); say(s("แตะรูปหรือวิดีโอเพื่อเปิด\nกดค้างแล้วลากเพื่อเลือกหลายไฟล์", "Tap a photo or video to open it.\nHold and drag to choose several files")) }
     }
     fun closeGallery() { if (pickPage.visibility != View.GONE) { hush(); pickPage.visibility = View.GONE; place(); updTexts() } }
 
@@ -188,7 +192,7 @@ class MainActivity : Activity() {
     private fun pickElsewhere() {
         for (i in listOf(Intent.ACTION_OPEN_DOCUMENT, Intent.ACTION_GET_CONTENT)) try {
             outside = true; startActivityForResult(Intent(i).setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION).addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 1); return } catch (e: ActivityNotFoundException) {}
-        say(s("มือถือเครื่องนี้ไม่มีแอปสำหรับเลือกรูป", "This phone has no app for choosing photos"))
+        say(s("มือถือเครื่องนี้ไม่มีแอปสำหรับเลือกไฟล์", "This phone has no app for choosing files"))
     }
 
     @Deprecated("") override fun onActivityResult(q: Int, r: Int, d: Intent?) {
@@ -238,7 +242,7 @@ class MainActivity : Activity() {
         work.execute {
             sets.save(o.dir.name, o.poses, o.at, o.locked, o.key, now, o.times, o.lights, o.ids); val n = sets.get(o.dir.name); val first = n?.let { firstOf(it) }
             ui.post { if (me != job || isDestroyed) return@post
-                if (n == null) say(s("เปิดชุดนี้ไม่ได้ รูปถูกลบไปแล้ว", "This set could not be opened. Its photos are gone.")) else enter(n, false, first) }
+                if (n == null) say(s("เปิดชุดนี้ไม่ได้ ไฟล์ถูกลบไปแล้ว", "This set could not be opened. Its files are gone.")) else enter(n, false, first) }
         }
     }
 
@@ -278,7 +282,7 @@ class MainActivity : Activity() {
     lateinit var outBox: LinearLayout; lateinit var outOne: TextView; lateinit var outAll: TextView
     private fun askOut() {
         val was = outBox.visibility == View.VISIBLE; hideTip(); if (was) return
-        val n = view.pages.size; outOne.text = s("นำออกไฟล์นี้", "Take out this file"); outAll.text = s("นำออกทั้งหมด $n ไฟล์", "Take out all $n files")
+        val n = view.pages.size; outOne.text = s("นำไฟล์นี้ออก", "Take out this file"); outAll.text = s("นำออกทั้งหมด $n ไฟล์", "Take out all $n files")
         outBox.measure(View.MeasureSpec.makeMeasureSpec(bar.layoutParams.width, View.MeasureSpec.AT_MOST), 0); val w = outBox.measuredWidth
         outBox.x = mid(w); beside(outBox, outBox.measuredHeight); outBox.visibility = View.VISIBLE; hideCount.run()
     }
@@ -294,7 +298,7 @@ class MainActivity : Activity() {
             root.setBackgroundColor(if (has) bg else canvas())
             if (has) barBtn.post { place() }
         }
-        view.keepScreenOn = has && (awake || player?.playing == true)
+        view.keepScreenOn = awake || has && player?.playing == true   // หน้าแรกและหน้าเลือกไฟล์ก็นับว่าใช้แอปอยู่
         // ล็อกรูป = ล็อกทิศจอด้วย วางมือถือเอียงแล้วจอไม่พลิก
         val o = if (has && view.locked) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; if (requestedOrientation != o) requestedOrientation = o
         val fit = has && view.bitmap != null && !view.pose.isFit
@@ -309,7 +313,7 @@ class MainActivity : Activity() {
         val film = view.page?.clip != null; val k = "$barOpen${view.locked}$iconA$film$th"
         if (k == fabKey) return
         fabKey = k; barBtn.look(film, view.locked && !barOpen, iconA * 255 / 100)
-        barBtn.contentDescription = (if (film) s("ไฟล์นี้เป็นวิดีโอ ", "This is a video. ") else s("ไฟล์นี้เป็นรูป ", "This is a photo. ")) + (if (view.locked) s("รูปล็อกอยู่ ", "Photo locked. ") else "") + if (barOpen) s("ซ่อนปุ่ม", "Hide buttons") else s("แสดงปุ่ม", "Show buttons")
+        barBtn.contentDescription = (if (film) s("ไฟล์นี้เป็นวิดีโอ ", "This is a video. ") else s("ไฟล์นี้เป็นรูป ", "This is a photo. ")) + (if (view.locked) s("ล็อกอยู่ ", "Locked. ") else "") + if (barOpen) s("ซ่อนปุ่ม", "Hide buttons") else s("แสดงปุ่ม", "Show buttons")
     }
     private fun tinted(ic: Int, c: Int) = getDrawable(ic)!!.mutate().apply { setTint(c) }
     /** ไอคอนขาวมีขอบเงาบาง อ่านออกแม้เลื่อนพื้นหลังออกหมด */
@@ -408,13 +412,13 @@ class MainActivity : Activity() {
     }
 
     private fun toggleLock() { view.locked = !view.locked; lockLook(); sync(); keep()
-        tell(lockBtn, if (view.locked) s("ล็อกแล้ว รูปไม่ขยับ", "Locked. The photo stays still") else s("ปลดล็อกแล้ว", "Unlocked")) }
+        tell(lockBtn, if (view.locked) s("ล็อกแล้ว ภาพไม่ขยับ", "Locked. The picture stays still") else s("ปลดล็อกแล้ว", "Unlocked")) }
     private fun lockLook() {
         val on = view.locked; lockBtn.setImageDrawable(edged(if (on) R.drawable.ic_lock else R.drawable.ic_unlock, if (on) AMBER else -1)); name(lockBtn, if (on) s("ปลดล็อก", "Unlock") else s("ล็อก", "Lock"))
         flipBtn.setImageDrawable(edged(R.drawable.ic_flip, if (view.pose.flip) AMBER else -1))
     }
     private fun name(b: View, n: String) { b.contentDescription = n; b.tooltipText = n }   // กดค้างที่ปุ่มไหน ชื่อปุ่มนั้นขึ้น
-    private fun free(b: View, f: () -> Unit) { if (view.locked) tell(b, s("รูปล็อกอยู่ กดแม่กุญแจก่อน", "Photo locked. Press the lock first")) else f() }
+    private fun free(b: View, f: () -> Unit) { if (view.locked) tell(b, s("ล็อกอยู่ กดแม่กุญแจก่อน", "Locked. Press the lock first")) else f() }
 
     private val tipOff = Runnable { hideTip() }
     private fun hideTip() { ui.removeCallbacks(tipOff); if (vbar.visibility == View.INVISIBLE) vbar.visibility = View.VISIBLE; tip.visibility = View.GONE; names.visibility = View.GONE; outBox.visibility = View.GONE; colorBox.visibility = View.GONE; volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE; awakePop.visibility = View.GONE }
@@ -465,7 +469,7 @@ class MainActivity : Activity() {
     private var noteQuiet = false; private var wantAwake = -1
     private fun awakeLook() {
         val m = Awake.mode(this); awakeSet.look(m); awakePop.look(m)
-        bulbBtn.setImageDrawable(edged(bulb(), if (m == 2) AMBER else -1)); name(bulbBtn, s("ไม่ให้หน้าจอดับ ", "Keep the screen on: ") + (awakeSet.getChildAt(m) as TextView).text)
+        bulbBtn.setImageDrawable(edged(bulb(), if (m == 2) AMBER else -1)); name(bulbBtn, s("ไม่ให้หน้าจอดับ: ", "Keep the screen on: ") + (awakeSet.getChildAt(m) as TextView).text)
         awakeLine.icon.setImageResource(bulb()); awakeLine.icon.imageTintList = ColorStateList.valueOf(if (m == 2) (if (dark) AMBER else 0xFFE8A200.toInt()) else awakeLine.soft)
         noteQuiet = true; noteRow.isChecked = Awake.noteOn(this); noteQuiet = false; demo.invalidate(); sync()
     }
@@ -526,7 +530,7 @@ class MainActivity : Activity() {
         init { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), 0, dp(4), 0); reset.setImageDrawable(edged(R.drawable.ic_reset, -1)); addView(icon, LayoutParams(dp(36), dp(52))); addView(bar, LayoutParams(0, dp(52), 1f)); addView(text, LayoutParams(dp(42), dp(52))); addView(reset, LayoutParams(dp(48), dp(52))) }
         fun look(v: Int) { if (bar.progress != v + 100) bar.progress = v + 100; val c = if (v == 0) -1 else AMBER; icon.setImageDrawable(edged(R.drawable.ic_sun, c)); dim(reset, v != 0); reset.isEnabled = v != 0
             text.text = if (v > 0) "+$v" else "$v"; text.setTextColor(c); bar.progressTintList = ColorStateList.valueOf(c); bar.thumbTintList = ColorStateList.valueOf(c) }
-        fun words() { reset.contentDescription = s("ความสว่างเท่าเดิม", "Original brightness"); reset.tooltipText = reset.contentDescription; bar.contentDescription = s("ความสว่างของภาพ", "Picture brightness") }
+        fun words() { reset.contentDescription = s("ความสว่างเท่าเดิม", "Original brightness"); reset.tooltipText = reset.contentDescription; bar.contentDescription = s("ความสว่าง", "Brightness") }
     }
     private fun setLight(v: Int) { if (view.page == null || view.page?.light == v) return; view.setLight(v); lightLook() }
     /** วงสีหนึ่งวง: 0 เทา 1 ขาว 2 ดำ 3 สีที่เลือกเอง */
@@ -731,7 +735,7 @@ class MainActivity : Activity() {
         nowText = num(); durText = num(); rateBtn = num().apply { setAutoSizeTextTypeUniformWithConfiguration(dp(10), dp(14), 1, TypedValue.COMPLEX_UNIT_PX); isClickable = true; isFocusable = true; background = round(0, 22, 0x55FFFFFF); setOnClickListener { setRate(sp.getFloat("rate", 1f)); pop(rateBox) } }
         seekBar = slide(1, { v, u -> if (u) scrubTo(v.toLong()) }, { h -> seekHeld = h; if (h) grab() else drop() }).apply { edge = true }
         wheel = Wheel()
-        volBtn = tool { sound(); pop(volBox) }; playBtn = tool { hidePops(); playPause() }; sunBtn = tool { lightLook(); pop(lightPop) }; loopBtn = tool { val p = player; if (p != null) { p.loop = !p.loop; sp.edit().putBoolean("loop", p.loop).apply(); vlook(); if (p.loop) say(s("เล่นวน เปิดอยู่", "Repeat is on")) else say(s("เล่นวน ปิดแล้ว เล่นจบแล้วหยุด", "Repeat is off. It stops at the end")) } }
+        volBtn = tool { sound(); pop(volBox) }; playBtn = tool { hidePops(); playPause() }; sunBtn = tool { lightLook(); pop(lightPop) }; loopBtn = tool { val p = player; if (p != null) { p.loop = !p.loop; sp.edit().putBoolean("loop", p.loop).apply(); vlook(); if (p.loop) say(s("เล่นวน: เปิด", "Repeat: On")) else say(s("เล่นวน: ปิด\nเล่นจบแล้วหยุด", "Repeat: Off\nIt stops at the end")) } }
         fun held(d: Int) = tool { jump(d) }.apply { val again = object : Runnable { override fun run() { if (isPressed && player?.playing == false) { val q = scrub; if (q != null && q.ok) { if (scrubAt < 0) grab(); scrubTo(q.beside(scrubAt.coerceAtLeast(0), d) ?: (scrubAt + (d * (player?.clip?.frame ?: 33f)).toLong())); ui.postDelayed(this, 45) } else { jump(d); ui.postDelayed(this, 110) } } else if (scrubAt >= 0) drop() } }
             setOnLongClickListener { if (player?.playing == false) { ui.post(again); true } else false } }
         backStep = held(-1); fwdStep = held(1)
@@ -1114,7 +1118,7 @@ class MainActivity : Activity() {
 
     private val wTitle = "เปิดรูปหรือวิดีโอ\nแล้วหมุนได้อิสระ" to "Open a photo or video,\nturn it freely"
     private val wHint = "ใช้สองนิ้วหมุน ซูม และเลื่อนไปพร้อมกัน" to "Turn, zoom and move it with two fingers"
-    private val wBig = "เลือกจากมือถือ" to "Choose from phone"
+    private val wBig = "เปิดไฟล์" to "Open"
     private var heldFor = 0
     /** หน้าแรก: เผื่อที่ให้คำที่ยาวที่สุดของทุกภาษาไว้ก่อน กดสลับภาษาหรือสว่าง/มืดแล้วไม่มีอะไรขยับ */
     private fun holdEmpty(w: Int) {
@@ -1133,12 +1137,12 @@ class MainActivity : Activity() {
         emptyTitle.text = s(wTitle.first, wTitle.second)
         emptyHint.text = s(wHint.first, wHint.second)
         bigBtn.text = s(wBig.first, wBig.second)
-        name(openBtn, s("เปิดไฟล์", "Open")); name(outBtn, s("นำไฟล์นี้ออก", "Take out this file")); name(fitBtn, s("ตั้งตรง", "Straight")); name(flipBtn, s("กลับด้าน", "Mirror")); name(infoBtn, s("ตั้งค่า", "Settings")); name(bgBtn, s("สีพื้นและความสว่าง", "Background and brightness")); listOf(s("สีเทา", "Grey"), s("สีขาว", "White"), s("สีดำ", "Black"), s("เลือกสีเอง", "Pick a color")).forEachIndexed { i, t -> swatches[i].contentDescription = t }; lockLook()
+        name(openBtn, s("เปิดไฟล์", "Open")); name(outBtn, s("นำออก", "Take out")); name(fitBtn, s("ตั้งตรง", "Straight")); name(flipBtn, s("กลับด้าน", "Mirror")); name(infoBtn, s("ตั้งค่า", "Settings")); name(bgBtn, s("สีพื้นและความสว่าง", "Background and brightness")); listOf(s("สีเทา", "Grey"), s("สีขาว", "White"), s("สีดำ", "Black"), s("เลือกสีเอง", "Pick a color")).forEachIndexed { i, t -> swatches[i].contentDescription = t }; lockLook()
         prevBtn.contentDescription = s("ไฟล์ก่อนหน้า", "Previous file"); nextBtn.contentDescription = s("ไฟล์ถัดไป", "Next file")
         partBtn.text = s("ตอนนี้เห็นแค่บางไฟล์ที่อนุญาตไว้\nแตะที่นี่เพื่ออนุญาตทั้งหมด", "Only the files you allowed are shown.\nTap here to allow all")
         gallery.countName = { p, v -> listOfNotNull(if (p > 0 || v == 0) s("$p รูป", if (p == 1) "1 photo" else "$p photos") else null, if (v > 0) s("$v วิดีโอ", if (v == 1) "1 video" else "$v videos") else null).joinToString(" ") }; gallery.videoName = s("วิดีโอ", "Video"); vtexts(); undoBtn.text = s("เอากลับมา", "Undo"); name(sunBtn, s("ความสว่าง", "Brightness")); lightRow.words(); lightPop.words()
         gallery.photoName = { i, v -> if (v) s("วิดีโอ ลำดับที่ $i", "Video $i") else s("รูปที่ $i", "Photo $i") }
-        gallery.tickName = { i, n -> if (n > 0) s("รูปที่ $i อยู่ในชุดลำดับ $n แตะเพื่อเอาออก", "Photo $i is number $n in the set. Tap to remove") else s("เอารูปที่ $i เข้าชุด", "Add photo $i to the set") }
+        gallery.tickName = { i, n -> if (n > 0) s("ไฟล์ที่ $i อยู่ในชุดลำดับ $n แตะเพื่อเอาออก", "File $i is number $n in the set. Tap to remove") else s("เอาไฟล์ที่ $i เข้าชุด", "Add file $i to the set") }
         gallery.words(); pickBar()
         val l = if (th) "ไทย" else "English"; langBtn.say(s("ภาษา", "Language"), l); emptyLang.text = l; emptyLang.contentDescription = langBtn.contentDescription; lookText(); emptyInfo.text = s("ตั้งค่า", "Settings")
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
@@ -1153,19 +1157,19 @@ class MainActivity : Activity() {
         val all = assets.open("CHANGELOG.md").bufferedReader().readText().trim().split(Regex("\n\n+"))
         fun mine(l: String) = !l.startsWith("-") || l.any { it in '\u0E00'..'\u0E7F' } == th
         tLog.text = (if (allLog) all else all.take(3)).joinToString("\n\n") { b -> b.lines().filter { mine(it) }.joinToString("\n") { it.replace(Regex("^- "), "• ") } }
-        logMore.text = if (allLog) s("แสดงแค่ 3 รุ่นล่าสุด", "Show only the latest 3") else s("ดูรุ่นเก่าทั้งหมด", "Show all older versions"); logMore.visibility = if (all.size > 3) View.VISIBLE else View.GONE
+        logMore.text = if (allLog) s("แสดงแค่ 3 เวอร์ชันล่าสุด", "Show only the latest 3") else s("ดูเวอร์ชันเก่าทั้งหมด", "Show all older versions"); logMore.visibility = if (all.size > 3) View.VISIBLE else View.GONE
     }
 
     /** วิธีใช้: ไอคอนจริงคู่กับคำอธิบาย จะได้รู้ว่าปุ่มไหนคืออะไร */
     private fun howText() {
         val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(); val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt()
-        val l = listOf(R.drawable.ic_bar to s("ไอคอนลอย กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบไหนก็ได้ สัญลักษณ์บนหัวบอกว่าไฟล์นี้เป็นรูปหรือวิดีโอ", "Floating icon. Press to show or hide the buttons, drag it to any edge. The mark above it tells you if this file is a photo or a video"),
+        val l = listOfNotNull(R.drawable.ic_bar to s("ไอคอนลอย กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบไหนก็ได้ สัญลักษณ์บนหัวบอกว่าไฟล์นี้เป็นรูปหรือวิดีโอ", "Floating icon. Press to show or hide the buttons, drag it to any edge. The mark above it tells you if this file is a photo or a video"),
             R.drawable.ic_folder to s("เปิดไฟล์ แตะรูปหรือวิดีโอเปิดเลย หรือกดค้างแล้วลากเพื่อเลือกหลายไฟล์ ติ๊กวงกลมทีละไฟล์ก็ได้ ปุ่มมุมขวาบนใช้ดูเฉพาะรูปหรือเฉพาะวิดีโอ", "Open. Tap a photo or video to open it, or hold and drag to choose several. You can also tick circles one by one. The buttons at the top right show only photos or only videos"),
-            R.drawable.ic_out to s("นำไฟล์นี้ออกจากจอหรือจากชุด ไฟล์จริงในมือถือไม่ถูกลบ กดพลาดก็เอากลับมาได้", "Take out this file from the screen or the set. The real file on your phone is not deleted, and you can undo it"),
-            R.drawable.ic_fit to s("ตั้งตรง รูปกลับมาตรงและพอดีจอ", "Straight. The photo goes back upright and fits the screen"),
+            R.drawable.ic_out to s("นำออก เอาไฟล์นี้ออกจากจอหรือจากชุด ไฟล์จริงในมือถือไม่ถูกลบ กดพลาดก็เอากลับมาได้", "Take out. Removes this file from the screen or the set. The real file on your phone is not deleted, and you can undo it"),
+            R.drawable.ic_fit to s("ตั้งตรง ภาพกลับมาตรงและพอดีจอ", "Straight. The picture goes back upright and fits the screen"),
             R.drawable.ic_flip to s("กลับด้าน กลับซ้ายขวาแบบกระจก", "Mirror. Flips left and right"),
-            R.drawable.ic_lock to s("ล็อก รูปไม่ขยับและจอไม่พลิก แต่ยังปัดเปลี่ยนไฟล์ได้", "Lock. The photo stays still and the screen does not rotate. You can still flick to change file"),
-            R.drawable.ic_drop to s("สีพื้นหลังและความสว่างของภาพ แต่ละไฟล์จำความสว่างของตัวเอง ปุ่มท้ายแถบคือกลับเท่าเดิม", "Background and picture brightness. Each file keeps its own brightness. The button at the end of the bar goes back to the original"),
+            R.drawable.ic_lock to s("ล็อก ภาพไม่ขยับและจอไม่พลิก แต่ยังปัดเปลี่ยนไฟล์ได้", "Lock. The picture stays still and the screen does not rotate. You can still flick to change file"),
+            R.drawable.ic_drop to s("สีพื้นและความสว่าง แต่ละไฟล์จำความสว่างของตัวเอง ปุ่มท้ายแถบคือกลับเท่าเดิม", "Background and brightness. Each file keeps its own brightness. The button at the end of the bar goes back to the original"),
             R.drawable.ic_film to s("วิดีโอ แตะที่ภาพ 2 ทีเพื่อเล่นหรือหยุด กดค้างตอนเล่นอยู่เพื่อดูเร็ว 2 เท่า แตะ 1 ทีเพื่อซ่อนหรือแสดงแผงเล่น ตอนหยุดอยู่ ลากแถบขีดหรือกดปุ่มข้างปุ่มเล่นเพื่อเลื่อนทีละเฟรม", "Video. Double tap the picture to play or pause, hold it while playing to watch at 2x, tap once to hide or show the controls. While paused, drag the ruler or press the buttons beside Play to move one frame at a time"),
             R.drawable.ic_vol to s("เสียง ลากเร่งได้ถึง 200% ช่วงสีเหลืองเสียงอาจแตก", "Volume. Goes up to 200%. In the yellow part the sound may distort"),
             R.drawable.ic_bulb_on to s("ไม่ให้หน้าจอดับ เลือกให้มีผลเฉพาะแอปนี้หรือทั้งโทรศัพท์ สีเหลืองคือใช้กับทั้งโทรศัพท์อยู่ แบตเหลือ 15% จะกลับเป็นปกติเอง", "Keep the screen on, in this app only or for the whole phone. Yellow means the whole phone. It goes back to normal by itself when the battery is at 15%"),
@@ -1174,7 +1178,7 @@ class MainActivity : Activity() {
             0 to s("เปิดล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด", "Recent: go back to a set with every photo as you left it. 12 sets are kept"),
             0 to s("จากแอปรูปภาพของมือถือ: เลือกรูปเดียวหรือหลายรูป กดแชร์ แล้วเลือก FreeTurn", "From your phone's photo app: share one or more photos and choose FreeTurn"),
             0 to s("ไม่ให้หน้าจอดับจะใช้แบตมากขึ้น ถ้าจะลบแอปนี้ เลือก ปกติ ก่อน เวลาดับจอของมือถือจะได้กลับเป็นค่าเดิม", "Keeping the screen on uses more battery. Before you uninstall this app, choose Normal so your phone gets its own screen timeout back"),
-            0 to s("อัปเดตให้เอง: โหลดตอนต่อ Wi-Fi และติดตั้งตอนไม่ได้ใช้แอป ปิดได้ในกลุ่มแอป", "Update by itself: downloads on Wi-Fi and installs while you are not using the app. Turn it off under App"),
+            if (Build.VERSION.SDK_INT < 31) null else 0 to s("อัปเดตให้เอง: โหลดตอนต่อ Wi-Fi และติดตั้งตอนไม่ได้ใช้แอป ปิดได้ในกลุ่มแอป", "Update by itself: downloads on Wi-Fi and installs while you are not using the app. Turn it off under App"),
             0 to s("รูปต้นฉบับในมือถือไม่ถูกแก้ไข", "The original photos on your phone are never changed"))
         if (tHow.childCount == 0) l.forEach { tHow.addView(LinearLayout(this).apply { addView(ImageView(context), LinearLayout.LayoutParams(dp(22), dp(22))); addView(text(14f), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(14) }) }, row(if (tHow.childCount == 0) 0 else 12)) }
         l.forEachIndexed { i, (ic, t) -> val r = tHow.getChildAt(i) as LinearLayout; (r.getChildAt(0) as ImageView).setImageDrawable(if (ic == 0) InsetDrawable(round(soft, 3), dp(8)) else tinted(ic, ink)); (r.getChildAt(1) as TextView).apply { text = t; setTextColor(soft) } }
@@ -1230,15 +1234,15 @@ class MainActivity : Activity() {
         updBtn.hot = hot; updBtn.say(s("อัปเดตแอป", "App update"), updSays(st, v, ver, Updater.pct)); updBtn.all = Updater.S.values().map { updSays(it, "88.88", "88.88", 100) }
         val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt(); updBtn.paint(if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(), soft, if (dark) 0xFF91A7FF.toInt() else Gallery.MAIN)
         val m = when (st) {
-            Updater.S.OFFLINE -> s("เช็กรุ่นใหม่ไม่ได้\nลองดูว่ามือถือต่อเน็ตอยู่ไหม", "Could not check for updates.\nSee if the phone is online.")
-            Updater.S.NEWER -> s("มีรุ่นใหม่ v$v\nรูปและค่าที่ตั้งไว้อยู่ครบ", "v$v is out.\nYour photos and settings stay.")
+            Updater.S.OFFLINE -> s("เช็กเวอร์ชันใหม่ไม่ได้\nลองดูว่ามือถือต่อเน็ตอยู่ไหม", "Could not check for updates.\nSee if the phone is online.")
+            Updater.S.NEWER -> s("มีเวอร์ชันใหม่ v$v\nรูปและค่าที่ตั้งไว้อยู่ครบ", "v$v is out.\nYour photos and settings stay.")
             Updater.S.PERM -> s("เปิดสวิตช์อนุญาตครั้งแรกครั้งเดียว\nแล้วกลับมา แอปจะทำต่อเอง", "Turn on the switch, just this once.\nThen come back and it carries on.")
             Updater.S.LOADING -> s("เสร็จแล้วติดตั้งให้เอง ไม่ต้องกดอะไรเพิ่ม", "It installs by itself when done")
             Updater.S.INSTALLING -> s("กำลังอัปเดต รอสักครู่\nเสร็จแล้วเปิดใหม่อีกครั้ง", "Updating, please wait.\nOpen the app again when it is done.")
-            Updater.S.FAILED -> when (Updater.why) { "net" -> s("โหลดไม่สำเร็จ ยังใช้รุ่นเดิมต่อได้\nลองดูว่ามือถือต่อเน็ตอยู่ไหม", "The download failed. This version still works.\nSee if the phone is online.")
-                "file" -> s("ไฟล์ที่โหลดมาไม่สมบูรณ์ จึงไม่ได้ติดตั้ง\nยังใช้รุ่นเดิมต่อได้", "The downloaded file was not right.\nNothing was installed.")
-                "cancel" -> s("ยกเลิกการติดตั้งแล้ว\nยังใช้รุ่นเดิมต่อได้", "The install was cancelled. You can keep using this version.")
-                else -> s("ติดตั้งไม่สำเร็จ\nยังใช้รุ่นเดิมต่อได้", "The install did not work. This version still works, and you can try again.") }
+            Updater.S.FAILED -> when (Updater.why) { "net" -> s("โหลดไม่สำเร็จ ยังใช้เวอร์ชันเดิมต่อได้\nลองดูว่ามือถือต่อเน็ตอยู่ไหม", "The download failed. This version still works.\nSee if the phone is online.")
+                "file" -> s("ไฟล์ที่โหลดมาไม่สมบูรณ์ จึงไม่ได้ติดตั้ง\nยังใช้เวอร์ชันเดิมต่อได้", "The downloaded file was not right.\nNothing was installed.")
+                "cancel" -> s("ยกเลิกการติดตั้งแล้ว\nยังใช้เวอร์ชันเดิมต่อได้", "The install was cancelled. You can keep using this version.")
+                else -> s("ติดตั้งไม่สำเร็จ\nยังใช้เวอร์ชันเดิมต่อได้", "The install did not work. This version still works, and you can try again.") }
             else -> "" }
         val note1 = "$st${Updater.why}"   // รายละเอียดเต็มขึ้นเป็นข้อความลอย แถวในหน้าตั้งค่าไม่ยืดไม่ขยับ
         if (note1 != lastUpd) { if (lastUpd != "" && sheet.visibility == View.VISIBLE && m != "" && st != Updater.S.LOADING) say(m); lastUpd = note1 }

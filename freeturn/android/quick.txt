@@ -1,4 +1,4 @@
-2.19
+full
 a_firstOpen
 i_oneTapOpens
 f_settings
