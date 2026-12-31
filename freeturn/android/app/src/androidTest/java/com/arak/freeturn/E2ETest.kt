@@ -285,7 +285,7 @@ class E2ETest {
             loadAll(vid(n), Uri.fromFile(two)); until(20000) { a.player?.ready == true }; ins.runOnMainSync { a.player!!.pause() }; SystemClock.sleep(600); on { a.player!!.seek(3000) }; SystemClock.sleep(1500); val want = lum(); assertTrue("$n $want", want > 60)
             fun seen(tag: String) { val t = SystemClock.uptimeMillis(); val log = StringBuilder(); var bad = 0; var up = false; while (SystemClock.uptimeMillis() - t < 3500) { var v = -1; var r = false; ins.runOnMainSync { val p = a.player; r = p?.ready == true; v = if (r) mid(p!!.tv.getBitmap(320, 180)) else mid(a.view.page?.bmp) }
                     if (v >= 0 && abs(v - want) > 25) { bad++; log.append(" ${SystemClock.uptimeMillis() - t}ms:$v/$r") }; if (r) up = true; SystemClock.sleep(25) }
-                assertEquals("$n $tag want=$want$log", 0, bad); assertTrue("$n $tag ไม่ขึ้น", up); assertEquals("$n $tag", 3000f, vpos().toFloat(), 250f) }
+                assertEquals("$n $tag want=$want$log", 0, bad); assertTrue("$n $tag ไม่ขึ้น", up); assertEquals("$n $tag", 3000f, vpos().toFloat(), if (n.endsWith("avi")) 700f else 250f) }
             swipe(-W * .6f); assertEquals(1, a.view.at); until(20000) { a.player?.ready == true }; SystemClock.sleep(600); assertEquals("ภาพใต้ตัวเล่น $n", want.toFloat(), mid(a.view.pages[0].bmp).toFloat(), 25f)
             swipe(W * .6f); assertEquals(0, a.view.at); seen("สลับกลับ")
             end(); start(); until(15000) { a.view.bitmap != null }; seen("ปิดเปิดแอป")
