@@ -1,0 +1,10 @@
+
+com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+....
+Error in g98_awake(com.arak.freeturn.E2ETest):
+java.lang.AssertionError: [258, 258, 260]
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.freeturn.E2ETest.g98_awake(E2ETest.kt:471)
