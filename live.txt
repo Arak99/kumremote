@@ -1,0 +1,31 @@
+freeturn/icon-512.png: 1 file pushed, 0 skipped. 266.9 MB/s (39682 bytes in 0.000s)
+page says 2.18 photo 1000000016
+file 2.15 HTTP/2 404 
+file 2.16 HTTP/2 200 
+file 2.17 HTTP/2 200 
+file 2.18 HTTP/2 200 
+PASS 2.15 -> 2.18 by the button
+   --------- beginning of main
+   12-31 08:30:01.118  5016  5066 I FT_UPD  : NEWER 2.18 
+   12-31 08:30:13.378  5016  5016 I FT_UPD  : PERM 2.18 
+   12-31 08:30:20.841  5016  5016 I FT_UPD  : LOADING 2.18 
+   12-31 08:30:28.687  5016  5445 I FT_UPD  : INSTALLING 2.18 
+   12-31 08:30:44.227  5822  5822 I FT_UPD  : IDLE  
+   12-31 08:30:44.240  5822  5822 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+PASS 2.16 -> 2.18 by the button
+   --------- beginning of main
+   12-31 08:30:50.634  5971  5998 I FT_UPD  : NEWER 2.18 
+   12-31 08:31:03.939  5971  5971 I FT_UPD  : PERM 2.18 
+   12-31 08:31:11.210  5971  5971 I FT_UPD  : LOADING 2.18 
+   12-31 08:31:17.288  5971  6260 I FT_UPD  : INSTALLING 2.18 
+   12-31 08:31:23.819  6356  6356 I FT_UPD  : IDLE  
+   12-31 08:31:23.831  6356  6356 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+PASS 2.17 -> 2.18 by the button
+   --------- beginning of main
+   12-31 08:31:31.913  6519  6553 I FT_UPD  : NEWER 2.18 
+   12-31 08:31:44.650  6519  6519 I FT_UPD  : PERM 2.18 
+   12-31 08:31:51.836  6519  6519 I FT_UPD  : LOADING 2.18 
+   12-31 08:31:56.802  6519  6644 I FT_UPD  : INSTALLING 2.18 
+   12-31 08:32:02.104  6684  6684 I FT_UPD  : IDLE  
+   12-31 08:32:02.130  6684  6684 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+PASS 2.17 -> 2.18 from the settings row
