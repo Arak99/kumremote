@@ -263,7 +263,7 @@ class MainActivity : Activity() {
             } } catch (e: RejectedExecutionException) {} }
     }
 
-    // ---------- นำออก ----------
+    // ---------- ปิดไฟล์ ----------
     private var back: (() -> Unit)? = null; private var sweep: String? = null
     private val undoOver = Runnable { forget() }
     /** หมดเวลาเอากลับ (หรือเปิดอย่างอื่นแล้ว): ลบสำเนาที่ไม่ใช้ */
@@ -271,7 +271,7 @@ class MainActivity : Activity() {
     /** เอาไฟล์ที่ดูอยู่ออกจากจอ · เป็นชุดก็เอาออกเฉพาะไฟล์นี้ · ไฟล์จริงในมือถือไม่ถูกลบ */
     private fun takeOut(all: Boolean = false) {
         val ps = view.pages; if (ps.isEmpty()) return; val i = view.at; val p = ps[i]; val id = cur; val key = curKey; hush(); hideTip(); dropScrub(); keep(); forget(); ++job
-        val video = p.clip != null; undoText.text = if (all && ps.size > 1) s("นำออกทั้งหมดแล้ว", "All taken out") else if (video) s("นำวิดีโอออกแล้ว", "Taken out") else s("นำรูปออกแล้ว", "Taken out")
+        val video = p.clip != null; undoText.text = if (all && ps.size > 1) s("ปิดทั้งหมดแล้ว", "All closed") else if (video) s("ปิดวิดีโอแล้ว", "Video closed") else s("ปิดรูปแล้ว", "Photo closed")
         if (all || ps.size == 1) { cur = ""; curKey = ""; sp.edit().remove("cur").apply(); setBar(false); view.locked = false; view.setPages(emptyList(), 0); film(false); lockLook(); sync(); showCount()
             back = { sets.get(id)?.let { resume(it) } ?: say(s("เอากลับมาไม่ได้แล้ว ลองเปิดไฟล์ใหม่", "It can no longer be brought back. Open the file again.")) } }
         else { swap(ps.filter { it !== p }, minOf(i, ps.size - 2), key.split("|").let { k -> if (k.size == ps.size) k.filterIndexed { n, _ -> n != i }.joinToString("|") else key }); sweep = id
@@ -282,7 +282,7 @@ class MainActivity : Activity() {
     lateinit var outBox: LinearLayout; lateinit var outOne: TextView; lateinit var outAll: TextView
     private fun askOut() {
         val was = outBox.visibility == View.VISIBLE; hideTip(); if (was) return
-        val n = view.pages.size; outOne.text = s("นำไฟล์นี้ออก", "Take out this file"); outAll.text = s("นำออกทั้งหมด $n ไฟล์", "Take out all $n files")
+        val n = view.pages.size; outOne.text = s("ปิดไฟล์นี้", "Close this file"); outAll.text = s("ปิดทั้งหมด $n ไฟล์", "Close all $n files")
         outBox.measure(View.MeasureSpec.makeMeasureSpec(bar.layoutParams.width, View.MeasureSpec.AT_MOST), 0); val w = outBox.measuredWidth
         outBox.x = mid(w); beside(outBox, outBox.measuredHeight); outBox.visibility = View.VISIBLE; hideCount.run()
     }
@@ -437,7 +437,7 @@ class MainActivity : Activity() {
     private fun firstNames() {
         if (sp.getBoolean("names9", false)) return
         sp.edit().putBoolean("names9", true).apply(); hush()
-        val l = listOf(s("เปิดไฟล์", "Open"), s("นำออก", "Take out"), s("ตั้งตรง", "Straight"), s("กลับด้าน", "Mirror"), s("ล็อก", "Lock"), s("สีพื้น", "Color"), s("จอไม่ดับ", "Screen"), s("ตั้งค่า", "Settings")); val all = if (fabLeft) listOf(s("ซ่อน", "Hide")) + l else l + s("ซ่อน", "Hide")
+        val l = listOf(s("เปิดไฟล์", "Open"), s("ปิดไฟล์", "Close"), s("ตั้งตรง", "Straight"), s("กลับด้าน", "Mirror"), s("ล็อก", "Lock"), s("สีพื้น", "Color"), s("จอไม่ดับ", "Screen"), s("ตั้งค่า", "Settings")); val all = if (fabLeft) listOf(s("ซ่อน", "Hide")) + l else l + s("ซ่อน", "Hide")
         all.forEachIndexed { i, n -> (names.getChildAt(i) as TextView).text = n }
         val bw = bar.layoutParams.width; names.layoutParams = names.layoutParams.apply { width = bw }; spread(names, (0 until 9).map { names.getChildAt(it) }, bw); sizeNames(); names.x = bar.x; bar.post { beside(names, dp(30)) }; beside(names, dp(30)); names.visibility = View.VISIBLE; ui.postDelayed(tipOff, 7000)
     }
@@ -471,7 +471,7 @@ class MainActivity : Activity() {
         val m = Awake.mode(this); awakeSet.look(m); awakePop.look(m)
         bulbBtn.setImageDrawable(edged(bulb(), if (m == 2) AMBER else -1)); name(bulbBtn, s("ไม่ให้หน้าจอดับ: ", "Keep the screen on: ") + (awakeSet.getChildAt(m) as TextView).text)
         awakeLine.icon.setImageResource(bulb()); awakeLine.icon.imageTintList = ColorStateList.valueOf(if (m == 2) (if (dark) AMBER else 0xFFE8A200.toInt()) else awakeLine.soft)
-        noteQuiet = true; noteRow.isChecked = Awake.noteOn(this); noteQuiet = false; demo.invalidate(); sync()
+        noteQuiet = true; noteRow.isChecked = Awake.noteOn(this); noteQuiet = false; noteLine.alpha = if (m == 2) 1f else .4f; noteLine.isEnabled = m == 2; noteRow.isEnabled = m == 2; demo.invalidate(); sync()
     }
     private fun toggleAwake() {
         val was = awakePop.visibility == View.VISIBLE; hideTip(); if (was) return
@@ -983,7 +983,9 @@ class MainActivity : Activity() {
         onlyPhoto = Only(R.drawable.ic_open) { gallery.only(if (gallery.kind == 1) 0 else 1) }; onlyVideo = Only(R.drawable.ic_film) { gallery.only(if (gallery.kind == 2) 0 else 2) }; pickTitle.ellipsize = android.text.TextUtils.TruncateAt.END
         backBtn = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageResource(R.drawable.ic_left); isFocusable = true; setOnClickListener { gallery.back() } }
         pickPage.addView(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; addView(backBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(4) }); addView(pickTitle, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(18); rightMargin = dp(8) }); addView(onlyPhoto, LinearLayout.LayoutParams(dp(48), dp(48))); addView(onlyVideo, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(4); rightMargin = dp(14) }) }, row(0))
-        tabBox = LinearLayout(this).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }; tabs = (0..2).map { t -> button(14f) { if (t == 0 && gallery.tab == 0) gallery.only(0); gallery.go(t) }.apply { shrink(14f, 9f); setPadding(dp(8), 0, dp(8), 0) }.also { b -> tabBox.addView(b, LinearLayout.LayoutParams(0, dp(44), 1f)) } }
+        tabBox = LinearLayout(this).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }; tabs = (0..2).map { t -> button(14f) { if (t == 0 && gallery.tab == 0) gallery.only(0); gallery.go(t) }.apply { shrink(14f, 9f); setPadding(dp(8), 0, dp(8), 0) }}
+        // เรียงบนจอ: แกลเลอรี อัลบั้ม เปิดล่าสุด · เลขแท็บคงเดิม เพราะจำไว้ในเครื่องแล้ว
+        for (i in listOf(0, 2, 1)) tabBox.addView(tabs[i], LinearLayout.LayoutParams(0, dp(44), 1f))
         pickPage.addView(tabBox, row(6).apply { leftMargin = dp(18); rightMargin = dp(18) })
         pickPage.addView(partBtn, row(10).apply { leftMargin = dp(18); rightMargin = dp(18) })
         pickPage.addView(FrameLayout(this).apply { addView(gallery.grid, lp(-1, -1)); addView(gallery.albumGrid, lp(-1, -1)); addView(pickEmpty, lp(-1, -2, Gravity.CENTER)) }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(12) })
@@ -1141,7 +1143,7 @@ class MainActivity : Activity() {
         emptyTitle.text = s(wTitle.first, wTitle.second)
         emptyHint.text = s(wHint.first, wHint.second)
         bigBtn.text = s(wBig.first, wBig.second)
-        name(openBtn, s("เปิดไฟล์", "Open")); name(outBtn, s("นำออก", "Take out")); name(fitBtn, s("ตั้งตรง", "Straight")); name(flipBtn, s("กลับด้าน", "Mirror")); name(infoBtn, s("ตั้งค่า", "Settings")); name(bgBtn, s("สีพื้นและความสว่าง", "Background and brightness")); listOf(s("สีเทา", "Grey"), s("สีขาว", "White"), s("สีดำ", "Black"), s("เลือกสีเอง", "Pick a color")).forEachIndexed { i, t -> swatches[i].contentDescription = t }; lockLook()
+        name(openBtn, s("เปิดไฟล์", "Open")); name(outBtn, s("ปิดไฟล์", "Close")); name(fitBtn, s("ตั้งตรง", "Straight")); name(flipBtn, s("กลับด้าน", "Mirror")); name(infoBtn, s("ตั้งค่า", "Settings")); name(bgBtn, s("สีพื้นและความสว่าง", "Background and brightness")); listOf(s("สีเทา", "Grey"), s("สีขาว", "White"), s("สีดำ", "Black"), s("เลือกสีเอง", "Pick a color")).forEachIndexed { i, t -> swatches[i].contentDescription = t }; lockLook()
         prevBtn.contentDescription = s("ไฟล์ก่อนหน้า", "Previous file"); nextBtn.contentDescription = s("ไฟล์ถัดไป", "Next file")
         partBtn.text = s("ตอนนี้เห็นแค่บางไฟล์ที่อนุญาตไว้\nแตะที่นี่เพื่ออนุญาตทั้งหมด", "Only the files you allowed are shown.\nTap here to allow all")
         gallery.countName = { p, v -> listOfNotNull(if (p > 0 || v == 0) s("$p รูป", if (p == 1) "1 photo" else "$p photos") else null, if (v > 0) s("$v วิดีโอ", if (v == 1) "1 video" else "$v videos") else null).joinToString(" ") }; gallery.videoName = s("วิดีโอ", "Video"); vtexts(); undoBtn.text = s("เอากลับมา", "Undo"); name(sunBtn, s("ความสว่าง", "Brightness")); lightRow.words(); lightPop.words()
@@ -1151,7 +1153,7 @@ class MainActivity : Activity() {
         val l = if (th) "ไทย" else "English"; langBtn.say(s("ภาษา", "Language"), l); emptyLang.text = l; emptyLang.contentDescription = langBtn.contentDescription; lookText(); emptyInfo.text = s("ตั้งค่า", "Settings")
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icons and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); noteLine.say(s("แสดงในแถบแจ้งเตือน", "Show in notifications")); noteHint.text = s("ขึ้นตอนเลือก \"ทั้งโทรศัพท์\"\nปิดแจ้งเตือนนี้ได้ หน้าจอยังไม่ดับเหมือนเดิม", "Shows with Whole phone.\nYou can turn it off. The screen still stays on"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); noteLine.say(s("แสดงในแถบแจ้งเตือน", "Show in notifications")); noteHint.text = s("ใช้ได้ตอนเลือก \"ทั้งโทรศัพท์\"\nปิดแจ้งเตือนนี้ได้ หน้าจอยังไม่ดับเหมือนเดิม", "Works with Whole phone.\nYou can turn it off. The screen still stays on"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
@@ -1169,7 +1171,7 @@ class MainActivity : Activity() {
         val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(); val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt()
         val l = listOfNotNull(R.drawable.ic_bar to s("ไอคอนลอย กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบไหนก็ได้ สัญลักษณ์บนหัวบอกว่าไฟล์นี้เป็นรูปหรือวิดีโอ", "Floating icon. Press to show or hide the buttons, drag it to any edge. The mark above it tells you if this file is a photo or a video"),
             R.drawable.ic_folder to s("เปิดไฟล์ แตะรูปหรือวิดีโอเปิดเลย หรือกดค้างแล้วลากเพื่อเลือกหลายไฟล์ ติ๊กวงกลมทีละไฟล์ก็ได้ ปุ่มมุมขวาบนใช้ดูเฉพาะรูปหรือเฉพาะวิดีโอ", "Open. Tap a photo or video to open it, or hold and drag to choose several. You can also tick circles one by one. The buttons at the top right show only photos or only videos"),
-            R.drawable.ic_out to s("นำออก เอาไฟล์นี้ออกจากจอหรือจากชุด ไฟล์จริงในมือถือไม่ถูกลบ กดพลาดก็เอากลับมาได้", "Take out. Removes this file from the screen or the set. The real file on your phone is not deleted, and you can undo it"),
+            R.drawable.ic_out to s("ปิดไฟล์ เอาไฟล์นี้ออกจากจอหรือจากชุด ไฟล์จริงในมือถือไม่ถูกลบ กดพลาดก็เอากลับมาได้", "Close. Removes this file from the screen or the set. The real file on your phone is not deleted, and you can undo it"),
             R.drawable.ic_fit to s("ตั้งตรง ภาพกลับมาตรงและพอดีจอ", "Straight. The picture goes back upright and fits the screen"),
             R.drawable.ic_flip to s("กลับด้าน กลับซ้ายขวาแบบกระจก", "Mirror. Flips left and right"),
             R.drawable.ic_lock to s("ล็อก ภาพไม่ขยับและจอไม่พลิก แต่ยังปัดเปลี่ยนไฟล์ได้", "Lock. The picture stays still and the screen does not rotate. You can still flick to change file"),

@@ -1,7 +1,10 @@
-2.19
-a_firstOpen
+2.20
 f_settings
-g91_videoControls
+b_twoFingers
+g95_takeOut
+g98_awake
+i_v_filter
+i_oneTapOpens
+i_x_albumsLikeRealPhone
+h_landscape
 g9b_updateTextSize
-g9c_darkMode
-g9d_liveTextSize

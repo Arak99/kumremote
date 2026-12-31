@@ -339,7 +339,7 @@ class E2ETest {
         lang("th"); wipe(); pref { putInt("tab", 0); remove("album"); putBoolean("hintPick", true) }; start(); loadAll(pic("f1.jpg", 800, 800), vid("clip.mp4")); load(pic("f2.jpg", 700, 700)); bar(true); tap(a.openBtn); until { a.pickPage.isShown && a.gallery.grid.count >= 49 }; SystemClock.sleep(1200)
         fun kinds() = (0 until a.gallery.grid.count).map { (a.gallery.grid.getItemAtPosition(it) as Gallery.Photo).video }.toSet()
         val n = a.gallery.grid.count; assertEquals(setOf(true, false), kinds()); check(a.pickPage)
-        val p = box(a.onlyPhoto); val v = box(a.onlyVideo); val t = box(a.tabs[2]); val d = a.resources.displayMetrics.density; assertTrue(p.width() >= 47 * d && v.width() >= 47 * d && p.right <= v.left && v.right <= W && v.bottom <= t.top); val g0 = box(a.gallery.grid)
+        val p = box(a.onlyPhoto); val v = box(a.onlyVideo); val t = box(a.tabs[2]); val d = a.resources.displayMetrics.density; assertTrue("แท็บต้องเรียง แกลเลอรี อัลบั้ม เปิดล่าสุด", box(a.tabs[0]).right <= t.left && t.right <= box(a.tabs[1]).left); assertTrue(p.width() >= 47 * d && v.width() >= 47 * d && p.right <= v.left && v.right <= W && v.bottom <= t.top); val g0 = box(a.gallery.grid)
         tap((a.gallery.grid.getChildAt(1) as Gallery.Cell).tick); assertEquals(1, a.gallery.picked.size)
         tap(a.onlyVideo); SystemClock.sleep(1500); assertEquals(setOf(true), kinds()); assertTrue(a.onlyVideo.on); assertEquals("ตารางขยับ", g0, box(a.gallery.grid)); check(a.pickPage); shot("ft_g0_only_video"); assertEquals(1, a.gallery.picked.size); tap((0 until a.gallery.grid.childCount).map { a.gallery.grid.getChildAt(it) as Gallery.Cell }.first { "${it.badge.text}".contains("0:06") }.tick); assertEquals(2, a.gallery.picked.size); val nv = a.gallery.grid.count
         tap(a.onlyPhoto); SystemClock.sleep(1000); assertEquals(setOf(false), kinds()); assertFalse(a.onlyVideo.on); shot("ft_g1_only_photo"); assertEquals(n, nv + a.gallery.grid.count); assertEquals(2, a.gallery.picked.size)
@@ -455,7 +455,7 @@ class E2ETest {
                 val card = a.scroll.getChildAt(0); val seen = all(card); assertTrue("$seen", (if (g == "th") "ไม่ให้หน้าจอดับ" else "Keep the screen on") in seen); assertFalse("หน้าจอไม่ดับ" in seen)
                 fun spots() = listOf(a.awakeSet, a.noteBox, a.noteRow, a.resetBtn, a.updBtn).map { box(it) }
                 val h0 = card.height; val at = spots()
-                for (k in listOf(0, 1, 2, 1, 2, 0, 2)) { tap(a.awakeSet.getChildAt(k)); SystemClock.sleep(350); assertEquals(k, Awake.mode(ctx)); assertEquals("แถวขยับตอนเลือกช่อง $k", at, spots()); assertEquals(h0, card.height); if (k != 2) shot("ft_j8_still_${g}_$k") }
+                for (k in listOf(0, 1, 2, 1, 2, 0, 2)) { tap(a.awakeSet.getChildAt(k)); SystemClock.sleep(350); assertEquals(k, Awake.mode(ctx)); assertEquals("แถวขยับตอนเลือกช่อง $k", at, spots()); assertEquals(h0, card.height); val was = a.noteRow.isChecked; assertEquals(k == 2, a.noteRow.isEnabled); if (k != 2) { tap(a.noteRow); assertEquals("กดสวิตช์ได้ทั้งที่จาง", was, a.noteRow.isChecked); assertEquals(k, Awake.mode(ctx)) }; if (k != 2) shot("ft_j8_still_${g}_$k") }
                 shot("ft_j8_still_${g}_2"); ins.runOnMainSync { a.closeSheet() } }
             end(); lang("th"); start(); ins.runOnMainSync { a.openSheet(); a.awakeSet.getChildAt(1).performClick(); a.awakeSet.getChildAt(2).performClick(); a.closeSheet() }; until { note() }
             // ของจริง: ออกจากแอปแล้วจอไม่ดับ · กดปิดจากแจ้งเตือนแล้วดับตามเดิม
