@@ -2,13 +2,7 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-....
-Error in g98_awake(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: [258, 258, 260]
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g98_awake(E2ETest.kt:471)
-.....
+..
 Error in i_oneTapOpens(com.arak.freeturn.E2ETest):
 java.lang.AssertionError: [Allow all]
 	at org.junit.Assert.fail(Assert.java:89)
@@ -17,62 +11,18 @@ java.lang.AssertionError: [Allow all]
 	at com.arak.freeturn.E2ETest.press(E2ETest.kt:737)
 	at com.arak.freeturn.E2ETest.i_oneTapOpens(E2ETest.kt:742)
 .
-Error in i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest):
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.albumsTidy$lambda$246(E2ETest.kt:786)
-	at com.arak.freeturn.E2ETest.$r8$lambda$h3pgyd7emFvPVavKPVu7SGentvQ(Unknown Source:0)
-	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda68.run(D8$$SyntheticClass:0)
-	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
-	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
-	at android.os.Handler.handleCallback(Handler.java:958)
-	at android.os.Handler.dispatchMessage(Handler.java:99)
-	at android.os.Looper.loopOnce(Looper.java:205)
-	at android.os.Looper.loop(Looper.java:294)
-	at android.app.ActivityThread.main(ActivityThread.java:8177)
-	at java.lang.reflect.Method.invoke(Native Method)
-	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
 
-
-Time: 941.268
-There were 3 failures:
-1) g98_awake(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: [258, 258, 260]
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g98_awake(E2ETest.kt:471)
-2) i_oneTapOpens(com.arak.freeturn.E2ETest)
+Time: 428.151
+There was 1 failure:
+1) i_oneTapOpens(com.arak.freeturn.E2ETest)
 java.lang.AssertionError: [Allow all]
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
 	at org.junit.Assert.assertNotNull(Assert.java:713)
 	at com.arak.freeturn.E2ETest.press(E2ETest.kt:737)
 	at com.arak.freeturn.E2ETest.i_oneTapOpens(E2ETest.kt:742)
-3) i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.albumsTidy$lambda$246(E2ETest.kt:786)
-	at com.arak.freeturn.E2ETest.$r8$lambda$h3pgyd7emFvPVavKPVu7SGentvQ(Unknown Source:0)
-	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda68.run(D8$$SyntheticClass:0)
-	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
-	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
-	at android.os.Handler.handleCallback(Handler.java:958)
-	at android.os.Handler.dispatchMessage(Handler.java:99)
-	at android.os.Looper.loopOnce(Looper.java:205)
-	at android.os.Looper.loop(Looper.java:294)
-	at android.app.ActivityThread.main(ActivityThread.java:8177)
-	at java.lang.reflect.Method.invoke(Native Method)
-	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
 
 FAILURES!!!
-Tests run: 13,  Failures: 3
+Tests run: 4,  Failures: 1
 
 
