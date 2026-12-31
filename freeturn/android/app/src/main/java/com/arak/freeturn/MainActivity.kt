@@ -444,10 +444,10 @@ class MainActivity : Activity() {
         val l = listOf(s("เปิดไฟล์", "Open"), s("ปิดไฟล์", "Close"), s("ตั้งตรง", "Straight"), s("กลับด้าน", "Mirror"), s("ล็อก", "Lock"), s("สีพื้น", "Color"), s("จอไม่ดับ", "Screen"), s("ตั้งค่า", "Settings")); val all = if (fabLeft) listOf(s("ซ่อน", "Hide")) + l else l + s("ซ่อน", "Hide")
         all.forEachIndexed { i, n -> (names.getChildAt(i) as TextView).text = n }
         // ชื่อสลับสองแถว แต่ละคำได้ที่กว้างสองช่อง ขนาดเท่ากันทั้งสองภาษาโดยไม่ต้องย่อ
-        val bw = bar.layoutParams.width; val z = full(14f).toFloat(); val gap = (bw - dp(52)) / 8f; names.layoutParams = names.layoutParams.apply { width = bw; height = dp(NAMES) }
-        for (i in 0 until 9) (names.getChildAt(i) as TextView).let { v -> v.setTextSize(TypedValue.COMPLEX_UNIT_PX, z); val w = kotlin.math.ceil(v.paint.measureText(v.text.toString())).toInt() + dp(4); v.layoutParams = v.layoutParams.apply { width = w; height = dp(28) }
-            v.x = (dp(26) + gap * i - w / 2f).coerceIn(dp(4).toFloat(), maxOf(dp(4), bw - w - dp(4)).toFloat()); v.y = dp(if (i % 2 == 0) 2 else 28).toFloat() }
-        names.x = bar.x; bar.post { beside(names, dp(NAMES)) }; beside(names, dp(NAMES)); names.visibility = View.VISIBLE; ui.postDelayed(tipOff, 7000)
+        val bw = bar.layoutParams.width; val z = full(14f).toFloat(); val gap = (bw - dp(52)) / 8f; val one = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = z }.fontMetrics.let { kotlin.math.ceil(it.descent - it.ascent).toInt() } + dp(4); val both = one * 2 + dp(4); names.layoutParams = names.layoutParams.apply { width = bw; height = both }
+        for (i in 0 until 9) (names.getChildAt(i) as TextView).let { v -> v.setTextSize(TypedValue.COMPLEX_UNIT_PX, z); val w = kotlin.math.ceil(v.paint.measureText(v.text.toString())).toInt() + dp(4); v.layoutParams = v.layoutParams.apply { width = w; height = one }
+            v.x = (dp(26) + gap * i - w / 2f).coerceIn(dp(4).toFloat(), maxOf(dp(4), bw - w - dp(4)).toFloat()); v.y = (dp(2) + if (i % 2 == 0) 0 else one).toFloat() }
+        names.x = bar.x; bar.post { beside(names, both) }; beside(names, both); names.visibility = View.VISIBLE; ui.postDelayed(tipOff, 7000)
     }
 
     // ---------- หน้าจอไม่ดับ ----------
@@ -807,7 +807,7 @@ class MainActivity : Activity() {
     private fun lp(w: Int, h: Int, g: Int = Gravity.NO_GRAVITY) = FrameLayout.LayoutParams(w, h, g)
     private fun row(top: Int, w: Int = -1, h: Int = -2) = LinearLayout.LayoutParams(w, h).apply { topMargin = dp(top) }
     /** ขนาดเต็มของตัวหนังสือ (จุดจอ) ตามที่ตั้งไว้ในมือถือ ใหญ่สุด 1.25 เท่า */
-    fun full(max: Float) = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, max, resources.displayMetrics), dp(max * 1.25f).toFloat()).toInt()
+    fun full(max: Float) = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, max, resources.displayMetrics), dp(max * 1.25f).toFloat()).let { kotlin.math.round(it).toInt() }
     /** ขนาดคงที่เท่ากันทุกภาษา ไม่ย่อเอง · ที่ไม่พอให้ตกบรรทัดหรือช่องสูงขึ้นแทน */
     private fun TextView.fixed(max: Float, lines: Int = 1): TextView { maxLines = lines; setTextSize(TypedValue.COMPLEX_UNIT_PX, full(max).toFloat()); return this }
     private fun tool(press: () -> Unit) = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press() }
@@ -973,7 +973,7 @@ class MainActivity : Activity() {
         tip = text(16f).apply { gravity = Gravity.CENTER; setTextColor(-1); setPadding(dp(16), dp(8), dp(16), dp(8)); background = round(SMOKE, 18); visibility = View.GONE; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         root.addView(tip, lp(-2, -2))
         names = FrameLayout(this).apply { background = round(SMOKE, 15); visibility = View.GONE; for (k in 0 until 9) addView(text(14f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1); maxLines = 1 }, lp(dp(48), dp(28))) }
-        root.addView(names, lp(dp(200), dp(NAMES)))
+        root.addView(names, lp(dp(200), dp(58)))
 
         fun choice(ic: Int, press: () -> Unit) = text(16f, bold).apply { gravity = Gravity.CENTER_VERTICAL; setTextColor(-1); setPadding(dp(18), 0, dp(24), 0); compoundDrawablePadding = dp(14); isClickable = true; isFocusable = true; background = round(0, 22, 0x40FFFFFF)
             setCompoundDrawables(tinted(ic, -1).apply { setBounds(0, 0, dp(24), dp(24)) }, null, null, null); setOnClickListener { press() } }
@@ -1325,7 +1325,6 @@ class MainActivity : Activity() {
         private const val MID = 0xFF808080.toInt()   // เทากลาง ดูรูปขาวดำง่าย
         private const val IMAGES = "android.permission.READ_MEDIA_IMAGES"; private const val VIDEO = "android.permission.READ_MEDIA_VIDEO"
         const val BIG = 1.18f   // ไอคอนในเมนู 26dp Arak เลือก (ไฟล์ต้นฉบับ 22) แผงเล่นตามสัดส่วนเดียวกัน
-        const val NAMES = 58   // แผ่นชื่อปุ่มสองแถว dp
         const val HAT = 12   // วงกลมบนหัวสูงพ้นขอบปุ่มเท่านี้ dp
         const val MARK = 10.1f   // รัศมีวงขาวของสัญลักษณ์ dp
         const val HEAD = 26.2f   // สัญลักษณ์รูป/วิดีโออยู่เหนือกลางไอคอนลอยเท่านี้ dp
