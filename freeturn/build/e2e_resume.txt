@@ -1,76 +1,116 @@
-/tmp/pref.xml: 1 file pushed, 0 skipped. 3.6 MB/s (234 bytes in 0.000s)
+/tmp/pref.xml: 1 file pushed, 0 skipped. 4.2 MB/s (234 bytes in 0.000s)
+Warning: Activity not started, its current task has been brought to the front
+Stopping job: #u0a194/4 com.arak.freeturn/.UpdateLoad
+  * ServiceRecord{bdd3579 u0 com.arak.freeturn/.UpdateShow}
+    isForeground=true foregroundId=9 types=00000001 foregroundNoti=Notification(channel=update shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x4a color=0xff3b5bdb category=progress vis=PRIVATE)
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=true
+    earliestFreezableTimeMs=-1m31s346ms
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+    earliestFreezableTimeMs=-6m32s730ms
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+size 9024007 -> 12838278
+RESUME-away_th PASS
+   --------- beginning of main
+   12-31 14:03:42.523  7568  7604 I FT_UPD  : NEWER 9.9 
+   12-31 14:03:47.301  7568  7568 I FT_UPD  : LOADING 9.9 
+   12-31 14:04:17.469  7568  7643 I FT_UPD  : INSTALLING 9.9 
+   12-31 14:04:18.382  7803  7803 I FT_UPD  : IDLE  
+   12-31 14:04:18.386  7803  7803 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+/tmp/pref.xml: 1 file pushed, 0 skipped. 5.0 MB/s (234 bytes in 0.000s)
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+Stopping job: #u0a195/4 com.arak.freeturn/.UpdateLoad
+  * ServiceRecord{2161f06 u0 com.arak.freeturn/.UpdateShow}
+    isForeground=true foregroundId=9 types=00000001 foregroundNoti=Notification(channel=update shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0xff3b5bdb category=progress vis=PRIVATE)
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=true
+    earliestFreezableTimeMs=-2m12s689ms
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+    earliestFreezableTimeMs=-7m14s74ms
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
+size 9259221 -> 13024340
+RESUME-away_en PASS
+   --------- beginning of main
+   12-31 14:04:23.195  7950  7975 I FT_UPD  : NEWER 9.9 
+   12-31 14:04:28.388  7950  7950 I FT_UPD  : LOADING 9.9 
+   12-31 14:04:58.559  7950  8013 I FT_UPD  : INSTALLING 9.9 
+   12-31 14:04:59.503  8130  8130 I FT_UPD  : IDLE  
+   12-31 14:04:59.508  8130  8130 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+/tmp/pref.xml: 1 file pushed, 0 skipped. 2.5 MB/s (234 bytes in 0.000s)
+Warning: Activity not started, its current task has been brought to the front
 Warning: Activity not started, its current task has been brought to the front
 bar steps 101 last 100
 RESUME-switch PASS
    --------- beginning of main
-   12-31 13:26:50.125  8673  8700 I FT_UPD  : NEWER 9.9 
-   12-31 13:26:54.407  8673  8673 I FT_UPD  : LOADING 9.9 
-   12-31 13:27:24.539  8673  8737 I FT_UPD  : INSTALLING 9.9 
-   12-31 13:27:26.024  8854  8854 I FT_UPD  : IDLE  
-   12-31 13:27:26.031  8854  8854 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+   12-31 14:05:03.605  8275  8302 I FT_UPD  : NEWER 9.9 
+   12-31 14:05:08.759  8275  8275 I FT_UPD  : LOADING 9.9 
+   12-31 14:05:38.894  8275  8343 I FT_UPD  : INSTALLING 9.9 
 /tmp/pref.xml: 1 file pushed, 0 skipped. 3.5 MB/s (234 bytes in 0.000s)
 Warning: Activity not started, its current task has been brought to the front
 Warning: Activity not started, its current task has been brought to the front
-bar steps 93 last 100
+bar steps 95 last 100
 RESUME-killed PASS
    --------- beginning of main
-   12-31 13:27:28.259  8987  9012 I FT_UPD  : NEWER 9.9 
-   12-31 13:27:33.377  8987  8987 I FT_UPD  : LOADING 9.9 
-   12-31 13:27:41.227  9074  9074 I FT_UPD  : LOADING 9.9 
-   12-31 13:28:04.554  9074  9090 I FT_UPD  : INSTALLING 9.9 
-/tmp/pref.xml: 1 file pushed, 0 skipped. 2.7 MB/s (233 bytes in 0.000s)
+   12-31 14:05:42.657  8581  8603 I FT_UPD  : NEWER 9.9 
+   12-31 14:05:47.852  8581  8581 I FT_UPD  : LOADING 9.9 
+   12-31 14:05:55.130  8662  8662 I FT_UPD  : LOADING 9.9 
+   12-31 14:06:19.038  8662  8682 I FT_UPD  : INSTALLING 9.9 
+   12-31 14:06:20.562  8783  8783 I FT_UPD  : IDLE  
+   12-31 14:06:20.676  8783  8783 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+/tmp/pref.xml: 1 file pushed, 0 skipped. 6.4 MB/s (233 bytes in 0.000s)
 Warning: Activity not started, its current task has been brought to the front
 Warning: Activity not started, its current task has been brought to the front
 bar steps 101 last 100
 RESUME-confirm PASS
    --------- beginning of main
-   12-31 13:28:08.276  9343  9366 I FT_UPD  : NEWER 9.9 
-   12-31 13:28:13.677  9343  9343 I FT_UPD  : LOADING 9.9 
-   12-31 13:28:43.788  9343  9402 I FT_UPD  : INSTALLING 9.9 
-   12-31 13:28:43.946  9343  9343 I FT_UPD  : result -1 null
-   12-31 13:28:43.946  9343  9343 I FT_UPD  : INSTALLING 9.9 
-   12-31 13:28:57.618  9568  9568 I FT_UPD  : IDLE  
-   12-31 13:28:57.729  9568  9568 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
-/tmp/pref.xml: 1 file pushed, 0 skipped. 4.0 MB/s (233 bytes in 0.000s)
+   12-31 14:06:23.347  8917  8942 I FT_UPD  : NEWER 9.9 
+   12-31 14:06:28.540  8917  8917 I FT_UPD  : LOADING 9.9 
+   12-31 14:06:58.664  8917  8979 I FT_UPD  : INSTALLING 9.9 
+   12-31 14:06:58.864  8917  8917 I FT_UPD  : result -1 null
+   12-31 14:06:58.865  8917  8917 I FT_UPD  : INSTALLING 9.9 
+   12-31 14:07:15.100  9170  9170 I FT_UPD  : IDLE  
+   12-31 14:07:15.253  9170  9170 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+/tmp/pref.xml: 1 file pushed, 0 skipped. 3.8 MB/s (233 bytes in 0.000s)
 bar steps 101 last 100
 RESUME-cancel PASS
    --------- beginning of main
-   12-31 13:29:00.297  9695  9721 I FT_UPD  : NEWER 9.9 
-   12-31 13:29:05.325  9695  9695 I FT_UPD  : LOADING 9.9 
-   12-31 13:29:35.395  9695  9760 I FT_UPD  : INSTALLING 9.9 
-   12-31 13:29:35.597  9695  9695 I FT_UPD  : result -1 null
-   12-31 13:29:35.597  9695  9695 I FT_UPD  : INSTALLING 9.9 
-   12-31 13:29:42.160  9695  9695 I FT_UPD  : result 3 INSTALL_FAILED_ABORTED: User rejected permissions
-   12-31 13:29:42.209  9695  9695 I FT_UPD  : FAILED 9.9 cancel
-/tmp/pref.xml: 1 file pushed, 0 skipped. 2.6 MB/s (234 bytes in 0.000s)
+   12-31 14:07:18.066  9321  9344 I FT_UPD  : NEWER 9.9 
+   12-31 14:07:23.352  9321  9321 I FT_UPD  : LOADING 9.9 
+   12-31 14:07:53.458  9321  9385 I FT_UPD  : INSTALLING 9.9 
+   12-31 14:07:53.690  9321  9321 I FT_UPD  : result -1 null
+   12-31 14:07:53.690  9321  9321 I FT_UPD  : INSTALLING 9.9 
+   12-31 14:08:00.245  9321  9321 I FT_UPD  : result 3 INSTALL_FAILED_ABORTED: User rejected permissions
+   12-31 14:08:00.265  9321  9321 I FT_UPD  : FAILED 9.9 cancel
+/tmp/pref.xml: 1 file pushed, 0 skipped. 2.8 MB/s (234 bytes in 0.000s)
 bar steps 17 last 100
 RESUME-net PASS
    --------- beginning of main
-   12-31 13:29:52.506 10030 10059 I FT_UPD  : NEWER 9.9 
-   12-31 13:29:57.526 10030 10030 I FT_UPD  : LOADING 9.9 
-   12-31 13:30:09.931 10030 10094 I FT_UPD  : load again from 3822053 offline
-   12-31 13:30:26.356 10030 10094 I FT_UPD  : load again from 4287158 timeout
-   12-31 13:30:26.691 10030 10030 I FT_UPD  : FAILED 9.9 net
-   12-31 13:31:01.258 10030 10094 I FT_UPD  : INSTALLING 9.9 
-/tmp/pref.xml: 1 file pushed, 0 skipped. 3.0 MB/s (235 bytes in 0.000s)
-still 2.20
+   12-31 14:08:10.191  9658  9684 I FT_UPD  : NEWER 9.9 
+   12-31 14:08:15.357  9658  9658 I FT_UPD  : LOADING 9.9 
+   12-31 14:08:27.783  9658  9719 I FT_UPD  : load again from 3822463 offline
+   12-31 14:08:44.205  9658  9719 I FT_UPD  : load again from 4287618 timeout
+   12-31 14:08:44.512  9658  9658 I FT_UPD  : FAILED 9.9 net
+   12-31 14:09:19.125  9658  9719 I FT_UPD  : INSTALLING 9.9 
+   12-31 14:09:20.246 10323 10323 I FT_UPD  : IDLE  
+   12-31 14:09:20.252 10323 10323 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+/tmp/pref.xml: 1 file pushed, 0 skipped. 4.7 MB/s (235 bytes in 0.000s)
+still 2.21
 bar steps 101 last 100
 RESUME-moved PASS
    --------- beginning of main
-   12-31 13:31:05.660 10763 10789 I FT_UPD  : NEWER 9.8 
-   12-31 13:31:14.559 10763 10763 I FT_UPD  : LOADING 9.8 
-   12-31 13:31:15.072 10763 10861 W FT_UPD  : load HTTP 404
-   12-31 13:31:15.577 10763 10861 I FT_UPD  : LOADING 9.9 
-   12-31 13:31:20.245 10763 10861 I FT_UPD  : INSTALLING 9.9 
-   12-31 13:31:20.467 10763 10763 I FT_UPD  : result -1 null
-   12-31 13:31:20.468 10763 10763 I FT_UPD  : INSTALLING 9.9 
-/tmp/pref.xml: 1 file pushed, 0 skipped. 3.0 MB/s (234 bytes in 0.000s)
+   12-31 14:09:24.025 10466 10492 I FT_UPD  : NEWER 9.8 
+   12-31 14:09:33.044 10466 10466 I FT_UPD  : LOADING 9.8 
+   12-31 14:09:33.559 10466 10577 W FT_UPD  : load HTTP 404
+   12-31 14:09:34.072 10466 10577 I FT_UPD  : LOADING 9.9 
+   12-31 14:09:38.633 10466 10577 I FT_UPD  : INSTALLING 9.9 
+   12-31 14:09:38.874 10466 10466 I FT_UPD  : result -1 null
+   12-31 14:09:38.874 10466 10466 I FT_UPD  : INSTALLING 9.9 
+   12-31 14:09:59.311 10686 10686 I FT_UPD  : IDLE  
+/tmp/pref.xml: 1 file pushed, 0 skipped. 2.7 MB/s (234 bytes in 0.000s)
 bar steps 101 last 100
 RESUME-changed PASS
    --------- beginning of main
-   12-31 13:31:44.247 11159 11184 I FT_UPD  : NEWER 9.9 
-   12-31 13:31:48.843 11159 11159 I FT_UPD  : LOADING 9.9 
-   12-31 13:31:55.033 11159 11220 I FT_UPD  : load again from 5674281 Software caused connection abort
-   12-31 13:32:29.108 11159 11220 I FT_UPD  : INSTALLING 9.9 
-   12-31 13:32:30.458 11447 11447 I FT_UPD  : IDLE  
-   12-31 13:32:30.598 11447 11447 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+   12-31 14:10:02.820 10841 10866 I FT_UPD  : NEWER 9.9 
+   12-31 14:10:07.409 10841 10841 I FT_UPD  : LOADING 9.9 
+   12-31 14:10:13.566 10841 10901 I FT_UPD  : load again from 5646660 Software caused connection abort
+   12-31 14:10:48.154 10841 10901 I FT_UPD  : INSTALLING 9.9 
