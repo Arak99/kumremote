@@ -464,7 +464,7 @@ class MainActivity : Activity() {
             val n = childCount; val room = MeasureSpec.getSize(w) - paddingLeft - paddingRight; val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = full(16f).toFloat() }
             val need = pairs.map { kotlin.math.ceil(maxOf(p.measureText(it.first), p.measureText(it.second))).toInt() + dp(16) }
             stacked = need.sum() > room; orientation = if (stacked) VERTICAL else HORIZONTAL; val even = need.max() * n <= room; val more = maxOf(0, room - need.sum()) / n
-            for (k in 0 until n) { val c = getChildAt(k); val q = c.layoutParams as LayoutParams; q.weight = 0f; q.height = dp(48); q.width = if (stacked) -1 else if (k == n - 1) room - (0 until n - 1).sumOf { (getChildAt(it).layoutParams as LayoutParams).width } else if (even) room / n else need[k] + more; c.forceLayout() }
+            for (k in 0 until n) { val c = getChildAt(k); val q = c.layoutParams as LayoutParams; q.weight = 0f; q.height = dp(48); q.width = if (stacked) -1 else if (even) room * (k + 1) / n - room * k / n else if (k == n - 1) room - (0 until n - 1).sumOf { (getChildAt(it).layoutParams as LayoutParams).width } else need[k] + more; c.forceLayout() }
             super.onMeasure(w, h)
         }
     }

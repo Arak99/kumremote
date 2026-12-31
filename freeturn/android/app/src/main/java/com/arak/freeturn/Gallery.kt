@@ -203,7 +203,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     }
     /** หนึ่งแถวของหน้าอัลบั้ม: รูปปกเริ่มที่ระดับเดียวกันเสมอ แถวสูงเท่าช่องที่ชื่อยาวสุด */
     inner class AlbumRow : LinearLayout(a) { init { isBaselineAligned = false; gravity = Gravity.TOP; descendantFocusability = FOCUS_AFTER_DESCENDANTS }
-        override fun onMeasure(w: Int, h: Int) { coverH = ((MeasureSpec.getSize(w) / cols - (12 * den).toInt()) * .86f).toInt(); super.onMeasure(w, h) } }   // ทุกปกสูงเท่ากันพอดี
+        override fun onMeasure(w: Int, h: Int) { coverH = ((MeasureSpec.getSize(w) / cols - (12 * den).toInt()) * .86f).toInt(); if (albumGrid.height > 0) coverH = minOf(coverH, maxOf((56 * den).toInt(), (albumGrid.height * .42f).toInt())); super.onMeasure(w, h) } }   // ทุกปกสูงเท่ากันพอดี จอเตี้ย (แนวนอน) ปกเตี้ยลงให้เห็นว่ามีแถวถัดไป
     private var cols = 3; private var coverH = 0
     private val albumAdapter: BaseAdapter = object : BaseAdapter() {
         override fun getCount() = (albums.size + cols - 1) / cols
