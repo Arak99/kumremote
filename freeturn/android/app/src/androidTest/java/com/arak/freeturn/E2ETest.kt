@@ -449,7 +449,8 @@ class E2ETest {
             // สลับทั้งสามช่อง: แถวแจ้งเตือนและทุกแถวข้างล่างอยู่ที่เดิม ความสูงไม่เปลี่ยน
             for (g in listOf("th", "en")) { end(); lang(g); start(); bar(true); tap(a.infoBtn); SystemClock.sleep(400); fun all(v: View): List<String> = if (v is android.widget.TextView) listOf("${v.text}") else if (v is ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it)) } else listOf()
                 val card = a.scroll.getChildAt(0); val seen = all(card); assertTrue("$seen", (if (g == "th") "ไม่ให้หน้าจอดับ" else "Keep the screen on") in seen); assertFalse("หน้าจอไม่ดับ" in seen)
-                fun spots() = listOf(a.awakeSet, a.noteBox, a.noteRow, a.resetBtn, a.updBtn).map { box(it) }; val h0 = card.height; val at = spots()
+                fun spots() = listOf(a.awakeSet, a.noteBox, a.noteRow, a.resetBtn, a.updBtn).map { box(it) }
+                val h0 = card.height; val at = spots()
                 for (k in listOf(0, 1, 2, 1, 2, 0, 2)) { tap(a.awakeSet.getChildAt(k)); SystemClock.sleep(350); assertEquals(k, Awake.mode(ctx)); assertEquals("แถวขยับตอนเลือกช่อง $k", at, spots()); assertEquals(h0, card.height); if (k != 2) shot("ft_j8_still_${g}_$k") }
                 shot("ft_j8_still_${g}_2"); ins.runOnMainSync { a.closeSheet() } }
             end(); lang("th"); start(); ins.runOnMainSync { a.openSheet(); a.awakeSet.getChildAt(1).performClick(); a.awakeSet.getChildAt(2).performClick(); a.closeSheet() }; until { note() }
