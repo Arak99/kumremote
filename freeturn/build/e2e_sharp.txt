@@ -1,0 +1,19 @@
+--------- beginning of main
+12-31 07:34:05.035  5655  5698 I TestRunner: run started: 8 tests
+12-31 07:34:05.036  5655  5698 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
+12-31 07:34:36.828  5655  5698 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
+12-31 07:34:37.408  5655  5698 I TestRunner: started: g8_fixes(com.arak.freeturn.E2ETest)
+12-31 07:34:57.352  5655  5698 I TestRunner: finished: g8_fixes(com.arak.freeturn.E2ETest)
+12-31 07:34:58.111  5655  5698 I TestRunner: started: g9_updateLine(com.arak.freeturn.E2ETest)
+12-31 07:35:17.333  5655  5698 I TestRunner: finished: g9_updateLine(com.arak.freeturn.E2ETest)
+12-31 07:35:17.389  5655  5698 I TestRunner: started: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+12-31 07:37:50.666  5655  5698 I TestRunner: finished: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+12-31 07:37:50.668  5655  5698 I TestRunner: started: g9c_darkMode(com.arak.freeturn.E2ETest)
+12-31 07:40:24.263  5655  5698 I TestRunner: finished: g9c_darkMode(com.arak.freeturn.E2ETest)
+12-31 07:40:24.265  5655  5698 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
+12-31 07:41:54.620  5655  5698 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
+12-31 07:41:55.191  5655  5698 I TestRunner: started: i_y_updateFaults(com.arak.freeturn.E2ETest)
+12-31 07:42:19.443  5655  5698 I TestRunner: finished: i_y_updateFaults(com.arak.freeturn.E2ETest)
+12-31 07:42:19.830  5655  5698 I TestRunner: started: k_openFromOtherApp(com.arak.freeturn.E2ETest)
+12-31 07:42:23.416  5655  5698 I TestRunner: finished: k_openFromOtherApp(com.arak.freeturn.E2ETest)
+12-31 07:42:24.003  5655  5698 I TestRunner: run finished: 8 tests, 0 failed, 0 ignored
