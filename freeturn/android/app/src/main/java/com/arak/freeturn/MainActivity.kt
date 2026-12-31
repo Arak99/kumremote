@@ -1017,10 +1017,10 @@ class MainActivity : Activity() {
                 override fun onStartTrackingTouch(b: SeekBar) {}; override fun onStopTrackingTouch(b: SeekBar) {} }) }
         iconBar = slider(MIN_ICON, "iconA", iconA) { levels() }
         fun side(t: TextView, v: TextView, b: SeekBar) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
-            addView(LinearLayout(context).apply { setPadding(dp(4), 0, dp(4), 0); addView(t, LinearLayout.LayoutParams(0, dp(24), 1f)); addView(v, LinearLayout.LayoutParams(dp(56), dp(24))) }); addView(b, LinearLayout.LayoutParams(-1, dp(44))) }
+            addView(LinearLayout(context).apply { setPadding(dp(4), 0, dp(4), 0); addView(t, LinearLayout.LayoutParams(0, dp(32), 1f)); addView(v, LinearLayout.LayoutParams(dp(56), dp(32))) }); addView(b, LinearLayout.LayoutParams(-1, dp(44))) }
         val levelsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(2))
             addView(demo, LinearLayout.LayoutParams(-1, dp(132)))
-            addView(side(tIcon, vIcon, iconBar), row(12)) }
+            addView(side(tIcon, vIcon, iconBar), row(8)) }
         resetBtn = Row(R.drawable.ic_reset, 0) { sp.edit().putBoolean("fabL", false).putFloat("fabY", 0f).apply(); setBg(MID); volBar.progress = 100; setRate(1f); sp.edit().putBoolean("mute", false).putBoolean("loop", true).apply(); player?.mute = false; player?.loop = true; vlook(); iconBar.progress = D_ICON - MIN_ICON; place(); say(s("คืนค่าเริ่มต้นแล้ว", "Back to the defaults")) }
         fun fold(r: Row, v: View) { val on = v.visibility != View.VISIBLE; v.visibility = if (on) View.VISIBLE else View.GONE; r.tail.animate().rotation(if (on) 90f else 0f).setDuration(120).start(); (v.parent as View).visibility = v.visibility
             if (on) foldFrom[r] = scroll.scrollY
@@ -1036,9 +1036,9 @@ class MainActivity : Activity() {
         fun bar3() = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; visibility = View.INVISIBLE }
         updBtn = Row(R.drawable.ic_down, 0) { update() }; updBar = ThinBar()
         val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, -2)); addView(updBar, lp(-1, dp(3), Gravity.BOTTOM).apply { leftMargin = dp(50); rightMargin = dp(14); bottomMargin = dp(5) }) }   // เริ่มตรงตัวหนังสือ จบตรงตัวเลข
-        card.addView(head(), row(0, -1, dp(22))); card.addView(group(langBtn, lookBtn, awakeBox, noteBox), row(5))
-        card.addView(head(), row(15, -1, dp(22))); card.addView(group(levelsBox, resetBtn), row(5))
-        card.addView(head(), row(15, -1, dp(22))); card.addView(group(updLine, autoLine, howRow, inside(tHow), logRow, inside(logBox)), row(5))
+        card.addView(head(), row(0, -1, dp(28))); card.addView(group(langBtn, lookBtn, awakeBox, noteBox), row(4))
+        card.addView(head(), row(12, -1, dp(28))); card.addView(group(levelsBox, resetBtn), row(4))
+        card.addView(head(), row(12, -1, dp(28))); card.addView(group(updLine, autoLine, howRow, inside(tHow), logRow, inside(logBox)), row(4))
         scroll = ScrollView(this).apply { addView(card); isVerticalScrollBarEnabled = false }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isClickable = true; clipToOutline = true }
         box.addView(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(28), dp(6), dp(8), dp(2)); addView(tTitle, LinearLayout.LayoutParams(0, -2, 1f)); addView(closeBtn, LinearLayout.LayoutParams(dp(52), dp(52))) }, LinearLayout.LayoutParams(-1, -2))

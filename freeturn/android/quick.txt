@@ -4,7 +4,6 @@ f_settings
 g9c_darkMode
 g9b_updateTextSize
 g99_choiceAir
-g91_videoControls
 g95_takeOut
 h_landscape
 i_oneTapOpens
