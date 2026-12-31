@@ -678,7 +678,8 @@ class E2ETest {
         end(); start(); bar(true); tap(a.openBtn); until { a.pickPage.isShown && a.gallery.grid.count == 4 }; SystemClock.sleep(600); assertEquals("Camera", a.gallery.album!!.name)
         tap(a.gallery.grid.getChildAt(0)); until(15000) { a.view.bitmap?.width == 192 }
         // ติ๊ก 1 2 3 → เอาออก → เลขเรียงใหม่ → เผลอแตะรูปแล้วที่ติ๊กยังอยู่ → เปิดชุด
-        fun cell(i: Int) = a.gallery.grid.getChildAt(i) as Gallery.Cell
+        // ในคลังมีไฟล์ตัวอย่างที่มือถืออ่านไม่ได้หนึ่งไฟล์ ลำดับของมันเปลี่ยนไปทุกครั้ง: นับเฉพาะรูปที่อ่านได้
+        fun cell(i: Int) = (0 until a.gallery.grid.childCount).map { a.gallery.grid.getChildAt(it) as Gallery.Cell }.filter { it.img.scaleType == android.widget.ImageView.ScaleType.CENTER_CROP }[i]
         bar(true); tap(a.openBtn); SystemClock.sleep(1000); tap(a.tabs[0]); SystemClock.sleep(1200); val n0 = box(a.pickClose); tap(cell(4).tick); tap(cell(1).tick); tap(cell(8).tick); assertTrue(a.pickPage.isShown)
         assertEquals(listOf(1, 2, 3), listOf(4, 1, 8).map { cell(it).tick.n }); assertEquals(n0, box(a.pickClose)); check(a.pickPage); shot("ft_50_ticked"); tap(cell(4).tick); assertEquals(listOf(0, 1, 2), listOf(4, 1, 8).map { cell(it).tick.n }); tap(cell(4).tick)
         tap(cell(6).img); until(15000) { !a.pickPage.isShown && a.view.pages.size == 1 }; SystemClock.sleep(900); bar(true); tap(a.openBtn); SystemClock.sleep(1200); assertEquals(3, a.gallery.picked.size); assertEquals(3, cell(4).tick.n)
