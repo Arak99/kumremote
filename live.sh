@@ -4,13 +4,13 @@ mkdir -p shots; P=com.arak.freeturn; U=https://arak99.github.io/kumremote/freetu
 live() { curl -s "$U/version.json?t=$(date +%s)" | grep -oP '"android":"\K[0-9.]+'; }
 ver() { adb shell dumpsys package $P | grep -m1 versionName= | tr -d '\r ' | cut -d= -f2; }
 where() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "$1" | head -1 | grep -oP 'bounds="\[\K[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | tr '][,' '   '; }
-hit() { for k in $(seq 1 ${2:-10}); do set -- "$1" "$2" $(where "$1"); [ -n "$6" ] && { adb shell input tap $((($3+$5)/2)) $((($4+$6)/2)); return 0; }; set -- "$1" "$2"; sleep 1; done; echo "  not found: $1"; adb shell cat /sdcard/u.xml | grep -oP 'text="\K[^"]+' | head -12 | sed "s/^/    sees /"; return 1; }
+hit() { for k in $(seq 1 ${2:-10}); do set -- "$1" "$2" $(where "$1"); [ -n "$6" ] && { adb shell input tap $((($3+$5)/2)) $((($4+$6)/2)); return 0; }; set -- "$1" "$2"; sleep 1; done; echo "  not found: $1"; adb shell cat /sdcard/u.xml | grep -oP '(text|content-desc)="\K[^"]+' | head -24 | sed "s/^/    sees /"; return 1; }
 snap() { adb exec-out screencap -p > "shots/$1.png"; }
 wait_ver() { for k in $(seq 1 40); do [ "$(ver)" = "$1" ] && return 0; [ $((k % 8)) = 0 ] && hit 'text="(Update|UPDATE)"' 1 >/dev/null && echo "  Android asked to confirm"; sleep 1; done; return 1; }
-fresh() { adb uninstall $P >/dev/null 2>&1; adb install /tmp/v$1.apk >/dev/null; adb shell am start -n $P/.MainActivity >/dev/null; sleep 13; }
+fresh() { adb uninstall $P >/dev/null 2>&1; adb install /tmp/v$1.apk >/dev/null; adb shell am start -a android.intent.action.VIEW -t image/png -d content://media/external/images/media/$ID --grant-read-uri-permission -n $P/.MainActivity >/dev/null; sleep 13; }
 card() { hit 'text="(อัปเดตเลย|Update now|ลองใหม่|Try again)"'; }
 allow() { hit 'Allow from this source' 6 && { sleep 2; adb shell input keyevent BACK; }; }
-row() { hit 'content-desc="(ตั้งค่า|Settings)[^"]*"' && sleep 1 && hit 'text="(อัปเดตแอป|App update)"'; }
+row() { hit 'content-desc="(ซ่อน|แสดง|Hide|Show|เปิดปุ่ม|ปุ่ม|Buttons)[^"]*"' 3; hit 'content-desc="(ตั้งค่า|Settings)[^"]*"' 5 && sleep 1 && hit 'text="(อัปเดตแอป|App update)"'; }
 adb shell settings put global hide_error_dialogs 1; sleep 20; adb logcat -c
 adb shell mkdir -p /sdcard/Pictures; adb push freeturn/icon-512.png /sdcard/Pictures/ft_test.png >/dev/null; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 6
 ID=$(adb shell content query --uri content://media/external/images/media --projection _id | grep -oP '_id=\K[0-9]+' | tail -1); echo "page says $(live) photo $ID"
