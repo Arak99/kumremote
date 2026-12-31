@@ -4,5 +4,6 @@ f_settings
 g8_fixes
 g9_updateLine
 g9b_updateTextSize
+g9c_darkMode
 i_y_updateFaults
 k_openFromOtherApp

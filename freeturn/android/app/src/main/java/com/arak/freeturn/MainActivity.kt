@@ -989,7 +989,7 @@ class MainActivity : Activity() {
         card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, dp(14), dp(18)); isClickable = true }
         tTitle = text(20f, bold); tLog = text(14f); tHow = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         closeBtn = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageResource(R.drawable.ic_x); isFocusable = true; setOnClickListener { closeSheet() } }
-        langBtn = Row(R.drawable.ic_globe, R.drawable.ic_swap) { flipLang() }; lookBtn = Row(R.drawable.ic_moon, R.drawable.ic_swap) { flipLook() }
+        langBtn = Row(R.drawable.ic_globe, R.drawable.ic_swap) { flipLang() }; lookBtn = Row(R.drawable.ic_moon, R.drawable.ic_swap) { nextLook() }
         awakeLine = Row(R.drawable.ic_bulb_on, 0) { }.apply { isClickable = false; isFocusable = false }; awakeSet = Pick3 { k -> askAwake(k, false) }
         noteRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) setNote(on) } }
         noteLine = Row(R.drawable.ic_bulb, 0) { noteRow.toggle() }.apply { icon.visibility = View.INVISIBLE; addView(noteRow, LinearLayout.LayoutParams(-2, dp(48))) }; noteHint = text(12.5f)
@@ -1067,8 +1067,12 @@ class MainActivity : Activity() {
     private fun flipLang() { sp.edit().putString("lang", if (th) "en" else "th").apply(); texts(); Awake.notice(this) }
     /** กดทีเดียวสลับสว่าง/มืด ถ้าตรงกับที่เครื่องตั้งไว้ก็กลับไปตามเครื่อง */
     private fun flipLook() { val d = !dark; sp.edit().putString("look", if (d == phoneDark) "" else if (d) "dark" else "light").apply(); paint(); lookText() }
+    /** โหมดมืดในตั้งค่า: ตามเครื่อง → ตรงข้ามกับเครื่อง → เหมือนเครื่องแต่ล็อกไว้ → ตามเครื่อง */
+    private fun nextLook() { val same = if (phoneDark) "dark" else "light"; val other = if (phoneDark) "light" else "dark"
+        sp.edit().putString("look", when (sp.getString("look", "")) { other -> same; same -> ""; else -> other }).apply(); paint(); lookText() }
     private fun lookText() {
-        val v = if (dark) s("มืด", "Dark") else s("สว่าง", "Light"); lookBtn.say(s("โหมดหน้าจอ", "Appearance"), v); lookBtn.icon.setImageResource(if (dark) R.drawable.ic_moon else R.drawable.ic_sun)
+        val v = if (dark) s("มืด", "Dark") else s("สว่าง", "Light")
+        lookBtn.say(s("โหมดมืด", "Dark mode"), when (sp.getString("look", "")) { "dark" -> s("เปิด", "On"); "light" -> s("ปิด", "Off"); else -> s("ตามเครื่อง", "Follow device") }); lookBtn.icon.setImageResource(if (dark) R.drawable.ic_moon else R.drawable.ic_sun)
         emptyLook.text = v; emptyLook.contentDescription = lookBtn.contentDescription; emptyIcons()
     }
     private fun emptyIcons() { val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()

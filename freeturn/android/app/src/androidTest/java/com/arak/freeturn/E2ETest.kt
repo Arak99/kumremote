@@ -154,7 +154,7 @@ class E2ETest {
         lang("th"); start(); load(pic("s.jpg", 1500, 2000)); twist(20f, 1f); val r = a.view.pose.rot
         bar(true); tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th"); check(a.sheet); val rowsH = listOf<View>(a.langBtn, a.lookBtn, a.resetBtn, a.updBtn, a.autoLine, a.howRow, a.logRow).map { box(it).height() }; assertTrue("$rowsH", rowsH.max() - rowsH.min() <= 2)
         val y = box(a.langBtn)
-        tap(a.langBtn); assertEquals("English", a.langBtn.value.text.toString()); check(a.sheet); shot("ft_11_settings_en"); assertEquals(y, box(a.langBtn)); tap(a.lookBtn); shot("ft_12_settings_en_dark"); tap(a.langBtn); shot("ft_13_settings_th_dark"); assertEquals(y, box(a.langBtn))
+        tap(a.langBtn); assertEquals("English", a.langBtn.value.text.toString()); check(a.sheet); shot("ft_11_settings_en"); assertEquals(y, box(a.langBtn)); tap(a.lookBtn); tap(a.lookBtn); assertEquals("On", a.lookBtn.value.text.toString()); shot("ft_12_settings_en_dark"); tap(a.langBtn); shot("ft_13_settings_th_dark"); assertEquals(y, box(a.langBtn))
         // เลื่อนลงแล้วสลับภาษา ต้องอยู่ที่เดิม · แถบเลื่อนมีผลทันทีและจำค่า
         ins.runOnMainSync { a.iconBar.progress = 5 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
         // เปิดหัวข้อท้ายหน้า: เลื่อนให้หัวข้อกับเนื้อหาเห็น · ปิด: กลับที่เดิม
@@ -612,6 +612,23 @@ class E2ETest {
             }; ins.runOnMainSync { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0) }; end() }
         } finally { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0); lang("th") }
     }
+
+    /** โหมดมืด: ค่าเดิมของเครื่องที่อัปเดตมาใช้ได้เหมือนเดิม · กดวนครบ 3 แบบ สีเปลี่ยนจริง และไม่มีคำไหนถูกตัด */
+    @Test fun g9c_darkMode() {
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
+        fun look() = ctx.getSharedPreferences("freeturn", 0).getString("look", "?"); fun bright() = android.graphics.Color.luminance(shotNow(box(a.lookBtn))) > .5f
+        val night = "cmd uimode night"; val words = mapOf("th" to listOf("โหมดมืด", "ตามเครื่อง", "เปิด", "ปิด"), "en" to listOf("Dark mode", "Follow device", "On", "Off"))
+        try { for (phone in listOf(false, true)) { end(); sh("$night ${if (phone) "yes" else "no"}")
+            for (g in listOf("th", "en")) { val w = words[g]!!
+                for ((k, i) in listOf("" to 1, "dark" to 2, "light" to 3)) { lang(g, k); start(); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; SystemClock.sleep(300); assertEquals(w[0], a.lookBtn.label.text.toString()); assertEquals(w[i], a.lookBtn.value.text.toString()); assertEquals("$phone $k", if (k == "") !phone else k == "light", bright()); end() }
+                lang(g, ""); start(); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; val at = box(a.lookBtn); val seen = ArrayList<String>()
+                for (n in 1..3) { tap(a.lookBtn); SystemClock.sleep(300); seen += look()!!; assertEquals(at, box(a.lookBtn)); assertEquals(when (look()) { "dark" -> false; "light" -> true; else -> !phone }, bright()); if (!phone) shot("ft_8n_dark_${g}_${look()!!.ifEmpty { "device" }}") }
+                assertEquals(if (phone) listOf("light", "dark", "") else listOf("dark", "light", ""), seen); end() } }
+            sh("$night no"); for ((z, den) in listOf("1.3" to 540, "2.0" to 540)) { sh("settings put system font_scale $z"); sh("wm density $den"); for (g in listOf("th", "en")) { lang(g, ""); start(); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; SystemClock.sleep(300); if (z == "1.3") check(a.sheet); shot("ft_8n_dark_big_${z}_$g"); end() } }
+        } finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("$night no"); lang("th") }
+    }
+    /** สีพื้นจริงบนจอตรงมุมในของแถว */
+    private fun shotNow(r: Rect): Int { val b = ua.takeScreenshot(); return b.copy(Bitmap.Config.ARGB_8888, false).getPixel(r.centerX(), r.top + 8) }
 
     /** ข้อความในแถวอัปเดต: ได้ขนาดเต็มทุกสถานะ ไม่ถูกย่อ ไม่ถูกตัด แถวสูงเท่าเดิมทุกสถานะ ทั้งจอแคบและตัวหนังสือใหญ่ */
     @Test fun g9b_updateTextSize() {
