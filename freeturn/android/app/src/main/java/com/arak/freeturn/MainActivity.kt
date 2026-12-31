@@ -445,7 +445,9 @@ class MainActivity : Activity() {
         all.forEachIndexed { i, n -> (names.getChildAt(i) as TextView).text = s(n.first, n.second) }
         // ชื่อสลับสองแถว (จอแคบมากกับตัวหนังสือใหญ่ = สามแถว) แต่ละคำได้ที่กว้างหลายช่อง ขนาดเท่ากันทั้งสองภาษาโดยไม่ต้องย่อ
         val bw = bar.layoutParams.width; val z = full(14f).toFloat(); val gap = (bw - dp(52)) / 8f; val one = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = z }.let { p -> kotlin.math.ceil(p.fontMetrics.descent - p.fontMetrics.ascent).toInt() } + dp(4)
-        val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = z }; fun wide(t: String) = kotlin.math.ceil(pen.measureText(t)).toInt() + dp(4); fun left(i: Int, w: Int) = (dp(26) + gap * i - w / 2f).coerceIn(dp(4).toFloat(), maxOf(dp(4), bw - w - dp(4)).toFloat())
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = z }
+        fun wide(t: String) = kotlin.math.ceil(pen.measureText(t)).toInt() + dp(4)
+        fun left(i: Int, w: Int) = (dp(26) + gap * i - w / 2f).coerceIn(dp(4).toFloat(), maxOf(dp(4), bw - w - dp(4)).toFloat())
         fun fits(n: Int) = listOf(all.map { it.first }, all.map { it.second }).all { q -> (0 until 9 - n).all { i -> left(i, wide(q[i])) + wide(q[i]) + dp(4) <= left(i + n, wide(q[i + n])) } }
         val lines = if (fits(2)) 2 else 3; val both = one * lines + dp(4); names.layoutParams = names.layoutParams.apply { width = bw; height = both }
         for (i in 0 until 9) (names.getChildAt(i) as TextView).let { v -> v.setTextSize(TypedValue.COMPLEX_UNIT_PX, z); val w = wide(v.text.toString()); v.layoutParams = v.layoutParams.apply { width = w; height = one }
