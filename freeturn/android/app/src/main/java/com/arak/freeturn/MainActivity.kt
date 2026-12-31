@@ -1089,9 +1089,9 @@ class MainActivity : Activity() {
                 addView(text(16f, if (on) bold else reg).apply { text = t; maxLines = 1; setTextColor(if (on) main else ink) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(14) }); addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
                 addView(ImageView(context).apply { setImageResource(R.drawable.ic_check); imageTintList = ColorStateList.valueOf(main); visibility = if (on) View.VISIBLE else View.INVISIBLE }, LinearLayout.LayoutParams(dp(22), dp(22)).apply { leftMargin = dp(18) })
                 setOnClickListener { closeMenu(); if (!on) press(i) } }, LinearLayout.LayoutParams(-1, dp(52)).apply { if (i > 0) topMargin = dp(2) }) }
-        val most = root.width - dp(24); menuList.measure(View.MeasureSpec.makeMeasureSpec(most, View.MeasureSpec.AT_MOST), 0); val w = maxOf(menuList.measuredWidth, dp(232)).coerceAtMost(most); val h = menuList.measuredHeight
+        val most = root.width - dp(12) * 2; menuList.measure(0, 0); val w = maxOf(menuList.measuredWidth, dp(232)).coerceAtMost(most); menuList.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), 0); val h = menuList.measuredHeight
         val a = Rect(); by.getDrawingRect(a); root.offsetDescendantRectToMyCoords(by, a); val x = if (by is Row) a.right - w - dp(6) else a.left
-        menuList.layoutParams = FrameLayout.LayoutParams(w, h).apply { leftMargin = x.coerceIn(dp(12), root.width - w - dp(12)); topMargin = if (a.bottom + dp(4) + h <= root.height - dp(12)) a.bottom + dp(4) else maxOf(dp(12), a.top - dp(4) - h) }
+        menuList.layoutParams = FrameLayout.LayoutParams(w, h).apply { leftMargin = minOf(x, root.width - w - dp(12)).coerceAtLeast(dp(12)); topMargin = if (a.bottom + dp(4) + h <= root.height - dp(12)) a.bottom + dp(4) else maxOf(dp(12), a.top - dp(4) - h) }
         menuBox.visibility = View.VISIBLE; menuList.alpha = 0f; menuList.animate().alpha(1f).setDuration(90).start()
     }
     private fun closeMenu() { menuBox.visibility = View.GONE }
