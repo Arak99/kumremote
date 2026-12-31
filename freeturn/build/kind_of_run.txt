@@ -1,1 +1,1 @@
-quick=1 com.arak.freeturn.E2ETest#a_firstOpen,com.arak.freeturn.E2ETest#f_settings,com.arak.freeturn.E2ETest#g9b_updateTextSize
+quick=1 com.arak.freeturn.E2ETest#g91_videoControls,com.arak.freeturn.E2ETest#g92_videoMixed,com.arak.freeturn.E2ETest#g97_clipStays

@@ -119,10 +119,13 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     override fun onSurfaceTextureDestroyed(t: SurfaceTexture) = false
     override fun onSurfaceTextureUpdated(t: SurfaceTexture) {
         frames++; if (dead || !prepared) return
+        if (hold && vlc != null) { early = true; return }   // ตัวสำรองยังไปไม่ถึงจุดที่ค้างไว้
         if (stopNext) { stopNext = false; vlc?.pause(); loud() }
         if (os != null && seeking && !ready) { early = true; return }   // ยังเลื่อนไปไม่ถึงจุดที่ค้างไว้: อย่าเพิ่งโชว์ จะเห็นต้นคลิป
         reveal()
     }
+    private var hold = false
+    private val unhold = Runnable { if (!dead && hold) { hold = false; if (stopNext) { stopNext = false; vlc?.pause(); loud() }; if (early) reveal() } }
     private fun reveal() { if (!dead && prepared && !ready) { ready = true; tv.alpha = 1f; shown() } }
 
     private fun open() {
@@ -168,16 +171,15 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     }
     private fun begin() { val p = vlc!!
         media?.release(); pfd?.close(); val (m, f) = Videos.media(c, clip.src); media = m; pfd = f; m.setHWDecoderEnabled(true, false)
-        if (clip.midway) m.addOption(":start-time=" + "%.3f".format(java.util.Locale.US, clip.at / 1000f))   // เริ่มตรงจุดที่ค้างไว้เลย ไม่แวบต้นคลิป
-        ended = false; p.setMedia(m); stopNext = !want; if (stopNext) p.setVolume(0); p.play()
+        hold = clip.midway && !ready; ended = false; p.setMedia(m); stopNext = !want; if (stopNext) p.setVolume(0); p.play()
         ui.removeCallbacks(stuck); if (!ready) ui.postDelayed(stuck, 15_000) }
     private val stuck = Runnable { if (!dead && !ready && !broken) lost() }   // เปิดนานแล้วภาพไม่ขึ้นสักที บอกตรงๆ ไม่ปล่อยค้าง
     private fun event(k: Int) { val p = vlc ?: return
         if (k != org.videolan.libvlc.MediaPlayer.Event.TimeChanged && k != org.videolan.libvlc.MediaPlayer.Event.PositionChanged && k != org.videolan.libvlc.MediaPlayer.Event.Buffering) Log.d("FT_VID", "ev ${Integer.toHexString(k)} prepared=$prepared playing=$playing want=$want ended=$ended")
         when (k) {
             org.videolan.libvlc.MediaPlayer.Event.Playing -> if (!prepared) { prepared = true; if (p.length > 0) clip.dur = p.length
-                    playing = want; if (clip.midway) { goal = clip.at; ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700) }; loud(); p.setRate(speed); focus(playing); changed() } else changed()
-            org.videolan.libvlc.MediaPlayer.Event.TimeChanged -> { goal = -1; if (clip.dur <= 0 && p.length > 0) clip.dur = p.length }
+                    playing = want; if (clip.midway) { goal = clip.at; ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700); p.setTime(clip.at); if (hold) ui.postDelayed(unhold, 1500) } else hold = false; loud(); p.setRate(speed); focus(playing); changed() } else changed()
+            org.videolan.libvlc.MediaPlayer.Event.TimeChanged -> { goal = -1; if (hold && prepared && p.time >= clip.at - 300) { ui.removeCallbacks(unhold); hold = false } if (clip.dur <= 0 && p.length > 0) clip.dur = p.length }
             org.videolan.libvlc.MediaPlayer.Event.EndReached -> if (loop && playing) { clip.at = 0; want = true; prepared = false; try { begin() } catch (e: Throwable) { lost() } } else { ended = true; playing = false; focus(false); changed() }
             org.videolan.libvlc.MediaPlayer.Event.EncounteredError -> lost()
         } }
