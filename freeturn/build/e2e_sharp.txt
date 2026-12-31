@@ -1,22 +1,14 @@
 --------- beginning of main
-12-31 13:16:21.086  6118  6137 I TestRunner: run started: 9 tests
-12-31 13:16:21.087  6118  6137 I TestRunner: started: b_twoFingers(com.arak.freeturn.E2ETest)
-12-31 13:16:37.029  6118  6137 I TestRunner: finished: b_twoFingers(com.arak.freeturn.E2ETest)
-12-31 13:16:37.783  6118  6137 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
-12-31 13:16:59.383  6118  6137 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
-12-31 13:17:00.172  6118  6137 I TestRunner: started: g95_takeOut(com.arak.freeturn.E2ETest)
-12-31 13:18:32.861  6118  6137 I TestRunner: finished: g95_takeOut(com.arak.freeturn.E2ETest)
-12-31 13:18:32.862  6118  6137 I TestRunner: started: g98_awake(com.arak.freeturn.E2ETest)
-12-31 13:20:49.166  6118  6118 I FT_VID  : tune [4476, 4476, 70596, 8316, 70758, 6038, 69998] -> 0
-12-31 13:20:54.179  6118  6137 I TestRunner: finished: g98_awake(com.arak.freeturn.E2ETest)
-12-31 13:20:54.400  6118  6137 I TestRunner: started: g9b_updateTextSize(com.arak.freeturn.E2ETest)
-12-31 13:23:10.750  6118  6137 I TestRunner: finished: g9b_updateTextSize(com.arak.freeturn.E2ETest)
-12-31 13:23:10.751  6118  6137 I TestRunner: started: h_landscape(com.arak.freeturn.E2ETest)
-12-31 13:23:22.270  6118  6137 I TestRunner: finished: h_landscape(com.arak.freeturn.E2ETest)
-12-31 13:23:22.696  6118  6137 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
-12-31 13:24:44.521  6118  6137 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
-12-31 13:24:44.666  6118  6137 I TestRunner: started: i_v_filter(com.arak.freeturn.E2ETest)
-12-31 13:25:28.912  6118  6137 I TestRunner: finished: i_v_filter(com.arak.freeturn.E2ETest)
-12-31 13:25:28.913  6118  6137 I TestRunner: started: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
-12-31 13:26:15.200  6118  6137 I TestRunner: finished: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
-12-31 13:26:15.201  6118  6137 I TestRunner: run finished: 9 tests, 0 failed, 0 ignored
+12-31 13:57:38.367  5850  5870 I TestRunner: run started: 5 tests
+12-31 13:57:38.368  5850  5870 I TestRunner: started: a_firstOpen(com.arak.freeturn.E2ETest)
+12-31 13:57:49.721  5850  5870 I TestRunner: finished: a_firstOpen(com.arak.freeturn.E2ETest)
+12-31 13:57:51.400  5850  5870 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
+12-31 13:58:10.969  5850  5870 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
+12-31 13:58:11.251  5850  5870 I TestRunner: started: g98_awake(com.arak.freeturn.E2ETest)
+12-31 14:00:27.168  5850  5850 I FT_VID  : tune [4476, 4476, 70596, 8316, 70758, 6038, 69998] -> 0
+12-31 14:00:31.691  5850  5870 I TestRunner: finished: g98_awake(com.arak.freeturn.E2ETest)
+12-31 14:00:32.081  5850  5870 I TestRunner: started: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+12-31 14:02:47.775  5850  5870 I TestRunner: finished: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+12-31 14:02:47.776  5850  5870 I TestRunner: started: i_y_updateFaults(com.arak.freeturn.E2ETest)
+12-31 14:03:07.938  5850  5870 I TestRunner: finished: i_y_updateFaults(com.arak.freeturn.E2ETest)
+12-31 14:03:08.257  5850  5870 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
