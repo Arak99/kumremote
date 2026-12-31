@@ -1,7 +1,7 @@
 --------- beginning of main
-12-31 18:23:26.871  5983  6008 I TestRunner: run started: 2 tests
-12-31 18:23:26.872  5983  6008 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
-12-31 18:24:53.837  5983  6008 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
-12-31 18:24:54.488  5983  6008 I TestRunner: started: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
-12-31 18:25:41.836  5983  6008 I TestRunner: finished: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
-12-31 18:25:41.837  5983  6008 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
+12-31 18:40:04.855  6006  6024 I TestRunner: run started: 2 tests
+12-31 18:40:04.855  6006  6024 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
+12-31 18:41:23.027  6006  6024 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
+12-31 18:41:23.435  6006  6024 I TestRunner: started: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
+12-31 18:42:08.470  6006  6024 I TestRunner: finished: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
+12-31 18:42:08.471  6006  6024 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored

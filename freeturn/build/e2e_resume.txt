@@ -1,9 +1,9 @@
-/tmp/pref.xml: 1 file pushed, 0 skipped. 3.4 MB/s (234 bytes in 0.000s)
+/tmp/pref.xml: 1 file pushed, 0 skipped. 3.8 MB/s (234 bytes in 0.000s)
 Warning: Activity not started, its current task has been brought to the front
 Stopping job: #u0a194/4 com.arak.freeturn/.UpdateLoad
 Canceling job com.arak.freeturn/#4 in user 0
-  * ServiceRecord{4930467 u0 com.arak.freeturn/.UpdateShow}
-    isForeground=true foregroundId=9 types=00000001 foregroundNoti=Notification(channel=update shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0xff3b5bdb category=progress vis=PRIVATE)
+  * ServiceRecord{dcef578 u0 com.arak.freeturn/.UpdateShow}
+    isForeground=true foregroundId=9 types=00000001 foregroundNoti=Notification(channel=update shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x4a color=0xff3b5bdb category=progress vis=PRIVATE)
     cached=false empty=true
     hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
         oom: max=1001 curRaw=50 setRaw=50 cur=50 set=50
@@ -14,52 +14,52 @@ Canceling job com.arak.freeturn/#4 in user 0
   freeze_exempt_inst_pkg=true
   freeze_binder_enabled=true
 priority 50
-size 12749494 -> 18333214
-    topResumedActivity=ActivityRecord{3d07edd u0 com.android.settings/.Settings$DisplaySettingsActivity t22}
+size 12563370 -> 18147090
+    topResumedActivity=ActivityRecord{ae4641b u0 com.android.settings/.Settings$DisplaySettingsActivity t22}
 RESUME-away_th PASS
    --------- beginning of main
-   12-31 18:26:17.502  7169  7193 I FT_UPD  : NEWER 9.9 
-   12-31 18:26:21.632  7169  7169 I FT_UPD  : LOADING 9.9 
+   12-31 18:42:40.735  7129  7157 I FT_UPD  : NEWER 9.9 
+   12-31 18:42:45.030  7129  7129 I FT_UPD  : LOADING 9.9 
    --------- beginning of crash
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: FATAL EXCEPTION: main
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: Process: com.android.camera2, PID: 3683
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.android.camera2/com.android.camera.CameraActivity}: java.lang.ArrayIndexOutOfBoundsException: length=0; index=0
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3782)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: Caused by: java.lang.ArrayIndexOutOfBoundsException: length=0; index=0
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at com.android.ex.camera2.portability.AndroidCameraAgentImpl$AndroidCameraDeviceInfo.getCharacteristics(AndroidCameraAgentImpl.java:176)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at com.android.camera.app.CameraController.getCharacteristics(CameraController.java:112)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at com.android.camera.CaptureModule.getFacingFromCameraId(CaptureModule.java:1593)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at com.android.camera.CaptureModule.init(CaptureModule.java:424)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at com.android.camera.CameraActivity.onCreateTasks(CameraActivity.java:1599)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at com.android.camera.util.QuickActivity.onCreate(QuickActivity.java:114)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8595)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8573)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
-   12-31 18:26:30.881  3683  3683 E AndroidRuntime: 	... 12 more
-   12-31 18:26:51.828  7169  7230 I FT_UPD  : INSTALLING 9.9 
-   12-31 18:26:52.830  7468  7468 I FT_UPD  : IDLE  
-   12-31 18:26:52.835  7468  7468 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
-/tmp/pref.xml: 1 file pushed, 0 skipped. 3.7 MB/s (234 bytes in 0.000s)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: FATAL EXCEPTION: main
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: Process: com.android.camera2, PID: 3615
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.android.camera2/com.android.camera.CameraActivity}: java.lang.ArrayIndexOutOfBoundsException: length=0; index=0
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3782)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: Caused by: java.lang.ArrayIndexOutOfBoundsException: length=0; index=0
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at com.android.ex.camera2.portability.AndroidCameraAgentImpl$AndroidCameraDeviceInfo.getCharacteristics(AndroidCameraAgentImpl.java:176)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at com.android.camera.app.CameraController.getCharacteristics(CameraController.java:112)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at com.android.camera.CaptureModule.getFacingFromCameraId(CaptureModule.java:1593)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at com.android.camera.CaptureModule.init(CaptureModule.java:424)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at com.android.camera.CameraActivity.onCreateTasks(CameraActivity.java:1599)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at com.android.camera.util.QuickActivity.onCreate(QuickActivity.java:114)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8595)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8573)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+   12-31 18:42:53.273  3615  3615 E AndroidRuntime: 	... 12 more
+   12-31 18:43:15.217  7129  7195 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:43:15.982  7434  7434 I FT_UPD  : IDLE  
+   12-31 18:43:15.987  7434  7434 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+/tmp/pref.xml: 1 file pushed, 0 skipped. 5.4 MB/s (234 bytes in 0.000s)
 Warning: Activity not started, its current task has been brought to the front
 Warning: Activity not started, its current task has been brought to the front
 Warning: Activity not started, its current task has been brought to the front
 Warning: Activity not started, its current task has been brought to the front
 Stopping job: #u0a195/4 com.arak.freeturn/.UpdateLoad
 Canceling job com.arak.freeturn/#4 in user 0
-  * ServiceRecord{bb8e8bc u0 com.arak.freeturn/.UpdateShow}
+  * ServiceRecord{ec6193b u0 com.arak.freeturn/.UpdateShow}
     isForeground=true foregroundId=9 types=00000001 foregroundNoti=Notification(channel=update shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0xff3b5bdb category=progress vis=PRIVATE)
     cached=false empty=true
     hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=false
@@ -71,116 +71,123 @@ Canceling job com.arak.freeturn/#4 in user 0
   freeze_exempt_inst_pkg=true
   freeze_binder_enabled=true
 priority 50
-size 13028680 -> 18705462
-    topResumedActivity=ActivityRecord{3d07edd u0 com.android.settings/.Settings$DisplaySettingsActivity t22}
+size 11911936 -> 17588718
+    topResumedActivity=ActivityRecord{ae4641b u0 com.android.settings/.Settings$DisplaySettingsActivity t22}
 RESUME-away_en PASS
    --------- beginning of main
-   12-31 18:26:57.951  7651  7677 I FT_UPD  : NEWER 9.9 
-   12-31 18:27:02.534  7651  7651 I FT_UPD  : LOADING 9.9 
+   12-31 18:43:20.046  7617  7645 I FT_UPD  : NEWER 9.9 
+   12-31 18:43:25.265  7617  7617 I FT_UPD  : LOADING 9.9 
    --------- beginning of crash
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: FATAL EXCEPTION: main
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: Process: com.android.camera2, PID: 7771
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.android.camera2/com.android.camera.CameraActivity}: java.lang.ArrayIndexOutOfBoundsException: length=0; index=0
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3782)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: Caused by: java.lang.ArrayIndexOutOfBoundsException: length=0; index=0
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at com.android.ex.camera2.portability.AndroidCameraAgentImpl$AndroidCameraDeviceInfo.getCharacteristics(AndroidCameraAgentImpl.java:176)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at com.android.camera.app.CameraController.getCharacteristics(CameraController.java:112)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at com.android.camera.CaptureModule.getFacingFromCameraId(CaptureModule.java:1593)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at com.android.camera.CaptureModule.init(CaptureModule.java:424)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at com.android.camera.CameraActivity.onCreateTasks(CameraActivity.java:1599)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at com.android.camera.util.QuickActivity.onCreate(QuickActivity.java:114)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8595)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8573)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
-   12-31 18:27:11.707  7771  7771 E AndroidRuntime: 	... 12 more
-   12-31 18:27:32.747  7651  7716 I FT_UPD  : INSTALLING 9.9 
-   12-31 18:27:33.739  7918  7918 I FT_UPD  : IDLE  
-   12-31 18:27:33.744  7918  7918 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: FATAL EXCEPTION: main
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: Process: com.android.camera2, PID: 7737
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.android.camera2/com.android.camera.CameraActivity}: java.lang.ArrayIndexOutOfBoundsException: length=0; index=0
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3782)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: Caused by: java.lang.ArrayIndexOutOfBoundsException: length=0; index=0
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at com.android.ex.camera2.portability.AndroidCameraAgentImpl$AndroidCameraDeviceInfo.getCharacteristics(AndroidCameraAgentImpl.java:176)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at com.android.camera.app.CameraController.getCharacteristics(CameraController.java:112)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at com.android.camera.CaptureModule.getFacingFromCameraId(CaptureModule.java:1593)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at com.android.camera.CaptureModule.init(CaptureModule.java:424)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at com.android.camera.CameraActivity.onCreateTasks(CameraActivity.java:1599)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at com.android.camera.util.QuickActivity.onCreate(QuickActivity.java:114)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8595)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8573)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+   12-31 18:43:32.464  7737  7737 E AndroidRuntime: 	... 12 more
+   12-31 18:43:55.425  7617  7694 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:43:56.117  7876  7876 I FT_UPD  : IDLE  
+   12-31 18:43:56.122  7876  7876 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
 /tmp/pref.xml: 1 file pushed, 0 skipped. 4.5 MB/s (234 bytes in 0.000s)
 Warning: Activity not started, its current task has been brought to the front
 Warning: Activity not started, its current task has been brought to the front
 bar steps 101 last 100
 RESUME-switch PASS
    --------- beginning of main
-   12-31 18:27:37.976  8072  8098 I FT_UPD  : NEWER 9.9 
-   12-31 18:27:42.714  8072  8072 I FT_UPD  : LOADING 9.9 
-   12-31 18:28:12.890  8072  8133 I FT_UPD  : INSTALLING 9.9 
-   12-31 18:28:14.659  8341  8341 I FT_UPD  : IDLE  
-   12-31 18:28:14.670  8341  8341 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
-/tmp/pref.xml: 1 file pushed, 0 skipped. 2.3 MB/s (234 bytes in 0.000s)
+   12-31 18:44:00.886  8029  8058 I FT_UPD  : NEWER 9.9 
+   12-31 18:44:05.733  8029  8029 I FT_UPD  : LOADING 9.9 
+   12-31 18:44:35.838  8029  8095 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:44:36.817  8199  8199 I FT_UPD  : IDLE  
+/tmp/pref.xml: 1 file pushed, 0 skipped. 4.0 MB/s (234 bytes in 0.000s)
 Warning: Activity not started, its current task has been brought to the front
 Warning: Activity not started, its current task has been brought to the front
-bar steps 93 last 100
+bar steps 96 last 100
 RESUME-killed PASS
    --------- beginning of main
-   12-31 18:28:17.946  8488  8515 I FT_UPD  : NEWER 9.9 
-   12-31 18:28:22.498  8488  8488 I FT_UPD  : LOADING 9.9 
-   12-31 18:28:30.643  8581  8581 I FT_UPD  : LOADING 9.9 
-   12-31 18:28:54.181  8581  8598 I FT_UPD  : INSTALLING 9.9 
-/tmp/pref.xml: 1 file pushed, 0 skipped. 3.6 MB/s (233 bytes in 0.000s)
+   12-31 18:44:39.347  8361  8389 I FT_UPD  : NEWER 9.9 
+   12-31 18:44:44.118  8361  8361 I FT_UPD  : LOADING 9.9 
+   12-31 18:44:52.111  8518  8518 I FT_UPD  : LOADING 9.9 
+   12-31 18:45:15.630  8518  8552 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:45:16.635  8709  8709 I FT_UPD  : IDLE  
+   12-31 18:45:16.661  8709  8709 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+/tmp/pref.xml: 1 file pushed, 0 skipped. 5.3 MB/s (233 bytes in 0.000s)
 Warning: Activity not started, its current task has been brought to the front
 Warning: Activity not started, its current task has been brought to the front
-bar steps 99 last 100
+bar steps 101 last 100
 RESUME-confirm PASS
    --------- beginning of main
-   12-31 18:28:58.816  8842  8869 I FT_UPD  : NEWER 9.9 
-   12-31 18:29:03.285  8842  8842 I FT_UPD  : LOADING 9.9 
-   12-31 18:29:33.433  8842  8906 I FT_UPD  : INSTALLING 9.9 
-   12-31 18:29:33.616  8842  8842 I FT_UPD  : result -1 null
-   12-31 18:29:33.616  8842  8842 I FT_UPD  : INSTALLING 9.9 
-/tmp/pref.xml: 1 file pushed, 0 skipped. 3.3 MB/s (233 bytes in 0.000s)
+   12-31 18:45:19.544  8867  8892 I FT_UPD  : NEWER 9.9 
+   12-31 18:45:24.148  8867  8867 I FT_UPD  : LOADING 9.9 
+   12-31 18:45:54.250  8867  8930 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:45:54.384  8867  8867 I FT_UPD  : result -1 null
+   12-31 18:45:54.384  8867  8867 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:46:10.255  9119  9119 I FT_UPD  : IDLE  
+   12-31 18:46:10.269  9119  9119 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+/tmp/pref.xml: 1 file pushed, 0 skipped. 4.9 MB/s (233 bytes in 0.000s)
 bar steps 101 last 100
 RESUME-cancel PASS
    --------- beginning of main
-   12-31 18:29:53.734  9248  9275 I FT_UPD  : NEWER 9.9 
-   12-31 18:29:58.417  9248  9248 I FT_UPD  : LOADING 9.9 
-   12-31 18:30:28.525  9248  9313 I FT_UPD  : INSTALLING 9.9 
-   12-31 18:30:28.723  9248  9248 I FT_UPD  : result -1 null
-   12-31 18:30:28.724  9248  9248 I FT_UPD  : INSTALLING 9.9 
-   12-31 18:30:35.382  9248  9248 I FT_UPD  : result 3 INSTALL_FAILED_ABORTED: User rejected permissions
-   12-31 18:30:35.560  9248  9248 I FT_UPD  : FAILED 9.9 cancel
-/tmp/pref.xml: 1 file pushed, 0 skipped. 4.0 MB/s (234 bytes in 0.000s)
-bar steps 16 last 100
+   12-31 18:46:12.991  9270  9294 I FT_UPD  : NEWER 9.9 
+   12-31 18:46:17.601  9270  9270 I FT_UPD  : LOADING 9.9 
+   12-31 18:46:47.680  9270  9333 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:46:47.853  9270  9270 I FT_UPD  : result -1 null
+   12-31 18:46:47.854  9270  9270 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:46:54.262  9270  9270 I FT_UPD  : result 3 INSTALL_FAILED_ABORTED: User rejected permissions
+   12-31 18:46:54.267  9270  9270 I FT_UPD  : FAILED 9.9 cancel
+/tmp/pref.xml: 1 file pushed, 0 skipped. 4.5 MB/s (234 bytes in 0.000s)
+bar steps 15 last 100
 RESUME-net PASS
    --------- beginning of main
-   12-31 18:30:46.633  9621  9654 I FT_UPD  : NEWER 9.9 
-   12-31 18:30:51.066  9621  9621 I FT_UPD  : LOADING 9.9 
-   12-31 18:30:55.327  9621  9693 I FT_UPD  : load again from 3880342 Software caused connection abort
-   12-31 18:31:18.961  9621  9693 I FT_UPD  : load again from 4066466 timeout
-   12-31 18:31:19.267  9621  9621 I FT_UPD  : FAILED 9.9 net
-   12-31 18:31:54.159  9621  9693 I FT_UPD  : INSTALLING 9.9 
-/tmp/pref.xml: 1 file pushed, 0 skipped. 3.4 MB/s (235 bytes in 0.000s)
+   12-31 18:47:04.295  9611  9643 I FT_UPD  : NEWER 9.9 
+   12-31 18:47:08.866  9611  9611 I FT_UPD  : LOADING 9.9 
+   12-31 18:47:13.042  9611  9679 I FT_UPD  : load again from 3815542 Software caused connection abort
+   12-31 18:47:36.570  9611  9679 I FT_UPD  : load again from 3908604 timeout
+   12-31 18:47:37.016  9611  9611 I FT_UPD  : FAILED 9.9 net
+   12-31 18:48:11.950  9611  9679 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:48:12.800  9930  9930 I FT_UPD  : IDLE  
+   12-31 18:48:12.808  9930  9930 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+/tmp/pref.xml: 1 file pushed, 0 skipped. 3.2 MB/s (235 bytes in 0.000s)
 still 2.24
 bar steps 101 last 100
 RESUME-moved PASS
    --------- beginning of main
-   12-31 18:31:58.991 10188 10215 I FT_UPD  : NEWER 9.8 
-   12-31 18:32:07.867 10188 10188 I FT_UPD  : LOADING 9.8 
-   12-31 18:32:08.384 10188 10282 W FT_UPD  : load HTTP 404
-   12-31 18:32:08.891 10188 10282 I FT_UPD  : LOADING 9.9 
-   12-31 18:32:13.893 10188 10282 I FT_UPD  : INSTALLING 9.9 
-   12-31 18:32:14.090 10188 10188 I FT_UPD  : result -1 null
-   12-31 18:32:14.090 10188 10188 I FT_UPD  : INSTALLING 9.9 
-/tmp/pref.xml: 1 file pushed, 0 skipped. 3.3 MB/s (234 bytes in 0.000s)
+   12-31 18:48:16.191 10131 10156 I FT_UPD  : NEWER 9.8 
+   12-31 18:48:25.067 10131 10131 I FT_UPD  : LOADING 9.8 
+   12-31 18:48:25.586 10131 10220 W FT_UPD  : load HTTP 404
+   12-31 18:48:26.090 10131 10220 I FT_UPD  : LOADING 9.9 
+   12-31 18:48:29.896 10131 10220 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:48:30.090 10131 10131 I FT_UPD  : result -1 null
+   12-31 18:48:30.090 10131 10131 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:48:50.726 10330 10330 I FT_UPD  : IDLE  
+   12-31 18:48:50.802 10330 10330 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+/tmp/pref.xml: 1 file pushed, 0 skipped. 5.4 MB/s (234 bytes in 0.000s)
 bar steps 101 last 100
 RESUME-changed PASS
    --------- beginning of main
-   12-31 18:32:37.261 10536 10561 I FT_UPD  : NEWER 9.9 
-   12-31 18:32:41.877 10536 10536 I FT_UPD  : LOADING 9.9 
-   12-31 18:32:48.042 10536 10597 I FT_UPD  : load again from 5658600 Software caused connection abort
-   12-31 18:33:22.126 10536 10597 I FT_UPD  : INSTALLING 9.9 
-   12-31 18:33:23.610 10755 10755 I FT_UPD  : IDLE  
-   12-31 18:33:23.680 10755 10755 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
+   12-31 18:48:53.144 10479 10507 I FT_UPD  : NEWER 9.9 
+   12-31 18:48:57.950 10479 10479 I FT_UPD  : LOADING 9.9 
+   12-31 18:49:04.099 10479 10543 I FT_UPD  : load again from 5583720 Software caused connection abort
+   12-31 18:49:38.180 10479 10543 I FT_UPD  : INSTALLING 9.9 
+   12-31 18:49:39.184 10691 10691 I FT_UPD  : IDLE  
+   12-31 18:49:39.211 10691 10691 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed
