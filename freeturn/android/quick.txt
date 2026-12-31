@@ -1,10 +1,6 @@
-2.20
+2.21
+a_firstOpen
 f_settings
-b_twoFingers
-g95_takeOut
 g98_awake
-i_v_filter
-i_oneTapOpens
-i_x_albumsLikeRealPhone
-h_landscape
+i_y_updateFaults
 g9b_updateTextSize

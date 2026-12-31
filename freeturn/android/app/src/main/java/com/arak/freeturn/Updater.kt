@@ -1,7 +1,11 @@
 package com.arak.freeturn
 
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.Service
 import android.app.job.JobInfo
 import android.app.job.JobParameters
 import android.app.job.JobScheduler
@@ -13,10 +17,12 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
+import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
 import org.json.JSONObject
@@ -94,7 +100,7 @@ object Updater {
         if (!keepAt) e.remove("updAt")
         e.commit(); forgetPrompt(); retryAfter = -1L; offlineAt = -1L; askNo++
         if (abandonIt) abandon(c, id)
-        part(c).parentFile?.deleteRecursively()
+        UpdateShow.unready(c); part(c).parentFile?.deleteRecursively()
     }
     /** มีงานค้างที่ยังใช้ได้ · เก่ากว่า 1 วันหรือติดตั้งรุ่นนั้นไปแล้ว = เลิกเงียบๆ */
     private fun validLocked(c: Context): Boolean {
@@ -135,7 +141,7 @@ object Updater {
         val c = c0.applicationContext
         synchronized(gate) {
             if (validLocked(c)) {   // กดลองใหม่ทั้งที่งานเดิมยังอยู่: ทำต่อจากเดิม
-                if (phase(c) == "download") { offlineAt = -1L; frontAt = now(); if (running) to(S.LOADING) else startLocked(c); UpdateLoad.plan(c) }
+                if (phase(c) == "download") { offlineAt = -1L; frontAt = now(); if (running) to(S.LOADING) else startLocked(c); UpdateLoad.plan(c); UpdateShow.start(c) }
                 return
             }
             if (busy || running || newer == "") return
@@ -143,12 +149,14 @@ object Updater {
             askNo++; lateNet = false; pct = 0; offlineAt = -1L; part(c).parentFile?.deleteRecursively(); forgetPrompt()
             prefs(c).edit().putString(MV, newer).putLong(MT, System.currentTimeMillis()).putString(MU, base(c) + "FreeTurn_v$newer.apk").putString(MP, "download")
                 .putInt(PC, 0).putInt(LO, 0).putInt(RT, 0).remove(MN).remove(ME).remove(ML).remove(MS).remove(SH).commit()
-            startLocked(c); UpdateLoad.plan(c)
+            startLocked(c); UpdateLoad.plan(c); UpdateShow.start(c)
         }
     }
     /** งานเบื้องหลังเข้ามาช่วยประคอง หรือทำต่อจากไฟล์ที่ค้างถ้าแอปถูกปิดไปแล้ว */
     fun joinLoad(c: Context): Boolean = synchronized(gate) { if (validLocked(c) && phase(c) == "download") { startLocked(c); true } else false }
     fun wantsLoad(c: Context) = pending(c) && phase(c) == "download"
+    /** โหลดอยู่แต่ตอนนี้ไม่มีเน็ต */
+    fun waiting(c: Context) = wantsLoad(c) && !online(c)
     fun working(c: Context) = synchronized(gate) { pending(c) && (running || phase(c) == "download") }
 
     private fun startLocked(c: Context) {
@@ -283,12 +291,12 @@ object Updater {
         val c = a.applicationContext
         synchronized(gate) {
             if (owner !== a) return
-            if (resumed !== a) { resumed = a; resumeNo++; frontAt = now() }
+            if (resumed !== a) { resumed = a; resumeNo++; frontAt = now() }; UpdateShow.unready(c)
             if (lateNet) { lateNet = false; to(S.FAILED, "net") }
             if (!validLocked(c)) return
             val p = prefs(c); newer = p.getString(MV, "") ?: ""; pct = p.getInt(PC, 0)
             when (phase(c)) {
-                "download" -> { startLocked(c); UpdateLoad.plan(c) }
+                "download" -> { startLocked(c); UpdateLoad.plan(c); UpdateShow.start(c) }
                 "install" -> if (!running && session < 0) {   // แอปถูกปิดไประหว่างรอติดตั้ง: ใช้ไฟล์ที่โหลดครบแล้ว ไม่โหลดใหม่
                     val old = p.getInt(MS, -1); p.edit().remove(MS).remove(SH).commit(); abandon(c, old); startLocked(c) }
                 "retry" -> againLocked(c)
@@ -385,7 +393,7 @@ object Updater {
         when (st) {
             PackageInstaller.STATUS_SUCCESS -> {}
             PackageInstaller.STATUS_PENDING_USER_ACTION -> { @Suppress("DEPRECATION") val q = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-                if (q == null) failLocked(c, "install") else { prompt = q; asking = true; to(S.INSTALLING); (resumed as? Context)?.let { focus(it) } } }   // อยู่แอปอื่น = เก็บไว้เปิดตอนกลับมา
+                if (q == null) failLocked(c, "install") else { prompt = q; asking = true; to(S.INSTALLING); val r = resumed as? Context; if (r != null) focus(r) else UpdateShow.ready(c) } }   // อยู่แอปอื่น = เก็บไว้เปิดตอนกลับมา
             PackageInstaller.STATUS_FAILURE_ABORTED -> { val n = p.getInt(RT, 0)
                 if (p.getBoolean(SH, false)) failLocked(c, "cancel") else if (n >= 2) failLocked(c, "install")
                 else { p.edit().remove(MS).remove(SH).putInt(RT, n + 1).putString(MP, "retry").commit(); forgetPrompt(); to(S.INSTALLING)
@@ -412,6 +420,47 @@ class UpdateLoad : JobService() {
             try { if (Build.VERSION.SDK_INT >= 31 && js.schedule(job().setExpedited(true).build()) == JobScheduler.RESULT_SUCCESS) return } catch (e: Exception) { android.util.Log.w("FT_UPD", "job", e) }
             try { js.schedule(job().build()) } catch (e: Exception) { android.util.Log.w("FT_UPD", "job", e) }
         }
+    }
+}
+
+/** แถบ "กำลังโหลดอัปเดต" ในแจ้งเตือน: มือถือจึงรู้ว่ากำลังทำงานอยู่ ไม่พักแอปตอนผู้ใช้ไปแอปอื่น · โหลดเสร็จหายเอง */
+class UpdateShow : Service() {
+    private val ui = Handler(Looper.getMainLooper()); private var said = ""; private var lostAt = -1L
+    private val watch = object : Runnable { override fun run() {
+        val lost = Updater.waiting(applicationContext); val n = SystemClock.elapsedRealtime()
+        if (!lost) lostAt = -1L else if (lostAt < 0) lostAt = n
+        // ไม่มีเน็ตนาน: ปล่อยให้มือถือพัก แล้วค่อยโหลดต่อเมื่อเน็ตมา (UpdateLoad) หรือตอนเปิดแอป
+        if (!Updater.working(applicationContext) || lost && n - lostAt > 180_000L) { end(); return }
+        val k = key(lost); if (k != said) { said = k; nm(this@UpdateShow).notify(ID, note(lost)) }
+        ui.postDelayed(this, 500)
+    } }
+    private fun key(lost: Boolean) = "${Updater.state}${Updater.pct}$lost"
+    private fun note(lost: Boolean): Notification {
+        val load = Updater.state != Updater.S.INSTALLING; val p = Updater.pct
+        val t = if (!load) Awake.s(this, "กำลังติดตั้งอัปเดต", "Installing the update") else if (lost) Awake.s(this, "รอเน็ต แล้วจะโหลดอัปเดตต่อเอง", "Waiting for the internet to go on") else Awake.s(this, "กำลังโหลดอัปเดต $p%", "Downloading the update $p%")
+        return base(this, t).setOngoing(true).setCategory(Notification.CATEGORY_PROGRESS).setProgress(100, p, !load).apply { if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE) }.build()
+    }
+    override fun onBind(i: Intent?): IBinder? = null
+    override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
+        try { val n = note(Updater.waiting(applicationContext)); if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(ID, n) }
+        catch (e: Exception) { android.util.Log.w("FT_UPD", "show", e); stopSelf(); return START_NOT_STICKY }
+        ui.removeCallbacks(watch); ui.post(watch); return START_NOT_STICKY
+    }
+    private fun end() { ui.removeCallbacks(watch); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+    override fun onDestroy() { ui.removeCallbacks(watch); super.onDestroy() }
+    companion object {
+        const val ID = 9; const val READY = 10; private const val CH = "update"
+        private fun nm(c: Context) = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        private fun base(c: Context, t: String): Notification.Builder {
+            nm(c).createNotificationChannel(NotificationChannel(CH, Awake.s(c, "อัปเดตแอป", "App update"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+            return Notification.Builder(c, CH).setSmallIcon(R.drawable.ic_down).setColor(0xFF3B5BDB.toInt()).setContentTitle(t).setShowWhen(false).setOnlyAlertOnce(true)
+                .setContentIntent(PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+        }
+        /** เรียกตอนแอปอยู่หน้าจอเท่านั้น Android ไม่ให้เริ่มจากข้างหลัง */
+        fun start(c: Context) { try { c.startForegroundService(Intent(c, UpdateShow::class.java)) } catch (e: Exception) { android.util.Log.w("FT_UPD", "show", e) } }
+        /** โหลดเสร็จตอนอยู่แอปอื่น แต่ Android ต้องให้กดยืนยัน: บอกไว้ในแจ้งเตือน */
+        fun ready(c: Context) { nm(c).notify(READY, base(c, Awake.s(c, "โหลดอัปเดตเสร็จแล้ว", "The update is downloaded")).setContentText(Awake.s(c, "แตะเพื่อติดตั้ง", "Tap to install")).setAutoCancel(true).build()) }
+        fun unready(c: Context) = nm(c).cancel(READY)
     }
 }
 
