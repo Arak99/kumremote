@@ -80,7 +80,8 @@ u_net() { fresh false || return 1; sleep 4; net disable; sleep 8; snap net_8s; n
 # แอปจำรุ่นเก่าที่ถูกลบออกจากเว็บไปแล้ว: ต้องไปโหลดรุ่นล่าสุดเอง ไม่ขึ้นว่าไม่สำเร็จ
 newer_out() { echo '{"android":"9.9"}' > /tmp/upd/moved/version.json; }
 u_moved() { mkdir -p /tmp/upd/moved; echo '{"android":"9.8"}' > /tmp/upd/moved/version.json; cp /tmp/upd/good/FreeTurn_v9.9.apk /tmp/upd/moved/; local L=$(wc -l < $SRV)
-  BASE=moved HOOK=newer_out fresh false || return 1; done99 60 && nofail && tail -n +$((L + 1)) $SRV | grep -q 'v9\.8\.apk .*status=404' && tail -n +$((L + 1)) $SRV | grep -q 'v9\.9\.apk .*status=200'; }
+  BASE=moved HOOK=newer_out fresh false || return 1   # Android ไม่ให้ติดตั้งเงียบซ้ำภายใน 30 วินาที จึงอาจถามยืนยัน
+  done99 20 || hit 'text="(Update|UPDATE)"'; done99 60 && nofail && tail -n +$((L + 1)) $SRV | grep -q 'v9\.8\.apk .*status=404' && tail -n +$((L + 1)) $SRV | grep -q 'v9\.9\.apk .*status=200'; }
 # ไฟล์บนเว็บเปลี่ยนกลางทาง ต้องโหลดใหม่ทั้งไฟล์ แต่เส้นไม่ถอยหลัง
 u_changed() { fresh false || return 1; sleep 6; net disable; sleep 4; touch -d '1 hour ago' /tmp/upd/good/FreeTurn_v9.9.apk; local L=$(wc -l < $SRV); net enable; sleep 12; snap changed; done99 90 && nofail && tail -n +$((L + 1)) $SRV | grep -q 'path=/slow/FreeTurn_v9\.9\.apk Range=bytes=[1-9][0-9]*- status=200'; }
 for t in switch killed confirm cancel net moved changed; do if u_$t && bars; then echo "RESUME-$t PASS"; else echo "RESUME-$t FAIL"; snap ${t}_fail; fi; adb logcat -d -s FT_UPD:* AndroidRuntime:E | tail -60 | sed 's/^/   /'; done > out/e2e_resume.txt 2>&1
