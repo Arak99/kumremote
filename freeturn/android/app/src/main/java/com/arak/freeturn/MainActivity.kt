@@ -1124,6 +1124,11 @@ class MainActivity : Activity() {
     private fun holdEmpty(w: Int) {
         if (w == heldFor) return; heldFor = w
         fun wide(t: TextView, vararg all: String) { t.minWidth = all.maxOf { kotlin.math.ceil(t.paint.measureText(it).toDouble()).toInt() } + 1 + t.compoundPaddingLeft + t.compoundPaddingRight }
+        // จอแคบหรือตัวหนังสือใหญ่: ย่อสามปุ่มพร้อมกันให้พอดีแถวเดียว ไม่ตกบรรทัด
+        run { val three = listOf(emptyLang to listOf("ไทย", "English"), emptyLook to listOf("สว่าง", "มืด", "Light", "Dark"), emptyInfo to listOf("ตั้งค่า", "Settings")); val top = minOf(14 * resources.displayMetrics.scaledDensity, dp(16).toFloat())
+            for ((t, _) in three) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, top)
+            val need = three.sumOf { (t, l) -> l.maxOf { t.paint.measureText(it) }.toDouble() }; val room = w - emptyTop.paddingLeft - emptyTop.paddingRight - dp(16) - three.sumOf { (t, _) -> t.compoundPaddingLeft + t.compoundPaddingRight } - 6.0
+            if (need > room) for ((t, _) in three) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, kotlin.math.floor(top * room / need).toFloat()) }
         wide(emptyLang, "ไทย", "English"); wide(emptyLook, "สว่าง", "มืด", "Light", "Dark"); wide(emptyInfo, "ตั้งค่า", "Settings"); wide(bigBtn, wBig.first, wBig.second)
         for ((t, p) in listOf(emptyTitle to wTitle, emptyHint to wHint)) { val now = t.text; t.minHeight = 0
             val h = listOf(p.first, p.second).maxOf { t.text = it; t.measure(View.MeasureSpec.makeMeasureSpec(w - dp(56), View.MeasureSpec.EXACTLY), 0); t.measuredHeight }; t.text = now; t.minHeight = h }
