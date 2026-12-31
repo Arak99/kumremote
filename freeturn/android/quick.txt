@@ -1,6 +1,12 @@
-2.21
+2.22
 a_firstOpen
 f_settings
-g98_awake
-i_y_updateFaults
+g9c_darkMode
 g9b_updateTextSize
+g99_choiceAir
+g91_videoControls
+g95_takeOut
+h_landscape
+i_oneTapOpens
+i_v_filter
+i_x_albumsLikeRealPhone
