@@ -30,7 +30,8 @@ class E2ETest {
     private fun lang(l: String, look: String = "light") = ctx.getSharedPreferences("freeturn", 0).edit().putString("lang", l).putString("look", look).commit()
     /** หน้าที่เปิดอยู่จริงตอนนี้ (เปลี่ยนขนาดตัวหนังสือระหว่างใช้ = Android สร้างหน้าใหม่) */
     private fun live(): List<MainActivity> { val l = ArrayList<MainActivity>(); val m = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
-        ins.runOnMainSync { for (g in androidx.test.runner.lifecycle.Stage.values()) if (g != androidx.test.runner.lifecycle.Stage.DESTROYED) m.getActivitiesInStage(g).forEach { if (it is MainActivity && !it.isDestroyed) l += it } }; return l }
+        val look = { for (g in androidx.test.runner.lifecycle.Stage.values()) if (g != androidx.test.runner.lifecycle.Stage.DESTROYED) m.getActivitiesInStage(g).forEach { if (it is MainActivity && !it.isDestroyed) l += it } }
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) look() else ins.runOnMainSync { look() }; return l }
     @After fun end() { if (::a.isInitialized) { val l = live(); ins.runOnMainSync { (l + a).distinct().forEach { it.finish() } }; SystemClock.sleep(600) } }
     private fun wipe() { File(ctx.filesDir, "photo").delete(); File(ctx.filesDir, "sets").deleteRecursively(); pref { remove("cur") } }
     private fun pref(f: SharedPreferences.Editor.() -> Unit) { val e = ctx.getSharedPreferences("freeturn", 0).edit(); e.f(); e.commit() }
