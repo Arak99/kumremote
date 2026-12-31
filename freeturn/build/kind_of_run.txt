@@ -1,1 +1,1 @@
-quick=1 com.arak.freeturn.E2ETest#g98_awake,com.arak.freeturn.E2ETest#g98z_sameInBoth,com.arak.freeturn.E2ETest#i_oneTapOpens,com.arak.freeturn.E2ETest#i_x_albumsLikeRealPhone
+quick=1 com.arak.freeturn.E2ETest#i_oneTapOpens,com.arak.freeturn.E2ETest#i_x_albumsLikeRealPhone
