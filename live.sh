@@ -10,12 +10,12 @@ wait_ver() { for k in $(seq 1 40); do [ "$(ver)" = "$1" ] && return 0; [ $((k % 
 fresh() { adb uninstall $P >/dev/null 2>&1; adb install /tmp/v$1.apk >/dev/null; adb shell am start -a android.intent.action.VIEW -t image/png -d content://media/external/images/media/$ID --grant-read-uri-permission -n $P/.MainActivity >/dev/null; sleep 13; }
 card() { hit 'text="(อัปเดตเลย|Update now|ลองใหม่|Try again)"'; }
 allow() { hit 'Allow from this source' 6 && { sleep 2; adb shell input keyevent BACK; }; }
-row() { hit 'content-desc="(ซ่อน|แสดง|Hide|Show|เปิดปุ่ม|ปุ่ม|Buttons)[^"]*"' 3; hit 'content-desc="(ตั้งค่า|Settings)[^"]*"' 5 && sleep 1 && hit 'text="(อัปเดตแอป|App update)"'; }
-adb shell settings put global hide_error_dialogs 1; sleep 20; adb logcat -c
+row() { hit 'text="(ตั้งค่า|Settings)"' && sleep 2 && hit 'text="(อัปเดตแอป|App update)"'; }
+adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed; sleep 20; adb logcat -c
 adb shell mkdir -p /sdcard/Pictures; adb push freeturn/icon-512.png /sdcard/Pictures/ft_test.png >/dev/null; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 6
 ID=$(adb shell content query --uri content://media/external/images/media --projection _id | grep -oP '_id=\K[0-9]+' | tail -1); echo "page says $(live) photo $ID"
 for v in 2.15 2.16 2.17 2.18; do curl -sI $U/FreeTurn_v$v.apk | head -1 | tr -d '\r' | sed "s/^/file $v /"; done
 for v in 2.15 2.16 2.17; do adb logcat -c; fresh $v; snap ${v}_1; card; sleep 3; allow; sleep 2; snap ${v}_2; if wait_ver $NEW; then echo "PASS $v -> $NEW by the button"; else echo "FAIL $v still $(ver)"; fi; sleep 3; snap ${v}_3; adb logcat -d -s FT_UPD:* AndroidRuntime:E | tail -15 | sed 's/^/   /'; done
 # อัปเดตจากแถวในตั้งค่า
-fresh 2.17; adb shell appops set $P REQUEST_INSTALL_PACKAGES allow; row; sleep 2; snap row_1; [ "$(ver)" = $NEW ] || { sleep 4; [ "$(ver)" = $NEW ] || hit 'text="(อัปเดตแอป|App update)"' 3; }; if wait_ver $NEW; then echo "PASS 2.17 -> $NEW from the settings row"; else echo "FAIL row still $(ver)"; snap row_fail; fi
+adb uninstall $P >/dev/null; adb install /tmp/v2.17.apk >/dev/null; adb shell am start -n $P/.MainActivity >/dev/null; sleep 13; adb shell appops set $P REQUEST_INSTALL_PACKAGES allow; row; sleep 2; snap row_1; [ "$(ver)" = $NEW ] || { sleep 4; [ "$(ver)" = $NEW ] || hit 'text="(อัปเดตแอป|App update)"' 3; }; if wait_ver $NEW; then echo "PASS 2.17 -> $NEW from the settings row"; else echo "FAIL row still $(ver)"; snap row_fail; fi
 exit 0

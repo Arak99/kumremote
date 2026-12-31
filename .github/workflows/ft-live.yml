@@ -1,5 +1,5 @@
 name: ft-live
-on: { push: { branches: [test/ft-live3] } }
+on: { push: { branches: [test/ft-live4] } }
 permissions: { contents: write }
 jobs:
   live:
