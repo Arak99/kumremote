@@ -2,10 +2,30 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-.....
 
-Time: 348.007
-
-OK (5 tests)
-
-
+Process crashed while executing a_firstOpen(com.arak.freeturn.E2ETest):
+java.lang.IllegalArgumentException: Cannot coerce value to an empty range: maximum 31 is less than minimum 32.
+	at kotlin.ranges.RangesKt___RangesKt.coerceIn(_Ranges.kt:1413)
+	at com.arak.freeturn.MainActivity.openMenu(MainActivity.kt:1094)
+	at com.arak.freeturn.MainActivity.pickLang(MainActivity.kt:1098)
+	at com.arak.freeturn.MainActivity.access$pickLang(MainActivity.kt:24)
+	at com.arak.freeturn.MainActivity$build$17.invoke(MainActivity.kt:939)
+	at com.arak.freeturn.MainActivity$build$17.invoke(MainActivity.kt:939)
+	at com.arak.freeturn.MainActivity.button$lambda$107$lambda$106(MainActivity.kt:780)
+	at com.arak.freeturn.MainActivity.$r8$lambda$uI7j0hCndtavxwrKrwQkc-G8xo8(Unknown Source:0)
+	at com.arak.freeturn.MainActivity$$ExternalSyntheticLambda42.onClick(D8$$SyntheticClass:0)
+	at android.view.View.performClick(View.java:7659)
+	at android.view.View.performClickInternal(View.java:7636)
+	at android.view.View.-$$Nest$mperformClickInternal(Unknown Source:0)
+	at android.view.View$PerformClick.run(View.java:30156)
+	at android.os.Handler.handleCallback(Handler.java:958)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:205)
+	at android.os.Looper.loop(Looper.java:294)
+	at android.app.ActivityThread.main(ActivityThread.java:8177)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+FAILED: in-app update
