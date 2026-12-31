@@ -624,8 +624,12 @@ class E2ETest {
                 for ((k, i) in listOf("" to 1, "dark" to 2, "light" to 3)) { lang(g, k); start(); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; SystemClock.sleep(300); assertEquals(w[0], a.lookBtn.label.text.toString()); assertEquals(w[i], a.lookBtn.value.text.toString()); assertEquals("$phone $k", if (k == "") !phone else k == "light", bright()); end() }
                 lang(g, ""); start(); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; val at = box(a.lookBtn); val seen = ArrayList<String>()
                 for (n in 1..3) { tap(a.lookBtn); SystemClock.sleep(300); seen += look()!!; assertEquals(at, box(a.lookBtn)); assertEquals(when (look()) { "dark" -> false; "light" -> true; else -> !phone }, bright()); if (!phone) shot("ft_8n_dark_${g}_${look()!!.ifEmpty { "device" }}") }
-                assertEquals(if (phone) listOf("light", "dark", "") else listOf("dark", "light", ""), seen); end() } }
-            sh("$night no"); for ((z, den) in listOf("1.3" to 540, "2.0" to 540)) { sh("settings put system font_scale $z"); sh("wm density $den"); for (g in listOf("th", "en")) { lang(g, ""); start(); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; SystemClock.sleep(300); if (z == "1.3") check(a.sheet); shot("ft_8n_dark_big_${z}_$g"); end() } }
+                assertEquals(if (phone) listOf("light", "dark", "") else listOf("dark", "light", ""), seen)
+                // ปุ่มหน้าแรก: คำเดียวกัน กดแล้วเหมือนแถวในตั้งค่า และบอกว่าเป็นแบบไหน
+                ins.runOnMainSync { a.closeSheet() }; SystemClock.sleep(300); assertEquals(w[0], a.emptyLook.text.toString()); val spot = box(a.emptyLook)
+                for (n in 1..3) { tap(a.emptyLook); SystemClock.sleep(300); val now = w[when (look()) { "dark" -> 2; "light" -> 3; else -> 1 }]; assertEquals(seen[n - 1], look()); assertEquals(now, a.lookBtn.value.text.toString()); assertTrue(a.noteText(), a.noteText() == "${w[0]}: $now"); assertEquals(spot, box(a.emptyLook)); if (!phone) shot("ft_8n_first_${g}_$n") }
+                end() } }
+            sh("$night no"); for ((z, den) in listOf("1.3" to 540, "2.0" to 540)) { sh("settings put system font_scale $z"); sh("wm density $den"); for (g in listOf("th", "en")) { lang(g, ""); start(); SystemClock.sleep(500); check(a.emptyTop); shot("ft_8n_first_big_${z}_$g"); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; SystemClock.sleep(300); if (z == "1.3") check(a.sheet); shot("ft_8n_dark_big_${z}_$g"); end() } }
         } finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("$night no"); lang("th") }
     }
     /** สีพื้นจริงบนจอตรงมุมในของแถว */

@@ -928,7 +928,7 @@ class MainActivity : Activity() {
         bigBtn = button(18f) { pick() }.apply { setPadding(dp(28), 0, dp(28), 0) }
         empty.addView(emptyTitle, row(0)); empty.addView(emptyHint, row(10)); empty.addView(bigBtn, row(24, -2, dp(56)))
         root.addView(empty, lp(-1, -2, Gravity.CENTER).apply { leftMargin = dp(28); rightMargin = dp(28); bottomMargin = dp(40) })
-        emptyLang = button(14f) { flipLang() }; emptyLook = button(14f) { flipLook() }; emptyInfo = button(14f) { openSheet() }
+        emptyLang = button(14f) { flipLang() }; emptyLook = button(14f) { nextLook(); say(s("โหมดมืด: ", "Dark mode: ") + lookBtn.value.text) }; emptyInfo = button(14f) { openSheet() }
         emptyTop = LinearLayout(this).apply { gravity = Gravity.CENTER_HORIZONTAL; visibility = View.GONE }
         for (b in listOf(emptyLang, emptyLook, emptyInfo)) { b.maxLines = 1; b.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(14 * resources.displayMetrics.scaledDensity, dp(16).toFloat())); b.setPadding(dp(12), 0, dp(14), 0); b.compoundDrawablePadding = dp(8); emptyTop.addView(b, LinearLayout.LayoutParams(-2, dp(48)).apply { if (b !== emptyLang) leftMargin = dp(8) }) }
         root.addView(emptyTop, lp(-1, -2, Gravity.TOP))
@@ -1065,15 +1065,12 @@ class MainActivity : Activity() {
     }
 
     private fun flipLang() { sp.edit().putString("lang", if (th) "en" else "th").apply(); texts(); Awake.notice(this) }
-    /** กดทีเดียวสลับสว่าง/มืด ถ้าตรงกับที่เครื่องตั้งไว้ก็กลับไปตามเครื่อง */
-    private fun flipLook() { val d = !dark; sp.edit().putString("look", if (d == phoneDark) "" else if (d) "dark" else "light").apply(); paint(); lookText() }
     /** โหมดมืดในตั้งค่า: ตามเครื่อง → ตรงข้ามกับเครื่อง → เหมือนเครื่องแต่ล็อกไว้ → ตามเครื่อง */
     private fun nextLook() { val same = if (phoneDark) "dark" else "light"; val other = if (phoneDark) "light" else "dark"
         sp.edit().putString("look", when (sp.getString("look", "")) { other -> same; same -> ""; else -> other }).apply(); paint(); lookText() }
     private fun lookText() {
-        val v = if (dark) s("มืด", "Dark") else s("สว่าง", "Light")
         lookBtn.say(s("โหมดมืด", "Dark mode"), when (sp.getString("look", "")) { "dark" -> s("เปิด", "On"); "light" -> s("ปิด", "Off"); else -> s("ตามเครื่อง", "Follow device") }); lookBtn.icon.setImageResource(if (dark) R.drawable.ic_moon else R.drawable.ic_sun)
-        emptyLook.text = v; emptyLook.contentDescription = lookBtn.contentDescription; emptyIcons()
+        emptyLook.text = s("โหมดมืด", "Dark mode"); emptyLook.contentDescription = lookBtn.contentDescription; emptyIcons()
     }
     private fun emptyIcons() { val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()
         for ((b, ic) in listOf(emptyLang to R.drawable.ic_globe, emptyLook to if (dark) R.drawable.ic_moon else R.drawable.ic_sun, emptyInfo to R.drawable.ic_set)) b.setCompoundDrawablesWithIntrinsicBounds(tinted(ic, ink), null, null, null) }
@@ -1124,11 +1121,11 @@ class MainActivity : Activity() {
         if (w == heldFor) return; heldFor = w
         fun wide(t: TextView, vararg all: String) { t.minWidth = all.maxOf { kotlin.math.ceil(t.paint.measureText(it).toDouble()).toInt() } + 1 + t.compoundPaddingLeft + t.compoundPaddingRight }
         // จอแคบหรือตัวหนังสือใหญ่: ย่อสามปุ่มพร้อมกันให้พอดีแถวเดียว ไม่ตกบรรทัด
-        run { val three = listOf(emptyLang to listOf("ไทย", "English"), emptyLook to listOf("สว่าง", "มืด", "Light", "Dark"), emptyInfo to listOf("ตั้งค่า", "Settings")); val top = minOf(14 * resources.displayMetrics.scaledDensity, dp(16).toFloat())
+        run { val three = listOf(emptyLang to listOf("ไทย", "English"), emptyLook to listOf("โหมดมืด", "Dark mode"), emptyInfo to listOf("ตั้งค่า", "Settings")); val top = minOf(14 * resources.displayMetrics.scaledDensity, dp(16).toFloat())
             for ((t, _) in three) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, top)
             val need = three.sumOf { (t, l) -> l.maxOf { t.paint.measureText(it) }.toDouble() }; val room = w - 2 * (maxOf(cutL, cutR) + dp(10)) - dp(16) - three.sumOf { (t, _) -> t.compoundPaddingLeft + t.compoundPaddingRight } - 12.0
             if (need > room) for ((t, _) in three) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, kotlin.math.floor(top * room / need).toFloat()) }
-        wide(emptyLang, "ไทย", "English"); wide(emptyLook, "สว่าง", "มืด", "Light", "Dark"); wide(emptyInfo, "ตั้งค่า", "Settings"); wide(bigBtn, wBig.first, wBig.second)
+        wide(emptyLang, "ไทย", "English"); wide(emptyLook, "โหมดมืด", "Dark mode"); wide(emptyInfo, "ตั้งค่า", "Settings"); wide(bigBtn, wBig.first, wBig.second)
         for ((t, p) in listOf(emptyTitle to wTitle, emptyHint to wHint)) { val now = t.text; t.minHeight = 0
             val h = listOf(p.first, p.second).maxOf { t.text = it; t.measure(View.MeasureSpec.makeMeasureSpec(w - dp(56), View.MeasureSpec.EXACTLY), 0); t.measuredHeight }; t.text = now; t.minHeight = h }
     }
