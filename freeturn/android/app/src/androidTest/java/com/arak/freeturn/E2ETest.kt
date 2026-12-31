@@ -566,6 +566,7 @@ class E2ETest {
     @Test fun g98z_sameInBoth() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         fun all(v: View, l: ArrayList<android.widget.TextView>) { if (!v.isShown) return; if (v is android.widget.TextView && v !is android.widget.Switch && v.text.isNotEmpty()) l += v; if (v is ViewGroup) for (i in 0 until v.childCount) all(v.getChildAt(i), l) }
+        for (q in listOf("READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO")) sh("pm grant com.arak.freeturn android.permission.$q")
         val out = StringBuilder(); val every = sortedSetOf<Int>()
         fun seen(v: View, tag: String, z: String): List<Int> { check(v); var r = emptyList<Int>(); ins.runOnMainSync { val l = ArrayList<android.widget.TextView>(); all(v, l); r = l.map { Math.round(it.textSize) }; out.append("$tag ").append(l.joinToString(" | ") { "${it.text.toString().replace("\n", " ").take(18)}=${"%.1f".format(it.textSize / a.resources.displayMetrics.density)}" }).append("\n"); if (z == "1.0") every += r.map { Math.round(it / a.resources.displayMetrics.density) } }; return r }
         try { for ((z, den) in listOf("1.0" to 0, "1.0" to 480, "1.3" to 0, "1.3" to 480, "2.0" to 540)) { end(); sh("settings put system font_scale $z"); sh(if (den > 0) "wm density $den" else "wm density reset"); val got = HashMap<String, List<List<Int>>>(); val spots = HashMap<String, List<Rect>>()
