@@ -607,7 +607,7 @@ class E2ETest {
             for ((st, p) in listOf(Updater.S.NEWER to 0, Updater.S.LOADING to 2, Updater.S.LOADING to 45, Updater.S.LOADING to 100, Updater.S.INSTALLING to 100, Updater.S.NEWER to 0)) {
                 ins.runOnMainSync { set("newer", "9.9"); set("state", st); set("pct", p); Updater.onChange() }; SystemClock.sleep(300); val on = st != Updater.S.NEWER
                 assertEquals(if (on) View.VISIBLE else View.INVISIBLE, a.updBar.visibility); assertEquals(h, a.updBtn.height); assertEquals(y1, pos(a.updBtn)[1])
-                if (on) { assertEquals(3 * d, a.updBar.height.toFloat(), 1.5f); assertEquals("ซ้าย", pos(a.updBtn.label)[0].toFloat(), pos(a.updBar)[0].toFloat(), 2f); assertEquals("ขวา", (pos(a.updBtn.value)[0] + a.updBtn.value.width).toFloat(), (pos(a.updBar)[0] + a.updBar.width).toFloat(), 2f)
+                if (on) { assertFalse("เส้นวิ่งไปมา", a.updBar.isIndeterminate); assertEquals(p, a.updBar.progress); assertEquals(3 * d, a.updBar.height.toFloat(), 1.5f); assertEquals("ซ้าย", pos(a.updBtn.label)[0].toFloat(), pos(a.updBar)[0].toFloat(), 2f); assertEquals("ขวา", (pos(a.updBtn.value)[0] + a.updBtn.value.width).toFloat(), (pos(a.updBar)[0] + a.updBar.width).toFloat(), 2f)
                     if (p == 45) shot("ft_8l_loading_$l") else if (st == Updater.S.INSTALLING) shot("ft_8l_installing_$l") }
             }; ins.runOnMainSync { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0) }; end() }
         } finally { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0); lang("th") }

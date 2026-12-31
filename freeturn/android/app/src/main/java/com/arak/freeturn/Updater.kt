@@ -55,6 +55,7 @@ object Updater {
     // งานที่ผู้ใช้กดเอง
     private const val MV = "manualV"; private const val MT = "manualT"; private const val MU = "manualUrl"; private const val MP = "manualPhase"
     private const val ME = "manualETag"; private const val ML = "manualModified"; private const val MN = "manualLength"; private const val PC = "manualPct"
+    private const val LO = "manualLow"   // ต้องโหลดไฟล์ใหม่กลางทาง: เส้นเดินต่อจากตรงนี้ไปถึง 100 ไม่ถอยหลัง
     private const val MS = "manualSid"; private const val SH = "manualShown"; private const val RT = "manualRetries"
     // งานที่แอปอัปเดตให้เอง
     private const val AS = "autoSid"; private const val AV = "autoSessionV"; private const val AT = "autoSessionT"
@@ -89,7 +90,7 @@ object Updater {
 
     private fun clearLocked(c: Context, keepAt: Boolean = false, abandonIt: Boolean = true) {
         val p = prefs(c); val id = p.getInt(MS, -1); val e = p.edit()
-        for (k in listOf(MV, MT, MU, MP, ME, ML, MN, PC, MS, SH, RT)) e.remove(k)
+        for (k in listOf(MV, MT, MU, MP, ME, ML, MN, PC, LO, MS, SH, RT)) e.remove(k)
         if (!keepAt) e.remove("updAt")
         e.commit(); forgetPrompt(); retryAfter = -1L; offlineAt = -1L; askNo++
         if (abandonIt) abandon(c, id)
@@ -141,7 +142,7 @@ object Updater {
             if (!MainActivity.isNewer(newer, ver(c))) { newer = ""; to(S.LATEST); return }
             askNo++; lateNet = false; pct = 0; offlineAt = -1L; part(c).parentFile?.deleteRecursively(); forgetPrompt()
             prefs(c).edit().putString(MV, newer).putLong(MT, System.currentTimeMillis()).putString(MU, base(c) + "FreeTurn_v$newer.apk").putString(MP, "download")
-                .putInt(PC, 0).putInt(RT, 0).remove(MN).remove(ME).remove(ML).remove(MS).remove(SH).commit()
+                .putInt(PC, 0).putInt(LO, 0).putInt(RT, 0).remove(MN).remove(ME).remove(ML).remove(MS).remove(SH).commit()
             startLocked(c); UpdateLoad.plan(c)
         }
     }
@@ -157,7 +158,7 @@ object Updater {
         if (phase(c) == "download") { to(S.LOADING); watchLocked(c) } else to(S.INSTALLING)
         Thread {
             try { manual(c, v, t) }
-            catch (e: Exception) { android.util.Log.w("FT_UPD", "manual", e); synchronized(gate) { if (currentLocked(c, v, t)) failLocked(c, if (e is BadFile) "file" else "install") } }
+            catch (e: Exception) { android.util.Log.w("FT_UPD", "manual", e); synchronized(gate) { if (pending(c) && p.getLong(MT, 0) == t) failLocked(c, if (e is BadFile) "file" else "install") } }
             finally { synchronized(gate) { running = false; againLocked(c) } }
         }.start()
     }
@@ -186,12 +187,19 @@ object Updater {
     private class Gone(status: Int) : IOException("HTTP $status")
 
     private fun progress(c: Context, v: String, t: Long, got: Long, total: Long) {
-        gainAt = now(); val n = (got * 100L / total).toInt().coerceIn(0, 100); if (n <= pct) return
+        gainAt = now(); val lo = prefs(c).getInt(LO, 0); val n = (lo + (100 - lo) * got / total).toInt().coerceIn(0, 100); if (n <= pct) return
         synchronized(gate) { if (!currentLocked(c, v, t)) return; pct = n; prefs(c).edit().putInt(PC, n).apply(); changed() }
     }
     private fun resetPart(c: Context, f: File) {
         if (f.exists() && !f.delete()) throw BadFile("delete")
-        pct = 0; prefs(c).edit().remove(ME).remove(ML).remove(MN).putInt(PC, 0).commit()
+        prefs(c).edit().remove(ME).remove(ML).remove(MN).putInt(LO, pct.coerceAtMost(95)).commit()
+    }
+    /** ไฟล์รุ่นที่จำไว้ถูกแทนด้วยรุ่นใหม่กว่าแล้ว: เปลี่ยนไปโหลดรุ่นล่าสุดต่อเองเลย คืนเลขรุ่นใหม่ หรือ null ถ้าไม่มี */
+    private fun moveOn(c: Context, v: String, t: Long, f: File): String? {
+        val n = version(c) ?: return null; if (n == v || !MainActivity.isNewer(n, v) || !MainActivity.isNewer(n, ver(c))) return null
+        synchronized(gate) { if (!currentLocked(c, v, t)) return null
+            resetPart(c, f); prefs(c).edit().putString(MV, n).putString(MU, base(c) + "FreeTurn_v$n.apk").commit(); newer = n; seen(c, n); to(S.LOADING) }
+        return n
     }
     private fun complete(c: Context, f: File): Boolean { val n = prefs(c).getLong(MN, -1); return n > 0 && f.isFile && f.length() == n }
 
@@ -241,8 +249,8 @@ object Updater {
         return a.packageName == c.packageName && a.versionName == v && code(a) > code(c.packageManager.getPackageInfo(c.packageName, 0))
     }
 
-    private fun manual(c: Context, v: String, t: Long) {
-        val f = part(c); var fails = 0
+    private fun manual(c: Context, v0: String, t: Long) {
+        var v = v0; val f = part(c); var fails = 0
         while (true) {
             if (!synchronized(gate) { currentLocked(c, v, t) && validLocked(c) }) return
             if (phase(c) == "download") {
@@ -250,7 +258,7 @@ object Updater {
                     if (!online(c)) { Thread.sleep(500); continue }
                     val had = f.length()
                     try { if (!synchronized(transfer) { resume(c, v, t, f) }) continue }
-                    catch (e: Gone) { android.util.Log.w("FT_UPD", "load ${e.message}"); prefs(c).edit().remove("asked").apply()   // ไฟล์รุ่นนั้นไม่อยู่แล้ว กลับมาครั้งหน้าถามรุ่นใหม่เลย
+                    catch (e: Gone) { android.util.Log.w("FT_UPD", "load ${e.message}"); val next = moveOn(c, v, t, f); if (next != null) { v = next; fails = 0; continue }; prefs(c).edit().remove("asked").apply()   // ไฟล์รุ่นนั้นไม่อยู่แล้ว กลับมาครั้งหน้าถามรุ่นใหม่เลย
                         synchronized(gate) { if (currentLocked(c, v, t)) failLocked(c, "net") }; return }
                     catch (e: IOException) { android.util.Log.i("FT_UPD", "load again from ${f.length()} ${e.message}")
                         if (f.length() > had) fails = 0

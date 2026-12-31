@@ -62,7 +62,8 @@ jobs:
             echo "job=${{ job.status }} run=${{ github.run_id }} sha=${{ github.sha }}" > freeturn/build/result.txt
             if [ "${{ job.status }}" = "success" ] && grep -q "^OK (" /tmp/out/e2e_instrument.txt; then
               V=$(ls /tmp/out/*.apk | grep -oP 'FreeTurn_v\K[0-9.]+(?=\.apk)')
-              rm -f freeturn/*.apk; cp /tmp/out/*.apk freeturn/
+              # เก็บรุ่นก่อนหน้าไว้ 2 รุ่น: มือถือที่จำรุ่นนั้นไว้ยังโหลดได้
+              ls -v freeturn/*.apk 2>/dev/null | grep -v "_v$V\.apk" | head -n -2 | xargs -r rm -f; cp /tmp/out/*.apk freeturn/
               git show ${{ github.sha }}:freeturn/android/app/src/main/assets/CHANGELOG.md > freeturn/CHANGELOG.md
               echo "{\"android\":\"$V\"}" > freeturn/version.json
               echo "released v$V" >> freeturn/build/result.txt

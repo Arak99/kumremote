@@ -879,8 +879,7 @@ class MainActivity : Activity() {
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat(); fun line(a: Float, b: Float, k: Int) { pen.color = k; c.drawRoundRect(a, 0f, b, h, h / 2, h / 2, pen) }
             line(0f, w, 0x40808890)
-            if (isIndeterminate) { val t = (android.os.SystemClock.uptimeMillis() % 2600L) / 2600.0; val x = ((1 - Math.cos(t * Math.PI * 2)) / 2 * w * .72).toFloat(); line(x, x + w * .28f, 0xFF91A7FF.toInt()); if (isShown) postInvalidateOnAnimation() }
-            else if (progress > 0) line(0f, maxOf(h, w * progress / 100f), 0xFF91A7FF.toInt())
+            if (progress > 0) line(0f, maxOf(h, w * progress / 100f), 0xFF91A7FF.toInt())
         }
     }
     private fun group(vararg v: View) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE; clipToOutline = true; v.forEach { addView(it, LinearLayout.LayoutParams(-1, -2)) }; groups += this }
@@ -1204,7 +1203,7 @@ class MainActivity : Activity() {
         if (System.currentTimeMillis() - t > 10 * 60_000L) return
         if (Updater.newer != "") startUpdate() else { goOn = true; Updater.ask(this, true) }
     }
-    private var goOn = false; private var lastUpd = ""
+    private var goOn = false; private var lastUpd = ""; private var lastBar = -1
 
     /** ข้อความสั้นในแถวอัปเดต ให้ตัวหนังสือได้ขนาดเต็ม · รายละเอียดอยู่ในข้อความลอย */
     private fun updSays(st: Updater.S, v: String, now: String, pct: Int) = when (st) {
@@ -1238,7 +1237,8 @@ class MainActivity : Activity() {
         val note1 = "$st${Updater.why}"   // รายละเอียดเต็มขึ้นเป็นข้อความลอย แถวในหน้าตั้งค่าไม่ยืดไม่ขยับ
         if (note1 != lastUpd) { if (lastUpd != "" && sheet.visibility == View.VISIBLE && m != "" && st != Updater.S.LOADING) say(m); lastUpd = note1 }
         updBar.visibility = if (st == Updater.S.LOADING || st == Updater.S.INSTALLING) View.VISIBLE else View.INVISIBLE
-        updBar.isIndeterminate = st == Updater.S.INSTALLING; updBar.progress = Updater.pct; updBar.invalidate()
+        val done = if (st == Updater.S.INSTALLING) 100 else Updater.pct   // เดินไปทางขวาอย่างเดียว ตอนติดตั้งเต็มเส้น ไม่วิ่งกลับไปมา
+        updBar.progress = done; updBar.invalidate(); if (updBar.visibility == View.VISIBLE && done != lastBar) { lastBar = done; android.util.Log.i("FT_BAR", "$done") }
         val wait = st == Updater.S.NEWER && Updater.hold(this)   // จะอัปเดตให้เองอยู่แล้ว ไม่ต้องกวน
         dot.visibility = if (hot && !wait) View.VISIBLE else View.GONE
         offer(hot && !wait, st, m)
@@ -1252,7 +1252,7 @@ class MainActivity : Activity() {
         offerText.text = when (st) { Updater.S.LOADING -> "${updBtn.value.text}\n$m"; else -> m }
         offerGo.text = if (st == Updater.S.FAILED) s("ลองใหม่", "Try again") else s("อัปเดตเลย", "Update now"); offerLater.text = s("ไว้ก่อน", "Later")
         offerRow.visibility = if (Updater.busy) View.GONE else View.VISIBLE
-        offerBar.visibility = if (Updater.busy) View.VISIBLE else View.GONE; offerBar.isIndeterminate = st == Updater.S.INSTALLING; offerBar.progress = Updater.pct
+        offerBar.visibility = if (Updater.busy) View.VISIBLE else View.GONE; offerBar.progress = if (st == Updater.S.INSTALLING) 100 else Updater.pct
     }
 
     companion object {

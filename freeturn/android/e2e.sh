@@ -59,9 +59,11 @@ away() { adb shell input keyevent HOME; sleep 1; adb shell am start -a android.s
 net() { adb shell svc wifi $1; adb shell svc data $1; }
 fresh() {   # ลงรุ่นปัจจุบันใหม่ เปิดรูป แล้วกดอัปเดตเลย ($1 = ให้ Android ถามยืนยันก่อนติดตั้งไหม)
   adb uninstall $P >/dev/null 2>&1; adb install -r /tmp/now.apk >/dev/null || return 1; net enable; adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
-  echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"lang\">th</string><boolean name=\"auto\" value=\"false\" /><boolean name=\"askInstall\" value=\"$1\" /><string name=\"base\">http://10.0.2.2:8765/slow/</string></map>" > /tmp/pref.xml
+  echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"lang\">th</string><boolean name=\"auto\" value=\"false\" /><boolean name=\"askInstall\" value=\"$1\" /><string name=\"base\">http://10.0.2.2:8765/${BASE:-slow}/</string></map>" > /tmp/pref.xml
   adb push /tmp/pref.xml /data/local/tmp/pref.xml >/dev/null; adb shell chmod 644 /data/local/tmp/pref.xml; adb shell "run-as $P sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/pref.xml shared_prefs/freeturn.xml'"
-  adb logcat -c; adb shell am start -a android.intent.action.VIEW -t image/png -d content://media/external/images/media/$ID --grant-read-uri-permission -n $P/.MainActivity >/dev/null; sleep 4; hit 'text="อัปเดตเลย"'; }
+  adb logcat -c; adb shell am start -a android.intent.action.VIEW -t image/png -d content://media/external/images/media/$ID --grant-read-uri-permission -n $P/.MainActivity >/dev/null; sleep 4; [ -n "$HOOK" ] && { where 'text="อัปเดตเลย"' | grep -q . || sleep 4; $HOOK; }; hit 'text="อัปเดตเลย"'; }
+# เส้นอัปเดตต้องไปทางขวาอย่างเดียว จนเต็ม
+bars() { adb logcat -d -s FT_BAR:I | grep -oP "FT_BAR *: \K[0-9]+" | awk -v f="$1" 'NR>1 && $1<p {print "bar went back " p " -> " $1; b=1} {p=$1; n++} END {print "bar steps " n+0 " last " p+0; exit (b || n<2 || (f && p<100)) ? 1 : 0}'; }
 done99() { for k in $(seq 1 $1); do [ "$(ver)" = 9.9 ] && return 0; sleep 1; done; echo "still $(ver)"; return 1; }
 nofail() { if adb logcat -d -s FT_UPD:I | grep 'FAILED '; then return 1; fi; }
 ranged() { tail -n +$(($1 + 1)) $SRV | grep -Eq 'path=/slow/FreeTurn_v9\.9\.apk Range=bytes=[1-9][0-9]*- status=206'; }   # โหลดต่อจากเดิมจริง ไม่ได้เริ่มใหม่
@@ -74,9 +76,15 @@ u_cancel() { fresh true || return 1; for k in $(seq 1 60); do adb logcat -d -s F
   adb logcat -d -s FT_UPD:I | grep -q 'FAILED 9.9 cancel' && [ "$(ver)" != 9.9 ] && [ -n "$(where 'text="ลองใหม่"')" ]; }
 u_net() { fresh false || return 1; sleep 4; net disable; sleep 8; snap net_8s; nofail || return 1; local L=$(wc -l < $SRV); net enable; local R=0; for k in $(seq 1 40); do ranged $L && { R=1; break; }; sleep .5; done; [ $R = 1 ] || return 1; nofail || return 1
   net disable; sleep 24; snap net_24s; adb logcat -d -s FT_UPD:I | grep -q 'FAILED 9.9 net' || return 1; L=$(wc -l < $SRV); net enable; done99 90 && ranged $L; }
-for t in switch killed confirm cancel net; do if u_$t; then echo "RESUME-$t PASS"; else echo "RESUME-$t FAIL"; snap ${t}_fail; fi; adb logcat -d -s FT_UPD:* AndroidRuntime:E | tail -60 | sed 's/^/   /'; done > out/e2e_resume.txt 2>&1
+# แอปจำรุ่นเก่าที่ถูกลบออกจากเว็บไปแล้ว: ต้องไปโหลดรุ่นล่าสุดเอง ไม่ขึ้นว่าไม่สำเร็จ
+newer_out() { echo '{"android":"9.9"}' > /tmp/upd/moved/version.json; }
+u_moved() { mkdir -p /tmp/upd/moved; echo '{"android":"9.8"}' > /tmp/upd/moved/version.json; cp /tmp/upd/good/FreeTurn_v9.9.apk /tmp/upd/moved/; local L=$(wc -l < $SRV)
+  BASE=moved HOOK=newer_out fresh false || return 1; done99 60 && nofail && tail -n +$((L + 1)) $SRV | grep -q 'v9\.8\.apk .*status=404' && tail -n +$((L + 1)) $SRV | grep -q 'v9\.9\.apk .*status=200'; }
+# ไฟล์บนเว็บเปลี่ยนกลางทาง ต้องโหลดใหม่ทั้งไฟล์ แต่เส้นไม่ถอยหลัง
+u_changed() { fresh false || return 1; sleep 6; net disable; sleep 4; touch -d '1 hour ago' /tmp/upd/good/FreeTurn_v9.9.apk; local L=$(wc -l < $SRV); net enable; sleep 12; snap changed; done99 90 && nofail && tail -n +$((L + 1)) $SRV | grep -q 'path=/slow/FreeTurn_v9\.9\.apk Range=bytes=[1-9][0-9]*- status=200'; }
+for t in switch killed confirm cancel net moved changed; do if u_$t && bars; then echo "RESUME-$t PASS"; else echo "RESUME-$t FAIL"; snap ${t}_fail; fi; adb logcat -d -s FT_UPD:* AndroidRuntime:E | tail -60 | sed 's/^/   /'; done > out/e2e_resume.txt 2>&1
 net enable; cat out/e2e_resume.txt; cp $SRV out/upd_server.txt
-[ $(grep -c '^RESUME-.* PASS$' out/e2e_resume.txt) = 5 ] || { sed -i 's/^OK (/was OK (/' out/e2e_instrument.txt; echo "FAILED: resume update" >> out/e2e_instrument.txt; }
+[ $(grep -c '^RESUME-.* PASS$' out/e2e_resume.txt) = 7 ] || { sed -i 's/^OK (/was OK (/' out/e2e_instrument.txt; echo "FAILED: resume update" >> out/e2e_instrument.txt; }
 [ $QUICK = 1 ] && { cat out/e2e_instrument.txt; exit 0; }
 adb shell svc wifi enable; sleep 5
 # ---- อัปเดตให้เอง: เปิดแอปไม่มีการ์ดกวน → ออกจากแอป → ติดตั้งเงียบ → เปิดมาเป็นรุ่นใหม่ · ตอนใช้แอปอยู่ต้องไม่ติดตั้ง
