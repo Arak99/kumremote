@@ -1,10 +1,8 @@
-full
+2.19
 a_firstOpen
-i_oneTapOpens
 f_settings
-g8_fixes
+g9d_liveTextSize
 g9c_darkMode
 g98_awake
-g99_choiceAir
-g2_narrowAndContrast
-k_openFromOtherApp
+g95_takeOut
+g91_videoControls
