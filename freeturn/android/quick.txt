@@ -1,14 +1,5 @@
 2.24
-a_firstOpen
-f_settings
-g9c_darkMode
-g98z_sameInBoth
-g99_choiceAir
-g9b_updateTextSize
-g2_narrowAndContrast
-h_landscape
-i_oneTapOpens
-i_v_filter
-i_x_albumsLikeRealPhone
 g98_awake
-g91_videoControls
+g98z_sameInBoth
+i_oneTapOpens
+i_x_albumsLikeRealPhone
