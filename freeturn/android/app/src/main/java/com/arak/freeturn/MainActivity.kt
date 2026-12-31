@@ -1141,7 +1141,7 @@ class MainActivity : Activity() {
         val l = if (th) "ไทย" else "English"; langBtn.say(s("ภาษา", "Language"), l); emptyLang.text = l; emptyLang.contentDescription = langBtn.contentDescription; lookText(); emptyInfo.text = s("ตั้งค่า", "Settings")
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icon and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); noteLine.say(s("แสดงในแถบแจ้งเตือน", "Show in notifications")); noteHint.text = s("ขึ้นตอนเลือก \"ทั้งโทรศัพท์\"\nปิดได้ หน้าจอก็ยังไม่ดับ", "Shows with Whole phone.\nYou can turn it off. The screen stays on"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตให้เอง", "Update by itself")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); noteLine.say(s("แสดงในแถบแจ้งเตือน", "Show in notifications")); noteHint.text = s("ขึ้นตอนเลือก \"ทั้งโทรศัพท์\"\nปิดแจ้งเตือนนี้ได้ หน้าจอยังไม่ดับเหมือนเดิม", "Shows with Whole phone.\nYou can turn it off. The screen still stays on"); awakeSet.words(); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตให้เอง", "Update by itself")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
