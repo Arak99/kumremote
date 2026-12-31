@@ -61,7 +61,8 @@ fresh() {   # ลงรุ่นปัจจุบันใหม่ เปิ�
   adb uninstall $P >/dev/null 2>&1; adb install -r /tmp/now.apk >/dev/null || return 1; net enable; adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
   echo "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"lang\">th</string><boolean name=\"auto\" value=\"false\" /><boolean name=\"askInstall\" value=\"$1\" /><string name=\"base\">http://10.0.2.2:8765/${BASE:-slow}/</string></map>" > /tmp/pref.xml
   adb push /tmp/pref.xml /data/local/tmp/pref.xml >/dev/null; adb shell chmod 644 /data/local/tmp/pref.xml; adb shell "run-as $P sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/pref.xml shared_prefs/freeturn.xml'"
-  adb logcat -c; adb shell am start -a android.intent.action.VIEW -t image/png -d content://media/external/images/media/$ID --grant-read-uri-permission -n $P/.MainActivity >/dev/null; sleep 4; [ -n "$HOOK" ] && { where 'text="อัปเดตเลย"' | grep -q . || sleep 4; $HOOK; }; hit 'text="อัปเดตเลย"'; }
+  adb logcat -c; adb shell am start -a android.intent.action.VIEW -t image/png -d content://media/external/images/media/$ID --grant-read-uri-permission -n $P/.MainActivity >/dev/null; sleep 4; [ -n "$HOOK" ] && { where 'text="อัปเดตเลย"' | grep -q . || sleep 4; $HOOK; sleep 2; snap moved_before; }; hit 'text="อัปเดตเลย"' || return 1
+  [ -z "$HOOK" ] && return 0; sleep 2; adb logcat -d -s FT_UPD:I | grep -q LOADING || { echo "tap again"; snap moved_tap1; hit 'text="อัปเดตเลย"'; }; }
 # เส้นอัปเดตต้องไปทางขวาอย่างเดียว จนเต็ม
 bars() { adb logcat -d -s FT_BAR:I | grep -oP "FT_BAR *: \K[0-9]+" | awk -v f="$1" 'NR>1 && $1<p {print "bar went back " p " -> " $1; b=1} {p=$1; n++} END {print "bar steps " n+0 " last " p+0; exit (b || n<2 || (f && p<100)) ? 1 : 0}'; }
 done99() { for k in $(seq 1 $1); do [ "$(ver)" = 9.9 ] && return 0; sleep 1; done; echo "still $(ver)"; return 1; }

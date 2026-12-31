@@ -616,7 +616,8 @@ class E2ETest {
     /** โหมดมืด: ค่าเดิมของเครื่องที่อัปเดตมาใช้ได้เหมือนเดิม · กดวนครบ 3 แบบ สีเปลี่ยนจริง และไม่มีคำไหนถูกตัด */
     @Test fun g9c_darkMode() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
-        fun look() = ctx.getSharedPreferences("freeturn", 0).getString("look", "?"); fun bright() = android.graphics.Color.luminance(shotNow(box(a.lookBtn))) > .5f
+        fun look() = ctx.getSharedPreferences("freeturn", 0).getString("look", "?")
+        fun bright() = android.graphics.Color.luminance(shotNow(box(a.lookBtn))) > .5f
         val night = "cmd uimode night"; val words = mapOf("th" to listOf("โหมดมืด", "ตามเครื่อง", "เปิด", "ปิด"), "en" to listOf("Dark mode", "Follow device", "On", "Off"))
         try { for (phone in listOf(false, true)) { end(); sh("$night ${if (phone) "yes" else "no"}")
             for (g in listOf("th", "en")) { val w = words[g]!!
