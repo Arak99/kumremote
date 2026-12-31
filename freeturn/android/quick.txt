@@ -1,5 +1,3 @@
 2.24
-g98_awake
-g98z_sameInBoth
 i_oneTapOpens
 i_x_albumsLikeRealPhone
