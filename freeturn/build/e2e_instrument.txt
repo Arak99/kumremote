@@ -4,9 +4,8 @@ s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
 ........
 
-Time: 498.967
+Time: 445.639
 
-was OK (8 tests)
+OK (8 tests)
 
 
-FAILED: resume update

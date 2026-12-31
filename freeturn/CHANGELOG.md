@@ -1,3 +1,9 @@
+v2.18 (31/12/2026)
+- ปรับปรุงการอัปเดตแอป
+- ปรับปรุงการแสดงผล
+- Improved app updates
+- Improved display
+
 v2.17 (31/12/2026)
 - ปรับปรุงการแสดงผล
 - Improved display
