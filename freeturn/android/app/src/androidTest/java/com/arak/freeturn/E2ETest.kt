@@ -619,6 +619,7 @@ class E2ETest {
 
     /** โหมดมืด: ค่าเดิมของเครื่องที่อัปเดตมาใช้ได้เหมือนเดิม · กดวนครบ 3 แบบ สีเปลี่ยนจริง และไม่มีคำไหนถูกตัด */
     @Test fun g9c_darkMode() {
+        end(); wipe()   // ข้อก่อนหน้าอาจเปิดไฟล์ค้างไว้ หน้าแรกจึงไม่ขึ้น
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         fun look() = ctx.getSharedPreferences("freeturn", 0).getString("look", "?")
         fun bright() = android.graphics.Color.luminance(shotNow(box(a.lookBtn))) > .5f

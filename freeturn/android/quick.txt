@@ -1,10 +1,7 @@
 2.19
-g99_choiceAir
-g9_updateLine
-g9a_sharpDrag
-g9b_updateTextSize
-g9c_darkMode
-g9c_holdFast
-g9d_liveTextSize
 a_firstOpen
 f_settings
+g91_videoControls
+g9b_updateTextSize
+g9c_darkMode
+g9d_liveTextSize
