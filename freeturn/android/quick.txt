@@ -1,8 +1,5 @@
 2.19
-a_firstOpen
-f_settings
 g9d_liveTextSize
-g9c_darkMode
-g98_awake
-g95_takeOut
-g91_videoControls
+g2_narrowAndContrast
+h_landscape
+i_v_filter
