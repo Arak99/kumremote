@@ -2,49 +2,10 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-....
-Error in g9b_updateTextSize(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: เล็กไป 1.3 0 en IDLE v2.22. Tap to check 47.0 53
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g9b_updateTextSize$lambda$184(E2ETest.kt:673)
-	at com.arak.freeturn.E2ETest.$r8$lambda$PSaTAlf3RDPyv6g5M6qm4H6ed7k(Unknown Source:0)
-	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda91.run(D8$$SyntheticClass:0)
-	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
-	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
-	at android.os.Handler.handleCallback(Handler.java:958)
-	at android.os.Handler.dispatchMessage(Handler.java:99)
-	at android.os.Looper.loopOnce(Looper.java:205)
-	at android.os.Looper.loop(Looper.java:294)
-	at android.app.ActivityThread.main(ActivityThread.java:8177)
-	at java.lang.reflect.Method.invoke(Native Method)
-	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-.....
+...
 
-Time: 686.497
-There was 1 failure:
-1) g9b_updateTextSize(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: เล็กไป 1.3 0 en IDLE v2.22. Tap to check 47.0 53
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g9b_updateTextSize$lambda$184(E2ETest.kt:673)
-	at com.arak.freeturn.E2ETest.$r8$lambda$PSaTAlf3RDPyv6g5M6qm4H6ed7k(Unknown Source:0)
-	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda91.run(D8$$SyntheticClass:0)
-	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
-	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
-	at android.os.Handler.handleCallback(Handler.java:958)
-	at android.os.Handler.dispatchMessage(Handler.java:99)
-	at android.os.Looper.loopOnce(Looper.java:205)
-	at android.os.Looper.loop(Looper.java:294)
-	at android.app.ActivityThread.main(ActivityThread.java:8177)
-	at java.lang.reflect.Method.invoke(Native Method)
-	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+Time: 195.093
 
-FAILURES!!!
-Tests run: 10,  Failures: 1
+OK (3 tests)
 
 
