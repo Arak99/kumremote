@@ -560,7 +560,7 @@ class E2ETest {
         val l = im.getPixel(x - off, y); val q = im.getPixel(x + off, y); return abs(Color.blue(l) - Color.blue(q)) < 12 && abs(Color.green(im.getPixel(x, y)) - Color.green(l)) in 15..150 }
     /** ชื่อปุ่ม: ขนาดเท่ากันทุกคำ และไม่ติดกัน */
     private fun evenNames() = ins.runOnMainSync { val d = a.resources.displayMetrics.density; val l = (0 until a.names.childCount).map { a.names.getChildAt(it) as android.widget.TextView }; assertEquals("ชื่อปุ่มขนาดไม่เท่ากัน", 1, l.map { it.textSize }.toSet().size)
-        for (row in 0..1) l.filterIndexed { i, _ -> i % 2 == row }.zipWithNext().forEach { (p, q) -> val gap = (q.x + (q.width - q.layout.getLineWidth(0)) / 2 - p.x - (p.width + p.layout.getLineWidth(0)) / 2) / d; assertTrue("ชิดกัน ${p.text} ${q.text} $gap", gap >= 6f) }
+        for (row in l.groupBy { it.y }.values) row.zipWithNext().forEach { (p, q) -> val gap = (q.x + (q.width - q.layout.getLineWidth(0)) / 2 - p.x - (p.width + p.layout.getLineWidth(0)) / 2) / d; assertTrue("ชิดกัน ${p.text} ${q.text} $gap", gap >= 6f) }
         val bs = listOf(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.lockBtn, a.bgBtn, a.bulbBtn, a.infoBtn, a.barBtn).map { box(it).exactCenterX() }.sorted(); l.forEachIndexed { i, v -> assertTrue("ชื่อไม่ตรงไอคอน ${v.text} ${box(v).exactCenterX()} ${bs[i]}", abs(box(v).exactCenterX() - bs[i]) <= 12 * d) } }
     /** ทุกหน้า: ขนาดตัวหนังสือจริงบนจอเท่ากันทั้งไทยและอังกฤษ ไม่เกิน 4 ขนาด · ปุ่มหน้าแรกอยู่ที่เดิมทุกภาษาทุกโหมด · ไม่มีคำไหนถูกตัด */
     @Test fun g98z_sameInBoth() {

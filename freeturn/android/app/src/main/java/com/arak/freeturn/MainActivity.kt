@@ -441,12 +441,15 @@ class MainActivity : Activity() {
     private fun firstNames() {
         if (sp.getBoolean("names9", false)) return
         sp.edit().putBoolean("names9", true).apply(); hush()
-        val l = listOf(s("เปิดไฟล์", "Open"), s("ปิดไฟล์", "Close"), s("ตั้งตรง", "Straight"), s("กลับด้าน", "Mirror"), s("ล็อก", "Lock"), s("สีพื้น", "Color"), s("จอไม่ดับ", "Screen"), s("ตั้งค่า", "Settings")); val all = if (fabLeft) listOf(s("ซ่อน", "Hide")) + l else l + s("ซ่อน", "Hide")
-        all.forEachIndexed { i, n -> (names.getChildAt(i) as TextView).text = n }
-        // ชื่อสลับสองแถว แต่ละคำได้ที่กว้างสองช่อง ขนาดเท่ากันทั้งสองภาษาโดยไม่ต้องย่อ
-        val bw = bar.layoutParams.width; val z = full(14f).toFloat(); val gap = (bw - dp(52)) / 8f; val one = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = z }.fontMetrics.let { kotlin.math.ceil(it.descent - it.ascent).toInt() } + dp(4); val both = one * 2 + dp(4); names.layoutParams = names.layoutParams.apply { width = bw; height = both }
-        for (i in 0 until 9) (names.getChildAt(i) as TextView).let { v -> v.setTextSize(TypedValue.COMPLEX_UNIT_PX, z); val w = kotlin.math.ceil(v.paint.measureText(v.text.toString())).toInt() + dp(4); v.layoutParams = v.layoutParams.apply { width = w; height = one }
-            v.x = (dp(26) + gap * i - w / 2f).coerceIn(dp(4).toFloat(), maxOf(dp(4), bw - w - dp(4)).toFloat()); v.y = (dp(2) + if (i % 2 == 0) 0 else one).toFloat() }
+        val l = listOf("เปิดไฟล์" to "Open", "ปิดไฟล์" to "Close", "ตั้งตรง" to "Straight", "กลับด้าน" to "Mirror", "ล็อก" to "Lock", "สีพื้น" to "Color", "จอไม่ดับ" to "Screen", "ตั้งค่า" to "Settings"); val hide = "ซ่อน" to "Hide"; val all = if (fabLeft) listOf(hide) + l else l + hide
+        all.forEachIndexed { i, n -> (names.getChildAt(i) as TextView).text = s(n.first, n.second) }
+        // ชื่อสลับสองแถว (จอแคบมากกับตัวหนังสือใหญ่ = สามแถว) แต่ละคำได้ที่กว้างหลายช่อง ขนาดเท่ากันทั้งสองภาษาโดยไม่ต้องย่อ
+        val bw = bar.layoutParams.width; val z = full(14f).toFloat(); val gap = (bw - dp(52)) / 8f; val one = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = z }.let { p -> kotlin.math.ceil(p.fontMetrics.descent - p.fontMetrics.ascent).toInt() } + dp(4)
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = z }; fun wide(t: String) = kotlin.math.ceil(pen.measureText(t)).toInt() + dp(4); fun left(i: Int, w: Int) = (dp(26) + gap * i - w / 2f).coerceIn(dp(4).toFloat(), maxOf(dp(4), bw - w - dp(4)).toFloat())
+        fun fits(n: Int) = listOf(all.map { it.first }, all.map { it.second }).all { q -> (0 until 9 - n).all { i -> left(i, wide(q[i])) + wide(q[i]) + dp(4) <= left(i + n, wide(q[i + n])) } }
+        val lines = if (fits(2)) 2 else 3; val both = one * lines + dp(4); names.layoutParams = names.layoutParams.apply { width = bw; height = both }
+        for (i in 0 until 9) (names.getChildAt(i) as TextView).let { v -> v.setTextSize(TypedValue.COMPLEX_UNIT_PX, z); val w = wide(v.text.toString()); v.layoutParams = v.layoutParams.apply { width = w; height = one }
+            v.x = left(i, w); v.y = (dp(2) + one * (i % lines)).toFloat() }
         names.x = bar.x; bar.post { beside(names, both) }; beside(names, both); names.visibility = View.VISIBLE; ui.postDelayed(tipOff, 7000)
     }
 
@@ -756,7 +759,7 @@ class MainActivity : Activity() {
     private fun buildVideo() {
         fast = text(16f, bold).apply { text = "2x"; gravity = Gravity.CENTER; setTextColor(-1); background = round(SMOKE, 17); setPadding(dp(14), 0, dp(12), 0); compoundDrawablePadding = dp(5); setCompoundDrawablesRelative(null, null, tinted(R.drawable.ic_fast, -1).apply { setBounds(0, 0, dp(18), dp(18)) }, null); visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(fast, lp(-2, dp(34), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         flash = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; val m = dp(20); setPadding(m, m, m, m); background = round(SMOKE, 38); visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(flash, lp(dp(76), dp(76), Gravity.CENTER))
-        nowText = num(); durText = num(); rateBtn = num().apply { isClickable = true; isFocusable = true; background = round(0, 22, 0x55FFFFFF); setOnClickListener { setRate(sp.getFloat("rate", 1f)); pop(rateBox) } }
+        nowText = num(); durText = num(); rateBtn = num().apply { fixed(14f); isClickable = true; isFocusable = true; background = round(0, 22, 0x55FFFFFF); setOnClickListener { setRate(sp.getFloat("rate", 1f)); pop(rateBox) } }
         seekBar = slide(1, { v, u -> if (u) scrubTo(v.toLong()) }, { h -> seekHeld = h; if (h) grab() else drop() }).apply { edge = true }
         wheel = Wheel()
         volBtn = tool { sound(); pop(volBox) }; playBtn = tool { hidePops(); playPause() }; sunBtn = tool { lightLook(); pop(lightPop) }; loopBtn = tool { val p = player; if (p != null) { p.loop = !p.loop; sp.edit().putBoolean("loop", p.loop).apply(); vlook(); if (p.loop) say(s("เล่นวน: เปิด", "Repeat: On")) else say(s("เล่นวน: ปิด\nเล่นจบแล้วหยุด", "Repeat: Off\nIt stops at the end")) } }
@@ -766,7 +769,7 @@ class MainActivity : Activity() {
         vbar = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isClickable = true; visibility = View.GONE
             addView(LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), 0, dp(8), 0); addView(nowText, LinearLayout.LayoutParams(-2, dp(46))); addView(seekBar, LinearLayout.LayoutParams(0, dp(46), 1f)); addView(durText, LinearLayout.LayoutParams(-2, dp(46))) }, LinearLayout.LayoutParams(-1, dp(46)))
             addView(wheel, LinearLayout.LayoutParams(-1, dp(40)).apply { leftMargin = dp(16); rightMargin = dp(16) })
-            addView(LinearLayout(context).apply { for (b in listOf(volBtn, sunBtn, backStep, playBtn, fwdStep, rateBtn, loopBtn)) addView(b, LinearLayout.LayoutParams(0, dp(52), if (resources.configuration.smallestScreenWidthDp < 340 && (b === rateBtn || b === sunBtn)) 1.3f else 1f)) }, LinearLayout.LayoutParams(-1, dp(54))) }
+            addView(LinearLayout(context).apply { for (b in listOf(volBtn, sunBtn, backStep, playBtn, fwdStep, rateBtn, loopBtn)) addView(b, LinearLayout.LayoutParams(0, dp(52), if (resources.configuration.smallestScreenWidthDp < 340 && (b === rateBtn || b === sunBtn)) 1.15f else 1f)) }, LinearLayout.LayoutParams(-1, dp(54))) }
         root.addView(vbar, lp(dp(300), dp(V_H)))
         volText = num(); muteBtn = tool { setMute(!sp.getBoolean("mute", false)) }
         volBar = slide(200, { v0, u -> val v = if (u && v0 in 96..104) 100 else v0; if (v != sp.getInt("vol", 100)) { sp.edit().putInt("vol", v).apply(); player?.volume = v }; if (u && v > 0 && sp.getBoolean("mute", false)) setMute(false); sound() }, {})
