@@ -1,5 +1,6 @@
 2.19
-g9d_liveTextSize
+f_settings
 g2_narrowAndContrast
-h_landscape
+g91_videoControls
+i_oneTapOpens
 i_v_filter
