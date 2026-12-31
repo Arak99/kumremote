@@ -4,7 +4,7 @@ s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
 ...
 
-Time: 291.826
+Time: 295.565
 
 OK (3 tests)
 
