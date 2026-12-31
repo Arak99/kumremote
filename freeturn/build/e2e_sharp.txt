@@ -1,0 +1,129 @@
+--------- beginning of main
+12-31 11:33:43.155  5633  5655 I TestRunner: run started: 6 tests
+12-31 11:33:43.156  5633  5655 I TestRunner: started: a_firstOpen(com.arak.freeturn.E2ETest)
+12-31 11:34:02.119  5633  5655 I TestRunner: finished: a_firstOpen(com.arak.freeturn.E2ETest)
+12-31 11:34:04.106  5633  5655 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
+12-31 11:34:29.298  5633  5655 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
+12-31 11:34:30.296  5633  5655 I TestRunner: started: g91_videoControls(com.arak.freeturn.E2ETest)
+12-31 11:34:39.959  5633  5633 I FT_VID  : tune [3038, 3038, 43236, 6876, 43396, 4598, 42638] -> 0
+12-31 11:35:15.642  5633  6029 I FT_VID  : os probe: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-31 11:35:16.444  5633  5633 I FT_VID  : vlc: error 1 -2147483648
+12-31 11:35:16.467  5633  5633 D FT_VID  : ev 100 prepared=false playing=false want=true ended=false
+12-31 11:35:16.467  5633  5633 D FT_VID  : ev 102 prepared=false playing=false want=true ended=false
+12-31 11:35:16.468  5633  5633 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-31 11:35:16.468  5633  5633 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-31 11:35:16.468  5633  5633 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-31 11:35:16.469  5633  5633 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-31 11:35:16.470  5633  5633 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-31 11:35:16.470  5633  5633 D FT_VID  : ev 115 prepared=false playing=false want=true ended=false
+12-31 11:35:16.470  5633  5633 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-31 11:35:16.470  5633  5633 D FT_VID  : ev 114 prepared=false playing=false want=true ended=false
+12-31 11:35:16.470  5633  5633 D FT_VID  : ev 10d prepared=false playing=false want=true ended=false
+12-31 11:35:16.470  5633  5633 D FT_VID  : ev 10e prepared=false playing=false want=true ended=false
+12-31 11:35:16.470  5633  5633 D FT_VID  : ev 111 prepared=false playing=false want=true ended=false
+12-31 11:35:16.559  5633  5633 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-31 11:35:16.561  5633  5633 D FT_VID  : ev 116 prepared=false playing=false want=true ended=false
+12-31 11:35:16.561  5633  5633 D FT_VID  : ev 104 prepared=false playing=false want=true ended=false
+12-31 11:35:16.689  5633  5633 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-31 11:35:18.116  5633  5633 D FT_VID  : ev 109 prepared=true playing=true want=true ended=false
+12-31 11:35:18.181  5633  5633 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-31 11:35:18.249  5633  5633 D FT_VID  : ev 102 prepared=false playing=false want=false ended=false
+12-31 11:35:18.249  5633  5633 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-31 11:35:18.249  5633  5633 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-31 11:35:18.250  5633  5633 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-31 11:35:18.250  5633  5633 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-31 11:35:18.250  5633  5633 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-31 11:35:18.250  5633  5633 D FT_VID  : ev 115 prepared=false playing=false want=false ended=false
+12-31 11:35:18.251  5633  5633 D FT_VID  : ev 114 prepared=false playing=false want=false ended=false
+12-31 11:35:18.251  5633  5633 D FT_VID  : ev 114 prepared=false playing=false want=false ended=false
+12-31 11:35:18.251  5633  5633 D FT_VID  : ev 10d prepared=false playing=false want=false ended=false
+12-31 11:35:18.252  5633  5633 D FT_VID  : ev 10e prepared=false playing=false want=false ended=false
+12-31 11:35:18.252  5633  5633 D FT_VID  : ev 111 prepared=false playing=false want=false ended=false
+12-31 11:35:18.253  5633  5633 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-31 11:35:18.253  5633  5633 D FT_VID  : ev 116 prepared=false playing=false want=false ended=false
+12-31 11:35:18.253  5633  5633 D FT_VID  : ev 104 prepared=false playing=false want=false ended=false
+12-31 11:35:18.265  5633  5633 D FT_VID  : ev 112 prepared=true playing=false want=false ended=false
+12-31 11:35:18.278  5633  6229 I FT_VID  : scrub off: java.io.IOException: Failed to instantiate extractor.
+12-31 11:35:18.355  5633  5633 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-31 11:35:20.197  5633  5633 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-31 11:35:22.522  5633  5633 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
+12-31 11:35:22.562  5633  5633 D FT_VID  : ev 112 prepared=false playing=true want=true ended=false
+12-31 11:35:22.562  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:22.571  5633  5633 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-31 11:35:22.618  5633  5633 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-31 11:35:22.618  5633  5633 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-31 11:35:22.618  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:22.618  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:22.619  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:22.619  5633  5633 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-31 11:35:22.619  5633  5633 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-31 11:35:22.619  5633  5633 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-31 11:35:22.619  5633  5633 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-31 11:35:22.620  5633  5633 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-31 11:35:22.620  5633  5633 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-31 11:35:22.620  5633  5633 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-31 11:35:22.622  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:22.622  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:22.622  5633  5633 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-31 11:35:22.674  5633  5633 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-31 11:35:22.957  5633  5633 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-31 11:35:24.987  5633  5633 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-31 11:35:27.210  5633  5633 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
+12-31 11:35:27.335  5633  5633 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-31 11:35:27.335  5633  5633 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-31 11:35:27.335  5633  5633 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-31 11:35:27.336  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:27.336  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:27.336  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:27.336  5633  5633 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-31 11:35:27.336  5633  5633 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-31 11:35:27.336  5633  5633 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-31 11:35:27.337  5633  5633 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-31 11:35:27.337  5633  5633 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-31 11:35:27.337  5633  5633 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-31 11:35:27.343  5633  5633 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-31 11:35:27.343  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:27.343  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:27.343  5633  5633 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-31 11:35:27.368  5633  5633 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-31 11:35:27.840  5633  5633 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-31 11:35:29.819  5633  5633 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-31 11:35:32.020  5633  5633 D FT_VID  : ev 109 prepared=true playing=true want=false ended=false
+12-31 11:35:32.073  5633  5633 D FT_VID  : ev 112 prepared=false playing=true want=true ended=false
+12-31 11:35:32.074  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:32.079  5633  5633 D FT_VID  : ev 100 prepared=false playing=true want=true ended=false
+12-31 11:35:32.079  5633  5633 D FT_VID  : ev 102 prepared=false playing=true want=true ended=false
+12-31 11:35:32.079  5633  5633 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-31 11:35:32.080  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:32.080  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:32.080  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:32.080  5633  5633 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-31 11:35:32.080  5633  5633 D FT_VID  : ev 115 prepared=false playing=true want=true ended=false
+12-31 11:35:32.081  5633  5633 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-31 11:35:32.081  5633  5633 D FT_VID  : ev 114 prepared=false playing=true want=true ended=false
+12-31 11:35:32.082  5633  5633 D FT_VID  : ev 10d prepared=false playing=true want=true ended=false
+12-31 11:35:32.082  5633  5633 D FT_VID  : ev 10e prepared=false playing=true want=true ended=false
+12-31 11:35:32.083  5633  5633 D FT_VID  : ev 111 prepared=false playing=true want=true ended=false
+12-31 11:35:32.083  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:32.083  5633  5633 D FT_VID  : ev 116 prepared=false playing=true want=true ended=false
+12-31 11:35:32.083  5633  5633 D FT_VID  : ev 104 prepared=false playing=true want=true ended=false
+12-31 11:35:32.113  5633  5633 D FT_VID  : ev 112 prepared=true playing=true want=true ended=false
+12-31 11:35:32.235  5633  5633 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-31 11:35:32.456  5633  5633 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-31 11:35:32.636  5633  5633 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-31 11:35:32.802  5633  5633 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-31 11:35:32.957  5633  5633 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-31 11:35:33.105  5633  5633 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-31 11:35:33.292  5633  5633 D FT_VID  : ev 105 prepared=true playing=false want=false ended=false
+12-31 11:35:35.587  5633  5633 D FT_VID  : ev 104 prepared=true playing=true want=false ended=false
+12-31 11:35:38.633  5633  5633 I FT_VID  : tune [3036, 3036, 74916, 6876, 75078, 4598, 74318] -> 0
+12-31 11:36:31.144  5633  5633 I FT_VID  : tune [4473, 4473, 36149, 8285, 36386, 6045, 35593] -> 0
+12-31 11:36:33.425  5633  5655 I TestRunner: finished: g91_videoControls(com.arak.freeturn.E2ETest)
+12-31 11:36:34.485  5633  5655 I TestRunner: started: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+12-31 11:37:11.722  5633  5633 I FT_VID  : tune [7389, 7389, 30425, 11201, 30662, 8889, 29869] -> 0
+12-31 11:39:27.394  5633  5655 I TestRunner: finished: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+12-31 11:39:27.395  5633  5655 I TestRunner: started: g9c_darkMode(com.arak.freeturn.E2ETest)
+12-31 11:42:14.132  5633  5655 I TestRunner: finished: g9c_darkMode(com.arak.freeturn.E2ETest)
+12-31 11:42:14.134  5633  5655 I TestRunner: started: g9d_liveTextSize(com.arak.freeturn.E2ETest)
+12-31 11:42:39.755  5633  5655 I TestRunner: finished: g9d_liveTextSize(com.arak.freeturn.E2ETest)
+12-31 11:42:39.758  5633  5655 I TestRunner: run finished: 6 tests, 0 failed, 0 ignored
