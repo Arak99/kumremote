@@ -1,0 +1,20 @@
+name: ft-live
+on: { push: { branches: [test/ft-live] } }
+permissions: { contents: write }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          git show 30d6a71e:freeturn/FreeTurn_v2.15.apk > /tmp/v2.15.apk; git show 47216bff:freeturn/FreeTurn_v2.16.apk > /tmp/v2.16.apk; git show 5ec9224e:freeturn/FreeTurn_v2.17.apk > /tmp/v2.17.apk; ls -l /tmp/v*.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, arch: x86_64, target: google_apis, profile: pixel_6, disable-animations: false, emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none, script: bash live.sh 2.18 2>&1 | tee live.txt }
+      - if: always()
+        run: |
+          git config user.name app-build; git config user.email actions@users.noreply.github.com
+          git checkout -q -B test/ft-live-out; git add -f shots live.txt; git commit -qm "live results"; git push -qf origin test/ft-live-out
