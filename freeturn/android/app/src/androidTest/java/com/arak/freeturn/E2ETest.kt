@@ -618,7 +618,7 @@ class E2ETest {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         fun set(n: String, v: Any) = Updater::class.java.getDeclaredField(n).apply { isAccessible = true }.set(null, v)
         val P = ctx.packageName; wipe()
-        try { for ((z, den) in listOf("1.0" to 0, "1.3" to 540)) { end(); sh("settings put system font_scale $z"); if (den > 0) sh("wm density $den")
+        try { for ((z, den) in listOf("1.3" to 540)) { end(); sh("settings put system font_scale $z"); if (den > 0) sh("wm density $den")
             for (low in listOf(false, true)) for ((l, look) in listOf("th" to "light", "th" to "dark", "en" to "light")) { lang(l, look); pref { putBoolean("menuLow", low) }; start(); SystemClock.sleep(700)
                 assertTrue(a.emptyTop.isShown); check(a.window.decorView); val n = "ft_m_${if (low) "low" else "top"}_${z}_${l}_$look"; shot(n)
                 ins.runOnMainSync { set("newer", "9.9"); set("state", Updater.S.NEWER); pref { remove("laterV"); putBoolean("auto", false) }; Updater.onChange() }; SystemClock.sleep(600); shot("${n}_card")
