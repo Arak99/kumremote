@@ -778,9 +778,11 @@ class MainActivity : Activity() {
     }
     private fun lp(w: Int, h: Int, g: Int = Gravity.NO_GRAVITY) = FrameLayout.LayoutParams(w, h, g)
     private fun row(top: Int, w: Int = -1, h: Int = -2) = LinearLayout.LayoutParams(w, h).apply { topMargin = dp(top) }
+    /** ขนาดเต็มของตัวหนังสือ (จุดจอ) ตามที่ตั้งไว้ในมือถือ ใหญ่สุด 1.25 เท่า */
+    fun full(max: Float) = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, max, resources.displayMetrics), dp(max * 1.25f).toFloat()).toInt()
     /** ตัวหนังสือบรรทัดเดียวที่ย่อเองให้พอดีช่อง ไม่ถูกตัดแม้ตั้งตัวหนังสือใหญ่ */
     private fun TextView.shrink(max: Float, min: Float = 7f): TextView { maxLines = 1
-        val top = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, max, resources.displayMetrics), dp(max * 1.25f).toFloat()).toInt()
+        val top = full(max)
         setAutoSizeTextTypeUniformWithConfiguration(minOf(dp(min), top - 1), top, 1, TypedValue.COMPLEX_UNIT_PX); return this }
     private fun tool(press: () -> Unit) = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press() }
         background = InsetDrawable(StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_pressed), round(0x40FFFFFF, 22)); addState(intArrayOf(android.R.attr.state_focused), round(0x33FFFFFF, 22)) }, dp(4)) }
@@ -842,10 +844,28 @@ class MainActivity : Activity() {
     inner class Row(ic: Int, end: Int, press: () -> Unit) : LinearLayout(this) {
         val icon = ImageView(context).apply { setImageResource(ic) }; val label = text(15f).shrink(15f, 9f); val value = text(14f).shrink(14f, 9f); val tail = ImageView(context)
         var hot = false; var soft = 0; private set
+        private val both = LinearLayout(context)
+        /** ข้อความทุกแบบที่แถวนี้อาจขึ้น: ชื่อกับข้อความได้ขนาดเต็มเสมอ ไม่พอหนึ่งบรรทัดก็วางสองบรรทัด และคงแบบนั้นทุกสถานะ แถวจึงไม่ขยับ */
+        var all: List<String> = emptyList(); set(v) { if (field != v) { field = v; requestLayout() } }
+        var tall = false; private set
+        override fun onMeasure(w: Int, h: Int) {
+            if (all.isNotEmpty()) {
+                fun wide(s: String, f: Typeface, z: Float) = Paint(Paint.ANTI_ALIAS_FLAG).run { typeface = f; textSize = full(z).toFloat(); kotlin.math.ceil(measureText(s)).toInt() + dp(4) }
+                val one = wide(label.text.toString(), reg, 15f); val room = MeasureSpec.getSize(w) - paddingLeft - paddingRight - dp(22 + 14 + 8)
+                tall = one + all.maxOf { maxOf(wide(it, bold, 14f), wide(it, reg, 14f)) } > room
+                val a = label.layoutParams as LayoutParams; val b = value.layoutParams as LayoutParams
+                both.orientation = if (tall) VERTICAL else HORIZONTAL; both.setPadding(0, if (tall) dp(4) else 0, 0, if (tall) dp(10) else 0)
+                a.width = if (tall) -1 else one; a.weight = 0f; a.height = dp(if (tall) 32 else 52)
+                b.width = if (tall) -1 else 0; b.weight = if (tall) 0f else 1f; b.height = dp(if (tall) 30 else 52); b.leftMargin = if (tall) 0 else dp(8)
+                value.gravity = Gravity.CENTER_VERTICAL or if (tall) Gravity.START else Gravity.END
+                label.forceLayout(); value.forceLayout(); both.forceLayout()
+            }
+            super.onMeasure(w, h)
+        }
         init {
             gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, dp(14), 0); isClickable = true; isFocusable = true; setOnClickListener { press() }
             addView(icon, LayoutParams(dp(22), dp(22))); label.gravity = Gravity.CENTER_VERTICAL; value.gravity = Gravity.CENTER_VERTICAL or Gravity.END
-            addView(label, LayoutParams(0, dp(52), 1f).apply { leftMargin = dp(14) }); addView(value, LayoutParams(0, dp(52), 1.1f).apply { leftMargin = dp(8) })
+            both.addView(label, LayoutParams(0, dp(52), 1f)); both.addView(value, LayoutParams(0, dp(52), 1.1f).apply { leftMargin = dp(8) }); addView(both, LayoutParams(0, -2, 1f).apply { leftMargin = dp(14) })
             if (end != 0) { tail.setImageResource(end); addView(tail, LayoutParams(dp(18), dp(18)).apply { leftMargin = dp(8) }) }
             rows += this
         }
@@ -1005,7 +1025,7 @@ class MainActivity : Activity() {
         fun inside(v: View) = FrameLayout(this).apply { v.visibility = View.GONE; visibility = View.GONE; setPadding(dp(14), dp(12), dp(14), dp(14)); addView(v, lp(-1, -2)) }
         fun bar3() = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; visibility = View.INVISIBLE }
         updBtn = Row(R.drawable.ic_down, 0) { update() }; updBar = ThinBar()
-        val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, dp(52))); addView(updBar, lp(-1, dp(3), Gravity.BOTTOM).apply { leftMargin = dp(50); rightMargin = dp(14); bottomMargin = dp(5) }) }   // เริ่มตรงตัวหนังสือ จบตรงตัวเลข
+        val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, -2)); addView(updBar, lp(-1, dp(3), Gravity.BOTTOM).apply { leftMargin = dp(50); rightMargin = dp(14); bottomMargin = dp(5) }) }   // เริ่มตรงตัวหนังสือ จบตรงตัวเลข
         card.addView(head(), row(0, -1, dp(22))); card.addView(group(langBtn, lookBtn, awakeBox, noteBox), row(5))
         card.addView(head(), row(15, -1, dp(22))); card.addView(group(levelsBox, resetBtn), row(5))
         card.addView(head(), row(15, -1, dp(22))); card.addView(group(updLine, autoLine, howRow, inside(tHow), logRow, inside(logBox)), row(5))
@@ -1185,20 +1205,23 @@ class MainActivity : Activity() {
     }
     private var goOn = false; private var lastUpd = ""
 
+    /** ข้อความสั้นในแถวอัปเดต ให้ตัวหนังสือได้ขนาดเต็ม · รายละเอียดอยู่ในข้อความลอย */
+    private fun updSays(st: Updater.S, v: String, now: String, pct: Int) = when (st) {
+        Updater.S.ASKING -> s("กำลังเช็ก", "Checking")
+        Updater.S.LATEST -> s("v$now ล่าสุดแล้ว", "v$now is the latest")
+        Updater.S.OFFLINE -> s("เช็กไม่ได้ ลองใหม่", "Can't check. Try again")
+        Updater.S.NEWER -> s("อัปเดตเป็น v$v", "Update to v$v")
+        Updater.S.PERM -> s("กดอนุญาตก่อน", "Allow it first")
+        Updater.S.LOADING -> s("กำลังโหลด $pct%", "Downloading $pct%")
+        Updater.S.INSTALLING -> s("กำลังติดตั้ง", "Installing")
+        Updater.S.FAILED -> s("ไม่สำเร็จ ลองใหม่", "Failed. Try again")
+        else -> s("v$now แตะเพื่อเช็ก", "v$now. Tap to check") }
+
     private fun updTexts() {
         if (goOn && Updater.state == Updater.S.NEWER) { goOn = false; startUpdate(); return }
         val v = Updater.newer; val st = Updater.state
         val hot = v != "" && st != Updater.S.LATEST && st != Updater.S.OFFLINE
-        updBtn.hot = hot; updBtn.say(s("อัปเดตแอป", "App update"), when (st) {
-            Updater.S.ASKING -> s("กำลังเช็กรุ่นใหม่", "Checking")
-            Updater.S.LATEST -> s("v$ver ล่าสุดแล้ว", "v$ver is the latest")
-            Updater.S.OFFLINE -> s("เช็กไม่ได้ แตะลองใหม่", "Could not check. Try again")
-            Updater.S.NEWER -> s("แตะเพื่ออัปเดตเป็น v$v", "Tap to get v$v")
-            Updater.S.PERM -> s("เปิดสวิตช์อนุญาตก่อน", "Allow it first")
-            Updater.S.LOADING -> s("กำลังโหลด ${Updater.pct}%", "Downloading ${Updater.pct}%")
-            Updater.S.INSTALLING -> s("กำลังติดตั้ง v$v", "Installing v$v")
-            Updater.S.FAILED -> s("ไม่สำเร็จ แตะลองใหม่", "Did not work. Try again")
-            else -> s("v$ver แตะเพื่อเช็ก", "v$ver. Tap to check") })
+        updBtn.hot = hot; updBtn.say(s("อัปเดตแอป", "App update"), updSays(st, v, ver, Updater.pct)); updBtn.all = Updater.S.values().map { updSays(it, "88.88", "88.88", 100) }
         val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt(); updBtn.paint(if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(), soft, if (dark) 0xFF91A7FF.toInt() else Gallery.MAIN)
         val m = when (st) {
             Updater.S.OFFLINE -> s("เช็กรุ่นใหม่ไม่ได้\nลองดูว่ามือถือต่อเน็ตอยู่ไหม", "Could not check for updates.\nSee if the phone is online.")

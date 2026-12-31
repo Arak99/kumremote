@@ -1,7 +1,10 @@
-2.15
+2.16
 i_oneTapOpens
 f_settings
 g8_fixes
 g9_updateLine
+g9b_updateTextSize
 i_y_updateFaults
 k_openFromOtherApp
+g2_narrowAndContrast
+g99_choiceAir

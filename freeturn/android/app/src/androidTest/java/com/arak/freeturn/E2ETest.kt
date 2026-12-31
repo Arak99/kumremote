@@ -605,6 +605,23 @@ class E2ETest {
         } finally { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0); lang("th") }
     }
 
+    /** ข้อความในแถวอัปเดต: ได้ขนาดเต็มทุกสถานะ ไม่ถูกย่อ ไม่ถูกตัด แถวสูงเท่าเดิมทุกสถานะ ทั้งจอแคบและตัวหนังสือใหญ่ */
+    @Test fun g9b_updateTextSize() {
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
+        fun set(n: String, v: Any) = Updater::class.java.getDeclaredField(n).apply { isAccessible = true }.set(null, v)
+        try { for ((z, den) in listOf("1.0" to 0, "1.3" to 0, "2.0" to 0, "1.0" to 540, "1.3" to 540, "2.0" to 540)) {
+            end(); sh("settings put system font_scale $z"); sh(if (den > 0) "wm density $den" else "wm density reset")
+            for ((l, look) in listOf("th" to "dark", "en" to "light")) { lang(l, look); start(); ins.runOnMainSync { a.openSheet() }; until { a.updBtn.height > 0 }; ins.runOnMainSync { a.scroll.scrollTo(0, 9999) }; SystemClock.sleep(300); var h = 0; val d = a.resources.displayMetrics.density
+                for (st in Updater.S.values()) { ins.runOnMainSync { set("newer", if (st == Updater.S.IDLE || st == Updater.S.ASKING || st == Updater.S.LATEST || st == Updater.S.OFFLINE) "" else "10.10"); set("state", st); set("pct", 100); Updater.onChange() }; SystemClock.sleep(300)
+                    ins.runOnMainSync { val r = a.updBtn; if (h == 0) h = r.height; val at = "$z $den $l $st ${r.value.text}"
+                        assertEquals("แถวขยับ $at", h, r.height); assertTrue("เล็กไป $at ${r.value.textSize} ${a.full(14f)}", r.value.textSize >= a.full(14f) - 1); assertTrue("ชื่อเล็กไป $at ${r.label.textSize}", r.label.textSize >= a.full(15f) - 1)
+                        for (t in listOf(r.label, r.value)) { assertEquals(at, 1, t.lineCount); assertEquals("ตัด $at", 0, t.layout.getEllipsisCount(0)); assertTrue("ล้น $at", t.layout.getLineWidth(0) <= t.width && t.layout.height <= t.height) }
+                        if (z == "1.0" && den == 0) { assertFalse("จอปกติต้องบรรทัดเดียว", r.tall); assertEquals(52 * d, r.height.toFloat(), 1.5f) } }
+                    if ((z != "1.3" || den > 0) && st in listOf(Updater.S.NEWER, Updater.S.LOADING, Updater.S.IDLE)) shot("ft_8m_${z}_${den}_${l}_$st") }
+                ins.runOnMainSync { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0) }; check(a.sheet); end() } }
+        } finally { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0); end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); lang("th") }
+    }
+
     /** อัปเดตจากรุ่นเก่า: รูปและท่าที่ค้างไว้ต้องยังอยู่ */
     @Test fun g5_upgrade() {
         wipe(); File(pic("old.jpg", 1000, 800).path!!).copyTo(File(ctx.filesDir, "photo")); pref { putString("pose", "0.1,0.05,0.8,33.0") }
