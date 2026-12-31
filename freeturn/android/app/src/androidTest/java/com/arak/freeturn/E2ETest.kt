@@ -119,9 +119,9 @@ class E2ETest {
     @Test fun a_firstOpen() { wipe(); lang("th"); start(); assertTrue(a.bigBtn.isShown); assertFalse(a.fitBtn.isEnabled); check(a.window.decorView); shot("ft_01_first_th")
         run { val g = a.emptyTop; val l = box(g.getChildAt(0)).left; val e = W - box(g.getChildAt(2)).right; assertTrue("ปุ่มบนไม่อยู่กลาง $l $e", abs(l - e) <= 3); assertEquals(2, a.emptyTitle.lineCount) }
         run { fun hug() { check(a.window.decorView); ins.runOnMainSync { sizes(a.window.decorView) }; val g = a.emptyTop; assertTrue(box(g.getChildAt(0)).left >= 0 && box(g.getChildAt(2)).right <= W); val d = a.resources.displayMetrics.density
-                for (i in 0..2) { val b = g.getChildAt(i) as android.widget.TextView; assertTrue("ตัวหนังสือห่างไอคอน ${b.text}", abs(b.width - b.compoundPaddingLeft - b.compoundPaddingRight - b.layout.getLineWidth(0)) <= 3 * d) } }
-            hug(); val big = box(a.bigBtn); choose(a.emptyLang, 1, "ft_9a_menu_lang_th"); assertEquals("English", a.emptyLang.text.toString()); hug(); shot("ft_9b_first_en"); assertEquals(big, box(a.bigBtn)); choose(a.emptyLook, 1, "ft_9c_menu_look_en"); hug(); shot("ft_9d_first_en_dark")
-            choose(a.emptyLang, 0); choose(a.emptyLook, 2, "ft_9e_menu_look_th_dark"); hug(); shot("ft_01c_first_th"); tap(a.emptyLook); SystemClock.sleep(300); ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.menuBox.isShown); assertTrue(a.bigBtn.isShown) }
+                for (i in 0..2) { val b = g.getChildAt(i) as android.widget.TextView; val top = b.compoundDrawables[1] != null; if (!top) assertTrue("ตัวหนังสือห่างไอคอน ${b.text}", abs(b.width - b.compoundPaddingLeft - b.compoundPaddingRight - b.layout.getLineWidth(0)) <= 3 * d); if (!top) assertTrue("ไม่กลางปุ่ม ${b.text}", abs(b.paddingLeft - b.paddingRight) <= 2) } }
+            hug(); val big = box(a.bigBtn); choose(a.emptyLang, 1, "ft_9a_menu_lang_th"); assertEquals("English", a.emptyLang.text.toString()); hug(); shot("ft_9b_first_en"); assertEquals(big, box(a.bigBtn)); tap(a.emptyLook); SystemClock.sleep(300); assertFalse("แตะเดียวต้องสลับเลย ไม่มีเมนู", a.menuBox.isShown); assertEquals("dark", ctx.getSharedPreferences("freeturn", 0).getString("look", "")); hug(); shot("ft_9d_first_en_dark")
+            choose(a.emptyLang, 0); tap(a.emptyLook); SystemClock.sleep(300); assertEquals("light", ctx.getSharedPreferences("freeturn", 0).getString("look", "")); hug(); shot("ft_01c_first_th"); tap(a.emptyLang); SystemClock.sleep(300); ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(300); assertFalse(a.menuBox.isShown); assertTrue(a.bigBtn.isShown) }
         ins.runOnMainSync { a.openSheet() }; val im = shot("ft_01b_settings_empty"); val b = box(a.demo); val d = a.resources.displayMetrics.density; fun g(x: Float, y: Float) = Color.green(im.getPixel((b.left + x * d).toInt(), (b.top + y * d).toInt()))
         val mid = b.width() / d / 2; assertTrue("ต้องแบ่งครึ่งพอดี", abs(g(mid - 11f, 11f) - 255) < 4 && abs(g(mid - 33f, 11f) - 0xD0) < 4 && g(mid + 11f, 11f) < 0x50 && g(20f, 33f) > 0xC0 && g(mid * 2 - 33f, 11f) < 0x50); check(a.sheet); assertTrue(a.autoRow.isChecked)
         assertNotNull(jobs().getPendingJob(AutoUpdate.DAILY)); ins.runOnMainSync { a.autoLine.performClick() }; assertNull("ปิดแล้วต้องไม่ทำเอง", jobs().getPendingJob(AutoUpdate.DAILY)); ins.runOnMainSync { a.autoLine.performClick() }; assertNotNull(jobs().getPendingJob(AutoUpdate.DAILY)) }
@@ -164,9 +164,9 @@ class E2ETest {
 
     @Test fun f_settings() {
         lang("th"); start(); load(pic("s.jpg", 1500, 2000)); twist(20f, 1f); val r = a.view.pose.rot
-        bar(true); tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th"); check(a.sheet); val rowsH = listOf<View>(a.langBtn, a.lookBtn, a.resetBtn, a.updBtn, a.autoLine, a.howRow, a.logRow).map { box(it).height() }; assertTrue("$rowsH", rowsH.max() - rowsH.min() <= 2)
+        bar(true); tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th"); check(a.sheet); val rowsH = listOf<View>(a.langBtn, a.resetBtn, a.updBtn, a.autoLine, a.howRow, a.logRow).map { box(it).height() }; assertTrue("$rowsH", rowsH.max() - rowsH.min() <= 2)
         val y = box(a.langBtn)
-        ins.runOnMainSync { sizes(a.sheet) }; choose(a.langBtn, 1, "ft_9f_menu_set_lang"); assertEquals("English", a.langBtn.value.text.toString()); check(a.sheet); ins.runOnMainSync { sizes(a.sheet) }; shot("ft_11_settings_en"); assertEquals(y, box(a.langBtn)); choose(a.lookBtn, 1, "ft_9g_menu_set_look"); assertEquals("On", a.lookBtn.value.text.toString()); shot("ft_12_settings_en_dark"); choose(a.langBtn, 0); shot("ft_13_settings_th_dark"); assertEquals(y, box(a.langBtn))
+        ins.runOnMainSync { sizes(a.sheet) }; choose(a.langBtn, 1, "ft_9f_menu_set_lang"); assertEquals("English", a.langBtn.value.text.toString()); check(a.sheet); ins.runOnMainSync { sizes(a.sheet) }; shot("ft_11_settings_en"); assertEquals(y, box(a.langBtn)); tap(a.lookSet.getChildAt(1)); SystemClock.sleep(300); assertTrue(a.lookSet.getChildAt(1).isSelected); ins.runOnMainSync { sizes(a.sheet) }; shot("ft_12_settings_en_dark"); choose(a.langBtn, 0); shot("ft_13_settings_th_dark"); assertEquals(y, box(a.langBtn))
         // เลื่อนลงแล้วสลับภาษา ต้องอยู่ที่เดิม · แถบเลื่อนมีผลทันทีและจำค่า
         ins.runOnMainSync { a.iconBar.progress = 5 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
         // เปิดหัวข้อท้ายหน้า: เลื่อนให้หัวข้อกับเนื้อหาเห็น · ปิด: กลับที่เดิม
@@ -556,21 +556,38 @@ class E2ETest {
     }
 
     /** สามช่องเลือกและแท็บ: ตัวหนังสือต้องไม่เบียดขอบช่อง ทั้งตัวหนังสือปกติและใหญ่ จอปกติและแคบ */
-    private fun line(im: Bitmap, v: ViewGroup, k: Int): Boolean { val b = box(v); val x = b.left + v.paddingLeft + (v.width - v.paddingLeft - v.paddingRight) * k / 3; val y = b.exactCenterY().toInt(); val off = (5 * a.resources.displayMetrics.density).toInt()
+    private fun line(im: Bitmap, v: ViewGroup, k: Int): Boolean { val b = box(v); val x = b.left + v.getChildAt(k).left; val y = b.exactCenterY().toInt(); val off = (5 * a.resources.displayMetrics.density).toInt()
         val l = im.getPixel(x - off, y); val q = im.getPixel(x + off, y); return abs(Color.blue(l) - Color.blue(q)) < 12 && abs(Color.green(im.getPixel(x, y)) - Color.green(l)) in 15..150 }
     /** ชื่อปุ่ม: ขนาดเท่ากันทุกคำ และไม่ติดกัน */
     private fun evenNames() = ins.runOnMainSync { val d = a.resources.displayMetrics.density; val l = (0 until a.names.childCount).map { a.names.getChildAt(it) as android.widget.TextView }; assertEquals("ชื่อปุ่มขนาดไม่เท่ากัน", 1, l.map { it.textSize }.toSet().size)
-        l.zipWithNext().forEach { (p, q) -> val gap = (q.x + (q.width - q.layout.getLineWidth(0)) / 2 - p.x - (p.width + p.layout.getLineWidth(0)) / 2) / d; assertTrue("ชิดกัน ${p.text} ${q.text} $gap", gap >= 3.5f) } }
+        for (row in 0..1) l.filterIndexed { i, _ -> i % 2 == row }.zipWithNext().forEach { (p, q) -> val gap = (q.x + (q.width - q.layout.getLineWidth(0)) / 2 - p.x - (p.width + p.layout.getLineWidth(0)) / 2) / d; assertTrue("ชิดกัน ${p.text} ${q.text} $gap", gap >= 6f) }
+        val bs = listOf(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.lockBtn, a.bgBtn, a.bulbBtn, a.infoBtn, a.barBtn).map { box(it).exactCenterX() }.sorted(); l.forEachIndexed { i, v -> assertTrue("ชื่อไม่ตรงไอคอน ${v.text} ${box(v).exactCenterX()} ${bs[i]}", abs(box(v).exactCenterX() - bs[i]) <= 12 * d) } }
+    /** ทุกหน้า: ขนาดตัวหนังสือจริงบนจอเท่ากันทั้งไทยและอังกฤษ ไม่เกิน 4 ขนาด · ปุ่มหน้าแรกอยู่ที่เดิมทุกภาษาทุกโหมด · ไม่มีคำไหนถูกตัด */
+    @Test fun g98z_sameInBoth() {
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
+        fun all(v: View, l: ArrayList<android.widget.TextView>) { if (!v.isShown) return; if (v is android.widget.TextView && v !is android.widget.Switch && v.text.isNotEmpty()) l += v; if (v is ViewGroup) for (i in 0 until v.childCount) all(v.getChildAt(i), l) }
+        val out = StringBuilder(); val every = sortedSetOf<Int>()
+        fun seen(v: View, tag: String, z: String): List<Int> { check(v); var r = emptyList<Int>(); ins.runOnMainSync { val l = ArrayList<android.widget.TextView>(); all(v, l); r = l.map { Math.round(it.textSize) }; out.append("$tag ").append(l.joinToString(" | ") { "${it.text.toString().replace("\n", " ").take(18)}=${"%.1f".format(it.textSize / a.resources.displayMetrics.density)}" }).append("\n"); if (z == "1.0") every += r.map { Math.round(it / a.resources.displayMetrics.density) } }; return r }
+        try { for ((z, den) in listOf("1.0" to 0, "1.0" to 480, "1.3" to 0, "1.3" to 480, "2.0" to 540)) { end(); sh("settings put system font_scale $z"); sh(if (den > 0) "wm density $den" else "wm density reset"); val got = HashMap<String, List<List<Int>>>(); val spots = HashMap<String, List<Rect>>()
+            for (g in listOf("th", "en")) { val s = ArrayList<List<Int>>(); val tag = "${z}_${den}_$g"; wipe(); lang(g, "light"); pref { putBoolean("names9", false); putBoolean("hintVid", true); putBoolean("hintSet2", true); putFloat("fabY", 0f); putBoolean("fabL", false); putInt("awMode", 1); putInt("tab", 0) }; start(); SystemClock.sleep(600)
+                fun three() = (0..2).map { box(a.emptyTop.getChildAt(it)) }; s += seen(a.emptyTop, "home $tag", z); spots[g] = three(); val scr = Rect(0, 0, a.view.width, a.view.height); assertTrue("${three()}", three().all { scr.contains(it) } && three().zipWithNext().all { (p, q) -> p.right < q.left }); check(a.window.decorView); shot("ft_v1_home_$tag"); val before = three(); tap(a.emptyLook); SystemClock.sleep(300); assertEquals("ปุ่มขยับตอนเปลี่ยนโหมดมืด", before, three()); if (z == "1.0") shot("ft_v1_home_dark_$tag"); tap(a.emptyLook); SystemClock.sleep(300)
+                ins.runOnMainSync { a.openSheet() }; SystemClock.sleep(500); s += seen(a.sheet, "set $tag", z); shot("ft_v2_set_$tag"); ins.runOnMainSync { a.scroll.scrollTo(0, 99999) }; SystemClock.sleep(300); shot("ft_v2_set_end_$tag"); ins.runOnMainSync { a.closeSheet() }
+                load(pic("n.jpg", 900, 1200)); bar(true); assertTrue(a.names.isShown); s += seen(a.names, "names $tag", z); evenNames(); assertTrue(scr.contains(box(a.names))); shot("ft_v3_names_$tag"); tap(a.bulbBtn); s += seen(a.awakePop, "pop $tag", z); assertTrue(scr.contains(box(a.awakePop))); shot("ft_v4_pop_$tag"); tap(a.bulbBtn)
+                tap(a.openBtn); SystemClock.sleep(1500); s += seen(a.pickPage, "pick $tag", z).distinct().sorted(); shot("ft_v5_pick_$tag"); tap(a.tabs[2]); SystemClock.sleep(1500); check(a.pickPage); shot("ft_v6_albums_$tag"); ins.runOnMainSync { a.closeGallery() }; SystemClock.sleep(300); got[g] = s }
+            assertEquals("ไทยกับอังกฤษขนาดไม่เท่ากัน $z $den\n$out", got["th"]!!.map { it.sorted() }, got["en"]!!.map { it.sorted() }); assertEquals("ปุ่มหน้าแรกขยับตอนเปลี่ยนภาษา", spots["th"], spots["en"]) }
+            assertTrue("ขนาดเกินชุด $every", every.all { it in listOf(14, 16, 18, 24) })
+        } finally { android.util.Log.i("FT_SHARP", "SIZES $every"); out.lines().forEach { android.util.Log.i("FT_SHARP", it) }; end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); lang("th") }
+    }
     @Test fun g99_choiceAir() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         fun air(g: ViewGroup, least: Int, same: Boolean) = ins.runOnMainSync { val d = a.resources.displayMetrics.density; val l = (0 until g.childCount).map { g.getChildAt(it) as android.widget.TextView }
             for (v in l) { val side = (v.width - v.layout.getLineWidth(0)) / 2f / d; assertTrue("เบียดขอบ ${v.text} $side", side >= least) }
-            if (same) assertEquals("ขนาดไม่เท่ากัน", 1, l.map { it.textSize }.toSet().size); assertTrue("เล็กไป ${l[0].textSize / d}", l[0].textSize / d >= if (least < 11) 10f else 11f) }
+            if (same) assertEquals("ขนาดไม่เท่ากัน", 1, l.map { it.textSize }.toSet().size); assertTrue("เล็กไป ${l[0].textSize / d}", l[0].textSize >= a.full(16f) - 1) }
         try { for ((z, den) in listOf("1.0" to 0, "1.15" to 0, "1.3" to 0, "1.5" to 0, "1.3" to 540)) {
             end(); sh("settings put system font_scale $z"); if (den > 0) sh("wm density $den")
             for (l in listOf("th", "en")) { lang(l); pref { putBoolean("names9", false); putBoolean("hintVid", true); putFloat("fabY", 0f); putInt("awMode", 1) }; start(); load(pic("n.jpg", 900, 1200)); bar(true); if (a.names.isShown) { check(a.names); evenNames(); shot("ft_k0_names_${z}_${den}_$l") }
-                tap(a.bulbBtn); assertTrue(a.awakePop.isShown); check(a.awakePop); air(a.awakePop, 11, true); val im = shot("ft_k1_pick_${z}_${den}_$l"); assertFalse("เลือกช่องกลางต้องไม่มีเส้น", line(im, a.awakePop, 1) || line(im, a.awakePop, 2)); tap(a.bulbBtn)
-                tap(a.infoBtn); SystemClock.sleep(400); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); ins.runOnMainSync { a.awakeSet.look(2) }; SystemClock.sleep(300); check(a.sheet); air(a.awakeSet, if (den > 0) 6 else 11, true); val se = shot("ft_k2_set_${z}_${den}_$l"); assertTrue("ไม่เห็นเส้นคั่น", line(se, a.awakeSet, 1)); ins.runOnMainSync { a.closeSheet() }; end() } }
+                tap(a.bulbBtn); assertTrue(a.awakePop.isShown); check(a.awakePop); air(a.awakePop, 7, true); val im = shot("ft_k1_pick_${z}_${den}_$l"); if (!a.awakePop.stacked) assertFalse("เลือกช่องกลางต้องไม่มีเส้น", line(im, a.awakePop, 1) || line(im, a.awakePop, 2)); tap(a.bulbBtn)
+                tap(a.infoBtn); SystemClock.sleep(400); check(a.sheet); air(a.awakeSet, 7, true); air(a.lookSet, 7, true); ins.runOnMainSync { a.awakeSet.look(2) }; SystemClock.sleep(300); check(a.sheet); air(a.awakeSet, 7, true); air(a.lookSet, 7, true); val se = shot("ft_k2_set_${z}_${den}_$l"); if (!a.awakeSet.stacked) assertTrue("ไม่เห็นเส้นคั่น", line(se, a.awakeSet, 1)); ins.runOnMainSync { a.closeSheet() }; end() } }
         } finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); lang("th") }
     }
 
@@ -649,18 +666,18 @@ class E2ETest {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         fun look() = ctx.getSharedPreferences("freeturn", 0).getString("look", "?")
         fun bright() = android.graphics.Color.luminance(shotNow(box(a.lookBtn))) > .5f
-        val night = "cmd uimode night"; val words = mapOf("th" to listOf("โหมดมืด", "ตามเครื่อง", "เปิด", "ปิด"), "en" to listOf("Dark mode", "Follow device", "On", "Off"))
+        val night = "cmd uimode night"; val words = mapOf("th" to listOf("โหมดมืด", "ปิด", "เปิด", "ตามเครื่อง"), "en" to listOf("Dark mode", "Off", "On", "Automatic")); val keys = listOf("light", "dark", "")
+        fun set3(k: Int) = (0..2).forEach { assertEquals(it == k, a.lookSet.getChildAt(it).isSelected) }
         try { for (phone in listOf(false, true)) { end(); sh("$night ${if (phone) "yes" else "no"}")
-            for (g in listOf("th", "en")) { val w = words[g]!!
-                for ((k, i) in listOf("" to 1, "dark" to 2, "light" to 3)) { lang(g, k); start(); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; SystemClock.sleep(300); assertEquals(w[0], a.lookBtn.label.text.toString()); assertEquals(w[i], a.lookBtn.value.text.toString()); assertEquals("$phone $k", if (k == "") !phone else k == "light", bright()); end() }
-                lang(g, ""); start(); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; val at = box(a.lookBtn); val seen = ArrayList<String>()
-                for (n in listOf(1, 2, 0)) { choose(a.lookBtn, n); seen += look()!!; assertEquals(at, box(a.lookBtn)); assertEquals(when (look()) { "dark" -> false; "light" -> true; else -> !phone }, bright()); if (!phone) shot("ft_8n_dark_${g}_${look()!!.ifEmpty { "device" }}") }
-                assertEquals(listOf("dark", "light", ""), seen)
-                // ปุ่มหน้าแรก: คำเดียวกัน กดแล้วเหมือนแถวในตั้งค่า และบอกว่าเป็นแบบไหน
-                ins.runOnMainSync { a.closeSheet() }; SystemClock.sleep(300); assertEquals(w[0], a.emptyLook.text.toString()); val spot = box(a.emptyLook)
-                for (n in listOf(1, 2, 0)) { choose(a.emptyLook, n); val now = w[listOf(1, 2, 3)[n]]; assertEquals(listOf("", "dark", "light")[n], look()); assertEquals(now, a.lookBtn.value.text.toString()); assertEquals(spot, box(a.emptyLook)); if (!phone) shot("ft_8n_first_${g}_$n") }
+            for (g in listOf("th", "en")) { val w = words[g]!!; fun lit(k: String) = if (k == "") !phone else k == "light"
+                for ((i, k) in keys.withIndex()) { lang(g, k); start(); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; SystemClock.sleep(300); assertEquals(w[0], a.lookBtn.label.text.toString()); assertEquals(w.drop(1), (0..2).map { (a.lookSet.getChildAt(it) as android.widget.TextView).text.toString() }); set3(i); assertEquals("$phone $k", lit(k), bright()); end() }
+                lang(g, ""); start(); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; val at = listOf<View>(a.lookBtn, a.lookSet, a.awakeSet).map { box(it) }
+                for (n in listOf(1, 0, 2)) { tap(a.lookSet.getChildAt(n)); SystemClock.sleep(300); assertEquals(keys[n], look()); set3(n); assertEquals(at, listOf<View>(a.lookBtn, a.lookSet, a.awakeSet).map { box(it) }); assertEquals(lit(keys[n]), bright()); if (!phone) shot("ft_8n_dark_${g}_$n") }
+                // ปุ่มหน้าแรกแบบ iPhone: แตะเดียวสลับมืดกับสว่าง ไม่มีแบบที่สาม · ปุ่มไม่ขยับ · ช่องในตั้งค่าตรงกัน
+                ins.runOnMainSync { a.closeSheet() }; SystemClock.sleep(300); assertEquals(w[0], a.emptyLook.text.toString()); val spot = (0..2).map { box(a.emptyTop.getChildAt(it)) }; var dark = phone
+                repeat(3) { tap(a.emptyLook); SystemClock.sleep(300); dark = !dark; assertFalse(a.menuBox.isShown); assertEquals(if (dark) "dark" else "light", look()); set3(if (dark) 1 else 0); assertEquals(spot, (0..2).map { q -> box(a.emptyTop.getChildAt(q)) }) }
                 end() } }
-            sh("$night no"); for ((z, den) in listOf("1.3" to 540, "2.0" to 540)) { sh("settings put system font_scale $z"); sh("wm density $den"); for (g in listOf("th", "en")) { lang(g, ""); start(); SystemClock.sleep(500); check(a.emptyTop); choose(a.emptyLook, 0); shot("ft_8n_first_big_${z}_$g"); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; SystemClock.sleep(300); if (z == "1.3") check(a.sheet); shot("ft_8n_dark_big_${z}_$g"); end() } }
+            sh("$night no")
         } finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); sh("$night no"); lang("th") }
     }
 
