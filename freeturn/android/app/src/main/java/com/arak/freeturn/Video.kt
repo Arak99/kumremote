@@ -179,7 +179,7 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
         when (k) {
             org.videolan.libvlc.MediaPlayer.Event.Playing -> if (!prepared) { prepared = true; if (p.length > 0) clip.dur = p.length
                     playing = want; if (clip.midway) { goal = clip.at; ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700); p.setTime(clip.at); if (hold) ui.postDelayed(unhold, 1500) } else hold = false; loud(); p.setRate(speed); focus(playing); changed() } else changed()
-            org.videolan.libvlc.MediaPlayer.Event.TimeChanged -> { goal = -1; if (hold && prepared && p.time >= clip.at - 300) { ui.removeCallbacks(unhold); hold = false } if (clip.dur <= 0 && p.length > 0) clip.dur = p.length }
+            org.videolan.libvlc.MediaPlayer.Event.TimeChanged -> { goal = -1; if (hold && prepared && p.time >= clip.at - 300) { ui.removeCallbacks(unhold); hold = false }; if (clip.dur <= 0 && p.length > 0) clip.dur = p.length }
             org.videolan.libvlc.MediaPlayer.Event.EndReached -> if (loop && playing) { clip.at = 0; want = true; prepared = false; try { begin() } catch (e: Throwable) { lost() } } else { ended = true; playing = false; focus(false); changed() }
             org.videolan.libvlc.MediaPlayer.Event.EncounteredError -> lost()
         } }
