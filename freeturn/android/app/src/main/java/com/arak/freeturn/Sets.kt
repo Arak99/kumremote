@@ -9,7 +9,7 @@ import java.io.File
 
 /** ชุดรูปที่เคยเปิด เก็บสำเนาไว้ในแอป เปิดซ้ำได้พร้อมท่าเดิมของทุกรูป (รูปเดียวก็เป็นชุดที่มี 1 รูป) */
 class Sets(private val c: Context) {
-    class One(val dir: File, val n: Int, val at: Int, val locked: Boolean, val poses: List<String>, val key: String, val time: Long, val times: List<Long> = emptyList(), val ids: List<Int> = (0 until n).toList(), val lights: List<Int> = emptyList()) { val vids by lazy { ids.count { File(dir, "$it.src").exists() } }; val thumb get() = File(dir, "thumb.jpg"); fun file(i: Int) = File(dir, "${ids[i]}") }
+    class One(val dir: File, val n: Int, val at: Int, val locked: Boolean, val poses: List<String>, val key: String, val time: Long, val times: List<Long> = emptyList(), val ids: List<Int> = (0 until n).toList(), val lights: List<Int> = emptyList()) { /** เปลี่ยนเมื่อรูปปกเปลี่ยน */ val stamp by lazy { thumb.lastModified() }; val vids by lazy { ids.count { File(dir, "$it.src").exists() } }; val thumb get() = File(dir, "thumb.jpg"); fun file(i: Int) = File(dir, "${ids[i]}") }
     private val home = File(c.filesDir, "sets").apply { mkdirs() }
 
     private fun ints(j: JSONObject, k: String) = j.optJSONArray(k)?.let { v -> (0 until v.length()).map { v.optInt(it) } }
@@ -21,12 +21,13 @@ class Sets(private val c: Context) {
 
     fun all(): List<One> = (home.list() ?: emptyArray()).filter { !it.startsWith("tmp") }.mapNotNull { get(it) }.sortedByDescending { it.time }
 
-    fun save(id: String, poses: List<String>, at: Int, locked: Boolean, key: String, time: Long, times: List<Long> = emptyList(), lights: List<Int> = emptyList(), ids: List<Int> = poses.indices.toList()) {
-        val d = File(home, id); if (!d.isDirectory) return
-        try {
+    fun save(id: String, poses: List<String>, at: Int, locked: Boolean, key: String, time: Long, times: List<Long> = emptyList(), lights: List<Int> = emptyList(), ids: List<Int> = poses.indices.toList(), sure: Boolean = false): Boolean {
+        val d = File(home, id); if (!d.isDirectory) return false
+        return try {
             val t = File(d, "meta.new")
-            t.writeText(JSONObject().put("t", time).put("key", key).put("at", at).put("lock", locked).put("pose", JSONArray(poses)).put("vt", JSONArray(times)).put("li", JSONArray(lights)).put("ids", JSONArray(ids)).toString()); t.renameTo(File(d, "meta"))
-        } catch (e: Exception) {}
+            val txt = JSONObject().put("t", time).put("key", key).put("at", at).put("lock", locked).put("pose", JSONArray(poses)).put("vt", JSONArray(times)).put("li", JSONArray(lights)).put("ids", JSONArray(ids)).toString()
+            java.io.FileOutputStream(t).use { it.write(txt.toByteArray()); if (sure) it.fd.sync() }; t.renameTo(File(d, "meta"))
+        } catch (e: Exception) { false }
     }
 
     /** วิดีโอของหน้าที่ i (null = เป็นรูป) */
@@ -34,7 +35,7 @@ class Sets(private val c: Context) {
         return try { val j = JSONObject(f.readText()); Clip(if (j.has("u")) Uri.parse(j.getString("u")) else Uri.fromFile(File(o.dir, "${o.ids[i]}.vid")), j.optLong("d"), j.getInt("w"), j.getInt("h"), j.optDouble("f", 33.3).toFloat()).apply { at = o.times.getOrElse(i) { 0L }; framed = j.optBoolean("ok", true) } } catch (e: Exception) { null } }
     /** ภาพแรกของวิดีโอที่ต้องเล่นก่อนถึงจะเห็น เก็บไว้เป็นรูปปก */
     fun poster(dir: File, i: Int, b: Bitmap, cover: Boolean) { try {
-        val f = File(dir, "$i.src"); val j = JSONObject(f.readText()); val t = File(dir, "$i.new"); t.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }; t.renameTo(File(dir, "$i")); f.writeText(j.put("ok", true).toString())
+        val f = File(dir, "$i.src"); val j = JSONObject(f.readText()); val t = File(dir, "$i.new"); t.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }; t.renameTo(File(dir, "$i")); val q = File(dir, "$i.srcnew"); q.writeText(j.put("ok", true).toString()); q.renameTo(f)
         if (cover) thumb(dir, b) } catch (e: Exception) {} }
     /** ไฟล์แรกของชุดเปลี่ยนไป รูปปกต้องเปลี่ยนตาม */
     fun cover(id: String) { try { val o = get(id) ?: return; thumb(o.dir, Photos.decode(o.file(0), 360)) } catch (e: Throwable) {} }
@@ -85,8 +86,9 @@ class Sets(private val c: Context) {
         val id = "$now"
         if (n == 0 || !d.renameTo(File(home, id))) { d.deleteRecursively(); return null to bad }
         val key = good.joinToString("|"); val same = all().filter { it.key == key }; val poses = same.firstOrNull { it.n == n }?.poses ?: List(n) { "" }   // เปิดรูปเดิมซ้ำ มุมที่จัดไว้ยังอยู่
-        same.forEach { it.dir.deleteRecursively() }
-        val old = same.firstOrNull { it.n == n }; save(id, poses, 0, false, key, now, old?.times ?: emptyList(), old?.lights ?: emptyList()); trim(id)
+        // จดชุดใหม่ให้สำเร็จก่อน ค่อยลบชุดเดิม ไม่งั้นพื้นที่เต็มกลางทางแล้วมุมที่จัดไว้หายหมด
+        val old = same.firstOrNull { it.n == n }; if (!save(id, poses, 0, false, key, now, old?.times ?: emptyList(), old?.lights ?: emptyList(), sure = true)) { full = true; File(home, id).deleteRecursively(); return null to bad }
+        same.forEach { it.dir.deleteRecursively() }; trim(id)
         return get(id) to bad
     }
 
@@ -102,6 +104,6 @@ class Sets(private val c: Context) {
         if (!old.exists()) return null
         val now = System.currentTimeMillis(); val d = File(home, "$now").apply { mkdirs() }
         if (!old.renameTo(File(d, "0"))) return null
-        save("$now", listOf(pose), 0, false, "", now); return "$now"
+        if (!save("$now", listOf(pose), 0, false, "", now)) { File(d, "0").renameTo(old); d.deleteRecursively(); return null }; return "$now"
     }
 }

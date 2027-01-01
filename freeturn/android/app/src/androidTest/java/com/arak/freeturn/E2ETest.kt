@@ -792,6 +792,21 @@ class E2ETest {
             assertEquals("ภาพขยับ", cx, a.view.pose.cx, .5f); assertEquals("ภาพขยับ", cy, a.view.pose.cy, .5f); assertSame(file, a.view.page) } }
         finally { end(); sh("wm density reset"); pref { putInt("vol", 100) }; lang("th") }
     }
+    /** ข้อที่เจอจากการตรวจโค้ดทั้งแอป v2.30 */
+    @Test fun g9j_review() {
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f)
+        // ข้อความแนะนำต้องหลบเมื่อเปิดกล่องเสียงหรือความสว่าง
+        for ((b, x) in listOf(a.volBtn to a.volBox, a.sunBtn to a.lightPop)) { on { a.loopBtn.performClick() }; assertTrue(a.noteShown); tap(b); assertTrue(x.isShown); assertFalse("ข้อความบังกล่อง", a.noteShown); tap(b) }
+        // หมุนจอทั้งที่กล่องเปิดอยู่: กล่องต้องตามแผงเล่นไป อยู่ในจอ ไม่ทับแผง
+        try { tap(a.volBtn); assertTrue(a.volBox.isShown); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(2500); shot("ft_q0_turn")
+            if (a.volBox.isShown) { val r = box(a.volBox); assertTrue("ตกจอ $r", Rect(0, 0, a.view.width, a.view.height).contains(r)); assertFalse("ทับแผง $r", Rect.intersects(r, box(a.vbar))) } }
+        finally { ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2500) }
+        // พับแอปตอนวิดีโอกำลังเปิด: ห้ามเล่นเสียงออกมาเอง
+        val was = a.player; ins.runOnMainSync { ins.callActivityOnPause(a); a.open(vid("clip.mp4")) }
+        try { until(25000) { a.player !== was && a.player?.ready == true }; SystemClock.sleep(1200); assertFalse("เล่นทั้งที่พับอยู่", a.player!!.playing) } finally { ins.runOnMainSync { ins.callActivityOnResume(a) } }
+        // เปลี่ยนชุดกลางจังหวะปัด: ท่าของชุดเก่าห้ามถูกจดทับ
+        loadAll(pic("r1.jpg", 1000, 1400), pic("r2.jpg", 1000, 1400)); ins.runOnMainSync { var hit = 0; val v = a.view; val f = v.onPage; v.onPage = { hit++ }; v.go(1); v.setPages(v.pages, 0); v.onPage = f; assertEquals(0, hit); assertEquals(0, v.at); assertEquals(0f, v.slide, 0f) }
+    }
     @Test fun g9f_looks() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         try { for ((z, den) in listOf("1.0" to 0, "1.15" to 480, "1.3" to 540)) { end(); sh("settings put system font_scale $z"); if (den > 0) sh("wm density $den"); val tag = "${z}_$den"

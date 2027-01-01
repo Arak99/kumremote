@@ -65,7 +65,7 @@ class PhotoView(c: Context) : View(c) {
             post { if (p.bmp === b) { p.tile = t; invalidate() } }
         } } catch (e: java.util.concurrent.RejectedExecutionException) {}
     }
-    fun close() { removeCallbacks(look); val l = pages; try { sharpen.execute { l.forEach { it.sharp?.close(); it.sharp = null } } } catch (e: Exception) {}; sharpen.shutdown() }
+    fun close() { removeCallbacks(look); removeCallbacks(holdTask); val n = anim; anim = null; n?.cancel(); val l = pages; try { sharpen.execute { l.forEach { it.sharp?.close(); it.sharp = null } } } catch (e: Exception) {}; sharpen.shutdown() }
 
     private val m = Matrix()
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
@@ -84,7 +84,8 @@ class PhotoView(c: Context) : View(c) {
     private var t0 = 0L; private var cx0 = 0f; private var cy0 = 0f   // ตอนเริ่มขยับ: เวลา และที่อยู่ของรูปก่อนถูกลาก
 
     fun setPages(l: List<Page>, i: Int) {
-        stop(); val gone = pages; if (gone.isNotEmpty()) try { sharpen.execute { gone.forEach { it.sharp?.close(); it.sharp = null; it.tried = false } } } catch (e: Exception) {}
+        // เปลี่ยนทั้งชุด: ภาพเคลื่อนไหวของชุดเก่าเลิกเฉยๆ ห้ามนับว่าเปลี่ยนหน้า ไม่งั้นท่าของชุดเก่าถูกจดทับชุดใหม่
+        val a = anim; anim = null; a?.cancel(); goal = 0; val gone = pages; if (gone.isNotEmpty()) try { sharpen.execute { gone.forEach { it.sharp?.close(); it.sharp = null; it.tried = false } } } catch (e: Exception) {}
         pages = l; at = i.coerceIn(0, maxOf(0, l.size - 1)); slide = 0f; id1 = -1; id2 = -1
         l.forEach { it.size(width.toFloat(), height.toFloat()) }
         changed()

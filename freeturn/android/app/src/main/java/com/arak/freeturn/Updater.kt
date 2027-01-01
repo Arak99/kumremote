@@ -166,7 +166,7 @@ object Updater {
         if (phase(c) == "download") { to(S.LOADING); watchLocked(c) } else to(S.INSTALLING)
         Thread {
             try { manual(c, v, t) }
-            catch (e: Exception) { android.util.Log.w("FT_UPD", "manual", e); synchronized(gate) { if (pending(c) && p.getLong(MT, 0) == t) failLocked(c, if (e is BadFile) "file" else "install") } }
+            catch (e: Exception) { android.util.Log.w("FT_UPD", "manual", e); synchronized(gate) { if (pending(c) && p.getLong(MT, 0) == t) failLocked(c, if (noSpace(e)) "space" else if (e is BadFile) "file" else "install") } }
             finally { synchronized(gate) { running = false; againLocked(c) } }
         }.start()
     }
@@ -192,6 +192,7 @@ object Updater {
     }
 
     private class BadFile(m: String, e: Throwable? = null) : Exception(m, e)
+    private fun noSpace(e: Throwable) = generateSequence(e) { it.cause }.any { it is android.system.ErrnoException && it.errno == android.system.OsConstants.ENOSPC }
     private class Gone(status: Int) : IOException("HTTP $status")
 
     private fun progress(c: Context, v: String, t: Long, got: Long, total: Long) {
@@ -335,7 +336,7 @@ object Updater {
     private fun fetch(c: Context, v: String, f: File) {
         val h = open(base(c) + "FreeTurn_v$v.apk"); val total = h.contentLengthLong; var got = 0L
         try { h.inputStream.use { i -> f.outputStream().use { o -> val buf = ByteArray(64 * 1024)
-            while (true) { if (pending(c)) throw IOException("manual first"); val n = i.read(buf); if (n < 0) break; o.write(buf, 0, n); got += n } } } } finally { h.disconnect() }
+            while (true) { if (pending(c) || halt) throw IOException("stopped"); val n = i.read(buf); if (n < 0) break; o.write(buf, 0, n); got += n } } } } finally { h.disconnect() }
         if (total > 0 && got != total) throw IOException("short")
     }
     private fun clearAutoLocked(c: Context, abandonIt: Boolean) { val p = prefs(c); val id = p.getInt(AS, -1); p.edit().remove(AS).remove(AV).remove(AT).commit(); if (abandonIt) abandon(c, id) }
@@ -346,9 +347,11 @@ object Updater {
         if (on && (autoRunning || System.currentTimeMillis() - p.getLong(AT, 0) < 60_000L)) return true
         clearAutoLocked(c, on); return false
     }
+    /** Android สั่งพักงาน (เช่น หลุดจาก Wi-Fi): เลิกโหลดรอบนี้ ไม่ไปกินเน็ตมือถือ */
+    @Volatile var halt = false
     /** true = ยังไม่ได้ทำ ลองใหม่ทีหลัง */
     fun auto(c: Context): Boolean {
-        synchronized(gate) { if (!AutoUpdate.can(c)) return false; if (validLocked(c) || busy || running || autoRunning || autoActiveLocked(c)) return true; autoRunning = true }
+        synchronized(gate) { if (!AutoUpdate.can(c)) return false; if (validLocked(c) || busy || running || autoRunning || autoActiveLocked(c)) return true; autoRunning = true; halt = false }
         try {
             val v = version(c) ?: return true; if (!MainActivity.isNewer(v, ver(c)) || prefs(c).getString("autoNo", "") == v) return false
             seen(c, v); val dir = File(c.cacheDir, "updauto").apply { mkdirs() }; val f = File(dir, "$v.apk")
@@ -376,6 +379,8 @@ object Updater {
         }
         try { pi.openSession(id).use { s ->
             s.openWrite("base.apk", 0, f.length()).use { o -> f.inputStream().use { it.copyTo(o) }; s.fsync(o) }
+            // คัดลอกไฟล์ใช้เวลา ระหว่างนั้นผู้ใช้อาจกลับเข้าแอปหรือปิดอัปเดตอัตโนมัติไปแล้ว: เช็กอีกครั้งก่อนสั่งติดตั้งจริง
+            if (quiet && synchronized(gate) { (pending(c) || busy || inUse() || !AutoUpdate.can(c)).also { if (it) clearAutoLocked(c, true) } }) { android.util.Log.i("FT_UPD", "auto waits $v"); return false }
             val fl = PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
             s.commit(PendingIntent.getBroadcast(c, id, Intent(c, InstallResult::class.java), fl).intentSender)
         } } catch (e: Exception) { synchronized(gate) { if (quiet && prefs(c).getInt(AS, -1) == id) clearAutoLocked(c, true) }; throw e }
@@ -398,6 +403,7 @@ object Updater {
                 if (p.getBoolean(SH, false)) failLocked(c, "cancel") else if (n >= 2) failLocked(c, "install")
                 else { p.edit().remove(MS).remove(SH).putInt(RT, n + 1).putString(MP, "retry").commit(); forgetPrompt(); to(S.INSTALLING)
                     retryAfter = if (front()) resumeNo - 1 else resumeNo; ui.postDelayed({ synchronized(gate) { againLocked(c) } }, 1000) } }
+            PackageInstaller.STATUS_FAILURE_STORAGE -> failLocked(c, "space")
             else -> failLocked(c, "install")
         }
     } }
@@ -484,7 +490,7 @@ class InstallResult : BroadcastReceiver() {
 /** เช็กรุ่นใหม่วันละครั้งและหลังเลิกใช้แอป เฉพาะตอนต่อ Wi-Fi แล้วติดตั้งเงียบๆ (Android 12 ขึ้นไป) */
 class AutoUpdate : JobService() {
     override fun onStartJob(p: JobParameters): Boolean { Thread { val again = Updater.auto(applicationContext); if (again && p.jobId == DAILY) soon(applicationContext); jobFinished(p, again && p.jobId == SOON) }.start(); return true }
-    override fun onStopJob(p: JobParameters) = true
+    override fun onStopJob(p: JobParameters): Boolean { Updater.halt = true; return true }
     companion object {
         const val DAILY = 1; const val SOON = 2
         private fun on(c: Context) = Build.VERSION.SDK_INT >= 31 && c.getSharedPreferences("freeturn", Context.MODE_PRIVATE).getBoolean("auto", true)

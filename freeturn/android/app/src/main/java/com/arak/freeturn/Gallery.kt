@@ -47,7 +47,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     var onChange: () -> Unit = {}
     var onFull: () -> Unit = {}
     var countName: (Int, Int) -> String = { p, _ -> "$p" }; var videoName = ""; var tickName: (Int, Int) -> String = { _, _ -> "" }; var photoName: (Int, Boolean) -> String = { _, _ -> "" }
-    private var all = listOf<Photo>(); private var shown = listOf<Photo>(); private var recent = listOf<Sets.One>(); private var recAll = listOf<Sets.One>()
+    private var all = listOf<Photo>(); private var shown = listOf<Photo>(); private var recent = listOf<Sets.One>(); private var recSig = listOf<List<Any>>(); private var recAll = listOf<Sets.One>()
     /** ตัวกรอง: 0 ทุกชนิด · 1 เฉพาะรูป · 2 เฉพาะวิดีโอ */
     var kind = 0; private set
     fun only(k: Int) { if (k == kind) return; kind = k; refresh(true); onChange() }
@@ -104,7 +104,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         override fun hasStableIds() = true
         override fun getView(i: Int, old: View?, p: ViewGroup): View {
             val v = old as? Cell ?: Cell()
-            val key: Any = if (inRecent) "r" + recent[i].dir.name else shown[i].id
+            val key: Any = if (inRecent) "r${recent[i].dir.name}/${recent[i].stamp}" else shown[i].id
             v.tag = key; v.setBackgroundColor(blank)
             if (inRecent) { v.tick.visibility = View.GONE; v.badge.visibility = View.VISIBLE; v.badge.text = countName(recent[i].n - recent[i].vids, recent[i].vids) }
             else { val p = shown[i]; v.tick.visibility = View.VISIBLE; v.badge.visibility = if (p.video) View.VISIBLE else View.GONE; if (p.video) v.badge.text = if (p.dur > 0) "▶ " + Videos.time(p.dur) else videoName; mark(v, i) }
@@ -162,10 +162,10 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
             l.sortWith(compareByDescending<Photo> { it.date }.thenByDescending { it.id })
             for (p in l) n.getOrPut(p.album) { Album(p.album, name[p.album] ?: "-", 0, ArrayList()) }.let { if (p.video) it.v++ else it.n++; if (it.covers.size < 8) it.covers += p.id; val q = if (p.video) it.coversV else it.coversP; if (q.size < 8) q += p.id }
         } catch (e: Exception) { ok = false }
-        val rec = sets.all()
+        val rec = sets.all(); fun sig(o: Sets.One) = listOf(o.dir.name, o.stamp, o.ids, o.vids, o.at, o.locked, o.poses, o.times, o.lights); val now = rec.map(::sig)
         ui.post {
-            val sameR = rec.map { it.dir.name } == recAll.map { it.dir.name }; recAll = rec
-            val same = !ok || loaded && l.size == all.size && l.indices.all { l[it].id == all[it].id }
+            val sameR = now == recSig; recSig = now; recAll = rec
+            val same = !ok || loaded && l.size == all.size && l.indices.all { val x = l[it]; val y = all[it]; x.id == y.id && x.album == y.album && x.date == y.date && x.dur == y.dur }
             if (!same) { all = l; vids = l.filter { it.video }.mapTo(HashSet()) { it.id }; list = n.values.toList(); val ids = l.mapTo(HashSet()) { it.id }; picked.retainAll(ids) }
             val first = !loaded; loaded = true
             if (first) refresh(true) else if (if (inRecent) !sameR else !same) refresh(false)
@@ -223,10 +223,10 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         v.tag = key; v.img.background = android.graphics.drawable.GradientDrawable().apply { setColor(blank); cornerRadius = 12 * den }
         v.name.text = al.name; v.name.setTextColor(ink); v.num.text = count(al); v.num.setTextColor(soft); v.contentDescription = "${al.name} ${count(al)}"
         v.setOnClickListener { go(2, al.id) }
-        val hit = cache.get(key); v.miss(false); v.img.setImageBitmap(hit)
+        val hit = cache.get(key) ?: cache.get("c$key"); v.miss(false); v.img.setImageBitmap(hit)
         if (hit == null) try { pool.execute { if (v.tag != key) return@execute
-            var b: Bitmap? = null; for (id in covers) { b = thumb(id); if (b != null) break }     // รูปล่าสุดเปิดไม่ได้ ใช้รูปถัดไปเป็นปก
-            if (b != null) cache.put(key, b)
+            var b: Bitmap? = null; var of: Any = key; for (id in covers) { b = thumb(id); of = id; if (b != null) break }     // รูปล่าสุดเปิดไม่ได้ ใช้รูปถัดไปเป็นปก
+            if (b != null) cache.put(if (of == key) key else "c$key", b)   // ปกแทนเก็บคนละชื่อ ไม่งั้นไปโผล่เป็นรูปผิดใบในตาราง
             ui.post { if (v.tag == key) { if (b != null) v.img.setImageBitmap(b) else v.miss(true) } } } } catch (e: RejectedExecutionException) {}
     }
     init {
@@ -237,6 +237,6 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     }
     /** สลับภาษาหรือสี: วาดช่องที่เห็นใหม่ ตำแหน่งเดิม */
     fun words() { adapter.notifyDataSetChanged(); albumAdapter.notifyDataSetChanged() }
-    fun close() { lister.shutdown(); pool.shutdown() }
+    fun close() { lister.shutdown(); pool.shutdownNow() }
     companion object { const val NONE = Long.MIN_VALUE; const val MAX = 12; const val MAIN = 0xFF3B5BDB.toInt() }
 }

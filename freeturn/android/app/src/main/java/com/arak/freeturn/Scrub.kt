@@ -78,7 +78,7 @@ class Scrub(private val c: Context, private val clip: Clip, private val room: Lo
     private var ex: MediaExtractor? = null; private var probe: MediaExtractor? = null; private var co: MediaCodec? = null
     private var fed = false; private var done = false; private var pos = -1L; private var turn = 0; private val info = MediaCodec.BufferInfo()
     private fun shut() { try { co?.stop() } catch (e: Throwable) {}; try { co?.release() } catch (e: Throwable) {}; try { ex?.release(); probe?.release() } catch (e: Throwable) {} }
-    private fun source(): Pair<MediaExtractor, MediaFormat> { val x = MediaExtractor(); x.setDataSource(c, clip.src, null)
+    private fun source(): Pair<MediaExtractor, MediaFormat> { val x = MediaExtractor(); try { x.setDataSource(c, clip.src, null) } catch (e: Exception) { x.release(); throw e }
         for (i in 0 until x.trackCount) { val f = x.getTrackFormat(i); if (f.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true) { x.selectTrack(i); return x to f } }
         x.release(); throw java.io.IOException("no video track") }
 
@@ -102,7 +102,7 @@ class Scrub(private val c: Context, private val clip: Clip, private val room: Lo
         }
     }
     private var form: MediaFormat? = null; private var used = false; private var gave = false; private var again = 0
-    private fun renew() { try { co?.release() } catch (e: Throwable) {}; used = false; gave = false; val f = form!!; co = MediaCodec.createDecoderByType(f.getString(MediaFormat.KEY_MIME)!!).apply { configure(f, null, null, 0); start() } }
+    private fun renew() { try { co?.release() } catch (e: Throwable) {}; used = false; gave = false; val f = form!!; val m = MediaCodec.createDecoderByType(f.getString(MediaFormat.KEY_MIME)!!); co = m; m.configure(f, null, null, 0); m.start() }
     /** ล้างของค้างในตัวถอด · ถ้ายังไม่เคยได้ภาพเลยต้องสร้างใหม่ ไม่งั้นข้อมูลหัวไฟล์หายแล้วถอดไม่ออก */
     private fun clean() { if (!used) return; if (gave) co!!.flush() else renew() }
     private fun nap(t: Long = -1) = synchronized(lock) { if (!dead && want == t || t < 0 && want < 0 && !dead) lock.wait(500) }

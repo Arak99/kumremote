@@ -49,7 +49,7 @@ object Awake {
     /** มีคนไปเปลี่ยนเวลาดับจอในตั้งค่ามือถือเอง: ถือว่าเลิกแล้ว และไม่แตะค่าที่เขาตั้ง */
     fun sync(c: Context) { if (mode(c) == 2 && time(c) != ours(c)) back(c) }
 
-    fun noteOn(c: Context) = p(c).getBoolean("awNote", true) && nm(c).areNotificationsEnabled()
+    fun noteOn(c: Context) = p(c).getBoolean("awNote", true) && nm(c).areNotificationsEnabled() && nm(c).getNotificationChannel(CH)?.importance != NotificationManager.IMPORTANCE_NONE
     fun setNote(c: Context, on: Boolean) { p(c).edit().putBoolean("awNote", on).commit(); notice(c) }
     fun s(c: Context, t: String, e: String) = if ((p(c).getString("lang", "") ?: "").ifEmpty { if (java.util.Locale.getDefault().language == "th") "th" else "en" } == "th") t else e
     private fun build(c: Context, t: String): Notification.Builder {
@@ -68,17 +68,21 @@ object Awake {
     private fun watch(c: Context, on: Boolean) { val js = c.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
         try { if (on) js.schedule(JobInfo.Builder(JOB, ComponentName(c, AwakeWatch::class.java)).setPeriodic(900_000L).setPersisted(true).build()) else js.cancel(JOB) } catch (e: Exception) { android.util.Log.w("FT_AWAKE", "watch", e) } }
     /** แบตเหลือ 15% และไม่ได้เสียบชาร์จ: กลับเป็นปกติเอง ลืมปิดแบตก็ไม่หมด */
+    fun low(c: Context): Boolean {
+        val i = c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return false
+        val pc = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 100) * 100 / maxOf(1, i.getIntExtra(BatteryManager.EXTRA_SCALE, 100))
+        return pc <= 15 && i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) == 0
+    }
     fun check(c: Context) {
         sync(c); if (mode(c) != 2) return
-        val i = c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return
-        val pc = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 100) * 100 / maxOf(1, i.getIntExtra(BatteryManager.EXTRA_SCALE, 100))
-        if (pc > 15 || i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0) { notice(c); return }
+        if (!low(c)) { notice(c); return }
         if (back(c) && noteOn(c)) nm(c).notify(LOW, build(c, s(c, "แบตใกล้หมด หน้าจอจะดับตามปกติแล้ว", "Battery is low. The screen will turn off as usual")).setAutoCancel(true).build())
     }
 }
 
 /** ปุ่ม "ปิด" ในแจ้งเตือน */
-class AwakeOff : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { Awake.back(c.applicationContext) } }
+class AwakeOff : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { val x = c.applicationContext
+    if (!Awake.back(x)) android.widget.Toast.makeText(x, Awake.s(x, "FreeTurn ไม่ได้รับอนุญาตแล้ว เปิดแอปแล้วปิดจากหน้าตั้งค่า", "FreeTurn is no longer allowed to do this. Turn it off in the app's settings"), android.widget.Toast.LENGTH_LONG).show() } }
 /** ปิดเปิดเครื่องแล้วแจ้งเตือนหาย แต่เวลาดับจอยังอยู่: เอาแจ้งเตือนกลับมา */
 class AwakeBoot : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { if (i.action == Intent.ACTION_BOOT_COMPLETED) { Awake.sync(c.applicationContext); Awake.notice(c.applicationContext) } } }
 class AwakeWatch : JobService() { override fun onStartJob(p: JobParameters): Boolean { Awake.check(applicationContext); return false }; override fun onStopJob(p: JobParameters) = false }
