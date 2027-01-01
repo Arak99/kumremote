@@ -699,12 +699,16 @@ class E2ETest {
         if (v is android.widget.TextView && v.layout != null) { val s = v.text.toString(); for (i in 0 until v.layout.lineCount - 1) { val e = v.layout.getLineEnd(i)
             for (w in listOf("แจ้ง\u2060เตือน", "แจ้งเตือน", "หน้าจอ", "เวอร์ชัน", "อัปเดต", "ไอคอน", "อัตโนมัติ", "ตั้งค่า", "ติดตั้ง", "เริ่มต้น", "ความเข้ม", "ทุกแอป", "ประวัติ", "วิธีใช้")) { var k = s.indexOf(w); while (k >= 0) { assertFalse("ขาดกลางคำ $tag $w ใน $s", e > k && e < k + w.length); k = s.indexOf(w, k + 1) } } } }
         if (v is ViewGroup) for (i in 0 until v.childCount) noSplit(v.getChildAt(i), tag) }
+    /** คำในปุ่มต้องอยู่กลางปุ่มจริงเมื่อวัดจากพิกเซล (ตัวหนังสือสีขาวบนพื้นเข้ม) */
+    private fun inkMid(im: android.graphics.Bitmap, v: View, tag: String) { val b = box(v); val d = a.resources.displayMetrics.density; var lo = Int.MAX_VALUE; var hi = -1
+        for (y in b.top + (8 * d).toInt() until b.bottom - (8 * d).toInt()) for (x in b.left + (12 * d).toInt() until b.right - (12 * d).toInt()) { val k = im.getPixel(x, y); if (Color.red(k) > 215 && Color.green(k) > 215) { if (y < lo) lo = y; if (y > hi) hi = y } }
+        assertTrue("คำไม่อยู่กลางปุ่ม $tag ${b.top}..${b.bottom} $lo..$hi", hi > 0 && abs((lo + hi) / 2f - b.exactCenterY()) <= 1.3f * d) }
     /** ปุ่มภาษาและทุกแถวที่มีสวิตช์ต้องอยู่แถวเดียว ไม่ว่าตัวหนังสือหรือจอจะตั้งใหญ่แค่ไหน */
     @Test fun g9g_oneRow() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         try { for ((z, den, fat) in listOf(Triple("1.0", 420, 0), Triple("1.3", 420, 0), Triple("1.3", 450, 0), Triple("1.3", 480, 0), Triple("1.3", 480, 300), Triple("1.3", 510, 0), Triple("2.0", 540, 300), Triple("1.5", 600, 0))) {
             end(); sh("settings put system font_scale $z"); sh("wm density $den"); sh("settings put secure font_weight_adjustment $fat"); val tag = "${z}_${den}_$fat"
-            for (g in listOf("th", "en")) { lang(g); end(); start(); ins.runOnMainSync { a.openSheet() }; SystemClock.sleep(500); shot("ft_y_${tag}_$g")
+            for (g in listOf("th", "en")) { lang(g); end(); start(); ins.runOnMainSync { a.openSheet() }; SystemClock.sleep(500); inkMid(shot("ft_y_${tag}_$g"), a.langSet.getChildAt(if (g == "th") 0 else 1), "$tag $g")
                 ins.runOnMainSync { noSplit(a.sheet, "$tag $g") }
                 val n = box(a.langBtn); val l = box(a.langSet); val d = a.resources.displayMetrics.density; val x = box(a.langBtn.label)
                 assertTrue("ตกแถว $tag $g $n $l", abs(n.centerY() - l.centerY()) <= 2 && l.height() <= 50 * d)

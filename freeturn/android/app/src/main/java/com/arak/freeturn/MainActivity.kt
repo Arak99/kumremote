@@ -477,7 +477,7 @@ class MainActivity : Activity() {
     /** ช่องที่ใช้อยู่เป็นสีน้ำเงิน ใช้ทั้งในหน้าตั้งค่าและกล่องใต้หลอดไฟ */
     inner class Pick3(words: List<Pair<String, String>>, press: (Int) -> Unit) : Fair(words) {
         var ink = -1; private var on = -1
-        init { for (k in words.indices) addView(text(16f).fixed(16f).apply { gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press(k) } }, LayoutParams(0, dp(48))) }
+        init { for (k in words.indices) addView(text(16f).fixed(16f).mid().apply { gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press(k) } }, LayoutParams(0, dp(48))) }
         private val thin = Paint()
         /** เส้นคั่นเฉพาะระหว่างสองช่องที่ยังไม่ได้เลือก */
         override fun dispatchDraw(c: Canvas) { super.dispatchDraw(c); if (stacked) return; val h = dp(19) / 2f; val t = dp(1) / 2f; thin.color = 0x59000000 or (ink and 0xFFFFFF)
@@ -490,7 +490,7 @@ class MainActivity : Activity() {
         private val pen = Paint(Paint.ANTI_ALIAS_FLAG); private var at = -1f; private var go: android.animation.ValueAnimator? = null
         init {
             isBaselineAligned = false; setWillNotDraw(false)
-            for ((k, t) in listOf("ไทย", "English").withIndex()) addView(text(16f).fixed(16f).apply { text = t; gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { if (th != (k == 0)) swapLang() } }, LayoutParams(dp(80), dp(48)))
+            for ((k, t) in listOf("ไทย", "English").withIndex()) addView(text(16f).fixed(16f).mid().apply { text = t; gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { if (th != (k == 0)) swapLang() } }, LayoutParams(dp(80), dp(48)))
             getChildAt(0).contentDescription = "ไทย"; getChildAt(1).contentDescription = "English"
         }
         /** วัดด้วยตัวหนังสือจริงของเครื่อง รวมถึงมือถือที่เปิดตัวหนาทั้งระบบ */
@@ -802,7 +802,7 @@ class MainActivity : Activity() {
     private fun holdDone() { fastOn?.speed = sp.getFloat("rate", 1f); fastOn = null; fast.visibility = View.GONE }
 
     private fun buildVideo() {
-        fast = text(16f, bold).apply { text = "2x"; gravity = Gravity.CENTER; setTextColor(-1); background = round(SMOKE, 17); setPadding(dp(14), 0, dp(12), 0); compoundDrawablePadding = dp(5); setCompoundDrawablesRelative(null, null, tinted(R.drawable.ic_fast, -1).apply { setBounds(0, 0, dp(18), dp(18)) }, null); visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(fast, lp(-2, dp(34), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        fast = text(16f, bold).mid().apply { text = "2x"; gravity = Gravity.CENTER; setTextColor(-1); background = round(SMOKE, 17); setPadding(dp(14), 0, dp(12), 0); compoundDrawablePadding = dp(5); setCompoundDrawablesRelative(null, null, Still(tinted(R.drawable.ic_fast, -1), this).apply { setBounds(0, 0, dp(18), dp(18)) }, null); visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(fast, lp(-2, dp(34), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         flash = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; val m = dp(20); setPadding(m, m, m, m); background = round(SMOKE, 38); visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(flash, lp(dp(76), dp(76), Gravity.CENTER))
         nowText = num(); durText = num(); rateBtn = num().apply { fixed(14f); isClickable = true; isFocusable = true; background = round(0, 22, 0x55FFFFFF); setOnClickListener { setRate(sp.getFloat("rate", 1f)); pop(rateBox) } }
         seekBar = slide(1, { v, u -> if (u) scrubTo(v.toLong()) }, { h -> seekHeld = h; if (h) grab() else drop() }).apply { edge = true }
@@ -844,8 +844,19 @@ class MainActivity : Activity() {
     }
 
     // ---------- หน้าจอ ----------
-    private fun text(size: Float, f: Typeface = reg) = TextView(this).apply { textSize = size; typeface = f; includeFontPadding = false; setLineSpacing(dp(4).toFloat(), 1f) }
-    private fun button(size: Float, press: () -> Unit) = text(size, bold).apply { gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press() } }
+    /** ข้อความที่จัดกลางปุ่มด้วยตัวอักษรที่เห็นจริง · ฟอนต์ไทยเผื่อที่ใต้บรรทัดไว้มาก ถ้าจัดตามบรรทัดคำจะลอยสูงกว่ากลาง */
+    inner class Mid : TextView(this) {
+        var on = false; private val seen = Rect()
+        fun down(): Float { val s = text.toString(); if (!on || s.isEmpty() || lineCount > 1) return 0f
+            if (s.none { it in '\u0E00'..'\u0E7F' }) return textSize * .058f
+            paint.getTextBounds(s, 0, s.length, seen); val m = paint.fontMetricsInt; return ((m.ascent + m.descent) / 2f - seen.exactCenterY()).coerceIn(0f, textSize * .15f) }
+        override fun onDraw(c: Canvas) { val y = down(); if (y == 0f) super.onDraw(c) else { c.save(); c.translate(0f, y); super.onDraw(c); c.restore() } }
+    }
+    private fun TextView.mid() = apply { (this as Mid).on = true }
+    /** ไอคอนข้างคำ: อยู่กลางปุ่มเหมือนเดิม ไม่เลื่อนตามคำ */
+    inner class Still(d: Drawable, val of: TextView) : android.graphics.drawable.DrawableWrapper(d) { override fun draw(c: Canvas) { c.save(); c.translate(0f, -(of as Mid).down()); super.draw(c); c.restore() } }
+    private fun text(size: Float, f: Typeface = reg): TextView = Mid().apply { textSize = size; typeface = f; includeFontPadding = false; setLineSpacing(dp(4).toFloat(), 1f) }
+    private fun button(size: Float, press: () -> Unit) = text(size, bold).mid().apply { gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press() } }
     private fun round(c: Int, r: Int, ripple: Int = 0): Drawable {
         val g = GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat() }
         if (ripple == 0) return g
@@ -1029,8 +1040,8 @@ class MainActivity : Activity() {
         names = FrameLayout(this).apply { background = round(SMOKE, 15); visibility = View.GONE; for (k in 0 until 9) addView(text(14f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1); maxLines = 1 }, lp(dp(48), dp(28))) }
         root.addView(names, lp(dp(200), dp(58)))
 
-        fun choice(ic: Int, press: () -> Unit) = text(16f, bold).apply { gravity = Gravity.CENTER_VERTICAL; setTextColor(-1); setPadding(dp(18), 0, dp(24), 0); compoundDrawablePadding = dp(14); isClickable = true; isFocusable = true; background = round(0, 22, 0x40FFFFFF)
-            setCompoundDrawables(tinted(ic, -1).apply { setBounds(0, 0, dp(24), dp(24)) }, null, null, null); setOnClickListener { press() } }
+        fun choice(ic: Int, press: () -> Unit) = text(16f, bold).mid().apply { gravity = Gravity.CENTER_VERTICAL; setTextColor(-1); setPadding(dp(18), 0, dp(24), 0); compoundDrawablePadding = dp(14); isClickable = true; isFocusable = true; background = round(0, 22, 0x40FFFFFF)
+            setCompoundDrawables(Still(tinted(ic, -1), this).apply { setBounds(0, 0, dp(24), dp(24)) }, null, null, null); setOnClickListener { press() } }
         outOne = choice(R.drawable.ic_one) { takeOut() }; outAll = choice(R.drawable.ic_all) { takeOut(true) }
         outBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = round(SMOKE, 26); visibility = View.GONE; isClickable = true; setPadding(dp(4), dp(4), dp(4), dp(4)); for (b in listOf(outOne, outAll)) addView(b, LinearLayout.LayoutParams(-1, dp(50))) }
         root.addView(outBox, lp(-2, -2))
@@ -1122,7 +1133,7 @@ class MainActivity : Activity() {
         // ข้อความและตัวนับ อยู่บนสุดเสมอ
         note = text(16f).apply { gravity = Gravity.CENTER; setTextColor(-1); setPadding(dp(18), dp(12), dp(18), dp(12)); visibility = View.GONE; background = round(SMOKE, 16); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         fun arrow(ic: Int, d: Int) = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageDrawable(tinted(ic, -1)); background = round(0, 24, 0x55FFFFFF); setOnClickListener { view.go(d) } }
-        prevBtn = arrow(R.drawable.ic_left, -1); nextBtn = arrow(R.drawable.ic_right, 1); countText = text(16f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1); minWidth = dp(48) }
+        prevBtn = arrow(R.drawable.ic_left, -1); nextBtn = arrow(R.drawable.ic_right, 1); countText = text(16f, bold).mid().apply { gravity = Gravity.CENTER; setTextColor(-1); minWidth = dp(48) }
         counter = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); visibility = View.GONE; addView(prevBtn, LinearLayout.LayoutParams(dp(48), dp(48))); addView(countText, LinearLayout.LayoutParams(-2, -2)); addView(nextBtn, LinearLayout.LayoutParams(dp(48), dp(48))) }
         undoText = text(16f).apply { setTextColor(-1); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; undoBtn = button(16f) { bringBack() }.apply { gravity = Gravity.CENTER; setTextColor(AMBER); setPadding(dp(14), 0, dp(14), 0); background = round(0, 22, 0x55FFFFFF); maxLines = 1; compoundDrawablePadding = dp(8) }
         undoBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); isClickable = true; visibility = View.GONE; setPadding(dp(18), dp(2), dp(4), dp(2)); addView(undoText, LinearLayout.LayoutParams(-2, -2)); addView(undoBtn, LinearLayout.LayoutParams(-2, dp(48)).apply { leftMargin = dp(6) }) }
@@ -1157,7 +1168,7 @@ class MainActivity : Activity() {
         lookBtn.say(s("โหมดมืด", "Dark mode")); noteQuiet = true; lookRow.isChecked = dark; noteQuiet = false; lookBtn.icon.setImageResource(if (dark) R.drawable.ic_moon else R.drawable.ic_sun)
         emptyIcons()
     }
-    private fun emptyIcons() { emptyInfo.setCompoundDrawables(tinted(R.drawable.ic_set, if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()).apply { setBounds(0, 0, dp(22), dp(22)) }, null, null, null); fitTop() }
+    private fun emptyIcons() { emptyInfo.setCompoundDrawables(Still(tinted(R.drawable.ic_set, if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()), emptyInfo).apply { setBounds(0, 0, dp(22), dp(22)) }, null, null, null); fitTop() }
     private fun levels() {
         tIcon.text = s("ความเข้มของไอคอน", "Icon strength"); vIcon.text = "$iconA%"
         iconBar.contentDescription = s("ความเข้มของไอคอน", "Icon strength")
@@ -1260,7 +1271,7 @@ class MainActivity : Activity() {
             if (Build.VERSION.SDK_INT < 31) null else 0 to s("อัปเดตอัตโนมัติ: โหลดตอนต่อ Wi-Fi และติดตั้งตอนไม่ได้ใช้แอป ปิดได้ในกลุ่มแอป", "Auto update: downloads on Wi-Fi and installs while you are not using the app. Turn it off under App"),
             0 to s("รูปต้นฉบับในมือถือไม่ถูกแก้ไข", "The original photos on your phone are never changed"))
         if (tHow.childCount == 0) l.forEach { tHow.addView(LinearLayout(this).apply { addView(ImageView(context), LinearLayout.LayoutParams(dp(22), dp(22))); addView(text(16f), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(14) }) }, row(if (tHow.childCount == 0) 0 else 12)) }
-        l.forEachIndexed { i, (ic, t) -> val r = tHow.getChildAt(i) as LinearLayout; (r.getChildAt(0) as ImageView).setImageDrawable(if (ic == 0) InsetDrawable(round(soft, 3), dp(8)) else tinted(ic, ink)); (r.getChildAt(1) as TextView).apply { text = t; setTextColor(soft) } }
+        l.forEachIndexed { i, (ic, t) -> val r = tHow.getChildAt(i) as LinearLayout; (r.getChildAt(0) as ImageView).setImageDrawable(if (ic == 0) InsetDrawable(round(soft, 3), dp(8)) else tinted(ic, ink)); (r.getChildAt(1) as TextView).apply { text = t; setTextColor(soft); val m = paint.fontMetricsInt; (r.getChildAt(0).layoutParams as LinearLayout.LayoutParams).topMargin = maxOf(0, kotlin.math.round((m.descent - m.ascent - dp(22)) / 2f - textSize * .03f).toInt()) } }
     }
 
     fun openSheet() { hush(); hideTip(); demo.invalidate(); scroll.scrollTo(0, 0); sheet.visibility = View.VISIBLE; counter.visibility = View.GONE; updTexts() }
