@@ -1,1 +1,1 @@
-quick=1 com.arak.freeturn.E2ETest#i_oneTapOpens,com.arak.freeturn.E2ETest#i_x_albumsLikeRealPhone
+quick=1 com.arak.freeturn.E2ETest#a_firstOpen,com.arak.freeturn.E2ETest#f_settings,com.arak.freeturn.E2ETest#g98_awake,com.arak.freeturn.E2ETest#g9_updateLine,com.arak.freeturn.E2ETest#g9c_darkMode,com.arak.freeturn.E2ETest#g9f_looks,com.arak.freeturn.E2ETest#g9b_updateTextSize,com.arak.freeturn.E2ETest#g2_narrowAndContrast,com.arak.freeturn.E2ETest#h_landscape,com.arak.freeturn.E2ETest#i_oneTapOpens,com.arak.freeturn.E2ETest#i_x_albumsLikeRealPhone
