@@ -1,6 +1,8 @@
 package com.arak.freeturn
 
 import android.Manifest
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -55,7 +57,7 @@ class MainActivity : Activity() {
     lateinit var demo: Demo; private lateinit var tIcon: TextView; lateinit var vIcon: TextView;
     lateinit var iconBar: SeekBar; lateinit var resetBtn: ImageView
     lateinit var updBtn: Row; lateinit var updBar: ThinBar; lateinit var howRow: Row; lateinit var logRow: Row
-    private val foldFrom = HashMap<Row, Int>(); private var allLog = false; private lateinit var logMore: TextView
+    private val foldFrom = HashMap<Row, Int>(); private var foldMove: ValueAnimator? = null; private var allLog = false; private lateinit var logMore: TextView
     private val heads = ArrayList<TextView>(); private val groups = ArrayList<LinearLayout>(); private val rows = ArrayList<Row>()
     lateinit var offerBox: LinearLayout; lateinit var offerText: TextView; lateinit var offerGo: TextView; lateinit var offerLater: TextView; private lateinit var offerRow: LinearLayout; lateinit var offerBar: ThinBar
     lateinit var pickPage: LinearLayout; lateinit var gallery: Gallery; lateinit var otherBtn: TextView; lateinit var pickClose: TextView
@@ -1094,13 +1096,14 @@ class MainActivity : Activity() {
         val levelsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(8)); clipToPadding = false
             addView(demo, LinearLayout.LayoutParams(-1, dp(132))); addView(tIcon.apply { setPadding(dp(4), 0, dp(4), 0) }, row(8))
             addView(LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; addView(iconBar, LinearLayout.LayoutParams(0, dp(48), 1f)); addView(vIcon.apply { minWidth = dp(52) }, LinearLayout.LayoutParams(-2, dp(48))); addView(resetBtn.apply { translationX = dp(12 - edge).toFloat() }, LinearLayout.LayoutParams(dp(48), dp(48))) }, LinearLayout.LayoutParams(-1, -2).apply { rightMargin = -dp(12) }) }   // ขอบขวาของไอคอนตรงกับสวิตช์ด้านบน
-        fun fold(r: Row, v: View) { val on = v.visibility != View.VISIBLE; v.visibility = if (on) View.VISIBLE else View.GONE; r.tail.animate().rotation(if (on) 90f else 0f).setDuration(120).start(); (v.parent as View).visibility = v.visibility
-            if (on) foldFrom[r] = scroll.scrollY
-            scroll.post {   // เปิด = เลื่อนให้หัวข้ออยู่บนและเห็นเนื้อหา (ถ้าเห็นครบแล้วไม่ขยับ) · ปิด = กลับที่เดิม
-                if (!on) { foldFrom.remove(r)?.let { scroll.smoothScrollTo(0, it) }; return@post }
-                val a = Rect(); r.getDrawingRect(a); scroll.offsetDescendantRectToMyCoords(r, a); val z = Rect(); val body = v.parent as View; body.getDrawingRect(z); scroll.offsetDescendantRectToMyCoords(body, z)
-                if (z.bottom > scroll.scrollY + scroll.height) scroll.smoothScrollTo(0, a.top - dp(8))
-            } }
+        // เปิด = หัวข้อเลื่อนขึ้นไปอยู่บนและเห็นเนื้อหา (ถ้าเห็นครบแล้วไม่ขยับ) · ปิด = เลื่อนกลับที่เดิมก่อน แล้วค่อยเก็บเนื้อหา หน้าจึงไม่กระโดด
+        fun fold(r: Row, v: View) { val on = !foldFrom.containsKey(r); val body = v.parent as View; r.tail.animate().rotation(if (on) 90f else 0f).setDuration(120).start(); foldMove?.end()
+            if (!on) { val to = foldFrom.remove(r)!!; val hide = { if (!foldFrom.containsKey(r)) { v.visibility = View.GONE; body.visibility = View.GONE } }
+                if (scroll.scrollY == to || !ValueAnimator.areAnimatorsEnabled()) { scroll.scrollTo(0, to); hide(); return }
+                foldMove = ValueAnimator.ofInt(scroll.scrollY, to).apply { duration = 250; addUpdateListener { scroll.scrollTo(0, it.animatedValue as Int) }; addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(x: Animator) { foldMove = null; hide() } }); start() }; return }
+            foldFrom[r] = scroll.scrollY; v.visibility = View.VISIBLE; body.visibility = View.VISIBLE
+            scroll.post { val a = Rect(); r.getDrawingRect(a); scroll.offsetDescendantRectToMyCoords(r, a); val z = Rect(); body.getDrawingRect(z); scroll.offsetDescendantRectToMyCoords(body, z)
+                if (foldFrom.containsKey(r) && z.bottom > scroll.scrollY + scroll.height) scroll.smoothScrollTo(0, a.top - dp(8)) } }
         logMore = button(16f) { allLog = !allLog; logText() }.apply { gravity = Gravity.CENTER; setPadding(dp(8), 0, dp(8), 0) }
         val logBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(tLog, row(0)); addView(logMore, row(10, -1, dp(48))) }
         howRow = Row(R.drawable.ic_help, R.drawable.ic_right) { fold(howRow, tHow) }; logRow = Row(R.drawable.ic_clock, R.drawable.ic_right) { fold(logRow, logBox) }
