@@ -1278,7 +1278,7 @@ class MainActivity : Activity() {
         val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt(); updBtn.paint(if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(), soft, if (dark) 0xFF91A7FF.toInt() else Gallery.MAIN)
         val m = when (st) {
             Updater.S.OFFLINE -> s("เช็กเวอร์ชันใหม่ไม่ได้\nลองดูว่ามือถือต่อเน็ตอยู่ไหม", "Could not check for updates.\nSee if the phone is online.")
-            Updater.S.NEWER -> s("มีเวอร์ชันใหม่ v$v\nรูปและค่าที่ตั้งไว้อยู่ครบ", "v$v is out.\nYour photos and settings stay.")
+            Updater.S.NEWER -> s("มีเวอร์ชันใหม่ v$v", "New version v$v")
             Updater.S.PERM -> s("เปิดสวิตช์อนุญาตครั้งแรกครั้งเดียว\nแล้วกลับมา แอปจะทำต่อเอง", "Turn on the switch, just this once.\nThen come back and it carries on.")
             Updater.S.LOADING -> s("เสร็จแล้วติดตั้งให้เอง ไม่ต้องกดอะไรเพิ่ม", "It installs by itself when done")
             Updater.S.INSTALLING -> s("กำลังอัปเดต รอสักครู่\nเสร็จแล้วเปิดใหม่อีกครั้ง", "Updating, please wait.\nOpen the app again when it is done.")

@@ -1,12 +1,5 @@
 2.25
-a_firstOpen
-f_settings
-g98_awake
 g9_updateLine
-g9c_darkMode
-g9f_looks
 g9b_updateTextSize
-g2_narrowAndContrast
-h_landscape
 i_oneTapOpens
 i_x_albumsLikeRealPhone
