@@ -1,3 +1,7 @@
+v2.27 (01/01/2027)
+- ปรับปรุงหน้าตั้งค่า
+- Improved settings
+
 v2.26 (01/01/2027)
 - ปรับปรุงหน้าแรกและหน้าตั้งค่า
 - Improved home page and settings

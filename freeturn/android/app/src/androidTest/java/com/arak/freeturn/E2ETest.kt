@@ -694,11 +694,25 @@ class E2ETest {
     }
 
     /** ภาพหน้าแรกกับหน้าตั้งค่าที่จอและตัวหนังสือหลายขนาด */
+    /** ปุ่มภาษาและทุกแถวที่มีสวิตช์ต้องอยู่แถวเดียว ไม่ว่าตัวหนังสือหรือจอจะตั้งใหญ่แค่ไหน */
+    @Test fun g9g_oneRow() {
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
+        try { for ((z, den) in listOf("1.3" to 420, "1.3" to 450, "1.3" to 480, "2.0" to 480, "1.3" to 510, "2.0" to 540, "1.5" to 600)) {
+            end(); sh("settings put system font_scale $z"); sh("wm density $den"); val tag = "${z}_$den"
+            for (g in listOf("th", "en")) { lang(g); end(); start(); ins.runOnMainSync { a.openSheet() }; SystemClock.sleep(500); shot("ft_y_${tag}_$g")
+                val n = box(a.langBtn); val l = box(a.langSet); val d = a.resources.displayMetrics.density; val x = box(a.langBtn.label)
+                assertTrue("ตกแถว $tag $g $n $l", abs(n.centerY() - l.centerY()) <= 2 && l.height() <= 50 * d)
+                assertEquals("ชื่อภาษาตกบรรทัด $tag $g", 1, a.langBtn.label.lineCount); assertTrue("ชื่อชนช่อง $tag $g $x $l", x.left + a.langBtn.label.layout.getLineWidth(0) <= l.left); assertTrue("ล้นจอ $tag $l", l.right <= W)
+                for (i in 0..1) { val c = a.langSet.getChildAt(i) as android.widget.TextView; assertEquals(1, c.lineCount); assertTrue("คำล้นช่อง $tag ${c.text}", c.layout.getLineWidth(0) <= c.width - 8 * d) }
+                if (den <= 510) for (r in listOf(a.lookRow, a.awakeRow, a.allRow)) { val q = (r.parent as MainActivity.Row).label; assertEquals("แถวตก 2 บรรทัด $tag ${q.text}", 1, q.lineCount) }
+                val was = l; tap(a.langSet.getChildAt(if (g == "th") 1 else 0)); SystemClock.sleep(400); assertEquals("ช่องภาษาขยับ $tag", was, box(a.langSet)); check(a.sheet); ins.runOnMainSync { a.closeSheet() } } } }
+        finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); lang("th") }
+    }
     @Test fun g9f_looks() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         try { for ((z, den) in listOf("1.0" to 0, "1.15" to 480, "1.3" to 540)) { end(); sh("settings put system font_scale $z"); if (den > 0) sh("wm density $den"); val tag = "${z}_$den"
             lang("th"); wipe(); pref { putBoolean("names9", true); putBoolean("hintSet2", true); putInt("awMode", 1) }; start(); SystemClock.sleep(500); shot("ft_w1_home_th_$tag"); choose(1); SystemClock.sleep(300); shot("ft_w2_home_en_$tag"); choose(0); ins.runOnMainSync { a.lookRow.performClick() }; SystemClock.sleep(400); shot("ft_w3_home_dark_$tag"); ins.runOnMainSync { a.lookRow.performClick() }; SystemClock.sleep(300)
-            ins.runOnMainSync { a.openSheet() }; SystemClock.sleep(500); check(a.sheet); shot("ft_w4_set_th_$tag"); val lb = box(a.langSet); if (tag != "1.3_540") assertTrue("ช่องภาษาต้องอยู่แถวเดียวกับชื่อ $tag", lb.top < box(a.langBtn).bottom && lb.left > box(a.langBtn).left + 100); choose(1); SystemClock.sleep(300); assertEquals("ช่องภาษาขยับ", lb, box(a.langSet)); check(a.sheet); shot("ft_w5_set_en_$tag"); choose(0); SystemClock.sleep(300); tap(a.lookRow); SystemClock.sleep(400); shot("ft_w6_set_dark_$tag"); tap(a.lookRow); SystemClock.sleep(300); ins.runOnMainSync { a.closeSheet() }
+            ins.runOnMainSync { a.openSheet() }; SystemClock.sleep(500); check(a.sheet); shot("ft_w4_set_th_$tag"); val lb = box(a.langSet); assertTrue("ช่องภาษาต้องอยู่แถวเดียวกับชื่อ $tag", lb.top < box(a.langBtn).bottom && lb.left > box(a.langBtn).left + 100); choose(1); SystemClock.sleep(300); assertEquals("ช่องภาษาขยับ", lb, box(a.langSet)); check(a.sheet); shot("ft_w5_set_en_$tag"); choose(0); SystemClock.sleep(300); tap(a.lookRow); SystemClock.sleep(400); shot("ft_w6_set_dark_$tag"); tap(a.lookRow); SystemClock.sleep(300); ins.runOnMainSync { a.closeSheet() }
             for (g in listOf("th", "en")) { lang(g); end(); start(); load(pic("n.jpg", 900, 1200)); bar(true); tap(a.bulbBtn); SystemClock.sleep(300); check(a.awakePop); assertFalse("ช่องต้องเรียงแนวนอน $tag", a.awakePop.stacked); shot("ft_w7_pop_${g}_$tag"); tap(a.bulbBtn) } } }
         finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); lang("th") }
     }
