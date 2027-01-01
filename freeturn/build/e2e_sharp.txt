@@ -1,11 +1,19 @@
 --------- beginning of main
-01-01 05:08:20.614  6127  6146 I TestRunner: run started: 4 tests
-01-01 05:08:20.615  6127  6146 I TestRunner: started: g9_updateLine(com.arak.freeturn.E2ETest)
-01-01 05:08:58.303  6127  6146 I TestRunner: finished: g9_updateLine(com.arak.freeturn.E2ETest)
-01-01 05:08:58.473  6127  6146 I TestRunner: started: g9b_updateTextSize(com.arak.freeturn.E2ETest)
-01-01 05:11:19.094  6127  6146 I TestRunner: finished: g9b_updateTextSize(com.arak.freeturn.E2ETest)
-01-01 05:11:19.095  6127  6146 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
-01-01 05:12:39.981  6127  6146 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
-01-01 05:12:40.230  6127  6146 I TestRunner: started: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
-01-01 05:13:28.528  6127  6146 I TestRunner: finished: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
-01-01 05:13:28.529  6127  6146 I TestRunner: run finished: 4 tests, 0 failed, 0 ignored
+01-01 05:44:36.910  6018  6040 I TestRunner: run started: 8 tests
+01-01 05:44:36.911  6018  6040 I TestRunner: started: a_firstOpen(com.arak.freeturn.E2ETest)
+01-01 05:44:52.429  6018  6040 I TestRunner: finished: a_firstOpen(com.arak.freeturn.E2ETest)
+01-01 05:44:53.779  6018  6040 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
+01-01 05:45:15.805  6018  6040 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
+01-01 05:45:16.374  6018  6040 I TestRunner: started: g2_narrowAndContrast(com.arak.freeturn.E2ETest)
+01-01 05:45:58.134  6018  6040 I TestRunner: finished: g2_narrowAndContrast(com.arak.freeturn.E2ETest)
+01-01 05:45:58.135  6018  6040 I TestRunner: started: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+01-01 05:48:11.802  6018  6040 I TestRunner: finished: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+01-01 05:48:11.803  6018  6040 I TestRunner: started: g9c_darkMode(com.arak.freeturn.E2ETest)
+01-01 05:49:27.750  6018  6040 I TestRunner: finished: g9c_darkMode(com.arak.freeturn.E2ETest)
+01-01 05:49:27.751  6018  6040 I TestRunner: started: h_landscape(com.arak.freeturn.E2ETest)
+01-01 05:49:39.276  6018  6040 I TestRunner: finished: h_landscape(com.arak.freeturn.E2ETest)
+01-01 05:49:39.463  6018  6040 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
+01-01 05:51:01.927  6018  6040 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
+01-01 05:51:02.278  6018  6040 I TestRunner: started: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
+01-01 05:51:49.151  6018  6040 I TestRunner: finished: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
+01-01 05:51:49.152  6018  6040 I TestRunner: run finished: 8 tests, 0 failed, 0 ignored
