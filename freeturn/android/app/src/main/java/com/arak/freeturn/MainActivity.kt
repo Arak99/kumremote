@@ -206,7 +206,7 @@ class MainActivity : Activity() {
     @Deprecated("") override fun onActivityResult(q: Int, r: Int, d: Intent?) {
         if (q != 1 || r != RESULT_OK || d == null) return
         val c = d.clipData; val l = if (c != null && c.itemCount > 0) (0 until c.itemCount).mapNotNull { c.getItemAt(it).uri } else listOfNotNull(d.data)
-        l.take(Gallery.MAX).forEach { try { if (Videos.isVideo(this, it)) contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (e: Exception) {} }   // วิดีโอเปิดซ้ำได้โดยไม่ต้องคัดลอก · รูปคัดลอกอยู่แล้ว Android ให้จำได้จำนวนจำกัด
+        l.distinct().take(Gallery.MAX).forEach { try { if (Videos.isVideo(this, it)) contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (e: Exception) {} }   // วิดีโอเปิดซ้ำได้โดยไม่ต้องคัดลอก · รูปคัดลอกอยู่แล้ว Android ให้จำได้จำนวนจำกัด
         if (l.isNotEmpty()) { closeGallery(); openAll(l) }
     }
 
@@ -749,10 +749,11 @@ class MainActivity : Activity() {
     }
     /** แช่ที่ปุ่มแล้วลากซ้ายขวา = ปรับค่าได้เลยโดยไม่ยกนิ้ว สองทางไวเท่ากัน 1dp = 2 หน่วย ปล่อยแล้วกล่องหายเอง
         แตะเฉยๆ = เปิดกล่องค้างไว้เหมือนเดิม · ค่านับ 0-200 ค่าปกติ 100 มีจุดหยุดให้ */
-    private fun pull(b: View, box: View, bar: SeekBar, put: (Int) -> Unit, end: () -> Unit) {
+    private fun pull(b: View, box: ViewGroup, bar: SeekBar, put: (Int) -> Unit, end: () -> Unit) {
         val slop = android.view.ViewConfiguration.get(this).scaledTouchSlop; val k = 2f / resources.displayMetrics.density
         var x0 = 0f; var from = 0f; var on = false; var held = false; var mine = false
-        val away = object : Runnable { override fun run() { if (bar.isPressed) ui.postDelayed(this, 900) else { mine = false; box.visibility = View.GONE } } }
+        fun pressed(v: View): Boolean = v.isPressed || v is ViewGroup && (0 until v.childCount).any { pressed(v.getChildAt(it)) }   // กำลังกดปุ่มในกล่องอยู่ อย่าเพิ่งหาย
+        val away = object : Runnable { override fun run() { if (pressed(box)) ui.postDelayed(this, 900) else { mine = false; box.visibility = View.GONE } } }
         fun open() { if (box.visibility != View.VISIBLE) { mine = true; pop(box) } }
         fun anchor(x: Float) { x0 = x; from = bar.progress.toFloat() }
         b.setOnLongClickListener { held = true; open(); true }

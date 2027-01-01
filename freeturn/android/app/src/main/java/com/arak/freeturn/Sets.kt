@@ -104,6 +104,6 @@ class Sets(private val c: Context) {
         if (!old.exists()) return null
         val now = System.currentTimeMillis(); val d = File(home, "$now").apply { mkdirs() }
         if (!old.renameTo(File(d, "0"))) return null
-        if (!save("$now", listOf(pose), 0, false, "", now)) { File(d, "0").renameTo(old); d.deleteRecursively(); return null }; return "$now"
+        if (!save("$now", listOf(pose), 0, false, "", now)) { if (File(d, "0").renameTo(old)) d.deleteRecursively(); return null }; return "$now"
     }
 }

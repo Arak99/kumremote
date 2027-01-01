@@ -333,10 +333,10 @@ object Updater {
     private fun version(c: Context): String? = try { val h = open(base(c) + "version.json?t=" + System.currentTimeMillis())
         try { JSONObject(h.inputStream.bufferedReader().readText()).getString("android") } finally { h.disconnect() } } catch (e: Exception) { null }
     /** โหลดเงียบๆ ทั้งไฟล์ · ผู้ใช้กดอัปเดตเองเมื่อไร หลีกทางทันที */
-    private fun fetch(c: Context, v: String, f: File) {
+    private fun fetch(c: Context, v: String, f: File, active: () -> Boolean) {
         val h = open(base(c) + "FreeTurn_v$v.apk"); val total = h.contentLengthLong; var got = 0L
         try { h.inputStream.use { i -> f.outputStream().use { o -> val buf = ByteArray(64 * 1024)
-            while (true) { if (pending(c) || halt) throw IOException("stopped"); val n = i.read(buf); if (n < 0) break; o.write(buf, 0, n); got += n } } } } finally { h.disconnect() }
+            while (true) { if (pending(c) || !active()) throw IOException("stopped"); val n = i.read(buf); if (n < 0) break; o.write(buf, 0, n); got += n } } } } finally { h.disconnect() }
         if (total > 0 && got != total) throw IOException("short")
     }
     private fun clearAutoLocked(c: Context, abandonIt: Boolean) { val p = prefs(c); val id = p.getInt(AS, -1); p.edit().remove(AS).remove(AV).remove(AT).commit(); if (abandonIt) abandon(c, id) }
@@ -347,25 +347,23 @@ object Updater {
         if (on && (autoRunning || System.currentTimeMillis() - p.getLong(AT, 0) < 60_000L)) return true
         clearAutoLocked(c, on); return false
     }
-    /** Android สั่งพักงาน (เช่น หลุดจาก Wi-Fi): เลิกโหลดรอบนี้ ไม่ไปกินเน็ตมือถือ */
-    @Volatile var halt = false
-    /** true = ยังไม่ได้ทำ ลองใหม่ทีหลัง */
-    fun auto(c: Context): Boolean {
-        synchronized(gate) { if (!AutoUpdate.can(c)) return false; if (validLocked(c) || busy || running || autoRunning || autoActiveLocked(c)) return true; autoRunning = true; halt = false }
+    /** true = ยังไม่ได้ทำ ลองใหม่ทีหลัง · active = Android ยังไม่สั่งพักงานนี้ (เช่น หลุดจาก Wi-Fi) */
+    fun auto(c: Context, active: () -> Boolean): Boolean {
+        synchronized(gate) { if (!AutoUpdate.can(c)) return false; if (validLocked(c) || busy || running || autoRunning || autoActiveLocked(c)) return true; autoRunning = true }
         try {
             val v = version(c) ?: return true; if (!MainActivity.isNewer(v, ver(c)) || prefs(c).getString("autoNo", "") == v) return false
             seen(c, v); val dir = File(c.cacheDir, "updauto").apply { mkdirs() }; val f = File(dir, "$v.apk")
             if (!f.exists()) synchronized(transfer) {
                 if (pending(c)) return true
-                dir.listFiles()?.forEach { it.delete() }; val part = File(dir, "part"); fetch(c, v, part)
+                dir.listFiles()?.forEach { it.delete() }; val part = File(dir, "part"); fetch(c, v, part, active)
                 if (!good(c, part, v) || !part.renameTo(f)) { part.delete(); android.util.Log.w("FT_UPD", "auto bad file"); return false } }
-            if (inUse() || busy || pending(c) || !AutoUpdate.can(c)) { android.util.Log.i("FT_UPD", "auto waits $v"); return true }
-            android.util.Log.i("FT_UPD", "auto install $v"); return !commit(c, f, true, v)
+            if (!active() || inUse() || busy || pending(c) || !AutoUpdate.can(c)) { android.util.Log.i("FT_UPD", "auto waits $v"); return true }
+            android.util.Log.i("FT_UPD", "auto install $v"); return !commit(c, f, true, v, active)
         } catch (e: Exception) { android.util.Log.w("FT_UPD", "auto", e); return true } finally { synchronized(gate) { autoRunning = false } }
     }
 
     /** false = ยังไม่ใช่จังหวะติดตั้ง */
-    private fun commit(c: Context, f: File, quiet: Boolean, v: String): Boolean {
+    private fun commit(c: Context, f: File, quiet: Boolean, v: String, active: () -> Boolean = { true }): Boolean {
         val pi = c.packageManager.packageInstaller
         val id = synchronized(gate) {
             if (autoActiveLocked(c)) return false
@@ -380,7 +378,7 @@ object Updater {
         try { pi.openSession(id).use { s ->
             s.openWrite("base.apk", 0, f.length()).use { o -> f.inputStream().use { it.copyTo(o) }; s.fsync(o) }
             // คัดลอกไฟล์ใช้เวลา ระหว่างนั้นผู้ใช้อาจกลับเข้าแอปหรือปิดอัปเดตอัตโนมัติไปแล้ว: เช็กอีกครั้งก่อนสั่งติดตั้งจริง
-            if (quiet && synchronized(gate) { (pending(c) || busy || inUse() || !AutoUpdate.can(c)).also { if (it) clearAutoLocked(c, true) } }) { android.util.Log.i("FT_UPD", "auto waits $v"); return false }
+            if (quiet && synchronized(gate) { (!active() || pending(c) || busy || inUse() || !AutoUpdate.can(c)).also { if (it) clearAutoLocked(c, true) } }) { android.util.Log.i("FT_UPD", "auto waits $v"); return false }
             val fl = PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
             s.commit(PendingIntent.getBroadcast(c, id, Intent(c, InstallResult::class.java), fl).intentSender)
         } } catch (e: Exception) { synchronized(gate) { if (quiet && prefs(c).getInt(AS, -1) == id) clearAutoLocked(c, true) }; throw e }
@@ -489,8 +487,11 @@ class InstallResult : BroadcastReceiver() {
 
 /** เช็กรุ่นใหม่วันละครั้งและหลังเลิกใช้แอป เฉพาะตอนต่อ Wi-Fi แล้วติดตั้งเงียบๆ (Android 12 ขึ้นไป) */
 class AutoUpdate : JobService() {
-    override fun onStartJob(p: JobParameters): Boolean { Thread { val again = Updater.auto(applicationContext); if (again && p.jobId == DAILY) soon(applicationContext); jobFinished(p, again && p.jobId == SOON) }.start(); return true }
-    override fun onStopJob(p: JobParameters): Boolean { Updater.halt = true; return true }
+    private val live = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.atomic.AtomicBoolean>()
+    override fun onStartJob(p: JobParameters): Boolean { val on = java.util.concurrent.atomic.AtomicBoolean(true); live[p.jobId] = on
+        Thread { val again = Updater.auto(applicationContext) { on.get() }; if (live.remove(p.jobId, on)) { if (again && p.jobId == DAILY) soon(applicationContext); jobFinished(p, again && p.jobId == SOON) } }.start(); return true }
+    /** Android สั่งพักงานนี้ (อีกงานไม่เกี่ยว): เลิกโหลด ไม่ไปกินเน็ตมือถือ */
+    override fun onStopJob(p: JobParameters): Boolean { live.remove(p.jobId)?.set(false); return true }
     companion object {
         const val DAILY = 1; const val SOON = 2
         private fun on(c: Context) = Build.VERSION.SDK_INT >= 31 && c.getSharedPreferences("freeturn", Context.MODE_PRIVATE).getBoolean("auto", true)
