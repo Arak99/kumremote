@@ -2,10 +2,63 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-.....
 
-Time: 371.224
+Error in g9h_align(com.arak.freeturn.E2ETest):
+java.lang.AssertionError: ไม่ตรงแนว 20 จุด
+1.0_th ตั้งค่า แถว[ปิดหน้านี้] +1.5
+1.0_th ขอบขวา[dark] -7.6
+1.0_th ขอบขวา[note] -7.6
+1.0_th ขอบขวา[auto] -3.0
+1.0_en ขอบขวา[dark] -7.6
+1.0_en ขอบขวา[note] -7.6
+1.0_en ขอบขวา[auto] -3.0
+1.3_th ขอบขวา[dark] -7.0
+1.3_th ขอบขวา[note] -7.0
+1.3_th ขอบขวา[auto] -3.0
+1.3_en ขอบขวา[note] -7.0
+1.3_en ขอบขวา[auto] -3.0
+2.0_th ตั้งค่า แถว[ปิดหน้านี้] +1.8
+2.0_th ขอบขวา[dark] -6.5
+2.0_th ขอบขวา[note] -6.5
+2.0_th ขอบขวา[auto] -3.0
+2.0_en ตั้งค่า แถว[Close this page] -1.6
+2.0_en ขอบขวา[dark] -6.5
+2.0_en ขอบขวา[note] -6.5
+2.0_en ขอบขวา[auto] -3.0
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.freeturn.E2ETest.g9h_align(E2ETest.kt:772)
 
-OK (5 tests)
+
+Time: 205.018
+There was 1 failure:
+1) g9h_align(com.arak.freeturn.E2ETest)
+java.lang.AssertionError: ไม่ตรงแนว 20 จุด
+1.0_th ตั้งค่า แถว[ปิดหน้านี้] +1.5
+1.0_th ขอบขวา[dark] -7.6
+1.0_th ขอบขวา[note] -7.6
+1.0_th ขอบขวา[auto] -3.0
+1.0_en ขอบขวา[dark] -7.6
+1.0_en ขอบขวา[note] -7.6
+1.0_en ขอบขวา[auto] -3.0
+1.3_th ขอบขวา[dark] -7.0
+1.3_th ขอบขวา[note] -7.0
+1.3_th ขอบขวา[auto] -3.0
+1.3_en ขอบขวา[note] -7.0
+1.3_en ขอบขวา[auto] -3.0
+2.0_th ตั้งค่า แถว[ปิดหน้านี้] +1.8
+2.0_th ขอบขวา[dark] -6.5
+2.0_th ขอบขวา[note] -6.5
+2.0_th ขอบขวา[auto] -3.0
+2.0_en ตั้งค่า แถว[Close this page] -1.6
+2.0_en ขอบขวา[dark] -6.5
+2.0_en ขอบขวา[note] -6.5
+2.0_en ขอบขวา[auto] -3.0
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.freeturn.E2ETest.g9h_align(E2ETest.kt:772)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
 
 

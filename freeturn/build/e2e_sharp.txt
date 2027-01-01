@@ -1,13 +1,68 @@
 --------- beginning of main
-01-01 12:17:06.521  5672  5695 I TestRunner: run started: 5 tests
-01-01 12:17:06.522  5672  5695 I TestRunner: started: a_firstOpen(com.arak.freeturn.E2ETest)
-01-01 12:17:21.372  5672  5695 I TestRunner: finished: a_firstOpen(com.arak.freeturn.E2ETest)
-01-01 12:17:22.628  5672  5695 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
-01-01 12:17:48.515  5672  5695 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
-01-01 12:17:49.262  5672  5695 I TestRunner: started: g9_updateLine(com.arak.freeturn.E2ETest)
-01-01 12:18:31.929  5672  5695 I TestRunner: finished: g9_updateLine(com.arak.freeturn.E2ETest)
-01-01 12:18:31.931  5672  5695 I TestRunner: started: g9f_looks(com.arak.freeturn.E2ETest)
-01-01 12:20:18.718  5672  5695 I TestRunner: finished: g9f_looks(com.arak.freeturn.E2ETest)
-01-01 12:20:18.720  5672  5695 I TestRunner: started: g9g_oneRow(com.arak.freeturn.E2ETest)
-01-01 12:23:17.743  5672  5695 I TestRunner: finished: g9g_oneRow(com.arak.freeturn.E2ETest)
-01-01 12:23:17.745  5672  5695 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
+01-01 13:02:30.416  6094  6115 I TestRunner: run started: 1 tests
+01-01 13:02:30.417  6094  6115 I TestRunner: started: g9h_align(com.arak.freeturn.E2ETest)
+01-01 13:03:11.411  6094  6094 I FT_VID  : tune [192000, 192000, 192000, 192000, 192000, 192000, 192000] -> 0
+01-01 13:03:41.117  6094  6094 I FT_VID  : tune [5872, 5872, 23112, 9688, 23352, 7484, 22556] -> 0
+01-01 13:05:20.556  6094  6094 I FT_VID  : tune [2920, 2920, 25840, 6880, 26040, 4600, 25280] -> 0
+01-01 13:05:55.429  6094  6115 E TestRunner: failed: g9h_align(com.arak.freeturn.E2ETest)
+01-01 13:05:55.430  6094  6115 E TestRunner: ----- begin exception -----
+01-01 13:05:55.430  6094  6115 E TestRunner: java.lang.AssertionError: ไม่ตรงแนว 20 จุด
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.0_th ตั้งค่า แถว[ปิดหน้านี้] +1.5
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.0_th ขอบขวา[dark] -7.6
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.0_th ขอบขวา[note] -7.6
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.0_th ขอบขวา[auto] -3.0
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.0_en ขอบขวา[dark] -7.6
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.0_en ขอบขวา[note] -7.6
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.0_en ขอบขวา[auto] -3.0
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.3_th ขอบขวา[dark] -7.0
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.3_th ขอบขวา[note] -7.0
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.3_th ขอบขวา[auto] -3.0
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.3_en ขอบขวา[note] -7.0
+01-01 13:05:55.430  6094  6115 E TestRunner: 1.3_en ขอบขวา[auto] -3.0
+01-01 13:05:55.430  6094  6115 E TestRunner: 2.0_th ตั้งค่า แถว[ปิดหน้านี้] +1.8
+01-01 13:05:55.430  6094  6115 E TestRunner: 2.0_th ขอบขวา[dark] -6.5
+01-01 13:05:55.430  6094  6115 E TestRunner: 2.0_th ขอบขวา[note] -6.5
+01-01 13:05:55.430  6094  6115 E TestRunner: 2.0_th ขอบขวา[auto] -3.0
+01-01 13:05:55.430  6094  6115 E TestRunner: 2.0_en ตั้งค่า แถว[Close this page] -1.6
+01-01 13:05:55.430  6094  6115 E TestRunner: 2.0_en ขอบขวา[dark] -6.5
+01-01 13:05:55.430  6094  6115 E TestRunner: 2.0_en ขอบขวา[note] -6.5
+01-01 13:05:55.430  6094  6115 E TestRunner: 2.0_en ขอบขวา[auto] -3.0
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at com.arak.freeturn.E2ETest.g9h_align(E2ETest.kt:772)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+01-01 13:05:55.430  6094  6115 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+01-01 13:05:55.431  6094  6115 E TestRunner: ----- end exception -----
+01-01 13:05:55.433  6094  6115 I TestRunner: finished: g9h_align(com.arak.freeturn.E2ETest)
+01-01 13:05:55.435  6094  6115 I TestRunner: run finished: 1 tests, 1 failed, 0 ignored
