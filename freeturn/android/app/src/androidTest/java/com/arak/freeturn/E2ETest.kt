@@ -648,6 +648,12 @@ class E2ETest {
         val one = a; ins.runOnMainSync { one.finish() }; start(); SystemClock.sleep(1500); assertSame(a, Updater.owner); assertNotNull(Updater.confirm)
     }
 
+    /** เส้นตอนติดตั้งต้องเดิน: ถ่ายสองครั้งห่างกันแล้วต้องไม่เหมือนกัน */
+    private fun moves(v: View) {
+        fun line(): List<Int> { val r = box(v); val b = ua.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false); return (r.left until r.right step 4).map { b.getPixel(it, r.centerY()) } }
+        val seen = (1..3).map { val l = line(); SystemClock.sleep(330); l }.toSet(); assertTrue("เส้นตอนติดตั้งต้องเดิน", seen.size > 1)
+    }
+
     /** เส้นโหลดในหน้าตั้งค่า: หนา 3dp เริ่มตรงตัวหนังสือ จบตรงตัวเลข แถวไม่ขยับ */
     @Test fun g9_updateLine() {
         fun set(n: String, v: Any) = Updater::class.java.getDeclaredField(n).apply { isAccessible = true }.set(null, v)
@@ -659,8 +665,12 @@ class E2ETest {
                 ins.runOnMainSync { set("newer", "9.9"); set("state", st); set("pct", p); Updater.onChange() }; SystemClock.sleep(300); val on = st != Updater.S.NEWER
                 assertEquals(if (on) View.VISIBLE else View.INVISIBLE, a.updBar.visibility); assertEquals(h, a.updBtn.height); assertEquals(y1, pos(a.updBtn)[1])
                 if (on) { assertFalse("เส้นวิ่งไปมา", a.updBar.isIndeterminate); assertEquals(p, a.updBar.progress); assertEquals(3 * d, a.updBar.height.toFloat(), 1.5f); assertEquals("ซ้าย", pos(a.updBtn.label)[0].toFloat(), pos(a.updBar)[0].toFloat(), 2f); assertEquals("ขวา", (pos(a.updBtn.value)[0] + a.updBtn.value.width).toFloat(), (pos(a.updBar)[0] + a.updBar.width).toFloat(), 2f)
-                    if (p == 45) shot("ft_8l_loading_$l") else if (st == Updater.S.INSTALLING) shot("ft_8l_installing_$l") }
-            }; ins.runOnMainSync { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0) }; end() }
+                    if (p == 45) shot("ft_8l_loading_$l") else if (st == Updater.S.INSTALLING) { shot("ft_8l_installing_$l"); moves(a.updBar) }; assertEquals(st == Updater.S.INSTALLING, a.updBar.sweep) }
+            }
+            // การ์ดอัปเดตบนหน้าแรก: ใช้เส้นแบบเดียวกัน
+            ins.runOnMainSync { a.closeSheet(); set("newer", "9.9"); set("state", Updater.S.LOADING); set("pct", 45); Updater.onChange() }; SystemClock.sleep(500); assertTrue(a.offerBar.isShown); assertFalse(a.offerBar.sweep); shot("ft_8p_card_load_$l")
+            ins.runOnMainSync { set("state", Updater.S.INSTALLING); set("pct", 100); Updater.onChange() }; SystemClock.sleep(500); moves(a.offerBar); for (k in 1..3) { shot("ft_8p_card_install_${l}_$k"); SystemClock.sleep(200) }
+            ins.runOnMainSync { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0) }; end() }
         } finally { set("state", Updater.S.IDLE); set("newer", ""); set("pct", 0); lang("th") }
     }
 

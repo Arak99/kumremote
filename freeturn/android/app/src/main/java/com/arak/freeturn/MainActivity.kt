@@ -54,10 +54,10 @@ class MainActivity : Activity() {
     lateinit var langBtn: Row; lateinit var lookBtn: Row; private lateinit var awakeLine: Row; lateinit var lookRow: Switch; lateinit var awakeRow: Switch; lateinit var allRow: Switch; private lateinit var allLine: Row; lateinit var awakePop: Pick3; lateinit var bulbBtn: ImageView; lateinit var noteRow: Switch; private lateinit var noteLine: Row; lateinit var noteBox: LinearLayout; private lateinit var noteHint: TextView; lateinit var autoLine: Row; lateinit var autoRow: Switch
     lateinit var demo: Demo; private lateinit var tIcon: TextView; private lateinit var vIcon: TextView;
     lateinit var iconBar: SeekBar; lateinit var resetBtn: Row
-    lateinit var updBtn: Row; lateinit var updBar: ProgressBar; lateinit var howRow: Row; lateinit var logRow: Row
+    lateinit var updBtn: Row; lateinit var updBar: ThinBar; lateinit var howRow: Row; lateinit var logRow: Row
     private val foldFrom = HashMap<Row, Int>(); private var allLog = false; private lateinit var logMore: TextView
     private val heads = ArrayList<TextView>(); private val groups = ArrayList<LinearLayout>(); private val rows = ArrayList<Row>()
-    lateinit var offerBox: LinearLayout; lateinit var offerText: TextView; lateinit var offerGo: TextView; lateinit var offerLater: TextView; private lateinit var offerRow: LinearLayout; private lateinit var offerBar: ProgressBar
+    lateinit var offerBox: LinearLayout; lateinit var offerText: TextView; lateinit var offerGo: TextView; lateinit var offerLater: TextView; private lateinit var offerRow: LinearLayout; lateinit var offerBar: ThinBar
     lateinit var pickPage: LinearLayout; lateinit var gallery: Gallery; lateinit var otherBtn: TextView; lateinit var pickClose: TextView
     private lateinit var pickTitle: TextView; lateinit var onlyPhoto: Only; lateinit var onlyVideo: Only; private lateinit var pickEmpty: TextView; private lateinit var partBtn: TextView
 
@@ -904,12 +904,17 @@ class MainActivity : Activity() {
     }
     /** เส้นโหลดบางปลายมน วาดเองเพราะเส้นของ Android มีระยะเผื่อและหนาไม่เท่ากันแต่ละรุ่น */
     inner class ThinBar : ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal) {
-        private val pen = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val pen = Paint(Paint.ANTI_ALIAS_FLAG); private val clip = Path()
+        /** จริง = กำลังติดตั้ง แถบวิ่งวน · เท็จ = เดินตามเปอร์เซ็นต์ที่โหลด */
+        var sweep = false; set(v) { if (field != v) { field = v; invalidate() } }
         init { max = 100; isIndeterminate = false; progressDrawable = null; indeterminateDrawable = null; setPadding(0, 0, 0, 0); minimumHeight = 0; visibility = View.INVISIBLE }
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat(); fun line(a: Float, b: Float, k: Int) { pen.color = k; c.drawRoundRect(a, 0f, b, h, h / 2, h / 2, pen) }
             line(0f, w, 0x40808890)
-            if (progress > 0) line(0f, maxOf(h, w * progress / 100f), 0xFF91A7FF.toInt())
+            if (!sweep) { if (progress > 0) line(0f, maxOf(h, w * progress / 100f), 0xFF91A7FF.toInt()); return }
+            // ติดตั้ง: มือถือไม่บอกว่าถึงไหน ให้แถบสั้นวิ่งไปทางขวาวนเรื่อยๆ จะได้รู้ว่ายังทำงานอยู่
+            val at = (android.os.SystemClock.uptimeMillis() % 1500L) / 1500f; val part = w * .35f; val x = -part + (w + part) * at
+            c.save(); clip.reset(); clip.addRoundRect(0f, 0f, w, h, h / 2, h / 2, Path.Direction.CW); c.clipPath(clip); line(x, x + part, 0xFF91A7FF.toInt()); c.restore(); postInvalidateOnAnimation()
         }
     }
     private fun group(vararg v: View) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE; clipToOutline = true; v.forEach { addView(it, LinearLayout.LayoutParams(-1, -2)) }; groups += this }
@@ -1058,7 +1063,6 @@ class MainActivity : Activity() {
         val logBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(tLog, row(0)); addView(logMore, row(10, -1, dp(48))) }
         howRow = Row(R.drawable.ic_help, R.drawable.ic_right) { fold(howRow, tHow) }; logRow = Row(R.drawable.ic_clock, R.drawable.ic_right) { fold(logRow, logBox) }
         fun inside(v: View) = FrameLayout(this).apply { v.visibility = View.GONE; visibility = View.GONE; setPadding(dp(16), dp(12), dp(16), dp(16)); addView(v, lp(-1, -2)) }
-        fun bar3() = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; visibility = View.INVISIBLE }
         updBtn = Row(R.drawable.ic_down, 0) { update() }; updBar = ThinBar()
         val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, -2)); addView(updBar, lp(-1, dp(3), Gravity.BOTTOM).apply { leftMargin = dp(52); rightMargin = dp(16); bottomMargin = dp(5) }) }   // เริ่มตรงตัวหนังสือ จบตรงตัวเลข
         card.addView(head(), row(0)); card.addView(group(langBtn, lookBtn, awakeLine, allLine, noteBox), row(4))
@@ -1078,7 +1082,7 @@ class MainActivity : Activity() {
         undoText = text(16f).apply { setTextColor(-1); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; undoBtn = button(16f) { bringBack() }.apply { gravity = Gravity.CENTER; setTextColor(AMBER); setPadding(dp(14), 0, dp(14), 0); background = round(0, 22, 0x55FFFFFF); maxLines = 1; compoundDrawablePadding = dp(8) }
         undoBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); isClickable = true; visibility = View.GONE; setPadding(dp(18), dp(2), dp(4), dp(2)); addView(undoText, LinearLayout.LayoutParams(-2, -2)); addView(undoBtn, LinearLayout.LayoutParams(-2, dp(48)).apply { leftMargin = dp(6) }) }
         floaters = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; elevation = dp(10).toFloat(); outlineProvider = null }
-        offerText = text(16f).apply { setTextColor(-1); gravity = Gravity.CENTER; minLines = 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; offerBar = bar3()
+        offerText = text(16f).apply { setTextColor(-1); gravity = Gravity.CENTER; minLines = 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; offerBar = ThinBar()
         offerLater = button(16f) { sp.edit().putString("laterV", Updater.newer).putLong("laterT", System.currentTimeMillis()).apply(); offerBox.visibility = View.GONE }; offerGo = button(16f) { startUpdate() }
         offerLater.setTextColor(-1); offerLater.background = round(0x33FFFFFF, 14, 0x55FFFFFF); offerGo.setTextColor(-1); offerGo.background = round(Gallery.MAIN, 14, 0x55FFFFFF)
         offerRow = LinearLayout(this).apply { addView(offerLater, LinearLayout.LayoutParams(0, dp(48), 1f)); addView(offerGo, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(8) }) }
@@ -1144,7 +1148,6 @@ class MainActivity : Activity() {
         for (b in listOf(iconBar)) { b.progressTintList = ColorStateList.valueOf(tone); b.thumbTintList = ColorStateList.valueOf(tone); b.progressBackgroundTintList = ColorStateList.valueOf(soft) }
         val st = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
         for (w in listOf(lookRow, awakeRow, allRow, noteRow, autoRow)) { w.thumbTintList = ColorStateList(st, intArrayOf(tone, if (d) 0xFFCED4DA.toInt() else 0xFF868E96.toInt())); w.trackTintList = ColorStateList(st, intArrayOf(tone, soft)) }
-        offerBar.progressTintList = ColorStateList.valueOf(0xFF91A7FF.toInt()); offerBar.indeterminateTintList = ColorStateList.valueOf(0xFF91A7FF.toInt())
         levels(); updTexts()
     }
 
@@ -1187,7 +1190,7 @@ class MainActivity : Activity() {
         val l = if (th) "ไทย" else "English"; langBtn.say(s("ภาษา", "Language"), l); emptyLang.text = l; emptyLang.contentDescription = langBtn.contentDescription; emptyInfo.text = s("ตั้งค่า", "Settings"); lookText()
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icons and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(s("แสดงในแถบแจ้งเตือน", "Show in notifications")); noteHint.text = s("ปิดแจ้งเตือนได้ หน้าจอยังไม่ดับเหมือนเดิม", "The screen stays on even with this off"); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(s("แสดงในแถบแจ้งเตือน", "Show in notifications")); noteHint.text = s("กดปิดจากแถบแจ้งเตือนได้เลย ไม่ต้องเข้าแอป", "Turn it off from there without opening the app"); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
@@ -1287,7 +1290,7 @@ class MainActivity : Activity() {
         val note1 = "$st${Updater.why}"   // รายละเอียดเต็มขึ้นเป็นข้อความลอย แถวในหน้าตั้งค่าไม่ยืดไม่ขยับ
         if (note1 != lastUpd) { if (lastUpd != "" && sheet.visibility == View.VISIBLE && m != "" && st != Updater.S.LOADING) say(m); lastUpd = note1 }
         updBar.visibility = if (st == Updater.S.LOADING || st == Updater.S.INSTALLING) View.VISIBLE else View.INVISIBLE
-        val done = if (st == Updater.S.INSTALLING) 100 else Updater.pct   // เดินไปทางขวาอย่างเดียว ตอนติดตั้งเต็มเส้น ไม่วิ่งกลับไปมา
+        val done = if (st == Updater.S.INSTALLING) 100 else Updater.pct; updBar.sweep = st == Updater.S.INSTALLING   // เดินไปทางขวาอย่างเดียว ไม่วิ่งกลับไปมา
         updBar.progress = done; updBar.invalidate(); if (updBar.visibility == View.VISIBLE && done != lastBar) { lastBar = done; android.util.Log.i("FT_BAR", "$done") }
         val wait = st == Updater.S.NEWER && Updater.hold(this)   // จะอัปเดตให้เองอยู่แล้ว ไม่ต้องกวน
         dot.visibility = if (hot && !wait) View.VISIBLE else View.GONE
@@ -1302,7 +1305,7 @@ class MainActivity : Activity() {
         offerText.text = when (st) { Updater.S.LOADING -> "${updBtn.value.text}\n$m"; else -> m }
         offerGo.text = if (st == Updater.S.FAILED) s("ลองใหม่", "Try again") else s("อัปเดตเลย", "Update now"); offerLater.text = s("ไว้ก่อน", "Later")
         offerRow.visibility = if (Updater.busy) View.GONE else View.VISIBLE
-        offerBar.visibility = if (Updater.busy) View.VISIBLE else View.GONE; offerBar.progress = if (st == Updater.S.INSTALLING) 100 else Updater.pct
+        offerBar.visibility = if (Updater.busy) View.VISIBLE else View.GONE; offerBar.sweep = st == Updater.S.INSTALLING || st == Updater.S.ASKING; offerBar.progress = Updater.pct; offerBar.invalidate()
     }
 
     companion object {
