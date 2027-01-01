@@ -1,5 +1,4 @@
-2.25
-g9_updateLine
-g9b_updateTextSize
-i_oneTapOpens
-i_x_albumsLikeRealPhone
+2.26
+a_firstOpen
+f_settings
+g9f_looks

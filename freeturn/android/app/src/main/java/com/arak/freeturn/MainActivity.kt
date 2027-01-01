@@ -46,12 +46,12 @@ class MainActivity : Activity() {
     var player: Player? = null; private var seekHeld = false; private var stepIcons = ""
     private lateinit var root: FrameLayout; private lateinit var empty: LinearLayout; lateinit var emptyTop: LinearLayout; lateinit var emptyTitle: TextView
     private lateinit var emptyHint: TextView; lateinit var bigBtn: TextView
-    lateinit var emptyLang: TextView; lateinit var emptyLook: TextView; private lateinit var emptyInfo: TextView
+    lateinit var emptyInfo: TextView
     private lateinit var floaters: LinearLayout; private lateinit var note: TextView; fun noteText() = "${note.text}"
     lateinit var counter: LinearLayout; lateinit var prevBtn: ImageView; lateinit var nextBtn: ImageView; lateinit var countText: TextView
     lateinit var sheet: FrameLayout; private lateinit var card: LinearLayout; lateinit var scroll: ScrollView; private lateinit var dot: View
     private lateinit var tTitle: TextView; private lateinit var tHow: LinearLayout; lateinit var tLog: TextView; lateinit var closeBtn: ImageView
-    lateinit var langBtn: Row; lateinit var lookBtn: Row; private lateinit var awakeLine: Row; lateinit var lookRow: Switch; lateinit var awakeRow: Switch; lateinit var allRow: Switch; private lateinit var allLine: Row; lateinit var awakePop: Pick3; lateinit var bulbBtn: ImageView; lateinit var noteRow: Switch; private lateinit var noteLine: Row; lateinit var noteBox: LinearLayout; private lateinit var noteHint: TextView; lateinit var autoLine: Row; lateinit var autoRow: Switch
+    lateinit var langBtn: Row; lateinit var langSet: Pick2; lateinit var lookBtn: Row; private lateinit var awakeLine: Row; lateinit var lookRow: Switch; lateinit var awakeRow: Switch; lateinit var allRow: Switch; private lateinit var allLine: Row; lateinit var awakePop: Pick3; lateinit var bulbBtn: ImageView; lateinit var noteRow: Switch; private lateinit var noteLine: Row; lateinit var noteBox: LinearLayout; private lateinit var noteHint: TextView; lateinit var autoLine: Row; lateinit var autoRow: Switch
     lateinit var demo: Demo; private lateinit var tIcon: TextView; private lateinit var vIcon: TextView;
     lateinit var iconBar: SeekBar; lateinit var resetBtn: Row
     lateinit var updBtn: Row; lateinit var updBar: ThinBar; lateinit var howRow: Row; lateinit var logRow: Row
@@ -480,6 +480,38 @@ class MainActivity : Activity() {
             for (k in 1..2) if (on != k && on != k - 1) { val x = getChildAt(k).left; c.drawRect(x - t, height / 2f - h, x + t, height / 2f + h, thin) } }
         fun words() { pairs.forEachIndexed { k, t -> (getChildAt(k) as TextView).text = if (th) t.first else t.second } }
         fun look(m: Int) { on = m; invalidate(); for (k in 0..2) (getChildAt(k) as TextView).apply { isSelected = k == m; setTextColor(if (k == m) -1 else ink); typeface = if (k == m) bold else reg; background = round(if (k == m) Gallery.MAIN else 0, if (this@Pick3 === awakePop) 22 else 10, 0x33808080) } }
+    }
+    /** ภาษาแบบ iPhone: พื้นเทามน สองช่องกว้างเท่ากัน แผ่นขาวนูนอยู่ใต้ภาษาที่ใช้ แตะแล้วแผ่นเลื่อนไป ที่แตะสูง 48dp */
+    inner class Pick2 : LinearLayout(this) {
+        private val pen = Paint(Paint.ANTI_ALIAS_FLAG); private var at = -1f; private var go: android.animation.ValueAnimator? = null
+        init {
+            isBaselineAligned = false; setWillNotDraw(false)
+            for ((k, t) in listOf("ไทย", "English").withIndex()) addView(text(16f).fixed(16f).apply { text = t; gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { if (th != (k == 0)) swapLang() } }, LayoutParams(one, dp(48)))
+        }
+        private val one get() = listOf("ไทย", "English").maxOf { t -> Paint(Paint.ANTI_ALIAS_FLAG).run { typeface = bold; textSize = full(16f).toFloat(); kotlin.math.ceil(measureText(t)).toInt() } } + dp(28)
+        val need get() = one * 2
+        override fun onDraw(c: Canvas) {
+            val w = width.toFloat(); val top = dp(6).toFloat(); val h = height - 2 * top; val m = dp(2).toFloat(); val half = w / 2
+            pen.clearShadowLayer(); pen.color = if (dark) 0xFF3A3C43.toInt() else 0xFFE4E6EA.toInt(); c.drawRoundRect(0f, top, w, top + h, h / 2, h / 2, pen)
+            val x = half * maxOf(0f, at); pen.setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), 0x33000000); pen.color = if (dark) 0xFF6B6F78.toInt() else -1
+            c.drawRoundRect(x + m, top + m, x + half - m, top + h - m, h / 2 - m, h / 2 - m, pen)
+        }
+        fun look() {
+            val to = if (th) 0f else 1f; go?.cancel()
+            if (at < 0 || !isShown) { at = to; invalidate() } else if (at != to) go = android.animation.ValueAnimator.ofFloat(at, to).apply { duration = 200; addUpdateListener { at = it.animatedValue as Float; this@Pick2.invalidate() }; start() }
+            for (k in 0..1) (getChildAt(k) as TextView).apply { val on = th == (k == 0); isSelected = on; setTextColor(if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()); typeface = if (on) bold else reg }
+        }
+    }
+    /** ชื่อกับสองช่องอยู่แถวเดียวกัน ถ้าจอแคบมากจนชื่อไม่พอ สองช่องลงไปอยู่ใต้ชื่อ */
+    inner class LangBox : LinearLayout(this) {
+        init { isBaselineAligned = false; addView(langBtn, LayoutParams(0, -2, 1f)); addView(langSet, LayoutParams(-2, -2)) }
+        override fun onMeasure(w: Int, h: Int) {
+            val name = listOf("ภาษา", "Language").maxOf { langBtn.label.paint.run { kotlin.math.ceil(measureText(it)).toInt() } }; val low = name + langSet.need + dp(16 + 24 + 12 + 16 + 16) > MeasureSpec.getSize(w)
+            orientation = if (low) VERTICAL else HORIZONTAL; gravity = if (low) Gravity.START else Gravity.CENTER_VERTICAL
+            (langBtn.layoutParams as LayoutParams).apply { width = if (low) -1 else 0; weight = if (low) 0f else 1f }
+            (langSet.layoutParams as LayoutParams).apply { leftMargin = if (low) dp(52) else 0; rightMargin = dp(16); bottomMargin = if (low) dp(12) else 0 }
+            super.onMeasure(w, h)
+        }
     }
     private fun bulb() = if (awake) R.drawable.ic_bulb_on else R.drawable.ic_bulb
     private var noteQuiet = false; private var wantAwake = -1
@@ -963,9 +995,10 @@ class MainActivity : Activity() {
         bigBtn = button(18f) { pick() }.apply { setPadding(dp(28), 0, dp(28), 0) }
         empty.addView(emptyTitle, row(0)); empty.addView(emptyHint, row(10)); empty.addView(bigBtn, row(24, -2, dp(56)))
         root.addView(empty, lp(-1, -2, Gravity.CENTER).apply { leftMargin = dp(28); rightMargin = dp(28); bottomMargin = dp(40) })
-        emptyLang = button(16f) { swapLang() }; emptyLook = button(16f) { setLook(if (dark) "light" else "dark") }; emptyInfo = button(16f) { openSheet() }
-        emptyTop = LinearLayout(this).apply { gravity = Gravity.CENTER_HORIZONTAL; visibility = View.GONE }
-        for (b in listOf(emptyLang, emptyLook, emptyInfo)) { b.fixed(16f); emptyTop.addView(b, LinearLayout.LayoutParams(-2, dp(48)).apply { if (b !== emptyLang) leftMargin = dp(8) }) }
+        emptyInfo = button(16f) { openSheet() }
+        emptyTop = LinearLayout(this).apply { gravity = Gravity.END; visibility = View.GONE }
+        // ปุ่มเดียว ไอคอนกับคำอยู่บรรทัดเดียวกันเสมอ ภาษากับโหมดมืดอยู่ในหน้าตั้งค่า
+        emptyInfo.fixed(16f); emptyInfo.compoundDrawablePadding = dp(8); emptyInfo.gravity = Gravity.CENTER; emptyTop.addView(emptyInfo, LinearLayout.LayoutParams(-2, dp(48)))
         root.addView(emptyTop, lp(-1, -2, Gravity.TOP))
 
         bar = FrameLayout(this).apply { isClickable = true; visibility = View.INVISIBLE }
@@ -1026,7 +1059,7 @@ class MainActivity : Activity() {
         card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, dp(12), dp(16)); isClickable = true }
         tTitle = text(24f, bold); tLog = text(16f); tHow = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         closeBtn = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageResource(R.drawable.ic_x); isFocusable = true; setOnClickListener { closeSheet() } }
-        langBtn = Row(R.drawable.ic_globe, 0) { swapLang() }
+        langBtn = Row(R.drawable.ic_globe, 0) { swapLang() }; langSet = Pick2(); val langBox = LangBox()
         /** แถวที่มีสวิตช์ท้ายแถว แตะตรงไหนของแถวก็ได้ · นอกจากแถวแรกของเรื่องนั้น ไม่มีไอคอน */
         fun flip(ic: Int, w: Switch, sub: Boolean = false) = Row(ic, 0) { w.toggle() }.apply { if (sub) icon.visibility = View.INVISIBLE; addView(w, LinearLayout.LayoutParams(-2, dp(48))) }
         lookRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) setLook(if (on) "dark" else "light") } }; lookBtn = flip(R.drawable.ic_moon, lookRow)
@@ -1065,7 +1098,7 @@ class MainActivity : Activity() {
         fun inside(v: View) = FrameLayout(this).apply { v.visibility = View.GONE; visibility = View.GONE; setPadding(dp(16), dp(12), dp(16), dp(16)); addView(v, lp(-1, -2)) }
         updBtn = Row(R.drawable.ic_down, 0) { update() }; updBar = ThinBar()
         val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, -2)); addView(updBar, lp(-1, dp(3), Gravity.BOTTOM).apply { leftMargin = dp(52); rightMargin = dp(16); bottomMargin = dp(5) }) }   // เริ่มตรงตัวหนังสือ จบตรงตัวเลข
-        card.addView(head(), row(0)); card.addView(group(langBtn, lookBtn, awakeLine, allLine, noteBox), row(4))
+        card.addView(head(), row(0)); card.addView(group(langBox, lookBtn, awakeLine, allLine, noteBox), row(4))
         card.addView(head(), row(16)); card.addView(group(levelsBox, resetBtn), row(4))
         card.addView(head(), row(16)); card.addView(group(updLine, autoLine, howRow, inside(tHow), logRow, inside(logBox)), row(4))
         scroll = ScrollView(this).apply { addView(card); isVerticalScrollBarEnabled = false }
@@ -1097,7 +1130,7 @@ class MainActivity : Activity() {
             val c = if (Build.VERSION.SDK_INT >= 28) i.displayCutout else null
             cutL = c?.safeInsetLeft ?: 0; cutT = c?.safeInsetTop ?: 0; cutR = c?.safeInsetRight ?: 0
             val t = maxOf(dp(16), cutT)
-            pickPage.setPadding(cutL, t, cutR, 0); sheet.setPadding(cutL + dp(14), t + dp(6), cutR + dp(14), dp(26)); maxOf(cutL, cutR).let { emptyTop.setPadding(it + dp(8), t + dp(6), it + dp(8), 0) }
+            pickPage.setPadding(cutL, t, cutR, 0); sheet.setPadding(cutL + dp(14), t + dp(6), cutR + dp(14), dp(26)); maxOf(cutL, cutR).let { emptyTop.setPadding(it + dp(16), t + dp(6), it + dp(16), 0) }
             root.post { place() }; i
         }
         root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob -> if (r - l != or - ol || b - t != ob - ot) root.post { place() } }
@@ -1110,10 +1143,9 @@ class MainActivity : Activity() {
     private fun setLook(k: String) { sp.edit().putString("look", k).apply(); paint(); lookText() }
     private fun lookText() {
         lookBtn.say(s("โหมดมืด", "Dark mode")); noteQuiet = true; lookRow.isChecked = dark; noteQuiet = false; lookBtn.icon.setImageResource(if (dark) R.drawable.ic_moon else R.drawable.ic_sun)
-        emptyLook.text = s("โหมดมืด", "Dark mode"); emptyLook.contentDescription = "${emptyLook.text} " + if (dark) s("เปิด", "On") else s("ปิด", "Off"); emptyIcons()
+        emptyIcons()
     }
-    private fun emptyIcons() { val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()
-        for ((b, ic) in listOf(emptyLang to R.drawable.ic_globe, emptyLook to if (dark) R.drawable.ic_moon else R.drawable.ic_sun, emptyInfo to R.drawable.ic_set)) tinted(ic, ink).apply { setBounds(0, 0, dp(22), dp(22)) }.let { b.setCompoundDrawables(if (topUp) null else it, if (topUp) it else null, null, null) }; fitTop() }
+    private fun emptyIcons() { emptyInfo.setCompoundDrawables(tinted(R.drawable.ic_set, if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()).apply { setBounds(0, 0, dp(22), dp(22)) }, null, null, null); fitTop() }
     private fun levels() {
         tIcon.text = s("ความเข้มของไอคอน", "Icon strength"); vIcon.text = "$iconA%"
         iconBar.contentDescription = s("ความเข้มของไอคอน", "Icon strength")
@@ -1131,7 +1163,7 @@ class MainActivity : Activity() {
         window.setBackgroundDrawable(ColorDrawable(if (has) bg else canvas())); root.setBackgroundColor(if (has) bg else canvas())
         emptyTitle.setTextColor(ink); emptyHint.setTextColor(soft)
         bigBtn.setTextColor(-1); bigBtn.background = round(main, 28, 0x55FFFFFF)
-        for (t in listOf(emptyLang, emptyLook, emptyInfo)) { t.setTextColor(ink); t.background = round(if (d) chip else 0xFFEDEFF2.toInt(), 14, rip) }
+        emptyInfo.setTextColor(ink); emptyInfo.background = round(if (d) chip else 0xFFEDEFF2.toInt(), 24, rip)
         for ((b, ic) in listOf(openBtn to R.drawable.ic_folder, outBtn to R.drawable.ic_out, fitBtn to R.drawable.ic_fit, infoBtn to R.drawable.ic_set, bgBtn to R.drawable.ic_drop)) b.setImageDrawable(edged(ic, -1))
         lockLook()
         pickPage.setBackgroundColor(if (d) canvas() else 0xFFF8F9FA.toInt()); pickTitle.setTextColor(ink); pickEmpty.setTextColor(soft)
@@ -1141,7 +1173,7 @@ class MainActivity : Activity() {
         val link = if (d) 0xFF91A7FF.toInt() else main
         (sheet.tag as View).background = round(if (d) 0xFF1E1F23.toInt() else 0xFFEEF0F3.toInt(), 24)
         for (g in groups) { g.background = round(face, 16); g.dividerDrawable = InsetDrawable(GradientDrawable().apply { setColor(if (d) 0xFF3F424A.toInt() else 0xFFE3E6EA.toInt()); setSize(1, maxOf(1, dp(1) / 2)) }, dp(52), 0, 0, 0) }
-        for (q in rows) q.paint(ink, soft, link); noteHint.setTextColor(soft); awakeLook()
+        for (q in rows) q.paint(ink, soft, link); langSet.look(); langSet.invalidate(); noteHint.setTextColor(soft); awakeLook()
         for (t in listOf(tTitle, tIcon)) t.setTextColor(ink); for (t in heads + listOf(vIcon, tLog)) t.setTextColor(soft)
         closeBtn.imageTintList = ColorStateList.valueOf(ink); closeBtn.background = round(0, 26, rip); logMore.setTextColor(link); logMore.background = round(0, 12, rip); howText()
         val tone = if (d) 0xFF91A7FF.toInt() else main
@@ -1155,23 +1187,15 @@ class MainActivity : Activity() {
     private val wHint = "ใช้สองนิ้วหมุน ซูม และเลื่อนไปพร้อมกัน" to "Turn, zoom and move it with two fingers"
     private val wBig = "เปิดไฟล์" to "Open"
     private var heldFor = 0
-    private var topUp = false; private var topTwo = false; private var topW = emptyList<Int>()
-    /** ไอคอนกับคำอยู่ชิดกันกลางปุ่ม ส่วนปุ่มกว้างเท่าเดิมทุกภาษา */
-    private fun fitTop() { if (topW.isEmpty()) return
-        listOf(emptyLang, emptyLook, emptyInfo).forEachIndexed { i, b -> val q = b.layoutParams as LinearLayout.LayoutParams; val two = dp(22) + dp(6)
-            b.maxLines = if (topTwo) 2 else 1; b.compoundDrawablePadding = dp(if (topUp) 4 else 6); b.gravity = if (topUp) Gravity.CENTER_HORIZONTAL or Gravity.TOP else Gravity.CENTER
-            if (topUp) b.setPadding(dp(4), dp(8), dp(4), dp(8)) else { val side = maxOf(0, topW[i] - two - kotlin.math.ceil(b.paint.measureText(b.text.toString())).toInt()); b.setPadding(side / 2, 0, side - side / 2, 0) }
-            val h = if (!topUp) dp(48) else dp(22 + 4 + 16) + ((b.paint.fontMetrics.descent - b.paint.fontMetrics.ascent) * (if (topTwo) 2 else 1)).toInt() + dp(if (topTwo) 4 else 0)
-            if (q.width != topW[i] || q.height != h) { q.width = topW[i]; q.height = h; b.layoutParams = q } } }
+    private var topW = 0
+    /** ปุ่มตั้งค่ากว้างเท่ากันทั้งสองภาษา ไอคอนกับคำอยู่กลางปุ่ม */
+    private fun fitTop() { if (topW == 0) return; val side = maxOf(0, topW - dp(22 + 8) - kotlin.math.ceil(emptyInfo.paint.measureText(emptyInfo.text.toString())).toInt())
+        emptyInfo.setPadding(side / 2, 0, side - side / 2, 0); val q = emptyInfo.layoutParams as LinearLayout.LayoutParams; if (q.width != topW) { q.width = topW; emptyInfo.layoutParams = q } }
     /** หน้าแรก: เผื่อที่ให้คำที่ยาวที่สุดของทุกภาษาไว้ก่อน กดสลับภาษาหรือสว่าง/มืดแล้วไม่มีอะไรขยับ */
     private fun holdEmpty(w: Int) {
         if (w == heldFor) return; heldFor = w
         fun wide(t: TextView, vararg all: String) { t.minWidth = all.maxOf { kotlin.math.ceil(t.paint.measureText(it).toDouble()).toInt() } + 1 + t.compoundPaddingLeft + t.compoundPaddingRight }
-        // สามปุ่มบน: กว้างตามคำที่ยาวกว่าของสองภาษา สลับภาษาหรือโหมดมืดแล้วไม่ขยับ · ที่ไม่พอ ไอคอนขึ้นไปอยู่บนคำ (ทั้งสองภาษาเหมือนกัน) ไม่ย่อตัวหนังสือ
-        val pt = emptyLang.paint; val room = w - 2 * (maxOf(cutL, cutR) + dp(8)) - dp(16); fun big(vararg s: String) = kotlin.math.ceil(s.maxOf { pt.measureText(it) }).toInt()
-        val l = listOf(big("ไทย", "English"), big("โหมดมืด", "Dark mode"), big("ตั้งค่า", "Settings")); topUp = l.sum() + 3 * dp(22 + 6 + 24) > room; topTwo = topUp && l.sum() + 3 * dp(16) > room
-        topW = if (!topUp) l.map { it + dp(22 + 6 + 24) } else if (!topTwo) l.map { it + dp(16) } else listOf(l[0], big("โหมดมืด", "Dark", "mode"), l[2]).map { it + dp(12) }
-        emptyIcons()
+        topW = listOf("ตั้งค่า", "Settings").maxOf { kotlin.math.ceil(emptyInfo.paint.measureText(it)).toInt() } + dp(22 + 8 + 36); emptyIcons()
         wide(bigBtn, wBig.first, wBig.second)
         for ((t, p) in listOf(emptyTitle to wTitle, emptyHint to wHint)) { val now = t.text; t.minHeight = 0
             val h = listOf(p.first, p.second).maxOf { t.text = it; t.measure(View.MeasureSpec.makeMeasureSpec(w - dp(56), View.MeasureSpec.EXACTLY), 0); t.measuredHeight }; t.text = now; t.minHeight = h }
@@ -1187,10 +1211,10 @@ class MainActivity : Activity() {
         gallery.photoName = { i, v -> if (v) s("วิดีโอ ลำดับที่ $i", "Video $i") else s("รูปที่ $i", "Photo $i") }
         gallery.tickName = { i, n -> if (n > 0) s("ไฟล์ที่ $i อยู่ในชุดลำดับ $n แตะเพื่อเอาออก", "File $i is number $n in the set. Tap to remove") else s("เอาไฟล์ที่ $i เข้าชุด", "Add file $i to the set") }
         gallery.words(); pickBar()
-        val l = if (th) "ไทย" else "English"; langBtn.say(s("ภาษา", "Language"), l); emptyLang.text = l; emptyLang.contentDescription = langBtn.contentDescription; emptyInfo.text = s("ตั้งค่า", "Settings"); lookText()
+        langBtn.say(s("ภาษา", "Language")); langSet.look(); emptyInfo.text = s("ตั้งค่า", "Settings"); lookText()
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icons and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(s("แสดงการแจ้งเตือน", "Show notification")); noteHint.text = s("หยุดการทำงานได้จากแถบแจ้งเตือน", "Stop it from the notification"); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(s("แสดงการแจ้งเตือน", "Show notification")); noteHint.text = s("หยุดได้จากแถบแจ้งเตือน", "Stop it from the notification"); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
