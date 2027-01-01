@@ -195,7 +195,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
 
     inner class AlbumCell : LinearLayout(a) {
         val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true }
-        val name = TextView(a).apply { typeface = face; includeFontPadding = false; maxLines = 2; textSize = 16f }; val num = TextView(a).apply { typeface = thin; includeFontPadding = false; textSize = 14f }
+        val name = TextView(a).apply { typeface = face; includeFontPadding = false; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; textSize = 16f }; val num = TextView(a).apply { typeface = thin; includeFontPadding = false; textSize = 14f }
         fun miss(on: Boolean) { img.scaleType = if (on) ImageView.ScaleType.CENTER else ImageView.ScaleType.CENTER_CROP; if (on) img.setImageDrawable(a.getDrawable(R.drawable.ic_open)!!.mutate().apply { setTint(0xFF868E96.toInt()) }) }
         init { orientation = VERTICAL; val g = (6 * den).toInt(); isFocusable = true; foreground = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33808080), null, android.graphics.drawable.GradientDrawable().apply { setColor(-1); cornerRadius = 12 * den })
             addView(object : FrameLayout(a) { override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec(coverH, MeasureSpec.EXACTLY)) }.apply { addView(img, FrameLayout.LayoutParams(-1, -1)) }, LayoutParams(-1, -2))

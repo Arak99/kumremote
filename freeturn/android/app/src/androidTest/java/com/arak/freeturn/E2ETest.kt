@@ -530,9 +530,9 @@ class E2ETest {
         lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); putFloat("rate", .5f); remove("loop"); putBoolean("names9", true); putBoolean("hintVid", true) }; start(); film(vid("clip.mp4")); SystemClock.sleep(500); if (!a.player!!.playing) tap(a.playBtn)
         val x = W * .5f; val y = H * .5f; fun speed(): Float { var r = 0f; ins.runOnMainSync { r = a.player!!.speed }; return r }
         for (lock in listOf(false, true)) { if (lock) ins.runOnMainSync { a.view.locked = true }
-            assertEquals(.5f, speed(), .01f); val cx = a.view.pose.cx; val panel = a.vbar.isShown; val t = SystemClock.uptimeMillis(); touch(MotionEvent.ACTION_DOWN, t, x, y); SystemClock.sleep(900); assertEquals(2f, speed(), .01f); assertTrue(a.fast.isShown); if (!lock) { shot("ft_n0_fast"); assertFalse(Rect.intersects(box(a.fast), box(a.barBtn))) }
+            assertEquals(.5f, speed(), .01f); val cx = a.view.pose.cx; val panel = a.vbar.isShown; val t = SystemClock.uptimeMillis(); touch(MotionEvent.ACTION_DOWN, t, x, y); SystemClock.sleep(900); assertEquals(2f, speed(), .01f); assertTrue(a.fast.isShown); assertEquals("2x", a.rateBtn.text.toString()); if (!lock) { shot("ft_n0_fast"); assertFalse(Rect.intersects(box(a.fast), box(a.barBtn))) }
             for (k in 1..4) { touch(MotionEvent.ACTION_MOVE, t, x + 40 * k, y); SystemClock.sleep(30) }; assertEquals(2f, speed(), .01f); touch(MotionEvent.ACTION_UP, t, x + 160, y); SystemClock.sleep(600)
-            assertEquals(.5f, speed(), .01f); assertFalse(a.fast.isShown); assertEquals(cx, a.view.pose.cx, .5f); assertEquals(panel, a.vbar.isShown); assertTrue(a.player!!.playing) }
+            assertEquals(.5f, speed(), .01f); assertFalse(a.fast.isShown); assertEquals("0.5x", a.rateBtn.text.toString()); assertEquals(cx, a.view.pose.cx, .5f); assertEquals(panel, a.vbar.isShown); assertTrue(a.player!!.playing) }
         ins.runOnMainSync { a.view.locked = false }; assertEquals(.5f, ctx.getSharedPreferences("freeturn", 0).getFloat("rate", 0f), .01f)
         // หยุดอยู่ กดค้างแล้วไม่เกิดอะไร · ลากธรรมดายังเลื่อนภาพได้
         tap(a.playBtn); assertFalse(a.player!!.playing); var t = SystemClock.uptimeMillis(); touch(MotionEvent.ACTION_DOWN, t, x, y); SystemClock.sleep(900); assertFalse(a.fast.isShown); touch(MotionEvent.ACTION_UP, t, x, y); SystemClock.sleep(400); assertFalse(a.player!!.playing); assertEquals(.5f, speed(), .01f)
@@ -831,7 +831,7 @@ class E2ETest {
     private fun albumsTidy() { until(10000) { albumCells().flatten().all { it.img.drawable != null } }
         ins.runOnMainSync { val rows = albumCells(); assertTrue(rows.size >= 2); var end = 0
             for (r in rows) { val b = r.map { box(it.img) }; assertTrue("ปกเหลื่อม $b", b.map { it.top }.distinct().size == 1 && b.map { it.height() }.distinct().size == 1 && b.maxOf { it.width() } - b.minOf { it.width() } <= 1)
-                assertTrue("แถวทับ", b[0].top >= end); r.forEach { c -> assertTrue(c.name.bottom <= c.num.top && c.num.bottom <= c.height); end = max(end, box(c).bottom) } } } }
+                assertTrue("แถวทับ", b[0].top >= end); assertEquals("จำนวนไม่อยู่แนวเดียวกัน", 1, r.map { box(it.num).top }.distinct().size); assertTrue(r.all { it.name.lineCount == 1 }); r.forEach { c -> assertTrue(c.name.bottom <= c.num.top && c.num.bottom <= c.height); end = max(end, box(c).bottom) } } } }
 
     /** หน้าอัลบั้มแบบมือถือจริง: ชื่อยาวปนสั้น ตัวหนังสือใหญ่ จอแคบ แนวนอน รูปล่าสุดเสีย */
     @Test fun i_x_albumsLikeRealPhone() {

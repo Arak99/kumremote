@@ -165,12 +165,12 @@ class MainActivity : Activity() {
         val n = gallery.picked.size; val rec = gallery.inRecent
         val al = gallery.album; backBtn.visibility = if (al != null) View.VISIBLE else View.GONE; (pickTitle.layoutParams as LinearLayout.LayoutParams).let { val m = if (al != null) dp(4) else dp(16); if (it.leftMargin != m) { it.leftMargin = m; pickTitle.layoutParams = it } }
         val kind = gallery.kind
-        pickTitle.text = if (al != null) "${al.name}  ${gallery.count(al)}".trim() else if (kind == 1) s("เฉพาะรูป", "Photos only") else if (kind == 2) s("เฉพาะวิดีโอ", "Videos only") else if (gallery.inAlbums) s("เลือกอัลบั้ม", "Choose an album") else if (rec) s("แตะชุดที่จะเปิดต่อ", "Tap a set to continue") else s("เลือกไฟล์", "Choose files")
+        pickTitle.text = if (al != null) "${al.name}  ${gallery.count(al)}".trim() else if (kind == 1) s("เฉพาะรูป", "Photos only") else if (kind == 2) s("เฉพาะวิดีโอ", "Videos only") else if (gallery.inAlbums) s("เลือกอัลบั้ม", "Choose an album") else if (rec) s("แตะเพื่อดูต่อ", "Tap to continue") else s("เลือกไฟล์", "Choose files")
         onlyPhoto.look(kind == 1, if (kind == 1) s("กำลังดูเฉพาะรูป แตะเพื่อดูทั้งหมด", "Photos only. Tap to show all") else s("ดูเฉพาะรูป", "Show photos only")); onlyVideo.look(kind == 2, if (kind == 2) s("กำลังดูเฉพาะวิดีโอ แตะเพื่อดูทั้งหมด", "Videos only. Tap to show all") else s("ดูเฉพาะวิดีโอ", "Show videos only"))
         otherBtn.text = if (rec && kind != 0) s("ดูทั้งหมด", "Show all") else if (rec) (if (clearing) s("แตะอีกครั้งเพื่อลบ", "Tap again to clear") else s("ล้างรายการนี้", "Clear this list")) else if (n > 0) s("ล้างที่เลือก", "Untick all") else s("เลือกจากที่อื่น", "Other places")
         val go = !rec && n > 0
         pickClose.text = if (go) s("เปิดที่เลือก $n ไฟล์", if (n == 1) "Open 1 file" else "Open set of $n") else s("ปิดหน้านี้", "Close this page")
-        listOf(s("แกลเลอรี", "Gallery"), s("เปิดล่าสุด", "Recent"), s("อัลบั้ม", "Albums")).forEachIndexed { i, t -> tabs[i].text = t }
+        listOf(s("แกลเลอรี", "Gallery"), s("ดูล่าสุด", "Recent"), s("อัลบั้ม", "Albums")).forEachIndexed { i, t -> tabs[i].text = t }
         val what = if (kind == 1) s("รูป", "photos") else s("วิดีโอ", "videos")
         pickEmpty.text = if (kind != 0) (if (rec) s("ยังไม่มี${what}ที่เคยเปิด", "No $what opened yet") else if (al != null) s("ไม่มี${what}ในอัลบั้มนี้", "No $what in this album") else s("ไม่มี${what}ในมือถือเครื่องนี้", "No $what on this phone")) else if (rec) s("ยังไม่มีชุดที่เคยเปิด", "No sets opened yet") else s("ยังไม่เจอรูปหรือวิดีโอในมือถือเครื่องนี้", "No photos or videos found on this phone")
         val d = dark; val ink = if (d) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(); val chip = if (d) 0xFF3A3D45.toInt() else 0xFFE9ECEF.toInt()
@@ -741,7 +741,7 @@ class MainActivity : Activity() {
         val m = sp.getBoolean("mute", false); val v = sp.getInt("vol", 100); val hot = v > 100; val off = m || v == 0
         volBtn.setImageDrawable(edged(if (off) R.drawable.ic_mute else R.drawable.ic_vol, if (off || hot) AMBER else -1)); muteBtn.setImageDrawable(edged(if (m) R.drawable.ic_mute else R.drawable.ic_vol, if (m) AMBER else -1))
         name(muteBtn, if (m) s("เปิดเสียง", "Sound on") else s("ปิดเสียง", "Mute")); volText.text = "$v%"; val c = if (hot) AMBER else -1; volText.setTextColor(c); volBar.progressTintList = ColorStateList.valueOf(c); volBar.thumbTintList = ColorStateList.valueOf(c); volBar.alpha = if (m) .5f else 1f
-        rateBtn.text = rateName(sp.getFloat("rate", 1f)); rateBtn.setTextColor(if (sp.getFloat("rate", 1f) == 1f) -1 else AMBER)
+        val rate = if (fastOn != null) 2f else sp.getFloat("rate", 1f); rateBtn.text = rateName(rate); rateBtn.setTextColor(if (rate == 1f) -1 else AMBER)   // กดค้างอยู่ = บอกความเร็วจริงตอนนั้น
     }
     private fun rateName(r: Float) = (if (r == r.toInt().toFloat()) "${r.toInt()}" else "$r") + "x"
     private fun setRate(r: Float) { sp.edit().putFloat("rate", r).apply(); player?.speed = r; sound(); for (i in RATES.indices) (rateBox.getChildAt(i) as TextView).setTextColor(if (RATES[i] == r) AMBER else -1) }
@@ -797,9 +797,9 @@ class MainActivity : Activity() {
     // ---- กดค้างที่วิดีโอ = เล่น 2 เท่าจนกว่าจะปล่อย ไม่แตะค่าความเร็วที่ตั้งไว้
     lateinit var fast: TextView; private var fastOn: Player? = null
     private fun holdFast(): Boolean { val p = player ?: return false; if (!p.playing || scrubAt >= 0 || p.speed >= 2f || pickPage.visibility == View.VISIBLE) return false
-        fastOn = p; p.speed = 2f; fast.visibility = View.VISIBLE; fast.bringToFront(); val h = root.height; val t = dp(34)
+        fastOn = p; p.speed = 2f; sound(); fast.visibility = View.VISIBLE; fast.bringToFront(); val h = root.height; val t = dp(34)
         fast.translationY = listOf(.2f, .3f, .4f).map { h * it }.first { y -> listOf<View>(bar, barBtn).none { it.isShown && y < it.y + it.height + dp(6) && y + t > it.y - dp(30) } || y > h * .39f }; return true }
-    private fun holdDone() { fastOn?.speed = sp.getFloat("rate", 1f); fastOn = null; fast.visibility = View.GONE }
+    private fun holdDone() { val was = fastOn != null; fastOn?.speed = sp.getFloat("rate", 1f); fastOn = null; if (was) sound(); fast.visibility = View.GONE }
 
     private fun buildVideo() {
         fast = text(16f, bold).mid().apply { text = "2x"; gravity = Gravity.CENTER; setTextColor(-1); background = round(SMOKE, 17); setPadding(dp(14), 0, dp(12), 0); compoundDrawablePadding = dp(5); setCompoundDrawablesRelative(null, null, Still(tinted(R.drawable.ic_fast, -1), this).apply { setBounds(0, 0, dp(18), dp(18)) }, null); visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(fast, lp(-2, dp(34), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
@@ -1073,8 +1073,8 @@ class MainActivity : Activity() {
         onlyPhoto = Only(R.drawable.ic_open) { gallery.only(if (gallery.kind == 1) 0 else 1) }; onlyVideo = Only(R.drawable.ic_film) { gallery.only(if (gallery.kind == 2) 0 else 2) }; pickTitle.ellipsize = android.text.TextUtils.TruncateAt.END
         backBtn = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageResource(R.drawable.ic_left); isFocusable = true; setOnClickListener { gallery.back() } }
         pickPage.addView(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; addView(backBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(4) }); addView(pickTitle, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(16); rightMargin = dp(8) }); addView(onlyPhoto, LinearLayout.LayoutParams(dp(48), dp(48))); addView(onlyVideo, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(4); rightMargin = dp(14) }) }, row(0))
-        tabBox = Fair(choices("แกลเลอรี" to "Gallery", "อัลบั้ม" to "Albums", "เปิดล่าสุด" to "Recent")); tabs = (0..2).map { t -> button(16f) { if (t == 0 && gallery.tab == 0) gallery.only(0); gallery.go(t) }.apply { fixed(16f) }}
-        // เรียงบนจอ: แกลเลอรี อัลบั้ม เปิดล่าสุด · เลขแท็บคงเดิม เพราะจำไว้ในเครื่องแล้ว
+        tabBox = Fair(choices("แกลเลอรี" to "Gallery", "อัลบั้ม" to "Albums", "ดูล่าสุด" to "Recent")); tabs = (0..2).map { t -> button(16f) { if (t == 0 && gallery.tab == 0) gallery.only(0); gallery.go(t) }.apply { fixed(16f) }}
+        // เรียงบนจอ: แกลเลอรี อัลบั้ม ดูล่าสุด · เลขแท็บคงเดิม เพราะจำไว้ในเครื่องแล้ว
         for (i in listOf(0, 2, 1)) tabBox.addView(tabs[i], LinearLayout.LayoutParams(0, dp(48)))
         pickPage.addView(tabBox, row(6).apply { leftMargin = dp(16); rightMargin = dp(16) })
         pickPage.addView(partBtn, row(10).apply { leftMargin = dp(16); rightMargin = dp(16) })
@@ -1272,7 +1272,7 @@ class MainActivity : Activity() {
             R.drawable.ic_bulb_on to s("ไม่ให้หน้าจอดับ เลือกได้ว่าเฉพาะแอปนี้หรือทุกแอป สีเหลืองคือใช้กับทุกแอปอยู่ แบตเหลือ 15% จะเลิกใช้กับทุกแอปเอง", "Keep the screen on, in this app only or in all apps. Yellow means all apps. All apps turns off by itself when the battery is at 15%"),
             0 to s("สองนิ้ว: หมุน ซูม และเลื่อนรูปพร้อมกัน", "Two fingers: turn, zoom and move the photo together"),
             0 to s("นิ้วเดียว: ลากเพื่อเลื่อนรูป ปัดเร็วซ้ายหรือขวาเพื่อเปลี่ยนไฟล์ในชุด", "One finger: drag to move the photo. Flick left or right to change file in a set"),
-            0 to s("เปิดล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด", "Recent: go back to a set with every photo as you left it. 12 sets are kept"),
+            0 to s("ดูล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด", "Recent: go back to a set with every photo as you left it. 12 sets are kept"),
             0 to s("จากแอปรูปภาพของมือถือ: เลือกรูปเดียวหรือหลายรูป กดแชร์ แล้วเลือก FreeTurn", "From your phone's photo app: share one or more photos and choose FreeTurn"),
             0 to s("ไม่ให้หน้าจอดับจะใช้แบตมากขึ้น ก่อนลบแอปนี้ให้ปิดสวิตช์นี้ เพื่อให้เวลาดับจอของมือถือกลับเป็นค่าเดิม", "Keeping the screen on uses more battery. Before you uninstall this app, turn this off so your phone gets its own screen timeout back"),
             if (Build.VERSION.SDK_INT < 31) null else 0 to s("อัปเดตอัตโนมัติ: โหลดตอนต่อ Wi-Fi และติดตั้งตอนไม่ได้ใช้แอป ปิดได้ในกลุ่มแอป", "Auto update: downloads on Wi-Fi and installs while you are not using the app. Turn it off under App"),
