@@ -1,0 +1,12 @@
+--------- beginning of system
+01-01 14:56:57.443   523  1988 W ActivityManager: Slow operation: 64ms so far, now at attachApplicationLocked: immediately before bindApplication
+01-01 14:56:57.446   523  1988 W ActivityManager: Slow operation: 67ms so far, now at attachApplicationLocked: immediately after bindApplication
+01-01 14:56:57.446   523  1988 W ActivityManager: Slow operation: 67ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+01-01 14:56:57.501   523  1988 W ActivityManager: Slow operation: 54ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+01-01 14:56:57.501   523  1988 W ActivityManager: Slow operation: 54ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+01-01 14:57:03.712   523   543 W ActivityManager: setHasOverlayUi called on unknown pid: 17647
+01-01 14:57:13.845   523  1988 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-01 14:57:15.788   523   993 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-01 14:58:35.683   523   543 W ActivityManager: setHasOverlayUi called on unknown pid: 17709
+01-01 14:58:41.000   523   543 W ActivityManager: setHasOverlayUi called on unknown pid: 17832
+01-01 14:58:56.042   523  2250 E ActivityManager: Unable to freeze binder for 17992: -11
