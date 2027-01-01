@@ -2,10 +2,10 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-................................................
+...
 
-Time: 2,763.117
+Time: 81.854
 
-OK (48 tests)
+OK (3 tests)
 
 
