@@ -1082,14 +1082,14 @@ class MainActivity : Activity() {
         autoLine = Row(R.drawable.ic_loop, 0) { autoRow.toggle() }.apply { addView(autoRow, LinearLayout.LayoutParams(-2, dp(48))); if (Build.VERSION.SDK_INT < 31) visibility = View.GONE }   // Android 11 ลงไปติดตั้งเงียบไม่ได้
         demo = Demo()
         fun small() = text(16f).fixed(16f).apply { gravity = Gravity.CENTER_VERTICAL }
-        tIcon = small(); vIcon = small().apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END }
+        tIcon = small().apply { maxLines = 2; minHeight = dp(36) }; vIcon = small().apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END }
         fun slider(lo: Int, key: String, now: Int, after: () -> Unit) = SeekBar(this).apply { max = 100 - lo; progress = now - lo; setPadding(dp(10), 0, dp(10), 0)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(b: SeekBar, v: Int, u: Boolean) { sp.edit().putInt(key, v + lo).apply(); after() }
                 override fun onStartTrackingTouch(b: SeekBar) {}; override fun onStopTrackingTouch(b: SeekBar) {} }) }
         iconBar = slider(MIN_ICON, "iconA", iconA) { levels() }
         fun side(t: TextView, v: TextView, b: SeekBar) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
-            addView(LinearLayout(context).apply { setPadding(dp(4), 0, dp(4), 0); addView(t, LinearLayout.LayoutParams(0, dp(36), 1f)); addView(v, LinearLayout.LayoutParams(dp(64), dp(36))) }); addView(b, LinearLayout.LayoutParams(-1, dp(44))) }
+            addView(LinearLayout(context).apply { setPadding(dp(4), 0, dp(4), 0); addView(t, LinearLayout.LayoutParams(0, -2, 1f)); addView(v, LinearLayout.LayoutParams(dp(64), dp(36))) }); addView(b, LinearLayout.LayoutParams(-1, dp(44))) }
         val levelsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(4))
             addView(demo, LinearLayout.LayoutParams(-1, dp(132)))
             addView(side(tIcon, vIcon, iconBar), row(8)) }
