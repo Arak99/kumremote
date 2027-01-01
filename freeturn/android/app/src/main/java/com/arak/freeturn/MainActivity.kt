@@ -74,6 +74,10 @@ class MainActivity : Activity() {
     private val bg get() = sp.getInt("bg", MID)
     private val awake get() = Awake.mode(this) > 0
     private fun s(t: String, e: String) = if (th) t else e
+    /** กันคำว่า แจ้งเตือน ขาดกลางคำเวลาต้องขึ้นบรรทัดใหม่ */
+    private fun whole(t: String) = t.replace("แจ้งเตือน", "แจ้ง\u2060เตือน")
+    /** ขอบขวาของแถวที่มีสวิตช์ จอแคบมากใช้ขอบบางลงเพื่อให้ชื่ออยู่บรรทัดเดียว */
+    private val edge get() = if (resources.configuration.screenWidthDp < 340) 8 else 12
     private fun dp(v: Number) = (v.toFloat() * resources.displayMetrics.density + .5f).toInt()
 
     override fun onCreate(b: Bundle?) {
@@ -1070,14 +1074,14 @@ class MainActivity : Activity() {
         closeBtn = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageResource(R.drawable.ic_x); isFocusable = true; setOnClickListener { closeSheet() } }
         langBtn = Row(R.drawable.ic_globe, 0) { swapLang() }; langSet = Pick2(); val langBox = LangBox()
         /** แถวที่มีสวิตช์ท้ายแถว แตะตรงไหนของแถวก็ได้ · นอกจากแถวแรกของเรื่องนั้น ไม่มีไอคอน */
-        fun flip(ic: Int, w: Switch, sub: Boolean = false) = Row(ic, 0) { w.toggle() }.apply { if (sub) icon.visibility = View.INVISIBLE; setPadding(dp(16), 0, dp(12), 0); addView(w, LinearLayout.LayoutParams(-2, dp(48))) }
+        fun flip(ic: Int, w: Switch, sub: Boolean = false) = Row(ic, 0) { w.toggle() }.apply { if (sub) icon.visibility = View.INVISIBLE; setPadding(dp(16), 0, dp(edge), 0); addView(w, LinearLayout.LayoutParams(-2, dp(48))) }
         lookRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) setLook(if (on) "dark" else "light") } }; lookBtn = flip(R.drawable.ic_moon, lookRow)
         awakeRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) askAwake(if (on) 1 else 0, false) } }; awakeLine = flip(R.drawable.ic_bulb_on, awakeRow)
         allRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) askAwake(if (on) 2 else 1, false) } }; allLine = flip(R.drawable.ic_bulb, allRow, true)
         noteRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) setNote(on) } }
         noteLine = flip(R.drawable.ic_bulb, noteRow, true); noteHint = text(16f).fixed(16f, 4)
         // อยู่กับที่เสมอ เปิดปิดอะไรแถวข้างล่างก็ไม่ขยับ
-        noteBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(noteLine, LinearLayout.LayoutParams(-1, -2)); addView(noteHint, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = dp(52); rightMargin = dp(16); topMargin = -dp(4); bottomMargin = dp(16) }) }
+        noteBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(noteLine, LinearLayout.LayoutParams(-1, -2)); addView(noteHint, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = dp(52); rightMargin = dp(edge); topMargin = -dp(4); bottomMargin = dp(16) }) }
         autoRow = Switch(this).apply { isChecked = sp.getBoolean("auto", true); setOnCheckedChangeListener { _, on -> sp.edit().putBoolean("auto", on).apply(); AutoUpdate.plan(this@MainActivity); updTexts() } }
         autoLine = Row(R.drawable.ic_loop, 0) { autoRow.toggle() }.apply { addView(autoRow, LinearLayout.LayoutParams(-2, dp(48))); if (Build.VERSION.SDK_INT < 31) visibility = View.GONE }   // Android 11 ลงไปติดตั้งเงียบไม่ได้
         demo = Demo()
@@ -1223,7 +1227,7 @@ class MainActivity : Activity() {
         langBtn.say(s("ภาษา", "Language")); langSet.look(); emptyInfo.text = s("ตั้งค่า", "Settings"); lookText()
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icons and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(s("แสดงการแจ้งเตือน", "Show notification")); noteHint.text = s("หยุดได้จากแถบแจ้งเตือน", "Stop it in notifications"); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(whole(s("แสดงการแจ้งเตือน", "Show notification"))); noteHint.text = whole(s("หยุดได้จากแถบแจ้งเตือน", "Stop it in notifications")); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }

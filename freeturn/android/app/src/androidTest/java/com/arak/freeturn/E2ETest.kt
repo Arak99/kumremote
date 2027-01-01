@@ -694,12 +694,18 @@ class E2ETest {
     }
 
     /** ภาพหน้าแรกกับหน้าตั้งค่าที่จอและตัวหนังสือหลายขนาด */
+    /** ข้อความที่ขึ้นบรรทัดใหม่ต้องไม่ขาดกลางคำ */
+    private fun noSplit(v: View, tag: String) { if (!v.isShown) return
+        if (v is android.widget.TextView && v.layout != null) { val s = v.text.toString(); for (i in 0 until v.layout.lineCount - 1) { val e = v.layout.getLineEnd(i)
+            for (w in listOf("แจ้ง\u2060เตือน", "แจ้งเตือน", "หน้าจอ", "เวอร์ชัน", "อัปเดต", "ไอคอน", "อัตโนมัติ", "ตั้งค่า", "ติดตั้ง", "เริ่มต้น", "ความเข้ม", "ทุกแอป", "ประวัติ", "วิธีใช้")) { var k = s.indexOf(w); while (k >= 0) { assertFalse("ขาดกลางคำ $tag $w ใน $s", e > k && e < k + w.length); k = s.indexOf(w, k + 1) } } } }
+        if (v is ViewGroup) for (i in 0 until v.childCount) noSplit(v.getChildAt(i), tag) }
     /** ปุ่มภาษาและทุกแถวที่มีสวิตช์ต้องอยู่แถวเดียว ไม่ว่าตัวหนังสือหรือจอจะตั้งใหญ่แค่ไหน */
     @Test fun g9g_oneRow() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         try { for ((z, den) in listOf("1.3" to 420, "1.3" to 450, "1.3" to 480, "2.0" to 480, "1.3" to 510, "2.0" to 540, "1.5" to 600)) {
             end(); sh("settings put system font_scale $z"); sh("wm density $den"); val tag = "${z}_$den"
             for (g in listOf("th", "en")) { lang(g); end(); start(); ins.runOnMainSync { a.openSheet() }; SystemClock.sleep(500); shot("ft_y_${tag}_$g")
+                ins.runOnMainSync { noSplit(a.sheet, "$tag $g") }
                 val n = box(a.langBtn); val l = box(a.langSet); val d = a.resources.displayMetrics.density; val x = box(a.langBtn.label)
                 assertTrue("ตกแถว $tag $g $n $l", abs(n.centerY() - l.centerY()) <= 2 && l.height() <= 50 * d)
                 assertEquals("ชื่อภาษาตกบรรทัด $tag $g", 1, a.langBtn.label.lineCount); assertTrue("ชื่อชนช่อง $tag $g $x $l", x.left + a.langBtn.label.layout.getLineWidth(0) <= l.left); assertTrue("ล้นจอ $tag $l", l.right <= W)
