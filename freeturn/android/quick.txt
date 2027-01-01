@@ -1,4 +1,6 @@
 2.30
 a_firstOpen
-f_settings
+g9i_pull
 g9g_oneRow
+g9h_align
+k_openFromOtherApp

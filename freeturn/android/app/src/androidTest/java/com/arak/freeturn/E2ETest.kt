@@ -258,7 +258,7 @@ class E2ETest {
     /** ความสว่างของวิดีโอตรงจุดบนภาพ (ไม่ขึ้นกับการหมุน) */
     private fun lum(px: Float = .5f, py: Float = .5f): Int { val b = a.player!!.tv.getBitmap(320, 180)!!; return Color.green(b.getPixel((320 * px).toInt(), (180 * py).toInt())) }
     private fun videoTidy() { ins.runOnMainSync { val d = a.resources.displayMetrics.density; val v = box(a.vbar); val scr = Rect(0, 0, a.view.width, a.view.height); assertTrue("$v", scr.contains(v)); assertFalse("ทับแถบบน", Rect.intersects(v, box(a.bar)))
-            val bs = listOf<View>(a.volBtn, a.sunBtn, a.backStep, a.playBtn, a.fwdStep, a.rateBtn, a.loopBtn).map { box(it) }; assertTrue("ปุ่มเล่นไม่กลาง", abs(bs[3].exactCenterX() - v.exactCenterX()) <= 2f); bs.forEach { assertTrue("$it", it.width() >= (if (a.view.width < 350 * d) 42 else 47) * d && it.height() >= 47 * d && v.contains(it)) }; for (i in 1 until 7) assertFalse(Rect.intersects(bs[i], bs[i - 1]))
+            val bs = listOf<View>(a.rateBtn, a.sunBtn, a.backStep, a.playBtn, a.fwdStep, a.volBtn, a.loopBtn).map { box(it) }; assertTrue("ปุ่มเล่นไม่กลาง", abs(bs[3].exactCenterX() - v.exactCenterX()) <= 2f); bs.forEach { assertTrue("$it", it.width() >= (if (a.view.width < 350 * d) 42 else 47) * d && it.height() >= 47 * d && v.contains(it)) }; for (i in 1 until 7) assertFalse(Rect.intersects(bs[i], bs[i - 1]))
             val r1 = listOf<View>(a.nowText, a.seekBar, a.durText).map { box(it) }; for (i in 1 until 3) assertTrue("$r1", r1[i].left >= r1[i - 1].right - 1); assertTrue(r1[1].width() > 80 * d)
             assertTrue(v.contains(box(a.wheel)) && box(a.wheel).top >= box(a.seekBar).bottom - 1 && box(a.wheel).bottom <= bs[0].top + 1 && a.wheel.height >= 38 * d); if (a.counter.isShown) for (o in listOf<View>(a.volBox, a.rateBox, a.lightPop, a.colorBox, a.undoBox)) if (o.isShown) assertFalse("ทับปุ่มนำออก", Rect.intersects(box(o), box(a.counter)))
             for (p in listOf<View>(a.volBox, a.rateBox, a.lightPop, a.awakePop, a.undoBox, a.counter, a.tip, a.colorBox, a.outBox)) if (p.isShown) { assertTrue("${box(p)}", scr.contains(box(p))); assertFalse("ทับแถบเล่น ${box(p)} $v", Rect.intersects(box(p), v)) } }; ins.runOnMainSync { markFree() }; check(a.vbar); check(a.volBox); check(a.rateBox); check(a.lightPop) }
@@ -742,7 +742,7 @@ class E2ETest {
         fun leaves(v: View, l: ArrayList<View>) { if (!v.isShown) return; if (v is android.widget.LinearLayout && v.orientation == android.widget.LinearLayout.HORIZONTAL) for (i in 0 until v.childCount) leaves(v.getChildAt(i), l) else if (v !is ViewGroup) l.add(v) }
         fun mid(v: View, o: Rect) = IntArray(2).also { v.getLocationOnScreen(it) }[1] + o.exactCenterY()
         fun row2(v: View) = (v.parent as? android.widget.LinearLayout)?.orientation == android.widget.LinearLayout.HORIZONTAL
-        fun room(v: View) = if (v is android.widget.TextView) max(1.5f, v.textSize / d * .13f) else 1.5f   // วรรณยุกต์กับหางตัวอักษรทำให้กรอบคำสูงต่ำไม่เท่ากัน
+        fun room(v: View) = if (v === a.closeBtn) 2f else if (v is android.widget.TextView) max(1.5f, v.textSize / d * .13f) else 1.5f   // วรรณยุกต์กับหางตัวอักษรทำให้กรอบคำสูงต่ำไม่เท่ากัน
         fun go(v: View, inRow: Boolean) { if (!v.isShown || v is Gallery.Cell || v is android.widget.AbsListView) return
             val row = v is android.widget.LinearLayout && v.orientation == android.widget.LinearLayout.HORIZONTAL
             if (row && !inRow) { val l = ArrayList<View>(); leaves(v, l); val all = l.mapNotNull { x -> own(x)?.let { x to mid(x, it) } }; val (words, rest) = all.partition { it.first is MainActivity.Mid && (it.first as MainActivity.Mid).thai() }
@@ -770,6 +770,27 @@ class E2ETest {
                 ins.runOnMainSync { a.pickPage.visibility = View.VISIBLE; a.pickPage.bringToFront() }; SystemClock.sleep(400); shot("ft_x_pick_$t"); level(a.pickPage, "$t เลือกไฟล์", bad) } } }
         finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); lang("th") }
         assertTrue("ไม่ตรงแนว ${bad.size} จุด\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+    /** แช่ปุ่มเสียงหรือความสว่างแล้วลากซ้ายขวา: ปรับได้สุดทั้งสองทาง ไวเท่ากัน ภาพไม่ขยับ ปล่อยแล้วกล่องหายเอง · แตะเฉยๆ กล่องอยู่ค้าง */
+    @Test fun g9i_pull() {
+        fun pull(v: View, dx: Float, hold: Long = 0, name: String? = null) { val d = a.resources.displayMetrics.density; val b = box(v); val x = b.exactCenterX(); val y = b.exactCenterY(); val t = SystemClock.uptimeMillis(); val n = max(1, abs(dx).toInt())
+            send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(x, y))); if (hold > 0) SystemClock.sleep(hold); for (k in 1..n) { SystemClock.sleep(6); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(x + dx * d * k / n, y))) }
+            if (name != null) { SystemClock.sleep(200); shot(name) }; send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(x + dx * d, y))); SystemClock.sleep(150); ins.waitForIdleSync() }
+        fun plain() = on { a.volBar.progress = 100; a.lightPop.reset.performClick() }
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
+        try { for (den in listOf(420, 480)) { end(); sh("wm density $den"); lang("th"); wipe(); pref { putBoolean("hintVid", true); putInt("vol", 100); putBoolean("mute", false); putFloat("rate", 1f) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); videoTidy(); shot("ft_p0_row_$den")
+            val d = a.resources.displayMetrics.density; val left = box(a.sunBtn).exactCenterX(); val right = W - box(a.volBtn).exactCenterX(); assertTrue("ที่ลากไม่พอ $left $right", left >= 60 * d && right >= 60 * d); assertTrue("ไม่สมดุล $left $right", abs(left - right) <= 2 * d)
+            val cx = a.view.pose.cx; val cy = a.view.pose.cy; val file = a.view.page
+            for ((b, bx, now) in listOf<Triple<View, View, () -> Int>>(Triple(a.volBtn, a.volBox) { a.player!!.volume }, Triple(a.sunBtn, a.lightPop) { a.view.page!!.light + 100 })) { val n = if (b === a.volBtn) "vol" else "sun"
+                pull(b, 32f, name = "ft_p1_${n}_up_$den"); assertTrue(bx.isShown); val up = now() - 100; until(4000) { !bx.isShown }; assertTrue("$n $up", up in 30..64); plain()
+                pull(b, -32f); val down = 100 - now(); assertTrue("ขึ้นลงไม่เท่ากัน $n $up $down", abs(up - down) <= 3); until(4000) { !bx.isShown }; plain()
+                pull(b, -62f); assertEquals("ลดไม่สุด $n", 0, now()); until(4000) { !bx.isShown }; plain()
+                pull(b, 62f, 700); assertEquals("เพิ่มไม่สุด $n", 200, now()); until(4000) { !bx.isShown }; plain()
+                pull(b, 0f, 800); assertEquals("แช่เฉยๆ ค่าเปลี่ยน $n", 100, now()); until(4000) { !bx.isShown }
+                tap(b); assertTrue("แตะแล้วไม่เปิด $n", bx.isShown); SystemClock.sleep(1600); assertTrue("กล่องหายเอง $n", bx.isShown); videoTidy(); tap(b); assertFalse(bx.isShown) }
+            on { a.muteBtn.performClick() }; assertTrue(a.player!!.mute); pull(a.volBtn, 20f); assertFalse("ปรับเสียงแล้วยังเงียบ", a.player!!.mute)
+            assertEquals("ภาพขยับ", cx, a.view.pose.cx, .5f); assertEquals("ภาพขยับ", cy, a.view.pose.cy, .5f); assertSame(file, a.view.page) } }
+        finally { end(); sh("wm density reset"); pref { putInt("vol", 100) }; lang("th") }
     }
     @Test fun g9f_looks() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }

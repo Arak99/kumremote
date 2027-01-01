@@ -738,6 +738,28 @@ class MainActivity : Activity() {
         val bw = minOf(dp(304), vbar.layoutParams.width); b.layoutParams = b.layoutParams.apply { width = bw }
         b.x = vbar.x + (vbar.layoutParams.width - bw) / 2f; val up = vbar.y > root.height / 2f; b.y = if (up) vbar.y - dp(56 + 8) else vbar.y + dp(V_H + 8); b.visibility = View.VISIBLE; hideCount.run()
     }
+    /** แช่ที่ปุ่มแล้วลากซ้ายขวา = ปรับค่าได้เลยโดยไม่ยกนิ้ว สองทางไวเท่ากัน 1dp = 2 หน่วย ปล่อยแล้วกล่องหายเอง
+        แตะเฉยๆ = เปิดกล่องค้างไว้เหมือนเดิม · ค่านับ 0-200 ค่าปกติ 100 มีจุดหยุดให้ */
+    private fun pull(b: View, box: View, bar: SeekBar, put: (Int) -> Unit, end: () -> Unit) {
+        val slop = android.view.ViewConfiguration.get(this).scaledTouchSlop; val k = 2f / resources.displayMetrics.density
+        var x0 = 0f; var from = 0f; var on = false; var held = false; var mine = false
+        val away = object : Runnable { override fun run() { if (bar.isPressed) ui.postDelayed(this, 900) else { mine = false; box.visibility = View.GONE } } }
+        fun open() { if (box.visibility != View.VISIBLE) { mine = true; pop(box) } }
+        fun anchor(x: Float) { x0 = x; from = bar.progress.toFloat() }
+        b.setOnLongClickListener { held = true; open(); true }
+        b.setOnTouchListener { v, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { ui.removeCallbacks(away); if (box.visibility != View.VISIBLE) mine = false; on = false; held = false; x0 = e.x; false }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!on && (held || abs(e.x - x0) > slop)) { on = true; v.cancelLongPress(); v.isPressed = false; v.parent.requestDisallowInterceptTouchEvent(true); open(); anchor(e.x) }
+                    if (on) { val raw = from + (e.x - x0) * k; val z = raw.coerceIn(0f, 200f); if (z != raw) { from = z; x0 = e.x }; put(if (z > 95f && z < 105f) 100 else kotlin.math.round(z).toInt()) }
+                    on }
+                MotionEvent.ACTION_POINTER_UP -> { if (on && e.actionIndex == 0) anchor(e.getX(1)); on }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { val was = on || held; on = false; held = false; if (was) { v.isPressed = false; end(); if (mine) ui.postDelayed(away, 900) }; was }
+                else -> on
+            }
+        }
+    }
     private fun vtexts() { stepIcons = ""; name(loopBtn, s("เล่นวน", "Repeat")); name(volBtn, s("เสียง", "Volume")); name(rateBtn, s("ความเร็ว", "Speed")); seekBar.contentDescription = s("ตำแหน่งในวิดีโอ", "Position in the video"); wheel.contentDescription = s("เลื่อนทีละเฟรม ลากซ้ายหรือขวา", "Move frame by frame. Drag left or right"); volBar.contentDescription = s("ความดังเสียง", "Volume")
         RATES.forEachIndexed { i, r -> rateBox.getChildAt(i).contentDescription = s("ความเร็ว ${rateName(r)}", "Speed ${rateName(r)}") }; vlook() }
 
@@ -798,7 +820,7 @@ class MainActivity : Activity() {
         vbar = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isClickable = true; visibility = View.GONE
             addView(LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), 0, dp(8), 0); addView(nowText, LinearLayout.LayoutParams(-2, dp(46))); addView(seekBar, LinearLayout.LayoutParams(0, dp(46), 1f)); addView(durText, LinearLayout.LayoutParams(-2, dp(46))) }, LinearLayout.LayoutParams(-1, dp(46)))
             addView(wheel, LinearLayout.LayoutParams(-1, dp(40)).apply { leftMargin = dp(16); rightMargin = dp(16) })
-            addView(LinearLayout(context).apply { for (b in listOf(volBtn, sunBtn, backStep, playBtn, fwdStep, rateBtn, loopBtn)) addView(b, LinearLayout.LayoutParams(0, dp(52), if (resources.configuration.smallestScreenWidthDp < 340 && (b === rateBtn || b === sunBtn)) 1.15f else 1f)) }, LinearLayout.LayoutParams(-1, dp(54))) }
+            addView(LinearLayout(context).apply { for (b in listOf(rateBtn, sunBtn, backStep, playBtn, fwdStep, volBtn, loopBtn)) addView(b, LinearLayout.LayoutParams(0, dp(52), if (resources.configuration.smallestScreenWidthDp < 340 && (b === rateBtn || b === loopBtn)) 1.15f else 1f)) }, LinearLayout.LayoutParams(-1, dp(54))) }
         root.addView(vbar, lp(dp(300), dp(V_H)))
         volText = num(); muteBtn = tool { setMute(!sp.getBoolean("mute", false)) }
         volBar = slide(200, { v0, u -> val v = if (u && v0 in 96..104) 100 else v0; if (v != sp.getInt("vol", 100)) { sp.edit().putInt("vol", v).apply(); player?.volume = v }; if (u && v > 0 && sp.getBoolean("mute", false)) setMute(false); sound() }, {})
@@ -808,6 +830,7 @@ class MainActivity : Activity() {
         rateBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 28); isClickable = true; visibility = View.GONE; setPadding(dp(4), 0, dp(4), 0)
             for (r in RATES) addView(num().apply { text = rateName(r); isClickable = true; isFocusable = true; background = round(0, 24, 0x55FFFFFF); setOnClickListener { setRate(r); hidePops() } }, LinearLayout.LayoutParams(0, dp(50), 1f)) }
         root.addView(rateBox, lp(dp(290), dp(56))); volBar.progress = sp.getInt("vol", 100)
+        pull(volBtn, volBox, volBar, { v -> volBar.progress = v; if (v > 0 && sp.getBoolean("mute", false)) setMute(false) }, {}); pull(sunBtn, lightPop, lightPop.bar, { v -> setLight(v - 100) }, { keep() })
     }
     private var resumeAfter = false
 
@@ -965,6 +988,16 @@ class MainActivity : Activity() {
             c.save(); clip.reset(); clip.addRoundRect(0f, 0f, w, h, h / 2, h / 2, Path.Direction.CW); c.clipPath(clip); line(x, x + part, 0xFF91A7FF.toInt()); c.restore(); postInvalidateOnAnimation()
         }
     }
+    /** สวิตช์ที่หัวอยู่ในราง ขอบซ้ายขวาเท่าเดิมทั้งตอนเปิดและปิด จึงตรงแนวกับแถวอื่นเสมอ (ของ Android หัวยื่นเลยราง) */
+    private class Knob(val z: Int, val r: Float) : Drawable() {
+        private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1 }
+        override fun draw(c: Canvas) = c.drawCircle(bounds.exactCenterX(), bounds.exactCenterY(), r, pen)
+        override fun getIntrinsicWidth() = z; override fun getIntrinsicHeight() = z
+        override fun setAlpha(a: Int) { pen.alpha = a }; override fun setColorFilter(f: android.graphics.ColorFilter?) { pen.colorFilter = f }
+        @Deprecated("") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    }
+    private fun pill() = Switch(this).apply { showText = false; thumbTextPadding = 0; switchPadding = 0; switchMinWidth = dp(46); gravity = Gravity.CENTER_VERTICAL; minWidth = 0; setPadding(0, 0, 0, 0)
+        trackDrawable = GradientDrawable().apply { setColor(-1); cornerRadius = dp(13).toFloat(); setSize(dp(46), dp(26)) }; thumbDrawable = Knob(dp(26), dp(10.5f).toFloat()); thumbTintList = null }
     private fun group(vararg v: View) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE; clipToOutline = true; v.forEach { addView(it, LinearLayout.LayoutParams(-1, -2)) }; groups += this }
     private fun head() = text(16f, bold).fixed(16f).apply { heads += this; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), dp(4), dp(16), dp(4)) }
 
@@ -1075,15 +1108,15 @@ class MainActivity : Activity() {
         closeBtn = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageResource(R.drawable.ic_x); isFocusable = true; setOnClickListener { closeSheet() } }
         langBtn = Row(R.drawable.ic_globe, 0) { swapLang() }; langSet = Pick2(); val langBox = LangBox()
         /** แถวที่มีสวิตช์ท้ายแถว แตะตรงไหนของแถวก็ได้ · นอกจากแถวแรกของเรื่องนั้น ไม่มีไอคอน */
-        fun flip(ic: Int, w: Switch, sub: Boolean = false) = Row(ic, 0) { w.toggle() }.apply { if (sub) icon.visibility = View.INVISIBLE; setPadding(dp(16), 0, dp(edge), 0); addView(w, LinearLayout.LayoutParams(-2, dp(48))) }
-        lookRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) setLook(if (on) "dark" else "light") } }; lookBtn = flip(R.drawable.ic_moon, lookRow)
-        awakeRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) askAwake(if (on) 1 else 0, false) } }; awakeLine = flip(R.drawable.ic_bulb_on, awakeRow)
-        allRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) askAwake(if (on) 2 else 1, false) } }; allLine = flip(R.drawable.ic_bulb, allRow, true)
-        noteRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) setNote(on) } }
+        fun flip(ic: Int, w: Switch, sub: Boolean = false) = Row(ic, 0) { w.toggle() }.apply { if (sub) icon.visibility = View.INVISIBLE; addView(w, LinearLayout.LayoutParams(-2, dp(48))) }
+        lookRow = pill().apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) setLook(if (on) "dark" else "light") } }; lookBtn = flip(R.drawable.ic_moon, lookRow)
+        awakeRow = pill().apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) askAwake(if (on) 1 else 0, false) } }; awakeLine = flip(R.drawable.ic_bulb_on, awakeRow)
+        allRow = pill().apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) askAwake(if (on) 2 else 1, false) } }; allLine = flip(R.drawable.ic_bulb, allRow, true)
+        noteRow = pill().apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) setNote(on) } }
         noteLine = flip(R.drawable.ic_bulb, noteRow, true); noteHint = text(16f).fixed(16f, 4)
         // อยู่กับที่เสมอ เปิดปิดอะไรแถวข้างล่างก็ไม่ขยับ
         noteBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(noteLine, LinearLayout.LayoutParams(-1, -2)); addView(noteHint, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = dp(52); rightMargin = dp(edge); topMargin = -dp(4); bottomMargin = dp(16) }) }
-        autoRow = Switch(this).apply { isChecked = sp.getBoolean("auto", true); setOnCheckedChangeListener { _, on -> sp.edit().putBoolean("auto", on).apply(); AutoUpdate.plan(this@MainActivity); updTexts() } }
+        autoRow = pill().apply { isChecked = sp.getBoolean("auto", true); setOnCheckedChangeListener { _, on -> sp.edit().putBoolean("auto", on).apply(); AutoUpdate.plan(this@MainActivity); updTexts() } }
         autoLine = Row(R.drawable.ic_loop, 0) { autoRow.toggle() }.apply { addView(autoRow, LinearLayout.LayoutParams(-2, dp(48))); if (Build.VERSION.SDK_INT < 31) visibility = View.GONE }   // Android 11 ลงไปติดตั้งเงียบไม่ได้
         demo = Demo()
         fun small() = text(16f).fixed(16f).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -1193,7 +1226,7 @@ class MainActivity : Activity() {
         val tone = if (d) 0xFF91A7FF.toInt() else main
         resetBtn.setImageDrawable(tinted(R.drawable.ic_reset, ink)); for (b in listOf(iconBar)) { b.progressTintList = ColorStateList.valueOf(tone); b.thumbTintList = ColorStateList.valueOf(tone); b.progressBackgroundTintList = ColorStateList.valueOf(soft) }
         val st = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        for (w in listOf(lookRow, awakeRow, allRow, noteRow, autoRow)) { w.thumbTintList = ColorStateList(st, intArrayOf(tone, if (d) 0xFFCED4DA.toInt() else 0xFF868E96.toInt())); w.trackTintList = ColorStateList(st, intArrayOf(tone, soft)) }
+        for (w in listOf(lookRow, awakeRow, allRow, noteRow, autoRow)) w.trackTintList = ColorStateList(st, intArrayOf(Gallery.MAIN, if (d) 0xFF6C747C.toInt() else 0xFF8E959D.toInt()))
         levels(); updTexts()
     }
 
@@ -1252,7 +1285,7 @@ class MainActivity : Activity() {
             R.drawable.ic_lock to s("ล็อก ภาพไม่ขยับและจอไม่พลิก แต่ยังปัดเปลี่ยนไฟล์ได้", "Lock. The picture stays still and the screen does not rotate. You can still flick to change file"),
             R.drawable.ic_drop to s("สีพื้นและความสว่าง แต่ละไฟล์จำความสว่างของตัวเอง ปุ่มท้ายแถบคือกลับเท่าเดิม", "Background and brightness. Each file keeps its own brightness. The button at the end of the bar goes back to the original"),
             R.drawable.ic_film to s("วิดีโอ แตะสองครั้งเพื่อเล่นหรือหยุด แตะหนึ่งครั้งเพื่อซ่อนหรือแสดงปุ่ม กดค้างขณะเล่นเพื่อดูเร็ว 2 เท่า ขณะหยุด ลากแถบขีดหรือกดปุ่มข้างปุ่มเล่นเพื่อเลื่อนทีละเฟรม", "Video. Double tap the picture to play or pause, hold it while playing to watch at 2x, tap once to hide or show the controls. While paused, drag the ruler or press the buttons beside Play to move one frame at a time"),
-            R.drawable.ic_vol to s("เสียง ลากเร่งได้ถึง 200% ช่วงสีเหลืองเสียงอาจแตก", "Volume. Goes up to 200%. In the yellow part the sound may distort"),
+            R.drawable.ic_vol to s("เสียง แตะเพื่อเปิดแถบปรับ หรือแตะค้างแล้วลากซ้ายขวาเพื่อปรับทันที เร่งได้ถึง 200% ช่วงสีเหลืองเสียงอาจแตก ปุ่มความสว่างของวิดีโอใช้แบบเดียวกัน", "Volume. Tap to open the slider, or hold the button and drag left or right to change it at once. Goes up to 200%. In the yellow part the sound may distort. The brightness button of a video works the same way"),
             R.drawable.ic_bulb_on to s("ไม่ให้หน้าจอดับ เลือกได้ว่าเฉพาะแอปนี้หรือทุกแอป สีเหลืองคือใช้กับทุกแอปอยู่ แบตเหลือ 15% จะเลิกใช้กับทุกแอปเอง", "Keep the screen on, in this app only or in all apps. Yellow means all apps. All apps turns off by itself when the battery is at 15%"),
             R.drawable.ic_set to s("ตั้งค่า ภาษา โหมดมืด ความเข้มของไอคอน และอัปเดตแอป", "Settings. Language, dark mode, icon strength and app updates"),
             0 to s("สองนิ้ว: หมุน ซูม และเลื่อนรูปพร้อมกัน", "Two fingers: turn, zoom and move the photo together"),
