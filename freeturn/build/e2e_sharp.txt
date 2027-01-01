@@ -1,11 +1,11 @@
 --------- beginning of main
-01-01 05:08:20.614  6127  6146 I TestRunner: run started: 4 tests
-01-01 05:08:20.615  6127  6146 I TestRunner: started: g9_updateLine(com.arak.freeturn.E2ETest)
-01-01 05:08:58.303  6127  6146 I TestRunner: finished: g9_updateLine(com.arak.freeturn.E2ETest)
-01-01 05:08:58.473  6127  6146 I TestRunner: started: g9b_updateTextSize(com.arak.freeturn.E2ETest)
-01-01 05:11:19.094  6127  6146 I TestRunner: finished: g9b_updateTextSize(com.arak.freeturn.E2ETest)
-01-01 05:11:19.095  6127  6146 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
-01-01 05:12:39.981  6127  6146 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
-01-01 05:12:40.230  6127  6146 I TestRunner: started: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
-01-01 05:13:28.528  6127  6146 I TestRunner: finished: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
-01-01 05:13:28.529  6127  6146 I TestRunner: run finished: 4 tests, 0 failed, 0 ignored
+01-01 05:27:13.185  5775  5795 I TestRunner: run started: 4 tests
+01-01 05:27:13.186  5775  5795 I TestRunner: started: g9_updateLine(com.arak.freeturn.E2ETest)
+01-01 05:27:50.022  5775  5795 I TestRunner: finished: g9_updateLine(com.arak.freeturn.E2ETest)
+01-01 05:27:50.024  5775  5795 I TestRunner: started: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+01-01 05:30:12.074  5775  5795 I TestRunner: finished: g9b_updateTextSize(com.arak.freeturn.E2ETest)
+01-01 05:30:12.075  5775  5795 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
+01-01 05:31:34.304  5775  5795 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
+01-01 05:31:34.766  5775  5795 I TestRunner: started: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
+01-01 05:32:23.982  5775  5795 I TestRunner: finished: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
+01-01 05:32:23.985  5775  5795 I TestRunner: run finished: 4 tests, 0 failed, 0 ignored
