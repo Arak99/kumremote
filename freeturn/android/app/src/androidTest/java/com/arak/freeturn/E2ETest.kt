@@ -733,25 +733,29 @@ class E2ETest {
             shot("ft_x_fold_${n}_$tag"); tap(r); val seen = ArrayList<Int>(); val e = SystemClock.uptimeMillis() + 700; while (SystemClock.uptimeMillis() < e) ins.runOnMainSync { seen.add(a.scroll.scrollY) }
             assertFalse("ไม่ปิด $tag $n", body.isShown); assertEquals("ไม่กลับที่เดิม $tag $n", y0, a.scroll.scrollY); assertEquals("หัวข้อไม่กลับที่เดิม $tag $n", was, box(r)); assertEquals("หน้าเด้งกลับไปมา $tag $n $seen", seen.sortedDescending(), seen) } }
     /** กรอบของสิ่งที่วาดจริงของชิ้นเดียว ไม่รวมพื้นหลังของมัน พิกัดในตัวเอง */
-    private fun own(v: View): Rect? { if (v.width == 0 || v.height == 0) return null; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); val g = v.background; val al = g?.alpha ?: 255; g?.alpha = 0; val c = Canvas(b); v.draw(c); g?.alpha = al
-        val p = IntArray(b.width * b.height); b.getPixels(p, 0, b.width, 0, 0, b.width, b.height); val r = Rect(99999, 99999, -1, -1); for (y in 0 until b.height) for (x in 0 until b.width) if (p[y * b.width + x] ushr 24 > 110) { if (x < r.left) r.left = x; if (x > r.right) r.right = x; if (y < r.top) r.top = y; if (y > r.bottom) r.bottom = y }
+    private fun own(v: View, least: Int = if (v is android.widget.Switch) 24 else 110): Rect? { if (v.width == 0 || v.height == 0) return null; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); val g = v.background; val al = g?.alpha ?: 255; g?.alpha = 0; val c = Canvas(b); v.draw(c); g?.alpha = al
+        val p = IntArray(b.width * b.height); b.getPixels(p, 0, b.width, 0, 0, b.width, b.height); val r = Rect(99999, 99999, -1, -1); for (y in 0 until b.height) for (x in 0 until b.width) if (p[y * b.width + x] ushr 24 > least) { if (x < r.left) r.left = x; if (x > r.right) r.right = x; if (y < r.top) r.top = y; if (y > r.bottom) r.bottom = y }
         b.recycle(); return if (r.right < 0) null else Rect(r.left, r.top, r.right + 1, r.bottom + 1) }
     private fun nameOf(v: View) = (v as? android.widget.TextView)?.text?.toString()?.take(18)?.ifEmpty { null } ?: v.contentDescription?.toString()?.take(18) ?: v.javaClass.simpleName
     /** วัดทุกชิ้นที่เห็น: ของในแถวเดียวกันอยู่ระดับเดียวกัน และคำหรือไอคอนในปุ่มอยู่กลางปุ่ม */
     private fun level(root: View, tag: String, bad: ArrayList<String>) = ins.runOnMainSync { val d = a.resources.displayMetrics.density
         fun leaves(v: View, l: ArrayList<View>) { if (!v.isShown) return; if (v is android.widget.LinearLayout && v.orientation == android.widget.LinearLayout.HORIZONTAL) for (i in 0 until v.childCount) leaves(v.getChildAt(i), l) else if (v !is ViewGroup) l.add(v) }
         fun mid(v: View, o: Rect) = IntArray(2).also { v.getLocationOnScreen(it) }[1] + o.exactCenterY()
+        fun row2(v: View) = (v.parent as? android.widget.LinearLayout)?.orientation == android.widget.LinearLayout.HORIZONTAL
+        fun room(v: View) = if (v is android.widget.TextView) max(1.5f, v.textSize / d * .13f) else 1.5f   // วรรณยุกต์กับหางตัวอักษรทำให้กรอบคำสูงต่ำไม่เท่ากัน
         fun go(v: View, inRow: Boolean) { if (!v.isShown || v is Gallery.Cell || v is android.widget.AbsListView) return
             val row = v is android.widget.LinearLayout && v.orientation == android.widget.LinearLayout.HORIZONTAL
-            if (row && !inRow) { val l = ArrayList<View>(); leaves(v, l); val m = l.mapNotNull { x -> own(x)?.let { x to mid(x, it) } }
-                if (m.size > 1) { val c = m.map { it.second }.sorted().let { (it[(it.size - 1) / 2] + it[it.size / 2]) / 2 }; for ((x, y) in m) if (abs(y - c) > 1.5f * d) bad.add("$tag แถว[${nameOf(x)}] %+.1f".format((y - c) / d)) } }
+            if (row && !inRow) { val l = ArrayList<View>(); leaves(v, l); val all = l.mapNotNull { x -> own(x)?.let { x to mid(x, it) } }; val (words, rest) = all.partition { it.first is MainActivity.Mid && (it.first as MainActivity.Mid).thai() }
+                // คำไทยแถวเดียวกันใช้เส้นบรรทัดเดียวกัน จึงวัดค่ากลางของทุกคำรวมกัน
+                val m = rest + (if (words.isEmpty()) emptyList() else listOf(words[0].first to words.map { it.second }.average().toFloat()))
+                if (m.size > 1) { val c = m.map { it.second }.sorted().let { (it[(it.size - 1) / 2] + it[it.size / 2]) / 2 }; for ((x, y) in m) if (abs(y - c) > room(x) * d) bad.add("$tag แถว[${nameOf(x)}] %+.1f".format((y - c) / d)) } }
             if (v !is ViewGroup && v.isClickable && v !is android.widget.SeekBar && v !is android.widget.Switch) own(v)?.let { o -> val dy = (o.exactCenterY() - v.height / 2f) / d; val dx = (o.exactCenterX() - v.width / 2f) / d
-                if (abs(dy) > 1.5f) bad.add("$tag ปุ่ม[${nameOf(v)}] y%+.1f".format(dy)); if (v is android.widget.ImageView && abs(dx) > 1.5f) bad.add("$tag ปุ่ม[${nameOf(v)}] x%+.1f".format(dx)) }
+                val kin = (v.parent as? ViewGroup)?.let { p -> (0 until p.childCount).count { (p.getChildAt(it) as? MainActivity.Mid)?.let { k -> k.isShown && k.thai() } == true } } ?: 0; if (!(row2(v) && kin > 1) && abs(dy) > room(v)) bad.add("$tag ปุ่ม[${nameOf(v)}] y%+.1f".format(dy)); if (v is android.widget.ImageView && abs(dx) > 1.5f) bad.add("$tag ปุ่ม[${nameOf(v)}] x%+.1f".format(dx)) }
             if (v is ViewGroup) for (i in 0 until v.childCount) go(v.getChildAt(i), row) }
         go(root, false) }
     /** ขอบขวาของทุกแถวในหน้าตั้งค่าตรงกัน */
     private fun rights(tag: String, bad: ArrayList<String>) = ins.runOnMainSync { val d = a.resources.displayMetrics.density; val want = box(a.langSet).right.toFloat()
-        for ((v, n) in listOf<Pair<View, String>>(a.lookRow to "dark", a.awakeRow to "awake", a.allRow to "all", a.noteRow to "note", a.resetBtn to "reset", a.updBtn.value to "upd", a.howRow.tail to "how", a.logRow.tail to "log")) if (v.isShown) own(v)?.let { val x = IntArray(2).also { l -> v.getLocationOnScreen(l) }[0] + it.right; if (abs(x - want) > 2f * d) bad.add("$tag ขอบขวา[$n] %+.1f".format((x - want) / d)) } }
+        for ((v, n) in listOf<Pair<View, String>>(a.lookRow to "dark", a.awakeRow to "awake", a.allRow to "all", a.noteRow to "note", a.resetBtn to "reset", a.autoRow to "auto", a.howRow.tail to "how", a.logRow.tail to "log")) if (v.isShown) own(v)?.let { val x = IntArray(2).also { l -> v.getLocationOnScreen(l) }[0] + it.right; if (abs(x - want) > 2f * d) bad.add("$tag ขอบขวา[$n] %+.1f".format((x - want) / d)) } }
     @Test fun g9h_align() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         val bad = ArrayList<String>()

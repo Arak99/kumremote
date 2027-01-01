@@ -501,9 +501,9 @@ class MainActivity : Activity() {
     }
     /** ชื่อกับสองช่องอยู่แถวเดียวกันเสมอ ทุกขนาดจอและตัวหนังสือ วัดจากชื่อที่ยาวกว่าของสองภาษา สลับแล้วไม่ขยับ */
     inner class LangBox : LinearLayout(this) {
-        init { isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL; langBtn.setPadding(langBtn.paddingLeft, langBtn.paddingTop, 0, langBtn.paddingBottom); addView(langBtn, LayoutParams(0, -2, 1f)); addView(langSet, LayoutParams(-2, -2).apply { rightMargin = dp(16) }) }
+        init { isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL; langBtn.setPadding(langBtn.paddingLeft, langBtn.paddingTop, 0, langBtn.paddingBottom); addView(langBtn, LayoutParams(0, -2, 1f)); addView(langSet, LayoutParams(-2, -2).apply { rightMargin = dp(edge + 4) }) }
         override fun onMeasure(w: Int, h: Int) {
-            val name = listOf("ภาษา", "Language").maxOf { langBtn.label.paint.run { kotlin.math.ceil(measureText(it)).toInt() } }; val room = MeasureSpec.getSize(w) - name - dp(16 + 8 + 16)
+            val name = listOf("ภาษา", "Language").maxOf { langBtn.label.paint.run { kotlin.math.ceil(measureText(it)).toInt() } }; val room = MeasureSpec.getSize(w) - name - dp(16 + 8 + edge + 4)
             val icon = langSet.fit(room - dp(24 + 12)); if (!icon) langSet.fit(room - dp(12))
             val v = if (icon) View.VISIBLE else View.GONE; if (langBtn.icon.visibility != v) langBtn.icon.visibility = v
             super.onMeasure(w, h)
@@ -837,7 +837,9 @@ class MainActivity : Activity() {
             return if (n == 0) me else sum / n }
         fun thai() = on && text.any { it in '\u0E00'..'\u0E7F' }
         override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { super.onTextChanged(s, a, b, c); if (on) (parent as? LinearLayout)?.let { p -> for (i in 0 until p.childCount) p.getChildAt(i).invalidate() } }
-        private fun own(): Float { val s = text.toString(); if (!on || s.isEmpty() || lineCount > 1) return 0f
+        private fun own(): Float { val s = text.toString(); if (!on || s.isEmpty()) return 0f
+            if (lineCount > 1) { val l = layout ?: return 0f; val z = l.lineCount - 1; fun ink(i: Int) = seen.also { paint.getTextBounds(s, l.getLineStart(i), l.getLineEnd(i), it) }
+                return ((l.getLineTop(0) + l.getLineBottom(z)) / 2f - (l.getLineBaseline(0) + ink(0).top + l.getLineBaseline(z) + ink(z).bottom) / 2f).coerceIn(0f, textSize * .4f) }
             if (s.none { it in '\u0E00'..'\u0E7F' }) return textSize * .058f
             paint.getTextBounds(s, 0, s.length, seen); val m = paint.fontMetricsInt; return ((m.ascent + m.descent) / 2f - seen.exactCenterY()).coerceIn(0f, textSize * .15f) }
         override fun onDraw(c: Canvas) { val y = down(); if (y == 0f) super.onDraw(c) else { c.save(); c.translate(0f, y); super.onDraw(c); c.restore() } }
@@ -918,7 +920,7 @@ class MainActivity : Activity() {
 
     /** แถวในหน้าตั้งค่า หน้าตาเดียวกันทุกแถว: ไอคอน · ชื่อ · ค่าตอนนี้ */
     inner class Row(ic: Int, end: Int, press: () -> Unit) : LinearLayout(this) {
-        val icon = ImageView(context).apply { setImageResource(ic) }; val label = text(16f).fixed(16f, 2); val value = text(16f).fixed(16f); val tail = ImageView(context)
+        val icon = ImageView(context).apply { setImageResource(ic) }; val label = text(16f).fixed(16f, 2).mid(); val value = text(16f).fixed(16f).mid(); val tail = ImageView(context)
         var hot = false; var soft = 0; private set
         private val both = LinearLayout(context)
         /** ข้อความทุกแบบที่แถวนี้อาจขึ้น: ชื่อกับข้อความได้ขนาดเต็มเสมอ ไม่พอหนึ่งบรรทัดก็วางสองบรรทัด และคงแบบนั้นทุกสถานะ แถวจึงไม่ขยับ */
@@ -939,10 +941,10 @@ class MainActivity : Activity() {
             super.onMeasure(w, h)
         }
         init {
-            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), 0, dp(16), 0); minimumHeight = dp(52); isClickable = true; isFocusable = true; setOnClickListener { press() }
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), 0, dp(edge + 4), 0); minimumHeight = dp(52); isClickable = true; isFocusable = true; setOnClickListener { press() }
             addView(icon, LayoutParams(dp(24), dp(24))); label.gravity = Gravity.CENTER_VERTICAL; value.gravity = Gravity.CENTER_VERTICAL or Gravity.END
             both.gravity = Gravity.CENTER_VERTICAL; both.addView(label, LayoutParams(0, -2, 1f)); both.addView(value, LayoutParams(-2, -2).apply { leftMargin = dp(8) }); addView(both, LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
-            if (end != 0) { tail.setImageResource(end); addView(tail, LayoutParams(dp(18), dp(18)).apply { leftMargin = dp(8) }) }
+            if (end != 0) { tail.setImageResource(end); addView(tail.apply { translationX = dp(5).toFloat() }, LayoutParams(dp(18), dp(18)).apply { leftMargin = dp(8) }) }
             rows += this
         }
         fun paint(ink: Int, soft: Int, link: Int) { label.setTextColor(ink); value.setTextColor(if (hot) link else soft); value.typeface = if (hot) bold else reg; for (v in listOf(icon, tail)) v.imageTintList = ColorStateList.valueOf(soft); this.soft = soft; background = round(0, 0, 0x33808080) }
@@ -1048,7 +1050,7 @@ class MainActivity : Activity() {
         gallery = Gallery(this, sets, bold, reg, { closeGallery(); open(it) }, { resume(it) })
         gallery.onChange = { clearing = false; pickBar() }
         gallery.onFull = { say(s("ชุดหนึ่งใส่ได้ไม่เกิน ${Gallery.MAX} ไฟล์", "A set holds up to ${Gallery.MAX} files")) }
-        pickTitle = text(18f, bold).fixed(18f, 2).apply { gravity = Gravity.CENTER_VERTICAL; minHeight = dp(48) }; pickEmpty = text(16f).apply { gravity = Gravity.CENTER; visibility = View.GONE; setPadding(dp(28), 0, dp(28), 0) }
+        pickTitle = text(18f, bold).fixed(18f, 2).mid().apply { gravity = Gravity.CENTER_VERTICAL; minHeight = dp(48) }; pickEmpty = text(16f).apply { gravity = Gravity.CENTER; visibility = View.GONE; setPadding(dp(28), 0, dp(28), 0) }
         partBtn = button(16f) { askPhotos() }.apply { setPadding(dp(16), dp(12), dp(16), dp(12)) }
         otherBtn = button(16f) { pickLeft() }.apply { fixed(16f, 2); setPadding(dp(8), dp(4), dp(8), dp(4)); minHeight = dp(52) }; pickClose = button(16f) { pickRight() }.apply { fixed(16f, 2); setPadding(dp(8), dp(4), dp(8), dp(4)); minHeight = dp(52) }
         pickPage = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isClickable = true; visibility = View.GONE; elevation = dp(6).toFloat() }
@@ -1069,7 +1071,7 @@ class MainActivity : Activity() {
         // หน้าตั้งค่า
         sheet = FrameLayout(this).apply { setBackgroundColor(0x99000000.toInt()); visibility = View.GONE; elevation = dp(8).toFloat(); setOnClickListener { closeSheet() } }
         card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, dp(12), dp(16)); isClickable = true }
-        tTitle = text(24f, bold); tLog = text(16f); tHow = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        tTitle = text(24f, bold).mid(); tLog = text(16f); tHow = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         closeBtn = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageResource(R.drawable.ic_x); isFocusable = true; setOnClickListener { closeSheet() } }
         langBtn = Row(R.drawable.ic_globe, 0) { swapLang() }; langSet = Pick2(); val langBox = LangBox()
         /** แถวที่มีสวิตช์ท้ายแถว แตะตรงไหนของแถวก็ได้ · นอกจากแถวแรกของเรื่องนั้น ไม่มีไอคอน */
@@ -1109,7 +1111,7 @@ class MainActivity : Activity() {
         howRow = Row(R.drawable.ic_help, R.drawable.ic_right) { fold(howRow, tHow) }; logRow = Row(R.drawable.ic_clock, R.drawable.ic_right) { fold(logRow, logBox) }
         fun inside(v: View) = FrameLayout(this).apply { v.visibility = View.GONE; visibility = View.GONE; setPadding(dp(16), dp(12), dp(16), dp(16)); addView(v, lp(-1, -2)) }
         updBtn = Row(R.drawable.ic_down, 0) { update() }; updBar = ThinBar()
-        val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, -2)); addView(updBar, lp(-1, dp(3), Gravity.BOTTOM).apply { leftMargin = dp(52); rightMargin = dp(16); bottomMargin = dp(5) }) }   // เริ่มตรงตัวหนังสือ จบตรงตัวเลข
+        val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, -2)); addView(updBar, lp(-1, dp(3), Gravity.BOTTOM).apply { leftMargin = dp(52); rightMargin = dp(edge + 4); bottomMargin = dp(5) }) }   // เริ่มตรงตัวหนังสือ จบตรงตัวเลข
         card.addView(head(), row(0)); card.addView(group(langBox, lookBtn, awakeLine, allLine, noteBox), row(4))
         card.addView(head(), row(16)); card.addView(group(levelsBox), row(4))
         card.addView(head(), row(16)); card.addView(group(updLine, autoLine, howRow, inside(tHow), logRow, inside(logBox)), row(4))
@@ -1124,7 +1126,7 @@ class MainActivity : Activity() {
         fun arrow(ic: Int, d: Int) = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER; setImageDrawable(tinted(ic, -1)); background = round(0, 24, 0x55FFFFFF); setOnClickListener { view.go(d) } }
         prevBtn = arrow(R.drawable.ic_left, -1); nextBtn = arrow(R.drawable.ic_right, 1); countText = text(16f, bold).mid().apply { gravity = Gravity.CENTER; setTextColor(-1); minWidth = dp(48) }
         counter = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); visibility = View.GONE; addView(prevBtn, LinearLayout.LayoutParams(dp(48), dp(48))); addView(countText, LinearLayout.LayoutParams(-2, -2)); addView(nextBtn, LinearLayout.LayoutParams(dp(48), dp(48))) }
-        undoText = text(16f).apply { setTextColor(-1); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; undoBtn = button(16f) { bringBack() }.apply { gravity = Gravity.CENTER; setTextColor(AMBER); setPadding(dp(14), 0, dp(14), 0); background = round(0, 22, 0x55FFFFFF); maxLines = 1; compoundDrawablePadding = dp(8) }
+        undoText = text(16f).apply { setTextColor(-1); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; undoBtn = button(16f) { bringBack() }.apply { fixed(16f); gravity = Gravity.CENTER; setTextColor(AMBER); setPadding(dp(14), 0, dp(14), 0); background = round(0, 22, 0x55FFFFFF); maxLines = 1; compoundDrawablePadding = dp(8) }
         undoBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); isClickable = true; visibility = View.GONE; setPadding(dp(18), dp(2), dp(4), dp(2)); addView(undoText, LinearLayout.LayoutParams(-2, -2)); addView(undoBtn, LinearLayout.LayoutParams(-2, dp(48)).apply { leftMargin = dp(6) }) }
         floaters = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; elevation = dp(10).toFloat(); outlineProvider = null }
         offerText = text(16f).apply { setTextColor(-1); gravity = Gravity.CENTER; minLines = 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; offerBar = ThinBar()
