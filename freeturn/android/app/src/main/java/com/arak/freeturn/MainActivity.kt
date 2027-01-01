@@ -520,7 +520,7 @@ class MainActivity : Activity() {
         init { isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL; langBtn.setPadding(langBtn.paddingLeft, langBtn.paddingTop, 0, langBtn.paddingBottom); addView(langBtn, LayoutParams(0, -2, 1f)); addView(langSet, LayoutParams(-2, -2).apply { rightMargin = dp(16) }) }
         override fun onMeasure(w: Int, h: Int) {
             val name = listOf("ภาษา", "Language").maxOf { langBtn.label.paint.run { kotlin.math.ceil(measureText(it)).toInt() } }; val room = MeasureSpec.getSize(w) - name - dp(16 + 8 + 16)
-            val icon = langSet.fit(room - dp(24 + 12)); if (!icon) langSet.fit(room)
+            val icon = langSet.fit(room - dp(24 + 12)); if (!icon) langSet.fit(room - dp(12))
             val v = if (icon) View.VISIBLE else View.GONE; if (langBtn.icon.visibility != v) langBtn.icon.visibility = v
             super.onMeasure(w, h)
         }
