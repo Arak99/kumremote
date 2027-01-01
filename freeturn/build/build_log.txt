@@ -15,32 +15,32 @@ Daemon will be stopped at the end of the build
 > Task :app:parseReleaseLocalResources
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
-> Task :app:javaPreCompileRelease
 > Task :app:processReleaseManifestForPackage
+> Task :app:javaPreCompileRelease
 > Task :app:preReleaseUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileReleaseUnitTest
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:desugarReleaseFileDependencies
-> Task :app:checkReleaseDuplicateClasses
 > Task :app:mergeReleaseStartupProfile
-> Task :app:processReleaseResources
-> Task :app:mergeReleaseNativeLibs
+> Task :app:checkReleaseDuplicateClasses
 > Task :app:mergeReleaseArtProfile
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:processReleaseResources
+> Task :app:mergeReleaseAssets
+> Task :app:mergeReleaseNativeLibs
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
 
 > Task :app:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libvlc.so, libvlcjni.so.
 
-> Task :app:mergeReleaseAssets
-> Task :app:extractReleaseNativeSymbolTables
-> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:compressReleaseAssets
-> Task :app:extractReleaseVersionControlInfo
-> Task :app:collectReleaseDependencies
-> Task :app:sdkReleaseDependencyData
 > Task :app:optimizeReleaseResources
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:collectReleaseDependencies
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:sdkReleaseDependencyData
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
@@ -55,7 +55,6 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:mergeDebugResources
-> Task :app:mergeExtDexRelease
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug
@@ -64,10 +63,11 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :app:desugarDebugFileDependencies
-> Task :app:checkDebugDuplicateClasses
-> Task :app:mergeDebugStartupProfile
+> Task :app:mergeExtDexRelease
 > Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugStartupProfile
+> Task :app:checkDebugDuplicateClasses
 > Task :app:processDebugResources
 > Task :app:mergeLibDexDebug
 > Task :app:mergeDebugJniLibFolders
@@ -103,45 +103,65 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebugAndroidTest
 > Task :app:writeDebugAndroidTestSigningConfigVersions
-
 > Task :app:compileReleaseKotlin
-e: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:165:141 Unexpected tokens (use ';' to separate expressions on the same line)
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:110:24 Name shadowed: p
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:187:26 Extension is shadowed by a member: public open fun setSelectionFromTop(p0: Int, p1: Int): Unit
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:236:108 Unnecessary safe call on a non-null receiver of type Bitmap
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:237:71 Condition 'b != null' is always 'true'
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:377:24 Parameter 'box' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:438:22 Parameter 'b' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:665:30 Variable 'p' is never used
 
-> Task :app:compileDebugKotlin FAILED
-e: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:165:141 Unexpected tokens (use ';' to separate expressions on the same line)
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
 
-> Task :app:compileReleaseKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798811840927.json
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:110:24 Name shadowed: p
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:187:26 Extension is shadowed by a member: public open fun setSelectionFromTop(p0: Int, p1: Int): Unit
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:236:108 Unnecessary safe call on a non-null receiver of type Bitmap
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:237:71 Condition 'b != null' is always 'true'
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:377:24 Parameter 'box' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:438:22 Parameter 'b' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:665:30 Variable 'p' is never used
 
-FAILURE: Build completed with 2 failures.
+> Task :app:bundleReleaseClassesToCompileJar
+> Task :app:bundleReleaseClassesToRuntimeJar
+> Task :app:processReleaseJavaRes
+> Task :app:compileReleaseUnitTestKotlin
+> Task :app:dexBuilderRelease
+> Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processReleaseUnitTestJavaRes
+> Task :app:testReleaseUnitTest
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeDexRelease
+> Task :app:dexBuilderDebug
+> Task :app:compileReleaseArtProfile
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
 
-1: Task failed with an exception.
------------
-* What went wrong:
-Execution failed for task ':app:compileDebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
+> Task :app:compileDebugAndroidTestKotlin
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:120:196 'scaledDensity: Float' is deprecated. Deprecated in Java
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-==============================================================================
+> Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeDebugAndroidTestGlobalSynthetics
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:assembleDebugAndroidTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798806911423.json
 
-2: Task failed with an exception.
------------
-* What went wrong:
-Execution failed for task ':app:compileReleaseKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-==============================================================================
-
-BUILD FAILED in 42s
-84 actionable tasks: 84 executed
+BUILD SUCCESSFUL in 1m 7s
+113 actionable tasks: 113 executed
