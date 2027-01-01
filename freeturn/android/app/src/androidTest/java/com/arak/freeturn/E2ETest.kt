@@ -808,6 +808,18 @@ class E2ETest {
         // เปลี่ยนชุดกลางจังหวะปัด: ท่าของชุดเก่าห้ามถูกจดทับ
         loadAll(pic("r1.jpg", 1000, 1400), pic("r2.jpg", 1000, 1400)); ins.runOnMainSync { var hit = 0; val v = a.view; val f = v.onPage; v.onPage = { hit++ }; v.go(1); v.setPages(v.pages, 0); v.onPage = f; assertEquals(0, hit); assertEquals(0, v.at); assertEquals(0f, v.slide, 0f) }
     }
+    /** วัดความสว่างบนจอตั้งแต่ปัดกลับมาที่วิดีโอ และเวลาตั้งแต่สั่งเปิดจนเห็นรูป */
+    @Test fun g9k_switch() {
+        val out = StringBuilder(); fun lum(): Int { val b = ua.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false); return Color.green(b.getPixel(W / 2, H / 2)) }
+        fun watch(tag: String, ms: Long = 3500): List<Int> { val t0 = SystemClock.uptimeMillis(); val l = ArrayList<Int>(); out.append(tag); while (SystemClock.uptimeMillis() - t0 < ms) { val t = SystemClock.uptimeMillis() - t0; val v = lum(); l += v; out.append(" $t:$v/${if (a.player?.ready == true) "V" else "-"}") }; out.append("\n"); return l }
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("hintSet2", true); putBoolean("hint13", true) }; start()
+        loadAll(solid("k1.png", 0xFF202020.toInt()), vid("clip.mp4"), solid("k2.png", 0xFF202020.toInt())); ins.runOnMainSync { a.view.go(1) }; until(15000) { a.player?.ready == true }; on { a.player!!.pause(); a.player!!.seek(3000) }; SystemClock.sleep(2500)
+        for (v in listOf(0, 60, -50)) { ins.runOnMainSync { a.view.setLight(v) }; SystemClock.sleep(600); val want = lum()
+            for (d in listOf(-1, 1)) { ins.runOnMainSync { a.view.go(d) }; SystemClock.sleep(1800); ins.runOnMainSync { a.view.go(-d) }; watch("light $v from $d want $want") }
+            ins.runOnMainSync { a.view.go(1) }; SystemClock.sleep(700); ins.runOnMainSync { a.view.go(-1) }; watch("light $v quick want $want") }
+        for ((w, h) in listOf(1000 to 1400, 3000 to 4000, 6000 to 8000)) for (k in 1..3) { val u = pic("sp$w$k.jpg", w, h); val old = a.view.bitmap; val t0 = SystemClock.uptimeMillis(); ins.runOnMainSync { a.open(u) }; while (a.view.bitmap === old && SystemClock.uptimeMillis() - t0 < 20000) SystemClock.sleep(5); out.append("open ${w}x$h ${SystemClock.uptimeMillis() - t0} ms\n"); SystemClock.sleep(600) }
+        File(File(ctx.getExternalFilesDir(null), "shots").apply { mkdirs() }, "switch.txt").writeText("$out"); wipe()
+    }
     @Test fun g9f_looks() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         try { for ((z, den) in listOf("1.0" to 0, "1.15" to 480, "1.3" to 540)) { end(); sh("settings put system font_scale $z"); if (den > 0) sh("wm density $den"); val tag = "${z}_$den"
