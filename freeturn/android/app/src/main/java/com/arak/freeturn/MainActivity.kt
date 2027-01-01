@@ -496,9 +496,9 @@ class MainActivity : Activity() {
         /** วัดด้วยตัวหนังสือจริงของเครื่อง รวมถึงมือถือที่เปิดตัวหนาทั้งระบบ */
         private val ruler = text(16f, bold).fixed(16f)
         private fun wide(s: String) = kotlin.math.ceil(ruler.paint.measureText(s)).toInt()
-        /** สองช่องเท่ากันเสมอ ข้างคำเหลือข้างละ 14dp ทุกขนาด · ที่ไม่พอใช้คำสั้นลงแทนการบีบช่อง คืนค่าว่าพอไหม */
+        /** สองช่องเท่ากันเสมอ ข้างคำเหลือข้างละ 14dp (จอแคบสุด 11dp) · ที่ไม่พอใช้คำสั้นลงแทนการบีบช่อง คืนค่าว่าพอไหม */
         fun fit(room: Int): Boolean {
-            val ways = listOf("ไทย" to "English", "ไทย" to "EN", "TH" to "EN"); fun one(k: Pair<String, String>) = maxOf(wide(k.first), wide(k.second)) + dp(28)
+            val ways = listOf(Triple("ไทย", "English", 28), Triple("ไทย", "EN", 28), Triple("TH", "EN", 28), Triple("TH", "EN", 22)); fun one(k: Triple<String, String, Int>) = maxOf(wide(k.first), wide(k.second)) + dp(k.third)
             val k = ways.firstOrNull { one(it) * 2 <= room } ?: ways.last(); val w = one(k)
             for ((i, s) in listOf(k.first, k.second).withIndex()) (getChildAt(i) as TextView).apply { layoutParams.width = w; if (text.toString() != s) text = s; forceLayout() }
             forceLayout(); return w * 2 <= room

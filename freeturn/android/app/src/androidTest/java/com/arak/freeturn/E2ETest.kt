@@ -709,7 +709,7 @@ class E2ETest {
                 val n = box(a.langBtn); val l = box(a.langSet); val d = a.resources.displayMetrics.density; val x = box(a.langBtn.label)
                 assertTrue("ตกแถว $tag $g $n $l", abs(n.centerY() - l.centerY()) <= 2 && l.height() <= 50 * d)
                 assertEquals("ชื่อภาษาตกบรรทัด $tag $g", 1, a.langBtn.label.lineCount); assertTrue("ชื่อชนช่อง $tag $g $x $l", x.left + a.langBtn.label.layout.getLineWidth(0) <= l.left); assertTrue("ล้นจอ $tag $l", l.right <= W)
-                for (i in 0..1) { val c = a.langSet.getChildAt(i) as android.widget.TextView; assertEquals(1, c.lineCount); assertTrue("คำเบียดขอบช่อง $tag $g ${c.text} ${c.layout.getLineWidth(0)} ${c.width}", c.layout.getLineWidth(0) <= c.width - 26 * d) }
+                for (i in 0..1) { val c = a.langSet.getChildAt(i) as android.widget.TextView; assertEquals(1, c.lineCount); assertTrue("คำเบียดขอบช่อง $tag $g ${c.text} ${c.layout.getLineWidth(0)} ${c.width}", c.layout.getLineWidth(0) <= c.width - (if (den >= 540) 20 else 26) * d) }
                 assertEquals("สองช่องไม่เท่ากัน $tag", a.langSet.getChildAt(0).width, a.langSet.getChildAt(1).width)
                 if (den <= 510) for (r in listOf(a.lookRow, a.awakeRow, a.allRow)) { val q = (r.parent as MainActivity.Row).label; assertEquals("แถวตก 2 บรรทัด $tag ${q.text}", 1, q.lineCount) }
                 val was = l; tap(a.langSet.getChildAt(if (g == "th") 1 else 0)); SystemClock.sleep(400); assertEquals("ช่องภาษาขยับ $tag", was, box(a.langSet)); check(a.sheet); if (g == "th") { ins.runOnMainSync { a.lookRow.performClick() }; SystemClock.sleep(400); shot("ft_y_${tag}_dark"); ins.runOnMainSync { a.lookRow.performClick() } }; ins.runOnMainSync { a.closeSheet() } } } }
