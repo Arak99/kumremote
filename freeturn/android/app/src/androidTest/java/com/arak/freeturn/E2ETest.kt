@@ -564,7 +564,7 @@ class E2ETest {
     private fun line(im: Bitmap, v: ViewGroup, k: Int): Boolean { val b = box(v); val x = b.left + v.getChildAt(k).left; val y = b.exactCenterY().toInt(); val off = (5 * a.resources.displayMetrics.density).toInt()
         val l = im.getPixel(x - off, y); val q = im.getPixel(x + off, y); return abs(Color.blue(l) - Color.blue(q)) < 12 && abs(Color.green(im.getPixel(x, y)) - Color.green(l)) in 15..150 }
     /** ทุกหน้า: ขนาดตัวหนังสือจริงบนจอเท่ากันทั้งไทยและอังกฤษ ไม่เกิน 4 ขนาด · ปุ่มหน้าแรกอยู่ที่เดิมทุกภาษาทุกโหมด · ไม่มีคำไหนถูกตัด */
-    @Test fun g98z_sameInBoth() {
+    @Test fun i_zz_sameInBoth() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         fun all(v: View, l: ArrayList<android.widget.TextView>) { if (!v.isShown) return; if (v is android.widget.TextView && v !is android.widget.Switch && v.text.isNotEmpty()) l += v; if (v is ViewGroup) for (i in 0 until v.childCount) all(v.getChildAt(i), l) }
         for (q in listOf("READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO")) sh("pm grant com.arak.freeturn android.permission.$q")
