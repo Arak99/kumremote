@@ -76,8 +76,8 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         override fun onDraw(c: Canvas) {
             val x = width - 19 * den; val y = 19 * den; val r = 12.5f * den
-            p.style = Paint.Style.FILL; p.color = if (n > 0) MAIN else 0x66000000; c.drawCircle(x, y, r, p)
-            p.style = Paint.Style.STROKE; p.strokeWidth = 1.8f * den; p.color = -1; c.drawCircle(x, y, r, p)
+            p.style = Paint.Style.FILL; p.color = if (n > 0) MAIN else 0x99000000.toInt(); c.drawCircle(x, y, r, p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 1f * den; p.color = 0x59000000; c.drawCircle(x, y, r + 1.3f * den, p); p.strokeWidth = 1.8f * den; p.color = -1; c.drawCircle(x, y, r, p)
             if (n > 0) { p.style = Paint.Style.FILL; p.textAlign = Paint.Align.CENTER; p.typeface = face; p.textSize = 14 * den; c.drawText("$n", x, y + 5 * den, p) }
         }
     }
