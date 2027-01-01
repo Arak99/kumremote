@@ -1,9 +1,5 @@
 2.26
 a_firstOpen
 f_settings
-g9c_darkMode
-g9b_updateTextSize
-g2_narrowAndContrast
-h_landscape
-i_oneTapOpens
-i_x_albumsLikeRealPhone
+g9f_looks
+g9_updateLine
