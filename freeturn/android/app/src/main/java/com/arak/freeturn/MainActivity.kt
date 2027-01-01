@@ -488,7 +488,7 @@ class MainActivity : Activity() {
             isBaselineAligned = false; setWillNotDraw(false)
             for ((k, t) in listOf("ไทย", "English").withIndex()) addView(text(16f).fixed(16f).apply { text = t; gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { if (th != (k == 0)) swapLang() } }, LayoutParams(one, dp(48)))
         }
-        private val one get() = listOf("ไทย", "English").maxOf { t -> Paint(Paint.ANTI_ALIAS_FLAG).run { typeface = bold; textSize = full(16f).toFloat(); kotlin.math.ceil(measureText(t)).toInt() } } + dp(28)
+        private val one get() = listOf("ไทย", "English").maxOf { t -> Paint(Paint.ANTI_ALIAS_FLAG).run { typeface = bold; textSize = full(16f).toFloat(); kotlin.math.ceil(measureText(t)).toInt() } } + dp(16)
         val need get() = one * 2
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val top = dp(6).toFloat(); val h = height - 2 * top; val m = dp(2).toFloat(); val half = w / 2
@@ -504,9 +504,9 @@ class MainActivity : Activity() {
     }
     /** ชื่อกับสองช่องอยู่แถวเดียวกัน ถ้าจอแคบมากจนชื่อไม่พอ สองช่องลงไปอยู่ใต้ชื่อ */
     inner class LangBox : LinearLayout(this) {
-        init { isBaselineAligned = false; addView(langBtn, LayoutParams(0, -2, 1f)); addView(langSet, LayoutParams(-2, -2)) }
+        init { isBaselineAligned = false; langBtn.setPadding(langBtn.paddingLeft, langBtn.paddingTop, 0, langBtn.paddingBottom); addView(langBtn, LayoutParams(0, -2, 1f)); addView(langSet, LayoutParams(-2, -2)) }
         override fun onMeasure(w: Int, h: Int) {
-            val name = listOf("ภาษา", "Language").maxOf { langBtn.label.paint.run { kotlin.math.ceil(measureText(it)).toInt() } }; val low = name + langSet.need + dp(16 + 24 + 12 + 16 + 16) > MeasureSpec.getSize(w)
+            val name = listOf("ภาษา", "Language").maxOf { langBtn.label.paint.run { kotlin.math.ceil(measureText(it)).toInt() } }; val low = name + langSet.need + dp(16 + 24 + 12 + 4 + 16) > MeasureSpec.getSize(w)
             orientation = if (low) VERTICAL else HORIZONTAL; gravity = if (low) Gravity.START else Gravity.CENTER_VERTICAL
             (langBtn.layoutParams as LayoutParams).apply { width = if (low) -1 else 0; weight = if (low) 0f else 1f }
             (langSet.layoutParams as LayoutParams).apply { leftMargin = if (low) dp(52) else 0; rightMargin = dp(16); bottomMargin = if (low) dp(12) else 0 }
