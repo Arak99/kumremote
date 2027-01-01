@@ -745,8 +745,8 @@ class E2ETest {
             val row = v is android.widget.LinearLayout && v.orientation == android.widget.LinearLayout.HORIZONTAL
             if (row && !inRow) { val l = ArrayList<View>(); leaves(v, l); val m = l.mapNotNull { x -> own(x)?.let { x to mid(x, it) } }
                 if (m.size > 1) { val c = m.map { it.second }.sorted().let { (it[(it.size - 1) / 2] + it[it.size / 2]) / 2 }; for ((x, y) in m) if (abs(y - c) > 1.5f * d) bad.add("$tag แถว[${nameOf(x)}] %+.1f".format((y - c) / d)) } }
-            if (v !is ViewGroup && v.isClickable && v !is SeekBar && v !is android.widget.Switch) own(v)?.let { o -> val dy = (o.exactCenterY() - v.height / 2f) / d; val dx = (o.exactCenterX() - v.width / 2f) / d
-                if (abs(dy) > 1.5f) bad.add("$tag ปุ่ม[${nameOf(v)}] y%+.1f".format(dy)); if (v is ImageView && abs(dx) > 1.5f) bad.add("$tag ปุ่ม[${nameOf(v)}] x%+.1f".format(dx)) }
+            if (v !is ViewGroup && v.isClickable && v !is android.widget.SeekBar && v !is android.widget.Switch) own(v)?.let { o -> val dy = (o.exactCenterY() - v.height / 2f) / d; val dx = (o.exactCenterX() - v.width / 2f) / d
+                if (abs(dy) > 1.5f) bad.add("$tag ปุ่ม[${nameOf(v)}] y%+.1f".format(dy)); if (v is android.widget.ImageView && abs(dx) > 1.5f) bad.add("$tag ปุ่ม[${nameOf(v)}] x%+.1f".format(dx)) }
             if (v is ViewGroup) for (i in 0 until v.childCount) go(v.getChildAt(i), row) }
         go(root, false) }
     /** ขอบขวาของทุกแถวในหน้าตั้งค่าตรงกัน */
