@@ -1,4 +1,2 @@
 2.30
-a_firstOpen
-f_settings
-g9g_oneRow
+g9h_align
