@@ -20,27 +20,27 @@ Daemon will be stopped at the end of the build
 > Task :app:javaPreCompileReleaseUnitTest
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:processReleaseManifestForPackage
+> Task :app:checkReleaseDuplicateClasses
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
-> Task :app:checkReleaseDuplicateClasses
+> Task :app:processReleaseResources
+> Task :app:mergeReleaseNativeLibs
 > Task :app:mergeReleaseArtProfile
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
-> Task :app:processReleaseResources
-> Task :app:mergeReleaseAssets
-> Task :app:mergeReleaseNativeLibs
-> Task :app:compressReleaseAssets
-> Task :app:extractReleaseVersionControlInfo
 
 > Task :app:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libvlc.so, libvlcjni.so.
 
-> Task :app:optimizeReleaseResources
+> Task :app:mergeReleaseAssets
 > Task :app:extractReleaseNativeSymbolTables
-> Task :app:collectReleaseDependencies
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:collectReleaseDependencies
 > Task :app:sdkReleaseDependencyData
+> Task :app:optimizeReleaseResources
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
@@ -58,20 +58,20 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:processDebugManifest
 > Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
+> Task :app:mergeDebugResources
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:mergeExtDexRelease
-> Task :app:mergeDebugResources
 > Task :app:mergeDebugAssets
+> Task :app:processDebugResources
+> Task :app:compressDebugAssets
+> Task :app:mergeExtDexRelease
 > Task :app:desugarDebugFileDependencies
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugStartupProfile
-> Task :app:compressDebugAssets
 > Task :app:mergeLibDexDebug
-> Task :app:processDebugResources
-> Task :app:mergeDebugJniLibFolders
 > Task :app:mergeExtDexDebug
+> Task :app:mergeDebugJniLibFolders
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
@@ -81,8 +81,8 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:mapDebugAndroidTestSourceSetPaths
 > Task :app:generateDebugAndroidTestResources
 > Task :app:mergeDebugAndroidTestResources
-> Task :app:processDebugAndroidTestManifest
 > Task :app:mergeDebugNativeLibs
+> Task :app:processDebugAndroidTestManifest
 > Task :app:processDebugAndroidTestResources
 > Task :app:javaPreCompileDebugAndroidTest
 > Task :app:mergeDebugAndroidTestShaders
@@ -96,8 +96,8 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:desugarDebugAndroidTestFileDependencies
 > Task :app:checkDebugAndroidTestDuplicateClasses
 > Task :app:compressDebugAndroidTestAssets
-> Task :app:mergeLibDexDebugAndroidTest
 > Task :app:mergeExtDexDebugAndroidTest
+> Task :app:mergeLibDexDebugAndroidTest
 > Task :app:mergeDebugAndroidTestJniLibFolders
 > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
@@ -111,7 +111,9 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:233:71 Condition 'b != null' is always 'true'
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:373:24 Parameter 'box' is never used
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:434:22 Parameter 'b' is never used
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:640:30 Variable 'p' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:639:30 Variable 'p' is never used
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
 
 > Task :app:compileReleaseKotlin
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:110:24 Name shadowed: p
@@ -120,28 +122,27 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:233:71 Condition 'b != null' is always 'true'
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:373:24 Parameter 'box' is never used
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:434:22 Parameter 'b' is never used
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:640:30 Variable 'p' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:639:30 Variable 'p' is never used
 
-> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebug
 > Task :app:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:bundleReleaseClassesToRuntimeJar
 > Task :app:processReleaseJavaRes
 > Task :app:bundleReleaseClassesToCompileJar
-> Task :app:bundleReleaseClassesToRuntimeJar
 > Task :app:dexBuilderRelease
 > Task :app:mergeReleaseGlobalSynthetics
+> Task :app:mergeDebugGlobalSynthetics
 > Task :app:mergeReleaseJavaResource
+> Task :app:processDebugJavaRes
+> Task :app:mergeDebugJavaResource
 > Task :app:compileReleaseUnitTestKotlin
-> Task :app:mergeDexRelease
-> Task :app:dexBuilderDebug
 > Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :app:bundleDebugClassesToCompileJar
 > Task :app:processReleaseUnitTestJavaRes
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDexRelease
 > Task :app:testReleaseUnitTest
 > Task :app:compileReleaseArtProfile
-> Task :app:mergeDebugGlobalSynthetics
-> Task :app:processDebugJavaRes
-> Task :app:bundleDebugClassesToCompileJar
-> Task :app:mergeDebugJavaResource
-> Task :app:mergeProjectDexDebug
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
@@ -150,7 +151,7 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 > Task :app:assembleRelease
 
 > Task :app:compileDebugAndroidTestKotlin
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:117:196 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:119:196 'scaledDensity: Float' is deprecated. Deprecated in Java
 
 > Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebugAndroidTest
@@ -161,7 +162,7 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/android
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798741154569.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798779866481.json
 
-BUILD SUCCESSFUL in 1m 15s
+BUILD SUCCESSFUL in 1m 11s
 113 actionable tasks: 113 executed

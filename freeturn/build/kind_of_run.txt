@@ -1,1 +1,1 @@
-quick=1 com.arak.freeturn.E2ETest#i_oneTapOpens,com.arak.freeturn.E2ETest#i_x_albumsLikeRealPhone
+quick=1 com.arak.freeturn.E2ETest#g9_updateLine,com.arak.freeturn.E2ETest#g9b_updateTextSize,com.arak.freeturn.E2ETest#i_oneTapOpens,com.arak.freeturn.E2ETest#i_x_albumsLikeRealPhone
