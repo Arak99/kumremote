@@ -1,6 +1,6 @@
 v2.30 (01/01/2027)
-- ปรับปรุงหน้าตั้งค่า
-- Improved settings
+- ปรับปรุงการเล่นวิดีโอและหน้าตั้งค่า แก้ปัญหาหลายจุด
+- Improved video playback and settings, fixed several issues
 
 v2.29 (01/01/2027)
 - ปรับปรุงหน้าตาแอป
