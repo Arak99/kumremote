@@ -167,11 +167,13 @@ class E2ETest {
 
     @Test fun f_settings() {
         lang("th"); start(); load(pic("s.jpg", 1500, 2000)); twist(20f, 1f); val r = a.view.pose.rot
-        bar(true); tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th"); check(a.sheet); val rowsH = listOf<View>(a.lookBtn, a.resetBtn, a.updBtn, a.autoLine, a.howRow, a.logRow).map { box(it).height() }; assertTrue("$rowsH", rowsH.max() - rowsH.min() <= 2)
+        bar(true); tap(a.infoBtn); assertTrue(a.sheet.isShown); shot("ft_10_settings_th"); check(a.sheet); val rowsH = listOf<View>(a.lookBtn, a.updBtn, a.autoLine, a.howRow, a.logRow).map { box(it).height() }; assertTrue("$rowsH", rowsH.max() - rowsH.min() <= 2)
         val y = box(a.langBtn)
         ins.runOnMainSync { sizes(a.sheet) }; choose(1, "ft_9f_menu_set_lang"); assertTrue(a.langSet.getChildAt(1).isSelected); check(a.sheet); ins.runOnMainSync { sizes(a.sheet) }; shot("ft_11_settings_en"); assertEquals(y, box(a.langBtn)); tap(a.lookRow); SystemClock.sleep(300); assertTrue(a.lookRow.isChecked); ins.runOnMainSync { sizes(a.sheet) }; shot("ft_12_settings_en_dark"); choose(0); shot("ft_13_settings_th_dark"); assertEquals(y, box(a.langBtn))
         // เลื่อนลงแล้วสลับภาษา ต้องอยู่ที่เดิม · แถบเลื่อนมีผลทันทีและจำค่า
         ins.runOnMainSync { a.iconBar.progress = 5 }; shot("ft_13b_levels_low"); assertEquals(20, ctx.getSharedPreferences("freeturn", 0).getInt("iconA", 0))
+        // ปุ่มกลับเป็นค่าเดิมท้ายเส้นปรับ: คืนเฉพาะความเข้ม แล้วตัวเองจางลง
+        run { val c = ctx.getSharedPreferences("freeturn", 0); val rest = (c.all - "iconA").toString(); assertTrue(a.resetBtn.isEnabled); assertEquals(box(a.iconBar).exactCenterY(), box(a.resetBtn).exactCenterY(), 2f); tap(a.resetBtn); SystemClock.sleep(300); assertEquals(75, c.getInt("iconA", 0)); assertFalse(a.resetBtn.isEnabled); assertEquals(rest, (c.all - "iconA").toString()); shot("ft_13b_levels_reset"); ins.runOnMainSync { a.iconBar.progress = 5 } }
         // เปิดหัวข้อท้ายหน้า: เลื่อนให้หัวข้อกับเนื้อหาเห็น · ปิด: กลับที่เดิม
         ins.runOnMainSync { a.scroll.scrollTo(0, 99999) }; SystemClock.sleep(200); val y0 = a.scroll.scrollY; ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); val top = box(a.logRow).top - box(a.scroll).top; check(a.sheet); shot("ft_13d_history_open"); assertTrue("$top", top >= 0 && (top <= 200 || box(a.tLog).bottom <= box(a.scroll).bottom))
         val log = a.tLog.text.toString(); assertTrue(log, log.startsWith("v" + ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName + " (")); assertFalse(log, log.contains("one finger")); assertEquals(3, Regex("(?m)^v\\d").findAll(log).count()); ins.runOnMainSync { a.logRow.performClick() }; SystemClock.sleep(900); assertEquals(y0, a.scroll.scrollY)

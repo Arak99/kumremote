@@ -53,7 +53,7 @@ class MainActivity : Activity() {
     private lateinit var tTitle: TextView; private lateinit var tHow: LinearLayout; lateinit var tLog: TextView; lateinit var closeBtn: ImageView
     lateinit var langBtn: Row; lateinit var langSet: Pick2; lateinit var lookBtn: Row; private lateinit var awakeLine: Row; lateinit var lookRow: Switch; lateinit var awakeRow: Switch; lateinit var allRow: Switch; private lateinit var allLine: Row; lateinit var awakePop: Pick3; lateinit var bulbBtn: ImageView; lateinit var noteRow: Switch; private lateinit var noteLine: Row; lateinit var noteBox: LinearLayout; private lateinit var noteHint: TextView; lateinit var autoLine: Row; lateinit var autoRow: Switch
     lateinit var demo: Demo; private lateinit var tIcon: TextView; private lateinit var vIcon: TextView;
-    lateinit var iconBar: SeekBar; lateinit var resetBtn: Row
+    lateinit var iconBar: SeekBar; lateinit var resetBtn: ImageView
     lateinit var updBtn: Row; lateinit var updBar: ThinBar; lateinit var howRow: Row; lateinit var logRow: Row
     private val foldFrom = HashMap<Row, Int>(); private var allLog = false; private lateinit var logMore: TextView
     private val heads = ArrayList<TextView>(); private val groups = ArrayList<LinearLayout>(); private val rows = ArrayList<Row>()
@@ -830,7 +830,7 @@ class MainActivity : Activity() {
     inner class Mid : TextView(this) {
         var on = false; private val seen = Rect()
         /** คำไทยที่เรียงแถวเดียวกันเลื่อนเท่ากัน ไม่งั้นตัวอักษรสูงต่ำไม่เท่ากัน */
-        fun down(): Float { val me = own(); val p = parent as? LinearLayout ?: return me; if (me == 0f || p.orientation != LinearLayout.HORIZONTAL || !thai()) return me
+        fun down(): Float { val me = own(); val p = parent as? LinearLayout ?: return me; if (!thai() || lineCount > 1 || p.orientation != LinearLayout.HORIZONTAL) return me
             var sum = 0f; var n = 0; for (i in 0 until p.childCount) { val v = p.getChildAt(i) as? Mid ?: continue; if (v.visibility == View.VISIBLE && v.thai() && v.lineCount == 1 && v.textSize == textSize) { sum += v.own(); n++ } }
             return if (n == 0) me else sum / n }
         fun thai() = on && text.any { it in '\u0E00'..'\u0E7F' }
@@ -1089,12 +1089,11 @@ class MainActivity : Activity() {
                 override fun onProgressChanged(b: SeekBar, v: Int, u: Boolean) { sp.edit().putInt(key, v + lo).apply(); after() }
                 override fun onStartTrackingTouch(b: SeekBar) {}; override fun onStopTrackingTouch(b: SeekBar) {} }) }
         iconBar = slider(MIN_ICON, "iconA", iconA) { levels() }
-        fun side(t: TextView, v: TextView, b: SeekBar) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
-            addView(LinearLayout(context).apply { setPadding(dp(4), 0, dp(4), 0); addView(t, LinearLayout.LayoutParams(0, -2, 1f)); addView(v, LinearLayout.LayoutParams(dp(64), dp(36))) }); addView(b, LinearLayout.LayoutParams(-1, dp(44))) }
-        val levelsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(4))
-            addView(demo, LinearLayout.LayoutParams(-1, dp(132)))
-            addView(side(tIcon, vIcon, iconBar), row(8)) }
-        resetBtn = Row(R.drawable.ic_reset, 0) { sp.edit().putBoolean("fabL", false).putFloat("fabY", 0f).apply(); iconBar.progress = D_ICON - MIN_ICON; place(); say(s("คืนค่าไอคอนแล้ว", "Icons reset")) }
+        // ปุ่มกลับเป็นค่าเดิมอยู่ท้ายเส้นปรับ แบบเดียวกับแถบความสว่าง
+        resetBtn = tool { iconBar.progress = D_ICON - MIN_ICON }
+        val levelsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(8))
+            addView(demo, LinearLayout.LayoutParams(-1, dp(132))); addView(tIcon.apply { setPadding(dp(4), 0, dp(4), 0) }, row(8))
+            addView(LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; addView(iconBar, LinearLayout.LayoutParams(0, dp(48), 1f)); addView(vIcon.apply { minWidth = dp(52) }, LinearLayout.LayoutParams(-2, dp(48))); addView(resetBtn, LinearLayout.LayoutParams(dp(48), dp(48))) }, LinearLayout.LayoutParams(-1, -2)) }
         fun fold(r: Row, v: View) { val on = v.visibility != View.VISIBLE; v.visibility = if (on) View.VISIBLE else View.GONE; r.tail.animate().rotation(if (on) 90f else 0f).setDuration(120).start(); (v.parent as View).visibility = v.visibility
             if (on) foldFrom[r] = scroll.scrollY
             scroll.post {   // เปิด = เลื่อนให้หัวข้ออยู่บนและเห็นเนื้อหา (ถ้าเห็นครบแล้วไม่ขยับ) · ปิด = กลับที่เดิม
@@ -1109,7 +1108,7 @@ class MainActivity : Activity() {
         updBtn = Row(R.drawable.ic_down, 0) { update() }; updBar = ThinBar()
         val updLine = FrameLayout(this).apply { addView(updBtn, lp(-1, -2)); addView(updBar, lp(-1, dp(3), Gravity.BOTTOM).apply { leftMargin = dp(52); rightMargin = dp(16); bottomMargin = dp(5) }) }   // เริ่มตรงตัวหนังสือ จบตรงตัวเลข
         card.addView(head(), row(0)); card.addView(group(langBox, lookBtn, awakeLine, allLine, noteBox), row(4))
-        card.addView(head(), row(16)); card.addView(group(levelsBox, resetBtn), row(4))
+        card.addView(head(), row(16)); card.addView(group(levelsBox), row(4))
         card.addView(head(), row(16)); card.addView(group(updLine, autoLine, howRow, inside(tHow), logRow, inside(logBox)), row(4))
         scroll = ScrollView(this).apply { addView(card); isVerticalScrollBarEnabled = false }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isClickable = true; clipToOutline = true }
@@ -1157,7 +1156,7 @@ class MainActivity : Activity() {
     }
     private fun emptyIcons() { emptyInfo.setCompoundDrawables(Still(tinted(R.drawable.ic_set, if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()), emptyInfo).apply { setBounds(0, 0, dp(22), dp(22)) }, null, null, null); fitTop() }
     private fun levels() {
-        tIcon.text = s("ความเข้มของไอคอน", "Icon strength"); vIcon.text = "$iconA%"
+        tIcon.text = s("ความเข้มของไอคอน", "Icon strength"); vIcon.text = "$iconA%"; dim(resetBtn, iconA != D_ICON); resetBtn.isEnabled = iconA != D_ICON
         iconBar.contentDescription = s("ความเข้มของไอคอน", "Icon strength")
         if (barOpen) { bar.animate().cancel(); bar.scaleX = 1f; bar.alpha = iconA / 100f }; demo.invalidate(); fab()
     }
@@ -1187,7 +1186,7 @@ class MainActivity : Activity() {
         for (t in listOf(tTitle, tIcon)) t.setTextColor(ink); for (t in heads + listOf(vIcon, tLog)) t.setTextColor(soft)
         closeBtn.imageTintList = ColorStateList.valueOf(ink); closeBtn.background = round(0, 26, rip); logMore.setTextColor(link); logMore.background = round(0, 12, rip); howText()
         val tone = if (d) 0xFF91A7FF.toInt() else main
-        for (b in listOf(iconBar)) { b.progressTintList = ColorStateList.valueOf(tone); b.thumbTintList = ColorStateList.valueOf(tone); b.progressBackgroundTintList = ColorStateList.valueOf(soft) }
+        resetBtn.setImageDrawable(tinted(R.drawable.ic_reset, ink)); for (b in listOf(iconBar)) { b.progressTintList = ColorStateList.valueOf(tone); b.thumbTintList = ColorStateList.valueOf(tone); b.progressBackgroundTintList = ColorStateList.valueOf(soft) }
         val st = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
         for (w in listOf(lookRow, awakeRow, allRow, noteRow, autoRow)) { w.thumbTintList = ColorStateList(st, intArrayOf(tone, if (d) 0xFFCED4DA.toInt() else 0xFF868E96.toInt())); w.trackTintList = ColorStateList(st, intArrayOf(tone, soft)) }
         levels(); updTexts()
@@ -1224,7 +1223,7 @@ class MainActivity : Activity() {
         langBtn.say(s("ภาษา", "Language")); langSet.look(); emptyInfo.text = s("ตั้งค่า", "Settings"); lookText()
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icons and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(whole(s("แสดงการแจ้งเตือน", "Show notification"))); noteHint.text = whole(s("หยุดได้จากแถบแจ้งเตือน", "Stop it in notifications")); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าไอคอน", "Reset icons")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(whole(s("แสดงการแจ้งเตือน", "Show notification"))); noteHint.text = whole(s("หยุดได้จากแถบแจ้งเตือน", "Stop it in notifications")); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); name(resetBtn, s("กลับเป็น $D_ICON%", "Back to $D_ICON%")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
