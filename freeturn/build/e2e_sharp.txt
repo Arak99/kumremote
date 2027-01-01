@@ -1,0 +1,13 @@
+--------- beginning of main
+01-01 10:08:12.561  5553  5572 I TestRunner: run started: 5 tests
+01-01 10:08:12.562  5553  5572 I TestRunner: started: a_firstOpen(com.arak.freeturn.E2ETest)
+01-01 10:08:26.973  5553  5572 I TestRunner: finished: a_firstOpen(com.arak.freeturn.E2ETest)
+01-01 10:08:28.333  5553  5572 I TestRunner: started: f_settings(com.arak.freeturn.E2ETest)
+01-01 10:08:52.543  5553  5572 I TestRunner: finished: f_settings(com.arak.freeturn.E2ETest)
+01-01 10:08:53.326  5553  5572 I TestRunner: started: g9_updateLine(com.arak.freeturn.E2ETest)
+01-01 10:09:35.989  5553  5572 I TestRunner: finished: g9_updateLine(com.arak.freeturn.E2ETest)
+01-01 10:09:35.995  5553  5572 I TestRunner: started: g9f_looks(com.arak.freeturn.E2ETest)
+01-01 10:11:23.931  5553  5572 I TestRunner: finished: g9f_looks(com.arak.freeturn.E2ETest)
+01-01 10:11:23.936  5553  5572 I TestRunner: started: g9g_oneRow(com.arak.freeturn.E2ETest)
+01-01 10:14:23.876  5553  5572 I TestRunner: finished: g9g_oneRow(com.arak.freeturn.E2ETest)
+01-01 10:14:23.878  5553  5572 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
