@@ -1,6 +1,5 @@
 2.29
-a_firstOpen
-f_settings
-g9f_looks
-g9g_oneRow
-g9_updateLine
+i_oneTapOpens
+i_x_albumsLikeRealPhone
+i_v_filter
+g95_takeOut
