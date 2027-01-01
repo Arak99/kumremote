@@ -485,42 +485,41 @@ class MainActivity : Activity() {
         fun words() { pairs.forEachIndexed { k, t -> (getChildAt(k) as TextView).text = if (th) t.first else t.second } }
         fun look(m: Int) { on = m; invalidate(); for (k in 0..2) (getChildAt(k) as TextView).apply { isSelected = k == m; setTextColor(if (k == m) -1 else ink); typeface = if (k == m) bold else reg; background = round(if (k == m) Gallery.MAIN else 0, if (this@Pick3 === awakePop) 22 else 10, 0x33808080) } }
     }
-    /** ภาษาแบบ iPhone: พื้นเทามน แผ่นขาวนูนอยู่ใต้ภาษาที่ใช้ แตะแล้วแผ่นเลื่อนไป ที่แตะสูง 48dp */
+    /** ภาษาแบบ iPhone: สองช่องกว้างเท่ากัน แผ่นน้ำเงินอยู่ใต้ภาษาที่ใช้ แตะแล้วแผ่นเลื่อนไป ที่แตะสูง 48dp */
     inner class Pick2 : LinearLayout(this) {
         private val pen = Paint(Paint.ANTI_ALIAS_FLAG); private var at = -1f; private var go: android.animation.ValueAnimator? = null
         init {
             isBaselineAligned = false; setWillNotDraw(false)
             for ((k, t) in listOf("ไทย", "English").withIndex()) addView(text(16f).fixed(16f).apply { text = t; gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { if (th != (k == 0)) swapLang() } }, LayoutParams(dp(80), dp(48)))
-            getChildAt(1).contentDescription = "English"
+            getChildAt(0).contentDescription = "ไทย"; getChildAt(1).contentDescription = "English"
         }
-        private fun wide(s: String) = Paint(Paint.ANTI_ALIAS_FLAG).run { typeface = bold; textSize = full(16f).toFloat(); kotlin.math.ceil(measureText(s)).toInt() }
-        /** จัดความกว้างให้พอดีที่เหลือ: ช่องเท่ากัน > ช่องกว้างตามคำ > English เป็น EN · ตัวหนังสือไม่ย่อ คืนค่าว่าพอไหม */
+        /** วัดด้วยตัวหนังสือจริงของเครื่อง รวมถึงมือถือที่เปิดตัวหนาทั้งระบบ */
+        private val ruler = text(16f, bold).fixed(16f)
+        private fun wide(s: String) = kotlin.math.ceil(ruler.paint.measureText(s)).toInt()
+        /** สองช่องเท่ากันเสมอ ข้างคำเหลือข้างละ 14dp ทุกขนาด · ที่ไม่พอใช้คำสั้นลงแทนการบีบช่อง คืนค่าว่าพอไหม */
         fun fit(room: Int): Boolean {
-            val a = wide("ไทย"); val b = wide("English"); val e = wide("EN"); val m = maxOf(a, b)
-            val ways = listOf(Triple(m + dp(28), m + dp(28), "English"), Triple(m + dp(16), m + dp(16), "English"), Triple(a + dp(18), b + dp(18), "English"), Triple(a + dp(16), maxOf(e + dp(16), dp(44)), "EN"))
-            val k = ways.firstOrNull { it.first + it.second <= room } ?: ways.last()
-            getChildAt(0).layoutParams.width = k.first; getChildAt(1).layoutParams.width = k.second
-            val en = getChildAt(1) as TextView; if (en.text.toString() != k.third) en.text = k.third
-            getChildAt(0).forceLayout(); en.forceLayout(); forceLayout()
-            return k.first + k.second <= room
+            val ways = listOf("ไทย" to "English", "ไทย" to "EN", "TH" to "EN"); fun one(k: Pair<String, String>) = maxOf(wide(k.first), wide(k.second)) + dp(28)
+            val k = ways.firstOrNull { one(it) * 2 <= room } ?: ways.last(); val w = one(k)
+            for ((i, s) in listOf(k.first, k.second).withIndex()) (getChildAt(i) as TextView).apply { layoutParams.width = w; if (text.toString() != s) text = s; forceLayout() }
+            forceLayout(); return w * 2 <= room
         }
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val top = dp(6).toFloat(); val h = height - 2 * top; val m = dp(2).toFloat(); val first = getChildAt(0).width.toFloat(); val k = maxOf(0f, at)
-            pen.clearShadowLayer(); pen.color = if (dark) 0xFF3A3C43.toInt() else 0xFFE4E6EA.toInt(); c.drawRoundRect(0f, top, w, top + h, h / 2, h / 2, pen)
-            val x = first * k; val half = first + (w - first - first) * k; pen.setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), 0x33000000); pen.color = if (dark) 0xFF6B6F78.toInt() else -1
+            pen.clearShadowLayer(); pen.color = if (dark) 0xFF2F3A63.toInt() else 0xFFDCE4FC.toInt(); c.drawRoundRect(0f, top, w, top + h, h / 2, h / 2, pen)
+            val x = first * k; val half = first + (w - first - first) * k; pen.setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), 0x33000000); pen.color = Gallery.MAIN
             c.drawRoundRect(x + m, top + m, x + half - m, top + h - m, h / 2 - m, h / 2 - m, pen)
         }
         fun look() {
             val to = if (th) 0f else 1f; go?.cancel()
             if (at < 0 || !isShown) { at = to; invalidate() } else if (at != to) go = android.animation.ValueAnimator.ofFloat(at, to).apply { duration = 200; addUpdateListener { at = it.animatedValue as Float; this@Pick2.invalidate() }; start() }
-            for (k in 0..1) (getChildAt(k) as TextView).apply { val on = th == (k == 0); isSelected = on; setTextColor(if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt()); typeface = if (on) bold else reg }
+            for (k in 0..1) (getChildAt(k) as TextView).apply { val on = th == (k == 0); isSelected = on; setTextColor(if (on || dark) -1 else 0xFF212529.toInt()); typeface = if (on) bold else reg }
         }
     }
     /** ชื่อกับสองช่องอยู่แถวเดียวกันเสมอ ทุกขนาดจอและตัวหนังสือ วัดจากชื่อที่ยาวกว่าของสองภาษา สลับแล้วไม่ขยับ */
     inner class LangBox : LinearLayout(this) {
         init { isBaselineAligned = false; gravity = Gravity.CENTER_VERTICAL; langBtn.setPadding(langBtn.paddingLeft, langBtn.paddingTop, 0, langBtn.paddingBottom); addView(langBtn, LayoutParams(0, -2, 1f)); addView(langSet, LayoutParams(-2, -2).apply { rightMargin = dp(16) }) }
         override fun onMeasure(w: Int, h: Int) {
-            val name = listOf("ภาษา", "Language").maxOf { langBtn.label.paint.run { kotlin.math.ceil(measureText(it)).toInt() } }; val room = MeasureSpec.getSize(w) - name - dp(16 + 4 + 16)
+            val name = listOf("ภาษา", "Language").maxOf { langBtn.label.paint.run { kotlin.math.ceil(measureText(it)).toInt() } }; val room = MeasureSpec.getSize(w) - name - dp(16 + 8 + 16)
             val icon = langSet.fit(room - dp(24 + 12)); if (!icon) langSet.fit(room)
             val v = if (icon) View.VISIBLE else View.GONE; if (langBtn.icon.visibility != v) langBtn.icon.visibility = v
             super.onMeasure(w, h)
