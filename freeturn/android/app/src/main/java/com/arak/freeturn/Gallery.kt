@@ -162,7 +162,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
             l.sortWith(compareByDescending<Photo> { it.date }.thenByDescending { it.id })
             for (p in l) n.getOrPut(p.album) { Album(p.album, name[p.album] ?: "-", 0, ArrayList()) }.let { if (p.video) it.v++ else it.n++; if (it.covers.size < 8) it.covers += p.id; val q = if (p.video) it.coversV else it.coversP; if (q.size < 8) q += p.id }
         } catch (e: Exception) { ok = false }
-        val rec = sets.all(); fun sig(o: Sets.One) = listOf(o.dir.name, o.stamp, o.ids, o.vids, o.at, o.locked, o.poses, o.times, o.lights); val now = rec.map(::sig)
+        val rec = sets.all(); val now = rec.map { o -> listOf<Any>(o.dir.name, o.stamp, o.ids, o.vids, o.at, o.locked, o.poses, o.times, o.lights) }
         ui.post {
             val sameR = now == recSig; recSig = now; recAll = rec
             val same = !ok || loaded && l.size == all.size && l.indices.all { val x = l[it]; val y = all[it]; x.id == y.id && x.album == y.album && x.date == y.date && x.dur == y.dur }

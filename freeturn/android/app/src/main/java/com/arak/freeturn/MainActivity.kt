@@ -518,7 +518,7 @@ class MainActivity : Activity() {
     private var noteQuiet = false; private var wantAwake = -1
     private fun awakeLook() {
         val m = Awake.mode(this); awakePop.look(m)
-        bulbBtn.setImageDrawable(edged(bulb(), if (m == 2) AMBER else -1)); name(bulbBtn, s("ไม่ให้หน้าจอดับ: ", "Keep the screen on: ") + (awakePop.getChildAt(m) as TextView).text)
+        bulbBtn.setImageDrawable(edged(bulb(), if (m == 2) AMBER else -1)); name(bulbBtn, s("ไม่ให้หน้าจอดับ: ", "Keep screen on: ") + (awakePop.getChildAt(m) as TextView).text)
         awakeLine.icon.setImageResource(bulb()); awakeLine.icon.imageTintList = ColorStateList.valueOf(if (m == 2) (if (dark) AMBER else 0xFFE8A200.toInt()) else awakeLine.soft)
         noteQuiet = true; awakeRow.isChecked = m > 0; allRow.isChecked = m == 2; noteRow.isChecked = Awake.noteOn(this); noteQuiet = false; allLine.alpha = if (m > 0) 1f else .4f; allLine.isEnabled = m > 0; allRow.isEnabled = m > 0; noteLine.alpha = if (m == 2) 1f else .4f; noteHint.alpha = if (m == 2) 1f else .55f; noteLine.isEnabled = m == 2; noteRow.isEnabled = m == 2; demo.invalidate(); sync()
     }
@@ -1270,7 +1270,7 @@ class MainActivity : Activity() {
         langBtn.say(s("ภาษา", "Language")); langSet.look(); emptyInfo.text = s("ตั้งค่า", "Settings"); lookText()
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icons and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(whole(s("แสดงการแจ้งเตือน", "Show notification"))); noteHint.text = whole(s("หยุดได้จากแถบแจ้งเตือน", "Stop it in notifications")); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); name(resetBtn, s("กลับเป็น $D_ICON%", "Back to $D_ICON%")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(whole(s("แสดงการแจ้งเตือน", "Show notification"))); noteHint.text = whole(s("หยุดได้จากแถบแจ้งเตือน", "Stop it in notifications")); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); name(resetBtn, s("กลับเป็น $D_ICON%", "Back to $D_ICON%")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
@@ -1295,7 +1295,7 @@ class MainActivity : Activity() {
             R.drawable.ic_drop to s("สีพื้นและความสว่าง แต่ละไฟล์จำความสว่างของตัวเอง ปุ่มท้ายแถบคือกลับเท่าเดิม", "Background and brightness. Each file keeps its own brightness. The button at the end of the bar goes back to the original"),
             R.drawable.ic_film to s("วิดีโอ แตะสองครั้งเพื่อเล่นหรือหยุด แตะหนึ่งครั้งเพื่อซ่อนหรือแสดงปุ่ม กดค้างขณะเล่นเพื่อดูเร็ว 2 เท่า ขณะหยุด ลากแถบขีดหรือกดปุ่มข้างปุ่มเล่นเพื่อเลื่อนทีละเฟรม", "Video. Double tap the picture to play or pause, hold it while playing to watch at 2x, tap once to hide or show the controls. While paused, drag the ruler or press the buttons beside Play to move one frame at a time"),
             R.drawable.ic_vol to s("เสียง แตะเพื่อเปิดแถบปรับ หรือแตะค้างแล้วลากซ้ายขวาเพื่อปรับทันที เร่งได้ถึง 200% ช่วงสีเหลืองเสียงอาจแตก ปุ่มความสว่างของวิดีโอใช้แบบเดียวกัน", "Volume. Tap to open the slider, or hold the button and drag left or right to change it at once. Goes up to 200%. In the yellow part the sound may distort. The brightness button of a video works the same way"),
-            R.drawable.ic_bulb_on to s("ไม่ให้หน้าจอดับ เลือกได้ว่าเฉพาะแอปนี้หรือทุกแอป สีเหลืองคือใช้กับทุกแอปอยู่ แบตเหลือ 15% จะเลิกใช้กับทุกแอปเอง", "Keep the screen on, in this app only or in all apps. Yellow means all apps. All apps turns off by itself when the battery is at 15%"),
+            R.drawable.ic_bulb_on to s("ไม่ให้หน้าจอดับ เลือกได้ว่าเฉพาะแอปนี้หรือทุกแอป สีเหลืองคือใช้กับทุกแอปอยู่ แบตเหลือ 15% จะเลิกใช้กับทุกแอปเอง", "Keep screen on, in this app only or in all apps. Yellow means all apps. All apps turns off by itself when the battery is at 15%"),
             R.drawable.ic_set to s("ตั้งค่า ภาษา โหมดมืด ความเข้มของไอคอน และอัปเดตแอป", "Settings. Language, dark mode, icon strength and app updates"),
             0 to s("สองนิ้ว: หมุน ซูม และเลื่อนรูปพร้อมกัน", "Two fingers: turn, zoom and move the photo together"),
             0 to s("นิ้วเดียว: ลากเพื่อเลื่อนรูป ปัดเร็วซ้ายหรือขวาเพื่อเปลี่ยนไฟล์ในชุด", "One finger: drag to move the photo. Flick left or right to change file in a set"),

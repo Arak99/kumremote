@@ -483,7 +483,7 @@ class E2ETest {
             end(); lang("th"); start(); ins.runOnMainSync { a.openSheet(); a.noteRow.performClick() }; until { !note() }; assertEquals(max, time()); ins.runOnMainSync { a.noteRow.performClick() }; until { note() }; awake(1); until { !note() }; assertEquals("15000", time()); assertTrue(a.noteBox.isShown); shot("ft_j5_settings_app"); awake(2); ins.runOnMainSync { a.closeSheet() }; assertEquals(max, time())
             // สลับทั้งสามช่อง: แถวแจ้งเตือนและทุกแถวข้างล่างอยู่ที่เดิม ความสูงไม่เปลี่ยน
             for (g in listOf("th", "en")) { end(); lang(g); start(); bar(true); tap(a.infoBtn); SystemClock.sleep(400); fun all(v: View): List<String> = if (v is android.widget.TextView) listOf("${v.text}") else if (v is ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it)) } else listOf()
-                val card = a.scroll.getChildAt(0); val seen = all(card); assertTrue("$seen", (if (g == "th") "ไม่ให้หน้าจอดับ" else "Keep the screen on") in seen); assertFalse("หน้าจอไม่ดับ" in seen)
+                val card = a.scroll.getChildAt(0); val seen = all(card); assertTrue("$seen", (if (g == "th") "ไม่ให้หน้าจอดับ" else "Keep screen on") in seen); assertFalse("หน้าจอไม่ดับ" in seen)
                 fun spots() = listOf(a.awakeRow, a.allRow, a.noteBox, a.noteRow, a.resetBtn, a.updBtn).map { box(it) }
                 val h0 = card.height; val at = spots()
                 for (k in listOf(0, 1, 2, 1, 2, 0, 2)) { awake(k) { tap(it) }; SystemClock.sleep(350); assertEquals(k, Awake.mode(ctx)); assertEquals("แถวขยับตอนเลือกช่อง $k", at, spots()); assertEquals(h0, card.height); val was = a.noteRow.isChecked; assertEquals(k == 2, a.noteRow.isEnabled); if (k != 2) { tap(a.noteRow); assertEquals("กดสวิตช์ได้ทั้งที่จาง", was, a.noteRow.isChecked); assertEquals(k, Awake.mode(ctx)) }; if (k != 2) shot("ft_j8_still_${g}_$k") }
@@ -773,16 +773,17 @@ class E2ETest {
     }
     /** แช่ปุ่มเสียงหรือความสว่างแล้วลากซ้ายขวา: ปรับได้สุดทั้งสองทาง ไวเท่ากัน ภาพไม่ขยับ ปล่อยแล้วกล่องหายเอง · แตะเฉยๆ กล่องอยู่ค้าง */
     @Test fun g9i_pull() {
+        var seen = false
         fun pull(v: View, dx: Float, hold: Long = 0, name: String? = null) { val d = a.resources.displayMetrics.density; val b = box(v); val x = b.exactCenterX(); val y = b.exactCenterY(); val t = SystemClock.uptimeMillis(); val n = max(1, abs(dx).toInt())
             send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(x, y))); if (hold > 0) SystemClock.sleep(hold); for (k in 1..n) { SystemClock.sleep(6); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(x + dx * d * k / n, y))) }
-            if (name != null) { SystemClock.sleep(200); shot(name) }; send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(x + dx * d, y))); SystemClock.sleep(150); ins.waitForIdleSync() }
+            if (name != null) { SystemClock.sleep(200); shot(name) }; send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(x + dx * d, y))); ins.runOnMainSync { seen = a.volBox.isShown || a.lightPop.isShown }; SystemClock.sleep(150); ins.waitForIdleSync() }
         fun plain() = on { a.volBar.progress = 100; a.lightPop.reset.performClick() }
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         try { for (den in listOf(420, 480)) { end(); sh("wm density $den"); lang("th"); wipe(); pref { putBoolean("hintVid", true); putInt("vol", 100); putBoolean("mute", false); putFloat("rate", 1f) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); videoTidy(); shot("ft_p0_row_$den")
             val d = a.resources.displayMetrics.density; val left = box(a.sunBtn).exactCenterX(); val right = W - box(a.volBtn).exactCenterX(); assertTrue("ที่ลากไม่พอ $left $right", left >= 60 * d && right >= 60 * d); assertTrue("ไม่สมดุล $left $right", abs(left - right) <= 2 * d)
             val cx = a.view.pose.cx; val cy = a.view.pose.cy; val file = a.view.page
             for ((b, bx, now) in listOf<Triple<View, View, () -> Int>>(Triple(a.volBtn, a.volBox) { a.player!!.volume }, Triple(a.sunBtn, a.lightPop) { a.view.page!!.light + 100 })) { val n = if (b === a.volBtn) "vol" else "sun"
-                pull(b, 32f, name = "ft_p1_${n}_up_$den"); assertTrue(bx.isShown); val up = now() - 100; until(4000) { !bx.isShown }; assertTrue("$n $up", up in 30..64); plain()
+                pull(b, 32f, name = "ft_p1_${n}_up_$den"); assertTrue("กล่องไม่ขึ้นตอนลาก", seen); val up = now() - 100; until(4000) { !bx.isShown }; assertTrue("$n $up", up in 30..64); plain()
                 pull(b, -32f); val down = 100 - now(); assertTrue("ขึ้นลงไม่เท่ากัน $n $up $down", abs(up - down) <= 3); until(4000) { !bx.isShown }; plain()
                 pull(b, -62f); assertEquals("ลดไม่สุด $n", 0, now()); until(4000) { !bx.isShown }; plain()
                 pull(b, 62f, 700); assertEquals("เพิ่มไม่สุด $n", 200, now()); until(4000) { !bx.isShown }; plain()
