@@ -38,7 +38,7 @@ class MainActivity : Activity() {
     lateinit var wheel: Wheel; lateinit var strip: ImageView; var scrub: Scrub? = null
     lateinit var undoBox: LinearLayout; private lateinit var undoText: TextView; lateinit var undoBtn: TextView
     lateinit var tabs: List<TextView>; private lateinit var tabBox: LinearLayout; lateinit var backBtn: ImageView
-    lateinit var tip: TextView; lateinit var names: FrameLayout
+    lateinit var tip: TextView
     /** vbar = แถบเล่นวิดีโอ · vbox = ที่วางภาพวิดีโอ ซ้อนบนรูป */
     lateinit var vbar: LinearLayout; private lateinit var vbox: FrameLayout; lateinit var seekBar: SeekBar; lateinit var nowText: TextView; lateinit var durText: TextView; lateinit var rateBtn: TextView
     lateinit var volBtn: ImageView; lateinit var backStep: ImageView; lateinit var playBtn: ImageView; lateinit var fwdStep: ImageView; lateinit var loopBtn: ImageView
@@ -336,7 +336,7 @@ class MainActivity : Activity() {
     fun setBar(open: Boolean) {
         if (open == barOpen) return
         barOpen = open; bar.animate().cancel()
-        if (open) { place(); firstNames(); bar.visibility = View.VISIBLE; bar.alpha = 0f; bar.scaleX = .9f; vlook(); bar.animate().alpha(iconA / 100f).scaleX(1f).setDuration(130).withEndAction(null).start() }
+        if (open) { place(); bar.visibility = View.VISIBLE; bar.alpha = 0f; bar.scaleX = .9f; vlook(); bar.animate().alpha(iconA / 100f).scaleX(1f).setDuration(130).withEndAction(null).start() }
         else { hideTip(); vlook(); bar.animate().alpha(0f).scaleX(.9f).setDuration(110).withEndAction { bar.visibility = View.INVISIBLE }.start() }
         sync()
     }
@@ -429,7 +429,7 @@ class MainActivity : Activity() {
     private fun free(b: View, f: () -> Unit) { if (view.locked) tell(b, s("ล็อกอยู่ แตะแม่กุญแจเพื่อปลดล็อก", "Locked. Press the lock first")) else f() }
 
     private val tipOff = Runnable { hideTip() }
-    private fun hideTip() { ui.removeCallbacks(tipOff); if (vbar.visibility == View.INVISIBLE) vbar.visibility = View.VISIBLE; tip.visibility = View.GONE; names.visibility = View.GONE; outBox.visibility = View.GONE; colorBox.visibility = View.GONE; volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE; awakePop.visibility = View.GONE }
+    private fun hideTip() { ui.removeCallbacks(tipOff); if (vbar.visibility == View.INVISIBLE) vbar.visibility = View.VISIBLE; tip.visibility = View.GONE; outBox.visibility = View.GONE; colorBox.visibility = View.GONE; volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE; awakePop.visibility = View.GONE }
     private val popOpen get() = listOf(outBox, colorBox, volBox, rateBox, lightPop, awakePop).any { it.visibility == View.VISIBLE }
     /** ทุกกล่องที่โผล่จากเมนูอยู่กลางเมนู (จอแนวตั้ง = กลางจอ) */
     private fun mid(w: Int) = bar.x + (bar.layoutParams.width - w) / 2f
@@ -441,24 +441,6 @@ class MainActivity : Activity() {
         tip.x = mid(w).coerceIn(dp(8).toFloat(), maxOf(dp(8), root.width - w - dp(8)).toFloat()); beside(tip, tip.measuredHeight); tip.visibility = View.VISIBLE
         ui.postDelayed(tipOff, 1300L + t.length * 45)
     }
-    /** ครั้งแรกที่เปิดปุ่ม บอกชื่อทุกปุ่มให้ดูครั้งเดียว */
-    private fun firstNames() {
-        if (sp.getBoolean("names9", false)) return
-        sp.edit().putBoolean("names9", true).apply(); hush()
-        val l = listOf("เปิดไฟล์" to "Open", "ปิดไฟล์" to "Close", "ตั้งตรง" to "Straight", "กลับด้าน" to "Mirror", "ล็อก" to "Lock", "สีพื้น" to "Color", "จอไม่ดับ" to "Screen", "ตั้งค่า" to "Settings"); val hide = "ซ่อน" to "Hide"; val all = if (fabLeft) listOf(hide) + l else l + hide
-        all.forEachIndexed { i, n -> (names.getChildAt(i) as TextView).text = s(n.first, n.second) }
-        // ชื่อสลับสองแถว (จอแคบมากกับตัวหนังสือใหญ่ = สามแถว) แต่ละคำได้ที่กว้างหลายช่อง ขนาดเท่ากันทั้งสองภาษาโดยไม่ต้องย่อ
-        val bw = bar.layoutParams.width; val z = full(14f).toFloat(); val gap = (bw - dp(52)) / 8f; val one = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = z }.let { p -> kotlin.math.ceil(p.fontMetrics.descent - p.fontMetrics.ascent).toInt() } + dp(4)
-        val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = z }
-        fun wide(t: String) = kotlin.math.ceil(pen.measureText(t)).toInt() + dp(4)
-        fun left(i: Int, w: Int) = (dp(26) + gap * i - w / 2f).coerceIn(dp(4).toFloat(), maxOf(dp(4), bw - w - dp(4)).toFloat())
-        fun fits(n: Int) = listOf(all.map { it.first }, all.map { it.second }).all { q -> (0 until 9 - n).all { i -> left(i, wide(q[i])) + wide(q[i]) + dp(4) <= left(i + n, wide(q[i + n])) } }
-        val lines = if (fits(2)) 2 else 3; val both = one * lines + dp(4); names.layoutParams = names.layoutParams.apply { width = bw; height = both }
-        for (i in 0 until 9) (names.getChildAt(i) as TextView).let { v -> v.setTextSize(TypedValue.COMPLEX_UNIT_PX, z); val w = wide(v.text.toString()); v.layoutParams = v.layoutParams.apply { width = w; height = one }
-            v.x = left(i, w); v.y = (dp(2) + one * (i % lines)).toFloat() }
-        names.x = bar.x; bar.post { beside(names, both) }; beside(names, both); names.visibility = View.VISIBLE; ui.postDelayed(tipOff, 7000)
-    }
-
     // ---------- หน้าจอไม่ดับ ----------
     /** ช่องเรียงกันที่ขนาดตัวหนังสือคงที่: ความกว้างคิดจากคำที่ยาวกว่าของสองภาษา สลับภาษาแล้วช่องไม่ขยับ · ไม่พอจริงๆ วางเป็นแถวลงมา ไม่ย่อตัวหนังสือ */
     open inner class Fair(val pairs: List<Pair<String, String>>) : LinearLayout(this) {
@@ -1044,8 +1026,6 @@ class MainActivity : Activity() {
 
         tip = text(16f).apply { gravity = Gravity.CENTER; setTextColor(-1); setPadding(dp(16), dp(8), dp(16), dp(8)); background = round(SMOKE, 18); visibility = View.GONE; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         root.addView(tip, lp(-2, -2))
-        names = FrameLayout(this).apply { background = round(SMOKE, 15); visibility = View.GONE; for (k in 0 until 9) addView(text(14f, bold).apply { gravity = Gravity.CENTER; setTextColor(-1); maxLines = 1 }, lp(dp(48), dp(28))) }
-        root.addView(names, lp(dp(200), dp(58)))
 
         fun choice(ic: Int, press: () -> Unit) = text(16f, bold).mid().apply { gravity = Gravity.CENTER_VERTICAL; setTextColor(-1); setPadding(dp(18), 0, dp(24), 0); compoundDrawablePadding = dp(14); isClickable = true; isFocusable = true; background = round(0, 22, 0x40FFFFFF)
             setCompoundDrawables(Still(tinted(ic, -1), this).apply { setBounds(0, 0, dp(24), dp(24)) }, null, null, null); setOnClickListener { press() } }
@@ -1270,6 +1250,7 @@ class MainActivity : Activity() {
             R.drawable.ic_film to s("วิดีโอ แตะสองครั้งเพื่อเล่นหรือหยุด แตะหนึ่งครั้งเพื่อซ่อนหรือแสดงปุ่ม กดค้างขณะเล่นเพื่อดูเร็ว 2 เท่า ขณะหยุด ลากแถบขีดหรือกดปุ่มข้างปุ่มเล่นเพื่อเลื่อนทีละเฟรม", "Video. Double tap the picture to play or pause, hold it while playing to watch at 2x, tap once to hide or show the controls. While paused, drag the ruler or press the buttons beside Play to move one frame at a time"),
             R.drawable.ic_vol to s("เสียง ลากเร่งได้ถึง 200% ช่วงสีเหลืองเสียงอาจแตก", "Volume. Goes up to 200%. In the yellow part the sound may distort"),
             R.drawable.ic_bulb_on to s("ไม่ให้หน้าจอดับ เลือกได้ว่าเฉพาะแอปนี้หรือทุกแอป สีเหลืองคือใช้กับทุกแอปอยู่ แบตเหลือ 15% จะเลิกใช้กับทุกแอปเอง", "Keep the screen on, in this app only or in all apps. Yellow means all apps. All apps turns off by itself when the battery is at 15%"),
+            R.drawable.ic_set to s("ตั้งค่า ภาษา โหมดมืด ความเข้มของไอคอน และอัปเดตแอป", "Settings. Language, dark mode, icon strength and app updates"),
             0 to s("สองนิ้ว: หมุน ซูม และเลื่อนรูปพร้อมกัน", "Two fingers: turn, zoom and move the photo together"),
             0 to s("นิ้วเดียว: ลากเพื่อเลื่อนรูป ปัดเร็วซ้ายหรือขวาเพื่อเปลี่ยนไฟล์ในชุด", "One finger: drag to move the photo. Flick left or right to change file in a set"),
             0 to s("ดูล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด", "Recent: go back to a set with every photo as you left it. 12 sets are kept"),
