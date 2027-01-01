@@ -675,7 +675,8 @@ class E2ETest {
             for (g in listOf("th", "en")) { val w = if (g == "th") "โหมดมืด" else "Dark mode"
                 // ยังไม่เคยแตะ = ตามมือถือ · เคยเลือกไว้ = ตามที่เลือก
                 for (k in listOf("light", "dark", "")) { lang(g, k); start(); ins.runOnMainSync { a.openSheet() }; until { a.lookBtn.height > 0 }; SystemClock.sleep(300); val lit = if (k == "") !phone else k == "light"; assertEquals(w, a.lookBtn.label.text.toString()); assertEquals("$phone $k", !lit, a.lookRow.isChecked); assertEquals("$phone $k", lit, bright()); if (k != "") end() }
-                fun at() = listOf<View>(a.lookBtn, a.awakeRow, a.allRow, a.noteBox).map { box(it) }; val at0 = at(); var dark = phone
+                fun at() = listOf<View>(a.lookBtn, a.awakeRow, a.allRow, a.noteBox).map { box(it) }
+                val at0 = at(); var dark = phone
                 for (by in listOf<View>(a.lookRow, a.lookBtn)) { tap(by); SystemClock.sleep(300); dark = !dark; assertEquals(if (dark) "dark" else "light", look()); assertEquals(dark, a.lookRow.isChecked); assertEquals(at0, at()); assertEquals(!dark, bright()); if (!phone) shot("ft_8n_dark_${g}_$dark") }
                 ins.runOnMainSync { a.closeSheet() }; SystemClock.sleep(300); assertEquals(w, a.emptyLook.text.toString()); val spot = (0..2).map { box(a.emptyTop.getChildAt(it)) }
                 repeat(3) { tap(a.emptyLook); SystemClock.sleep(300); dark = !dark; assertEquals(if (dark) "dark" else "light", look()); assertEquals(dark, a.lookRow.isChecked); assertEquals(spot, (0..2).map { q -> box(a.emptyTop.getChildAt(q)) }) }
