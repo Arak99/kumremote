@@ -105,6 +105,7 @@ class E2ETest {
     private fun markFree() { val m = mark(); assertTrue("วงกลมตกขอบ $m", Rect(0, 0, a.view.width, a.view.height).contains(m)); for (v in listOf<View>(a.tip, a.names, a.counter, a.vbar, a.outBox, a.colorBox, a.volBox, a.rateBox, a.lightPop, a.awakePop, a.undoBox)) if (v.isShown) assertFalse("ทับวงกลม $m ${box(v)}", Rect.intersects(m, box(v))) }
     private fun wholeTexts(v: View) { if (!v.isShown) return
         if (v is android.widget.TextView && v !is android.widget.Switch && v.layout != null && v.text.isNotEmpty()) { val l = v.layout; val room = v.width - v.compoundPaddingLeft - v.compoundPaddingRight + 2
+            if (v.parent is Gallery.AlbumCell) return   // ชื่ออัลบั้มยาวเกินตัดท้ายได้ ชื่อเต็มอยู่หัวหน้าในอัลบั้ม
             for (i in 0 until l.lineCount) { assertEquals("…? ${v.text}", 0, l.getEllipsisCount(i)); assertTrue("ตัด? ${v.text}", l.getLineMax(i) <= room) }
             if (v.maxLines == 1) { assertEquals("${v.text}", 1, l.lineCount); assertTrue("เตี้ย? ${v.text}", l.height <= v.height + 2) } }
         if (v is ViewGroup) for (i in 0 until v.childCount) wholeTexts(v.getChildAt(i)) }
