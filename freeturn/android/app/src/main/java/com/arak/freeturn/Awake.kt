@@ -61,7 +61,7 @@ object Awake {
     fun notice(c: Context) {
         if (mode(c) != 2 || !noteOn(c)) { nm(c).cancel(NOTE); return }
         val off = PendingIntent.getBroadcast(c, 0, Intent(c, AwakeOff::class.java), PendingIntent.FLAG_IMMUTABLE)
-        nm(c).notify(NOTE, build(c, s(c, "ไม่ให้หน้าจอดับ: ทั้งโทรศัพท์", "Keep the screen on: All apps")).setOngoing(true)
+        nm(c).notify(NOTE, build(c, s(c, "ไม่ให้หน้าจอดับ: ทุกแอป", "Keep the screen on: All apps")).setOngoing(true)
             .addAction(Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_bulb), s(c, "ให้จอดับตามปกติ", "Let the screen turn off"), off).build()).build())
     }
 
