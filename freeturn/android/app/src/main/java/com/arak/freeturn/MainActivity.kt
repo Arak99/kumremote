@@ -1114,7 +1114,7 @@ class MainActivity : Activity() {
         val levelsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(4))
             addView(demo, LinearLayout.LayoutParams(-1, dp(132)))
             addView(side(tIcon, vIcon, iconBar), row(8)) }
-        resetBtn = Row(R.drawable.ic_reset, 0) { sp.edit().putBoolean("fabL", false).putFloat("fabY", 0f).apply(); setBg(MID); volBar.progress = 100; setRate(1f); sp.edit().putBoolean("mute", false).putBoolean("loop", true).apply(); player?.mute = false; player?.loop = true; vlook(); iconBar.progress = D_ICON - MIN_ICON; place(); say(s("คืนค่าเริ่มต้นแล้ว", "Back to the defaults")) }
+        resetBtn = Row(R.drawable.ic_reset, 0) { sp.edit().putBoolean("fabL", false).putFloat("fabY", 0f).apply(); iconBar.progress = D_ICON - MIN_ICON; place(); say(s("คืนค่าไอคอนแล้ว", "Icons reset")) }
         fun fold(r: Row, v: View) { val on = v.visibility != View.VISIBLE; v.visibility = if (on) View.VISIBLE else View.GONE; r.tail.animate().rotation(if (on) 90f else 0f).setDuration(120).start(); (v.parent as View).visibility = v.visibility
             if (on) foldFrom[r] = scroll.scrollY
             scroll.post {   // เปิด = เลื่อนให้หัวข้ออยู่บนและเห็นเนื้อหา (ถ้าเห็นครบแล้วไม่ขยับ) · ปิด = กลับที่เดิม
@@ -1244,7 +1244,7 @@ class MainActivity : Activity() {
         langBtn.say(s("ภาษา", "Language")); langSet.look(); emptyInfo.text = s("ตั้งค่า", "Settings"); lookText()
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icons and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(whole(s("แสดงการแจ้งเตือน", "Show notification"))); noteHint.text = whole(s("หยุดได้จากแถบแจ้งเตือน", "Stop it in notifications")); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(whole(s("แสดงการแจ้งเตือน", "Show notification"))); noteHint.text = whole(s("หยุดได้จากแถบแจ้งเตือน", "Stop it in notifications")); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าไอคอน", "Reset icons")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
