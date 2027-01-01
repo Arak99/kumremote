@@ -52,7 +52,7 @@ class MainActivity : Activity() {
     lateinit var sheet: FrameLayout; private lateinit var card: LinearLayout; lateinit var scroll: ScrollView; private lateinit var dot: View
     private lateinit var tTitle: TextView; private lateinit var tHow: LinearLayout; lateinit var tLog: TextView; lateinit var closeBtn: ImageView
     lateinit var langBtn: Row; lateinit var langSet: Pick2; lateinit var lookBtn: Row; private lateinit var awakeLine: Row; lateinit var lookRow: Switch; lateinit var awakeRow: Switch; lateinit var allRow: Switch; private lateinit var allLine: Row; lateinit var awakePop: Pick3; lateinit var bulbBtn: ImageView; lateinit var noteRow: Switch; private lateinit var noteLine: Row; lateinit var noteBox: LinearLayout; private lateinit var noteHint: TextView; lateinit var autoLine: Row; lateinit var autoRow: Switch
-    lateinit var demo: Demo; private lateinit var tIcon: TextView; private lateinit var vIcon: TextView;
+    lateinit var demo: Demo; private lateinit var tIcon: TextView; lateinit var vIcon: TextView;
     lateinit var iconBar: SeekBar; lateinit var resetBtn: ImageView
     lateinit var updBtn: Row; lateinit var updBar: ThinBar; lateinit var howRow: Row; lateinit var logRow: Row
     private val foldFrom = HashMap<Row, Int>(); private var allLog = false; private lateinit var logMore: TextView
@@ -1083,7 +1083,7 @@ class MainActivity : Activity() {
         autoLine = Row(R.drawable.ic_loop, 0) { autoRow.toggle() }.apply { addView(autoRow, LinearLayout.LayoutParams(-2, dp(48))); if (Build.VERSION.SDK_INT < 31) visibility = View.GONE }   // Android 11 ลงไปติดตั้งเงียบไม่ได้
         demo = Demo()
         fun small() = text(16f).fixed(16f).apply { gravity = Gravity.CENTER_VERTICAL }
-        tIcon = small().apply { maxLines = 2; minHeight = dp(36) }; vIcon = small().apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END }
+        tIcon = small().apply { maxLines = 2; minHeight = dp(36) }; vIcon = small().mid().apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END }
         fun slider(lo: Int, key: String, now: Int, after: () -> Unit) = SeekBar(this).apply { max = 100 - lo; progress = now - lo; setPadding(dp(10), 0, dp(10), 0)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(b: SeekBar, v: Int, u: Boolean) { sp.edit().putInt(key, v + lo).apply(); after() }
@@ -1091,9 +1091,9 @@ class MainActivity : Activity() {
         iconBar = slider(MIN_ICON, "iconA", iconA) { levels() }
         // ปุ่มกลับเป็นค่าเดิมอยู่ท้ายเส้นปรับ แบบเดียวกับแถบความสว่าง
         resetBtn = tool { iconBar.progress = D_ICON - MIN_ICON }
-        val levelsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(8))
+        val levelsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(8)); clipToPadding = false
             addView(demo, LinearLayout.LayoutParams(-1, dp(132))); addView(tIcon.apply { setPadding(dp(4), 0, dp(4), 0) }, row(8))
-            addView(LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; addView(iconBar, LinearLayout.LayoutParams(0, dp(48), 1f)); addView(vIcon.apply { minWidth = dp(52) }, LinearLayout.LayoutParams(-2, dp(48))); addView(resetBtn, LinearLayout.LayoutParams(dp(48), dp(48))) }, LinearLayout.LayoutParams(-1, -2)) }
+            addView(LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; addView(iconBar, LinearLayout.LayoutParams(0, dp(48), 1f)); addView(vIcon.apply { minWidth = dp(52) }, LinearLayout.LayoutParams(-2, dp(48))); addView(resetBtn.apply { translationX = dp(12 - edge).toFloat() }, LinearLayout.LayoutParams(dp(48), dp(48))) }, LinearLayout.LayoutParams(-1, -2).apply { rightMargin = -dp(12) }) }   // ขอบขวาของไอคอนตรงกับสวิตช์ด้านบน
         fun fold(r: Row, v: View) { val on = v.visibility != View.VISIBLE; v.visibility = if (on) View.VISIBLE else View.GONE; r.tail.animate().rotation(if (on) 90f else 0f).setDuration(120).start(); (v.parent as View).visibility = v.visibility
             if (on) foldFrom[r] = scroll.scrollY
             scroll.post {   // เปิด = เลื่อนให้หัวข้ออยู่บนและเห็นเนื้อหา (ถ้าเห็นครบแล้วไม่ขยับ) · ปิด = กลับที่เดิม

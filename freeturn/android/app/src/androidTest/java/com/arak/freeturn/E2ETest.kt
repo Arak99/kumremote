@@ -699,6 +699,13 @@ class E2ETest {
             for (w in listOf("แจ้ง\u2060เตือน", "แจ้งเตือน", "หน้าจอ", "เวอร์ชัน", "อัปเดต", "ไอคอน", "อัตโนมัติ", "ตั้งค่า", "ติดตั้ง", "เริ่มต้น", "ความเข้ม", "ทุกแอป", "ประวัติ", "วิธีใช้")) { var k = s.indexOf(w); while (k >= 0) { assertFalse("ขาดกลางคำ $tag $w ใน $s", e > k && e < k + w.length); k = s.indexOf(w, k + 1) } } } }
         if (v is ViewGroup) for (i in 0 until v.childCount) noSplit(v.getChildAt(i), tag) }
     /** คำในปุ่มต้องอยู่กลางปุ่มจริงเมื่อวัดจากพิกเซล (ตัวหนังสือสีขาวบนพื้นเข้ม) */
+    /** กรอบของสิ่งที่เห็นจริงในช่อง เทียบกับสีพื้นตรงมุมช่อง */
+    private fun ink(im: android.graphics.Bitmap, b: Rect): Rect { val g = im.getPixel(b.left + 1, b.top + 1); val r = Rect(9999, 9999, -1, -1)
+        for (y in b.top until b.bottom) for (x in b.left until b.right) { val p = im.getPixel(x, y); if (abs(Color.red(p) - Color.red(g)) + abs(Color.green(p) - Color.green(g)) + abs(Color.blue(p) - Color.blue(g)) > 90) { r.left = min(r.left, x); r.top = min(r.top, y); r.right = max(r.right, x + 1); r.bottom = max(r.bottom, y + 1) } }; return r }
+    /** แถวความเข้ม: เลข เส้น และไอคอนรีเซ็ตอยู่ระดับเดียวกัน ไอคอนตรงแนวขวากับช่องภาษา */
+    private fun levelRow(tag: String) { val d = a.resources.displayMetrics.density; val right = box(a.langSet).right; ins.runOnMainSync { a.iconBar.progress = 25; a.scroll.scrollTo(0, a.scroll.scrollY + box(a.iconBar).centerY() - box(a.scroll).centerY()) }; SystemClock.sleep(400); val im = shot("ft_yr_$tag")
+        val y = box(a.iconBar).exactCenterY(); val n = ink(im, box(a.vIcon)); val q = box(a.resetBtn); val r = ink(im, Rect(q.left, q.top, min(q.right, box(a.scroll).right), q.bottom)); assertEquals("เลข $tag", y, n.exactCenterY(), 1.2f * d); assertEquals("ไอคอน $tag", y, r.exactCenterY(), 1.2f * d); assertEquals("เลขกับไอคอน $tag", n.exactCenterY(), r.exactCenterY(), 1.2f * d); assertEquals("แนวขวา $tag", right.toFloat(), r.right.toFloat(), 2f * d)
+        ins.runOnMainSync { a.iconBar.progress = 60; a.scroll.scrollTo(0, 0) }; SystemClock.sleep(200) }
     private fun inkMid(im: android.graphics.Bitmap, v: View, tag: String) { val b = box(v); val d = a.resources.displayMetrics.density; var lo = Int.MAX_VALUE; var hi = -1
         for (y in b.top + (8 * d).toInt() until b.bottom - (8 * d).toInt()) for (x in b.left + (12 * d).toInt() until b.right - (12 * d).toInt()) { val k = im.getPixel(x, y); if (Color.red(k) > 238 && Color.green(k) > 238) { if (y < lo) lo = y; if (y > hi) hi = y } }
         assertTrue("คำไม่อยู่กลางปุ่ม $tag ${b.top}..${b.bottom} $lo..$hi", hi > 0 && abs((lo + hi) / 2f - b.exactCenterY()) <= 1.3f * d) }
@@ -707,7 +714,7 @@ class E2ETest {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         try { for ((z, den, fat) in listOf(Triple("1.0", 420, 0), Triple("1.3", 420, 0), Triple("1.3", 450, 0), Triple("1.3", 480, 0), Triple("1.3", 480, 300), Triple("1.3", 510, 0), Triple("2.0", 540, 300), Triple("1.5", 600, 0))) {
             end(); sh("settings put system font_scale $z"); sh("wm density $den"); sh("settings put secure font_weight_adjustment $fat"); val tag = "${z}_${den}_$fat"
-            for (g in listOf("th", "en")) { lang(g); end(); start(); ins.runOnMainSync { a.openSheet() }; SystemClock.sleep(500); inkMid(shot("ft_y_${tag}_$g"), a.langSet.getChildAt(if (g == "th") 0 else 1), "$tag $g")
+            for (g in listOf("th", "en")) { lang(g); end(); start(); ins.runOnMainSync { a.openSheet() }; SystemClock.sleep(500); inkMid(shot("ft_y_${tag}_$g"), a.langSet.getChildAt(if (g == "th") 0 else 1), "$tag $g"); levelRow("${tag}_$g")
                 ins.runOnMainSync { noSplit(a.sheet, "$tag $g") }
                 val n = box(a.langBtn); val l = box(a.langSet); val d = a.resources.displayMetrics.density; val x = box(a.langBtn.label)
                 assertTrue("ตกแถว $tag $g $n $l", abs(n.centerY() - l.centerY()) <= 2 && l.height() <= 50 * d)
