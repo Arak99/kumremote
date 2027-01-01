@@ -298,7 +298,7 @@ class E2ETest {
         }
     }
     @Test fun g91_videoControls() {
-        lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); remove("vol"); remove("mute"); remove("rate"); remove("loop"); putBoolean("names9", true); putBoolean("hintVid", true) }; start(); pref { remove("hintVid") }; film(vid("clip.mp4")); assertTrue(a.vbar.isShown); assertFalse("เมนูบนต้องไม่กางเอง", a.bar.isShown); assertTrue(a.noteText().contains("2 ที")); videoTidy(); shot("ft_a2_controls"); until { a.wheel.still }
+        lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); remove("vol"); remove("mute"); remove("rate"); remove("loop"); putBoolean("names9", true); putBoolean("hintVid", true) }; start(); pref { remove("hintVid") }; film(vid("clip.mp4")); assertTrue(a.vbar.isShown); assertFalse("เมนูบนต้องไม่กางเอง", a.bar.isShown); assertTrue(a.noteText().contains("สองครั้ง")); videoTidy(); shot("ft_a2_controls"); until { a.wheel.still }
         tap(a.playBtn); assertFalse(a.player!!.playing); until { !a.wheel.still }; shot("ft_a3_paused")
         // แตะ 2 ที = เล่น/หยุด แผงไม่เปลี่ยน · แตะ 1 ที = แผงอย่างเดียว · ซ่อนแผงอยู่ก็แตะ 2 ทีได้
         dbl(); assertTrue("แตะ 2 ทีไม่เล่น", a.player!!.playing); assertTrue(a.flash.isShown); shot("ft_a3b_double_tap"); SystemClock.sleep(800); assertFalse(a.flash.isShown); assertTrue(a.vbar.isShown); dbl(); assertFalse(a.player!!.playing); SystemClock.sleep(900); assertTrue(a.vbar.isShown)
@@ -785,6 +785,7 @@ class E2ETest {
     @Test fun i_oneTapOpens() {
         wipe(); lang("th"); start(); tap(a.bigBtn); SystemClock.sleep(1500); shot("ft_18_permission")
         press("Allow all"); until { a.pickPage.isShown && a.gallery.grid.count >= 49 }; assertTrue(a.noteText().contains("กดค้างแล้วลาก")); SystemClock.sleep(2500); shot("ft_19_gallery")
+        for (row in listOf(a.tabs, listOf(a.otherBtn, a.pickClose))) assertEquals("คำในแถวเดียวกันสูงไม่เท่ากัน", 1, row.map { (it as MainActivity.Mid).down() }.toSet().size)
         tap(a.gallery.grid.getChildAt(1)); until(15000) { a.view.bitmap != null }; assertFalse(a.pickPage.isShown); shot("ft_19b_opened")
         // เลื่อนลง ปิด เปิดใหม่ = อยู่ที่เดิม
         bar(true); tap(a.openBtn); until { a.pickPage.isShown }; ins.runOnMainSync { a.gallery.grid.setSelection(30) }; SystemClock.sleep(1500)

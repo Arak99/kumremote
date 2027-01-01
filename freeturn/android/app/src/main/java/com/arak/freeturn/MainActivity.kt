@@ -847,7 +847,13 @@ class MainActivity : Activity() {
     /** ข้อความที่จัดกลางปุ่มด้วยตัวอักษรที่เห็นจริง · ฟอนต์ไทยเผื่อที่ใต้บรรทัดไว้มาก ถ้าจัดตามบรรทัดคำจะลอยสูงกว่ากลาง */
     inner class Mid : TextView(this) {
         var on = false; private val seen = Rect()
-        fun down(): Float { val s = text.toString(); if (!on || s.isEmpty() || lineCount > 1) return 0f
+        /** คำไทยที่เรียงแถวเดียวกันเลื่อนเท่ากัน ไม่งั้นตัวอักษรสูงต่ำไม่เท่ากัน */
+        fun down(): Float { val me = own(); val p = parent as? LinearLayout ?: return me; if (me == 0f || p.orientation != LinearLayout.HORIZONTAL || !thai()) return me
+            var sum = 0f; var n = 0; for (i in 0 until p.childCount) { val v = p.getChildAt(i) as? Mid ?: continue; if (v.visibility == View.VISIBLE && v.thai() && v.lineCount == 1 && v.textSize == textSize) { sum += v.own(); n++ } }
+            return if (n == 0) me else sum / n }
+        fun thai() = on && text.any { it in '\u0E00'..'\u0E7F' }
+        override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { super.onTextChanged(s, a, b, c); if (on) (parent as? LinearLayout)?.let { p -> for (i in 0 until p.childCount) p.getChildAt(i).invalidate() } }
+        private fun own(): Float { val s = text.toString(); if (!on || s.isEmpty() || lineCount > 1) return 0f
             if (s.none { it in '\u0E00'..'\u0E7F' }) return textSize * .058f
             paint.getTextBounds(s, 0, s.length, seen); val m = paint.fontMetricsInt; return ((m.ascent + m.descent) / 2f - seen.exactCenterY()).coerceIn(0f, textSize * .15f) }
         override fun onDraw(c: Canvas) { val y = down(); if (y == 0f) super.onDraw(c) else { c.save(); c.translate(0f, y); super.onDraw(c); c.restore() } }
