@@ -927,7 +927,7 @@ class MainActivity : Activity() {
                 val a = label.layoutParams as LayoutParams; val b = value.layoutParams as LayoutParams
                 both.orientation = if (tall) VERTICAL else HORIZONTAL; both.setPadding(0, if (tall) dp(4) else 0, 0, if (tall) dp(10) else 0)
                 a.width = if (tall) -1 else one; a.weight = 0f; a.height = dp(if (tall) 36 else 52)
-                b.width = if (tall) -1 else 0; b.weight = if (tall) 0f else 1f; b.height = dp(if (tall) 36 else 52); b.leftMargin = if (tall) 0 else dp(8)
+                b.width = if (tall) -1 else 0; b.weight = if (tall) 0f else 1f; b.height = if (tall) -2 else dp(52); value.minHeight = if (tall) dp(36) else 0; value.maxLines = if (tall) 2 else 1; b.leftMargin = if (tall) 0 else dp(8)
                 value.gravity = Gravity.CENTER_VERTICAL or if (tall) Gravity.START else Gravity.END
                 label.forceLayout(); value.forceLayout(); both.forceLayout()
             }
@@ -1075,7 +1075,7 @@ class MainActivity : Activity() {
         awakeRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) askAwake(if (on) 1 else 0, false) } }; awakeLine = flip(R.drawable.ic_bulb_on, awakeRow)
         allRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) askAwake(if (on) 2 else 1, false) } }; allLine = flip(R.drawable.ic_bulb, allRow, true)
         noteRow = Switch(this).apply { setOnCheckedChangeListener { _, on -> if (!noteQuiet) setNote(on) } }
-        noteLine = flip(R.drawable.ic_bulb, noteRow, true); noteHint = text(16f)
+        noteLine = flip(R.drawable.ic_bulb, noteRow, true); noteHint = text(16f).fixed(16f, 4)
         // อยู่กับที่เสมอ เปิดปิดอะไรแถวข้างล่างก็ไม่ขยับ
         noteBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(noteLine, LinearLayout.LayoutParams(-1, -2)); addView(noteHint, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = dp(52); rightMargin = dp(16); topMargin = -dp(4); bottomMargin = dp(16) }) }
         autoRow = Switch(this).apply { isChecked = sp.getBoolean("auto", true); setOnCheckedChangeListener { _, on -> sp.edit().putBoolean("auto", on).apply(); AutoUpdate.plan(this@MainActivity); updTexts() } }
@@ -1223,7 +1223,7 @@ class MainActivity : Activity() {
         langBtn.say(s("ภาษา", "Language")); langSet.look(); emptyInfo.text = s("ตั้งค่า", "Settings"); lookText()
         tTitle.text = s("ตั้งค่า", "Settings"); closeBtn.contentDescription = s("ปิดหน้านี้", "Close this page")
         listOf(s("ทั่วไป", "General"), s("ไอคอนและปุ่ม", "Icons and buttons"), s("แอป", "App")).forEachIndexed { i, t -> heads[i].text = t }
-        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(s("แสดงการแจ้งเตือน", "Show notification")); noteHint.text = s("หยุดได้จากแถบแจ้งเตือน", "Stop it from the notification"); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
+        awakeLine.say(s("ไม่ให้หน้าจอดับ", "Keep the screen on")); allLine.say(s("ใช้กับทุกแอป", "In all apps")); noteLine.say(s("แสดงการแจ้งเตือน", "Show notification")); noteHint.text = s("หยุดได้จากแถบแจ้งเตือน", "Stop it in notifications"); awakePop.words(); awakeLook(); autoLine.say(s("อัปเดตอัตโนมัติ", "Auto update")); resetBtn.say(s("คืนค่าเริ่มต้น", "Reset to defaults")); howRow.say(s("วิธีใช้", "How to use")); logRow.say(s("ประวัติเวอร์ชัน", "Version history"))
         howText(); logText()
         fabKey = ""; levels(); updTexts()
     }
