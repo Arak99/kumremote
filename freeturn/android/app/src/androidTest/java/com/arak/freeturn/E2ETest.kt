@@ -701,7 +701,7 @@ class E2ETest {
         if (v is ViewGroup) for (i in 0 until v.childCount) noSplit(v.getChildAt(i), tag) }
     /** คำในปุ่มต้องอยู่กลางปุ่มจริงเมื่อวัดจากพิกเซล (ตัวหนังสือสีขาวบนพื้นเข้ม) */
     private fun inkMid(im: android.graphics.Bitmap, v: View, tag: String) { val b = box(v); val d = a.resources.displayMetrics.density; var lo = Int.MAX_VALUE; var hi = -1
-        for (y in b.top + (8 * d).toInt() until b.bottom - (8 * d).toInt()) for (x in b.left + (12 * d).toInt() until b.right - (12 * d).toInt()) { val k = im.getPixel(x, y); if (Color.red(k) > 215 && Color.green(k) > 215) { if (y < lo) lo = y; if (y > hi) hi = y } }
+        for (y in b.top + (8 * d).toInt() until b.bottom - (8 * d).toInt()) for (x in b.left + (12 * d).toInt() until b.right - (12 * d).toInt()) { val k = im.getPixel(x, y); if (Color.red(k) > 238 && Color.green(k) > 238) { if (y < lo) lo = y; if (y > hi) hi = y } }
         assertTrue("คำไม่อยู่กลางปุ่ม $tag ${b.top}..${b.bottom} $lo..$hi", hi > 0 && abs((lo + hi) / 2f - b.exactCenterY()) <= 1.3f * d) }
     /** ปุ่มภาษาและทุกแถวที่มีสวิตช์ต้องอยู่แถวเดียว ไม่ว่าตัวหนังสือหรือจอจะตั้งใหญ่แค่ไหน */
     @Test fun g9g_oneRow() {
