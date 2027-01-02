@@ -1,0 +1,220 @@
+@@@ MainActivity.kt
+<<<<
+    override fun onStart() { super.onStart(); outside = false; Updater.live += this }
+    override fun onStop() { super.onStop(); if (!outside) Updater.leave(this) }
+    override fun onPause() { active = false; Updater.pause(this); super.onPause(); view.cancelHold(); dropScrub(); player?.pause(); still(false); keep() }
+    override fun onDestroy() { super.onDestroy(); Updater.leave(this); dropScrub(); player?.release(); player = null; ui.removeCallbacks(clock); if (Updater.owner === this) { Updater.onChange = {}; Updater.confirm = null; Updater.owner = null; Awake.onChange = null }; job++; work.shutdown(); eyes.shutdownNow(); gallery.close(); view.close() }
+    override fun onResume() { super.onResume(); active = true; player?.let { if (panel && it.ready && !it.playing && scrubAt < 0) ready()?.aim(it.pos) }; near(); backAwake(); Updater.back(this); continueUpdate(); checkUpdate(); if (pickPage.visibility == View.VISIBLE) { if (allPhotos || somePhotos) showGallery() else closeGallery() } }
+====
+    override fun onStart() { super.onStart(); outside = false; Updater.live += this; val f = android.content.IntentFilter("android.media.VOLUME_CHANGED_ACTION"); if (Build.VERSION.SDK_INT >= 33) registerReceiver(volRx, f, RECEIVER_NOT_EXPORTED) else registerReceiver(volRx, f) }
+    override fun onStop() { super.onStop(); try { unregisterReceiver(volRx) } catch (e: Exception) {}; if (!outside) Updater.leave(this) }
+    override fun onPause() { active = false; Updater.pause(this); super.onPause(); view.cancelHold(); dropScrub(); player?.pause(); still(false); keep() }
+    override fun onDestroy() { super.onDestroy(); Updater.leave(this); dropScrub(); player?.release(); player = null; ui.removeCallbacks(clock); if (Updater.owner === this) { Updater.onChange = {}; Updater.confirm = null; Updater.owner = null; Awake.onChange = null }; job++; work.shutdown(); eyes.shutdownNow(); gallery.close(); view.close() }
+    override fun onResume() { super.onResume(); active = true; syncVol(); player?.let { if (panel && it.ready && !it.playing && scrubAt < 0) ready()?.aim(it.pos) }; near(); backAwake(); Updater.back(this); continueUpdate(); checkUpdate(); if (pickPage.visibility == View.VISIBLE) { if (allPhotos || somePhotos) showGallery() else closeGallery() } }
+    override fun onKeyDown(k: Int, e: KeyEvent): Boolean { if (k == KeyEvent.KEYCODE_VOLUME_UP && sp.getBoolean("mute", false)) setMute(false); return super.onKeyDown(k, e) }
+>>>>
+@@@ MainActivity.kt
+<<<<
+            say(if (gone(k.src)) s("เปิดวิดีโอนี้ไม่ได้ ไฟล์ถูกลบหรือย้ายไปแล้ว", "This video could not be opened. The file was deleted or moved.") else s("เล่นวิดีโอนี้ไม่ได้ ไฟล์อาจเสียหรือยังโหลดมาไม่ครบ", "This video could not be played. The file may be damaged or not fully downloaded.")); vlook() }).apply { loop = sp.getBoolean("loop", true); mute = sp.getBoolean("mute", false); volume = sp.getInt("vol", 100); speed = sp.getFloat("rate", 1f) }
+        follow(); vlook(); ui.post(clock)   // แผงเล่นค้างตามที่ซ่อนหรือโชว์ไว้ล่าสุด
+====
+            say(if (gone(k.src)) s("เปิดวิดีโอนี้ไม่ได้ ไฟล์ถูกลบหรือย้ายไปแล้ว", "This video could not be opened. The file was deleted or moved.") else s("เล่นวิดีโอนี้ไม่ได้ ไฟล์อาจเสียหรือยังโหลดมาไม่ครบ", "This video could not be played. The file may be damaged or not fully downloaded.")); vlook() }).apply { loop = sp.getBoolean("loop", true); mute = sp.getBoolean("mute", false); volume = playerVol(); speed = sp.getFloat("rate", 1f) }
+        syncVol(); follow(); vlook(); ui.post(clock)   // แผงเล่นค้างตามที่ซ่อนหรือโชว์ไว้ล่าสุด
+>>>>
+@@@ MainActivity.kt
+<<<<
+    private fun sound() {
+        val m = sp.getBoolean("mute", false); val v = sp.getInt("vol", 100); val hot = v > 100; val off = m || v == 0
+        volBtn.setImageDrawable(edged(if (off) R.drawable.ic_mute else R.drawable.ic_vol, if (off || hot) AMBER else -1)); muteBtn.setImageDrawable(edged(if (m) R.drawable.ic_mute else R.drawable.ic_vol, if (m) AMBER else -1))
+        name(muteBtn, if (m) s("เปิดเสียง", "Sound on") else s("ปิดเสียง", "Mute")); volText.text = "$v%"; val c = if (hot) AMBER else -1; volText.setTextColor(c); volBar.progressTintList = ColorStateList.valueOf(c); volBar.thumbTintList = ColorStateList.valueOf(c); volBar.alpha = if (m) .5f else 1f
+        val rate = if (fastOn != null) 2f else sp.getFloat("rate", 1f); rateBtn.text = rateName(rate); rateBtn.setTextColor(if (rate == 1f) -1 else AMBER)   // กดค้างอยู่ = บอกความเร็วจริงตอนนั้น
+    }
+====
+    /** เสียงมีเดียของมือถือ (0..100) + เร่งเสียงในแอป (101..200 เมื่อมือถือสุดแล้ว) */
+    private val am by lazy { getSystemService(AUDIO_SERVICE) as android.media.AudioManager }
+    private val fixedVol get() = am.isVolumeFixed
+    private fun volMin() = if (Build.VERSION.SDK_INT >= 28) am.getStreamMinVolume(android.media.AudioManager.STREAM_MUSIC) else 0
+    private fun volMax() = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+    private fun volStep() = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+    private fun volPct(step: Int): Int { val lo = volMin(); val hi = volMax(); return if (hi <= lo) 100 else kotlin.math.round((step - lo) * 100f / (hi - lo)).toInt().coerceIn(0, 100) }
+    private fun playerVol(): Int { if (fixedVol) return sp.getInt("vol", 100); val saved = sp.getInt("vol", 100); return if (volStep() >= volMax() && saved > 100) saved else 100 }
+    private var volShow = 100; private var volHeld = false; private var volSyncing = false; private var lastStep = -1; private var lastLoud = 0
+    private fun setStream(step: Int) { val s = step.coerceIn(volMin(), volMax()); if (s > volMin()) lastLoud = s; lastStep = s; try { am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, s, 0) } catch (e: SecurityException) {} }
+    private fun applyVol(v0: Int, dir: Int = 0) {
+        val v = v0.coerceIn(0, 200)
+        if (fixedVol) { volShow = v; if (v != sp.getInt("vol", 100)) { sp.edit().putInt("vol", v).apply(); player?.volume = v }; if (v > 0 && sp.getBoolean("mute", false)) setMute(false); sound(); return }
+        val lo = volMin(); val hi = volMax(); val cur = volStep()
+        if (v <= 100) {
+            val want = if (hi <= lo) hi else lo + kotlin.math.round(v * (hi - lo) / 100f).toInt()
+            val step = if (dir != 0 && want == cur) (cur + dir).coerceIn(lo, hi) else want
+            setStream(step); volShow = if (dir != 0 && step != want) volPct(step) else v
+            if (volBar.progress != volShow) { volSyncing = true; volBar.progress = volShow; volSyncing = false }
+            if (sp.getInt("vol", 100) > 100) sp.edit().putInt("vol", 100).apply()
+            player?.volume = 100
+        } else { setStream(hi); volShow = v; if (sp.getInt("vol", 100) != v) sp.edit().putInt("vol", v).apply(); player?.volume = v }
+        if (v > 0 && sp.getBoolean("mute", false)) setMute(false); sound()
+    }
+    private fun syncVol(outside: Boolean = false) {
+        if (fixedVol) { volShow = sp.getInt("vol", 100); if (::volBar.isInitialized && volBar.progress != volShow) { volSyncing = true; volBar.progress = volShow; volSyncing = false }; if (::volBtn.isInitialized) sound(); return }
+        val lo = volMin(); val hi = volMax(); val step = volStep(); if (step > lo) lastLoud = step
+        val prev = lastStep; lastStep = step
+        if (outside && prev >= 0 && step > prev && sp.getBoolean("mute", false)) setMute(false)
+        if (volHeld) { if (step < hi && volShow > 100) { volShow = volPct(step); sp.edit().putInt("vol", 100).apply(); player?.volume = 100; sound() }; return }
+        if (outside && prev == step) { if (::volBtn.isInitialized) sound(); return }
+        val saved = sp.getInt("vol", 100)
+        if (step >= hi && saved > 100) { volShow = saved; player?.volume = saved }
+        else { if (saved > 100) sp.edit().putInt("vol", 100).apply(); volShow = volPct(step); player?.volume = 100 }
+        if (::volBar.isInitialized && volBar.progress != volShow) { volSyncing = true; volBar.progress = volShow; volSyncing = false }
+        if (::volBtn.isInitialized) sound()
+    }
+    private val volRx = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: android.content.Context, i: Intent) { val st = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1); if (st == -1 || st == android.media.AudioManager.STREAM_MUSIC) syncVol(true) }
+    }
+    private fun pressMute() {
+        if (!fixedVol && volStep() <= volMin()) {
+            val lo = volMin(); val hi = volMax(); val to = if (lastLoud > lo) lastLoud else (lo + maxOf(1, kotlin.math.round((hi - lo) * .3f).toInt())).coerceAtMost(hi)
+            setStream(to); volShow = volPct(to); if (volBar.progress != volShow) { volSyncing = true; volBar.progress = volShow; volSyncing = false }
+            if (sp.getBoolean("mute", false)) setMute(false) else sound(); return
+        }
+        setMute(!sp.getBoolean("mute", false))
+    }
+    private fun sound() {
+        val m = sp.getBoolean("mute", false); val v = volShow; val hot = v > 100; val zero = if (fixedVol) v == 0 else volStep() <= volMin(); val off = m || zero
+        volBtn.setImageDrawable(edged(if (off) R.drawable.ic_mute else R.drawable.ic_vol, if (off || hot) AMBER else -1)); muteBtn.setImageDrawable(edged(if (off) R.drawable.ic_mute else R.drawable.ic_vol, if (off) AMBER else -1))
+        name(muteBtn, if (off) s("เปิดเสียง", "Sound on") else s("ปิดเสียง", "Mute")); volText.text = "$v%"; val c = if (hot) AMBER else -1; volText.setTextColor(c); volBar.progressTintList = ColorStateList.valueOf(c); volBar.thumbTintList = ColorStateList.valueOf(c); volBar.alpha = if (m) .5f else 1f
+        val rate = if (fastOn != null) 2f else sp.getFloat("rate", 1f); rateBtn.text = rateName(rate); rateBtn.setTextColor(if (rate == 1f) -1 else AMBER)   // กดค้างอยู่ = บอกความเร็วจริงตอนนั้น
+    }
+>>>>
+@@@ MainActivity.kt
+<<<<
+        private fun nudge(to: Int): Boolean { val n = to.coerceIn(0, max); if (n == progress) return false; progress = n; move(n, true); hold(false); return true }
+        override fun onKeyDown(k: Int, e: KeyEvent): Boolean { if (!stand || !isEnabled) return super.onKeyDown(k, e)
+            nudge(progress + when (k) { KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD -> 10; KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> -10; else -> return super.onKeyDown(k, e) }); return true }
+        override fun onInitializeAccessibilityNodeInfo(i: android.view.accessibility.AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(i); if (stand && Build.VERSION.SDK_INT >= 30) i.stateDescription = value() }
+        override fun performAccessibilityAction(k: Int, b: Bundle?): Boolean { if (!stand || !isEnabled) return super.performAccessibilityAction(k, b)
+            return when (k) { android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> nudge(progress + 10); android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> nudge(progress - 10)
+                android.R.id.accessibilityActionSetProgress -> { val v = b?.getFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, -1f) ?: -1f; v >= 0 && nudge((v + .5f).toInt()) }; else -> super.performAccessibilityAction(k, b) } }
+====
+        var nudgeDir = 0; private set
+        private fun nudge(to: Int, dir: Int = 0): Boolean { val n = to.coerceIn(0, max); if (n == progress) return false; nudgeDir = dir; progress = n; move(n, true); nudgeDir = 0; hold(false); return true }
+        override fun onKeyDown(k: Int, e: KeyEvent): Boolean { if (!stand || !isEnabled) return super.onKeyDown(k, e)
+            val d = when (k) { KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD -> 10; KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> -10; else -> return super.onKeyDown(k, e) }; nudge(progress + d, if (d > 0) 1 else -1); return true }
+        override fun onInitializeAccessibilityNodeInfo(i: android.view.accessibility.AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(i); if (stand && Build.VERSION.SDK_INT >= 30) i.stateDescription = value() }
+        override fun performAccessibilityAction(k: Int, b: Bundle?): Boolean { if (!stand || !isEnabled) return super.performAccessibilityAction(k, b)
+            return when (k) { android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> nudge(progress + 10, 1); android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> nudge(progress - 10, -1)
+                android.R.id.accessibilityActionSetProgress -> { val v = b?.getFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, -1f) ?: -1f; v >= 0 && nudge((v + .5f).toInt()) }; else -> super.performAccessibilityAction(k, b) } }
+>>>>
+@@@ MainActivity.kt
+<<<<
+        volBtn = tool { sound(); pop(volBox) }; playBtn = tool { hidePops(); playPause() }; loopBtn = tool { hidePops(); val p = player; if (p != null) { p.loop = !p.loop; sp.edit().putBoolean("loop", p.loop).apply(); vlook(); if (p.loop) say(s("เล่นวน: เปิด", "Repeat: On")) else say(s("เล่นวน: ปิด\nเล่นจบแล้วหยุด", "Repeat: Off\nIt stops at the end")) } }
+====
+        volBtn = tool { syncVol(); sound(); pop(volBox) }; playBtn = tool { hidePops(); playPause() }; loopBtn = tool { hidePops(); val p = player; if (p != null) { p.loop = !p.loop; sp.edit().putBoolean("loop", p.loop).apply(); vlook(); if (p.loop) say(s("เล่นวน: เปิด", "Repeat: On")) else say(s("เล่นวน: ปิด\nเล่นจบแล้วหยุด", "Repeat: Off\nIt stops at the end")) } }
+>>>>
+@@@ MainActivity.kt
+<<<<
+        volText = num(); muteBtn = tool { setMute(!sp.getBoolean("mute", false)) }
+        volBar = slide(200, { v0, u -> val v = if (u && v0 in 96..104) 100 else v0; if (v != sp.getInt("vol", 100)) { sp.edit().putInt("vol", v).apply(); player?.volume = v }; if (u && v > 0 && sp.getBoolean("mute", false)) setMute(false); sound() }, {}).apply { value = { volText.text.toString() } }
+        volBox = LinearLayout(this).apply { background = round(SMOKE, 28); isClickable = true; visibility = View.GONE }; turnVol(false); root.addView(volBox, lp(dp(300), dp(56)))
+        lightPop = LightRow().apply { background = round(SMOKE, 28); isClickable = true; visibility = View.GONE }; root.addView(lightPop, lp(dp(300), dp(56)))
+        rates = RATES.map { r -> num().apply { text = rateName(r); isClickable = true; isFocusable = true; background = round(0, 24, 0x55FFFFFF); setOnClickListener { setRate(r); hidePops() } } }
+        rateBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 28); isClickable = true; visibility = View.GONE }; turnRates(false); root.addView(rateBox, lp(dp(290), dp(56))); volBar.progress = sp.getInt("vol", 100)
+        pull(volBtn, volBox, volBar, { v -> volBar.progress = v; if (v > 0 && sp.getBoolean("mute", false)) setMute(false) }, {}); pull(sunBtn, lightPop, lightPop.bar, { v -> setLight(v - 100) }, { keep() })
+====
+        volText = num(); muteBtn = tool { pressMute() }
+        volBar = slide(200, { v0, u -> if (!u && (volSyncing || volBar.nudgeDir != 0)) return@slide; applyVol(if (u && volBar.nudgeDir == 0 && v0 in 96..104) 100 else v0, volBar.nudgeDir) }, { h -> volHeld = h }).apply { value = { volText.text.toString() } }
+        volBox = LinearLayout(this).apply { background = round(SMOKE, 28); isClickable = true; visibility = View.GONE }; turnVol(false); root.addView(volBox, lp(dp(300), dp(56)))
+        lightPop = LightRow().apply { background = round(SMOKE, 28); isClickable = true; visibility = View.GONE }; root.addView(lightPop, lp(dp(300), dp(56)))
+        rates = RATES.map { r -> num().apply { text = rateName(r); isClickable = true; isFocusable = true; background = round(0, 24, 0x55FFFFFF); setOnClickListener { setRate(r); hidePops() } } }
+        rateBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 28); isClickable = true; visibility = View.GONE }; turnRates(false); root.addView(rateBox, lp(dp(290), dp(56))); syncVol()
+        pull(volBtn, volBox, volBar, { v -> volHeld = true; volSyncing = true; volBar.progress = v; volSyncing = false; applyVol(v) }, { volHeld = false }); pull(sunBtn, lightPop, lightPop.bar, { v -> setLight(v - 100) }, { keep() })
+>>>>
+@@@ E2ETest.kt
+<<<<
+        // ปิดแอปเปิดใหม่: หยุดอยู่ที่เดิม เสียงเท่าเดิม
+        end(); start(); until(15000) { a.player?.ready == true }; SystemClock.sleep(500); assertFalse(a.player!!.playing); assertEquals(2000f, vpos().toFloat(), 80f); assertEquals(vol, a.player!!.volume); pref { remove("vol") }
+====
+        // ปิดแอปเปิดใหม่: หยุดอยู่ที่เดิม เสียงเท่าเดิม
+        end(); start(); until(15000) { a.player?.ready == true }; SystemClock.sleep(500); assertFalse(a.player!!.playing); assertEquals(2000f, vpos().toFloat(), 80f); assertEquals(vol, a.player!!.volume); pref { remove("vol") }
+>>>>
+@@@ E2ETest.kt
+<<<<
+    @Test fun g9i_pull() {
+        var seen = false
+        fun pull(v: View, dx: Float, dy: Float, hold: Long = 0, name: String? = null, step: Int = 1) { val d = a.resources.displayMetrics.density; val b = box(v); val x = b.exactCenterX(); val y = b.exactCenterY(); val t = SystemClock.uptimeMillis(); val n = max(1, max(abs(dx), abs(dy)).toInt() / step)
+            send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(x, y))); if (hold > 0) SystemClock.sleep(hold); for (k in 1..n) { SystemClock.sleep(6); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(x + dx * d * k / n, y + dy * d * k / n))) }
+            if (name != null) { SystemClock.sleep(200); shot(name) }; send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(x + dx * d, y + dy * d))); ins.runOnMainSync { seen = a.volBox.isShown || a.lightPop.isShown }; SystemClock.sleep(150); ins.waitForIdleSync() }
+        fun plain() = on { a.volBar.progress = 100; a.lightPop.reset.performClick() }
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
+        fun both() = listOf<Triple<View, View, () -> Int>>(Triple(a.volBtn, a.volBox) { a.player!!.volume }, Triple(a.sunBtn, a.lightPop) { a.view.page!!.light + 100 })
+        try { for (den in listOf(420, 480)) { end(); sh("wm density $den"); lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("fabL", false); putFloat("fabY", 0f); putInt("vol", 100); putBoolean("mute", false); putFloat("rate", 1f) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); bar(true); videoTidy(); noOverlap(); shot("ft_p0_row_$den")
+====
+    @Test fun g9i_pull() {
+        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager; val s0 = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC); val smax = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+        am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, smax, 0)
+        var seen = false
+        fun pull(v: View, dx: Float, dy: Float, hold: Long = 0, name: String? = null, step: Int = 1) { val d = a.resources.displayMetrics.density; val b = box(v); val x = b.exactCenterX(); val y = b.exactCenterY(); val t = SystemClock.uptimeMillis(); val n = max(1, max(abs(dx), abs(dy)).toInt() / step)
+            send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(x, y))); if (hold > 0) SystemClock.sleep(hold); for (k in 1..n) { SystemClock.sleep(6); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(x + dx * d * k / n, y + dy * d * k / n))) }
+            if (name != null) { SystemClock.sleep(200); shot(name) }; send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(x + dx * d, y + dy * d))); ins.runOnMainSync { seen = a.volBox.isShown || a.lightPop.isShown }; SystemClock.sleep(150); ins.waitForIdleSync() }
+        fun plain() = on { a.volBar.progress = 100; a.lightPop.reset.performClick() }
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
+        fun both() = listOf<Triple<View, View, () -> Int>>(Triple(a.volBtn, a.volBox) { a.volBar.progress }, Triple(a.sunBtn, a.lightPop) { a.view.page!!.light + 100 })
+        try { for (den in listOf(420, 480)) { end(); sh("wm density $den"); am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, smax, 0); lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("fabL", false); putFloat("fabY", 0f); putInt("vol", 100); putBoolean("mute", false); putFloat("rate", 1f) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); bar(true); videoTidy(); noOverlap(); shot("ft_p0_row_$den")
+>>>>
+@@@ E2ETest.kt
+<<<<
+        finally { ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000); end(); sh("wm density reset"); pref { putInt("vol", 100) }; lang("th") }
+====
+        finally { am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, s0, 0); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000); end(); sh("wm density reset"); pref { putInt("vol", 100) }; lang("th") }
+>>>>
+@@@ E2ETest.kt
+<<<<
+    @Test fun g9p_railKeys() {
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putInt("vol", 100); putBoolean("mute", false) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); bar(true)
+        fun act(v: View, k: Int, to: Float? = null) = on { v.performAccessibilityAction(k, to?.let { android.os.Bundle().apply { putFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, it) } }) }
+        val up = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD; val dn = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD; val set = android.R.id.accessibilityActionSetProgress
+        for ((b, r, now) in listOf<Triple<View, MainActivity.Rail, () -> Int>>(Triple(a.volBtn, a.volBar) { a.player!!.volume }, Triple(a.sunBtn, a.lightPop.bar) { a.view.page!!.light + 100 })) { tap(b); assertTrue(r.isShown && r.stand)
+            act(r, up); assertEquals(110, now()); act(r, up); assertEquals(120, now()); act(r, dn); assertEquals(110, now()); act(r, dn); assertEquals(100, now()); act(r, dn); assertEquals(90, now()); act(r, set, 150f); assertEquals(150, now())
+            on { r.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_DPAD_UP)) }; assertEquals(160, now()); ins.runOnMainSync { assertTrue("พูดคนละค่า ${r.value()}", r.value().contains(if (b === a.volBtn) "160" else "60")) }; tap(b) }
+        end(); start(); until(15000) { a.player?.ready == true }; assertEquals("ไม่จำเสียง", 160, a.player!!.volume); assertEquals("ไม่จำความสว่าง", 60, a.view.page!!.light); pref { putInt("vol", 100) }
+    }
+====
+    @Test fun g9p_railKeys() {
+        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager; val s0 = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+        am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC), 0)
+        try {
+            lang("th"); wipe(); pref { putBoolean("hintVid", true); putInt("vol", 100); putBoolean("mute", false) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); bar(true)
+            fun act(v: View, k: Int, to: Float? = null) = on { v.performAccessibilityAction(k, to?.let { android.os.Bundle().apply { putFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, it) } }) }
+            val up = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD; val dn = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD; val set = android.R.id.accessibilityActionSetProgress
+            for ((b, r, now) in listOf<Triple<View, MainActivity.Rail, () -> Int>>(Triple(a.volBtn, a.volBar) { a.volBar.progress }, Triple(a.sunBtn, a.lightPop.bar) { a.view.page!!.light + 100 })) { tap(b); assertTrue(r.isShown && r.stand)
+                act(r, up); assertEquals(110, now()); act(r, up); assertEquals(120, now()); act(r, dn); assertEquals(110, now()); act(r, dn); assertEquals(100, now()); act(r, dn); assertEquals(90, now()); act(r, set, 150f); assertEquals(150, now())
+                on { r.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_DPAD_UP)) }; assertEquals(160, now()); ins.runOnMainSync { assertTrue("พูดคนละค่า ${r.value()}", r.value().contains(if (b === a.volBtn) "160" else "60")) }; tap(b) }
+            end(); start(); until(15000) { a.player?.ready == true }; assertEquals("ไม่จำเสียง", 160, a.player!!.volume); assertEquals("ไม่จำความสว่าง", 60, a.view.page!!.light); pref { putInt("vol", 100) }
+        } finally { am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, s0, 0) }
+    }
+    /** แถบเสียงคือเสียงมีเดียของมือถือ: 0..100 ปรับเสียงเครื่อง 101..200 เร่งเพิ่ม ปรับจากข้างนอกแถบตามทันที เปิดวิดีโอไม่แก้เสียงเครื่อง */
+    @Test fun g9t_phoneVolume() {
+        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager; val st = android.media.AudioManager.STREAM_MUSIC
+        val lo = if (android.os.Build.VERSION.SDK_INT >= 28) am.getStreamMinVolume(st) else 0; val hi = am.getStreamMaxVolume(st); val s0 = am.getStreamVolume(st)
+        fun pct(s: Int) = round((s - lo) * 100f / max(1, hi - lo)).toInt()
+        try {
+            lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("mute", false); putInt("vol", 30) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f)
+            tap(a.volBtn); assertTrue(a.volBox.isShown)
+            // เลื่อนไป 50%: เสียงเครื่องอยู่ราวครึ่ง และ gain ในแอปเป็น 100
+            on { a.volBar.progress = 50 }; val half = lo + round((hi - lo) * .5f).toInt()
+            assertTrue("เสียงเครื่อง ${am.getStreamVolume(st)} != $half", abs(am.getStreamVolume(st) - half) <= 1); assertEquals(100, a.player!!.volume)
+            // ปรับเสียงเครื่องจากข้างนอก: แถบและตัวเลขตามทันที
+            val pick = (lo + max(1, (hi - lo) * 3 / 4)).coerceAtMost(hi).let { if (it == am.getStreamVolume(st)) (it - 1).coerceAtLeast(lo) else it }
+            am.setStreamVolume(st, pick, 0); until(4000) { a.volBar.progress == pct(pick) }; assertEquals("${pct(pick)}%", a.volText.text.toString())
+            // 150%: เสียงเครื่องสุด + เร่งในแอป 150
+            on { a.volBar.progress = 150 }; assertEquals(hi, am.getStreamVolume(st)); assertEquals(150, a.player!!.volume); assertEquals("150%", a.volText.text.toString())
+            // ลดเสียงเครื่องจากข้างนอก: จบการเร่งทันที
+            val down = (hi - 2).coerceAtLeast(lo); am.setStreamVolume(st, down, 0)
+            until(4000) { a.player!!.volume == 100 && a.volBar.progress == pct(down) }; assertEquals("${pct(down)}%", a.volText.text.toString())
+            // เปิดวิดีโอใหม่ห้ามเปลี่ยนเสียงเครื่อง
+            pref { putInt("vol", 25) }; film(vid("clip.mp4")); assertEquals(down, am.getStreamVolume(st)); assertEquals(100, a.player!!.volume)
+            // ปิดเสียงอยู่แล้วกดปุ่มเพิ่มเสียงข้างเครื่อง: เปิดเสียงกลับมา
+            tap(a.volBtn); tap(a.muteBtn); assertTrue(a.player!!.mute)
+            ins.sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_UP); until(4000) { !a.player!!.mute }
+        } finally { am.setStreamVolume(st, s0, 0); pref { remove("vol"); putBoolean("mute", false) } }
+    }
+>>>>
