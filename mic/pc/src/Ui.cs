@@ -296,7 +296,7 @@ namespace SabaijaiMic
                 {
                     // ซ้ายขวา: กลางของคำนั้น · บนล่าง: ใช้ตัว E เป็นหลักทั้งสองคำ ฐานบรรทัดจึงตรงกันเสมอ
                     var k = Theme.InkOf(Items[i], Font).Box; var cap = Theme.InkOf("E", Font).Box;
-                    TextRenderer.DrawText(g, Items[i], Font, new Point((int)Math.Round(cx + 0.5f - k.Left - k.Width / 2), (int)Math.Round(cy + 0.5f + h / 42f - cap.Top - cap.Height / 2)), c, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                    TextRenderer.DrawText(g, Items[i], Font, new Point((int)Math.Round(cx + 0.5f - k.Left - k.Width / 2), (int)Math.Round(cy + 0.5f + h / 80f - cap.Top - cap.Height / 2)), c, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
                 }
             }
         }
