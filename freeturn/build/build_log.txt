@@ -15,17 +15,17 @@ Daemon will be stopped at the end of the build
 > Task :app:parseReleaseLocalResources
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
-> Task :app:processReleaseManifestForPackage
-> Task :app:javaPreCompileRelease
 > Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileRelease
 > Task :app:javaPreCompileReleaseUnitTest
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:desugarReleaseFileDependencies
-> Task :app:mergeReleaseStartupProfile
+> Task :app:processReleaseManifestForPackage
 > Task :app:checkReleaseDuplicateClasses
-> Task :app:mergeReleaseArtProfile
+> Task :app:mergeReleaseStartupProfile
 > Task :app:processReleaseResources
 > Task :app:mergeReleaseNativeLibs
+> Task :app:mergeReleaseArtProfile
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
@@ -39,39 +39,39 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
 > Task :app:collectReleaseDependencies
-> Task :app:optimizeReleaseResources
 > Task :app:sdkReleaseDependencyData
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:optimizeReleaseResources
 > Task :app:checkDebugAarMetadata
 > Task :app:generateDebugResValues
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
-> Task :app:mergeExtDexRelease
 > Task :app:parseDebugLocalResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugAssets
+> Task :app:processDebugResources
+> Task :app:mergeExtDexRelease
 > Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies
-> Task :app:mergeDebugStartupProfile
 > Task :app:checkDebugDuplicateClasses
-> Task :app:mergeDebugJniLibFolders
-> Task :app:processDebugResources
-> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugStartupProfile
 > Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugJniLibFolders
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
@@ -81,8 +81,8 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:mapDebugAndroidTestSourceSetPaths
 > Task :app:generateDebugAndroidTestResources
 > Task :app:mergeDebugAndroidTestResources
-> Task :app:processDebugAndroidTestManifest
 > Task :app:mergeDebugNativeLibs
+> Task :app:processDebugAndroidTestManifest
 > Task :app:processDebugAndroidTestResources
 > Task :app:javaPreCompileDebugAndroidTest
 > Task :app:mergeDebugAndroidTestShaders
@@ -105,23 +105,24 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:writeDebugAndroidTestSigningConfigVersions
 > Task :app:compileReleaseKotlin
 > Task :app:compileDebugKotlin
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:141:52 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:158:88 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:234:17 Name shadowed: p
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:244:110 Check for instance is always 'true'
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:280:108 Unnecessary safe call on a non-null receiver of type Bitmap
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:281:71 Condition 'b != null' is always 'true'
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:827:30 Variable 'p' is never used
 
 > Task :app:compileReleaseKotlin
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:141:52 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:217:24 Name shadowed: p
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:278:108 Unnecessary safe call on a non-null receiver of type Bitmap
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:279:71 Condition 'b != null' is always 'true'
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:795:30 Variable 'p' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:158:88 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:234:17 Name shadowed: p
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:244:110 Check for instance is always 'true'
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:280:108 Unnecessary safe call on a non-null receiver of type Bitmap
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:281:71 Condition 'b != null' is always 'true'
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:827:30 Variable 'p' is never used
 
 > Task :app:compileReleaseJavaWithJavac NO-SOURCE
-
-> Task :app:compileDebugKotlin
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:141:52 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:217:24 Name shadowed: p
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:278:108 Unnecessary safe call on a non-null receiver of type Bitmap
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:279:71 Condition 'b != null' is always 'true'
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:795:30 Variable 'p' is never used
-
 > Task :app:processReleaseJavaRes
 > Task :app:bundleReleaseClassesToRuntimeJar
 > Task :app:bundleReleaseClassesToCompileJar
@@ -149,10 +150,10 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 > Task :app:assembleRelease
 
 > Task :app:compileDebugAndroidTestKotlin
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:130:196 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:381:117 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. 
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:384:38 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. 
-w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:503:264 Variable 'd' is never used
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:131:196 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:382:117 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. 
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:385:38 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. 
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:504:264 Variable 'd' is never used
 
 > Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebugAndroidTest
@@ -163,7 +164,7 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/android
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798897885827.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798901371481.json
 
-BUILD SUCCESSFUL in 1m 22s
+BUILD SUCCESSFUL in 1m 42s
 113 actionable tasks: 113 executed

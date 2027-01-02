@@ -1,11 +1,40 @@
 
-com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
-s_glBindAttribLocation: bind attrib 1 name color
-s_glBindAttribLocation: bind attrib 2 name localCoord
-...................
-
-Time: 908.229
-
-OK (19 tests)
-
-
+com.arak.freeturn.E2ETest:
+Process crashed while executing g2_narrowAndContrast(com.arak.freeturn.E2ETest):
+kotlin.UninitializedPropertyAccessException: lateinit property resetBtn has not been initialized
+	at com.arak.freeturn.MainActivity.getResetBtn(MainActivity.kt:60)
+	at com.arak.freeturn.MainActivity.name(MainActivity.kt:539)
+	at com.arak.freeturn.MainActivity.sound(MainActivity.kt:893)
+	at com.arak.freeturn.MainActivity.access$sound(MainActivity.kt:26)
+	at com.arak.freeturn.MainActivity$buildVideo$12.invoke(MainActivity.kt:1035)
+	at com.arak.freeturn.MainActivity$buildVideo$12.invoke(MainActivity.kt:1035)
+	at com.arak.freeturn.MainActivity$slide$1$1.onProgressChanged(MainActivity.kt:987)
+	at android.widget.SeekBar.onProgressRefresh(SeekBar.java:99)
+	at android.widget.ProgressBar.doRefreshProgress(ProgressBar.java:1578)
+	at android.widget.ProgressBar.refreshProgress(ProgressBar.java:1690)
+	at android.widget.ProgressBar.setProgressInternal(ProgressBar.java:1756)
+	at android.widget.ProgressBar.setProgress(ProgressBar.java:1722)
+	at com.arak.freeturn.MainActivity.buildVideo(MainActivity.kt:1039)
+	at com.arak.freeturn.MainActivity.build(MainActivity.kt:1290)
+	at com.arak.freeturn.MainActivity.onCreate(MainActivity.kt:90)
+	at android.app.Activity.performCreate(Activity.java:8595)
+	at android.app.Activity.performCreate(Activity.java:8573)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+	at android.os.Handler.dispatchMessage(Handler.java:106)
+	at android.os.Looper.loopOnce(Looper.java:205)
+	at android.os.Looper.loop(Looper.java:294)
+	at android.app.ActivityThread.main(ActivityThread.java:8177)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+FAILED: in-app update
+FAILED: resume update
