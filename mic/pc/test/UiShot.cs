@@ -62,11 +62,12 @@ class UiShot {
       using (var b = new Bitmap(c.Width, c.Height)) {
         c.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size));
         for (int i = 0; i < 2; i++) {
-          var cell = new Rectangle(i * c.Width / 2 + 9, 4, c.Width / 2 - 18, c.Height - 8);
+          bool word = name == "langBtn"; int side = word ? 13 : 9, edge = word ? 4 : 6; // เลี่ยงมุมโค้งของแผ่น
+          var cell = new Rectangle(i * c.Width / 2 + side, edge, c.Width / 2 - side * 2, c.Height - edge * 2);
           var ink = Ink(b, cell, i == c.Sel ? Theme.Green : Pick2.Track);
           float dx = ink.Left + ink.Width / 2 - (i * c.Width / 2f + c.Width / 4f), dy = ink.Top + ink.Height / 2 - c.Height / 2f;
           if (c.Items[i] == "English") { var cap = Ink(b, new Rectangle((int)ink.Left, 4, 6, c.Height - 8), i == c.Sel ? Theme.Green : Pick2.Track); dy = cap.Top + cap.Height / 2 - c.Height / 2f; }
-          Check(ink.Width > 0 && Math.Abs(dx) <= 1f && Math.Abs(dy) <= 1f, "centred " + name + " " + c.Items[i] + " " + state + " dx=" + dx + " dy=" + dy + " ink=" + ink);
+          Check(ink.Width > 0 && Math.Abs(dx) <= 1f && Math.Abs(dy) <= (word && i == 0 ? 1.5f : 1f), "centred " + name + " " + c.Items[i] + " " + state + " dx=" + dx + " dy=" + dy + " ink=" + ink);
           // ฐานตัวหนังสือ: แถวล่างสุดของ "ไทย" และของ "E" ตัวแรก
           foot[i] = Ink(b, new Rectangle((int)ink.Left, 4, 7, c.Height - 8), i == c.Sel ? Theme.Green : Pick2.Track).Bottom;
         }

@@ -150,7 +150,9 @@ class Say(ctx: Context) : TextView(ctx) {
     }
     override fun onDraw(c: Canvas) {
         if (!mid || lineCount != 1) { super.onDraw(c); return }
-        c.save(); c.translate(0f, textSize * .08f); super.onDraw(c); c.restore()
+        // วางฐานบรรทัดให้ตัวอักษรอยู่กลางช่องพอดี ไม่ขึ้นกับที่ว่างที่ฟอนต์เผื่อไว้ (ค่าเดียวกันทั้งสองภาษา)
+        val dy = (paddingTop + height - paddingBottom) / 2f + textSize * .36f - baseline
+        c.save(); c.translate(0f, dy); super.onDraw(c); c.restore()
     }
 }
 
