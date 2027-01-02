@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Quota — ดูโควตา AI ที่เหลือบนมือถือ</title>
+<style>
+body{margin:0;font-family:"Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;color:#212529;background:#eef0f3;line-height:1.6}
+main{max-width:520px;margin:0 auto;padding:40px 20px 60px}
+h1{font-size:30px;margin:16px 0 4px}p{margin:0 0 20px;color:#495057}
+a.dl{display:block;text-align:center;background:#3b5bdb;color:#fff;text-decoration:none;font-size:20px;font-weight:700;padding:16px;border-radius:16px;margin:0 0 20px}
+ol{padding-left:22px;margin:0}li{margin:6px 0}
+@media(prefers-color-scheme:dark){body{background:#1e1f23;color:#f1f3f5}p{color:#adb5bd}}
+</style></head><body><main>
+<h1>AI Quota</h1>
+<p>แอปมือถือ Android และวิดเจ็ต ดูว่าโควตา Claude, ChatGPT, Gemini และ Antigravity เหลือเท่าไหร่ อ่านจากมือถือเครื่องนี้เอง</p>
+<a class="dl" id="apk" href="AIQuota-v0.21.apk" download>โหลดแอป AI Quota v0.21</a>
+<ol><li>เปิดไฟล์ที่โหลดมา ถ้ามือถือถามเรื่องติดตั้งแอปจากแหล่งนี้ ให้กดอนุญาต แล้วกดติดตั้ง</li><li>ถ้ามี AI Quota อยู่แล้ว ลงทับได้เลย การล็อกอินเดิมยังอยู่</li><li>รุ่นต่อไปแอปจะโหลดให้เองในแอป</li></ol>
+</main><script>
+fetch("version.json?t="+Date.now()).then(r=>r.json()).then(v=>{const a=document.getElementById("apk");a.href="AIQuota-v"+v.android+".apk";a.textContent="โหลดแอป AI Quota v"+v.android}).catch(()=>{});
+</script></body></html>

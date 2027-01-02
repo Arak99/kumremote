@@ -243,6 +243,11 @@ object PcHub {
             if (scrWait == "setting" || scrWait == "asking") { scrWait = "noreply"; scrFailWhat = scrWant; scrFailAt = System.currentTimeMillis() }; scrWant = ""; musWait = false; if (shotState == "asking" || shotState == "slow") shotState = "err:" + firstLine(bt.replace(Regex("^🖥️?⚠️?\\s*\\S+\\s*"), ""))
             musSt = L.t("ทำไม่ได้", "Couldn't do it"); note(firstLine(bt.replace(Regex("^🖥️?⚠️?\\s*\\S+\\s*"), "")), true)
         }
+        if (bt.startsWith("🎵")) volRe.find(bt)?.let { m ->
+            val n = m.groupValues[1].toInt().coerceIn(0, 100)
+            if (t >= pcVolAt && !(volWait && volWant >= 0 && kotlin.math.abs(n - volWant) > 1)) { pcVol = n; volOk = n; pcVolAt = t; volWait = false; volFailAt = 0 }
+            if (live && !(musWait && musWhat in listOf("up", "down"))) { changed(); return }
+        }
         if (bt.startsWith("🎵") && live) {
             if (musWait) {
                 when (musWhat) {
@@ -262,14 +267,31 @@ object PcHub {
         if (bt.startsWith("📸⚠") && live) shotState = "err:" + firstLine(bt.replace(Regex("^📸⚠️?\\s*"), ""))
     }
     private var shotGot = ""
+    /** v3.2 ความดังของคอมร้าน 0–100 (-1 = ยังไม่รู้) · รอคอมตอบอยู่ · คอมไม่ตอบเรื่องเสียงล่าสุดเมื่อไหร่ */
+    @Volatile var pcVol = -1; @Volatile var pcVolAt = 0L; var volWait = false; var volFailAt = 0L; private var volWant = -1; private var volSeq = 0; private var volOk = -1
+    private val volRe = Regex("เสียงคอม[^\\d]*(\\d{1,3})\\s*%")
+    /** n < 0 = ถามอย่างเดียว · 0–100 = ตั้งเสียงเท่านี้ */
+    fun pcVolume(n: Int) {
+        if (linkedTopic.isEmpty()) return
+        val my = ++volSeq; volWait = true; volWant = n; if (n >= 0) pcVol = n; changed()
+        fun fail() { if (my == volSeq && volWait) { volWait = false; volFailAt = System.currentTimeMillis(); if (n >= 0) { pcVol = volOk; pcVolAt = 0L }; changed() } }
+        h.postDelayed({ fail() }, 12000)
+        Thread { if (!pub(if (n < 0) "music vol" else "music vol ${n.coerceIn(0, 100)}")) h.post { fail() } }.start()
+    }
     private fun shotFetch(id: String, n: Int, t: Long) {
         if (shotGot == id) return; shotGot = id
         val tp = linkedTopic
         Thread {
             try {
-                val j = JSONObject(Net.get("${Proto.RELAY}/t/$tp-shot/sub?since=0&limit=60", 20000))
-                val a = j.getJSONArray("messages"); val parts = arrayOfNulls<String>(n)
-                for (i in 0 until a.length()) { val p = a.getJSONObject(i).optString("body").split(" "); if (p.size >= 3 && p[0] == id) { val k = p[1].toIntOrNull() ?: -1; if (k in 0 until n) parts[k] = p[2] } }
+                // v3.2 ช่องภาพเก็บ 200 ชิ้นล่าสุด และให้ชิ้นเก่าสุดก่อน → ต้องขอเฉพาะช่วงท้าย (เดิมได้แต่ภาพเก่า เลยไม่เคยขึ้น)
+                val parts = arrayOfNulls<String>(n)
+                for (go in 0 until 4) {
+                    val last = JSONObject(Net.get("${Proto.RELAY}/t/$tp-shot/sub?since=-1", 15000)).optLong("last")
+                    val a = JSONObject(Net.get("${Proto.RELAY}/t/$tp-shot/sub?since=${maxOf(0L, last - n - 30)}&limit=200", 20000)).getJSONArray("messages")
+                    for (i in 0 until a.length()) { val p = a.getJSONObject(i).optString("body").split(" "); if (p.size >= 3 && p[0] == id) { val k = p[1].toIntOrNull() ?: -1; if (k in 0 until n) parts[k] = p[2] } }
+                    if (parts.none { it == null }) break
+                    Thread.sleep(1200)
+                }
                 if (parts.any { it == null }) throw Exception("missing")
                 shot = Triple(id, t, parts.joinToString("")); shotState = ""
             } catch (e: Exception) { shotGot = ""; shotState = "fail" }

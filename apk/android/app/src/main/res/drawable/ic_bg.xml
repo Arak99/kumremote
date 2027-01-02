@@ -1,1 +1,2 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#000000" /></shape>
+<!-- v3.3 พื้นไอคอน ชมพูไล่ม่วง -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="315" android:startColor="#FF8AC2" android:endColor="#8B5CF6" /></shape>

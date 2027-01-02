@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- v3.3 สั่งเปิดแผนที่/แอปอื่นได้ตอนอยู่นอกสบายใจ (ผู้ใช้เปิดอนุญาตเองในตั้งค่า) -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- v2.49 ผู้ช่วยคุยสด: ใช้ไมค์ตอนจอดับ (บริการเบื้องหลังมีแจ้งเตือน) + รู้ว่าบลูทูธรถเชื่อม (ทักเมื่อขึ้นรถ) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
@@ -19,6 +21,8 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <package android:name="com.google.android.apps.youtube.music" />
         <package android:name="com.google.android.youtube" />
+        <package android:name="com.arak.sabaijaimic" />
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
     </queries>
     <!-- v2.50 จอใช้ Claude: อ่านตัวเลขต่อหลังเปิดเครื่อง -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

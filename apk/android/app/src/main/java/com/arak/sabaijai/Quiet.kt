@@ -25,6 +25,7 @@ object Quiet {
     @Volatile private var resumeOwn = false
     /** ปุ่มเพลงที่ผู้ใช้สั่งระหว่างคุย (ทำตอนจบ ไม่ให้เพลงดังเข้าไมค์) */
     private val later = ArrayList<Int>()
+    private var pendOwn = false; private var pendKeys: List<Int> = emptyList(); private var relSeq = 0
     /** สิ่งที่ทำล่าสุด (ส่งบันทึก/ชุดทดสอบอ่าน) */
     @Volatile var last = ""
     private fun am(ctx: Context) = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -35,7 +36,7 @@ object Quiet {
     /** เริ่มฟัง/คุย → หยุดเพลงทุกแบบ (เพลงของสบายใจ: หยุดตรงๆ · แอปเพลงอื่น: ขอเสียงแบบ "ห้ามใครเล่น" แอปเพลงจะหยุดชั่วคราวเอง) */
     fun hold(ctx: Context, tag: String) {
         if (holding) return
-        holding = true; resumeOwn = false; later.clear()
+        holding = true; resumeOwn = pendOwn; later.clear(); later.addAll(pendKeys); pendOwn = false; pendKeys = emptyList()   // เพิ่งคืนเสียงแต่เพลงยังไม่ทันเล่นต่อ (สลับไปทางสำรอง) → จำไว้เล่นตอนจบจริง
         val a = am(ctx)
         val before = musicOn(ctx)
         val p = PlayerService.player
@@ -60,8 +61,10 @@ object Quiet {
         focus = null
         val own = resumeOwn; val keys = later.toList(); later.clear(); resumeOwn = false
         // รอเสียงผู้ช่วยหยุดสนิทก่อน
+        pendOwn = own; pendKeys = keys; val my = ++relSeq
         h.postDelayed({
-            if (holding) return@postDelayed
+            if (holding || my != relSeq) return@postDelayed
+            pendOwn = false; pendKeys = emptyList()
             if (own) PlayerService.player?.play()
             for (k in keys) Player.key(ctx, k)
         }, 350)
@@ -71,7 +74,7 @@ object Quiet {
 
     // ---------- ผู้ใช้สั่งเพลงระหว่างคุย ----------
     /** "หยุดเพลง" → ไม่ต้องเล่นต่อตอนจบ */
-    fun userPaused() { resumeOwn = false; later.clear() }
+    fun userPaused() { resumeOwn = false; pendOwn = false; later.clear() }
     /** "เล่นต่อ/ต่อไป/ก่อนหน้า" กับเพลงของสบายใจ: กำลังคุย = เล่นตอนจบ · ไม่ได้คุย = เล่นเลย */
     fun playOwn() { if (holding) resumeOwn = true else PlayerService.player?.play() }
     /** ปุ่มเพลงของแอปอื่น: "หยุด" กดเลย (แอปเพลงจะไม่เล่นต่อเองตอนจบ) · อื่นๆ กำลังคุย = กดตอนจบ (ไม่ให้เพลงดังเข้าไมค์) */

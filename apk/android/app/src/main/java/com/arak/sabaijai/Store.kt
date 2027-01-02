@@ -15,6 +15,16 @@ class Store(ctx: Context) {
     var tab: String get() = s("tab", "home"); set(v) = put("tab", v)
     /** v2.58 หน้าตา: auto = ตามมือถือ · light = สว่าง · dark = มืด */
     var theme: String get() = s("theme", "auto"); set(v) = put("theme", v)
+    /** v3.8 สีของแอป: 0–5 = วงสีสำเร็จรูป (Tone.PRESETS · 0 ทอง = ค่าเริ่มต้น) · 6 = เลือกเองจากวงล้อ · ownHue = เฉดที่เลือกเอง (-1 ยังไม่เคย) */
+    var color: Int get() = sp.getInt("color", 0); set(v) = sp.edit().putInt("color", v).apply()
+    var ownHue: Int get() = sp.getInt("ownHue", -1); set(v) = sp.edit().putInt("ownHue", v).apply()
+    /** v3.11 สีที่เลือกเอง: ความสด 0–100 · ความสว่าง 0–100 (−1 = เลือกแค่เฉดแบบ v3.8 → สีเดิมไม่เปลี่ยน) */
+    var ownSat: Int get() = sp.getInt("ownSat", -1); set(v) = sp.edit().putInt("ownSat", v).apply()
+    var ownLum: Int get() = sp.getInt("ownLum", -1); set(v) = sp.edit().putInt("ownLum", v).apply()
+    /** v3.11 ภาพพักจอที่เปิดไว้ (บิต 1 เมือง · 2 นาฬิกา · 4 อวกาศ · 8 แผงสถานะ) */
+    var showPages: Int get() = sp.getInt("showPages", 15); set(v) = sp.edit().putInt("showPages", v).apply()
+    /** v3.8 ความไวทัชแพด 1–6 */
+    var padSens: Float get() = sp.getFloat("padSens", 2.5f); set(v) = sp.edit().putFloat("padSens", v).apply()
     /** ภาษา: th / en */
     var lang: String get() = s("lang", "th"); set(v) = put("lang", v)
     /** v2.55 เวอร์ชันที่เปิดครั้งล่าสุด (เปิดครั้งแรกหลังอัปเดต = บอกว่าอัปเดตเป็นเวอร์ชันไหนแล้ว) */
@@ -25,6 +35,8 @@ class Store(ctx: Context) {
     var nowApp: String get() = s("nowApp", ""); set(v) = put("nowApp", v)
     /** เล่นเพลงในมือถือด้วย: app = สบายใจเล่นเอง (ไม่เด้ง, v2.47) · ytm = เปิดใน YouTube Music */
     var playWith: String get() = s("playWith", "app"); set(v) = put("playWith", v)
+    /** v3.0 เลือก "เล่นเพลงที่": phone = มือถือ · pc = คอมร้าน */
+    var playAt: String get() = s("playAt", "phone"); set(v) = put("playAt", v)
     /** v2.49 ช่องของแอปเอง (ใช้ผู้ช่วยได้แม้ยังไม่เชื่อมคอมร้าน) — สร้างเองครั้งแรก */
     var appTopic: String get() = s("appTopic", ""); set(v) = put("appTopic", v)
     /** ช่องที่ใช้ถามผู้ช่วย: คอมร้าน (ถ้าเชื่อมแล้ว) ไม่งั้นช่องของแอปเอง */
@@ -47,6 +59,8 @@ class Store(ctx: Context) {
     /** v2.56 เคยอ่านตัวเลขสำเร็จด้วยคุกกี้ชุดนี้ (claude.ai อาจไม่ใช้ชื่อคุกกี้ sessionKey แล้ว) */
     var claudeOk: Boolean get() = sp.getBoolean("claudeOk", false); set(v) = sp.edit().putBoolean("claudeOk", v).apply()
     var claudeErr: String get() = s("claudeErr", ""); set(v) = put("claudeErr", v)
+    /** v3.9 ไฟล์อัปเดตที่โหลดครบแล้วรอติดตั้ง: "รุ่น|ขนาดไฟล์" (แอปโดนปิดไปก็ไม่ต้องโหลดใหม่) */
+    var updReady: String get() = sp.getString("updReady", "") ?: ""; set(v) = sp.edit().putString("updReady", v).apply()
     var claudeTry: Long get() = sp.getLong("claudeTry", 0); set(v) = sp.edit().putLong("claudeTry", v).apply()
     var claudeSent: Long get() = sp.getLong("claudeSent", 0); set(v) = sp.edit().putLong("claudeSent", v).apply()
     // ---------- v2.49 ผู้ช่วยคุยสด ----------

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <queries><package android:name="com.arak.sabaijai" /></queries>
+    <application android:label="FakePhoneMic">
+        <activity android:name="com.arak.fakemic.FakeMic" android:exported="true" android:launchMode="singleTask" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <service android:name="com.arak.sabaijaimic.WakeShare" android:exported="true" />
+    </application>
+</manifest>

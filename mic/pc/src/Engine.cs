@@ -50,6 +50,9 @@ namespace SabaijaiMic
         public string lang { get; set; }
         /// <summary>v2.9 ไมค์หลัก "ปกติ" ตอนมือถือไม่ได้ส่งเสียง (id อุปกรณ์) · "" = เลือกเอง · "cable" = ใช้ไมค์มือถือตลอด (ไม่สลับ)</summary>
         public string normalMic { get; set; }
+        /// <summary>v2.17 ลำโพงที่ใช้จริง และตัวที่ย้ายไปพักตอนลำโพงนั้นปิดอยู่ (กันเสียงคอมเข้าไมค์)</summary>
+        public string speaker { get; set; }
+        public string parked { get; set; }
         public Settings() { phones = new List<PhoneInfo>(); blocked = new List<string>(); }
     }
     public class PhoneInfo { public string id { get; set; } public string name { get; set; } public string last { get; set; } }

@@ -16,7 +16,11 @@ import kotlin.math.min
 class Page(val file: File, private var saved: String, val clip: Clip? = null, var light: Int = 0) {
     val pose = Pose()
     var bmp: Bitmap? = null; private set
-    var bad = false
+    var bad = false; @Volatile var loading = false
+    /** ยังเป็นภาพหยาบชั่วคราว */
+    var rough = false
+    /** ภาพล่าสุดที่เห็นของวิดีโอ (ไม่ใช่ต้นคลิป) */
+    val last get() = File(file.path + ".last")
     private var restored = false
     fun give(b: Bitmap) {
         if (restored && b.width.toFloat() != pose.iw) pose.scale *= pose.iw / b.width   // เครื่องแรมน้อยได้ภาพเล็กลง ขนาดบนจอต้องเท่าเดิม
@@ -27,9 +31,11 @@ class Page(val file: File, private var saved: String, val clip: Clip? = null, va
     fun size(w: Float, h: Float) { pose.resize(w, h); settle() }
     private fun settle() { if (!restored && bmp != null && pose.ready) { pose.restore(saved); restored = true } }
     fun state() = if (restored) pose.save() else saved
+    /** ยังพอดีจอ ไม่ได้ซูมหรือหมุนค้างไว้ */
+    val plain get() = state().removePrefix("M") == ""
 }
 
-/** ผืนภาพ: สองนิ้ว = หมุน+ซูม+เลื่อน · นิ้วเดียว = เลื่อนรูป (รูปเดียว) หรือปัดเปลี่ยนรูป (เป็นชุด) · ล็อกแล้วรูปไม่ขยับ */
+/** ผืนภาพ: สองนิ้ว = หมุน+ซูม+เลื่อน · นิ้วเดียวลาก = เลื่อนรูป · นิ้วเดียวปัดเร็วซ้ายขวา = เปลี่ยนไฟล์ (เหมือนกันทุกกรณี) · ล็อกแล้วรูปไม่ขยับ */
 class PhotoView(c: Context) : View(c) {
     var pages = listOf<Page>(); private set
     var at = 0; private set
@@ -42,19 +48,19 @@ class PhotoView(c: Context) : View(c) {
     /** รูปขยับหรือกำลังปัด: ภาพวิดีโอที่ซ้อนอยู่ขยับตาม */
     var onMove: () -> Unit = {}
     var onTap: () -> Unit = {}
+    var onDown: () -> Unit = {}
     val page get() = cur
     fun setLight(v: Int) { cur?.light = v.coerceIn(-100, 100); changed() }
     private fun moved() { invalidate(); onMove() }
     var onPage: () -> Unit = {}
     var onLockedTouch: () -> Unit = {}
-    var back = 0xFF808080.toInt()     // สีพื้นหลังที่เลือก ใช้คิดว่าไอคอนควรเป็นดำหรือขาว
 
     // ---- ซูมลึกแล้วยังคม: หยุดนิ้วแล้วโหลดเฉพาะส่วนที่เห็นแบบเต็มความละเอียด
     private val sharpen = java.util.concurrent.Executors.newSingleThreadExecutor()
     private val look = Runnable { lookCloser() }
     private fun full(p: Page): Matrix { val b = p.bmp!!; val o = p.pose; return Matrix().apply { setTranslate(-b.width / 2f, -b.height / 2f); postScale(if (o.flip) -o.scale else o.scale, o.scale); postRotate(o.rot); postTranslate(o.cx, o.cy) } }
     private fun lookCloser() {
-        val p = cur ?: return; val b = p.bmp ?: return; if (p.clip != null || !p.pose.ready || slide != 0f || p.pose.scale < 1.02f || p.tried && p.sharp == null) return
+        val p = cur ?: return; val b = p.bmp ?: return; if (p.clip != null || !p.pose.ready || slide != 0f || p.pose.scale < 1.02f || p.rough || p.tried && p.sharp == null) return
         val inv = Matrix(); if (!full(p).invert(inv)) return
         val r = RectF(0f, 0f, width.toFloat(), height.toFloat()); inv.mapRect(r); val z = p.pose.scale
         try { sharpen.execute {
@@ -63,7 +69,7 @@ class PhotoView(c: Context) : View(c) {
             post { if (p.bmp === b) { p.tile = t; invalidate() } }
         } } catch (e: java.util.concurrent.RejectedExecutionException) {}
     }
-    fun close() { removeCallbacks(look); val l = pages; try { sharpen.execute { l.forEach { it.sharp?.close(); it.sharp = null } } } catch (e: Exception) {}; sharpen.shutdown() }
+    fun close() { removeCallbacks(look); removeCallbacks(holdTask); val n = anim; anim = null; n?.cancel(); val l = pages; try { sharpen.execute { l.forEach { it.sharp?.close(); it.sharp = null } } } catch (e: Exception) {}; sharpen.shutdown() }
 
     private val m = Matrix()
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
@@ -78,10 +84,12 @@ class PhotoView(c: Context) : View(c) {
     private var id1 = -1; private var id2 = -1
     private var x1 = 0f; private var y1 = 0f; private var x2 = 0f; private var y2 = 0f
     private var downX = 0f; private var downY = 0f
-    private var moved = false; private var many = false; private var sliding = false; private var told = false
+    private var moved = false; private var many = false; private var told = false
+    private var t0 = 0L; private var cx0 = 0f; private var cy0 = 0f   // ตอนเริ่มขยับ: เวลา และที่อยู่ของรูปก่อนถูกลาก
 
     fun setPages(l: List<Page>, i: Int) {
-        stop(); val gone = pages; if (gone.isNotEmpty()) try { sharpen.execute { gone.forEach { it.sharp?.close(); it.sharp = null; it.tried = false } } } catch (e: Exception) {}
+        // เปลี่ยนทั้งชุด: ภาพเคลื่อนไหวของชุดเก่าเลิกเฉยๆ ห้ามนับว่าเปลี่ยนหน้า ไม่งั้นท่าของชุดเก่าถูกจดทับชุดใหม่
+        val a = anim; anim = null; a?.cancel(); goal = 0; val gone = pages; if (gone.isNotEmpty()) try { sharpen.execute { gone.forEach { it.sharp?.close(); it.sharp = null; it.tried = false } } } catch (e: Exception) {}
         pages = l; at = i.coerceIn(0, maxOf(0, l.size - 1)); slide = 0f; id1 = -1; id2 = -1
         l.forEach { it.size(width.toFloat(), height.toFloat()) }
         changed()
@@ -145,18 +153,6 @@ class PhotoView(c: Context) : View(c) {
         if (slide != 0f) pages.getOrNull(at + if (slide < 0) 1 else -1)?.let { one(cv, it, slide + if (slide < 0) width else -width) }
     }
 
-    /** ความสว่างเฉลี่ยของรูปใต้กรอบนี้ (0 มืด – 255 สว่าง) นอกรูปคือพื้นเทากลาง */
-    fun lightUnder(r: RectF): Float {
-        val b = bitmap; var sum = 0f; val n = 6; val out = Color.red(back) * .299f + Color.green(back) * .587f + Color.blue(back) * .114f
-        for (i in 0 until n) for (j in 0 until n) {
-            val q = if (b == null) null else pose.toImage(r.left + r.width() * (i + .5f) / n, r.top + r.height() * (j + .5f) / n)
-            if (q == null || q.first >= b!!.width || q.second >= b.height) { sum += out; continue }
-            val k = cur?.clip?.peek; val c = if (k == null) b.getPixel(q.first, q.second) else k.getPixel(q.first * k.width / b.width, q.second * k.height / b.height); val a = Color.alpha(c) / 255f
-            sum += Light.on(Color.red(c) * .299f + Color.green(c) * .587f + Color.blue(c) * .114f, cur?.light ?: 0) * a + out * (1 - a)
-        }
-        return sum / (n * n)
-    }
-
     /** จำนิ้วสองนิ้วแรกที่ยังแตะอยู่ (ยก/เพิ่มนิ้วแล้วภาพไม่กระโดด) */
     private fun rebase(e: MotionEvent, skip: Int) {
         id1 = -1; id2 = -1
@@ -166,30 +162,38 @@ class PhotoView(c: Context) : View(c) {
             else if (id2 < 0) { id2 = e.getPointerId(i); x2 = e.getX(i); y2 = e.getY(i) }
         }
     }
+    // ---- กดค้างนิ่งๆ (วิดีโอเล่นอยู่ = เร็ว 2 เท่า) · เริ่มแล้วนิ้วขยับไม่เลื่อนภาพ ปล่อยแล้วไม่นับเป็นแตะ
+    var onHoldStart: () -> Boolean = { false }; var onHoldEnd: () -> Unit = {}
+    private var holding = false; private var held = false
+    private val holdTask = Runnable { if (id1 != -1 && !moved && !many && onHoldStart()) { holding = true; held = true; performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) } }
+    fun cancelHold() { removeCallbacks(holdTask); if (holding) { holding = false; onHoldEnd() } }
     private fun lockedTouch() { if (!told) { told = true; onLockedTouch() } }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                stop(); rebase(e, -1); downX = e.x; downY = e.y; moved = false; many = false; sliding = false; told = false
+                cancelHold(); held = false; postDelayed(holdTask, 450); onDown(); stop(); rebase(e, -1); downX = e.x; downY = e.y; moved = false; many = false; told = false; cx0 = pose.cx; cy0 = pose.cy
                 vel?.recycle(); vel = VelocityTracker.obtain()
             }
-            MotionEvent.ACTION_POINTER_DOWN -> { many = true; if (sliding) { sliding = false; back() }; rebase(e, -1) }
-            MotionEvent.ACTION_POINTER_UP -> rebase(e, e.actionIndex)
-            MotionEvent.ACTION_MOVE -> move(e)
-            MotionEvent.ACTION_UP -> { if (sliding) release(e) else if (!moved && !many && e.eventTime - e.downTime < 400) onTap(); end() }
-            MotionEvent.ACTION_CANCEL -> { if (sliding) back(); end() }
+            MotionEvent.ACTION_POINTER_DOWN -> { cancelHold(); many = true; if (!held) rebase(e, -1) }
+            MotionEvent.ACTION_POINTER_UP -> if (!held) rebase(e, e.actionIndex)
+            MotionEvent.ACTION_MOVE -> if (!held) { move(e); if (moved) cancelHold() }
+            MotionEvent.ACTION_UP -> { cancelHold(); if (held) {} else if (moved && !many) release(e) else if (!moved && !many && e.eventTime - e.downTime < 400) onTap(); end() }
+            MotionEvent.ACTION_CANCEL -> { cancelHold(); end() }
         }
         if (e.pointerCount == 1) vel?.addMovement(e)
         return true
     }
-    private fun end() { sliding = false; id1 = -1; id2 = -1 }
+    private fun end() { id1 = -1; id2 = -1 }
     private fun back() { val from = slide; goal = 0; run(160, { t -> slide = from * (1 - t); moved() }) { slide = 0f; changed() } }
+    /** ปัด = นิ้วไปทางข้าง เร็ว และจบในอึดใจเดียว · ช้ากว่านี้คือลาก รูปอยู่ตรงที่ปล่อย */
     private fun release(e: MotionEvent) {
-        vel?.addMovement(e); vel?.computeCurrentVelocity(1000); val v = vel?.xVelocity ?: 0f
-        val d = if (slide < 0) 1 else -1
-        val far = abs(slide) > width * .25f; val fast = abs(v) > 500 * den && (v < 0) == (slide < 0) && abs(slide) > slop
-        if ((far || fast) && at + d in pages.indices) slideTo(d) else back()
+        if (pages.size < 2) return
+        vel?.addMovement(e); vel?.computeCurrentVelocity(1000); val v = vel?.xVelocity ?: 0f; val dx = e.x - downX; val dy = e.y - downY
+        if (e.eventTime - t0 > FLICK_MS || abs(v) < FLICK * den || (v < 0) != (dx < 0) || abs(dx) < 24 * den || abs(dx) < abs(dy) * 1.3f) return
+        // รูปเดิมกลับไปอยู่ที่ก่อนปัด แล้วทั้งแผ่นเลื่อนต่อจากตำแหน่งที่นิ้วพาไป
+        val o = pose; if (!locked && bitmap != null && o.ready) { slide = o.cx - cx0; o.cx = cx0; o.cy = cy0 }
+        val d = if (dx < 0) 1 else -1; if (at + d in pages.indices) slideTo(d) else { slide = slide.coerceIn(-width * .12f, width * .12f); back() }
     }
 
     private fun move(e: MotionEvent) {
@@ -203,18 +207,12 @@ class PhotoView(c: Context) : View(c) {
             x1 = nx; y1 = ny; x2 = mx; y2 = my
             return
         }
-        if (!moved) { if (hypot(nx - downX, ny - downY) < slop) return; moved = true
-            if (pages.size > 1 && !many) { sliding = abs(nx - downX) > abs(ny - downY); if (sliding) { x1 = nx; y1 = ny } } }
-        if (pages.size > 1) {
-            if (sliding) {   // ปลายชุดแล้วรูปขยับตามแค่นิดเดียว บอกว่าไม่มีรูปต่อ
-                slide += nx - x1; val d = if (slide < 0) 1 else -1
-                if (at + d !in pages.indices) slide = slide.coerceIn(-width * .12f, width * .12f)
-                moved()
-            }
-        } else if (locked) lockedTouch()
+        if (!moved) { if (hypot(nx - downX, ny - downY) < slop) return; moved = true; t0 = e.eventTime }
+        if (locked) { if (pages.size < 2 || e.eventTime - t0 > FLICK_MS) lockedTouch() }   // ล็อกอยู่ยังปัดเปลี่ยนไฟล์ได้
         else if (bitmap != null) { pose.pan(nx - x1, ny - y1); changed() }
         x1 = nx; y1 = ny
     }
+    companion object { const val FLICK_MS = 450L; const val FLICK = 500 }   // ความไวของการปัด: จบภายในกี่มิลลิวินาที และเร็วอย่างน้อยกี่ dp ต่อวินาที
 }
 
 /** ความสว่างของภาพ -100 ถึง 100 (0 = ตามต้นฉบับ) เปลี่ยนแค่ตอนดู ไม่แตะไฟล์ */
@@ -222,12 +220,10 @@ object Light {
     fun passes(v: Int): List<Float> = if (v <= 0) emptyList() else listOfNotNull(min(1f, v / 50f), if (v > 50) (v - 50) / 50f else null)
     private fun gain(v: Int) = 1f + v * .008f
     fun dim(v: Int) = ColorMatrixColorFilter(ColorMatrix().apply { val k = gain(v); setScale(k, k, k, 1f) })
-    /** ค่าความสว่างหลังปรับ ใช้เลือกสีไอคอน */
-    fun on(l: Float, v: Int): Float { if (v < 0) return l * gain(v); var x = l / 255f; for (a in passes(v)) x += a * x * (1 - x); return x * 255f }
     /** ใช้กับภาพวิดีโอทั้งแผ่น */
     fun effect(v: Int): RenderEffect? { if (v == 0) return null
         if (v < 0) return RenderEffect.createColorFilterEffect(dim(v))
         fun part(a: Float) = RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(ColorMatrix().apply { setScale(a, a, a, 1f) }))
-        var e = part(1f); for (a in passes(v)) { val b = e; e = RenderEffect.createBlendModeEffect(b, RenderEffect.createChainEffect(part(a), b), BlendMode.SCREEN) }
+        var e = part(1f); for (a in passes(v)) { val b = e; e = RenderEffect.createBlendModeEffect(b, part(a), BlendMode.SCREEN) }   // เพิ่มจากภาพเดิมทุกชั้น สูตรเดียวกับภาพนิ่ง ไม่งั้นสลับมาวิดีโอแล้วแสงกระโดด
         return e }
 }

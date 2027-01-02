@@ -1,7 +1,7 @@
 // Sabaijai v2.61 — เรียก "สบายใจ" โดยไม่ต้องแตะจอ และไม่ต้องสมัครอะไร (เลิกใช้ Picovoice ที่ต้องมีกุญแจ)
 // ฟังในมือถือทั้งหมด ไม่ส่งเสียงออกไปไหน: ตัวจับเสียงพูด (Silero VAD) ตัดช่วงที่มีคนพูด → ตัวแปลงเสียงเป็นข้อความภาษาไทย
 // (sherpa-onnx zipformer ภาษาไทย) → ถ้ามีคำว่า "สบายใจ" (ไม่ใช่ "ไม่สบายใจ") = เรียก · ส่วนที่พูดต่อท้าย = คำสั่งแรก
-// ไฟล์ตัวฟัง ~160 MB โหลดครั้งเดียว (ตั้งค่า › เรียก “สบายใจ”) จาก Releases ของ repo นี้ (wake-th-1)
+// ไฟล์ตัวฟัง ~160 MB โหลดครั้งเดียว (ตั้งค่า › ผู้ช่วยเสียง › เรียก “สบายใจ”) จาก Releases ของ repo นี้ (wake-th-1)
 package com.arak.sabaijai
 
 import android.content.Context
@@ -26,6 +26,8 @@ object Wake {
     @Volatile var onHit: ((String, ShortArray) -> Unit)? = null
     /** ข้อความล่าสุดที่ตัวฟังได้ยิน (ไว้ดูในบันทึก/ทดสอบ) */
     @Volatile var lastText = ""
+    /** v3.3 ได้ยินคำสั้นๆ ที่คล้ายคำเรียกแต่ไม่นับว่าเรียก กี่ครั้ง (ส่งแค่จำนวน ไม่ส่งคำพูด) */
+    @Volatile var near = 0
 
     /** โหลดไฟล์ตัวฟังครบแล้วไหม */
     fun ready(ctx: Context): Boolean { val d = dir(ctx); return FILES.all { File(d, it.first).let { f -> f.exists() && f.length() > 1000 } } }
@@ -125,18 +127,26 @@ object Wake {
                 val seg = FloatArray(len) { ring[((b + it) % ring.size).toInt()] }
                 if (decoding) { android.util.Log.i("SBJ_WAKE", "skip segment (still decoding)"); continue }
                 decoding = true
-                worker.execute { try { check(seg) } finally { decoding = false } }
+                worker.execute { try { check(seg, end) } finally { decoding = false } }
             }
         }
     }
-    private fun check(seg: FloatArray) {
+    /** v3.2 เสียงที่พูดต่อหลังคำเรียก ระหว่างที่ตัวฟังกำลังคิด/สลับไมค์ (เดิมหายไป ต้องพูดใหม่) — ว่าง = ไม่ได้พูดต่อ */
+    @Synchronized fun after(): ShortArray {
+        val n = (total - hitEnd).coerceIn(0L, ring.size - 1L).toInt(); if (hitEnd <= 0 || n < 1600) return ShortArray(0)
+        val b = total - n; val o = ShortArray(n) { (ring[((b + it) % ring.size).toInt()] * 32767f).toInt().coerceIn(-32768, 32767).toShort() }
+        val fr = (0 until n / 512).map { o.copyOfRange(it * 512, it * 512 + 512) }
+        return if (Live.hasSpeech(fr, 0)) o else ShortArray(0)
+    }
+    @Volatile private var hitEnd = 0L
+    private fun check(seg: FloatArray, end: Long) {
         val r = asr ?: return
         val text = try { val st = r.createStream(); st.acceptWaveform(seg, 16000); r.decode(st); val x = r.getResult(st).text; st.release(); x } catch (e: Throwable) { android.util.Log.w("SBJ_WAKE", "decode: $e"); return }
         val tx = text.replace(" ", "").trim()
         lastText = tx
         android.util.Log.i("SBJ_WAKE", "heard: $tx")
-        val m = match(tx) ?: return
-        android.util.Log.i("SBJ_WAKE", "hit · rest=\"$m\"")
+        val m = match(tx) ?: run { if (tx.length <= 14 && tx.contains("ใจ")) near++; return }
+        android.util.Log.i("SBJ_WAKE", "hit · rest=\"$m\""); hitEnd = end
         onHit?.invoke(m, ShortArray(seg.size) { (seg[it] * 32767f).toInt().coerceIn(-32768, 32767).toShort() })
     }
     /** ข้อความ → null = ไม่ได้เรียก · ข้อความต่อท้ายคำเรียก (ว่าง = เรียกเฉยๆ) — "ไม่สบายใจ" ไม่นับ */

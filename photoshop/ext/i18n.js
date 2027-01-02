@@ -191,50 +191,43 @@ export function t(lang, key, vars) {
 
 export const CHANGELOG = [
   {
-    v: '2.1', date: '2026-12-10',
-    th: [
-      'ทางลัด "DragOriginal v2.1" บนเดสก์ท็อปและในเมนู Start (เปิดหน้าต่างสถานะ) — ชื่อมีเลขเวอร์ชัน รู้ทันทีว่ารันรุ่นไหน',
-      'อัปเดตแล้วเปลี่ยนชื่อทางลัดเดิมให้ตรงเวอร์ชันใหม่เอง (ไม่สร้างซ้ำ) · ปุ่มที่ปักไว้บนแถบงานก็เปลี่ยนชื่อตาม · ทางลัดที่ลบทิ้งเองแล้ว ไม่สร้างกลับมา',
-      'ชื่อใน "แอปที่ติดตั้ง" ของ Windows มีเลขเวอร์ชันด้วย · ถอนการติดตั้ง = ลบทางลัดให้หมด'
+    "v": "2.2",
+    "date": "2026-12-31",
+    "th": [
+      "ปรับปรุงการแสดงผล"
     ],
-    en: [
-      '"DragOriginal v2.1" shortcuts on the desktop and in the Start menu (open the status window) — the name shows which version runs',
-      'Updates rename the existing shortcuts to the new version (no duplicates) · a pinned taskbar button is renamed too · shortcuts you deleted are not re-created',
-      'Windows "Installed apps" name shows the version · uninstall removes all shortcuts'
+    "en": [
+      "Improved display"
     ]
   },
   {
-    v: '2.0', date: '2026-12-09',
-    th: [
-      'เปลี่ยนชื่อเป็น DragOriginal (เดิม Open in Photoshop) — ลากรูปจากเว็บไปปล่อยที่ไหนก็ได้ ได้ไฟล์ต้นฉบับตัวใหญ่สุด ไม่ต้องคลิกขวา "บันทึกรูปเป็น" อีก',
-      'ปล่อยบนเดสก์ท็อป/ในโฟลเดอร์ = ได้ไฟล์ต้นฉบับ (เดิม Chrome ให้แค่ขนาดที่โชว์บนเว็บ) · ไม่เก็บสำเนาซ้ำ',
-      'ปล่อยในโปรแกรมไหนก็ได้ (Photoshop, LINE, Paint ฯลฯ) ได้ไฟล์จริง · โปรแกรมที่รับแค่ตัวหนังสือ ได้ลิงก์รูปตัวใหญ่สุดแทน',
-      'ปล่อยลงช่องอัปโหลดของเว็บในแท็บ/หน้าต่าง Chrome อื่น (เช่น GitHub) = ส่งเป็นไฟล์ต้นฉบับ · หน้าเว็บไม่รับ = บอกตรงๆ · ลากในหน้าเดียวกันทำงานเหมือนเดิม',
-      'ชี้ปุ่มบนแถบงานให้โปรแกรม/โฟลเดอร์เด้งขึ้นมาบัง Chrome แล้วปล่อย ก็ได้ไฟล์ต้นฉบับ',
-      'ป้ายบอกว่าวางลงโปรแกรมไหน · ตั้งค่า "ใช้กับ: ทุกที่ / เฉพาะ Photoshop" · อัปเดตจาก v1.0 กดปุ่มเดียว'
+    "v": "2.1",
+    "date": "2026-12-10",
+    "th": [
+      "ปรับปรุงการใช้งาน"
     ],
-    en: [
-      'Renamed DragOriginal (was Open in Photoshop) — drag web pictures anywhere and get the original, largest file; no more right-click "Save image as"',
-      'Desktop/folders = the original file (Chrome alone gives the size shown on the page) · no duplicate copy kept',
-      'Any program (Photoshop, LINE, Paint…) gets a real file · text-only programs get the link to the largest image',
-      'Dropping on an upload box in another Chrome tab/window (e.g. GitHub) sends the original file · says so if the page does not take it · dragging within the same page works as before',
-      'Hover a taskbar button to bring a program/folder over Chrome, then drop — still the original file',
-      'Toast says which program it went to · setting "Use with: Everywhere / Photoshop only" · one-click update from v1.0'
+    "en": [
+      "Improved usability"
     ]
   },
   {
-    v: '1.0', date: '2026-12-09',
-    th: [
-      'เวอร์ชันแรก: ลากรูปจาก Chrome ไปปล่อยใน Photoshop ได้ตรงๆ — ปล่อยบนเอกสาร = ใส่ลงเอกสาร, ไม่มีเอกสาร = เปิดเป็นไฟล์ใหม่',
-      'ได้รูปตัวใหญ่สุดที่เว็บมี (Pinterest ต้นฉบับ, X/Twitter ต้นฉบับ, srcset ตัวใหญ่สุด ฯลฯ) · WebP/AVIF แปลงเป็น PNG ไม่ลดคุณภาพ · JPG/PNG ใช้ไฟล์ต้นฉบับตรงๆ',
-      'ทางสำรอง: คลิกขวาที่รูป › เปิดใน Photoshop',
-      'เก็บสำเนาไว้ใน Downloads\\เปิดใน Photoshop\\วันที่ · รายการรูปล่าสุด · ไทย/English · สว่าง/มืด · เช็กอัปเดตและอัปเดตปุ่มเดียว · ถอนการติดตั้งได้'
+    "v": "2.0",
+    "date": "2026-12-09",
+    "th": [
+      "เปลี่ยนชื่อเป็น DragOriginal ลากรูปจากเว็บไปวางได้ทุกที่"
     ],
-    en: [
-      'First version: drag pictures from Chrome straight into Photoshop — onto a document = placed in it, no document = opens as a new file',
-      'Gets the largest version the site has (Pinterest originals, X/Twitter originals, largest srcset, …) · WebP/AVIF converted to lossless PNG · JPG/PNG kept as the original file',
-      'Backup way: right-click a picture › Open in Photoshop',
-      'Keeps a copy in Downloads\\เปิดใน Photoshop\\date · recent images list · Thai/English · light/dark · one-click update · uninstall'
+    "en": [
+      "Renamed to DragOriginal. Drag web pictures anywhere"
+    ]
+  },
+  {
+    "v": "1.0",
+    "date": "2026-12-09",
+    "th": [
+      "รุ่นแรก"
+    ],
+    "en": [
+      "First version"
     ]
   }
 ];

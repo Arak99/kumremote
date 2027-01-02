@@ -1,65 +1,189 @@
+v2.31 (02/01/2027)
+- ปรับปรุงหน้าเลือกไฟล์และความเร็วในการเปิดไฟล์
+- Improved file picker and faster opening
+
+v2.30 (01/01/2027)
+- ปรับปรุงการเล่นวิดีโอและหน้าตั้งค่า แก้ปัญหาหลายจุด
+- Improved video playback and settings, fixed several issues
+
+v2.29 (01/01/2027)
+- ปรับปรุงหน้าตาแอป
+- Improved app design
+
+v2.28 (01/01/2027)
+- ปรับปรุงหน้าตั้งค่า
+- Improved settings
+
+v2.27 (01/01/2027)
+- ปรับปรุงหน้าตั้งค่า
+- Improved settings
+
+v2.26 (01/01/2027)
+- ปรับปรุงหน้าแรกและหน้าตั้งค่า
+- Improved home page and settings
+
+v2.25 (01/01/2027)
+- ปรับปรุงการใช้งาน
+- Improved ease of use
+
+v2.24 (01/01/2027)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.23 (01/01/2027)
+- ปรับปรุงการเล่นวิดีโอ
+- Improved video playback
+
+v2.22 (31/12/2026)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.21 (31/12/2026)
+- ปรับปรุงการอัปเดตแอป
+- Improved app updates
+
+v2.20 (31/12/2026)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.19 (31/12/2026)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.18 (31/12/2026)
+- ปรับปรุงการอัปเดตแอป
+- ปรับปรุงการแสดงผล
+- Improved app updates
+- Improved display
+
+v2.17 (31/12/2026)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.16 (31/12/2026)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.15 (31/12/2026)
+- ปรับปรุงการอัปเดตแอป
+- ปรับปรุงการแสดงผล
+- Improved app updates
+- Improved display
+
+v2.14 (30/12/2026)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.13 (30/12/2026)
+- เพิ่มการเล่นวิดีโอเร็ว 2 เท่าเมื่อกดค้าง
+- เพิ่มการลากเพื่อเลือกหลายไฟล์
+- ปรับปรุงการแสดงผล
+- Hold a video to play it at 2x
+- Drag to choose several files
+- Improved display
+
+v2.12 (30/12/2026)
+- ปรับปรุงการเล่นวิดีโอ
+- Improved video playback
+
+v2.11 (26/12/2026)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.10 (26/12/2026)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.9 (26/12/2026)
+- เพิ่มโหมดหน้าจอไม่ดับทั้งโทรศัพท์
+- ปรับปรุงการแสดงผล
+- Keep the screen on for the whole phone
+- Improved display
+
+v2.8 (26/12/2026)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.7 (26/12/2026)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.6 (26/12/2026)
+- ปรับปรุงการใช้งาน
+- ปรับปรุงการแสดงผล
+- Improved usability
+- Improved display
+
+v2.5 (26/12/2026)
+- ปรับปรุงการใช้งาน
+- ปรับปรุงการแสดงผล
+- Improved usability
+- Improved display
+
+v2.4 (25/12/2026)
+- ปรับปรุงการแสดงผล
+- Improved display
+
+v2.3 (25/12/2026)
+- เพิ่มการอัปเดตอัตโนมัติ
+- ปรับปรุงการเล่นวิดีโอ
+- Automatic updates
+- Improved video playback
+
+v2.2 (25/12/2026)
+- เพิ่มตัวกรองรูปและวิดีโอ
+- Photo and video filters
+
+v2.1 (25/12/2026)
+- ปรับปรุงการใช้งาน
+- Improved usability
+
 v1.9 (25/12/2026)
-- ลากวิดีโอแล้วภาพเดินตามนิ้ว ไม่กระโดดข้าม และมีแถบขีดสำหรับเลื่อนทีละเฟรม
-- ปรับความสว่างของรูปและวิดีโอได้ อยู่ในปุ่มหยดน้ำ แต่ละไฟล์จำค่าของตัวเอง
-- ปุ่มนำออก เอาไฟล์ออกจากจอหรือจากชุด กดพลาดเอากลับมาได้ ไฟล์จริงไม่ถูกลบ
-- The picture follows your finger when you drag a video, and a ruler moves it frame by frame
-- Brightness for photos and videos, under the drop button. Each file keeps its own
-- Take out removes a file from the screen or the set. You can bring it back, and the real file is not deleted
+- เพิ่มการปรับความสว่าง
+- ปรับปรุงการใช้งาน
+- Brightness control
+- Improved usability
 
 v1.8 (24/12/2026)
-- เปิดวิดีโอแล้วหมุน ซูม กลับด้านได้เหมือนรูป รวมชนิดเก่าอย่าง AVI WMV FLV
-- เล่น หยุด เล่นวน ถอยหรือไป 5 วินาที ตอนหยุดเลื่อนทีละเฟรม ปรับความเร็ว 0.25 ถึง 2 เท่า
-- เร่งเสียงได้ถึง 200% ปิดเสียงได้ แอปจำค่าไว้
-- วิดีโออยู่ในหน้าเลือกเดียวกับรูป และจัดชุดรวมกับรูปได้
-- แอปใหญ่ขึ้น เพราะใส่ตัวเล่นวิดีโอ VLC (libVLC สัญญาอนุญาต LGPL 2.1)
-- Open videos and turn, zoom or mirror them like photos, including old kinds such as AVI, WMV and FLV
-- Play, pause, repeat, jump 5 seconds, step one frame while paused, speed from 0.25x to 2x
-- Volume up to 200%, and mute. The app remembers your choice
-- Videos sit with your photos and can be mixed in one set
-- The app is bigger because it includes the VLC video player (libVLC, LGPL 2.1 licence)
+- รองรับวิดีโอ ใช้ตัวเล่น VLC (LGPL 2.1)
+- Video support, with the VLC player (LGPL 2.1)
 
 v1.7 (24/12/2026)
-- หน้าอัลบั้ม: รูปปกเรียงตรงกันทุกแถว แม้ชื่ออัลบั้มยาวสองบรรทัด
-- อัลบั้มที่รูปล่าสุดเปิดไม่ได้ ใช้รูปถัดไปเป็นปกแทนช่องว่าง
-- Albums: covers line up in every row, even with long names
-- If an album's newest photo can't be read, the next one is used as its cover
+- ปรับปรุงการแสดงผล
+- Improved display
 
 v1.6 (24/12/2026)
-- หน้าเลือกรูปเหลือ 3 แท็บ อัลบั้มเป็นตารางมีรูปปก ไม่ต้องไถหาชื่อ
-- เลือกสีพื้นหลังได้ เทา ขาว ดำ หรือสีอื่น ปุ่มอยู่ในแถบ แถบปุ่มอยู่กลางจอพอดี
-- รูปความละเอียดสูงซูมลึกแล้วยังคม ล็อกแล้วจอไม่พลิก เปิดรูปเดิมมุมที่จัดไว้ยังอยู่
-- แก้ปุ่มอัปเดตค้าง การ์ดรุ่นใหม่ไม่ขึ้น หน้าเลือกรูปเด้งขึ้นบน และบอกตรงๆ เมื่อเครื่องเต็ม
-- Three tabs for choosing photos, albums shown with covers
-- Background color: grey, white, black or your own. The button bar is centered
-- Big photos stay sharp when zoomed. Lock also stops screen rotation. A photo you reopen keeps its angle
-- Fixed: stuck update button, missing update card, photo list jumping to the top, wrong message when storage is full
+- เพิ่มการเลือกสีพื้นหลัง
+- ปรับปรุงการแสดงผล
+- Background colors
+- Improved display
 
 v1.5 (24/12/2026)
-- หน้าตั้งค่าจัดใหม่ ทุกแถวหน้าตาเดียวกัน แบ่งเป็นกลุ่ม ตัวอย่างความเข้มใช้รูปที่เปิดอยู่จริง
-- แถบปุ่มเหลือบรรทัดเดียว ห่างเท่ากันทุกปุ่ม กดล็อกแล้วไม่เบียดกัน
-- New settings page with matching rows. The strength preview uses your own photo
-- Button bar is one line with even spacing, and nothing moves when you lock
+- ปรับปรุงการแสดงผล
+- Improved display
 
 v1.4 (24/12/2026)
-- อัปเดตในแอปได้เลย มีรุ่นใหม่แอปบอกเอง กดปุ่มเดียวโหลดและติดตั้งให้ รูปและค่าที่ตั้งไว้อยู่ครบ
-- Update inside the app: it tells you when a new version is out, one button downloads and installs it
+- เพิ่มการอัปเดตในแอป
+- In-app updates
 
 v1.3 (24/12/2026)
-- เลือกหลายรูปเป็นชุด ติ๊ก 1 2 3 แล้วปัดเปลี่ยนรูป แต่ละรูปจำมุมของตัวเอง และเปิดชุดล่าสุดซ้ำได้
-- ไอคอนลอยไม่มีกรอบ ลากไปวางขอบไหนก็ได้ สลับดำขาวเองตามรูป ปรับความเข้มได้
-- ปุ่มพื้นใสแทนแถบทึบ เพิ่มล็อกรูป กลับด้าน และจอไม่ดับตอนดูรูป
-- Photo sets with 1 2 3 ticks, swipe between photos, recent sets
-- Floating icon you can drag, adjustable strength, see-through buttons
-- Lock, mirror, and keep the screen on
+- เพิ่มการจัดชุดรูปและไอคอนลอย
+- ปรับปรุงการใช้งาน
+- Photo sets and a floating icon
+- Improved usability
 
 v1.2 (24/12/2026)
-- แถบปุ่มย้ายไปบนสุดและซ่อนได้ ตอนดูรูปเหลือไอคอนเล็กมุมขวาบน พื้นหลังเป็นเทากลาง
-- Buttons moved to a top bar you can hide. Only a small icon stays while viewing. Neutral grey background
+- ปรับปรุงการใช้งาน
+- ปรับปรุงการแสดงผล
+- Improved usability
+- Improved display
 
 v1.1 (24/12/2026)
-- แตะรูปแล้วเปิดเลย ไม่ต้องติ๊กแล้วกดเสร็จสิ้น เลือกดูทีละอัลบั้มได้
-- Tap a photo and it opens right away, no tick or Done. Browse by album
+- เพิ่มการดูรูปตามอัลบั้ม
+- ปรับปรุงการใช้งาน
+- Album browsing
+- Improved usability
 
 v1.0 (24/12/2026)
-- รุ่นแรก: เปิดรูปจากมือถือ แล้วใช้สองนิ้วหมุน ซูม เลื่อน ได้อิสระ
-- First version: open a photo, then turn, zoom and move it freely with two fingers
+- รุ่นแรก
+- First version

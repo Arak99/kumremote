@@ -2,12 +2,12 @@
 name: mic-build
 on:
   push:
-    branches: [main]
+    branches: [main, mic-dev]
     paths: ["mic/android/**", "mic/pc/**", ".github/workflows/mic.yml"]
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: { group: mic-build, cancel-in-progress: false }
+concurrency: { group: "mic-build-${{ github.ref }}", cancel-in-progress: false }
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -172,9 +172,24 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: e2e, path: out/ }
+  # สาขาทดลอง (mic-dev): ไม่ปล่อย — เก็บผลทดสอบ+ภาพไว้ที่สาขา mic-dev-results
+  dev-results:
+    needs: [android, windows, android-e2e]
+    if: always() && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: art }
+      - shell: bash
+        run: |
+          mkdir r && cd r && git init -q && git config user.name "mic-build" && git config user.email "actions@users.noreply.github.com"
+          cp ../art/*/*.txt ../art/*/*.png . 2>/dev/null || true
+          echo "android=${{ needs.android.result }} windows=${{ needs.windows.result }} e2e=${{ needs.android-e2e.result }} run=${{ github.run_id }} sha=${{ github.sha }}" > result.txt
+          git add -A && git commit -qm "ผลทดสอบสาขาทดลอง ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:mic-dev-results
   publish:
     needs: [android, windows, android-e2e]
-    if: always()
+    if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

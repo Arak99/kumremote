@@ -1,0 +1,26 @@
+--- after update, before opening ---
+0
+                android.title=String (ตอนนี้เรียก “สบายใจ” ยังไม่ได้)
+--- after opening ---
+  * ServiceRecord{1e2c0c0 u0 com.arak.sabaijai/.VoiceService}
+    intent={act=ready cmp=com.arak.sabaijai/.VoiceService}
+    infoAllowStartForeground=[callingPackage: com.arak.sabaijai; callingUid: 10145; uidState: TOP ; intent: Intent { act=ready cmp=com.arak.sabaijai/.VoiceService }; code:PROC_STATE_TOP; tempAllowListReason:<broadcast:1000:android.intent.action.MY_PACKAGE_REPLACED,reason:,reasonCode:PACKAGE_REPLACED,duration:20000,callingUid:1000>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null]
+    isForeground=true foregroundId=21 foregroundNoti=Notification(channel=voice shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 actions=2 vis=PRIVATE)
+  session:137 -- source client=VOICE_RECOGNITION, dev=2ch 44100Hz ENCODING_PCM_16BIT -- uid:10145 -- patch:18 -- pack:com.arak.sabaijai -- format client=1ch 16000Hz ENCODING_PCM_16BIT, dev=2ch 44100Hz ENCODING_PCM_16BIT -- silenced:false -- effects client=, dev=
+12-30 17:28:14:143 rec start riid:111 uid:10145 session:137 src:VOICE_RECOGNITION not silenced pack:com.arak.sabaijai
+12-30 17:26:52.594  2968  2968 I SBJ_DIAG: update: start v3.11
+12-30 17:27:03.395  2968  2968 I SBJ_DIAG: wake state: on=false file=false mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 17:27:06.029  2968  2968 I SBJ_DIAG: update: download v3.11 ok 86882487 · visible=true
+12-30 17:27:06.038  2968  2968 I SBJ_DIAG: update: open installer Sabaijai_v3.11.apk
+12-30 17:27:16.131  2968  2968 I SBJ_DIAG: update: start v3.11
+12-30 17:27:20.044  2968  2968 I SBJ_DIAG: update: download v3.11 ok 86882487 · visible=false
+12-30 17:27:20.071  2968  2968 I SBJ_DIAG: update: notified v3.11
+12-30 17:27:20.621  2968  2968 I SBJ_DIAG: update: open installer Sabaijai_v3.11.apk
+12-30 17:27:25.386  2968  2968 I SBJ_DIAG: update: start v0.0
+12-30 17:27:25.756  2968  2968 I SBJ_DIAG: update: download v0.0 FAIL http 404 · visible=true
+12-30 17:27:43.143  2968  2968 I SBJ_DIAG: wake state: on=false file=true mic=true service=false listening=false yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+12-30 17:28:10.456  6789  6789 I SBJ_VOICE: ensure: service=false listening=false → start
+12-30 17:28:10.467  6789  6789 I SBJ_VOICE: state ready
+12-30 17:28:12.478  6789  6951 I SBJ_DIAG: voices tool: ok
+12-30 17:28:25.459  6789  6789 I SBJ_DIAG: wake state: on=true file=true mic=true service=true listening=true yield=false phonemic=false talking=false err=- hits=0 false=0 near=0 hours=0.0
+AFTER UPDATE: listening again

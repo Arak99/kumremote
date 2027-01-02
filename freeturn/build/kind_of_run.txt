@@ -1,0 +1,1 @@
+quick=1 com.arak.freeturn.E2ETest#a_firstOpen,com.arak.freeturn.E2ETest#g9k_switch,com.arak.freeturn.E2ETest#i_oneTapOpens,com.arak.freeturn.E2ETest#i_x_albumsLikeRealPhone,com.arak.freeturn.E2ETest#i_x_days,com.arak.freeturn.E2ETest#i_x_dragSelect,com.arak.freeturn.E2ETest#k_openFromOtherApp

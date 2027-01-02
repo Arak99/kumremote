@@ -212,6 +212,8 @@ namespace SabaijaiMic
             for (int role = 0; role < 3; role++) ok &= pc.SetDefaultEndpoint(id, role) == 0;
             return ok;
         }
+        /// <summary>v2.17 ทางเข้าของสายไมค์เสมือน (ไม่ใช่ลำโพงจริง) — ชื่อต่างกันตามวิธีติดตั้ง</summary>
+        public static bool IsCable(Dev d) { return d != null && d.Name != null && (d.Name.StartsWith("CABLE", StringComparison.OrdinalIgnoreCase) || d.Name.IndexOf("VB-Audio Virtual Cable", StringComparison.OrdinalIgnoreCase) >= 0); }
         // ไมค์มือถือเป็นไมค์หลักอยู่ไหม
         public static bool CableIsDefaultMic()
         {
@@ -234,6 +236,34 @@ namespace SabaijaiMic
         {
             var d = Find(Capture, CableOut); if (d == null) return false;
             return SetDefault(d.Id);
+        }
+    }
+
+    /// <summary>v2.17 กันเสียงคอม (วิดีโอ/เพลง) ไหลเข้าไมค์: ปิดลำโพงบลูทูธแล้ว Windows ชอบเลื่อนไปใช้สายไมค์เสมือนเป็นลำโพงหลัก
+    /// → ย้ายไปลำโพงจริงตัวอื่นทันที และพอลำโพงเดิมกลับมา ก็คืนให้เอง · ตัดสินล้วนๆ ไม่แตะเครื่อง (ทดสอบได้)</summary>
+    public class SpeakerGuard
+    {
+        public string Speaker = "", Parked = "";   // ลำโพงที่คนใช้จริง · ตัวที่เราย้ายไปพักไว้
+        public bool Leaking;                       // เสียงคอมยังเข้าไมค์อยู่ เพราะไม่มีลำโพงตัวอื่นเลย
+        static bool Call(AudioDevices.Dev d) { return d.Name != null && (d.Name.IndexOf("Hands-Free", StringComparison.OrdinalIgnoreCase) >= 0 || d.Name.StartsWith("Headset (", StringComparison.OrdinalIgnoreCase)); }
+        /// <summary>คืน id ที่ต้องตั้งเป็นลำโพงหลัก หรือ null = ไม่ต้องทำอะไร</summary>
+        public string Step(List<AudioDevices.Dev> all, string cur)
+        {
+            Leaking = false; AudioDevices.Dev c = null, spk = null;
+            foreach (var d in all) { if (d.Id == cur) c = d; if (d.Id == Speaker && !AudioDevices.IsCable(d)) spk = d; }
+            if (c == null) return null;
+            if (!AudioDevices.IsCable(c))
+            {
+                if (Parked != "" && cur == Parked) { if (spk == null || spk.Id == cur) return null; Parked = ""; return spk.Id; }   // ลำโพงเดิมกลับมาแล้ว
+                Speaker = cur; Parked = ""; return null;                                                                            // คนเลือกเอง / Windows สลับให้ถูกแล้ว
+            }
+            if (spk != null) { Parked = ""; return spk.Id; }
+            // ลำโพงที่ใช้โทร (Hands-Free ของมือถือ/หูฟัง) ไว้ท้ายสุด: เสียงแย่ และอาจไปดังในมือถือ
+            AudioDevices.Dev best = null, call = null;
+            foreach (var d in all) { if (AudioDevices.IsCable(d)) continue; if (Call(d)) { if (call == null) call = d; } else if (best == null) best = d; }
+            if (best == null) best = call;
+            if (best == null) { Leaking = true; return null; }
+            Parked = best.Id; return best.Id;
         }
     }
 }

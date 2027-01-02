@@ -94,6 +94,12 @@ class MicService : Service() {
     @Volatile private var recCall = false
     @Volatile private var mySession = -1
     private var recCb: Any? = null
+    // v2.16 แบ่งเสียงให้สบายใจฟังคำเรียก: บริการแบ่งเสียงเปิดอยู่เฉพาะตอนไมค์เปิด
+    private var sharing = false
+    private val shareCon = object : android.content.ServiceConnection { override fun onServiceConnected(n: android.content.ComponentName?, b: IBinder?) {}; override fun onServiceDisconnected(n: android.content.ComponentName?) {} }
+    private fun syncTap() = WakeTap.state(MicState.running && MicState.connected && !MicState.muted && !MicState.inCall, MicState.paused)
+    /** สบายใจเพิ่งคืนไมค์ (คุยจบ) → ช่วงสั้นๆ นี้ไม่ต้องรอเผื่อ 4–15 วิ */
+    @Volatile private var quickUntil = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -117,6 +123,8 @@ class MicService : Service() {
         MicState.status = L.t("กำลังหา ${pc.name}", "Looking for ${pc.name}"); MicState.detail = ""
         stopping = false
         startFg()
+        WakeTap.released = { quickUntil = System.currentTimeMillis() + 4000; conflictStreak = 0 }
+        sharing = try { bindService(Intent(this, WakeShare::class.java), shareCon, Context.BIND_AUTO_CREATE) } catch (_: Exception) { false }
         @SuppressLint("WakelockTimeout")
         wake = (getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "sabaijaimic:mic").apply { acquire() }
         @Suppress("DEPRECATION")
@@ -210,7 +218,7 @@ class MicService : Service() {
     /** ชนกันถี่ → รอนานขึ้นเรื่อยๆ (4 → 8 → 15 วิ) ไม่สลับไปมาจนแอปอื่นใช้ไม่ได้ */
     private var conflictStreak = 0
     private var lastPauseAt = 0L
-    private fun holdMs() = when { conflictStreak <= 1 -> 4000L; conflictStreak == 2 -> 8000L; else -> 15000L }
+    private fun holdMs() = when { System.currentTimeMillis() < quickUntil -> 150L; conflictStreak <= 1 -> 4000L; conflictStreak == 2 -> 8000L; else -> 15000L }
     private fun someoneElseWantsMic(): Boolean {
         callMode = inCallMode()
         val kcall = callMode && keepCall()
@@ -270,6 +278,7 @@ class MicService : Service() {
         val out48 = ShortArray(960); val relayBuf = ShortArray(960); var relayFill = 0
         val st = Proto.AdpcmState(); var seq = 0; var openFails = 0
         while (!stopping) {
+            syncTap()
             // ใช้ไมค์เฉพาะตอนต่อคอมติดแล้ว — ระหว่างรอต่อ/คอมรีสตาร์ท ไมค์ว่างให้แอปอื่นใช้ (v1.2)
             if (!MicState.connected) { MicState.level = 0f; Thread.sleep(150); continue }
             // v2.6: ปิดเสียงชั่วคราว = ปล่อยไมค์คืนให้มือถือจริงๆ (เดิมยังจับไมค์ไว้ แค่ไม่ส่งเสียง → แอปอื่นเช่น Claude ใช้ไมค์ไม่ได้)
@@ -321,6 +330,8 @@ class MicService : Service() {
                         out48[i] = x.toShort(); val ax = abs(x); if (ax > peak) peak = ax
                     }
                     MicState.level = if (MicState.muted) 0f else maxOf(MicState.level * 0.8f, Proto.loud(peak))
+                    if (n20 % 10 == 0) syncTap()
+                    if (WakeTap.on && !recCall && !MicState.muted) WakeTap.offer(out48, 960)   // ระหว่างคุยสายไม่แบ่ง
                     val l = link
                     if (l == null || !l.alive || !MicState.connected || MicState.muted) { relayFill = 0; continue }
                     if (l.local) {
@@ -457,6 +468,7 @@ class MicService : Service() {
         stopping = true
         MicState.stopReason = reason
         MicState.running = false; MicState.connected = false; MicState.level = 0f
+        syncTap(); WakeTap.released = null; if (sharing) { sharing = false; try { unbindService(shareCon) } catch (_: Exception) {} }
         try { curRec?.stop() } catch (_: Exception) {} // v2.6: คืนไมค์ให้มือถือทันทีที่กดหยุด
         MicState.status = reason ?: L.t("ไมค์ปิดอยู่", "Mic is off"); MicState.detail = ""
         try { link?.close() } catch (_: Exception) {}

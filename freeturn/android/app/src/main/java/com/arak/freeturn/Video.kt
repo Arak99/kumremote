@@ -15,7 +15,13 @@ import java.io.File
 import kotlin.math.*
 
 /** วิดีโอหนึ่งไฟล์ในชุด: ไฟล์อยู่ที่ไหน ขนาดเท่าไร เล่นถึงไหนแล้ว */
-class Clip(val src: Uri, var dur: Long, val w: Int, val h: Int, val frame: Float) { var at = 0L; @Volatile var peek: Bitmap? = null; var framed = true }
+class Clip(val src: Uri, var dur: Long, val w: Int, val h: Int, val frame: Float) { var at = 0L; var framed = true
+    /** ตอนปัดออกไปกำลังเล่นอยู่ไหม กลับมาจะได้เป็นเหมือนที่ทิ้งไว้ */
+    var on = false
+    /** ค่าสีที่เทียบกับตัวเล่นแล้ว */
+    @Volatile var mix: IntArray? = null
+    /** เล่นค้างไว้กลางคลิป (ไม่ใช่ต้นหรือท้าย) */
+    val midway get() = at in 1 until max(1L, dur - 200) }
 
 object Videos {
     @Volatile private var vlc: LibVLC? = null
@@ -32,7 +38,7 @@ object Videos {
     fun media(c: Context, u: Uri): Pair<Media, ParcelFileDescriptor?> {
         if (u.scheme == "file") return Media(lib(c), u.path!!) to null
         val p = c.contentResolver.openFileDescriptor(u, "r") ?: throw java.io.FileNotFoundException()
-        return Media(lib(c), p.fileDescriptor) to p
+        return try { Media(lib(c), p.fileDescriptor) to p } catch (e: Throwable) { p.close(); throw e }
     }
 
     /** อ่านขนาด ความยาว และภาพแรก · null = ไม่ใช่วิดีโอที่เปิดได้ */
@@ -46,14 +52,14 @@ object Videos {
             if (b != null) {
                 if (n(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION) % 180 != 0) { val t = w; w = h; h = t }
                 if ((w > h) != (b.width > b.height) && b.width != b.height) { w = b.width; h = b.height }
-                try { val x = MediaExtractor(); x.setDataSource(c, u, null); for (i in 0 until x.trackCount) { val f = x.getTrackFormat(i); if (f.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true && f.containsKey(MediaFormat.KEY_FRAME_RATE)) fps = f.getInteger(MediaFormat.KEY_FRAME_RATE).toFloat() }; x.release() } catch (e: Exception) {}
+                val x = MediaExtractor(); try { x.setDataSource(c, u, null); for (i in 0 until x.trackCount) { val f = x.getTrackFormat(i); if (f.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true && f.containsKey(MediaFormat.KEY_FRAME_RATE)) fps = f.getInteger(MediaFormat.KEY_FRAME_RATE).toFloat() } } catch (e: Exception) {} finally { x.release() }
                 return Clip(u, d, w, h, if (fps in 5f..240f) 1000f / fps else 33.3f) to b
             }
         } catch (e: Throwable) { Log.i("FT_VID", "os probe: $e") } finally { try { r.release() } catch (e: Exception) {} }
         try {
             val (m, p) = media(c, u)
             try {
-                val ok = m.parse()
+                val ok = m.parse(1)   // 1 = ParseNetwork: ไฟล์จากคลังเปิดผ่าน fd ถ้าไม่บอก VLC จะข้ามไม่อ่าน (WMV FLV)
                 if (ok) for (i in 0 until m.trackCount) { val t = m.getTrack(i) as? IMedia.VideoTrack ?: continue
                     var w = t.width; var h = t.height; if (w <= 0 || h <= 0) continue
                     if (t.sarNum > 0 && t.sarDen > 0) w = (w.toLong() * t.sarNum / t.sarDen).toInt()
@@ -77,6 +83,9 @@ object Videos {
             return Clip(u, 0, w, h, if (f > 0) 1000f / f else 33.3f).apply { framed = false } }
         return null
     }
+    /** ภาพของเวลาที่เล่นค้างไว้ ขนาด w x h · null = อ่านไม่ได้ */
+    fun still(c: Context, k: Clip, w: Int, h: Int): Bitmap? { val r = MediaMetadataRetriever()
+        return try { r.setDataSource(c, k.src); r.getFrameAtTime(k.at * 1000, MediaMetadataRetriever.OPTION_CLOSEST)?.let { Bitmap.createScaledBitmap(it, w, h, true) } } catch (e: Throwable) { null } finally { try { r.release() } catch (e: Exception) {} } }
     fun time(ms: Long): String { val s = max(0L, ms) / 1000; return if (s >= 3600) "%d:%02d:%02d".format(java.util.Locale.US, s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(java.util.Locale.US, s / 60, s % 60) }
 }
 
@@ -87,15 +96,27 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     private var st: SurfaceTexture? = null; private var surf: Surface? = null
     private val ui = Handler(Looper.getMainLooper()); private var dead = false
     var ready = false; private set           // ภาพขึ้นจอแล้ว
-    private var prepared = false; private var ended = false; private var stopNext = false; private var frames = 0
+    private var prepared = false; private var ended = false; private var stopNext = false; private var frames = 0; private var early = false
     private var seeking = false; private var next = -1L; private var goal = -1L
     val usesVlc get() = vlc != null
     var playing = false; private set
     var loop = true; set(v) { field = v; try { os?.isLooping = v } catch (e: Exception) {} }
     var speed = 1f; set(v) { field = v; if (playing) rate(); }
     var volume = 100; set(v) { field = v; loud() }
-    var mute = false; set(v) { field = v; loud(); focus(playing) }
+    var mute = false; set(v) { field = v; loud(); if (!focus(playing)) pause() }   // มีสายอยู่: เปิดเสียงไม่ได้ก็หยุด ไม่ดังแทรก
     val dur get() = clip.dur
+    /** จุดที่ต้องจำไว้เพื่อกลับมาเห็นเฟรมเดิมเป๊ะ: หยุดหลังเล่นอยู่ = เวลาของเฟรมที่เห็นบนจอ ไม่ใช่นาฬิกาของตัวเล่นซึ่งเดินล้ำเฟรมไปเล็กน้อย
+        (ตัวเล่นของมือถือเลื่อนไปขึ้นเฟรมแรกที่เวลาถึงจุดนั้น จึงถอยครึ่งเฟรมกันปัดเศษ) */
+    val spot: Long get() { if (fixed >= 0 && !playing) return fixed; val p = pos; if (playing || ended || os == null || goal >= 0 || stopN == 0L) return p
+        val late = (stopN - (try { st?.timestamp } catch (e: Exception) { null } ?: 0L)) / 1e6   // เฟรมนี้ขึ้นจอก่อนกดหยุดนานเท่าไร
+        val seen = if (late in -250.0..1500.0) stopP - late * speed else stopP - clip.frame.toDouble()
+        return (seen - clip.frame * .45f).roundToLong().coerceIn(0L, max(0L, dur - 1)) }
+    /** เรียกหลังเก็บภาพจากจอทันที: จำเวลาของภาพนั้นไว้ เฟรมที่ค้างท่อมาทีหลังไม่ทำให้เวลาเลื่อน */
+    fun freeze() { if (os != null && !playing) fixed = spot }
+    private var fixed = -1L
+    /** กำลังเล่น หรือกำลังจะเล่นทันทีที่ภาพขึ้น */
+    val going get() = playing || wait || want && !prepared
+    private var stopP = 0L; private var stopN = 0L   // ตอนกดหยุด: เวลาในคลิป และนาฬิกาเครื่อง
     val pos: Long get() = if (ended) dur else if (goal >= 0) goal else try { if (!prepared) clip.at else os?.currentPosition?.toLong() ?: vlc?.time?.coerceAtLeast(0) ?: clip.at } catch (e: Exception) { clip.at }
 
     init { tv.surfaceTextureListener = this; tv.isOpaque = true; tv.alpha = 0f; if (tv.isAvailable) onSurfaceTextureAvailable(tv.surfaceTexture!!, tv.width, tv.height) }
@@ -110,22 +131,35 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     override fun onSurfaceTextureDestroyed(t: SurfaceTexture) = false
     override fun onSurfaceTextureUpdated(t: SurfaceTexture) {
         frames++; if (dead || !prepared) return
-        if (stopNext) { stopNext = false; vlc?.pause(); loud() }
-        if (!ready) { ready = true; tv.alpha = 1f; shown() }
+        if (hold == 1 && vlc != null) { early = true; return }   // ตัวสำรองยังโชว์ต้นคลิปอยู่
+        if (stopNext) { stopNext = false; vlc?.pause(); loud(); if (hold == 2) hold = 0 }
+        if (hold == 2 && vlc != null) { early = true; return }
+        if (os != null && seeking && !ready) { early = true; return }   // ยังเลื่อนไปไม่ถึงจุดที่ค้างไว้: อย่าเพิ่งโชว์ จะเห็นต้นคลิป
+        reveal()
     }
+    /** ตัวสำรองเปิดคลิปที่ค้างไว้กลางทาง: 1 รอเฟรมต้นคลิปไหลผ่าน · 2 หยุดแล้วเลื่อนไปจุดเดิม รอเฟรมของจุดนั้น · 0 โชว์ได้ */
+    private var hold = 0
+    private val arrive = Runnable { if (!dead && hold == 1) { val v = vlc; if (playing || v == null) unhold() else { stopNext = false; v.pause(); halted = SystemClock.uptimeMillis(); hold = 2; seek(clip.at); ui.postDelayed({ if (!dead && hold == 2) unhold() }, 1800) } } }
+    private fun unhold() { hold = 0; if (stopNext) { stopNext = false; vlc?.pause() }; loud(); if (early && !playing) reveal() }
+    private fun reveal() { if (!dead && prepared && !ready) { ready = true; tv.alpha = 1f; shown(); if (wait) ui.post(begun) } }
+    /** เปิดมาเพื่อเล่นต่อ: ขึ้นเฟรมที่ค้างไว้ให้เห็นก่อน แล้วค่อยเดิน ภาพจึงต่อกันสนิท */
+    private var wait = false; private val begun = Runnable { if (!dead && wait) { wait = false; play() } }
 
     private fun open() {
-        val p = MediaPlayer(); os = p
+        val p = MediaPlayer(); os = p   // อ่านหัวไฟล์นอกเธรดหน้าจอ ไฟล์ที่อยู่บนคลาวด์อาจช้า
+        Thread { val no = unplayable(); ui.post { if (!dead && os === p) open(p, no) } }.start()
+    }
+    private fun open(p: MediaPlayer, no: Boolean) {
         try {
-            if (unplayable()) throw java.io.IOException("no decoder")
+            if (no) throw java.io.IOException("no decoder")
             p.setDataSource(c, clip.src); p.setSurface(surf); p.isLooping = loop
             p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build())
             p.setOnPreparedListener { if (dead || os !== p) return@setOnPreparedListener
                 if (p.videoWidth <= 0) { other("no picture"); return@setOnPreparedListener }
                 prepared = true; if (p.duration > 0) clip.dur = p.duration.toLong()
                 try { boost = LoudnessEnhancer(p.audioSessionId) } catch (e: Throwable) {}
-                loud(); if (clip.at >= clip.dur - 200) clip.at = 0; seek(clip.at); if (want) play(); changed() }
-            p.setOnSeekCompleteListener { if (os === p) { seeking = false; if (next >= 0) { val n = next; next = -1; seek(n) } else goal = -1; changed() } }
+                loud(); if (clip.at >= clip.dur - 200) clip.at = 0; seek(clip.at); if (want) { if (clip.at > 0) { wait = true; ui.postDelayed(begun, 1500) } else play() }; changed(); ui.postDelayed({ if (os === p && early) reveal() }, 2500) }
+            p.setOnSeekCompleteListener { if (os === p) { seeking = false; if (next >= 0) { val n = next; next = -1; seek(n) } else { goal = -1; if (early && !ready) ui.postDelayed({ if (os === p) reveal() }, 50) }; changed() } }
             p.setOnCompletionListener { if (os === p && !loop) { playing = false; ended = true; focus(false); changed() } }
             p.setOnInfoListener { _, w, _ -> if (os === p && (w == 804 || w == 805)) other("info $w"); false }
             p.setOnErrorListener { _, w, x -> if (os === p) other("error $w $x"); true }
@@ -146,7 +180,7 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     private fun other(why: String) {
         Log.i("FT_VID", "vlc: $why"); val keep = if (prepared) pos else clip.at; val on = playing || want
         os = os.let { it?.setOnErrorListener(null); try { it?.release() } catch (e: Exception) {}; null }; boost?.release(); boost = null
-        prepared = false; playing = false; ready = false; seeking = false; goal = -1; next = -1; clip.at = keep; want = on
+        prepared = false; playing = false; ready = false; early = false; seeking = false; wait = false; stopN = 0L; fixed = -1L; goal = -1; next = -1; clip.at = keep; want = on
         try {
             val p = org.videolan.libvlc.MediaPlayer(Videos.lib(c)); vlc = p
             surf?.release(); surf = null; st!!.setDefaultBufferSize(clip.w, clip.h)
@@ -157,41 +191,43 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     }
     private fun begin() { val p = vlc!!
         media?.release(); pfd?.close(); val (m, f) = Videos.media(c, clip.src); media = m; pfd = f; m.setHWDecoderEnabled(true, false)
-        ended = false; p.setMedia(m); stopNext = !want; if (stopNext) p.setVolume(0); p.play()
+        hold = if (clip.midway && !ready) 1 else 0; ended = false; p.setMedia(m); stopNext = !want; if (stopNext) p.setVolume(0); p.play()
         ui.removeCallbacks(stuck); if (!ready) ui.postDelayed(stuck, 15_000) }
     private val stuck = Runnable { if (!dead && !ready && !broken) lost() }   // เปิดนานแล้วภาพไม่ขึ้นสักที บอกตรงๆ ไม่ปล่อยค้าง
-    private fun event(k: Int) { val p = vlc ?: return
+    private fun event(k: Int) { val p = vlc ?: return; if (broken) return
         if (k != org.videolan.libvlc.MediaPlayer.Event.TimeChanged && k != org.videolan.libvlc.MediaPlayer.Event.PositionChanged && k != org.videolan.libvlc.MediaPlayer.Event.Buffering) Log.d("FT_VID", "ev ${Integer.toHexString(k)} prepared=$prepared playing=$playing want=$want ended=$ended")
         when (k) {
-            org.videolan.libvlc.MediaPlayer.Event.Playing -> if (!prepared) { prepared = true; if (p.length > 0) clip.dur = p.length
-                    playing = want; if (clip.at in 1 until max(1L, clip.dur - 200)) p.setTime(clip.at); loud(); p.setRate(speed); focus(playing); changed() } else changed()
+            org.videolan.libvlc.MediaPlayer.Event.Playing -> if (!prepared) { prepared = true; if (want && !focus(true)) { want = false; stopNext = true; p.setVolume(0) }   // มีสายอยู่ ไม่เล่นแทรก
+                     if (p.length > 0) clip.dur = p.length
+                    playing = want; if (clip.midway) { goal = clip.at; ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700); p.setTime(clip.at); if (hold > 0) { ui.removeCallbacks(arrive); ui.postDelayed(arrive, if (want) 400 else 250) } } else hold = 0; loud(); p.setRate(speed); focus(playing); changed() } else changed()
             org.videolan.libvlc.MediaPlayer.Event.TimeChanged -> { goal = -1; if (clip.dur <= 0 && p.length > 0) clip.dur = p.length }
             org.videolan.libvlc.MediaPlayer.Event.EndReached -> if (loop && playing) { clip.at = 0; want = true; prepared = false; try { begin() } catch (e: Throwable) { lost() } } else { ended = true; playing = false; focus(false); changed() }
             org.videolan.libvlc.MediaPlayer.Event.EncounteredError -> lost()
         } }
     private var broken = false
-    private fun lost() { if (!dead) { playing = false; prepared = false; broken = true; failed() } }
+    private fun lost() { if (!dead) { playing = false; prepared = false; broken = true; focus(false); ui.removeCallbacks(stuck); ui.removeCallbacks(arrive); try { vlc?.setVolume(0); vlc?.pause() } catch (e: Throwable) {}; failed() } }
 
-    fun play() { if (dead) return
+    fun play() { if (dead) return; wait = false; stopN = 0L; fixed = -1L
         if (broken) { failed(); return }
         if (!prepared && !ended) { want = true; stopNext = false; if (ready && !playing) { playing = true; focus(true); changed() }; return }   // กำลังวนกลับต้น: ถือว่าเล่นอยู่
         if (!focus(true)) return
-        os?.let { if (ended) { ended = false; seek(0) }; it.start(); playing = true; rate(); changed(); return }
+        os?.let { if (ended) { ended = false; seek(0) }; try { it.start() } catch (e: IllegalStateException) { want = true; other("$e"); return }; playing = true; rate(); changed(); return }
         vlc?.let { if (ended) { clip.at = 0; want = true; prepared = false; ended = false; try { begin() } catch (e: Throwable) { lost() } } else { stopNext = false; it.play(); loud() }; playing = true; changed() } }
-    fun pause(keepFocus: Boolean = false) { want = false; if (!prepared) { stopNext = vlc != null; if (playing) { playing = false; if (!keepFocus) focus(false); changed() }; return }; if (!playing) return
-        playing = false; try { os?.pause(); if (os == null) vlc?.pause() } catch (e: Exception) {}; if (!keepFocus) focus(false); changed() }
+    fun pause(keepFocus: Boolean = false) { want = false; wait = false; if (!prepared) { stopNext = vlc != null; if (playing) { playing = false; if (!keepFocus) focus(false); changed() }; return }; if (!playing) return
+        if (os != null) { stopP = pos; stopN = System.nanoTime(); fixed = -1L }; playing = false; halted = SystemClock.uptimeMillis(); try { os?.pause(); if (os == null) vlc?.pause() } catch (e: Exception) {}; if (!keepFocus) focus(false); changed() }
     fun toggle() = if (playing) pause() else play()
 
     /** ลากเร็วๆ: ไปทีละจุด จำเฉพาะจุดล่าสุดที่อยากไป */
     fun seek(t0: Long) { val t = t0.coerceIn(0, max(0L, dur - 1)); if (!prepared) { clip.at = t; return }
         if (ended && vlc != null) { clip.at = t; want = false; prepared = false; ended = false; goal = -1; try { begin() } catch (e: Throwable) { lost() }; return }
-        ended = false; goal = t; moved = SystemClock.uptimeMillis(); mark = frames
-        os?.let { if (seeking) next = t else { seeking = true; try { it.seekTo(t, MediaPlayer.SEEK_CLOSEST) } catch (e: Exception) { seeking = false } } }
+        ended = false; goal = t; stopN = 0L; fixed = -1L; moved = SystemClock.uptimeMillis(); mark = frames
+        os?.let { if (seeking) next = t else { seeking = true; try { it.seekTo(t, MediaPlayer.SEEK_CLOSEST) } catch (e: Exception) { seeking = false; goal = -1; next = -1 } } }
         vlc?.let { val wait = 90 - (moved - sent); if (wait > 0) { next = t; ui.removeCallbacks(late); ui.postDelayed(late, wait); return@let }; sent = moved; next = -1; it.setTime(t); ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700)
             // หยุดอยู่แล้วภาพยังไม่เปลี่ยนตาม: เดินไปหนึ่งเฟรมแบบไม่มีเสียงแล้วหยุด
-            if (!playing) { val f = frames; ui.postDelayed({ if (!dead && vlc === it && !playing && prepared && !ended && frames == f) { stopNext = true; it.setVolume(0); it.play() } }, 350) } }
+            if (!playing) { val f = frames; val mine = moved; val justNow = moved - halted < 400   // เพิ่งกดหยุด: เฟรมที่ค้างท่อยังไหลออกมา นับเป็นภาพของจุดใหม่ไม่ได้
+                ui.postDelayed({ if (!dead && vlc === it && !playing && prepared && !ended && moved == mine && (justNow || frames == f)) { stopNext = true; it.setVolume(0); it.play() } }, 350) } }
         changed() }
-    private var sent = 0L; private var moved = 0L; private var mark = 0
+    private var sent = 0L; private var moved = 0L; private var halted = 0L; private var mark = 0
     private val late = Runnable { if (!dead && next >= 0) { val n = next; next = -1; seek(n) } }   // ลากเร็ว: ตัวสำรองรับได้ทีละจุด
     /** ภาพของจุดที่เลื่อนไปขึ้นจอแล้ว */
     val settled get() = prepared && !seeking && next < 0 && SystemClock.uptimeMillis() - moved > (if (os != null) 60 else 260) && (os != null || frames != mark || SystemClock.uptimeMillis() - moved > 1500)
@@ -213,11 +249,11 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
         if (held) { am.abandonAudioFocusRequest(req); held = false }; return true }
 
     fun release() { if (dead) return
-        clip.at = if (ended) 0 else pos; dead = true; playing = false; focus(false); ui.removeCallbacksAndMessages(null)
+        clip.at = if (ended) 0 else spot; dead = true; playing = false; focus(false); ui.removeCallbacksAndMessages(null)
         try { boost?.release() } catch (e: Exception) {}
         val o = os; val v = vlc; val m = media; val f = pfd; val s = surf; val t = st; os = null; vlc = null
         v?.setEventListener(null)
         Thread { try { o?.release() } catch (e: Throwable) {}   // ปิดตัวเล่นอาจช้า ไม่ให้จอค้าง
-            try { v?.stop(); v?.vlcVout?.detachViews(); v?.release(); m?.release(); f?.close() } catch (e: Throwable) { Log.w("FT_VID", e) }; s?.release(); ui.post { t?.release() } }.start()
+            for (x in listOf<() -> Unit>({ v?.stop() }, { v?.vlcVout?.detachViews() }, { v?.release() }, { m?.release() }, { f?.close() })) try { x() } catch (e: Throwable) { Log.w("FT_VID", e) }; s?.release(); ui.post { t?.release() } }.start()
     }
 }

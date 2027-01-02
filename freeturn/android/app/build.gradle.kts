@@ -6,8 +6,8 @@ android {
         applicationId = "com.arak.freeturn"
         minSdk = 26
         targetSdk = 34
-        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 10
-        versionName = (project.findProperty("vn") as String?) ?: "1.9"
+        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 43
+        versionName = (project.findProperty("vn") as String?) ?: "2.32"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -18,7 +18,7 @@ android {
             keyPassword = "freeturn"
         }
     }
-    sourceSets.getByName("androidTest").assets.srcDir("../testvideos")
+    sourceSets.getByName("androidTest").assets.srcDirs("../testvideos", "../testhd")
     buildTypes {
         release { isMinifyEnabled = false; ndk { abiFilters += "arm64-v8a" }; signingConfig = signingConfigs.getByName("rel") }
         debug { ndk { abiFilters += "x86_64" }; signingConfig = signingConfigs.getByName("rel") }
