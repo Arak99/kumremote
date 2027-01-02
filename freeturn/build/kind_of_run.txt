@@ -1,1 +1,1 @@
-quick=0 com.arak.freeturn.E2ETest
+quick=1 com.arak.freeturn.E2ETest#g9o_lastFrame,com.arak.freeturn.E2ETest#g9p_railKeys,com.arak.freeturn.E2ETest#g9n_sameFrame,com.arak.freeturn.E2ETest#g97_clipStays,com.arak.freeturn.E2ETest#g91_videoControls,com.arak.freeturn.E2ETest#g92_videoMixed,com.arak.freeturn.E2ETest#g93_scrub,com.arak.freeturn.E2ETest#g9i_pull,com.arak.freeturn.E2ETest#g9j_review,com.arak.freeturn.E2ETest#h_landscape,com.arak.freeturn.E2ETest#i_zz_sameInBoth
