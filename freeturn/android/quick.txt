@@ -1,12 +1,7 @@
 2.31
 a_firstOpen
-g3_set
-g92_videoMixed
-g94_light
-g95_takeOut
-g9k_switch
 i_oneTapOpens
-i_v_filter
+g9k_switch
+g95_takeOut
 i_x_days
-i_x_dragSelect
 k_openFromOtherApp

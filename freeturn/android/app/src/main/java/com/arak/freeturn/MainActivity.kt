@@ -167,8 +167,8 @@ class MainActivity : Activity() {
         partBtn.visibility = if (allPhotos) View.GONE else View.VISIBLE
         player?.pause(); keep(); hideTip(); dropScrub(); counter.visibility = View.GONE
         pickPage.visibility = View.VISIBLE; place(); pickBar(); gallery.reload(); updTexts()
-        if (!sp.getBoolean("hintPick", false)) { sp.edit().putBoolean("hintPick", true).apply(); say(s("แตะรูปหรือวิดีโอเพื่อเปิด\nกดค้างแล้วลากเพื่อเลือกหลายไฟล์", "Tap a photo or video to open it.\nHold and drag to choose several files")) }
-        else if (!gallery.inAlbums && !gallery.inRecent && !sp.getBoolean("hintZoom", false)) { sp.edit().putBoolean("hintZoom", true).apply(); say(s("กางหรือหุบสองนิ้วเพื่อเปลี่ยนขนาดรูป\nลากแถบด้านขวาเพื่อเลื่อนเร็ว", "Pinch to make the photos bigger or smaller.\nDrag the bar on the right to scroll fast")) }
+        if (!sp.getBoolean("hintPick", false)) { hinted = SystemClock.uptimeMillis(); sp.edit().putBoolean("hintPick", true).apply(); say(s("แตะรูปหรือวิดีโอเพื่อเปิด\nกดค้างแล้วลากเพื่อเลือกหลายไฟล์", "Tap a photo or video to open it.\nHold and drag to choose several files")) }
+        else if (!gallery.inAlbums && !gallery.inRecent && SystemClock.uptimeMillis() - hinted > 15000 && !sp.getBoolean("hintZoom", false)) { sp.edit().putBoolean("hintZoom", true).apply(); say(s("กางหรือหุบสองนิ้วเพื่อเปลี่ยนขนาดรูป\nลากแถบด้านขวาเพื่อเลื่อนเร็ว", "Pinch to make the photos bigger or smaller.\nDrag the bar on the right to scroll fast")) }
     }
     fun closeGallery() { if (pickPage.visibility != View.GONE) { hush(); pickPage.visibility = View.GONE; place(); updTexts() } }
 
@@ -275,7 +275,7 @@ class MainActivity : Activity() {
     }
 
     /** โหลดรูปที่ดูอยู่ก่อน แล้วเตรียมรูปข้างๆ ไว้ให้ปัดได้ทันที รูปไกลปล่อยออกจากความจำ */
-    private var lastAt = 0
+    private var lastAt = 0; private var hinted = -99999L   // คำแนะนำทีละเรื่อง อันใหม่ไม่ทับอันที่เพิ่งขึ้น
     private fun near(hint: Boolean = false) {
         val ps = view.pages; val i = view.at
         ps.forEachIndexed { k, p -> if (abs(k - i) > 1) p.drop() }
@@ -286,14 +286,14 @@ class MainActivity : Activity() {
             try { eyes.execute { try {
                 if (view.pages !== ps || abs(view.at - k) > 1 || p.bmp != null) return@execute
                 // ปัดเร็วจนรูปยังไม่ทัน: ขึ้นภาพหยาบให้เห็นก่อน แล้วค่อยคมเต็ม
-                if (view.at == k && p.clip == null) { val q = try { Photos.decode(p.file, 800) } catch (e: Throwable) { null }; if (q != null) ui.post { if (!isDestroyed && view.pages === ps && p.bmp == null) { p.give(q); p.rough = true; view.loaded(p); sync() } } }
+                if (view.at == k && p.clip == null && p.plain) { val q = try { Photos.decode(p.file, 800) } catch (e: Throwable) { null }; if (q != null) ui.post { if (!isDestroyed && view.pages === ps && p.bmp == null) { p.give(q); p.rough = true; view.loaded(p); sync() } } }
                 val b = try { picOf(p.file, p.clip) } catch (e: Throwable) { null }
                 ui.post {
                     if (isDestroyed || view.pages !== ps || abs(view.at - k) > 1) return@post
                     if (b == null) { p.bad = true; if (k == view.at) say(s("เปิดรูปนี้ไม่ได้ ลองเลือกรูปใหม่", "This photo could not be opened. Try choosing it again.")) }
                     else { p.give(b); p.rough = false; view.loaded(p); if (k == view.at) { sync(); if (hint) firstHint() } }
                 }
-            } finally { p.loading = false } } } catch (e: RejectedExecutionException) { p.loading = false } }
+            } finally { p.loading = false; ui.post { if (!isDestroyed && view.pages === ps && view.at == k && p.bmp == null && !p.bad && !p.loading) near() } } } } catch (e: RejectedExecutionException) { p.loading = false } }
     }
 
     // ---------- แตะรูปแล้วรูปนั้นขยายขึ้นมาเต็มจอทันที ระหว่างรอไฟล์จริง ----------
@@ -317,7 +317,7 @@ class MainActivity : Activity() {
     private var back: (() -> Unit)? = null; private var sweep: String? = null
     private val undoOver = Runnable { forget() }
     /** หมดเวลาเอากลับ (หรือเปิดอย่างอื่นแล้ว): ลบสำเนาที่ไม่ใช้ */
-    private fun forget() { ui.removeCallbacks(undoOver); if (::undoBox.isInitialized) undoBox.visibility = View.GONE; back = null; val g = sets.hidden; if (g.isNotEmpty()) { sp.edit().remove("gone").apply(); try { work.execute { sets.purge(g); if (sets.hidden === g) sets.hidden = emptySet() } } catch (e: RejectedExecutionException) {} }; val k = sweep ?: return; sweep = null; try { work.execute { sets.sweep(k) } } catch (e: RejectedExecutionException) {} }
+    private fun forget() { ui.removeCallbacks(undoOver); if (::undoBox.isInitialized) undoBox.visibility = View.GONE; back = null; val g = sets.hidden; if (g.isNotEmpty()) { try { work.execute { sets.purge(g); if (sets.hidden === g) { sets.hidden = emptySet(); sp.edit().remove("gone").apply() } } } catch (e: RejectedExecutionException) {} }; val k = sweep ?: return; sweep = null; try { work.execute { sets.sweep(k) } } catch (e: RejectedExecutionException) {} }
     /** เอาไฟล์ที่ดูอยู่ออกจากจอ · เป็นชุดก็เอาออกเฉพาะไฟล์นี้ · ไฟล์จริงในมือถือไม่ถูกลบ */
     private fun takeOut(all: Boolean = false) {
         val ps = view.pages; if (ps.isEmpty()) return; val i = view.at; val p = ps[i]; val id = cur; val key = curKey; hush(); hideTip(); dropScrub(); keep(); forget(); ++job

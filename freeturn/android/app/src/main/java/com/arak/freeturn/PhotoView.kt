@@ -31,6 +31,8 @@ class Page(val file: File, private var saved: String, val clip: Clip? = null, va
     fun size(w: Float, h: Float) { pose.resize(w, h); settle() }
     private fun settle() { if (!restored && bmp != null && pose.ready) { pose.restore(saved); restored = true } }
     fun state() = if (restored) pose.save() else saved
+    /** ยังพอดีจอ ไม่ได้ซูมหรือหมุนค้างไว้ */
+    val plain get() = state().removePrefix("M") == ""
 }
 
 /** ผืนภาพ: สองนิ้ว = หมุน+ซูม+เลื่อน · นิ้วเดียวลาก = เลื่อนรูป · นิ้วเดียวปัดเร็วซ้ายขวา = เปลี่ยนไฟล์ (เหมือนกันทุกกรณี) · ล็อกแล้วรูปไม่ขยับ */
