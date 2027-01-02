@@ -24,7 +24,7 @@ class Store(ctx: Context) {
             val a = try { JSONArray(sp.getString("pcs", "[]")) } catch (e: Exception) { JSONArray() }
             return (0 until a.length()).map { i ->
                 val o = a.getJSONObject(i)
-                PcInfo(o.getString("pc"), o.getString("key"), o.optString("name", "คอม"),
+                PcInfo(o.getString("pc"), o.getString("key"), o.optString("name", "คอมพิวเตอร์"),
                     o.optString("ips", "").split(",").filter { it.isNotBlank() }, o.optInt("port", Proto.TCP_PORT))
             }
         }
@@ -69,6 +69,9 @@ class Store(ctx: Context) {
     var updatingTo: String?
         get() = sp.getString("updTo", null)
         set(v) { sp.edit().putString("updTo", v).commit() }
+    var updAt: Long
+        get() = sp.getLong("updAt", 0L)
+        set(v) { sp.edit().putLong("updAt", v).commit() }
     var resumeMic: Boolean
         get() = sp.getBoolean("resumeMic", false)
         set(v) { sp.edit().putBoolean("resumeMic", v).commit() }

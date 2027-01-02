@@ -68,7 +68,7 @@ class E2ETest {
         // ไม่ใส่ IP → ทางตรงไม่เจอ (เครื่องจำลองตะโกนหาไม่ถึง) → ต้องไปทางเน็ต
         s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", emptyList()))
         MicService.testForceRelay = true
-        try { runMic(15); assertEquals("ต่อทาง อินเทอร์เน็ต", MicState.detail.ifEmpty { lastDetail }) } finally { MicService.testForceRelay = false }
+        try { runMic(15); assertEquals("เชื่อมต่อผ่าน อินเทอร์เน็ต", MicState.detail.ifEmpty { lastDetail }) } finally { MicService.testForceRelay = false }
     }
 
     @Test fun d_wrongKeyStopsWithMessage() {
@@ -79,7 +79,7 @@ class E2ETest {
         for (i in 0 until 40) { if (MicState.running) break; Thread.sleep(100) }
         for (i in 0 until 80) { if (!MicState.running) break; Thread.sleep(250) }
         log("wrongkey running=${MicState.running} reason=${MicState.stopReason}")
-        assertTrue(!MicState.running); assertTrue(MicState.stopReason?.contains("เพิ่มคอมใหม่") == true)
+        assertTrue(!MicState.running); assertTrue(MicState.stopReason?.contains("เพิ่มคอมพิวเตอร์อีกครั้ง") == true)
     }
 
     @android.annotation.SuppressLint("MissingPermission")
@@ -316,7 +316,7 @@ class E2ETest {
             pcSlow(7000)
             assertTrue("คอมตอบช้าแล้วไม่เปลี่ยนเป็นเสียงแบบเบา", waitFor(15) { MicService.lite })
             log("lite detail=${MicState.detail}")
-            assertTrue("ต้องบอกในแอปว่าสัญญาณช้า: ${MicState.detail}", MicState.detail.contains("แบบเบา"))
+            assertTrue("ต้องบอกในแอปว่าสัญญาณช้า: ${MicState.detail}", MicState.detail.contains("ลดอัตราข้อมูลเสียง"))
             shot("phone_20_slow_wifi_lite")
             var drops = 0; var was = true
             for (i in 0 until 120) { val c = MicState.connected; if (was && !c) drops++; was = c; Thread.sleep(250) }
@@ -502,6 +502,26 @@ class E2ETest {
         }
         ins.runOnMainSync { a.setLangForTest("th") }; Thread.sleep(800)
         shot("phone_14_after_lang_switch")
+        // v2.21: กดเปลี่ยนภาษาแล้วทุกแถวและทุกปุ่มต้องอยู่ที่เดิม ขนาดเท่าเดิม ทั้งตัวหนังสือปกติและขยาย
+        fun sameSpot(name: String) {
+            val now = MainActivity.current!!
+            val before = now.boxesForTest()
+            ins.runOnMainSync { now.setLangForTest("en") }; Thread.sleep(900); val en = now.boxesForTest(); shot("phone_22_pick_en_$name")
+            ins.runOnMainSync { now.setLangForTest("th") }; Thread.sleep(900); val th = now.boxesForTest(); shot("phone_22_pick_th_$name")
+            val moved = before.zip(en).filter { it.first != it.second }
+            log("lang keeps place $name n=${before.size} moved=$moved")
+            assertTrue("$name: มีน้อยเกินไป ${before.size}", before.size > 30)
+            assertEquals("$name: จำนวนชิ้นไม่เท่าเดิม", before.size, en.size)
+            assertTrue("$name: เปลี่ยนภาษาแล้วขยับ $moved", moved.isEmpty())
+            assertEquals("$name: กลับมาไทยแล้วไม่เท่าเดิม", before, th)
+        }
+        sameSpot("1.0")
+        for (k in listOf("1.3", "2.0")) {
+            sh("settings put system font_scale $k"); home(); front()
+            sh("input swipe 540 1700 540 200 300"); sh("input swipe 540 1700 540 900 300"); Thread.sleep(600)
+            sameSpot(k)
+        }
+        sh("settings put system font_scale 1.0"); home(); front()
         s.theme = "auto"; s.lang = "th"
     }
 }

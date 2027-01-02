@@ -1,5 +1,6 @@
 // PhoneMic (ไมค์มือถือ) — ชิ้นส่วนหน้าตาแบบทันสมัย (วาดเอง): การ์ดมุมมน, ปุ่มแบน, สวิตช์, ป้าย, แถบเสียง, ช่องรหัส
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
@@ -14,7 +15,7 @@ namespace SabaijaiMic
         public static Color Bg, Card, Border, Ink, Soft, Faint, Gray, RowHi;
         public static Color Green, GreenDark, GreenSoft, Blue, BlueSoft, Amber, AmberSoft, Red, RedSoft;
         // การ์ดสถานะสีเขียวเข้ม (เหมือนกันทั้งสองโหมด)
-        public static readonly Color Hero = Color.FromArgb(12, 59, 64), Live = Color.FromArgb(52, 211, 153), Pause = Color.FromArgb(251, 191, 36), Idle = Color.FromArgb(148, 163, 184);
+        public static readonly Color Hero = Color.FromArgb(11, 52, 58), Live = Color.FromArgb(52, 211, 153), Pause = Color.FromArgb(251, 191, 36), Idle = Color.FromArgb(148, 163, 184);
         static Theme() { Apply(false); }
         public static void Apply(bool dark)
         {
@@ -22,7 +23,7 @@ namespace SabaijaiMic
             if (dark)
             {
                 Bg = Color.FromArgb(11, 15, 20); Card = Color.FromArgb(19, 26, 34); Border = Color.FromArgb(35, 45, 58); Gray = Color.FromArgb(27, 36, 48); RowHi = Color.FromArgb(17, 42, 38);
-                Ink = Color.FromArgb(232, 237, 243); Soft = Color.FromArgb(166, 176, 189); Faint = Color.FromArgb(124, 135, 150);
+                Ink = Color.FromArgb(232, 237, 243); Soft = Color.FromArgb(166, 176, 189); Faint = Color.FromArgb(167, 180, 195);
                 Green = Color.FromArgb(52, 211, 153); GreenDark = Color.FromArgb(110, 231, 183); GreenSoft = Color.FromArgb(17, 48, 40);
                 Blue = Color.FromArgb(96, 165, 250); BlueSoft = Color.FromArgb(23, 37, 64);
                 Amber = Color.FromArgb(251, 191, 36); AmberSoft = Color.FromArgb(51, 38, 14);
@@ -31,8 +32,8 @@ namespace SabaijaiMic
             else
             {
                 Bg = Color.FromArgb(244, 246, 248); Card = Color.White; Border = Color.FromArgb(228, 232, 236); Gray = Color.FromArgb(241, 244, 247); RowHi = Color.FromArgb(241, 251, 246);
-                Ink = Color.FromArgb(15, 23, 42); Soft = Color.FromArgb(91, 100, 114); Faint = Color.FromArgb(107, 116, 128);
-                Green = Color.FromArgb(15, 159, 110); GreenDark = Color.FromArgb(6, 113, 79); GreenSoft = Color.FromArgb(231, 248, 240);
+                Ink = Color.FromArgb(15, 23, 42); Soft = Color.FromArgb(64, 81, 98); Faint = Color.FromArgb(81, 95, 112);
+                Green = Color.FromArgb(8, 122, 88); GreenDark = Color.FromArgb(6, 113, 79); GreenSoft = Color.FromArgb(231, 248, 240);
                 Blue = Color.FromArgb(37, 99, 235); BlueSoft = Color.FromArgb(219, 234, 254);
                 Amber = Color.FromArgb(180, 83, 9); AmberSoft = Color.FromArgb(254, 243, 199);
                 Red = Color.FromArgb(220, 38, 38); RedSoft = Color.FromArgb(254, 226, 226);
@@ -80,6 +81,25 @@ namespace SabaijaiMic
             return new Font(FontName, size, st, GraphicsUnit.Point);
         }
 
+        /// <summary>เลื่อนตัวหนังสือลงให้อยู่กลางปุ่มตามที่ตาเห็น (ฟอนต์เผื่อที่ใต้บรรทัดไว้มาก คำจึงลอยสูง)</summary>
+        public static int Sink(Font f) { var e = InkOf("E", f); return (int)Math.Round(e.Line / 2f - (e.Box.Top + e.Box.Height / 2f)); }
+        public struct InkInfo { public RectangleF Box; public int Line; }
+        static readonly Dictionary<string, InkInfo> inks = new Dictionary<string, InkInfo>();
+        /// <summary>กรอบของตัวหนังสือที่เห็นจริง เมื่อวาดที่มุม (0,0) วัดจากภาพจริงของเครื่องนั้น (จำไว้ วัดครั้งเดียว)</summary>
+        public static InkInfo InkOf(string s, Font f)
+        {
+            string key = s + "|" + f.Name + "|" + f.Size + "|" + f.Style; InkInfo k; if (inks.TryGetValue(key, out k)) return k;
+            var fl = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine; const int M = 8;
+            var z = TextRenderer.MeasureText(s, f, new Size(999, 999), fl);
+            using (var b = new Bitmap(z.Width + M * 2, z.Height + M * 2))
+            {
+                using (var g = Graphics.FromImage(b)) { g.Clear(Color.White); TextRenderer.DrawText(g, s, f, new Point(M, M), Color.Black, fl); }
+                int l = b.Width, t = b.Height, r = -1, d = -1;
+                for (int y = 0; y < b.Height; y++) for (int x = 0; x < b.Width; x++) if (b.GetPixel(x, y).G < 150) { l = Math.Min(l, x); r = Math.Max(r, x); t = Math.Min(t, y); d = Math.Max(d, y); }
+                k.Line = z.Height; k.Box = r < 0 ? new RectangleF(0, 0, z.Width, z.Height) : new RectangleF(l - M, t - M, r - l + 1, d - t + 1);
+            }
+            return inks[key] = k;
+        }
         public static GraphicsPath Round(RectangleF r, float rad)
         {
             var p = new GraphicsPath(); float d = rad * 2;
@@ -115,15 +135,16 @@ namespace SabaijaiMic
         public static void Style(ToolStripDropDown m)
         {
             m.Renderer = new ToolStripProfessionalRenderer(new MenuColors()) { RoundedEdges = false };
-            m.BackColor = Theme.Card; m.ForeColor = Theme.Ink; m.Font = Theme.F(9.5f);
-            foreach (ToolStripItem it in m.Items) { it.ForeColor = Theme.Ink; var mi = it as ToolStripMenuItem; if (mi != null && mi.HasDropDownItems) Style(mi.DropDown); }
+            m.BackColor = Theme.Card; m.ForeColor = Theme.Ink; m.Font = Theme.F(10f);
+            foreach (ToolStripItem it in m.Items) { it.ForeColor = Theme.Ink; if (it is ToolStripMenuItem) it.Padding = new Padding(4, 5, 4, 5); var mi = it as ToolStripMenuItem; if (mi != null && mi.HasDropDownItems) Style(mi.DropDown); }
         }
     }
 
     /// <summary>การ์ดพื้นขาวมุมมน (ลูกข้างในควรใช้ BackColor = Fill)</summary>
     public class Card : Panel
     {
-        public Color Fill = Theme.Card, Line = Theme.Border; public int Radius = 16;
+        Color fill = Theme.Card; public Color Fill { get { return fill; } set { if (fill == value) return; fill = value; Invalidate(); } }
+        public Color Line = Theme.Border; public int Radius = 16;
         public Card() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true); BackColor = Theme.Bg; }
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -141,7 +162,7 @@ namespace SabaijaiMic
     {
         public BtnKind Kind = BtnKind.Primary; bool hover, down;
         public Color Accent = Theme.Green;
-        public FlatBtn() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor | ControlStyles.ResizeRedraw, true); Cursor = Cursors.Hand; Font = Theme.F(10.5f, FontStyle.Bold); }
+        public FlatBtn() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor | ControlStyles.ResizeRedraw, true); Cursor = Cursors.Hand; Font = Theme.F(10f, FontStyle.Bold); }
         protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
         protected override void OnMouseLeave(EventArgs e) { hover = down = false; Invalidate(); base.OnMouseLeave(e); }
         protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
@@ -159,7 +180,7 @@ namespace SabaijaiMic
             Color fill, fg, line = Color.Empty;
             switch (Kind)
             {
-                case BtnKind.Primary: fill = Accent; fg = Theme.Dark && Accent == Theme.Green ? Color.FromArgb(6, 48, 42) : Color.White; break;
+                case BtnKind.Primary: fill = Accent; fg = Theme.Dark ? Color.FromArgb(6, 48, 42) : Color.White; break;
                 case BtnKind.Secondary: fill = Theme.Gray; fg = Theme.Ink; break;
                 case BtnKind.Danger: fill = Theme.Card; fg = Theme.Red; line = Theme.RedSoft; break;
                 case BtnKind.Link: fill = Color.Empty; fg = Theme.Green; break;
@@ -183,11 +204,12 @@ namespace SabaijaiMic
                 int x0 = only ? (Width - gw) / 2 : (Width - gw - 4 - tw) / 2;
                 DrawGlyph(g, Glyph, new RectangleF(x0, (Height - gw) / 2f, gw, gw), Enabled ? fg : Theme.Faint);
                 if (only) return;
-                rc = new Rectangle(x0 + gw + 4, 0, tw + 4, Height);
+                rc = new Rectangle(x0 + gw + 4, Theme.Sink(Font), tw + 4, Height);
                 TextRenderer.DrawText(g, Text, Font, rc, Enabled ? fg : Theme.Faint, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 return;
             }
-            TextRenderer.DrawText(g, Text, Font, rc, Enabled ? fg : Theme.Faint, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            rc.Y += Theme.Sink(Font);
+            TextRenderer.DrawText(g, Text, Font, rc, Enabled ? fg : Theme.Faint, (Kind == BtnKind.Link ? TextFormatFlags.Right | TextFormatFlags.NoPadding : TextFormatFlags.HorizontalCenter) | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
     }
 
@@ -208,11 +230,11 @@ namespace SabaijaiMic
                         for (int i = 0; i < 8; i++) { double a = i * Math.PI / 4; float cs = (float)Math.Cos(a), sn = (float)Math.Sin(a); g.DrawLine(pen, P(12 + cs * 7, 12 + sn * 7), P(12 + cs * 9.5f, 12 + sn * 9.5f)); }
                         break;
                     case "moon":
-                        using (var outer = new GraphicsPath()) using (var inner = new GraphicsPath())
+                        using (var m = new GraphicsPath())
                         {
-                            outer.AddEllipse(ox + 4 * s, oy + 4 * s, 16 * s, 16 * s);
-                            inner.AddEllipse(ox + 9.5f * s, oy + 1.5f * s, 13 * s, 13 * s);
-                            using (var rg = new Region(outer)) { rg.Exclude(inner); g.FillRegion(b, rg); }
+                            m.AddArc(ox + 3 * s, oy + 3 * s, 18 * s, 18 * s, 0, 270);
+                            m.AddArc(ox + 10.136f * s, oy + 1.136f * s, 12.728f * s, 12.728f * s, 225, -180);
+                            m.CloseFigure(); g.DrawPath(pen, m);
                         }
                         break;
                     case "refresh":
@@ -231,6 +253,55 @@ namespace SabaijaiMic
         }
     }
 
+    /// <summary>เลือกหนึ่งในสอง แบบเดียวกับ FreeTurn: สองช่องกว้างเท่ากัน แผ่นสีเลื่อนไปอยู่ใต้ตัวที่ใช้
+    /// ขนาดคงที่ทุกภาษา · Items ที่ขึ้นต้น "@" = ไอคอน (เช่น "@sun")</summary>
+    public class Pick2 : Control
+    {
+        static readonly Dictionary<string, float> from = new Dictionary<string, float>(); // ตำแหน่งแผ่นก่อนสร้างหน้าต่างใหม่ → เลื่อนต่อจากเดิม
+        public string[] Items = { "", "" }; public int Sel; public event Action<int> Picked;
+        float at = -1; System.Windows.Forms.Timer slide; DateTime t0; float a0; int over = -1;
+        public Pick2() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor | ControlStyles.ResizeRedraw, true); Cursor = Cursors.Hand; Font = Theme.F(9f, FontStyle.Bold); }
+        public static Color Track { get { return Theme.Mix(Theme.Card, Theme.Green, 0.18f); } }
+        /// <summary>เลือกช่อง 0 หรือ 1 (เลือกช่องเดิม = ไม่ทำอะไร)</summary>
+        public void Pick(int i) { if (i == Sel || i < 0 || i > 1) return; from[Name] = Sel; if (Picked != null) Picked(i); }
+        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); if (e.Button == MouseButtons.Left && ClientRectangle.Contains(e.Location)) Pick(e.X * 2 < Width ? 0 : 1); }
+        protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); int o = e.X * 2 < Width ? 0 : 1; if (o != over) { over = o; Invalidate(); } }
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); over = -1; Invalidate(); }
+        protected override void Dispose(bool d) { if (d && slide != null) { slide.Dispose(); slide = null; } base.Dispose(d); }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics; Theme.Smooth(g);
+            if (at < 0)
+            {
+                at = Sel; float f;
+                if (from.TryGetValue(Name, out f))
+                {
+                    from.Remove(Name); if (f != Sel) { at = a0 = f; t0 = DateTime.Now; }
+                    slide = new System.Windows.Forms.Timer { Interval = 15 };
+                    slide.Tick += (s, v) => { float k = Math.Min(1f, (float)(DateTime.Now - t0).TotalMilliseconds / 160f); at = a0 + (Sel - a0) * k * (2 - k); if (k >= 1) { at = Sel; slide.Stop(); } Invalidate(); };
+                    if (at != Sel) slide.Start();
+                }
+            }
+            float h = Height, w = Width, m = h / 15f, half = w / 2f;
+            using (var p = Theme.Round(new RectangleF(0, 0, w - 1, h - 1), (h - 1) / 2f)) using (var b = new SolidBrush(Track)) g.FillPath(b, p);
+            using (var p = Theme.Round(new RectangleF(half * at + m, m, half - 1 - 2 * m, h - 1 - 2 * m), (h - 1 - 2 * m) / 2f)) using (var b = new SolidBrush(Theme.Green)) g.FillPath(b, p);
+            for (int i = 0; i < 2; i++)
+            {
+                float lit = i == 0 ? 1 - at : at; // แผ่นสีอยู่ใต้ช่องนี้แค่ไหน สีตัวหนังสือตามแผ่น อ่านออกตลอดตอนเลื่อน
+                Color c = lit >= 0.5f ? (Theme.Dark ? Color.FromArgb(6, 48, 42) : Color.White) : over == i ? Theme.Green : Theme.Ink;
+                // กลางช่องตามภาพจริง: รางกว้าง w-1 สูง h-1
+                float cx = half * i + (half - 1) / 2f, cy = (h - 1) / 2f;
+                if (Items[i].StartsWith("@")) { float s = h * 16f / 30f; FlatBtn.DrawGlyph(g, Items[i].Substring(1), new RectangleF(cx - s / 2, cy - s / 2, s, s), c); }
+                else
+                {
+                    // ซ้ายขวา: กลางของคำนั้น · บนล่าง: ใช้ตัว E เป็นหลักทั้งสองคำ ฐานบรรทัดจึงตรงกันเสมอ
+                    var k = Theme.InkOf(Items[i], Font).Box; var cap = Theme.InkOf("E", Font).Box;
+                    TextRenderer.DrawText(g, Items[i], Font, new Point((int)Math.Round(cx + 0.5f - k.Left - k.Width / 2), (int)Math.Round(cy + 0.5f + h / 80f - cap.Top - cap.Height / 2)), c, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                }
+            }
+        }
+    }
+
     /// <summary>สวิตช์เปิด/ปิด</summary>
     public class Toggle : Control
     {
@@ -241,7 +312,7 @@ namespace SabaijaiMic
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; Theme.Smooth(g);
-            Color track = !Enabled ? Theme.Gray : on ? Theme.Green : Theme.Border;
+            Color track = !Enabled ? Theme.Gray : on ? Theme.Green : Theme.Dark ? Color.FromArgb(84, 98, 115) : Color.FromArgb(134, 146, 158);
             using (var p = Theme.Round(new RectangleF(0, 0, Width - 1, Height - 1), (Height - 1) / 2f)) using (var b = new SolidBrush(track)) g.FillPath(b, p);
             float d = Height - 6; float x = on ? Width - d - 4 : 3;
             using (var b = new SolidBrush(Color.White)) g.FillEllipse(b, x, 3, d, d);
@@ -252,7 +323,7 @@ namespace SabaijaiMic
     public class Pill : Control
     {
         public Color Fill = Theme.Gray, Fg = Theme.Ink, Dot = Color.Empty;
-        public Pill() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true); Font = Theme.F(9.5f, FontStyle.Bold); Height = 28; }
+        public Pill() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true); Font = Theme.F(10f, FontStyle.Bold); Height = 28; }
         protected override void OnTextChanged(EventArgs e) { FitWidth(); Invalidate(); base.OnTextChanged(e); }
         public void FitWidth() { var sz = TextRenderer.MeasureText(Text ?? "", Font); Width = sz.Width + 24 + (Dot != Color.Empty ? 14 : 0); }
         public void Set(string t, Color fill, Color fg, Color dot) { if (t == Text && fill == Fill && fg == Fg && dot == Dot) return; Fill = fill; Fg = fg; Dot = dot; Text = t; FitWidth(); Invalidate(); }
@@ -261,8 +332,8 @@ namespace SabaijaiMic
             var g = e.Graphics; Theme.Smooth(g);
             using (var p = Theme.Round(new RectangleF(0, 0, Width - 1, Height - 1), (Height - 1) / 2f)) using (var b = new SolidBrush(Fill)) g.FillPath(b, p);
             int x = 12;
-            if (Dot != Color.Empty) { using (var b = new SolidBrush(Dot)) g.FillEllipse(b, x, Height / 2 - 4, 8, 8); x += 14; }
-            TextRenderer.DrawText(g, Text, Font, new Rectangle(x, 0, Width - x - 8, Height), Fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
+            if (Dot != Color.Empty) { using (var b = new SolidBrush(Dot)) g.FillEllipse(b, x, (Height - 1) / 2f - 4, 8, 8); x += 14; }
+            TextRenderer.DrawText(g, Text, Font, new Rectangle(x, Theme.Sink(Font), Width - x - 8, Height), Fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
         }
     }
 
@@ -275,7 +346,7 @@ namespace SabaijaiMic
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; Theme.Smooth(g);
-            int n = hist.Length; float w = 4f, gap = (Width - w * n) / (n - 1), minH = 4f;
+            int n = hist.Length; float w = 4f, gap = (Width - 1 - w * n) / (n - 1), minH = 4f;
             for (int i = 0; i < n; i++)
             {
                 float v = Active ? hist[(pos + i) % n] : 0;
@@ -297,7 +368,7 @@ namespace SabaijaiMic
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; Theme.Smooth(g);
-            float gap = 8, mid = 12, w = (Width - gap * 4 - mid) / 6f;
+            float gap = 8, mid = 12, w = (Width - 1 - gap * 4 - mid) / 6f;
             for (int i = 0; i < 6; i++)
             {
                 float x = i * (w + gap) + (i >= 3 ? mid - gap : 0) + (i >= 3 ? gap : 0) - (i >= 3 ? gap : 0);

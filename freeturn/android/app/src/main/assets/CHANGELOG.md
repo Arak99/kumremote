@@ -1,8 +1,12 @@
-v2.33 (02/01/2027)
-- วิดีโอจำจุดที่ดูค้างไว้แม่นขึ้น และแก้ปัญหาหลายจุด
-- Videos remember where you stopped more accurately, fixed several issues
+v2.35 (02/01/2027)
+- ปรับปรุงเมนู หน้าเลือกไฟล์ และการดูวิดีโอ
+- Improved menu, file picker and video viewing
 
-v2.32 (02/01/2027)
+v2.34 (02/01/2027)
+- เลือกรูปจาก Google Photos ได้
+- Choose pictures from Google Photos
+
+v2.33 (02/01/2027)
 - เมนูใหม่แนวตั้ง ปรับความสว่างและเสียงง่ายขึ้น และแก้ปัญหาหลายจุด
 - New vertical menu, easier brightness and volume, fixed several issues
 

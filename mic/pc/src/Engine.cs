@@ -65,9 +65,20 @@ namespace SabaijaiMic
         public readonly string Dir;
         public readonly JitterBuffer Jb = new JitterBuffer();
         public volatile Session Active;
-        public volatile bool RelayOk; public volatile string RelayError = "กำลังต่อ";
+        public volatile bool RelayOk; public volatile string RelayError = "กำลังเชื่อมต่อ";
         public volatile string Code, CodeError; public DateTime CodeExpiry;
-        public volatile float Level;
+        volatile float level;
+        long lastSpeechTicks;
+        public long LastSpeechTicks { get { return Interlocked.Read(ref lastSpeechTicks); } }
+        public float Level
+        {
+            get { return level; }
+            set
+            {
+                if (value >= 0.12f) Interlocked.Exchange(ref lastSpeechTicks, DateTime.UtcNow.Ticks);
+                level = value;
+            }
+        }
         public Func<string, bool> AskApprove = name => false;
         public string RelayBase = Proto.RelayBase, CodeBase = Proto.CodeBase;
         public int TcpPort = Proto.TcpPort, UdpPort = Proto.DiscoveryPort;
@@ -279,7 +290,7 @@ namespace SabaijaiMic
         // ---------- จับคู่ ----------
         public void HandleAuth(Session s, string t, Dictionary<string, object> j)
         {
-            string pid = Json.Str(j, "phone"), pname = Json.Str(j, "pname") ?? "มือถือ", via = Json.Str(j, "via") ?? (s.Link.Local ? "wifi" : "net");
+            string pid = Json.Str(j, "phone"), pname = Json.Str(j, "pname") ?? "โทรศัพท์", via = Json.Str(j, "via") ?? (s.Link.Local ? "wifi" : "net");
             if (string.IsNullOrEmpty(pid)) { s.Send(Json.Make("t", "no", "why", "bad")); return; }
             bool known = Proto.SameText(Json.Str(j, "mac"), Proto.Mac(S.key, s.Nonce));
             if (t == "auth" && !known) { s.Send(Json.Make("t", "no", "why", "badkey")); Log("กุญแจผิดจาก " + pname); return; }
@@ -292,7 +303,7 @@ namespace SabaijaiMic
                 Log("ขออนุญาต: " + pname + (blocked ? " (เคยลบไว้)" : ""));
                 bool yes = false;
                 s.Asking = true; // ระหว่างรอคนกดอนุญาต ไม่ตัดสายเพราะเงียบ
-                try { yes = AskApprove(pname + (blocked ? "  (เคยลบออกไว้)" : "")); } catch { }
+                try { yes = AskApprove(pname + (blocked ? L.T(" (เคยลบออกจากรายการ)", " (previously removed)") : "")); } catch { }
                 s.Asking = false; s.LastRx = DateTime.UtcNow;
                 if (!yes) { s.Send(Json.Make("t", "no", "why", "denied")); Log("ไม่อนุญาต " + pname); return; }
                 lock (lk) S.blocked.Remove(pid);
@@ -346,7 +357,7 @@ namespace SabaijaiMic
                 System.Threading.Thread.Sleep(1000);
                 Session[] all; lock (lk) all = sessions.ToArray();
                 foreach (var s in all) if (!s.Asking && (DateTime.UtcNow - s.LastRx).TotalSeconds > DeadSec) s.Close("ไม่ได้ยินอะไรจากมือถือ " + DeadSec + " วินาที");
-                if (Active == null) Level *= 0.5f;
+                if (Active == null) level *= 0.5f; // Decay is not a speech sample.
             }
         }
         public void RemovePhone(string id)
@@ -421,10 +432,10 @@ namespace SabaijaiMic
                     {
                         var hr = ex.Response as HttpWebResponse;
                         if (hr != null && (int)hr.StatusCode == 409) continue;
-                        CodeError = L.T("ไม่มีเน็ต ใช้รหัสไม่ได้ตอนนี้", "No internet — codes don't work right now"); Code = null;
+                        CodeError = L.T("ต้องใช้อินเทอร์เน็ตเพื่อขอรหัส", "Internet required for codes"); Code = null;
                         break;
                     }
-                    catch (Exception) { CodeError = L.T("ไม่มีเน็ต ใช้รหัสไม่ได้ตอนนี้", "No internet — codes don't work right now"); Code = null; break; }
+                    catch (Exception) { CodeError = L.T("ต้องใช้อินเทอร์เน็ตเพื่อขอรหัส", "Internet required for codes"); Code = null; break; }
                 }
                 codeNow.WaitOne(ok ? TimeSpan.FromMinutes(9) : TimeSpan.FromSeconds(20));
             }

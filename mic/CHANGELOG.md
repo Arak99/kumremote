@@ -1,5 +1,17 @@
 # PhoneMic · ประวัติเวอร์ชัน / Version history
 
+## v2.21 (02/01/2027)
+- เปลี่ยนภาษาและโหมดมืดได้สะดวกขึ้น
+- ปรับปรุงการแสดงผล
+- Easier language and dark mode controls
+- Improved display
+
+## v2.20 (02/01/2027)
+- อัปเดตได้ขณะเปิดไมโครโฟน
+- ปรับปรุงการแสดงผล
+- Update while the microphone is on
+- Improved display
+
 ## v2.19 (02/01/2027)
 - ไมค์หลุดน้อยลง
 - Fewer disconnects

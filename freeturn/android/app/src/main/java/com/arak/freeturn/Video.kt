@@ -112,8 +112,8 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
         val seen = if (late in -250.0..1500.0) stopP - late * speed else stopP - clip.frame.toDouble()
         return (seen - clip.frame * .45f).roundToLong().coerceIn(0L, max(0L, dur - 1)) }
     /** เรียกหลังเก็บภาพจากจอทันที: จำเวลาของภาพนั้นไว้ เฟรมที่ค้างท่อมาทีหลังไม่ทำให้เวลาเลื่อน */
-    fun freeze() { if (os != null && !playing) fixed = spot }
-    private var fixed = -1L
+    fun freeze() { if (os != null && !playing && fixed < 0) fixed = spot }
+    private var fixed = -1L; private var keptSeek = false
     /** กำลังเล่น หรือกำลังจะเล่นทันทีที่ภาพขึ้น */
     val going get() = playing || wait || want && !prepared
     private var stopP = 0L; private var stopN = 0L   // ตอนกดหยุด: เวลาในคลิป และนาฬิกาเครื่อง
@@ -159,8 +159,8 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
                 if (p.videoWidth <= 0) { other("no picture"); return@setOnPreparedListener }
                 prepared = true; if (p.duration > 0) clip.dur = p.duration.toLong()
                 try { boost = LoudnessEnhancer(p.audioSessionId) } catch (e: Throwable) {}
-                loud(); seek(clip.at); if (want) { if (clip.at > 0) { wait = true; tries = 0; ui.postDelayed(begun, 1500) } else play() }; changed(); ui.postDelayed({ if (os === p && early) reveal() }, 2500) }
-            p.setOnSeekCompleteListener { if (os === p) { seeking = false; if (next >= 0) { val n = next; next = -1; seek(n) } else { goal = -1; if (early && !ready) ui.postDelayed({ if (os === p) reveal() }, 50) }; changed() } }
+                loud(); seek(clip.at, !want); if (want) { if (clip.at > 0) { wait = true; tries = 0; ui.postDelayed(begun, 1500) } else play() }; changed(); ui.postDelayed({ if (os === p && early) reveal() }, 2500) }
+            p.setOnSeekCompleteListener { if (os === p) { seeking = false; if (next >= 0) { val n = next; next = -1; seek(n) } else { val g = goal; goal = -1; if (!playing && !keptSeek) { val c = try { p.currentPosition.toLong() } catch (e: Exception) { g }; fixed = if (g <= 0L || c <= 0L) 0L else (c - clip.frame * .45f).roundToLong().coerceIn(0L, max(0L, dur - 1)) }; keptSeek = false; if (early && !ready) ui.postDelayed({ if (os === p) reveal() }, 50) }; changed() } }
             p.setOnCompletionListener { if (os === p && !loop) { playing = false; ended = true; focus(false); changed() } }
             p.setOnInfoListener { _, w, _ -> if (os === p && (w == 804 || w == 805)) other("info $w"); false }
             p.setOnErrorListener { _, w, x -> if (os === p) other("error $w $x"); true }
@@ -219,9 +219,9 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     fun toggle() = if (playing) pause() else play()
 
     /** ลากเร็วๆ: ไปทีละจุด จำเฉพาะจุดล่าสุดที่อยากไป */
-    fun seek(t0: Long) { val t = t0.coerceIn(0, max(0L, dur - 1)); if (!prepared) { clip.at = t; return }
+    fun seek(t0: Long, keep: Boolean = false) { val t = t0.coerceIn(0, max(0L, dur - 1)); if (!prepared) { clip.at = t; return }
         if (ended && vlc != null) { clip.at = t; want = false; prepared = false; ended = false; goal = -1; try { begin() } catch (e: Throwable) { lost() }; return }
-        ended = false; goal = t; stopN = 0L; fixed = -1L; moved = SystemClock.uptimeMillis(); mark = frames
+        ended = false; goal = t; stopN = 0L; keptSeek = keep && os != null; fixed = if (keptSeek) t else -1L; moved = SystemClock.uptimeMillis(); mark = frames
         os?.let { if (seeking) next = t else { seeking = true; try { it.seekTo(t, MediaPlayer.SEEK_CLOSEST) } catch (e: Exception) { seeking = false; goal = -1; next = -1 } } }
         vlc?.let { val wait = 90 - (moved - sent); if (wait > 0) { next = t; ui.removeCallbacks(late); ui.postDelayed(late, wait); return@let }; sent = moved; next = -1; it.setTime(t); ui.removeCallbacks(clearGoal); ui.postDelayed(clearGoal, 700)
             // หยุดอยู่แล้วภาพยังไม่เปลี่ยนตาม: เดินไปหนึ่งเฟรมแบบไม่มีเสียงแล้วหยุด

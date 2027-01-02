@@ -102,10 +102,11 @@ class E2ETest {
     /** เมนูแถวตั้ง: แนวเดียวกัน ระยะเท่ากัน เรียงลำดับเดิม ชิดขอบเดียวกับไอคอนลอย อยู่ในจอ และเว้นที่แผงเล่นไว้เสมอแม้ตอนดูรูป */
     private fun column() { val d = a.resources.displayMetrics.density; val l = listOf(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.sunBtn, a.lockBtn, a.bgBtn, a.bulbBtn, a.infoBtn); val bs = l.map { box(it) }; val f = box(a.barBtn); val t = box(a.bar); val scr = Rect(0, 0, a.view.width, a.view.height)
         bs.forEachIndexed { i, b -> assertTrue("เล็กไป $b", b.width() >= 47 * d && b.height() >= 37 * d); assertTrue("แนว $b $f", abs(b.exactCenterX() - f.exactCenterX()) <= 2f); assertTrue("ไอคอนล้นปุ่ม", l[i].drawable.intrinsicHeight <= b.height() + d); if (i > 0) assertTrue("ลำดับ $bs", b.centerY() > bs[i - 1].centerY()); assertFalse("ทับไอคอนลอย $b $f", abs(b.exactCenterY() - f.exactCenterY()) < 37 * d) }
-        val up = bs.filter { it.centerY() < f.centerY() }; val dn = bs.filter { it.centerY() > f.centerY() }; val g = listOf(up, dn).flatMap { q -> (1 until q.size).map { q[it].exactCenterY() - q[it - 1].exactCenterY() } } + (if (dn.isEmpty()) emptyList() else listOf(dn[0].exactCenterY() - f.exactCenterY())); assertTrue("ระยะ $g", g.max() - g.min() <= 3f)
-        assertEquals("ขีดในไอคอนต้องชี้ทางที่เมนูกาง", if (up.size > dn.size) R.drawable.ic_bar_up else R.drawable.ic_bar_down, a.barBtn.way)
+        val up = bs.filter { it.centerY() < f.centerY() }; val dn = bs.filter { it.centerY() > f.centerY() }; assertTrue("เมนูต้องไม่แยกสองฝั่ง", up.isEmpty() || dn.isEmpty())
+        val g = (1 until bs.size).map { bs[it].exactCenterY() - bs[it - 1].exactCenterY() }; assertTrue("ระยะ $g", g.max() - g.min() <= 3f)
+        assertEquals("ขีดในไอคอนต้องชี้ทางที่เมนูกาง", if (up.isNotEmpty()) R.drawable.ic_bar_up else R.drawable.ic_bar_down, a.barBtn.way)
         if (up.isNotEmpty()) assertTrue("ทับวงกลมบนหัว ${up.last()} ${mark()}", up.last().bottom <= mark().top + 1)
-        assertTrue("ตกจอ $t", scr.contains(t)); assertTrue(t.contains(Rect(f).apply { inset(2, 2) })); if (f.centerY() < a.view.height / 2) assertTrue("ไม่เว้นที่แผงเล่น $t", t.bottom <= a.view.height - 160 * d) else assertTrue("ไม่เว้นที่แผงเล่น $t", t.top >= 148 * d)
+        assertTrue("ตกจอ $t", scr.contains(t)); assertTrue(t.contains(Rect(f).apply { inset(2, 2) })); assertTrue("ไม่เว้นที่แผงเล่น $t", t.bottom <= a.view.height - 160 * d)
         markFree(); if (a.counter.isShown) assertFalse(Rect.intersects(t, box(a.counter))); for (v in listOf<View>(a.tip, a.colorBox, a.awakePop, a.outBox, a.lightPop, a.volBox, a.rateBox, a.undoBox)) if (v.isShown) { assertFalse("ทับเมนู ${box(v)} $t", Rect.intersects(t, box(v))); assertTrue("ตกจอ ${box(v)}", scr.contains(box(v))) } }
     /** กล่องที่มาจากปุ่มในเมนูแถวตั้ง ต้องอยู่ข้างปุ่มนั้น ชิดเมนู ไม่ทับเมนู ไม่ตกจอ */
     private fun beside(b: View, v: View) { assertTrue("ไม่เปิด", v.isShown); val d = a.resources.displayMetrics.density; val r = box(v); val t = box(a.bar); assertTrue("ตกจอ $r", Rect(0, 0, a.view.width, a.view.height).contains(r)); val gap = if (t.centerX() > a.view.width / 2) t.left - r.right else r.left - t.right; assertTrue("ไม่ชิดเมนู $gap $r $t", gap >= 4 * d && gap <= 8 * d); assertTrue("ไม่ตรงปุ่ม $r ${box(b)}", box(b).centerY() in r.top..r.bottom); check(v) }
@@ -367,14 +368,30 @@ class E2ETest {
         ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(2500); W = a.view.width; H = a.view.height; film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); SystemClock.sleep(400); videoTidy(); bar(true); tap(a.bgBtn); tap(a.swatches[3]); videoTidy(); shot("ft_b4_land"); tap(a.swatches[0]); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000); pref { remove("bgMine") }
     }
 
+    /** กล่อง "เลือกจากที่อื่น": อยู่เหนือปุ่ม ไม่ตกจอ สองแถว กดย้อนกลับปิดแค่กล่อง (เครื่องจำลองอาจไม่มี Google Photos จึงเปิดกล่องเดียวกับปุ่มโดยตรง) */
+    @Test fun i_places() {
+        for ((l, c) in listOf("th" to "light", "en" to "dark")) { end(); lang(l, c); wipe(); pref { putInt("tab", 0); remove("album"); putBoolean("hintPick", true) }; start(); load(pic("places.jpg", 800, 800)); bar(true); tap(a.openBtn); until { a.otherBtn.isShown }; SystemClock.sleep(800)
+            lateinit var pop: android.widget.PopupWindow; on { pop = a.places() }; SystemClock.sleep(500); shot("ft_s0_places_$l"); val v = pop.contentView as ViewGroup; val b = IntArray(2).also { v.getLocationOnScreen(it) }.let { Rect(it[0], it[1], it[0] + v.width, it[1] + v.height) }; val o = IntArray(2).also { a.otherBtn.getLocationOnScreen(it) }; val d = a.resources.displayMetrics.density
+            assertTrue("$b", b.left >= 0 && b.top >= 0 && b.right <= a.view.width); assertTrue("ทับปุ่ม $b ${o[1]}", b.bottom <= o[1]); assertEquals(2, v.childCount); for (i in 0..1) { val t = v.getChildAt(i) as android.widget.TextView; assertTrue(t.height >= 52 * d - 1); assertEquals("ตัดคำ ${t.text}", 1, t.lineCount) }
+            ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); until { !pop.isShowing }; assertTrue(a.pickPage.isShown); assertFalse(a.isFinishing) }
+        end(); lang("th", "light")
+    }
+    /** วิดีโอจากแอปที่ให้สิทธิ์ชั่วคราว: ต้องคัดลอกเก็บไว้ ต้นฉบับหายแล้วปิดเปิดแอปยังดูได้ */
+    @Test fun i_temporaryVideo() {
+        lang("th"); wipe(); start(); val r = ctx.contentResolver; val u = r.insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, android.content.ContentValues().apply { put("_display_name", "temporary.mp4"); put("mime_type", "video/mp4"); put("is_pending", 1) })!!
+        try { ins.context.assets.open("clip.mp4").use { i -> r.openOutputStream(u)!!.use { i.copyTo(it) } }; on { a.onActivityResult(1, android.app.Activity.RESULT_OK, Intent().setData(u)) }; until(20000) { a.player?.ready == true }; assertEquals("file", a.player!!.clip.src.scheme); end() } finally { r.delete(u, null, null) }
+        start(); until(20000) { a.player?.ready == true }; assertEquals("file", a.player!!.clip.src.scheme)
+        // ไฟล์ที่เปิดไม่ได้ (โหลดไม่มา): บอกตรงๆ ชุดเดิมยังอยู่
+        val p = a.view.pages; on { a.onActivityResult(1, android.app.Activity.RESULT_OK, Intent().setData(Uri.parse("content://media/external/video/media/999999999"))) }; until(20000) { a.noteText().contains("อินเทอร์เน็ต") }; assertSame(p, a.view.pages); shot("ft_s1_offline")
+    }
     /** วิดีโอในหน้าเลือกไฟล์: มีเวลากำกับ เปิดจากคลังไม่คัดลอกไฟล์ ลบต้นฉบับแล้วบอกตรงๆ (ต้องได้สิทธิ์แล้ว จึงอยู่หลัง i_oneTap) */
     @Test fun i_w_videoFromPhone() {
         lang("th"); wipe(); pref { putInt("tab", 2); remove("album") }; start(); load(pic("al2.jpg", 800, 800)); bar(true); tap(a.openBtn); until { a.gallery.inAlbums && a.gallery.size >= 8 }; SystemClock.sleep(1000)
         for (k in 1..6) { if (albumCells().flatten().any { "${it.contentDescription}".startsWith("clips") }) break; ins.runOnMainSync { a.gallery.albumGrid.scrollListBy(400) }; SystemClock.sleep(700) }
-        val c = albumCells().flatten().first { "${it.contentDescription}".startsWith("clips") }; assertTrue("${c.num.text}", c.num.text.contains("วิดีโอ")); shot("ft_c0_album_video"); tap(c.name); until { a.gallery.album?.name == "clips" }; SystemClock.sleep(3000); check(a.pickPage); shot("ft_c1_videos")
+        val c = albumCells().flatten().first { "${it.contentDescription}".startsWith("clips") }; assertTrue("${c.contentDescription}", "${c.contentDescription}".contains("วิดีโอ")); shot("ft_c0_album_video"); tap(c.name); until { a.gallery.album?.name == "clips" }; SystemClock.sleep(3000); check(a.pickPage); shot("ft_c1_videos")
         val cells = cells(); assertTrue(cells.size >= 4); assertTrue(cells.all { it.badge.isShown && it.img.drawable != null }); assertTrue(cells.any { "${it.badge.text}".contains("0:0") }); assertTrue(cells.any { "${it.badge.text}".contains("clip.") })
         val good = cells.indexOfFirst { "${it.badge.text}".contains("0:06") }; val pick = a.gallery.at(good)!!; tap(cells[good].img); until(20000) { a.player?.ready == true }; assertEquals("media", a.player!!.clip.src.authority); assertEquals(0, File(ctx.filesDir, "sets").walk().count { it.name.endsWith(".vid") }); shot("ft_c2_opened")
-        bar(true); tap(a.openBtn); assertFalse(a.player!!.playing); tap(a.tabs[1]); SystemClock.sleep(1200); assertTrue("${cells()[0].badge.text}".contains("วิดีโอ")); shot("ft_c3_recent"); tap(a.pickClose)
+        bar(true); tap(a.openBtn); assertFalse(a.player!!.playing); tap(a.tabs[1]); SystemClock.sleep(1200); assertTrue("${albumCells()[0][0].contentDescription}", "${albumCells()[0][0].contentDescription}".contains("วิดีโอ")); shot("ft_c3_recent"); tap(a.pickClose)
         end(); val n = File(ctx.filesDir, "sets").walk().first { it.name == "0.src" }; n.writeText(n.readText().replace(Regex("media\\\\?/[0-9]+\""), "media/99999999\"")); start(); until(15000) { a.noteText().contains("ถูกลบหรือย้าย") }; shot("ft_c4_gone"); SystemClock.sleep(7000); assertFalse(a.noteText().isEmpty()); bar(true); tap(a.playBtn); assertFalse(a.player!!.playing); shot("ft_c5_gone_play"); assertTrue(pick.video); end(); wipe(); pref { putInt("tab", 0) }
     }
 
@@ -387,7 +404,7 @@ class E2ETest {
         tap(cells()[1].tick); assertEquals(1, a.gallery.picked.size)
         tap(a.onlyVideo); SystemClock.sleep(1500); assertEquals(setOf(true), kinds()); assertTrue(a.onlyVideo.on); assertEquals("ตารางขยับ", g0, box(a.gallery.grid)); check(a.pickPage); shot("ft_g0_only_video"); assertEquals(1, a.gallery.picked.size); tap(cells().first { "${it.badge.text}".contains("0:06") }.tick); assertEquals(2, a.gallery.picked.size); val nv = a.gallery.size
         tap(a.onlyPhoto); SystemClock.sleep(1000); assertEquals(setOf(false), kinds()); assertFalse(a.onlyVideo.on); shot("ft_g1_only_photo"); assertEquals(n, nv + a.gallery.size); assertEquals(2, a.gallery.picked.size)
-        tap(a.tabs[2]); SystemClock.sleep(1500); assertTrue(albumCells().flatten().none { it.name.text == "clips" }); tap(a.onlyVideo); SystemClock.sleep(1500); val al = albumCells().flatten(); assertTrue("${al.map { it.name.text }}", al.any { it.name.text == "clips" } && al.all { it.num.text.contains("วิดีโอ") && !it.num.text.contains("รูป") }); check(a.pickPage); shot("ft_g2_albums_video")
+        tap(a.tabs[2]); SystemClock.sleep(1500); assertTrue(albumCells().flatten().none { it.name.text == "clips" }); tap(a.onlyVideo); SystemClock.sleep(1500); val al = albumCells().flatten(); assertTrue("${al.map { it.name.text }}", al.any { it.name.text == "clips" } && al.all { "${it.contentDescription}".contains("วิดีโอ") && !"${it.contentDescription}".contains("รูป") }); check(a.pickPage); shot("ft_g2_albums_video")
         tap(a.tabs[1]); SystemClock.sleep(1000); assertEquals(1, a.gallery.size); shot("ft_g3_recent_video"); assertEquals("ดูทั้งหมด", a.otherBtn.text.toString()); tap(a.otherBtn); assertEquals(2, a.gallery.size); assertEquals(2, a.sets.all().size); assertFalse(a.onlyVideo.on)
         tap(a.onlyVideo); tap(a.tabs[0]); SystemClock.sleep(600); assertEquals(setOf(true), kinds()); tap(a.onlyVideo); SystemClock.sleep(600); assertEquals(n, a.gallery.size); tap(a.onlyPhoto); tap(a.tabs[0]); SystemClock.sleep(500); assertEquals(n, a.gallery.size)
         // อัลบั้มที่ไม่มีวิดีโอ: บอกตรงๆ ไม่ปล่อยว่าง
@@ -720,7 +737,7 @@ class E2ETest {
         ins.runOnMainSync { a.iconBar.progress = 60; a.scroll.scrollTo(0, 0) }; SystemClock.sleep(200) }
     private fun inkMid(im: android.graphics.Bitmap, v: View, tag: String) { val b = box(v); val d = a.resources.displayMetrics.density; var lo = Int.MAX_VALUE; var hi = -1
         for (y in b.top + (8 * d).toInt() until b.bottom - (8 * d).toInt()) for (x in b.left + (12 * d).toInt() until b.right - (12 * d).toInt()) { val k = im.getPixel(x, y); if (Color.red(k) > 238 && Color.green(k) > 238) { if (y < lo) lo = y; if (y > hi) hi = y } }
-        assertTrue("คำไม่อยู่กลางปุ่ม $tag ${b.top}..${b.bottom} $lo..$hi", hi > 0 && abs((lo + hi) / 2f - b.exactCenterY()) <= 1.3f * d) }
+        assertTrue("คำไม่อยู่กลางปุ่ม $tag ${b.top}..${b.bottom} $lo..$hi", hi > 0 && abs((lo + hi) / 2f - b.exactCenterY()) <= 2f * d) }   // ไทยกับ English อยู่บรรทัดเดียวกัน แต่ตัวอักษรสูงไม่เท่ากัน กลางพอดีทั้งสองคำไม่ได้
     /** ปุ่มภาษาและทุกแถวที่มีสวิตช์ต้องอยู่แถวเดียว ไม่ว่าตัวหนังสือหรือจอจะตั้งใหญ่แค่ไหน */
     @Test fun g9g_oneRow() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
@@ -814,7 +831,7 @@ class E2ETest {
     }
     /** เมนูแถวตั้ง: ปัดสลับรูปกับวิดีโอแล้วปุ่มไม่ขยับ · กล่องทุกอันอยู่ข้างปุ่มที่กด ทั้งขอบซ้ายและขวา ไอคอนลอยอยู่บน กลาง หรือล่าง · เลข เส้น และไอคอนเล่นวนระดับเดียวกัน · ไทยกับ English บรรทัดเดียวกัน */
     @Test fun g9m_vertical() {
-        for (g in listOf("th", "en")) for ((left, y) in listOf(false to 0f, true to 0f, false to .45f, true to .55f, false to 1f, true to 1f)) { end(); lang(g); wipe(); pref { putBoolean("fabL", left); putFloat("fabY", y); putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start(); val k = "${g}_${if (left) "L" else "R"}_${(y * 100).toInt()}"
+        for (g in listOf("th", "en")) for ((left, y) in listOf(false to 0f, true to 0f, false to 1f, true to 1f)) { end(); lang(g); wipe(); pref { putBoolean("fabL", left); putFloat("fabY", y); putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start(); val k = "${g}_${if (left) "L" else "R"}_${(y * 100).toInt()}"
             loadAll(pic("m1.jpg", 1000, 1400), vid("clip.mp4")); bar(true); assertTrue(a.tall); noOverlap(); val menu = listOf<View>(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.sunBtn, a.lockBtn, a.bgBtn, a.bulbBtn, a.infoBtn, a.barBtn); val at = menu.map { box(it) }; shot("ft_z0_photo_$k")
             fun pops(n: String) { for ((b, p) in listOf<Pair<View, View>>(a.sunBtn to a.lightPop, a.bgBtn to a.colorBox, a.bulbBtn to a.awakePop, a.outBtn to a.outBox)) { tap(b); beside(b, p); noOverlap(); markFree(); if (n == "video") videoTidy(); if (p === a.colorBox) { val s0 = a.swatches.map { box(it) }; tap(a.swatches[3]); assertTrue(a.picker.isShown); beside(b, p); assertEquals("วงสีขยับตอนกางช่องเลือกสี", s0.map { it.left }, a.swatches.map { box(it).left }); noOverlap(); if (n == "video") videoTidy(); tap(a.swatches[0]) }; if (g == "th" || n == "video") shot("ft_z1_${n}_${if (p === a.lightPop) "sun" else if (p === a.colorBox) "color" else if (p === a.awakePop) "bulb" else "out"}_$k"); if (p === a.colorBox && a.colorBox.isShown || p !== a.colorBox) tap(b); assertFalse("แตะซ้ำไม่ปิด", p.isShown) }
                 tap(a.lockBtn); if (a.tip.isShown) beside(a.lockBtn, a.tip); tap(a.outBtn); beside(a.outBtn, a.tip); noOverlap(); shot("ft_z2_${n}_tip_$k"); tap(a.lockBtn) }
@@ -856,6 +873,59 @@ class E2ETest {
             act(r, up); assertEquals(110, now()); act(r, up); assertEquals(120, now()); act(r, dn); assertEquals(110, now()); act(r, dn); assertEquals(100, now()); act(r, dn); assertEquals(90, now()); act(r, set, 150f); assertEquals(150, now())
             on { r.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_DPAD_UP)) }; assertEquals(160, now()); ins.runOnMainSync { assertTrue("พูดคนละค่า ${r.value()}", r.value().contains(if (b === a.volBtn) "160" else "60")) }; tap(b) }
         end(); start(); until(15000) { a.player?.ready == true }; assertEquals("ไม่จำเสียง", 160, a.player!!.volume); assertEquals("ไม่จำความสว่าง", 60, a.view.page!!.light); pref { putInt("vol", 100) }
+    }
+    /** ไอคอนลอยอยู่ได้แค่ 4 มุม ลากกลางจอจบที่มุม เมนูแถวเดียว แผงเล่นอยู่ล่างเสมอ ไอคอนไม่ขยับตอนสลับรูปกับวิดีโอ */
+    @Test fun g9q_corners() {
+        lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start()
+        loadAll(pic("c1.jpg", 1000, 1400), vid("clip.mp4")); val d = a.resources.displayMetrics.density; val corners = HashSet<Rect>()
+        for ((lx, ly) in listOf(W * .1f to H * .1f, W * .9f to H * .1f, W * .1f to H * .9f, W * .9f to H * .9f)) {
+            dragIcon(lx, ly); val f0 = box(a.barBtn); corners += f0; bar(true); column()
+            swipe(-W * .6f, H * .3f); until(15000) { a.player?.ready == true }; SystemClock.sleep(300)
+            assertEquals("ไอคอนขยับตอนสลับวิดีโอ", f0, box(a.barBtn)); assertTrue("แผงเล่นต้องอยู่ล่าง", box(a.vbar).bottom > H - 40 * d); column(); videoTidy()
+            swipe(W * .6f, H * .3f); assertEquals("ไอคอนขยับตอนสลับรูป", f0, box(a.barBtn)); bar(false)
+        }
+        assertEquals("ต้องได้ครบ 4 มุม", 4, corners.size)
+        dragIcon(W * .45f, H * .45f); assertTrue("ลากกลางจอต้องจบที่มุม", box(a.barBtn) in corners)
+        dragIcon(W * .55f, H * .55f); assertTrue("ลากกลางจอต้องจบที่มุม", box(a.barBtn) in corners)
+        pref { putBoolean("fabL", false); putFloat("fabY", 0f) }
+    }
+    /** กดค้างทุกปุ่มในเมนูทั้ง 4 มุม: ป้ายชื่ออยู่ข้างปุ่ม กลางตรงปุ่มใน 6dp ไม่ทับปุ่ม อยู่ในจอ และไม่ลั่นกดปุ่ม */
+    @Test fun g9r_labels() {
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start()
+        val d = a.resources.displayMetrics.density; val scr = Rect(0, 0, W, H)
+        for ((left, y) in listOf(false to 0f, true to 0f, false to 1f, true to 1f)) {
+            pref { putBoolean("fabL", left); putFloat("fabY", y) }; end(); start(); load(pic("lb.jpg", 1000, 1400)); bar(true)
+            val all = listOf<View>(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.sunBtn, a.lockBtn, a.bgBtn, a.bulbBtn, a.infoBtn, a.barBtn)
+            for (b in listOf<View>(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.lockBtn, a.bgBtn, a.bulbBtn, a.infoBtn)) {
+                val r = box(b); val t = SystemClock.uptimeMillis()
+                touch(MotionEvent.ACTION_DOWN, t, r.exactCenterX(), r.exactCenterY()); SystemClock.sleep(800)
+                assertTrue("ป้ายไม่ขึ้น ${nameOf(b)}", a.tip.isShown); val tr = box(a.tip); val br = box(a.bar)
+                assertTrue("ป้ายตกจอ $tr", scr.contains(tr))
+                assertTrue("ป้ายไม่อยู่ข้างเมนู $tr $br", if (left) tr.left >= br.right else tr.right <= br.left)
+                assertTrue("กลางป้ายไม่ตรงปุ่ม $tr $r", abs(tr.exactCenterY() - r.exactCenterY()) <= 6 * d)
+                for (o in all) assertFalse("ป้ายทับปุ่ม $tr ${box(o)}", Rect.intersects(tr, box(o)))
+                touch(MotionEvent.ACTION_UP, t, r.exactCenterX(), r.exactCenterY()); SystemClock.sleep(200)
+                assertFalse("กดค้างห้ามเปิดตั้งค่า", a.sheet.isShown); assertFalse("กดค้างห้ามล็อก", a.view.locked)
+            }
+        }
+        pref { putBoolean("fabL", false); putFloat("fabY", 0f) }
+    }
+    /** หยุดแล้วเลื่อนเวลาไป 5 จุดเศษๆ แล้วปัดไปรูปและกลับ 5 รอบต่อจุด ภาพต้องเป็นเฟรมเดิมทุกครั้ง */
+    @Test fun g9s_sameAfterSeek() {
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start()
+        for (n in listOf("clip.mp4", "phone.mp4")) {
+            loadAll(vid(n), pic("s.jpg", 1000, 1400)); until(15000) { a.player?.ready == true }; on { a.player!!.pause() }
+            for (ms in listOf(731L, 1237L, 1893L, 2519L, 3411L)) {
+                on { a.player!!.seek(ms) }; until(15000) { a.player!!.settled }; SystemClock.sleep(300)
+                lateinit var b0: Bitmap; ins.runOnMainSync { b0 = a.player!!.tv.getBitmap(320, 180)!! }
+                for (k in 1..5) {
+                    swipe(-W * .6f, H * .3f); assertNull(a.player); SystemClock.sleep(200)
+                    swipe(W * .6f, H * .3f); until(15000) { a.player?.let { it.ready && it.settled } == true }; SystemClock.sleep(300)
+                    lateinit var b1: Bitmap; ins.runOnMainSync { b1 = a.player!!.tv.getBitmap(320, 180)!! }
+                    assertTrue("$n ms=$ms รอบ $k คนละเฟรม", b0.sameAs(b1))
+                }
+            }
+        }
     }
     /** ข้อที่เจอจากการตรวจโค้ดทั้งแอป v2.30 */
     @Test fun g9j_review() {
@@ -986,9 +1056,9 @@ class E2ETest {
         load(pic("other.jpg", 640, 480)); SystemClock.sleep(500)
         // เปิดล่าสุด: ชุดเดิมกลับมาครบ อยู่รูปเดิม ท่าเดิม
         bar(true); tap(a.openBtn); SystemClock.sleep(1200); tap(a.tabs[1]); SystemClock.sleep(1500); assertTrue(a.gallery.inRecent); shot("ft_52_recent"); assertTrue(a.gallery.size >= 3)
-        tap(cells()[1]); until(15000) { a.view.pages.size == 3 && a.view.bitmap != null }; assertEquals(1, a.view.at); assertEquals(25f, a.view.pose.rot, .8f)
-        bar(true); tap(a.openBtn); SystemClock.sleep(1200); assertTrue(a.gallery.inRecent); val had = a.gallery.size; val r0 = box(a.otherBtn); val r1 = box(a.pickClose); val g0 = box(a.gallery.grid); assertEquals("ล้างประวัติ", a.otherBtn.text.toString()); tap(a.otherBtn); until { a.gallery.size == 1 }; assertTrue(a.undoBox.isShown); shot("ft_53_cleared")
-        assertEquals("ปุ่มล่างขยับ", listOf(r0, r1, g0), listOf(box(a.otherBtn), box(a.pickClose), box(a.gallery.grid))); assertFalse(Rect.intersects(box(a.undoBox), r0)); tap(a.undoBtn); until { a.gallery.size == had }; assertFalse(a.undoBox.isShown); assertEquals(had, a.sets.all().size)
+        tap(albumCells().flatten()[1].img); until(15000) { a.view.pages.size == 3 && a.view.bitmap != null }; assertEquals(1, a.view.at); assertEquals(25f, a.view.pose.rot, .8f)
+        bar(true); tap(a.openBtn); SystemClock.sleep(1200); assertTrue(a.gallery.inRecent); val had = a.gallery.size; val r0 = box(a.otherBtn); val r1 = box(a.pickClose); val g0 = box(a.gallery.albumGrid); assertEquals("ล้างประวัติ", a.otherBtn.text.toString()); tap(a.otherBtn); until { a.gallery.size == 1 }; assertTrue(a.undoBox.isShown); shot("ft_53_cleared")
+        assertEquals("ปุ่มล่างขยับ", listOf(r0, r1, g0), listOf(box(a.otherBtn), box(a.pickClose), box(a.gallery.albumGrid))); assertFalse(Rect.intersects(box(a.undoBox), r0)); tap(a.undoBtn); until { a.gallery.size == had }; assertFalse(a.undoBox.isShown); assertEquals(had, a.sets.all().size)
         tap(a.otherBtn); until { a.gallery.size == 1 }; SystemClock.sleep(9000); assertFalse(a.undoBox.isShown); assertEquals("ต้องลบจริงหลังหมดเวลา", 1, File(ctx.filesDir, "sets").list()!!.count { !it.startsWith("tmp") }); ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); SystemClock.sleep(400); assertEquals(3, a.view.pages.size)
         // เกิน 12 รูป: บอกและไม่รับเพิ่ม
         bar(true); tap(a.openBtn); SystemClock.sleep(1000); tap(a.tabs[0]); SystemClock.sleep(1000); ins.runOnMainSync { for (k in 0 until 14) cell(k).tick.performClick() }; assertEquals(12, a.gallery.picked.size); shot("ft_54_full"); tap(a.pickClose); until(30000) { a.view.pages.size == 12 && a.view.bitmap != null }
@@ -1041,6 +1111,32 @@ class E2ETest {
         // โหมดมืด จอแคบ ตัวหนังสือใหญ่
         fun sh(k: String) { ua.executeShellCommand(k).close(); SystemClock.sleep(2500) }
         end(); lang("en", "dark"); sh("settings put system font_scale 1.3"); sh("wm density 480"); try { start(); a.gallery.probe = { i, _ -> now - (if (i < 5) 0 else (i - 5) / 4 * 9 + 1) }; bar(true); tap(a.openBtn); until { a.pickPage.isShown && a.gallery.size >= 49 }; SystemClock.sleep(2000); check(a.pickPage); shot("ft_r7_dark_big_text") } finally { end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); lang("th"); wipe() }
+    }
+
+    /** หัวหน้าเลือกไฟล์สูงเท่ากันทุกหน้า · ตัวเลขบนการ์ดไม่ถูกตัด · ซูม 3/4 ได้ 7/10 ช่อง · หน้าดูล่าสุดปกเท่าอัลบั้ม */
+    @Test fun i_albumsTidy() {
+        fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
+        try {
+            for (z in listOf("1.0", "2.0")) {
+                end(); sh("settings put system font_scale $z"); lang("th"); wipe(); pref { putInt("tab", 0); remove("album"); putInt("zoom", 1); putBoolean("hintPick", true); putBoolean("hintZoom", true) }
+                start(); load(pic("t1.jpg", 800, 800)); bar(true); tap(a.openBtn); until { a.pickPage.isShown && a.gallery.size >= 10 }; SystemClock.sleep(1000)
+                val top0 = box(a.tabs[0]).top
+                tap(a.onlyPhoto); SystemClock.sleep(500); assertEquals("เฉพาะรูป $z", top0, box(a.tabs[0]).top)
+                tap(a.onlyVideo); SystemClock.sleep(500); assertEquals("เฉพาะวิดีโอ $z", top0, box(a.tabs[0]).top)
+                tap(a.onlyVideo); SystemClock.sleep(500)
+                tap(a.tabs[2]); until { a.gallery.inAlbums && a.gallery.size >= 2 }; SystemClock.sleep(1000); assertEquals("อัลบั้ม $z", top0, box(a.tabs[0]).top)
+                ins.runOnMainSync { for (c in albumCells().flatten()) { val l = c.num.layout ?: continue; val room = c.num.width - c.num.compoundPaddingLeft - c.num.compoundPaddingRight + 2
+                    for (i in 0 until l.lineCount) { assertEquals("ตัดเลข ${c.contentDescription}", 0, l.getEllipsisCount(i)); assertTrue("ล้น ${c.contentDescription}", l.getLineMax(i) <= room) } } }
+                val alCov = box(albumCells()[0][0].img)
+                tap(albumCells()[0][0].name); until { a.gallery.album != null }; SystemClock.sleep(800); assertEquals("ในอัลบั้ม $z", top0, box(a.tabs[0]).top)
+                tap(a.tabs[1]); until { a.gallery.inRecent && a.gallery.size >= 1 }; SystemClock.sleep(1000); assertEquals("ดูล่าสุด $z", top0, box(a.tabs[0]).top)
+                val recCov = box(albumCells()[0][0].img); assertEquals("ความกว้างปก $z", alCov.width(), recCov.width()); assertEquals("ความสูงปก $z", alCov.height(), recCov.height())
+                if (z == "1.0") { tap(a.tabs[0]); until { !a.gallery.inRecent && !a.gallery.inAlbums }; SystemClock.sleep(600)
+                    on { a.gallery.grid.rescale(3) }; assertEquals(7, a.gallery.grid.cols)
+                    on { a.gallery.grid.rescale(4) }; assertEquals(10, a.gallery.grid.cols)
+                    on { a.gallery.grid.rescale(1) } }
+            }
+        } finally { end(); sh("settings put system font_scale 1.0"); pref { putInt("tab", 0); putInt("zoom", 1) } }
     }
 
     /** หน้าอัลบั้มแบบมือถือจริง: ชื่อยาวปนสั้น ตัวหนังสือใหญ่ จอแคบ แนวนอน รูปล่าสุดเสีย */

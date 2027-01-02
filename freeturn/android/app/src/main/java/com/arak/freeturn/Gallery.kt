@@ -16,7 +16,7 @@ import java.util.concurrent.RejectedExecutionException
 import kotlin.math.abs
 
 /** ตารางรูป: แตะรูป = เปิดเลย · แตะวงกลมมุมขวาบน = ติ๊กเข้าชุด 1 2 3 · กดค้างแล้วลาก = ติ๊กหลายไฟล์ · 3 แท็บ: ทุกรูป · เปิดล่าสุด · อัลบั้ม */
-class Gallery(private val a: Activity, private val sets: Sets, private val face: Typeface, private val thin: Typeface, private val onPick: (Uri, Cell?) -> Unit, private val onRecent: (Sets.One, Cell?) -> Unit) {
+class Gallery(private val a: Activity, private val sets: Sets, private val face: Typeface, private val thin: Typeface, private val onPick: (Uri, Cell?) -> Unit, private val onRecent: (Sets.One, ImageView?) -> Unit) {
     class Photo(val id: Long, val album: Long, val date: Long = 0, var day: Int = 0, val video: Boolean = false, val dur: Long = 0, val name: String = "")
     private var vids = setOf<Long>()
     private val den = a.resources.displayMetrics.density
@@ -38,7 +38,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         // ---- จัดช่อง: หัวข้อวันกินทั้งแถว ท้ายวันเติมช่องว่างให้เต็มแถว · สูงของทุกแถวรู้ล่วงหน้า แถบเลื่อนจึงตรงที่เสมอ
         var cols = 3; private set; private var wide = 0; private val gap = (3 * den).toInt(); private val cell get() = (wide - gap * (cols - 1)) / cols
         private var tops = intArrayOf(0)
-        private fun count(w: Int): Int { val n = maxOf(3, ((w + gap) / (112 * den + gap)).toInt()); return if (inRecent) n else when (zoom) { 0 -> maxOf(2, n * 2 / 3); 2 -> n * 5 / 3; else -> n } }
+        private fun count(w: Int): Int { val n = maxOf(3, ((w + gap) / (112 * den + gap)).toInt()); return if (inRecent) n else when (zoom) { 0 -> maxOf(2, n * 2 / 3); 2 -> n * 5 / 3; 3 -> n * 7 / 3; 4 -> n * 10 / 3; else -> n } }
         private fun tile() { val n = cells; val l = ArrayList<Int>(n + n / 2); secs.clear()
             if (inRecent) for (i in 0 until n) l += i
             else { var i = 0; while (i < n) { val k = key(shown[i]); var j = i; while (j < n && key(shown[j]) == k) j++; val q = secs.size; secs += Sec(k, j - i, l.size / cols); for (c in 0 until cols) l += -2 - q; for (x in i until j) l += x; while (l.size % cols != 0) l += -1; i = j } }
@@ -64,10 +64,10 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         // ---- กางหรือหุบสองนิ้ว = รูปใหญ่ขึ้นหรือเล็กลง รูปใต้นิ้วอยู่ที่เดิม
         private var pin = false; private var d0 = 1f; private var px = 0f; private var py = 0f; private var k = 1f; private var ease: android.animation.ValueAnimator? = null
         private fun span(e: MotionEvent) = maxOf(1f, kotlin.math.hypot(e.getX(0) - e.getX(1), e.getY(0) - e.getY(1)))
-        private fun pinch(e: MotionEvent) { val r = span(e) / d0; if (r > 1.28f && zoom > 0) step(-1, e) else if (r < .78f && zoom < 2) step(1, e) else { ease?.cancel(); k = 1f + (r.coerceIn(.6f, 1.6f) - 1f) * .35f; invalidate() } }
+        private fun pinch(e: MotionEvent) { val r = span(e) / d0; if (r > 1.28f && zoom > 0) step(-1, e) else if (r < .78f && zoom < 4) step(1, e) else { ease?.cancel(); k = 1f + (r.coerceIn(.6f, 1.6f) - 1f) * .35f; invalidate() } }
         private fun step(d: Int, e: MotionEvent) { val was = cell; rescale(zoom + d, px, py); d0 = span(e); settle((was.toFloat() / maxOf(1, cell) * k).coerceIn(.75f, 1.35f)) }
         private fun settle(f: Float) { ease?.cancel(); k = f; ease = android.animation.ValueAnimator.ofFloat(f, 1f).apply { duration = 180; addUpdateListener { k = it.animatedValue as Float; invalidate() }; start() } }
-        fun rescale(z: Int, x: Float = width / 2f, y: Float = height / 2f) { if (z == zoom || z !in 0..2 || inRecent) return; val i = under(x, y); val old = cell; val t = (0 until childCount).firstOrNull { slots.getOrNull(firstVisiblePosition + it) == i }?.let { getChildAt(it).top } ?: 0
+        fun rescale(z: Int, x: Float = width / 2f, y: Float = height / 2f) { if (z == zoom || z !in 0..4 || inRecent) return; val i = under(x, y); val old = cell; val t = (0 until childCount).firstOrNull { slots.getOrNull(firstVisiblePosition + it) == i }?.let { getChildAt(it).top } ?: 0
             zoom = z; sp.edit().putInt("zoom", z).apply(); relay(); val p = if (i < 0) -1 else slots.indexOf(i); if (p >= 0) go((tops[p / cols] - (y - (y - t) * cell / maxOf(1, old))).toInt()) }
 
         // ---- แถบเลื่อนเร็วด้านขวา: จับแล้วหนาขึ้น มีป้ายเดือน · แตะเฉยๆ ที่แถบ = แตะรูปใต้แถบตามปกติ
@@ -126,13 +126,13 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     private var slots = IntArray(0); private class Sec(val key: Int, val n: Int, val row: Int); private val secs = ArrayList<Sec>()
     /** ไฟล์ของช่องนี้ ช่องว่างหรือหัวข้อ = ไฟล์สุดท้ายก่อนหน้า */
     private fun near(p: Int): Int { var i = p.coerceIn(-1, slots.size - 1); while (i >= 0 && slots[i] < 0) i--; return if (i >= 0) slots[i] else slots.firstOrNull { it >= 0 } ?: -1 }
-    /** ขนาดรูปในตาราง: 0 ใหญ่ · 1 ปกติ · 2 เล็ก (แบ่งเป็นเดือน) */
-    var zoom = a.getSharedPreferences("freeturn", Activity.MODE_PRIVATE).getInt("zoom", 1).coerceIn(0, 2); private set
+    /** ขนาดรูปในตาราง: 0 ใหญ่ · 1 ปกติ · 2..4 เล็ก (แบ่งเป็นเดือน) */
+    var zoom = a.getSharedPreferences("freeturn", Activity.MODE_PRIVATE).getInt("zoom", 1).coerceIn(0, 4); private set
     /** วัน (นับจากปี 1970) หรือเดือน ที่ไฟล์เข้ามาในเครื่อง */
-    private fun key(p: Photo) = if (zoom == 2) java.time.LocalDate.ofEpochDay(p.day.toLong()).let { it.year * 12 + it.monthValue - 1 } else p.day
+    private fun key(p: Photo) = if (zoom >= 2) java.time.LocalDate.ofEpochDay(p.day.toLong()).let { it.year * 12 + it.monthValue - 1 } else p.day
     /** ชื่อหัวข้อ: เขียนเดือนเอง เพราะปฏิทินไทยของเครื่องให้ปี พ.ศ. */
     var dayName: (java.time.LocalDate, Boolean) -> String = { d, _ -> "$d" }; var fileName: (Int) -> String = { "$it" }
-    private fun title(key: Int, month: Boolean): String { val d = if (zoom == 2) java.time.LocalDate.of(key / 12, key % 12 + 1, 1) else java.time.LocalDate.ofEpochDay(key.toLong()); return dayName(d, month || zoom == 2) }
+    private fun title(key: Int, month: Boolean): String { val d = if (zoom >= 2) java.time.LocalDate.of(key / 12, key % 12 + 1, 1) else java.time.LocalDate.ofEpochDay(key.toLong()); return dayName(d, month || zoom >= 2) }
     /** ใช้ตอนทดสอบ: กำหนดวันของไฟล์เอง */
     var probe: ((Int, Int) -> Int)? = null
     fun titles() = secs.map { title(it.key, false) }
@@ -152,7 +152,25 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     /** ตัวกรอง: 0 ทุกชนิด · 1 เฉพาะรูป · 2 เฉพาะวิดีโอ */
     var kind = 0; private set
     fun only(k: Int) { if (k == kind) return; kind = k; refresh(true); onChange() }
-    fun count(al: Album) = when (kind) { 1 -> if (al.n > 0) countName(al.n, 0) else ""; 2 -> if (al.v > 0) countName(0, al.v) else ""; else -> countName(al.n, al.v) }
+    fun countNums(al: Album) = when (kind) { 1 -> al.n to 0; 2 -> 0 to al.v; else -> al.n to al.v }
+    fun count(al: Album) = countNums(al).let { (p, v) -> if (p == 0 && v == 0) "" else countName(p, v) }
+    /** ไอคอน + ตัวเลข (รูป / วิดีโอ) ใช้ร่วมกันทั้งการ์ดอัลบั้ม หัวหน้าอัลบั้ม และหน้าดูล่าสุด */
+    fun counts(p: Int, v: Int, color: Int, px: Float = 14 * a.resources.displayMetrics.scaledDensity): CharSequence {
+        val sb = android.text.SpannableStringBuilder(); val sz = (px * 16f / 14f + .5f).toInt(); val gap = (3 * den).toInt(); val fmt = java.text.NumberFormat.getIntegerInstance()
+        fun part(ic: Int, n: Int) {
+            if (n <= 0) return; if (sb.isNotEmpty()) sb.append("  ")
+            val at = sb.length; sb.append("\uFFFC").append(fmt.format(n))
+            val d = a.getDrawable(ic)!!.mutate().apply { setTint(color); setBounds(0, 0, sz, sz) }
+            sb.setSpan(object : android.text.style.ReplacementSpan() {
+                private val r = Rect()
+                override fun getSize(pt: Paint, t: CharSequence?, s: Int, e: Int, fm: Paint.FontMetricsInt?) = sz + gap
+                override fun draw(c: Canvas, t: CharSequence?, s: Int, e: Int, x: Float, top: Int, y: Int, bot: Int, pt: Paint) {
+                    pt.getTextBounds("0", 0, 1, r); c.save(); c.translate(x, y + r.exactCenterY() - sz / 2f); d.draw(c); c.restore()
+                }
+            }, at, at + 1, 0)
+        }
+        part(R.drawable.ic_open, p); part(R.drawable.ic_film, v); return sb
+    }
     private var list = listOf<Album>(); private val seen get() = when (kind) { 1 -> list.filter { it.n > 0 }; 2 -> list.filter { it.v > 0 }; else -> list }; private var albums = listOf<Album>()
     /** 0 ทุกรูป · 1 เปิดล่าสุด · 2 อัลบั้ม (inside = เข้าไปในอัลบั้มไหน) */
     var tab = sp.getInt("tab", 0).coerceIn(0, 2); private set
@@ -194,7 +212,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         }
         /** ช่องเล็ก: วงกลมติ๊กเล็กลงตาม เหลือที่ให้แตะรูปเพื่อเปิด */
         override fun onMeasure(w: Int, h: Int) { val z = MeasureSpec.getSize(w); val t = minOf((50 * den).toInt(), z / 2); tick.layoutParams.let { if (it.width != t) { it.width = t; it.height = t } }; edge.strokeWidth = 6 * den * minOf(1f, z / (100 * den)); super.onMeasure(w, MeasureSpec.makeMeasureSpec(z, MeasureSpec.EXACTLY)) }
-        override fun dispatchDraw(c: Canvas) { super.dispatchDraw(c); if (tick.visibility == VISIBLE && tick.n > 0) c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), edge) }
+        override fun dispatchDraw(c: Canvas) { super.dispatchDraw(c); if (tick.n > 0) { if (tick.visibility != VISIBLE) c.drawColor(0x553B5BDB); c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), edge) } }
         override fun hasOverlappingRendering() = false
     }
 
@@ -213,16 +231,17 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
             val v = old as? Cell ?: Cell()
             val key: Any = if (inRecent) "r${recent[i].dir.name}/${recent[i].stamp}" else shown[i].id
             v.tag = key; v.setBackgroundColor(blank)
-            if (inRecent) { v.tick.visibility = View.GONE; v.badge.visibility = View.VISIBLE; v.badge.text = countName(recent[i].n - recent[i].vids, recent[i].vids) }
-            else { val p = shown[i]; v.tick.visibility = View.VISIBLE; v.badge.visibility = if (p.video) View.VISIBLE else View.GONE; if (p.video) v.badge.text = if (zoom == 2) "▶" else if (p.dur > 0) "▶ " + Videos.time(p.dur) else videoName; mark(v, i) }
-            v.contentDescription = photoName(i + 1, !inRecent && shown[i].video) + if (inRecent) " " + countName(recent[i].n - recent[i].vids, recent[i].vids) else ""
+            val p = shown[i]; v.tick.visibility = if (zoom == 4) View.GONE else View.VISIBLE; v.badge.visibility = if (p.video) View.VISIBLE else View.GONE
+            if (p.video) { v.badge.textSize = if (zoom >= 3) 10f else 14f; val bh = ((if (zoom >= 3) 4 else 7) * den).toInt(); val bv = ((if (zoom >= 3) 2 else 5) * den).toInt(); v.badge.setPadding(bh, bv, bh, bv); v.badge.text = if (zoom >= 2) "▶" else if (p.dur > 0) "▶ " + Videos.time(p.dur) else videoName }
+            mark(v, i)
+            v.contentDescription = photoName(i + 1, p.video)
             val hit = cache.get(key); v.miss(false); v.img.setImageBitmap(hit)
-            if (hit == null) { val one = if (inRecent) recent[i] else null
+            if (hit == null) {
                 try { pool.execute {
                     if (v.tag != key) return@execute       // เลื่อนผ่านไปแล้ว ไม่ต้องโหลด
-                    val b = if (one != null) old(one) else thumb(key as Long)
+                    val b = thumb(key as Long)
                     if (b != null) cache.put(key, b)
-                    ui.post { if (v.tag == key) { if (b != null) v.img.setImageBitmap(b) else { v.miss(true, key is Long && key in vids); shown.getOrNull(i)?.let { if (!inRecent && it.id == key && it.video && it.name != "" && zoom != 2) v.badge.text = it.name } } } }
+                    ui.post { if (v.tag == key) { if (b != null) v.img.setImageBitmap(b) else { v.miss(true, key is Long && key in vids); shown.getOrNull(i)?.let { if (it.id == key && it.video && it.name != "" && zoom < 2) v.badge.text = it.name } } } }
                 } } catch (e: RejectedExecutionException) {} }
             return v
         }
@@ -244,7 +263,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         grid.horizontalSpacing = gap; grid.verticalSpacing = gap; grid.selector = android.graphics.drawable.StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_pressed), ColorDrawable(0x55FFFFFF)); addState(intArrayOf(), ColorDrawable(0)) }; grid.isDrawSelectorOnTop = true
         grid.adapter = adapter0
         grid.setOnItemLongClickListener { _, _, p, _ -> grid.begin(slots.getOrElse(p) { -1 }) }
-        grid.setOnItemClickListener { _, v, p, _ -> val i = slots.getOrElse(p) { -1 }; if (inRecent) recent.getOrNull(i)?.let { onRecent(it, v as? Cell) } else shown.getOrNull(i)?.let { onPick(uri(it.id), v as? Cell) } }
+        grid.setOnItemClickListener { _, v, p, _ -> val i = slots.getOrElse(p) { -1 }; shown.getOrNull(i)?.let { onPick(uri(it.id), v as? Cell) } }
     }
 
     private fun uri(id: Long) = ContentUris.withAppendedId(if (id in vids) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
@@ -286,7 +305,8 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         val was = grid.offset > 0; val key = if (was) grid.anchor() else null
         val al = album; shown = if (al == null && kind == 0) all else all.filter { (al == null || it.album == al.id) && (kind == 0 || it.video == (kind == 2)) }
         recent = when (kind) { 1 -> recAll.filter { it.n > it.vids }; 2 -> recAll.filter { it.vids > 0 }; else -> recAll }; albums = seen
-        grid.visibility = if (inAlbums) View.GONE else View.VISIBLE; albumGrid.visibility = if (inAlbums) View.VISIBLE else View.GONE
+        val cards = inAlbums || inRecent
+        grid.visibility = if (cards) View.GONE else View.VISIBLE; albumGrid.visibility = if (cards) View.VISIBLE else View.GONE
         grid.relay(); albumAdapter.notifyDataSetChanged()
         if (top) { grid.go(0); albumGrid.setSelection(0) } else grid.hold(key)
     }
@@ -311,7 +331,7 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         override fun onMeasure(w: Int, h: Int) { coverH = ((MeasureSpec.getSize(w) / cols - (12 * den).toInt()) * .86f).toInt(); if (albumGrid.height > 0) coverH = minOf(coverH, maxOf((56 * den).toInt(), (albumGrid.height * .42f).toInt())); super.onMeasure(w, h) } }   // ทุกปกสูงเท่ากันพอดี จอเตี้ย (แนวนอน) ปกเตี้ยลงให้เห็นว่ามีแถวถัดไป
     private var cols = 3; private var coverH = 0
     private val albumAdapter: BaseAdapter = object : BaseAdapter() {
-        override fun getCount() = (albums.size + cols - 1) / cols
+        override fun getCount() = ((if (inRecent) recent.size else albums.size) + cols - 1) / cols
         override fun getItem(i: Int) = i
         override fun getItemId(i: Int) = i.toLong()
         override fun areAllItemsEnabled() = false
@@ -319,19 +339,34 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
         override fun getView(i: Int, old: View?, p: ViewGroup): View {
             val row = (old as? AlbumRow)?.takeIf { it.childCount == cols } ?: AlbumRow().apply { val g = (6 * den).toInt()
                 for (k in 0 until cols) addView(AlbumCell(), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = g; rightMargin = g }) }
-            for (k in 0 until cols) { val v = row.getChildAt(k) as AlbumCell; val al = albums.getOrNull(i * cols + k); v.visibility = if (al == null) View.INVISIBLE else View.VISIBLE; if (al != null) fill(v, al) else v.tag = null }
+            for (k in 0 until cols) { val v = row.getChildAt(k) as AlbumCell
+                if (inRecent) { val o = recent.getOrNull(i * cols + k); v.visibility = if (o == null) View.INVISIBLE else View.VISIBLE; if (o != null) fillRecent(v, o) else v.tag = null }
+                else { val al = albums.getOrNull(i * cols + k); v.visibility = if (al == null) View.INVISIBLE else View.VISIBLE; if (al != null) fill(v, al) else v.tag = null } }
             return row
         }
     }
     private fun fill(v: AlbumCell, al: Album) {
         val covers = when (kind) { 1 -> al.coversP; 2 -> al.coversV; else -> al.covers }; val key: Any = covers[0]
+        val (pn, vn) = countNums(al)
         v.tag = key; v.img.background = android.graphics.drawable.GradientDrawable().apply { setColor(blank); cornerRadius = 12 * den }
-        v.name.text = al.name; v.name.setTextColor(ink); v.num.text = count(al); v.num.setTextColor(soft); v.contentDescription = "${al.name} ${count(al)}"
+        v.name.text = al.name; v.name.setTextColor(ink); v.num.text = counts(pn, vn, soft, v.num.textSize); v.num.setTextColor(soft); v.contentDescription = "${al.name} ${count(al)}"
         v.setOnClickListener { go(2, al.id) }
         val hit = cache.get(key) ?: cache.get("c$key"); v.miss(false); v.img.setImageBitmap(hit)
         if (hit == null) try { pool.execute { if (v.tag != key) return@execute
             var b: Bitmap? = null; var of: Any = key; for (id in covers) { b = thumb(id); of = id; if (b != null) break }     // รูปล่าสุดเปิดไม่ได้ ใช้รูปถัดไปเป็นปก
             if (b != null) cache.put(if (of == key) key else "c$key", b)   // ปกแทนเก็บคนละชื่อ ไม่งั้นไปโผล่เป็นรูปผิดใบในตาราง
+            ui.post { if (v.tag == key) { if (b != null) v.img.setImageBitmap(b) else v.miss(true) } } } } catch (e: RejectedExecutionException) {}
+    }
+    private fun fillRecent(v: AlbumCell, o: Sets.One) {
+        val key: Any = "r${o.dir.name}/${o.stamp}"
+        val day = dayName(java.time.Instant.ofEpochMilli(o.time).atZone(java.time.ZoneId.systemDefault()).toLocalDate(), false)
+        val pn = if (kind == 2) 0 else o.n - o.vids; val vn = if (kind == 1) 0 else o.vids
+        v.tag = key; v.img.background = android.graphics.drawable.GradientDrawable().apply { setColor(blank); cornerRadius = 12 * den }
+        v.name.text = day; v.name.setTextColor(ink); v.num.text = counts(pn, vn, soft, v.num.textSize); v.num.setTextColor(soft); v.contentDescription = "$day ${countName(pn, vn)}"
+        v.setOnClickListener { onRecent(o, v.img) }
+        val hit = cache.get(key); v.miss(false); v.img.setImageBitmap(hit)
+        if (hit == null) try { pool.execute { if (v.tag != key) return@execute
+            val b = old(o); if (b != null) cache.put(key, b)
             ui.post { if (v.tag == key) { if (b != null) v.img.setImageBitmap(b) else v.miss(true) } } } } catch (e: RejectedExecutionException) {}
     }
     init {
@@ -343,7 +378,8 @@ class Gallery(private val a: Activity, private val sets: Sets, private val face:
     /** สลับภาษาหรือสี: วาดช่องที่เห็นใหม่ ตำแหน่งเดิม */
     fun words() { adapter0.notifyDataSetChanged(); grid.invalidate(); albumAdapter.notifyDataSetChanged() }
     /** รูปย่อที่เห็นอยู่ในช่องนี้ */
-    fun face(v: Cell?): Bitmap? = (v?.img?.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.takeIf { v.img.scaleType == ImageView.ScaleType.CENTER_CROP }
+    fun face(v: ImageView?): Bitmap? = (v?.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.takeIf { v.scaleType == ImageView.ScaleType.CENTER_CROP }
+    fun face(v: Cell?): Bitmap? = face(v?.img)
     fun close() { lister.shutdown(); pool.shutdownNow() }
     companion object { const val NONE = Long.MIN_VALUE; const val MAX = 12; const val MAIN = 0xFF3B5BDB.toInt() }
 }
