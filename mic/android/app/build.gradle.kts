@@ -6,7 +6,7 @@ android {
         applicationId = "com.arak.sabaijaimic"
         minSdk = 24
         targetSdk = 34
-        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 29
+        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 30
         versionName = (project.findProperty("vn") as String?) ?: "2.21"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
