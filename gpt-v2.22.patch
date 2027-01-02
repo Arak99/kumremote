@@ -1,0 +1,46 @@
+diff --git a/mic/CHANGELOG.md b/mic/CHANGELOG.md
+index c0d02dc..b58791b 100644
+--- a/mic/CHANGELOG.md
++++ b/mic/CHANGELOG.md
+@@ -1,5 +1,11 @@
+ # PhoneMic · ประวัติเวอร์ชัน / Version history
+ 
++## v2.22 (02/01/2027)
++- หน้าแรกกะทัดรัดขึ้น
++- ปรับปรุงการแสดงผล
++- More compact home screen
++- Improved display
++
+ ## v2.21 (02/01/2027)
+ - เปลี่ยนภาษาและโหมดมืดได้สะดวกขึ้น
+ - ปรับปรุงการแสดงผล
+diff --git a/mic/android/app/build.gradle.kts b/mic/android/app/build.gradle.kts
+index 7a81636..f955228 100644
+--- a/mic/android/app/build.gradle.kts
++++ b/mic/android/app/build.gradle.kts
+@@ -6,8 +6,8 @@ android {
+         applicationId = "com.arak.sabaijaimic"
+         minSdk = 24
+         targetSdk = 34
+-        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 30
+-        versionName = (project.findProperty("vn") as String?) ?: "2.21"
++        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 31
++        versionName = (project.findProperty("vn") as String?) ?: "2.22"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     signingConfigs {
+diff --git a/mic/android/app/src/androidTest/java/com/arak/sabaijaimic/E2ETest.kt b/mic/android/app/src/androidTest/java/com/arak/sabaijaimic/E2ETest.kt
+index 7304df0..e827d25 100644
+--- a/mic/android/app/src/androidTest/java/com/arak/sabaijaimic/E2ETest.kt
++++ b/mic/android/app/src/androidTest/java/com/arak/sabaijaimic/E2ETest.kt
+@@ -1,6 +1,9 @@
+ package com.arak.sabaijaimic
+ 
+ import android.content.Context
++import android.view.View
++import android.view.ViewGroup
++import android.widget.TextView
+ import androidx.test.platform.app.InstrumentationRegistry
+ import org.junit.Assert.assertEquals
+ import org.junit.Assert.assertNotNull
+@@ -444,7 +447,10 @@ class E2ETest {
