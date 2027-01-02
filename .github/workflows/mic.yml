@@ -145,8 +145,8 @@ jobs:
           sudo cert-sync /etc/ssl/certs/ca-certificates.crt >/dev/null 2>&1 || true
           cert-sync --user /etc/ssl/certs/ca-certificates.crt >/dev/null 2>&1 || true
           mcs -out:fakepc.exe -r:System.Web.Extensions mic/pc/src/Proto.cs mic/pc/src/Engine.cs mic/pc/test/FakePc.cs
-          nohup mono fakepc.exe /tmp/fakepc 900 > out/e2e_fakepc_log.txt 2>&1 &
-          nohup node mic/pc/test/fake_pc_relay.mjs kkkkkkkkkkkkkkkk0123456789abcdef 900 > out/e2e_fakepc_relay_log.txt 2>&1 &
+          nohup mono fakepc.exe /tmp/fakepc 1700 > out/e2e_fakepc_log.txt 2>&1 &
+          nohup node mic/pc/test/fake_pc_relay.mjs kkkkkkkkkkkkkkkk0123456789abcdef 1700 > out/e2e_fakepc_relay_log.txt 2>&1 &
           for i in $(seq 1 30); do [ -s /tmp/fakepc/code.txt ] && break; sleep 1; done; echo "code=$(cat /tmp/fakepc/code.txt)"
           # v2.8 ทดสอบอัปเดตตัวเอง: สร้างรุ่น "ใหม่กว่า" 2 ตัว แล้วตั้งเว็บจำลองบนเครื่องนี้ (มือถือจำลองเห็นเป็น 10.0.2.2)
           gradle -p mic/android --no-daemon assembleDebug -Pvc=99 -Pvn=9.9 > out/e2e_gradle_next_log.txt 2>&1
