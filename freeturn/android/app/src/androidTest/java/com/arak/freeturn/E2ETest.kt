@@ -815,7 +815,9 @@ class E2ETest {
         fun steady(l: List<Int>, want: Int, tag: String) = assertTrue("แสงกระโดด $tag want $want $l", l.all { abs(it - 32) <= 3 || abs(it - want) <= 3 } && abs(l.last() - want) <= 3)
         lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("hintSet2", true); putBoolean("hint13", true) }; start()
         loadAll(solid("k1.png", 0xFF202020.toInt()), vid("clip.mp4"), solid("k2.png", 0xFF202020.toInt())); ins.runOnMainSync { a.view.go(1) }; until(15000) { a.player?.ready == true }; on { a.player!!.pause(); a.player!!.seek(3000) }; SystemClock.sleep(2500)
-        for (v in listOf(0, 60, 100, -50)) { ins.runOnMainSync { a.view.setLight(v) }; SystemClock.sleep(600); val want = lum()
+        for ((v, want) in listOf(0 to 91, 60 to 157, 100 to 187, -50 to 55)) { ins.runOnMainSync { a.view.setLight(v) }
+            // ค่าที่ต้องเห็นคำนวณไว้แล้ว ไม่อ่านจากจอที่อาจยังวาดไม่เสร็จ · จดเวลาที่จอใช้เปลี่ยน
+            val s0 = SystemClock.uptimeMillis(); while (abs(lum() - want) > 3 && SystemClock.uptimeMillis() - s0 < 5000) SystemClock.sleep(30); out.append("set $v ${SystemClock.uptimeMillis() - s0} ms\n"); android.util.Log.i("FT_SHARP", "set light $v took ${SystemClock.uptimeMillis() - s0} ms"); assertEquals("ตั้งความสว่าง $v แล้วจอไม่ตรงค่า", want.toFloat(), lum().toFloat(), 3f)
             for (d in listOf(-1, 1)) { ins.runOnMainSync { a.view.go(d) }; SystemClock.sleep(1800); ins.runOnMainSync { a.view.go(-d) }; steady(watch("light $v from $d want $want"), want, "$v $d") }
             ins.runOnMainSync { a.view.go(1) }; SystemClock.sleep(700); ins.runOnMainSync { a.view.go(-1) }; steady(watch("light $v quick want $want"), want, "$v quick") }
         for ((w, h) in listOf(1000 to 1400, 3000 to 4000, 6000 to 8000)) for (k in 1..3) { val u = pic("sp$w$k.jpg", w, h); val old = a.view.bitmap; val t0 = SystemClock.uptimeMillis(); ins.runOnMainSync { a.open(u) }; while (a.view.bitmap === old && SystemClock.uptimeMillis() - t0 < 20000) SystemClock.sleep(5); out.append("open ${w}x$h ${SystemClock.uptimeMillis() - t0} ms\n"); SystemClock.sleep(600) }
