@@ -8,6 +8,11 @@ PASS log moved, old lines kept
 PASS no old name left in the folder
 PASS Acrobat Update Service off
 PASS Photoshop open: its helper is left alone, Creative Cloud itself closed
+PASS stuck helper: not closed too early (5 checks)
+PASS stuck helper: closed while Photoshop is open
+PASS Photoshop untouched
+PASS quiet helper and a helper that is really writing data are left alone
+PASS comes back stuck: stops after 3 closes in an hour
 PASS Photoshop closed: helper closes by itself
 PASS undo restores everything, including what v1.6 changed (exit 0)
 DONE
