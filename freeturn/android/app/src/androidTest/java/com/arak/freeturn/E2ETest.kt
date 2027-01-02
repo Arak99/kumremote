@@ -367,6 +367,22 @@ class E2ETest {
         ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(2500); W = a.view.width; H = a.view.height; film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); SystemClock.sleep(400); videoTidy(); bar(true); tap(a.bgBtn); tap(a.swatches[3]); videoTidy(); shot("ft_b4_land"); tap(a.swatches[0]); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000); pref { remove("bgMine") }
     }
 
+    /** กล่อง "เลือกจากที่อื่น": อยู่เหนือปุ่ม ไม่ตกจอ สองแถว กดย้อนกลับปิดแค่กล่อง (เครื่องจำลองอาจไม่มี Google Photos จึงเปิดกล่องเดียวกับปุ่มโดยตรง) */
+    @Test fun i_places() {
+        for ((l, c) in listOf("th" to "light", "en" to "dark")) { end(); lang(l, c); wipe(); pref { putInt("tab", 0); remove("album"); putBoolean("hintPick", true) }; start(); load(pic("places.jpg", 800, 800)); bar(true); tap(a.openBtn); until { a.otherBtn.isShown }; SystemClock.sleep(800)
+            lateinit var pop: android.widget.PopupWindow; on { pop = a.places() }; SystemClock.sleep(500); shot("ft_s0_places_$l"); val v = pop.contentView as ViewGroup; val b = IntArray(2).also { v.getLocationOnScreen(it) }.let { Rect(it[0], it[1], it[0] + v.width, it[1] + v.height) }; val o = IntArray(2).also { a.otherBtn.getLocationOnScreen(it) }; val d = a.resources.displayMetrics.density
+            assertTrue("$b", b.left >= 0 && b.top >= 0 && b.right <= a.view.width); assertTrue("ทับปุ่ม $b ${o[1]}", b.bottom <= o[1]); assertEquals(2, v.childCount); for (i in 0..1) { val t = v.getChildAt(i) as android.widget.TextView; assertTrue(t.height >= 52 * d - 1); assertEquals("ตัดคำ ${t.text}", 1, t.lineCount) }
+            ins.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK); until { !pop.isShowing }; assertTrue(a.pickPage.isShown); assertFalse(a.isFinishing) }
+        end(); lang("th", "light")
+    }
+    /** วิดีโอจากแอปที่ให้สิทธิ์ชั่วคราว: ต้องคัดลอกเก็บไว้ ต้นฉบับหายแล้วปิดเปิดแอปยังดูได้ */
+    @Test fun i_temporaryVideo() {
+        lang("th"); wipe(); start(); val r = ctx.contentResolver; val u = r.insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, android.content.ContentValues().apply { put("_display_name", "temporary.mp4"); put("mime_type", "video/mp4"); put("is_pending", 1) })!!
+        try { ins.context.assets.open("clip.mp4").use { i -> r.openOutputStream(u)!!.use { i.copyTo(it) } }; on { a.onActivityResult(1, android.app.Activity.RESULT_OK, Intent().setData(u)) }; until(20000) { a.player?.ready == true }; assertEquals("file", a.player!!.clip.src.scheme); end() } finally { r.delete(u, null, null) }
+        start(); until(20000) { a.player?.ready == true }; assertEquals("file", a.player!!.clip.src.scheme)
+        // ไฟล์ที่เปิดไม่ได้ (โหลดไม่มา): บอกตรงๆ ชุดเดิมยังอยู่
+        val p = a.view.pages; on { a.onActivityResult(1, android.app.Activity.RESULT_OK, Intent().setData(Uri.parse("content://media/external/video/media/999999999"))) }; until(20000) { a.noteText().contains("อินเทอร์เน็ต") }; assertSame(p, a.view.pages); shot("ft_s1_offline")
+    }
     /** วิดีโอในหน้าเลือกไฟล์: มีเวลากำกับ เปิดจากคลังไม่คัดลอกไฟล์ ลบต้นฉบับแล้วบอกตรงๆ (ต้องได้สิทธิ์แล้ว จึงอยู่หลัง i_oneTap) */
     @Test fun i_w_videoFromPhone() {
         lang("th"); wipe(); pref { putInt("tab", 2); remove("album") }; start(); load(pic("al2.jpg", 800, 800)); bar(true); tap(a.openBtn); until { a.gallery.inAlbums && a.gallery.size >= 8 }; SystemClock.sleep(1000)

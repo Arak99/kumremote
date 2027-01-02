@@ -18,6 +18,7 @@
     <!-- หน้าจอไม่ดับทั้งโทรศัพท์: เปลี่ยนเวลาดับจอ (ผู้ใช้เปิดสวิตช์เอง) และแจ้งเตือนที่กดปิดได้ -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <queries><package android:name="com.google.android.apps.photos" /></queries>
     <application
         android:label="FreeTurn"
         android:icon="@mipmap/ic_launcher"

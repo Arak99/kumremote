@@ -48,13 +48,16 @@ class Sets(private val c: Context) {
     private fun thumb(d: File, b: Bitmap) { val k = 360f / maxOf(b.width, b.height); val t = if (k < 1f) Bitmap.createScaledBitmap(b, maxOf(1, (b.width * k).toInt()), maxOf(1, (b.height * k).toInt()), true) else b
         File(d, "thumb.jpg").outputStream().use { t.compress(Bitmap.CompressFormat.JPEG, 85, it) } }
     /** วิดีโอในคลังของมือถือไม่ต้องคัดลอก (ไฟล์ใหญ่) จำแค่ว่าอยู่ที่ไหน · ที่แอปอื่นแชร์มาให้ชั่วคราวต้องคัดลอก */
-    private fun stays(u: Uri): Boolean { if (u.scheme != "content") return false
+    private fun stays(u: Uri, picked: Boolean): Boolean { if (u.scheme != "content") return false
+        // เลือกจากแอปอื่น: ขอจำสิทธิ์ไว้ ถ้าแอปนั้นไม่ให้ (เช่น Google Photos) ต้องคัดลอก ไม่งั้นเปิดครั้งหน้าไม่ได้
+        if (picked) try { c.contentResolver.takePersistableUriPermission(u, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (e: Exception) {}
         if (c.contentResolver.persistedUriPermissions.any { it.uri == u && it.isReadPermission }) return true
+        if (picked) return false
         val p = if (android.os.Build.VERSION.SDK_INT >= 33) "android.permission.READ_MEDIA_VIDEO" else android.Manifest.permission.READ_EXTERNAL_STORAGE
         return u.authority == "media" && u.lastPathSegment?.toLongOrNull() != null && c.checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED }
     /** คืนภาพแรก (ขนาดเท่าที่เก็บไว้) */
-    private fun video(u: Uri, d: File, n: Int): Bitmap {
-        val v = File(d, "$n.vid"); var link = stays(u); fun copy() = c.contentResolver.openInputStream(u)!!.use { a -> v.outputStream().use { a.copyTo(it) } }
+    private fun video(u: Uri, d: File, n: Int, picked: Boolean): Bitmap {
+        val v = File(d, "$n.vid"); var link = stays(u, picked); fun copy() = c.contentResolver.openInputStream(u)!!.use { a -> v.outputStream().use { a.copyTo(it) } }
         if (!link) copy()
         val got = Videos.probe(c, if (link) u else Uri.fromFile(v)) ?: if (link) { copy(); link = false; Videos.probe(c, Uri.fromFile(v)) } else null   // อ่านจากคลังตรงๆ ไม่ได้ ลองสำเนา
         val (k, b0) = got ?: throw java.io.IOException("not a video")
@@ -71,7 +74,7 @@ class Sets(private val c: Context) {
     private fun noRoom(e: Throwable?) = home.usableSpace < needFree || generateSequence(e) { it.cause }.any { it is android.system.ErrnoException && it.errno == android.system.OsConstants.ENOSPC }
 
     /** คัดลอกและลองเปิดทุกรูปก่อน รูปที่เปิดไม่ได้ข้ามไป · คืน (ชุด, จำนวนที่เปิดไม่ได้) */
-    fun make(uris: List<Uri>, alive: () -> Boolean, step: (Int) -> Unit): Pair<One?, Int> {
+    fun make(uris: List<Uri>, alive: () -> Boolean, picked: Boolean = false, step: (Int) -> Unit): Pair<One?, Int> {
         full = false; first = null
         home.listFiles()?.filter { it.name.startsWith("tmp") }?.forEach { it.deleteRecursively() }
         val now = System.currentTimeMillis(); val d = File(home, "tmp$now").apply { mkdirs() }
@@ -80,14 +83,14 @@ class Sets(private val c: Context) {
             if (!alive()) { d.deleteRecursively(); return null to 0 }
             step(i + 1); val f = File(d, "$n")
             if (noRoom(null)) { full = true; bad += uris.size - i; break }
-            if (Videos.isVideo(c, u)) { try { val b = video(u, d, n); if (n == 0) first = b; n++; good += u } catch (e: Throwable) { android.util.Log.w("FT_VID", "add", e); if (noRoom(e)) full = true; listOf("$n", "$n.vid", "$n.src").forEach { File(d, it).delete() }; bad++ }; continue }
+            if (Videos.isVideo(c, u)) { try { val b = video(u, d, n, picked); if (n == 0) first = b; n++; good += u } catch (e: Throwable) { android.util.Log.w("FT_VID", "add", e); if (noRoom(e)) full = true; listOf("$n", "$n.vid", "$n.src").forEach { File(d, it).delete() }; bad++ }; continue }
             try {
                 c.contentResolver.openInputStream(u)!!.use { a -> f.outputStream().use { a.copyTo(it) } }
                 // ไฟล์แรกถอดเต็มครั้งเดียวแล้วเอาไปโชว์เลย รูปปกค่อยทำทีหลัง (tidy)
                 if (n == 0) first = Photos.decode(f) else Photos.decode(f, 360)
                 n++; good += u
             } catch (e: Throwable) { if (noRoom(e)) full = true; f.delete(); val t = try { c.contentResolver.getType(u) } catch (x: Exception) { null }
-                if (!full && (t == null && u.scheme == "content" || t == "application/octet-stream")) try { val b = video(u, d, n); if (n == 0) first = b; n++; good += u; continue } catch (x: Throwable) { listOf("$n", "$n.vid", "$n.src").forEach { File(d, it).delete() } }   // แอปที่ส่งมาไม่บอกว่าเป็นวิดีโอ
+                if (!full && (t == null && u.scheme == "content" || t == "application/octet-stream")) try { val b = video(u, d, n, picked); if (n == 0) first = b; n++; good += u; continue } catch (x: Throwable) { if (noRoom(x)) full = true; listOf("$n", "$n.vid", "$n.src").forEach { File(d, it).delete() } }   // แอปที่ส่งมาไม่บอกว่าเป็นวิดีโอ
                 bad++ }
         }
         val id = "$now"

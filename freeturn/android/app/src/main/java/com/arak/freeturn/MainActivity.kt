@@ -193,7 +193,7 @@ class MainActivity : Activity() {
         pickEmpty.visibility = if (gallery.loaded && gallery.size == 0) View.VISIBLE else View.GONE
     }
     private fun pickLeft() {
-        if (!gallery.inRecent) { if (gallery.picked.isNotEmpty()) gallery.unpick() else pickElsewhere(); return }
+        if (!gallery.inRecent) { if (gallery.picked.isNotEmpty()) gallery.unpick() else if (hasPhotos()) places() else pickElsewhere(); return }
         if (gallery.kind != 0) { gallery.only(0); return }   // กรองอยู่: ไม่ให้เผลอลบชุดที่มองไม่เห็น
         if (gallery.size == 0) return
         // กดครั้งเดียวล้างเลย ยังไม่ลบจริงจนกว่าจะหมดเวลาเลิกทำ · ชุดที่เปิดค้างอยู่ไม่ล้าง
@@ -208,6 +208,26 @@ class MainActivity : Activity() {
         val l = gallery.uris(); gallery.unpick(); openAll(l)
     }
 
+    private val photosApp = "com.google.android.apps.photos"
+    private fun hasPhotos() = try { packageManager.getApplicationInfo(photosApp, 0).enabled } catch (e: PackageManager.NameNotFoundException) { false }
+    /** กล่องเล็กเหนือปุ่ม "เลือกจากที่อื่น": รูปบนคลาวด์ของ Google Photos ไม่มีในหน้าเลือกไฟล์ของ Android ต้องเปิดแอปนั้นให้เลือก */
+    internal fun places(): PopupWindow {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), dp(4), dp(4), dp(4)) }
+        val pop = PopupWindow(box, minOf(dp(300), pickPage.width), -2, true).apply { setBackgroundDrawable(round(if (dark) 0xFF30343B.toInt() else Color.WHITE, 18)); elevation = dp(8).toFloat(); isOutsideTouchable = true }
+        fun row(icon: Int, label: String, press: () -> Unit) { box.addView(button(16f) { pop.dismiss(); press() }.apply { fixed(16f, 2); text = label; gravity = Gravity.CENTER_VERTICAL or Gravity.START; minHeight = dp(52); setPadding(dp(16), dp(4), dp(16), dp(4))
+            background = round(0, 14, 0x33808080); setTextColor(otherBtn.currentTextColor); compoundDrawablePadding = dp(14); setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0); compoundDrawableTintList = textColors }, LinearLayout.LayoutParams(-1, -2)) }
+        row(R.drawable.ic_cloud, "Google Photos") { pickPhotos() }; row(R.drawable.ic_folder, s("ไฟล์ในเครื่องและแอปอื่น", "Files and other apps")) { pickElsewhere() }
+        box.measure(View.MeasureSpec.makeMeasureSpec(pop.width, View.MeasureSpec.EXACTLY), 0); pop.showAsDropDown(otherBtn, 0, -otherBtn.height - box.measuredHeight - dp(8)); return pop
+    }
+    /** ให้เลือกในแอป Google Photos · แอปไม่รับ ใช้หน้าเลือกรูปของ Android (13 ขึ้นไป เห็นรูปบนคลาวด์ได้) · ไม่ได้อีก ใช้หน้าเลือกไฟล์ */
+    @Suppress("DEPRECATION")
+    private fun pickPhotos() {
+        fun launch(i: Intent) = try { outside = true; startActivityForResult(i, 1); true } catch (e: ActivityNotFoundException) { false } catch (e: SecurityException) { false }
+        for (t in listOf("*/*", "image/*")) if (launch(Intent(Intent.ACTION_PICK).setPackage(photosApp).setType(t).putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*")).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true))) return
+        if (Build.VERSION.SDK_INT >= 33 && launch(Intent(android.provider.MediaStore.ACTION_PICK_IMAGES).putExtra(android.provider.MediaStore.EXTRA_PICK_IMAGES_MAX, minOf(Gallery.MAX, android.provider.MediaStore.getPickImagesMaxLimit())))) return
+        pickElsewhere()
+    }
+
     @Suppress("DEPRECATION")
     private fun pickElsewhere() {
         for (i in listOf(Intent.ACTION_OPEN_DOCUMENT, Intent.ACTION_GET_CONTENT)) try {
@@ -215,15 +235,14 @@ class MainActivity : Activity() {
         say(s("มือถือเครื่องนี้ไม่มีแอปสำหรับเลือกไฟล์", "This phone has no app for choosing files"))
     }
 
-    @Deprecated("") override fun onActivityResult(q: Int, r: Int, d: Intent?) {
+    @Deprecated("") public override fun onActivityResult(q: Int, r: Int, d: Intent?) {
         if (q != 1 || r != RESULT_OK || d == null) return
         val c = d.clipData; val l = if (c != null && c.itemCount > 0) (0 until c.itemCount).mapNotNull { c.getItemAt(it).uri } else listOfNotNull(d.data)
-        l.distinct().take(Gallery.MAX).forEach { try { if (Videos.isVideo(this, it)) contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (e: Exception) {} }   // วิดีโอเปิดซ้ำได้โดยไม่ต้องคัดลอก · รูปคัดลอกอยู่แล้ว Android ให้จำได้จำนวนจำกัด
-        if (l.isNotEmpty()) openAll(l)
+        if (l.isNotEmpty()) openAll(l, true)
     }
 
     fun open(u: Uri) = openAll(listOf(u))
-    fun openAll(list: List<Uri>) {
+    fun openAll(list: List<Uri>, picked: Boolean = false) {
         val l = list.distinct().take(Gallery.MAX); val me = ++job; val many = l.size > 1
         keep()
         var done = 0; var slow = false
@@ -231,7 +250,7 @@ class MainActivity : Activity() {
         fun tell() { if (slow && me == job && !isDestroyed) say(if (many) s("กำลังเปิดไฟล์ที่ $done จาก ${l.size}", "Opening file $done of ${l.size}") else s("กำลังเปิดไฟล์", "Opening the file"), true) }
         ui.postDelayed({ slow = done >= 0; tell() }, 300)
         work.execute {
-            val (o, bad) = sets.make(l, { me == job }) { n -> ui.post { if (done >= 0) { done = n; tell() } } }
+            val (o, bad) = sets.make(l, { me == job }, picked) { n -> ui.post { if (done >= 0) { done = n; tell() } } }
             val ready = sets.first; sets.first = null; val first = if (o == null || me != job) null else if (ready != null && o.at == 0 && sets.clip(o, 0)?.midway != true) ready else firstOf(o)   // ถอดรูปเสร็จก่อนค่อยสลับ จอไม่แวบว่าง
             ui.post {
                 done = -1; slow = false
@@ -239,6 +258,10 @@ class MainActivity : Activity() {
                 if (o != null) closeGallery() else hero.off()
                 if (sets.full && o != null) { enter(o, true, first); say(s("พื้นที่ในมือถือไม่พอ เปิดได้แค่ ${o.n} ไฟล์\nลบไฟล์ที่ไม่ใช้ออกก่อน แล้วลองใหม่", "The phone is out of space. Only ${o.n} of ${l.size} opened.\nDelete some files, then try again.")); return@post }
                 if (sets.full) { say(s("พื้นที่ในมือถือไม่พอ จึงเปิดไฟล์ไม่ได้\nลบไฟล์ที่ไม่ใช้ออกก่อน แล้วลองใหม่", "The phone is out of space, so the file could not be opened.\nDelete some files, then try again.")); sync(); return@post }
+                if (picked && (o == null || bad > 0)) {   // เลือกจากแอปอื่น: ไฟล์บนคลาวด์ต้องโหลดก่อน ไม่มีเน็ตก็เปิดไม่ได้
+                    if (o != null) { hush(); enter(o, true, first) } else sync()
+                    say(if (o == null) s("เปิดไฟล์ไม่ได้ ไฟล์อาจเสียหรือยังโหลดไม่เสร็จ\nเช็กอินเทอร์เน็ต แล้วเลือกอีกครั้ง", "Could not open the file. It may be damaged or not downloaded yet.\nCheck your internet, then choose it again.")
+                        else s("เปิดได้ ${o.n} ไฟล์ อีก $bad ไฟล์เปิดไม่ได้\nเช็กอินเทอร์เน็ต แล้วเลือกอีกครั้ง", "${o.n} opened, $bad could not be opened.\nCheck your internet, then choose again.")); return@post }
                 if (o == null) { say(if (many) s("เปิดไฟล์ชุดนี้ไม่ได้เลย ไฟล์อาจเสียหรือยังโหลดมาไม่ครบ\nลองเลือกไฟล์อื่น", "None of these files could be opened. They may be damaged or not fully downloaded.\nTry other files.")
                     else s("เปิดไฟล์นี้ไม่ได้ ไฟล์อาจเสียหรือยังโหลดมาไม่ครบ\nลองเลือกไฟล์อื่น", "This file could not be opened. It may be damaged or not fully downloaded.\nTry another file.")); sync(); return@post }
                 hush(); enter(o, true, first)
@@ -1434,7 +1457,7 @@ class MainActivity : Activity() {
     private fun howText() {
         val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(); val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt()
         val l = listOfNotNull(R.drawable.ic_bar_down to s("ไอคอนลอย กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบซ้ายหรือขวาก็ได้ สัญลักษณ์บนหัวบอกว่าไฟล์นี้เป็นรูปหรือวิดีโอ", "Floating icon. Press to show or hide the buttons, drag it to the left or right edge. The mark above it tells you if this file is a photo or a video"),
-            R.drawable.ic_folder to s("เปิดไฟล์ แตะรูปหรือวิดีโอเปิดเลย หรือกดค้างแล้วลากเพื่อเลือกหลายไฟล์ หรือแตะวงกลมทีละไฟล์ ปุ่มมุมขวาบนใช้ดูเฉพาะรูปหรือเฉพาะวิดีโอ กางหรือหุบสองนิ้วเพื่อเปลี่ยนขนาดรูป", "Open. Tap a photo or video to open it, or hold and drag to choose several. You can also tick circles one by one. The buttons at the top right show only photos or only videos. Pinch to change the size of the photos"),
+            R.drawable.ic_folder to s("เปิดไฟล์ แตะรูปหรือวิดีโอเปิดเลย หรือกดค้างแล้วลากเพื่อเลือกหลายไฟล์ หรือแตะวงกลมทีละไฟล์ ปุ่มมุมขวาบนใช้ดูเฉพาะรูปหรือเฉพาะวิดีโอ กางหรือหุบสองนิ้วเพื่อเปลี่ยนขนาดรูป รูปที่อยู่บน Google Photos กด เลือกจากที่อื่น", "Open. Tap a photo or video to open it, or hold and drag to choose several. You can also tick circles one by one. The buttons at the top right show only photos or only videos. Pinch to change the size of the photos. For photos in Google Photos, press Other places"),
             R.drawable.ic_out to s("ปิดไฟล์ เอาไฟล์นี้ออกจากจอหรือจากชุด ไฟล์จริงในมือถือไม่ถูกลบ ปิดผิดไฟล์ให้แตะเลิกทำ", "Close. Removes this file from the screen or the set. The real file on your phone is not deleted, and you can undo it"),
             R.drawable.ic_fit to s("ตั้งตรง ภาพกลับมาตรงและพอดีจอ", "Straight. The picture goes back upright and fits the screen"),
             R.drawable.ic_flip to s("กลับด้าน กลับซ้ายขวาแบบกระจก", "Mirror. Flips left and right"),
