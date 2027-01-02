@@ -2,4 +2,27 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-....................
+...........................................
+Error in i_x_days(com.arak.freeturn.E2ETest):
+java.lang.AssertionError: expected:<3> but was:<7>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.arak.freeturn.E2ETest.i_x_days(E2ETest.kt:946)
+......
+
+Time: 2,660.424
+There was 1 failure:
+1) i_x_days(com.arak.freeturn.E2ETest)
+java.lang.AssertionError: expected:<3> but was:<7>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.arak.freeturn.E2ETest.i_x_days(E2ETest.kt:946)
+
+FAILURES!!!
+Tests run: 50,  Failures: 1
+
+
