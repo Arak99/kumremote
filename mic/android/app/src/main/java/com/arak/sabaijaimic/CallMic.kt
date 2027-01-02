@@ -74,6 +74,8 @@ object CallMic {
 
 /** v2.10 ปุ่มในแผงด่วน "PhoneMic คุยสาย": แตะปิด = ปิดทันที (แอปการเงินเปิดได้) · แตะเปิด = พาไปหน้าสวิตช์ (กด 2 ครั้ง) */
 class CallTile : android.service.quicksettings.TileService() {
+    override fun onTileAdded() { super.onTileAdded(); Store(this).tileAdded = true }
+    override fun onTileRemoved() { Store(this).tileAdded = false; super.onTileRemoved() }
     private val h = android.os.Handler(android.os.Looper.getMainLooper())
     override fun onStartListening() { update() }
     override fun onClick() {
