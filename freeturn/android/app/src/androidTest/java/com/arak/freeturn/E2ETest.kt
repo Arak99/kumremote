@@ -720,7 +720,7 @@ class E2ETest {
         ins.runOnMainSync { a.iconBar.progress = 60; a.scroll.scrollTo(0, 0) }; SystemClock.sleep(200) }
     private fun inkMid(im: android.graphics.Bitmap, v: View, tag: String) { val b = box(v); val d = a.resources.displayMetrics.density; var lo = Int.MAX_VALUE; var hi = -1
         for (y in b.top + (8 * d).toInt() until b.bottom - (8 * d).toInt()) for (x in b.left + (12 * d).toInt() until b.right - (12 * d).toInt()) { val k = im.getPixel(x, y); if (Color.red(k) > 238 && Color.green(k) > 238) { if (y < lo) lo = y; if (y > hi) hi = y } }
-        assertTrue("คำไม่อยู่กลางปุ่ม $tag ${b.top}..${b.bottom} $lo..$hi", hi > 0 && abs((lo + hi) / 2f - b.exactCenterY()) <= 1.3f * d) }
+        assertTrue("คำไม่อยู่กลางปุ่ม $tag ${b.top}..${b.bottom} $lo..$hi", hi > 0 && abs((lo + hi) / 2f - b.exactCenterY()) <= 2f * d) }   // ไทยกับ English อยู่บรรทัดเดียวกัน แต่ตัวอักษรสูงไม่เท่ากัน กลางพอดีทั้งสองคำไม่ได้
     /** ปุ่มภาษาและทุกแถวที่มีสวิตช์ต้องอยู่แถวเดียว ไม่ว่าตัวหนังสือหรือจอจะตั้งใหญ่แค่ไหน */
     @Test fun g9g_oneRow() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
@@ -837,6 +837,25 @@ class E2ETest {
             var f = -1f; val t = SystemClock.uptimeMillis(); ins.runOnMainSync { a.view.go(-1) }; while (f < 0 && SystemClock.uptimeMillis() - t < 12000) { ins.runOnMainSync { val p = a.player; if (p?.ready == true) f = lum(p.tv.getBitmap(320, 180)!!) }; SystemClock.sleep(4) }
             android.util.Log.i("E2E", "เฟรม play=$play w=$w still=$s first=$f"); if (abs(s - f) > 2.4f) bad.add("play=$play w=$w ภาพนิ่ง $s เฟรมแรก $f"); SystemClock.sleep(700); assertEquals("เล่นต่อ $play", play, a.player!!.playing); if (!play) { val z = lum(a.player!!.tv.getBitmap(320, 180)!!); if (abs(s - z) > 2.4f) bad.add("หยุดอยู่แต่ภาพเลื่อน $s $z") } }
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+    /** หยุดในช่วง 200 มิลลิวินาทีสุดท้าย ยังไม่จบ: ปัดกลับหรือเปิดใหม่ต้องเห็นเฟรมเดิม · เล่นจนจบจริง: กลับมาเริ่มจากต้น */
+    @Test fun g9o_lastFrame() {
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start(); loadAll(vid("clip.mp4"), pic("f2.jpg", 1000, 1400)); until(15000) { a.player?.ready == true }
+        on { a.player!!.apply { loop = false; pause(); seek(dur - 120) } }; until(15000) { a.player!!.settled }; SystemClock.sleep(600); var at = 0L; lateinit var frame: Bitmap
+        ins.runOnMainSync { val p = a.player!!; at = p.pos; assertTrue("$at ${p.dur}", at in (p.dur - 200) until p.dur); frame = p.tv.getBitmap(320, 180)!! }
+        fun check(n: String) { until(15000) { a.player?.let { it.ready && it.settled } == true }; SystemClock.sleep(400); ins.runOnMainSync { val p = a.player!!; assertFalse(n, p.going); assertEquals(n, at.toFloat(), p.pos.toFloat(), 45f); assertTrue("$n คนละเฟรม", frame.sameAs(p.tv.getBitmap(320, 180)!!)) } }
+        swipe(-W * .6f, H * .3f); assertNull(a.player); on { a.view.go(-1) }; check("ปัดกลับ"); end(); start(); check("เปิดใหม่")
+        on { a.player!!.loop = false; a.player!!.play() }; until(15000) { !a.player!!.playing }; swipe(-W * .6f, H * .3f); assertEquals("จบแล้วต้องเริ่มจากต้น", 0L, a.view.pages[0].clip!!.at)
+    }
+    /** แถบตั้งกับปุ่มลูกศรและโหมดอ่านหน้าจอ: ปรับได้ จำค่า และอ่านตัวเลขเดียวกับที่เห็น */
+    @Test fun g9p_railKeys() {
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putInt("vol", 100); putBoolean("mute", false) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); bar(true)
+        fun act(v: View, k: Int, to: Float? = null) = on { v.performAccessibilityAction(k, to?.let { android.os.Bundle().apply { putFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, it) } }) }
+        val up = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD; val dn = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD; val set = android.R.id.accessibilityActionSetProgress
+        for ((b, r, now) in listOf<Triple<View, MainActivity.Rail, () -> Int>>(Triple(a.volBtn, a.volBar) { a.player!!.volume }, Triple(a.sunBtn, a.lightPop.bar) { a.view.page!!.light + 100 })) { tap(b); assertTrue(r.isShown && r.stand)
+            act(r, up); assertEquals(110, now()); act(r, up); assertEquals(120, now()); act(r, dn); assertEquals(110, now()); act(r, dn); assertEquals(100, now()); act(r, dn); assertEquals(90, now()); act(r, set, 150f); assertEquals(150, now())
+            on { r.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_DPAD_UP)) }; assertEquals(160, now()); ins.runOnMainSync { assertTrue("พูดคนละค่า ${r.value()}", r.value().contains(if (b === a.volBtn) "160" else "60")) }; tap(b) }
+        end(); start(); until(15000) { a.player?.ready == true }; assertEquals("ไม่จำเสียง", 160, a.player!!.volume); assertEquals("ไม่จำความสว่าง", 60, a.view.page!!.light); pref { putInt("vol", 100) }
     }
     /** ข้อที่เจอจากการตรวจโค้ดทั้งแอป v2.30 */
     @Test fun g9j_review() {
