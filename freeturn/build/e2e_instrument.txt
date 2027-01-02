@@ -2,105 +2,10 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-..................
-Error in g9r_labels(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: กลางป้ายไม่ตรงปุ่ม Rect(712, 431 - 916, 542) Rect(932, 549 - 1069, 675)
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g9r_labels(E2ETest.kt:905)
+...................
 
-Error in g9s_sameAfterSeek(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: clip.mp4 ms=731 รอบ 1 คนละเฟรม
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g9s_sameAfterSeek(E2ETest.kt:925)
-.
-Error in i_albumsTidy(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: timeout
-	at org.junit.Assert.fail(Assert.java:89)
-	at com.arak.freeturn.E2ETest.until(E2ETest.kt:43)
-	at com.arak.freeturn.E2ETest.until$default(E2ETest.kt:42)
-	at com.arak.freeturn.E2ETest.i_albumsTidy(E2ETest.kt:1122)
+Time: 908.229
 
-Error in i_oneTapOpens(com.arak.freeturn.E2ETest):
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.i_oneTapOpens(E2ETest.kt:1025)
-..
-Error in i_w_videoFromPhone(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: เตี้ย? ￼16
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:121)
-	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:122)
-	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:122)
-	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:122)
-	at com.arak.freeturn.E2ETest.check$lambda$30(E2ETest.kt:123)
-	at com.arak.freeturn.E2ETest.$r8$lambda$_q2ia7ZwZ8l6ox_eXlQqcmNklmM(Unknown Source:0)
-	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
-	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
-	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
-	at android.os.Handler.handleCallback(Handler.java:958)
-	at android.os.Handler.dispatchMessage(Handler.java:99)
-	at android.os.Looper.loopOnce(Looper.java:205)
-	at android.os.Looper.loop(Looper.java:294)
-	at android.app.ActivityThread.main(ActivityThread.java:8177)
-	at java.lang.reflect.Method.invoke(Native Method)
-	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-....
-
-Time: 2,142.493
-There were 5 failures:
-1) g9r_labels(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: กลางป้ายไม่ตรงปุ่ม Rect(712, 431 - 916, 542) Rect(932, 549 - 1069, 675)
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g9r_labels(E2ETest.kt:905)
-2) g9s_sameAfterSeek(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: clip.mp4 ms=731 รอบ 1 คนละเฟรม
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g9s_sameAfterSeek(E2ETest.kt:925)
-3) i_albumsTidy(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: timeout
-	at org.junit.Assert.fail(Assert.java:89)
-	at com.arak.freeturn.E2ETest.until(E2ETest.kt:43)
-	at com.arak.freeturn.E2ETest.until$default(E2ETest.kt:42)
-	at com.arak.freeturn.E2ETest.i_albumsTidy(E2ETest.kt:1122)
-4) i_oneTapOpens(com.arak.freeturn.E2ETest)
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.i_oneTapOpens(E2ETest.kt:1025)
-5) i_w_videoFromPhone(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: เตี้ย? ￼16
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:121)
-	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:122)
-	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:122)
-	at com.arak.freeturn.E2ETest.wholeTexts(E2ETest.kt:122)
-	at com.arak.freeturn.E2ETest.check$lambda$30(E2ETest.kt:123)
-	at com.arak.freeturn.E2ETest.$r8$lambda$_q2ia7ZwZ8l6ox_eXlQqcmNklmM(Unknown Source:0)
-	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
-	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
-	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
-	at android.os.Handler.handleCallback(Handler.java:958)
-	at android.os.Handler.dispatchMessage(Handler.java:99)
-	at android.os.Looper.loopOnce(Looper.java:205)
-	at android.os.Looper.loop(Looper.java:294)
-	at android.app.ActivityThread.main(ActivityThread.java:8177)
-	at java.lang.reflect.Method.invoke(Native Method)
-	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-
-FAILURES!!!
-Tests run: 30,  Failures: 5
+OK (19 tests)
 
 

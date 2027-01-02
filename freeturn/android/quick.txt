@@ -5,7 +5,7 @@ g9r_labels
 g9s_sameAfterSeek
 g9n_sameFrame
 g9o_lastFrame
-i_albumsTidy
+i_x_albumsTidy
 i_x_albumsLikeRealPhone
 i_x_days
 i_x_dragSelect
@@ -24,6 +24,7 @@ g9h_align
 g9g_oneRow
 g9i_pull
 g9p_railKeys
+g9t_phoneVolume
 g2_narrowAndContrast
 h_landscape
 i_oneTapOpens

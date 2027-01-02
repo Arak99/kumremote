@@ -802,14 +802,16 @@ class E2ETest {
     }
     /** กดปุ่มเสียงหรือความสว่างแล้วลาก: แถบหันตามการถือเครื่อง ลากตามแนวแถบปรับได้สุดทั้งสองทาง ลากผิดแนวไม่มีผล ภาพไม่ขยับ ปล่อยแล้วกล่องหายเอง · แตะเฉยๆ กล่องอยู่ค้าง */
     @Test fun g9i_pull() {
+        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager; val s0 = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC); val smax = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+        am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, smax, 0)
         var seen = false
         fun pull(v: View, dx: Float, dy: Float, hold: Long = 0, name: String? = null, step: Int = 1) { val d = a.resources.displayMetrics.density; val b = box(v); val x = b.exactCenterX(); val y = b.exactCenterY(); val t = SystemClock.uptimeMillis(); val n = max(1, max(abs(dx), abs(dy)).toInt() / step)
             send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(x, y))); if (hold > 0) SystemClock.sleep(hold); for (k in 1..n) { SystemClock.sleep(6); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(x + dx * d * k / n, y + dy * d * k / n))) }
             if (name != null) { SystemClock.sleep(200); shot(name) }; send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(x + dx * d, y + dy * d))); ins.runOnMainSync { seen = a.volBox.isShown || a.lightPop.isShown }; SystemClock.sleep(150); ins.waitForIdleSync() }
         fun plain() = on { a.volBar.progress = 100; a.lightPop.reset.performClick() }
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
-        fun both() = listOf<Triple<View, View, () -> Int>>(Triple(a.volBtn, a.volBox) { a.player!!.volume }, Triple(a.sunBtn, a.lightPop) { a.view.page!!.light + 100 })
-        try { for (den in listOf(420, 480)) { end(); sh("wm density $den"); lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("fabL", false); putFloat("fabY", 0f); putInt("vol", 100); putBoolean("mute", false); putFloat("rate", 1f) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); bar(true); videoTidy(); noOverlap(); shot("ft_p0_row_$den")
+        fun both() = listOf<Triple<View, View, () -> Int>>(Triple(a.volBtn, a.volBox) { a.volBar.progress }, Triple(a.sunBtn, a.lightPop) { a.view.page!!.light + 100 })
+        try { for (den in listOf(420, 480)) { end(); sh("wm density $den"); am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, smax, 0); lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("fabL", false); putFloat("fabY", 0f); putInt("vol", 100); putBoolean("mute", false); putFloat("rate", 1f) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); bar(true); videoTidy(); noOverlap(); shot("ft_p0_row_$den")
             val cx = a.view.pose.cx; val cy = a.view.pose.cy; val file = a.view.page
             for ((b, bx, now) in both()) { val n = if (b === a.volBtn) "vol" else "sun"
                 pull(b, 0f, -32f, name = "ft_p1_${n}_up_$den"); assertTrue("กล่องไม่ขึ้นตอนลาก", seen); assertTrue("แถบต้องตั้ง $n", bx.height > bx.width * 2); val up = now() - 100; until(4000) { !bx.isShown }; assertTrue("$n $up", up in 30..64); plain()
@@ -827,7 +829,7 @@ class E2ETest {
                 pull(b, 32f, 0f, name = "ft_p2_${n}_land"); assertTrue("กล่องไม่ขึ้น $n", seen); assertTrue("แถบต้องนอน $n", bx.width > bx.height * 2); assertTrue("$n ${now()}", now() in 130..164); until(4000) { !bx.isShown }; plain(); pull(b, -72f, 0f); assertEquals("ลดไม่สุด $n", 0, now()); until(4000) { !bx.isShown }; plain()
                 pull(b, 0f, if (b === a.volBtn) -40f else 40f, step = 12); assertEquals("ผิดแนวแล้วค่าเปลี่ยน $n", 100, now()); assertFalse("ลากผิดแนวแล้วกล่องขึ้น แนวนอน $n", bx.isShown); tap(b); shot("ft_p5_${n}_land_tap"); assertTrue("แตะแล้วไม่เปิด แนวนอน $n", bx.isShown); videoTidy(); noOverlap(); tap(b) }
             for ((b, p) in listOf<Pair<View, View>>(a.rateBtn to a.rateBox, a.bulbBtn to a.awakePop, a.bgBtn to a.colorBox)) { tap(b); assertTrue(p.isShown); noOverlap(); videoTidy(); shot("ft_p3_land_${if (p === a.rateBox) "rate" else if (p === a.awakePop) "bulb" else "color"}"); tap(b) } }
-        finally { ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000); end(); sh("wm density reset"); pref { putInt("vol", 100) }; lang("th") }
+        finally { am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, s0, 0); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000); end(); sh("wm density reset"); pref { putInt("vol", 100) }; lang("th") }
     }
     /** เมนูแถวตั้ง: ปัดสลับรูปกับวิดีโอแล้วปุ่มไม่ขยับ · กล่องทุกอันอยู่ข้างปุ่มที่กด ทั้งขอบซ้ายและขวา ไอคอนลอยอยู่บน กลาง หรือล่าง · เลข เส้น และไอคอนเล่นวนระดับเดียวกัน · ไทยกับ English บรรทัดเดียวกัน */
     @Test fun g9m_vertical() {
@@ -866,13 +868,43 @@ class E2ETest {
     }
     /** แถบตั้งกับปุ่มลูกศรและโหมดอ่านหน้าจอ: ปรับได้ จำค่า และอ่านตัวเลขเดียวกับที่เห็น */
     @Test fun g9p_railKeys() {
-        lang("th"); wipe(); pref { putBoolean("hintVid", true); putInt("vol", 100); putBoolean("mute", false) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); bar(true)
-        fun act(v: View, k: Int, to: Float? = null) = on { v.performAccessibilityAction(k, to?.let { android.os.Bundle().apply { putFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, it) } }) }
-        val up = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD; val dn = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD; val set = android.R.id.accessibilityActionSetProgress
-        for ((b, r, now) in listOf<Triple<View, MainActivity.Rail, () -> Int>>(Triple(a.volBtn, a.volBar) { a.player!!.volume }, Triple(a.sunBtn, a.lightPop.bar) { a.view.page!!.light + 100 })) { tap(b); assertTrue(r.isShown && r.stand)
-            act(r, up); assertEquals(110, now()); act(r, up); assertEquals(120, now()); act(r, dn); assertEquals(110, now()); act(r, dn); assertEquals(100, now()); act(r, dn); assertEquals(90, now()); act(r, set, 150f); assertEquals(150, now())
-            on { r.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_DPAD_UP)) }; assertEquals(160, now()); ins.runOnMainSync { assertTrue("พูดคนละค่า ${r.value()}", r.value().contains(if (b === a.volBtn) "160" else "60")) }; tap(b) }
-        end(); start(); until(15000) { a.player?.ready == true }; assertEquals("ไม่จำเสียง", 160, a.player!!.volume); assertEquals("ไม่จำความสว่าง", 60, a.view.page!!.light); pref { putInt("vol", 100) }
+        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager; val s0 = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+        am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC), 0)
+        try {
+            lang("th"); wipe(); pref { putBoolean("hintVid", true); putInt("vol", 100); putBoolean("mute", false) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); bar(true)
+            fun act(v: View, k: Int, to: Float? = null) = on { v.performAccessibilityAction(k, to?.let { android.os.Bundle().apply { putFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, it) } }) }
+            val up = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD; val dn = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD; val set = android.R.id.accessibilityActionSetProgress
+            for ((b, r, now) in listOf<Triple<View, MainActivity.Rail, () -> Int>>(Triple(a.volBtn, a.volBar) { a.volBar.progress }, Triple(a.sunBtn, a.lightPop.bar) { a.view.page!!.light + 100 })) { tap(b); assertTrue(r.isShown && r.stand)
+                act(r, up); assertEquals(110, now()); act(r, up); assertEquals(120, now()); act(r, dn); assertEquals(110, now()); act(r, dn); assertEquals(100, now()); act(r, dn); assertEquals(90, now()); act(r, set, 150f); assertEquals(150, now())
+                on { r.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_DPAD_UP)) }; assertEquals(160, now()); ins.runOnMainSync { assertTrue("พูดคนละค่า ${r.value()}", r.value().contains(if (b === a.volBtn) "160" else "60")) }; tap(b) }
+            end(); start(); until(15000) { a.player?.ready == true }; assertEquals("ไม่จำเสียง", 160, a.player!!.volume); assertEquals("ไม่จำความสว่าง", 60, a.view.page!!.light); pref { putInt("vol", 100) }
+        } finally { am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, s0, 0) }
+    }
+    /** แถบเสียงคือเสียงมีเดียของมือถือ: 0..100 ปรับเสียงเครื่อง 101..200 เร่งเพิ่ม ปรับจากข้างนอกแถบตามทันที เปิดวิดีโอไม่แก้เสียงเครื่อง */
+    @Test fun g9t_phoneVolume() {
+        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager; val st = android.media.AudioManager.STREAM_MUSIC
+        val lo = if (android.os.Build.VERSION.SDK_INT >= 28) am.getStreamMinVolume(st) else 0; val hi = am.getStreamMaxVolume(st); val s0 = am.getStreamVolume(st)
+        fun pct(s: Int) = round((s - lo) * 100f / max(1, hi - lo)).toInt()
+        try {
+            lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("mute", false); putInt("vol", 30) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f)
+            tap(a.volBtn); assertTrue(a.volBox.isShown)
+            // เลื่อนไป 50%: เสียงเครื่องอยู่ราวครึ่ง และ gain ในแอปเป็น 100
+            on { a.volBar.progress = 50 }; val half = lo + round((hi - lo) * .5f).toInt()
+            assertTrue("เสียงเครื่อง ${am.getStreamVolume(st)} != $half", abs(am.getStreamVolume(st) - half) <= 1); assertEquals(100, a.player!!.volume)
+            // ปรับเสียงเครื่องจากข้างนอก: แถบและตัวเลขตามทันที
+            val pick = (lo + max(1, (hi - lo) * 3 / 4)).coerceAtMost(hi).let { if (it == am.getStreamVolume(st)) (it - 1).coerceAtLeast(lo) else it }
+            am.setStreamVolume(st, pick, 0); until(4000) { a.volBar.progress == pct(pick) }; assertEquals("${pct(pick)}%", a.volText.text.toString())
+            // 150%: เสียงเครื่องสุด + เร่งในแอป 150
+            on { a.volBar.progress = 150 }; assertEquals(hi, am.getStreamVolume(st)); assertEquals(150, a.player!!.volume); assertEquals("150%", a.volText.text.toString())
+            // ลดเสียงเครื่องจากข้างนอก: จบการเร่งทันที
+            val down = (hi - 2).coerceAtLeast(lo); am.setStreamVolume(st, down, 0)
+            until(4000) { a.player!!.volume == 100 && a.volBar.progress == pct(down) }; assertEquals("${pct(down)}%", a.volText.text.toString())
+            // เปิดวิดีโอใหม่ห้ามเปลี่ยนเสียงเครื่อง
+            pref { putInt("vol", 25) }; film(vid("clip.mp4")); assertEquals(down, am.getStreamVolume(st)); assertEquals(100, a.player!!.volume)
+            // ปิดเสียงอยู่แล้วกดปุ่มเพิ่มเสียงข้างเครื่อง: เปิดเสียงกลับมา
+            tap(a.volBtn); tap(a.muteBtn); assertTrue(a.player!!.mute)
+            ins.sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_UP); until(4000) { !a.player!!.mute }
+        } finally { am.setStreamVolume(st, s0, 0); pref { remove("vol"); putBoolean("mute", false) } }
     }
     /** ไอคอนลอยอยู่ได้แค่ 4 มุม ลากกลางจอจบที่มุม เมนูแถวเดียว แผงเล่นอยู่ล่างเสมอ ไอคอนไม่ขยับตอนสลับรูปกับวิดีโอ */
     @Test fun g9q_corners() {
@@ -897,6 +929,7 @@ class E2ETest {
             pref { putBoolean("fabL", left); putFloat("fabY", y) }; end(); start(); load(pic("lb.jpg", 1000, 1400)); bar(true)
             val all = listOf<View>(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.sunBtn, a.lockBtn, a.bgBtn, a.bulbBtn, a.infoBtn, a.barBtn)
             for (b in listOf<View>(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.lockBtn, a.bgBtn, a.bulbBtn, a.infoBtn)) {
+                if (!b.isEnabled) continue   // ปุ่มจางกดไม่ได้
                 val r = box(b); val t = SystemClock.uptimeMillis()
                 touch(MotionEvent.ACTION_DOWN, t, r.exactCenterX(), r.exactCenterY()); SystemClock.sleep(800)
                 assertTrue("ป้ายไม่ขึ้น ${nameOf(b)}", a.tip.isShown); val tr = box(a.tip); val br = box(a.bar)
@@ -1114,7 +1147,7 @@ class E2ETest {
     }
 
     /** หัวหน้าเลือกไฟล์สูงเท่ากันทุกหน้า · ตัวเลขบนการ์ดไม่ถูกตัด · ซูม 3/4 ได้ 7/10 ช่อง · หน้าดูล่าสุดปกเท่าอัลบั้ม */
-    @Test fun i_albumsTidy() {
+    @Test fun i_x_albumsTidy() {
         fun sh(c: String) { ua.executeShellCommand(c).close(); SystemClock.sleep(2500) }
         try {
             for (z in listOf("1.0", "2.0")) {

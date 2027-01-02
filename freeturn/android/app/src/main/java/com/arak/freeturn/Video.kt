@@ -160,7 +160,7 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
                 prepared = true; if (p.duration > 0) clip.dur = p.duration.toLong()
                 try { boost = LoudnessEnhancer(p.audioSessionId) } catch (e: Throwable) {}
                 loud(); seek(clip.at, !want); if (want) { if (clip.at > 0) { wait = true; tries = 0; ui.postDelayed(begun, 1500) } else play() }; changed(); ui.postDelayed({ if (os === p && early) reveal() }, 2500) }
-            p.setOnSeekCompleteListener { if (os === p) { seeking = false; if (next >= 0) { val n = next; next = -1; seek(n) } else { val g = goal; goal = -1; if (!playing && !keptSeek) { val c = try { p.currentPosition.toLong() } catch (e: Exception) { g }; fixed = if (g <= 0L || c <= 0L) 0L else (c - clip.frame * .45f).roundToLong().coerceIn(0L, max(0L, dur - 1)) }; keptSeek = false; if (early && !ready) ui.postDelayed({ if (os === p) reveal() }, 50) }; changed() } }
+            p.setOnSeekCompleteListener { if (os === p) { seeking = false; if (next >= 0) { val n = next; next = -1; seek(n) } else { val g = goal; goal = -1; if (!playing && !keptSeek) fixed = max(0L, g)   /* ขอเวลาเดิมซ้ำได้เฟรมเดิมเสมอ ไม่ใช้เวลาที่ตัวเล่นบอก เพราะปัดเศษจนเลยเฟรม */; keptSeek = false; if (early && !ready) ui.postDelayed({ if (os === p) reveal() }, 50) }; changed() } }
             p.setOnCompletionListener { if (os === p && !loop) { playing = false; ended = true; focus(false); changed() } }
             p.setOnInfoListener { _, w, _ -> if (os === p && (w == 804 || w == 805)) other("info $w"); false }
             p.setOnErrorListener { _, w, x -> if (os === p) other("error $w $x"); true }
