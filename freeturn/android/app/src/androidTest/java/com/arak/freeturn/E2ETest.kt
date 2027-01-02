@@ -821,7 +821,8 @@ class E2ETest {
             for ((b, p) in listOf<Pair<View, View>>(a.volBtn to a.volBox, a.rateBtn to a.rateBox)) { tap(b); assertTrue(p.isShown); noOverlap(); videoTidy(); shot("ft_z4_${if (p === a.volBox) "vol" else "rate"}_$k"); tap(b) }
             swipe(W * .6f, H * .3f); assertEquals("ปัดกลับแล้วเมนูขยับ", at, menu.map { box(it) }) }
         end(); lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); putBoolean("hintVid", true) }; start(); film(vid("clip.mp4")); on { a.player!!.pause() }
-        ins.runOnMainSync { val d = a.resources.displayMetrics.density; fun mid(v: View) = IntArray(2).also { v.getLocationOnScreen(it) }[1] + own(v)!!.exactCenterY(); val line = mid(a.seekBar); val seen = listOf(a.nowText, a.durText, a.loopBtn).map { (mid(it) - line) / d }; assertTrue("ไม่อยู่ระดับเดียวกัน $seen", seen.all { abs(it) <= .6f }) }
+        ins.runOnMainSync { val d = a.resources.displayMetrics.density; fun mid(v: View) = IntArray(2).also { v.getLocationOnScreen(it) }[1] + own(v)!!.exactCenterY()
+            val line = mid(a.seekBar); val seen = listOf(a.nowText, a.durText, a.loopBtn).map { (mid(it) - line) / d }; assertTrue("ไม่อยู่ระดับเดียวกัน $seen", seen.all { abs(it) <= .6f }) }
         ins.runOnMainSync { a.nowText.text = "1:23:45"; a.durText.text = "1:23:45"; a.slots() }; SystemClock.sleep(300); shot("ft_z5_long_time"); if (a.durText.text.length > 5) videoTidy()
         for (g in listOf("th", "en")) { lang(g); end(); start(); ins.runOnMainSync { a.openSheet() }; SystemClock.sleep(500); ins.runOnMainSync { val b = (0..1).map { val m = a.langSet.getChildAt(it) as MainActivity.Mid; IntArray(2).also { l -> m.getLocationOnScreen(l) }[1] + m.totalPaddingTop + m.layout.getLineBaseline(0) + m.down() }; assertEquals("ไทยกับ English คนละบรรทัด", b[0], b[1], 1f) }; shot("ft_z6_lang_$g"); ins.runOnMainSync { a.closeSheet() } }
     }

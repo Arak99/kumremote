@@ -1,0 +1,22 @@
+--------- beginning of main
+01-02 04:17:17.168  5367  5412 I TestRunner: run started: 7 tests
+01-02 04:17:17.169  5367  5412 I TestRunner: started: a_firstOpen(com.arak.freeturn.E2ETest)
+01-02 04:17:31.464  5367  5412 I TestRunner: finished: a_firstOpen(com.arak.freeturn.E2ETest)
+01-02 04:17:33.120  5367  5412 I TestRunner: started: g9k_switch(com.arak.freeturn.E2ETest)
+01-02 04:17:44.941  5367  5367 I FT_VID  : tune [4432, 4432, 18241, 8318, 18841, 6043, 17714] -> 0
+01-02 04:17:46.230  5367  5412 I FT_SHARP: set light 0 took 59 ms
+01-02 04:18:02.329  5367  5412 I FT_SHARP: set light 60 took 1023 ms
+01-02 04:18:17.765  5367  5412 I FT_SHARP: set light 100 took 441 ms
+01-02 04:18:33.161  5367  5412 I FT_SHARP: set light -50 took 443 ms
+01-02 04:18:56.646  5367  5412 I TestRunner: finished: g9k_switch(com.arak.freeturn.E2ETest)
+01-02 04:18:57.243  5367  5412 I TestRunner: started: i_oneTapOpens(com.arak.freeturn.E2ETest)
+01-02 04:20:31.638  5367  5412 I TestRunner: finished: i_oneTapOpens(com.arak.freeturn.E2ETest)
+01-02 04:20:32.466  5367  5412 I TestRunner: started: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
+01-02 04:21:24.181  5367  5412 I TestRunner: finished: i_x_albumsLikeRealPhone(com.arak.freeturn.E2ETest)
+01-02 04:21:24.182  5367  5412 I TestRunner: started: i_x_days(com.arak.freeturn.E2ETest)
+01-02 04:22:15.598  5367  5412 I TestRunner: finished: i_x_days(com.arak.freeturn.E2ETest)
+01-02 04:22:15.599  5367  5412 I TestRunner: started: i_x_dragSelect(com.arak.freeturn.E2ETest)
+01-02 04:22:29.965  5367  5412 I TestRunner: finished: i_x_dragSelect(com.arak.freeturn.E2ETest)
+01-02 04:22:30.087  5367  5412 I TestRunner: started: k_openFromOtherApp(com.arak.freeturn.E2ETest)
+01-02 04:22:33.763  5367  5412 I TestRunner: finished: k_openFromOtherApp(com.arak.freeturn.E2ETest)
+01-02 04:22:33.977  5367  5412 I TestRunner: run finished: 7 tests, 0 failed, 0 ignored
