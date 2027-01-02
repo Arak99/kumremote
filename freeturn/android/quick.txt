@@ -1,6 +1,1 @@
-2.29
-a_firstOpen
-g9i_pull
-g9g_oneRow
-g9h_align
-k_openFromOtherApp
+full

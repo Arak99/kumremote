@@ -16,7 +16,9 @@ import kotlin.math.min
 class Page(val file: File, private var saved: String, val clip: Clip? = null, var light: Int = 0) {
     val pose = Pose()
     var bmp: Bitmap? = null; private set
-    var bad = false
+    var bad = false; @Volatile var loading = false
+    /** ยังเป็นภาพหยาบชั่วคราว */
+    var rough = false
     /** ภาพล่าสุดที่เห็นของวิดีโอ (ไม่ใช่ต้นคลิป) */
     val last get() = File(file.path + ".last")
     private var restored = false
@@ -29,6 +31,8 @@ class Page(val file: File, private var saved: String, val clip: Clip? = null, va
     fun size(w: Float, h: Float) { pose.resize(w, h); settle() }
     private fun settle() { if (!restored && bmp != null && pose.ready) { pose.restore(saved); restored = true } }
     fun state() = if (restored) pose.save() else saved
+    /** ยังพอดีจอ ไม่ได้ซูมหรือหมุนค้างไว้ */
+    val plain get() = state().removePrefix("M") == ""
 }
 
 /** ผืนภาพ: สองนิ้ว = หมุน+ซูม+เลื่อน · นิ้วเดียวลาก = เลื่อนรูป · นิ้วเดียวปัดเร็วซ้ายขวา = เปลี่ยนไฟล์ (เหมือนกันทุกกรณี) · ล็อกแล้วรูปไม่ขยับ */
@@ -56,7 +60,7 @@ class PhotoView(c: Context) : View(c) {
     private val look = Runnable { lookCloser() }
     private fun full(p: Page): Matrix { val b = p.bmp!!; val o = p.pose; return Matrix().apply { setTranslate(-b.width / 2f, -b.height / 2f); postScale(if (o.flip) -o.scale else o.scale, o.scale); postRotate(o.rot); postTranslate(o.cx, o.cy) } }
     private fun lookCloser() {
-        val p = cur ?: return; val b = p.bmp ?: return; if (p.clip != null || !p.pose.ready || slide != 0f || p.pose.scale < 1.02f || p.tried && p.sharp == null) return
+        val p = cur ?: return; val b = p.bmp ?: return; if (p.clip != null || !p.pose.ready || slide != 0f || p.pose.scale < 1.02f || p.rough || p.tried && p.sharp == null) return
         val inv = Matrix(); if (!full(p).invert(inv)) return
         val r = RectF(0f, 0f, width.toFloat(), height.toFloat()); inv.mapRect(r); val z = p.pose.scale
         try { sharpen.execute {
@@ -220,6 +224,6 @@ object Light {
     fun effect(v: Int): RenderEffect? { if (v == 0) return null
         if (v < 0) return RenderEffect.createColorFilterEffect(dim(v))
         fun part(a: Float) = RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(ColorMatrix().apply { setScale(a, a, a, 1f) }))
-        var e = part(1f); for (a in passes(v)) { val b = e; e = RenderEffect.createBlendModeEffect(b, RenderEffect.createChainEffect(part(a), b), BlendMode.SCREEN) }
+        var e = part(1f); for (a in passes(v)) { val b = e; e = RenderEffect.createBlendModeEffect(b, part(a), BlendMode.SCREEN) }   // เพิ่มจากภาพเดิมทุกชั้น สูตรเดียวกับภาพนิ่ง ไม่งั้นสลับมาวิดีโอแล้วแสงกระโดด
         return e }
 }
