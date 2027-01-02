@@ -2,25 +2,10 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-.
-Error in g9k_switch(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: แสงกระโดด 60 -1 want 91 [32, 32, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157]
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g9k_switch$steady(E2ETest.kt:815)
-	at com.arak.freeturn.E2ETest.g9k_switch(E2ETest.kt:819)
-.....
+.......
 
-Time: 270.012
-There was 1 failure:
-1) g9k_switch(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: แสงกระโดด 60 -1 want 91 [32, 32, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157]
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g9k_switch$steady(E2ETest.kt:815)
-	at com.arak.freeturn.E2ETest.g9k_switch(E2ETest.kt:819)
+Time: 316.809
 
-FAILURES!!!
-Tests run: 7,  Failures: 1
+OK (7 tests)
 
 

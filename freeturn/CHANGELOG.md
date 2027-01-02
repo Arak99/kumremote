@@ -1,3 +1,7 @@
+v2.31 (02/01/2027)
+- ปรับปรุงหน้าเลือกไฟล์และความเร็วในการเปิดไฟล์
+- Improved file picker and faster opening
+
 v2.30 (01/01/2027)
 - ปรับปรุงการเล่นวิดีโอและหน้าตั้งค่า แก้ปัญหาหลายจุด
 - Improved video playback and settings, fixed several issues
