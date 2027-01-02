@@ -2,55 +2,10 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
+.......
 
-Error in g3_set(com.arak.freeturn.E2ETest):
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.g3_set(E2ETest.kt:213)
-...
-Error in g95_takeOut(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: expected:<4> but was:<3>
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at org.junit.Assert.assertEquals(Assert.java:146)
-	at com.arak.freeturn.E2ETest.g95_takeOut(E2ETest.kt:464)
+Time: 316.809
 
-Error in g9i_pull(com.arak.freeturn.E2ETest):
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertFalse(Assert.java:65)
-	at org.junit.Assert.assertFalse(Assert.java:75)
-	at com.arak.freeturn.E2ETest.g9i_pull(E2ETest.kt:811)
-...
-
-Time: 872.342
-There were 3 failures:
-1) g3_set(com.arak.freeturn.E2ETest)
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.g3_set(E2ETest.kt:213)
-2) g95_takeOut(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: expected:<4> but was:<3>
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at org.junit.Assert.assertEquals(Assert.java:146)
-	at com.arak.freeturn.E2ETest.g95_takeOut(E2ETest.kt:464)
-3) g9i_pull(com.arak.freeturn.E2ETest)
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertFalse(Assert.java:65)
-	at org.junit.Assert.assertFalse(Assert.java:75)
-	at com.arak.freeturn.E2ETest.g9i_pull(E2ETest.kt:811)
-
-FAILURES!!!
-Tests run: 9,  Failures: 3
+OK (7 tests)
 
 

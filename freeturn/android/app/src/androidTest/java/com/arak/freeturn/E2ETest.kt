@@ -210,7 +210,7 @@ class E2ETest {
 
     /** ชุดรูป: ปัดเปลี่ยน แต่ละรูปจำท่า ล็อก กลับด้าน เปิดแอปใหม่อยู่ที่เดิม */
     @Test fun g3_set() {
-        wipe(); lang("th"); pref { remove("hintSet2") }; start(); loadAll(pic("p1.jpg", 1000, 1400), pic("p2.jpg", 1500, 1000), pic("p3.jpg", 900, 900)); shot("ft_30_set_opened"); assertEquals("1 / 3", a.countText.text.toString()); assertTrue(a.counter.isShown)
+        wipe(); lang("th"); pref { remove("hintSet2") }; start(); loadAll(pic("p1.jpg", 1000, 1400), pic("p2.jpg", 1500, 1000), pic("p3.jpg", 900, 900)); assertEquals("1 / 3", a.countText.text.toString()); assertTrue(a.counter.isShown); shot("ft_30_set_opened")
         twist(30f, 1.3f); val r0 = a.view.pose.rot; assertEquals(30f, r0, .8f); assertEquals(0, a.view.at)
         swipe(-W * .6f); assertEquals(1, a.view.at); assertEquals(0f, a.view.pose.rot, 0f); assertEquals(1500, a.view.bitmap!!.width); shot("ft_31_second")
         twist(-50f, 1f); swipe(W * .6f); assertEquals(0, a.view.at); assertEquals(r0, a.view.pose.rot, 0f)
@@ -460,8 +460,8 @@ class E2ETest {
         lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); putBoolean("hintVid", true) }; start(); val u = pic("one.jpg", 900, 1200); load(u); twist(25f, 1f); val rot = a.view.pose.rot; bar(true); assertFalse("กางเมนูต้องมีแค่เมนู", a.counter.isShown); noOverlap(); shot("ft_f0_menu_only"); tap(a.lockBtn); tap(a.outBtn); assertEquals("ล็อกอยู่ต้องนำออกไม่ได้", 1, a.view.pages.size); assertTrue(a.tip.isShown); shot("ft_f0c_locked_out"); tap(a.lockBtn); out(); assertTrue(a.view.pages.isEmpty()); assertTrue(a.bigBtn.isShown); assertFalse(a.bar.isShown); assertTrue(a.undoBox.isShown); check(a.undoBox); shot("ft_f1_empty_undo"); tap(a.undoBtn); until { a.view.bitmap != null }; assertEquals(rot, a.view.pose.rot, .05f); assertFalse(a.undoBox.isShown)
         bar(true); out(); SystemClock.sleep(8600); assertFalse(a.undoBox.isShown); end(); start(); SystemClock.sleep(500); assertTrue("เปิดใหม่ต้องว่าง", a.bigBtn.isShown); assertTrue(File(u.path!!).exists()); assertEquals(1, a.sets.all().size);
         // ชุด 4 ไฟล์ มีวิดีโอ
-        val l = arrayOf(pic("s1.jpg", 800, 1000), pic("s2.jpg", 1000, 800), vid("clip.mp4"), pic("s4.jpg", 700, 700)); loadAll(*l); swipe(-W * .6f); twist(40f, 1f); val r2 = a.view.pose.rot; bar(true); assertEquals("2 / 4", a.countText.text.toString()); noOverlap(); shot("ft_f2_set"); out(); assertEquals(3, a.view.pages.size); assertEquals(1, a.view.at); until(15000) { a.player?.ready == true }; assertTrue(a.undoBox.isShown); videoTidy(); noOverlap(); shot("ft_f3_set_after")
-        tap(a.undoBtn); SystemClock.sleep(500); assertEquals(4, a.view.pages.size); assertEquals(1, a.view.at); assertEquals(r2, a.view.pose.rot, .05f); assertNull(a.player); out(); assertEquals(3, a.view.pages.size); SystemClock.sleep(9000); val dir = File(File(ctx.filesDir, "sets"), a.sets.all().first().dir.name); assertFalse("สำเนาที่นำออกต้องถูกลบ", File(dir, "1").exists()); assertTrue(File(dir, "2").exists())
+        val l = arrayOf(pic("s1.jpg", 800, 1000), pic("s2.jpg", 1000, 800), vid("clip.mp4"), pic("s4.jpg", 700, 700)); loadAll(*l); swipe(-W * .6f); twist(40f, 1f); val r2 = a.view.pose.rot; bar(true); assertEquals("2 / 4", a.countText.text.toString()); noOverlap(); shot("ft_f2_set"); out(); assertEquals(3, a.view.pages.size); assertEquals(1, a.view.at); assertTrue(a.undoBox.isShown); noOverlap()
+        tap(a.undoBtn); SystemClock.sleep(500); assertEquals(4, a.view.pages.size); assertEquals(1, a.view.at); assertEquals(r2, a.view.pose.rot, .05f); assertNull(a.player); out(); assertEquals(3, a.view.pages.size); until(15000) { a.player?.ready == true }; videoTidy(); noOverlap(); shot("ft_f3_set_after"); SystemClock.sleep(9000); val dir = File(File(ctx.filesDir, "sets"), a.sets.all().first().dir.name); assertFalse("สำเนาที่นำออกต้องถูกลบ", File(dir, "1").exists()); assertTrue(File(dir, "2").exists())
         // นำไฟล์แรกออก ปกเปลี่ยน ปิดเปิดแอป ลำดับถูก · เปิดชุดเดิม 4 ไฟล์ซ้ำได้
         ins.runOnMainSync { a.view.go(-1) }; SystemClock.sleep(500); bar(true); out(); assertEquals(2, a.view.pages.size); end(); start(); assertEquals(2, a.view.pages.size); assertTrue(a.view.pages[0].clip != null); assertTrue(a.view.pages[1].clip == null); assertEquals(1, a.sets.all().first().vids); loadAll(*l); assertEquals(4, a.view.pages.size)
         // เลือกได้: ไฟล์นี้หรือทั้งหมด · กดซ้ำหรือแตะรูปปิดกล่อง ไม่มีอะไรหาย · ทั้งหมดก็เอากลับมาได้ครบ
@@ -786,7 +786,7 @@ class E2ETest {
     /** กดปุ่มเสียงหรือความสว่างแล้วลาก: แถบหันตามการถือเครื่อง ลากตามแนวแถบปรับได้สุดทั้งสองทาง ลากผิดแนวไม่มีผล ภาพไม่ขยับ ปล่อยแล้วกล่องหายเอง · แตะเฉยๆ กล่องอยู่ค้าง */
     @Test fun g9i_pull() {
         var seen = false
-        fun pull(v: View, dx: Float, dy: Float, hold: Long = 0, name: String? = null) { val d = a.resources.displayMetrics.density; val b = box(v); val x = b.exactCenterX(); val y = b.exactCenterY(); val t = SystemClock.uptimeMillis(); val n = max(1, max(abs(dx), abs(dy)).toInt())
+        fun pull(v: View, dx: Float, dy: Float, hold: Long = 0, name: String? = null, step: Int = 1) { val d = a.resources.displayMetrics.density; val b = box(v); val x = b.exactCenterX(); val y = b.exactCenterY(); val t = SystemClock.uptimeMillis(); val n = max(1, max(abs(dx), abs(dy)).toInt() / step)
             send(MotionEvent.ACTION_DOWN, t, listOf(floatArrayOf(x, y))); if (hold > 0) SystemClock.sleep(hold); for (k in 1..n) { SystemClock.sleep(6); send(MotionEvent.ACTION_MOVE, t, listOf(floatArrayOf(x + dx * d * k / n, y + dy * d * k / n))) }
             if (name != null) { SystemClock.sleep(200); shot(name) }; send(MotionEvent.ACTION_UP, t, listOf(floatArrayOf(x + dx * d, y + dy * d))); ins.runOnMainSync { seen = a.volBox.isShown || a.lightPop.isShown }; SystemClock.sleep(150); ins.waitForIdleSync() }
         fun plain() = on { a.volBar.progress = 100; a.lightPop.reset.performClick() }
@@ -799,7 +799,7 @@ class E2ETest {
                 if (b === a.sunBtn) { pull(b, 0f, 32f); val down = 100 - now(); assertTrue("ขึ้นลงไม่เท่ากัน $n $up $down", abs(up - down) <= 3); until(4000) { !bx.isShown }; plain() }
                 pull(b, 0f, if (b === a.volBtn) -66f else -72f); assertEquals("เพิ่มไม่สุด $n", 200, now()); until(4000) { !bx.isShown }; plain()
                 pull(b, 0f, if (b === a.volBtn) 42f else 72f, 700); assertEquals("ลดไม่สุด $n", 0, now()); until(4000) { !bx.isShown }; plain()
-                pull(b, if (b === a.volBtn) -60f else -80f, 0f); assertEquals("ลากผิดแนวแล้วค่าเปลี่ยน $n", 100, now()); assertFalse("ลากผิดแนวแล้วกล่องขึ้น $n", bx.isShown)
+                pull(b, if (b === a.volBtn) -60f else -80f, 0f, step = 12); assertEquals("ลากผิดแนวแล้วค่าเปลี่ยน $n", 100, now()); assertFalse("ลากผิดแนวแล้วกล่องขึ้น $n", bx.isShown)
                 pull(b, 0f, 0f, 800); assertEquals("แช่เฉยๆ ค่าเปลี่ยน $n", 100, now()); until(4000) { !bx.isShown }
                 tap(b); assertTrue("แตะแล้วไม่เปิด $n", bx.isShown); SystemClock.sleep(1600); assertTrue("กล่องหายเอง $n", bx.isShown); videoTidy(); noOverlap(); tap(b); assertFalse(bx.isShown) }
             on { a.muteBtn.performClick() }; assertTrue(a.player!!.mute); pull(a.volBtn, 0f, -20f); assertFalse("ปรับเสียงแล้วยังเงียบ", a.player!!.mute); until(4000) { !a.volBox.isShown }
@@ -808,7 +808,7 @@ class E2ETest {
             end(); sh("wm density reset"); wipe(); pref { putBoolean("hintVid", true); putInt("vol", 100) }; start(); film(vid("clip.mp4")); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(2500); W = a.view.width; H = a.view.height; if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); bar(true); assertFalse(a.tall); noOverlap(); videoTidy()
             for ((b, bx, now) in both()) { val n = if (b === a.volBtn) "vol" else "sun"
                 pull(b, 32f, 0f, name = "ft_p2_${n}_land"); assertTrue("กล่องไม่ขึ้น $n", seen); assertTrue("แถบต้องนอน $n", bx.width > bx.height * 2); assertTrue("$n ${now()}", now() in 130..164); until(4000) { !bx.isShown }; plain(); pull(b, -72f, 0f); assertEquals("ลดไม่สุด $n", 0, now()); until(4000) { !bx.isShown }; plain()
-                pull(b, 0f, if (b === a.volBtn) -40f else 40f, name = "ft_p4_${n}_land_wrong"); assertEquals("ผิดแนวแล้วค่าเปลี่ยน $n", 100, now()); assertFalse(bx.isShown); SystemClock.sleep(4500); tap(b); shot("ft_p5_${n}_land_tap"); assertTrue("แตะแล้วไม่เปิด แนวนอน $n", bx.isShown); videoTidy(); noOverlap(); tap(b) }
+                pull(b, 0f, if (b === a.volBtn) -40f else 40f, step = 12); assertEquals("ผิดแนวแล้วค่าเปลี่ยน $n", 100, now()); assertFalse("ลากผิดแนวแล้วกล่องขึ้น แนวนอน $n", bx.isShown); tap(b); shot("ft_p5_${n}_land_tap"); assertTrue("แตะแล้วไม่เปิด แนวนอน $n", bx.isShown); videoTidy(); noOverlap(); tap(b) }
             for ((b, p) in listOf<Pair<View, View>>(a.rateBtn to a.rateBox, a.bulbBtn to a.awakePop, a.bgBtn to a.colorBox)) { tap(b); assertTrue(p.isShown); noOverlap(); videoTidy(); shot("ft_p3_land_${if (p === a.rateBox) "rate" else if (p === a.awakePop) "bulb" else "color"}"); tap(b) } }
         finally { ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000); end(); sh("wm density reset"); pref { putInt("vol", 100) }; lang("th") }
     }

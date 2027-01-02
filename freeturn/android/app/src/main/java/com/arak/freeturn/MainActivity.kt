@@ -849,10 +849,10 @@ class MainActivity : Activity() {
     }
     private fun seat(b: View) {
         fun size(w: Int, h: Int) = b.layoutParams.let { q -> if (q.width != w || q.height != h) { q.width = w; q.height = h; b.layoutParams = q } }
-        if (b === lightPop) { lightPop.turn(tall); val (z0, z1) = zone(barBtn.y); val w = if (tall) dp(56) else minOf(dp(304), bar.layoutParams.width); val h = if (tall) minOf(dp(264), (z1 - z0).toInt()) else dp(56); size(w, h); by(sunBtn, b, w, h); return }
+        if (b === lightPop) { lightPop.turn(tall); val (z0, z1) = zone(barBtn.y); val w = if (tall) maxOf(dp(56), kotlin.math.ceil(lightPop.text.paint.measureText("+100")).toInt() + dp(18)) else minOf(dp(304), bar.layoutParams.width); val h = if (tall) minOf(dp(264), (z1 - z0).toInt()) else dp(56); size(w, h); by(sunBtn, b, w, h); return }
         val down = vbar.y + dp(V_H) / 2f > root.height / 2f; val vw = vbar.layoutParams.width; turnVol(tall); turnRates(tall)
         if (tall) {   // เหนือปุ่มที่กดในแผงเล่น · ถ้าเมนูอยู่ฝั่งเดียวกัน ขยับเข้ามาข้างเมนู
-            val room = (if (down) vbar.y - dp(8) - topY() else root.height - dp(36) - vbar.y - dp(V_H + 8)).toInt(); val w = if (b === volBox) dp(60) else dp(76); val h = minOf(if (b === volBox) dp(264) else dp(48 * RATES.size + 8), room); size(w, h)
+            val room = (if (down) vbar.y - dp(8) - topY() else root.height - dp(36) - vbar.y - dp(V_H + 8)).toInt(); val w = if (b === volBox) maxOf(dp(60), kotlin.math.ceil(volText.paint.measureText("200%")).toInt() + dp(18)) else dp(76); val h = minOf(if (b === volBox) dp(264) else dp(48 * RATES.size + 8), room); size(w, h)
             var x = vbar.x + vw * (if (b === volBox) .9f else .1f) - w / 2f; if (fabLeft) { if (b !== volBox) x = maxOf(x, sideX(w)) } else if (b === volBox) x = minOf(x, sideX(w))
             b.x = x.coerceIn((cutL + dp(4)).toFloat(), (root.width - cutR - dp(4) - w).toFloat()); b.y = if (down) vbar.y - dp(8) - h else vbar.y + dp(V_H + 8); return
         }

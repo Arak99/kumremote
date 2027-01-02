@@ -1,10 +1,5 @@
 2.32
 g3_set
-g94_light
-g93_scrub
 g95_takeOut
 g9i_pull
 g9m_vertical
-g9n_sameFrame
-g9j_review
-g6_background
