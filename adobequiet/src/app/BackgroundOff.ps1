@@ -1,4 +1,4 @@
-﻿# BackgroundOff v1.8 (ชื่อเดิม AdobeQuiet) - Arak Lab Tools
+﻿# BackgroundOff v1.9 (ชื่อเดิม AdobeQuiet) - Arak Lab Tools
 # ทำให้ Creative Cloud, Acrobat และ ACDSee ทำงานเฉพาะตอนที่ผู้ใช้เปิดเอง
 # ไม่ลบไฟล์ของ Adobe ไม่แตะระบบตรวจสิทธิ์ (AdobeGCClient / AGS) และคืนค่าเดิมได้ทุกอย่าง
 param(
@@ -6,7 +6,7 @@ param(
   [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
-$Version   = '1.8'
+$Version   = '1.9'
 $Title     = "BackgroundOff v$Version"
 $Root      = Split-Path -Parent $PSScriptRoot
 $LogFile   = Join-Path $Root 'logs\BackgroundOff.log'
@@ -168,7 +168,7 @@ function Remove-Auto {
   Get-Process -Name 'BackgroundOffAuto*','AdobeQuietAuto*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep -Milliseconds 300
   foreach ($x in @(Get-ChildItem -LiteralPath $StateDir -Filter 'BackgroundOffAuto*.exe' -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $x.FullName -Force -ErrorAction SilentlyContinue }
-  Remove-Item -LiteralPath (Join-Path $StateDir 'auto-state.txt') -Force -ErrorAction SilentlyContinue
+  foreach ($n in 'auto-state.txt','auto-hot.txt') { Remove-Item -LiteralPath (Join-Path $StateDir $n) -Force -ErrorAction SilentlyContinue }
 }
 function Close-Now { if (-not (Test-Path -LiteralPath $AutoExe)) { return 0 }; $p = Start-Process $AutoExe -ArgumentList "`"$LogFile`" now" -PassThru; [void]$p.Handle; if ($p.WaitForExit(60000)) { return $p.ExitCode }; return 0 }
 

@@ -1,5 +1,6 @@
 ﻿// BackgroundOff - ตัวเช็กอัตโนมัติ (Task Scheduler เรียกทุก 2 นาที เช็กเสร็จแล้วจบ ไม่ค้างเบื้องหลัง)
 // ปิดเฉพาะตัวที่ "ค้าง": ไม่มีหน้าต่างเปิดอยู่ + ไม่ได้กำลังทำงาน + เจอแบบนี้ 2 รอบติดกัน
+// v1.9: ตัวของ Creative Cloud ที่หมุนกินเครื่องค้างราว 10 นาทีโดยไม่ได้โหลดหรือเขียนอะไร ปิดเฉพาะตัวนั้น แม้โปรแกรม Adobe เปิดอยู่
 // ใช้: BackgroundOffAuto.exe <ไฟล์บันทึก> [now]   (now = ปิดเลยไม่รอรอบสอง, exit code = จำนวนที่ปิด)
 using System; using System.Collections.Generic; using System.Diagnostics; using System.Globalization; using System.IO;
 using System.Linq; using System.Runtime.InteropServices; using System.Text; using System.Text.RegularExpressions; using System.Threading;
@@ -17,7 +18,7 @@ static class Auto {
   [StructLayout(LayoutKind.Sequential)] struct IO { public ulong rc, wc, oc, rb, wb, ob; }
   [DllImport("kernel32.dll")] static extern bool GetProcessIoCounters(IntPtr h, out IO c);
 
-  class P { public int Id; public string Name, Path = ""; public bool Win; public long Cpu; public ulong Written; }
+  class P { public int Id; public string Name, Path = ""; public bool Win; public long Cpu, Start; public ulong Written; }
   class G { public string Name; public Func<P, bool> Mine; public Func<P, bool> Main; public bool Ask; }
   class S { public int Streak, Back; public string Last = "none"; public DateTime Seen = DateTime.MinValue, Pause = DateTime.MinValue; }
 
@@ -54,7 +55,7 @@ static class Auto {
         IntPtr h = OpenProcess(0x1000, false, q.Id);
         if (h != IntPtr.Zero) {
           uint n = 1024; var sb = new StringBuilder(1024); if (QueryFullProcessImageName(h, 0, sb, ref n)) p.Path = sb.ToString();
-          long c, e, k, u; if (GetProcessTimes(h, out c, out e, out k, out u)) p.Cpu = (k + u) / 10000;
+          long c, e, k, u; if (GetProcessTimes(h, out c, out e, out k, out u)) { p.Cpu = (k + u) / 10000; p.Start = c; }
           IO io; if (GetProcessIoCounters(h, out io)) p.Written = io.wb;
           CloseHandle(h);
         }
@@ -105,7 +106,8 @@ static class Auto {
 
   static int Work(bool now) {
     string sf = Path.Combine(Dir, "auto-state.txt"); var st = Load(sf); var t = DateTime.Now; int closed = 0;
-    var a = Snap(); var res = new Dictionary<G, string>();
+    var a = Snap(); if (!now) { int h = Hot(a, t); if (h > 0) { closed += h; Thread.Sleep(700); a = Snap(); } }
+    var res = new Dictionary<G, string>();
     foreach (var g in Groups) res[g] = !a.Any(g.Mine) ? "none" : (Blocked(g, a) ?? "?");
     if (res.Values.Contains("?")) {
       Thread.Sleep(now ? 3000 : 5000);
@@ -135,6 +137,41 @@ static class Auto {
     }
     File.WriteAllLines(sf, st.Select(k => string.Join("|", new[] { k.Key, k.Value.Last, k.Value.Streak.ToString(), k.Value.Back.ToString(), k.Value.Seen.Ticks.ToString(), k.Value.Pause.Ticks.ToString() })).ToArray(), new UTF8Encoding(false));
     return closed;
+  }
+
+  // ตัวที่หมุนค้าง: เทียบเวลา CPU กับรอบก่อน (ห่างกัน ~2 นาที) เกิน 35% ของ 1 คอร์ และแทบไม่เขียนข้อมูล ติดกัน 5 รอบ = ปิดเฉพาะตัวนั้น
+  static int Hot(List<P> a, DateTime t) {
+    string f = Path.Combine(Dir, "auto-hot.txt"); var old = new Dictionary<string, string[]>(); var kills = new List<long>(); long prev = 0; bool told = false; int n = 0;
+    try {
+      foreach (var l in File.ReadAllLines(f)) {
+        var c = l.Split('|');
+        if (c[0] == "time") prev = long.Parse(c[1]);
+        else if (c[0] == "kill") { long k = long.Parse(c[1]); if (t.Ticks - k < TimeSpan.TicksPerHour) kills.Add(k); }
+        else if (c[0] == "told") told = true;
+        else if (c[0] == "p" && c.Length == 6) old[c[1] + "|" + c[2]] = c;
+      }
+    } catch { old.Clear(); }
+    double ms = (t - new DateTime(prev)).TotalMilliseconds; bool skip = CcWindow(a) || Installing(a) || ms < 5000 || ms > 600000;
+    var o = new List<string>();
+    foreach (var p in a.Where(x => x.Start != 0 && !In(Inst, x.Name) && (Groups[0].Mine(x) || Groups[1].Mine(x)))) {
+      string[] c; int streak = 0; double pct = 0;
+      if (!skip && old.TryGetValue(p.Id + "|" + p.Start, out c)) {
+        pct = (p.Cpu - long.Parse(c[3])) * 100.0 / ms; double mb = (p.Written - (double)ulong.Parse(c[4])) / 1048576;
+        if (pct >= 35 && mb < 5) streak = int.Parse(c[5]) + 1;
+      }
+      if (streak >= 5) {
+        string what = p.Name + " หมุนค้างกินเครื่อง " + pct.ToString("0", CultureInfo.InvariantCulture) + "% ของ 1 คอร์";
+        if (kills.Count >= 3) { if (!told) Log("ตัวที่หมุนค้าง: " + what + " กลับมาค้างอีกหลังปิด 3 ครั้งใน 1 ชั่วโมง พักไว้ก่อน"); told = true; streak = 4; }
+        else try {
+          using (var q = Process.GetProcessById(p.Id)) if (q.ProcessName == p.Name) { q.Kill(); q.WaitForExit(3000); }
+          kills.Add(t.Ticks); n++; Log("ตัวที่หมุนค้าง: ปิด " + what + " แล้ว" + (AppOpen(a) ? " (โปรแกรม Adobe ที่เปิดอยู่ไม่ถูกแตะ)" : "")); continue;
+        } catch (Exception e) { Log("ตัวที่หมุนค้าง: ปิด " + p.Name + " ไม่ได้: " + e.Message); streak = 0; }
+      }
+      o.Add("p|" + p.Id + "|" + p.Start + "|" + p.Cpu + "|" + p.Written + "|" + streak);
+    }
+    o.Insert(0, "time|" + t.Ticks); o.AddRange(kills.Select(k => "kill|" + k)); if (told && kills.Count >= 3) o.Add("told|1");
+    try { File.WriteAllLines(f, o.ToArray(), new UTF8Encoding(false)); } catch { }
+    return n;
   }
 
   static int Close(G g) {
