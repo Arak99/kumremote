@@ -2,7 +2,7 @@
 name: mic-build
 on:
   push:
-    branches: [main, mic-dev]
+    branches: [main, mic-dev, mic-dev-gpt]
     paths: ["mic/android/**", "mic/pc/**", ".github/workflows/mic.yml"]
   workflow_dispatch:
 permissions:
@@ -186,7 +186,7 @@ jobs:
           cp ../art/*/*.txt ../art/*/*.png . 2>/dev/null || true
           echo "android=${{ needs.android.result }} windows=${{ needs.windows.result }} e2e=${{ needs.android-e2e.result }} run=${{ github.run_id }} sha=${{ github.sha }}" > result.txt
           git add -A && git commit -qm "ผลทดสอบสาขาทดลอง ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:mic-dev-results
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${{ github.ref_name }}-results
   publish:
     needs: [android, windows, android-e2e]
     if: always() && github.ref == 'refs/heads/main'
