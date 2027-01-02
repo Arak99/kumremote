@@ -349,7 +349,7 @@ namespace SabaijaiMic
         public Engine Eng { get { return eng; } }
         Label standby; Card banner, hero, phCard, chkCard, pairCard; Label bannerText; FlatBtn bannerBtn;
         Panel ring; Label kicker, stTitle, stSub; Meter meter; Pill viaPill, netPill;
-        FlatBtn langBtn; PictureBox qr; CodeBoxes codeBox; Label codeSub, nameText, micState, brState; FlatBtn micBtn, themeBtn, gearBtn;
+        Pick2 langBtn, themeBtn; PictureBox qr; CodeBoxes codeBox; Label codeSub, nameText, micState, brState; FlatBtn micBtn, gearBtn;
         FlowLayoutPanel phoneList; Toggle autoT; Label verLbl;
         string lastQr, lastPhones, bannerMode, note; bool reallyClose, hiddenStart; Icon icoIdle, icoOn, icoPause;
         int stState = -1;
@@ -405,6 +405,10 @@ namespace SabaijaiMic
             bool freeze = rebuild && IsHandleCreated;
             if (freeze) SendMessage(Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
             SuspendLayout();
+            // v2.21: เปลี่ยนภาษาหรือโหมด = หน้าต่างอยู่ที่เดิม ขนาดเดิม เลื่อนค้างไว้ตรงไหนอยู่ตรงนั้น (เดิมหดแล้วขยายใหม่เมื่อจอตั้งขยายไว้ และเด้งกลับบนสุด)
+            var keepScroll = new Point(-AutoScrollPosition.X, -AutoScrollPosition.Y);
+            keepSize = rebuild && IsHandleCreated;
+            if (keepSize) AutoScrollPosition = Point.Empty;
             if (rebuild) { var old = new List<Control>(); foreach (Control c in Controls) old.Add(c); Controls.Clear(); foreach (var c in old) c.Dispose(); }
             BackColor = Theme.Bg; ForeColor = Theme.Ink; Font = Theme.F(10f);
             Tag = null; lastQr = null; lastPhones = null; stState = -1; tick = 0;
@@ -416,6 +420,7 @@ namespace SabaijaiMic
             Size = new Size(Math.Min(Width, area.Width), Math.Min(Height, area.Height));
             BuildTrayMenu();
             ResumeLayout();
+            if (keepSize) { keepSize = false; if (keepScroll != Point.Empty) AutoScrollPosition = keepScroll; }
             if (IsHandleCreated) Theme.TitleBar(Handle);
             if (rebuild) Refresh2();
             if (freeze)
@@ -424,6 +429,8 @@ namespace SabaijaiMic
                 RedrawWindow(Handle, IntPtr.Zero, IntPtr.Zero, 0x0001 | 0x0004 | 0x0080 | 0x0100 | 0x0400); // INVALIDATE|ERASE|ALLCHILDREN|UPDATENOW|FRAME
             }
         }
+        bool keepSize;
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified) { if (!keepSize) base.SetBoundsCore(x, y, width, height, specified); }
         const int WM_SETREDRAW = 0x000B;
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr h, IntPtr rc, IntPtr rgn, uint flags);
@@ -538,22 +545,22 @@ namespace SabaijaiMic
             Controls.Add(logo);
             var title = Lbl(this, "PhoneMic", Theme.F(13f, FontStyle.Bold), Theme.Ink, Pad + 38, 14, 100, 34);
             title.AutoSize = false; title.AutoEllipsis = false;
-            verLbl = Lbl(this, "v" + Proto.Version, Theme.F(9f), Theme.Faint, title.Right + 2, 16, 54, 26);
-            netPill = new Pill { BackColor = Theme.Bg, Height = 28, Font = Theme.F(9f, FontStyle.Bold), Location = new Point(verLbl.Right + 6, 17) }; Controls.Add(netPill);
+            verLbl = Lbl(this, "v" + Proto.Version, Theme.F(9f), Theme.Faint, title.Right + 2, 18, 54, 26);
+            netPill = new Pill { BackColor = Theme.Bg, Height = 28, Font = Theme.F(9f, FontStyle.Bold), Location = new Point(verLbl.Right + 6, 15) }; Controls.Add(netPill);
             gearBtn = Btn(this, "", BtnKind.Ghost, W - Pad - 30, 14, 30, 30, (s, e) => ShowSettingsMenu());
             gearBtn.Glyph = "gear"; gearBtn.Name = "gearBtn";
             updBtn = Btn(this, "", BtnKind.Ghost, W - Pad - 66, 14, 30, 30, (s, e) => CheckUpdateClick());
             updBtn.Glyph = "refresh"; updBtn.Name = "updBtn";
-            themeBtn = Btn(this, Theme.Dark ? T("สว่าง", "Light") : T("มืด", "Dark"), BtnKind.Ghost, W - Pad - 66 - 84, 14, 78, 30, (s, e) => SetLook(Theme.Dark ? "light" : "dark", null));
-            themeBtn.Glyph = Theme.Dark ? "sun" : "moon"; themeBtn.Font = Theme.F(9f, FontStyle.Bold); themeBtn.Name = "themeBtn";
-            // v2.4: ปุ่มเปลี่ยนภาษาอยู่ข้างนอก (Arak ขอ) — บอกภาษาที่จะเปลี่ยนไป กดครั้งเดียว
-            langBtn = Btn(this, L.En ? "ไทย" : "English", BtnKind.Ghost, themeBtn.Left - 6 - 76, 14, 76, 30, (s, e) => SetLook(null, L.En ? "th" : "en"));
-            langBtn.Font = Theme.F(9f, FontStyle.Bold); langBtn.Name = "langBtn";
+            // v2.21: แบบเดียวกับ FreeTurn — สองช่องเท่ากัน เห็นทั้งสองตัวเลือก ขนาดคงที่ กดแล้วไม่มีอะไรขยับ
+            themeBtn = new Pick2 { Name = "themeBtn", Items = new[] { "@sun", "@moon" }, Sel = Theme.Dark ? 1 : 0, BackColor = Theme.Bg, Size = new Size(72, 30), Location = new Point(W - Pad - 66 - 6 - 72, 14) };
+            themeBtn.Picked += i => BeginInvoke((Action)(() => SetLook(i == 1 ? "dark" : "light", null))); Controls.Add(themeBtn);
+            langBtn = new Pick2 { Name = "langBtn", Items = new[] { "ไทย", "English" }, Sel = L.En ? 1 : 0, BackColor = Theme.Bg, Size = new Size(140, 30), Location = new Point(themeBtn.Left - 8 - 140, 14) };
+            langBtn.Picked += i => BeginInvoke((Action)(() => SetLook(null, i == 1 ? "en" : "th"))); Controls.Add(langBtn);
             var tip = new ToolTip();
-            tip.SetToolTip(langBtn, L.En ? "เปลี่ยนเป็นภาษาไทย" : "Switch to English");
+            tip.SetToolTip(langBtn, T("ภาษา", "Language"));
             tip.SetToolTip(updBtn, T("ตรวจสอบการอัปเดต", "Check for updates")); tip.SetToolTip(gearBtn, T("การตั้งค่า", "Settings"));
-            tip.SetToolTip(themeBtn, Theme.Dark ? T("เปลี่ยนเป็นโหมดสว่าง", "Switch to light mode") : T("เปลี่ยนเป็นโหมดมืด", "Switch to dark mode"));
-            updMsg = Lbl(this, "", Theme.F(9f, FontStyle.Bold), Theme.GreenDark, langBtn.Left - 270, 14, 264, 30, ContentAlignment.MiddleRight);
+            tip.SetToolTip(themeBtn, T("โหมดสว่างหรือโหมดมืด", "Light or dark mode"));
+            updMsg = Lbl(this, "", Theme.F(9f, FontStyle.Bold), Theme.GreenDark, 390, 14, langBtn.Left - 10 - 390, 30, ContentAlignment.MiddleRight);
 
             // ---- แถบแจ้ง (ติดตั้ง/อัปเดต) ----
             standby = Lbl(this, T("ภาพรวมการเชื่อมต่อ", "Connection overview"), Theme.F(13f, FontStyle.Bold),

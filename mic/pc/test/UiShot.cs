@@ -50,13 +50,44 @@ class UiShot {
     Shot(name, zoom); zoom.Close(); Pump(200, -1);
   }
   static void Check(bool ok, string message) { Console.WriteLine((ok ? "PASS " : "FAIL ") + message); }
+  // กึ่งกลางของสิ่งที่เห็นจริงในแต่ละช่อง เทียบกับกลางช่อง (จุดจอ)
+  static RectangleF Ink(Bitmap b, Rectangle r, Color back) {
+    int l = int.MaxValue, t = int.MaxValue, rr = -1, bb = -1;
+    for (int y = r.Top; y < r.Bottom; y++) for (int x = r.Left; x < r.Right; x++) { var p = b.GetPixel(x, y); if (Math.Abs(p.R - back.R) + Math.Abs(p.G - back.G) + Math.Abs(p.B - back.B) < 150) continue; l = Math.Min(l, x); rr = Math.Max(rr, x); t = Math.Min(t, y); bb = Math.Max(bb, y); }
+    return rr < 0 ? RectangleF.Empty : new RectangleF(l, t, rr - l + 1, bb - t + 1);
+  }
+  static void Centre(string state) {
+    foreach (string name in new[] { "langBtn", "themeBtn" }) {
+      var c = (Pick2)f.Controls.Find(name, true)[0]; float[] foot = new float[2];
+      using (var b = new Bitmap(c.Width, c.Height)) {
+        c.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size));
+        for (int i = 0; i < 2; i++) {
+          var cell = new Rectangle(i * c.Width / 2 + 9, 4, c.Width / 2 - 18, c.Height - 8);
+          var ink = Ink(b, cell, i == c.Sel ? Theme.Green : Pick2.Track);
+          float dx = ink.Left + ink.Width / 2 - (i * c.Width / 2f + c.Width / 4f), dy = ink.Top + ink.Height / 2 - c.Height / 2f;
+          if (c.Items[i] == "English") { var cap = Ink(b, new Rectangle((int)ink.Left, 4, 6, c.Height - 8), i == c.Sel ? Theme.Green : Pick2.Track); dy = cap.Top + cap.Height / 2 - c.Height / 2f; }
+          Check(ink.Width > 0 && Math.Abs(dx) <= 1f && Math.Abs(dy) <= 1f, "centred " + name + " " + c.Items[i] + " " + state + " dx=" + dx + " dy=" + dy + " ink=" + ink);
+          // ฐานตัวหนังสือ: แถวล่างสุดของ "ไทย" และของ "E" ตัวแรก
+          foot[i] = Ink(b, new Rectangle((int)ink.Left, 4, 7, c.Height - 8), i == c.Sel ? Theme.Green : Pick2.Track).Bottom;
+        }
+      }
+      if (name == "langBtn") Check(Math.Abs(foot[0] - foot[1]) <= 1, "same baseline " + state + " " + foot[0] + " / " + foot[1]);
+    }
+  }
+  static void Places(Control p, System.Collections.Generic.List<string> to) { foreach (Control c in p.Controls) { if (!(c is Pill)) to.Add(c.GetType().Name + " " + c.Bounds); Places(c, to); } }
+  static void KeepsPlace(string state) {
+    f.SetLook(null, "th"); Pump(400, -1); var a = new System.Collections.Generic.List<string>(); Places(f, a); var wa = f.Bounds;
+    f.SetLook(null, "en"); Pump(400, -1); var b = new System.Collections.Generic.List<string>(); Places(f, b); var wb = f.Bounds;
+    var moved = new System.Collections.Generic.List<string>(); for (int i = 0; i < Math.Min(a.Count, b.Count); i++) if (a[i] != b[i]) moved.Add(a[i] + " -> " + b[i]);
+    Check(a.Count > 20 && a.Count == b.Count && moved.Count == 0 && wa == wb, "language switch keeps every place " + state + " n=" + a.Count + "/" + b.Count + " window " + wa + "/" + wb + " moved: " + String.Join("; ", moved.ToArray()));
+  }
   static void Timing() {
     Check(!MainForm.CanUpdate(true, 59.99, 90) && MainForm.CanUpdate(true, 60, 90), "60 seconds of quiet");
     Check(!MainForm.CanUpdate(false, 0, 9.99) && MainForm.CanUpdate(false, 0, 10), "recent speech after disconnect");
     Check(MainForm.HoldDefault(true, true, 19.99) && !MainForm.HoldDefault(true, true, 20)
       && !MainForm.HoldDefault(true, false, 0) && !MainForm.HoldDefault(false, true, 0), "post-update default grace");
   }
-  static void Click(string name) { foreach (Control c in f.Controls.Find(name, true)) c.GetType().GetMethod("OnClick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(c, new object[] { EventArgs.Empty }); }
+  static void Click(string name) { foreach (Control c in f.Controls.Find(name, true)) if (c is Pick2) { ((Pick2)c).Pick(1 - ((Pick2)c).Sel); return; } else c.GetType().GetMethod("OnClick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(c, new object[] { EventArgs.Empty }); }
   [STAThread] static void Main(string[] a) {
     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
     Application.ThreadException += (o, e) => Console.WriteLine("FAIL crash " + e.Exception);
@@ -165,6 +196,8 @@ class UiShot {
     Click("langBtn"); Pump(800, -1);
     Console.WriteLine((L.En == false ? "PASS" : "FAIL") + " language button outside switches language");
     Shot("ui_12_after_lang_button.png");
+    foreach (string look in new[] { "light", "dark" }) { f.SetLook(look, "th"); Pump(500, -1); Centre(look + " th"); f.SetLook(look, "en"); Pump(500, -1); Centre(look + " en"); KeepsPlace(look); }
+    Click("langBtn"); Pump(60, -1); Shot("ui_15_sliding.png"); Pump(500, -1);
     f.SetLook("auto", "th"); Pump(500, -1);
   }
 }

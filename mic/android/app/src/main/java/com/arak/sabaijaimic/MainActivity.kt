@@ -71,6 +71,19 @@ class MainActivity : Activity() {
     /** ใช้ในชุดทดสอบ: ตำแหน่งเลื่อน และสั่งเปลี่ยนภาษาแบบเดียวกับกดปุ่ม */
     fun scrollYForTest() = scroller?.scrollY ?: -1
     fun setLangForTest(l: String) { store.lang = l; rebuild() }
+    /** ใช้ในชุดทดสอบ: ตำแหน่งและขนาดของทุกชิ้นใต้การ์ดสถานะ (เปลี่ยนภาษาแล้วต้องเท่าเดิม) */
+    fun boxesForTest(): List<String> {
+        val out = mutableListOf<String>(); val xy = IntArray(2)
+        fun walk(v: View) {
+            if (v.visibility != View.VISIBLE) return
+            v.getLocationOnScreen(xy); out.add("${v.javaClass.simpleName} ${xy[0]},${xy[1]} ${v.width}x${v.height}")
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        val root = scroller?.getChildAt(0) as? ViewGroup ?: return out
+        val from = (0 until root.childCount).first { root.getChildAt(it) === pcBox }
+        for (i in from - 1 until root.childCount) walk(root.getChildAt(i))
+        return out
+    }
     fun setThemeForTest(t: String) { store.theme = t; rebuild() }
     /** ใช้ในชุดทดสอบ: ตำแหน่งเลื่อนของทุกภาพที่วาดขึ้นจอ (ตรวจว่าไม่มีภาพไหนเด้งไปบนสุด) */
     @Volatile var logDraws = false
@@ -135,7 +148,7 @@ class MainActivity : Activity() {
         if (!MicState.running) onMain()
     }
 
-    private fun tv(s: String, size: Float, color: Int = Ui.ink, weight: Int = 400) = TextView(this).apply {
+    private fun tv(s: String, size: Float, color: Int = Ui.ink, weight: Int = 400) = Say(this).apply {
         text = s; setTextSize(TypedValue.COMPLEX_UNIT_SP, size); setTextColor(color); typeface = Ui.font(this@MainActivity, weight)
         setLineSpacing(0f, 1.05f); includeFontPadding = true
     }
@@ -149,16 +162,6 @@ class MainActivity : Activity() {
     }
     private fun flex() = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     private fun link(s: String, click: () -> Unit) = tv(s, 13f, Ui.accent, 500).apply { setPadding(dp(4), dp(10), dp(4), dp(10)); setOnClickListener { click() } }
-    /** ปุ่มแบบแบ่งช่อง (เลือก 1 จากหลายอย่าง) */
-    private fun segmented(opts: List<Pair<String, String>>, cur: String, pick: (String) -> Unit) = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL; setPadding(dp(3), dp(3), dp(3), dp(3)); background = rounded(Ui.soft, 10)
-        for ((key, label) in opts) addView(tv(label, 13f, if (key == cur) Ui.ink else Ui.sub, 500).apply {
-            gravity = Gravity.CENTER; minHeight = dp(40); setPadding(dp(7), 0, dp(7), 0)
-            if (key == cur) background = rounded(Ui.segOn, 8)
-            setOnClickListener { if (key != cur) pick(key) }
-        })
-    }
-
     private fun build() {
         L.load(this); Ui.apply(this); builtWith = look()
         window.statusBarColor = Ui.bg; window.navigationBarColor = Ui.bg
@@ -170,8 +173,8 @@ class MainActivity : Activity() {
         root.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, 0, dp(8))
             addView(ImageView(this@MainActivity).apply { setImageResource(R.drawable.logo); layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)) })
-            addView(tv("PhoneMic", 20f, Ui.ink, 600).apply { setPadding(dp(10), 0, dp(6), 0) })
-            addView(tv("v" + Proto.VERSION, 13f, Ui.sub), flex())
+            addView(tv("PhoneMic", 20f, Ui.ink, 600).apply { mid = true; setPadding(dp(10), 0, dp(6), 0) })
+            addView(tv("v" + Proto.VERSION, 13f, Ui.sub).apply { mid = true }, flex())
             addView(ThemeIcon(this@MainActivity).apply {
                 layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)); isClickable = true
                 contentDescription = t(if (Ui.dark) "เปลี่ยนเป็นโหมดสว่าง" else "เปลี่ยนเป็นโหมดมืด", if (Ui.dark) "Switch to light mode" else "Switch to dark mode")
@@ -187,7 +190,7 @@ class MainActivity : Activity() {
             setOnClickListener { updateNow() }
         }
         updT = tv("", 14f, Ui.ink, 500); updBox.addView(updT, flex())
-        updBtnT = tv(t("อัปเดต", "Update now"), 14f, Ui.accent, 600).apply { setPadding(dp(12), dp(10), dp(12), dp(10)) }
+        updBtnT = tv(t("อัปเดต", "Update now"), 14f, Ui.accent, 600).apply { setPadding(dp(12), dp(10), dp(12), dp(10)); gravity = Gravity.CENTER; mid = true }
         updBox.addView(updBtnT)
         root.addView(updBox)
 
@@ -210,7 +213,7 @@ class MainActivity : Activity() {
         hero.addView(statusT, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(36))); hero.addView(detailT, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(54)))
         meter = MeterView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(232), dp(34)).apply { topMargin = dp(6) } }
         hero.addView(meter)
-        muteBtn = tv("", 14f, Color.WHITE, 500).apply {
+        muteBtn = tv("", 14f, Color.WHITE, 500).apply { mid = true
             gravity = Gravity.CENTER; minHeight = dp(52); background = rounded(Ui.withAlpha(Color.WHITE, 22), 12, Ui.withAlpha(Color.WHITE, 46))
             layoutParams = lp(10); setOnClickListener { MicService.toggleMute(this@MainActivity); h.postDelayed({ tick(false) }, 30) }
         }
@@ -264,9 +267,9 @@ class MainActivity : Activity() {
         })
         tickCall()
         set.addView(divider(14))
-        val gainT = tv("${store.gainPct}%", 13f, Ui.ink, 500).apply { gravity = Gravity.END; minWidth = dp(44) }
+        val gainT = tv("${store.gainPct}%", 13f, Ui.ink, 500).apply { gravity = Gravity.END; minWidth = dp(44); mid = true }
         set.addView(row().apply {
-            addView(tv(t("ระดับเสียง", "Volume"), 16f))
+            addView(tv(t("ระดับเสียง", "Volume"), 16f).apply { mid = true })
             addView(SeekBar(this@MainActivity).apply {
                 max = 250; progress = store.gainPct - 50
                 progressTintList = ColorStateList.valueOf(Ui.accent); thumbTintList = ColorStateList.valueOf(Ui.accent)
@@ -281,15 +284,20 @@ class MainActivity : Activity() {
             addView(gainT)
         })
         set.addView(divider(14))
-        set.addView(row(14, 8).apply {
-            addView(tv(t("รูปแบบ", "Theme"), 16f).apply { maxLines = 2 }, flex())
-            addView(segmented(listOf("auto" to t("ระบบ", "System"), "light" to t("สว่าง", "Light"), "dark" to t("มืด", "Dark")), store.theme) { store.theme = it; rebuild() })
-        }.apply { minimumHeight = dp(54) })
+        // v2.21: แบบเดียวกับ FreeTurn — โหมดมืดเป็นสวิตช์ (ยังไม่เคยกด = ตามโทรศัพท์) · ภาษาเป็นสองช่องเท่ากัน
+        set.addView(row().apply {
+            val sw = ToggleView(this@MainActivity).apply {
+                desc = t("โหมดมืด", "Dark mode"); checked = Ui.dark
+                layoutParams = LinearLayout.LayoutParams(dp(56), dp(44)); onChange = { c -> store.theme = if (c) "dark" else "light"; rebuild() }
+            }
+            setOnClickListener { sw.performClick() }
+            addView(tv(t("โหมดมืด", "Dark mode"), 16f).apply { maxLines = 2; mid = true }, flex()); addView(sw)
+        })
         set.addView(divider(14))
-        set.addView(row(14, 8).apply {
-            addView(tv(t("ภาษา", "Language"), 16f).apply { maxLines = 2 }, flex())
-            addView(segmented(listOf("th" to "ไทย", "en" to "English"), store.lang) { store.lang = it; rebuild() })
-        }.apply { minimumHeight = dp(54) })
+        set.addView(row().apply {
+            val name = tv(t("ภาษา", "Language"), 16f).apply { maxLines = 1; mid = true }
+            addView(name, flex()); addView(LangPill(this@MainActivity, name) { store.lang = it; rebuild() })
+        })
         root.addView(set)
 
         // ช่วยเหลือ (v2.2: เป็นแถวในการ์ด แทนลิงก์เรียงแถวเดียวที่ชนกันตอนภาษาอังกฤษ/ตัวหนังสือใหญ่)
@@ -297,8 +305,8 @@ class MainActivity : Activity() {
         val help = card()
         fun helpRow(label: String, trail: String, click: () -> Unit) = row().apply {
             setOnClickListener { click() }
-            addView(tv(label, 16f).apply { maxLines = 2 }, flex())
-            addView(tv(trail, 13f, Ui.accent, 500).apply { setPadding(dp(10), 0, 0, 0) })
+            addView(tv(label, 16f).apply { maxLines = 2; mid = true }, flex())
+            addView(tv(trail, 13f, Ui.accent, 500).apply { setPadding(dp(10), 0, 0, 0); gravity = Gravity.END; mid = true })
         }
         val usbRow = helpRow(t("เชื่อมต่อผ่านสาย USB", "Connect via USB"), if (usbOpen) "▴" else "▾") {}
         help.addView(usbRow)
@@ -416,8 +424,8 @@ class MainActivity : Activity() {
                     background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (isSel) Ui.accent else Color.TRANSPARENT); setStroke(dp(2), if (isSel) Ui.accent else Ui.line) }
                     layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { rightMargin = dp(12) }
                 })
-                addView(tv(p.name, 16f, Ui.ink, 500).apply { maxLines = 2 }, flex())
-                addView(tv(if (isSel) t("เลือกแล้ว", "Selected") else t("แตะเพื่อเลือก", "Tap to select"), 13f, if (isSel) Ui.accent else Ui.sub).apply { setPadding(dp(8), 0, 0, 0); maxLines = 1; gravity = Gravity.END })
+                addView(tv(p.name, 16f, Ui.ink, 500).apply { maxLines = 2; mid = true }, flex())
+                addView(tv(if (isSel) t("เลือกแล้ว", "Selected") else t("แตะเพื่อเลือก", "Tap to select"), 13f, if (isSel) Ui.accent else Ui.sub).apply { mid = true; gravity = Gravity.END; setPadding(dp(8), 0, 0, 0); maxLines = 1; gravity = Gravity.END })
                 addView(tv("⋯", 20f, Ui.sub).apply {
                     gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
                     contentDescription = t("ตัวเลือกของ ${p.name}", "Options for ${p.name}")
@@ -439,8 +447,8 @@ class MainActivity : Activity() {
         if (pcBox.childCount > 0) pcBox.addView(divider())
         pcBox.addView(row().apply {
             setOnClickListener { addPcDialog() }
-            addView(tv("+", 20f, Ui.accent, 500).apply { setPadding(0, 0, dp(10), 0) })
-            addView(tv(t("เพิ่มคอมพิวเตอร์", "Add computer"), 16f, Ui.accent, 500))
+            addView(tv("+", 20f, Ui.accent, 500).apply { mid = true; setPadding(0, 0, dp(10), 0) })
+            addView(tv(t("เพิ่มคอมพิวเตอร์", "Add computer"), 16f, Ui.accent, 500).apply { mid = true })
         })
     }
     private fun pcMenu(anchor: View, p: PcInfo, isSel: Boolean) {

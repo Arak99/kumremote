@@ -7,7 +7,7 @@ android {
         minSdk = 24
         targetSdk = 34
         versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 29
-        versionName = (project.findProperty("vn") as String?) ?: "2.20"
+        versionName = (project.findProperty("vn") as String?) ?: "2.21"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
