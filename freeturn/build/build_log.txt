@@ -9,37 +9,37 @@ Daemon will be stopped at the end of the build
 > Task :app:mapReleaseSourceSetPaths
 > Task :app:generateReleaseResources
 > Task :app:packageReleaseResources
-> Task :app:mergeReleaseResources
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
+> Task :app:mergeReleaseResources
 > Task :app:parseReleaseLocalResources
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
 > Task :app:preReleaseUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileRelease
 > Task :app:javaPreCompileReleaseUnitTest
-> Task :app:mergeReleaseJniLibFolders
 > Task :app:processReleaseManifestForPackage
+> Task :app:mergeReleaseJniLibFolders
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
 > Task :app:checkReleaseDuplicateClasses
+> Task :app:mergeReleaseArtProfile
 > Task :app:processReleaseResources
 > Task :app:mergeReleaseNativeLibs
-> Task :app:mergeReleaseArtProfile
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
 
 > Task :app:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libvlc.so, libvlcjni.so.
 
-> Task :app:mergeReleaseAssets
-> Task :app:extractReleaseNativeSymbolTables
-> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:compressReleaseAssets
-> Task :app:extractReleaseVersionControlInfo
-> Task :app:collectReleaseDependencies
 > Task :app:optimizeReleaseResources
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:collectReleaseDependencies
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:sdkReleaseDependencyData
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
@@ -62,16 +62,16 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeExtDexRelease
 > Task :app:mergeDebugAssets
-> Task :app:processDebugResources
-> Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies
 > Task :app:checkDebugDuplicateClasses
-> Task :app:mergeExtDexRelease
 > Task :app:mergeDebugStartupProfile
-> Task :app:mergeExtDexDebug
+> Task :app:compressDebugAssets
 > Task :app:mergeLibDexDebug
+> Task :app:processDebugResources
 > Task :app:mergeDebugJniLibFolders
+> Task :app:mergeExtDexDebug
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
@@ -82,8 +82,8 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:generateDebugAndroidTestResources
 > Task :app:mergeDebugAndroidTestResources
 > Task :app:processDebugAndroidTestManifest
-> Task :app:processDebugAndroidTestResources
 > Task :app:mergeDebugNativeLibs
+> Task :app:processDebugAndroidTestResources
 > Task :app:javaPreCompileDebugAndroidTest
 > Task :app:mergeDebugAndroidTestShaders
 > Task :app:compileDebugAndroidTestShaders NO-SOURCE
@@ -111,6 +111,8 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:256:71 Condition 'b != null' is always 'true'
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:772:30 Variable 'p' is never used
 
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+
 > Task :app:compileReleaseKotlin
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:141:52 'scaledDensity: Float' is deprecated. Deprecated in Java
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:217:24 Name shadowed: p
@@ -118,25 +120,24 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/ja
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:256:71 Condition 'b != null' is always 'true'
 w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:772:30 Variable 'p' is never used
 
-> Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebug
 > Task :app:compileReleaseJavaWithJavac NO-SOURCE
-> Task :app:bundleReleaseClassesToRuntimeJar
-> Task :app:bundleReleaseClassesToCompileJar
 > Task :app:processReleaseJavaRes
-> Task :app:compileReleaseUnitTestKotlin
+> Task :app:bundleReleaseClassesToCompileJar
+> Task :app:bundleReleaseClassesToRuntimeJar
 > Task :app:dexBuilderRelease
-> Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
-> Task :app:processReleaseUnitTestJavaRes
-> Task :app:testReleaseUnitTest
 > Task :app:mergeReleaseGlobalSynthetics
 > Task :app:mergeDebugGlobalSynthetics
+> Task :app:mergeReleaseJavaResource
 > Task :app:processDebugJavaRes
 > Task :app:mergeDebugJavaResource
-> Task :app:mergeReleaseJavaResource
-> Task :app:mergeProjectDexDebug
+> Task :app:compileReleaseUnitTestKotlin
+> Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
 > Task :app:bundleDebugClassesToCompileJar
+> Task :app:processReleaseUnitTestJavaRes
+> Task :app:mergeProjectDexDebug
 > Task :app:mergeDexRelease
+> Task :app:testReleaseUnitTest
 > Task :app:compileReleaseArtProfile
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
@@ -158,7 +159,7 @@ w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/android
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:assembleDebugAndroidTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798891623828.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798893957485.json
 
-BUILD SUCCESSFUL in 1m 10s
+BUILD SUCCESSFUL in 1m 23s
 113 actionable tasks: 113 executed

@@ -2,25 +2,10 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-......
-Error in g9g_oneRow(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: คำไม่อยู่กลางปุ่ม 1.3_420_0 th 427..553 463..509
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.inkMid(E2ETest.kt:723)
-	at com.arak.freeturn.E2ETest.g9g_oneRow(E2ETest.kt:729)
-.....
+...................
 
-Time: 1,482.587
-There was 1 failure:
-1) g9g_oneRow(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: คำไม่อยู่กลางปุ่ม 1.3_420_0 th 427..553 463..509
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.inkMid(E2ETest.kt:723)
-	at com.arak.freeturn.E2ETest.g9g_oneRow(E2ETest.kt:729)
+Time: 1,996.01
 
-FAILURES!!!
-Tests run: 12,  Failures: 1
+OK (19 tests)
 
 

@@ -1,3 +1,7 @@
+v2.33 (02/01/2027)
+- เมนูใหม่แนวตั้ง ปรับความสว่างและเสียงง่ายขึ้น และแก้ปัญหาหลายจุด
+- New vertical menu, easier brightness and volume, fixed several issues
+
 v2.31 (02/01/2027)
 - ปรับปรุงหน้าเลือกไฟล์และความเร็วในการเปิดไฟล์
 - Improved file picker and faster opening
