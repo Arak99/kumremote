@@ -1,5 +1,11 @@
 # PhoneMic · ประวัติเวอร์ชัน / Version history
 
+## v2.20 (02/01/2027)
+- อัปเดตได้ในการกดครั้งเดียว
+- ปรับปรุงการแสดงผล
+- One-tap updates
+- Improved display
+
 ## v2.19 (02/01/2027)
 - ไมค์หลุดน้อยลง
 - Fewer disconnects

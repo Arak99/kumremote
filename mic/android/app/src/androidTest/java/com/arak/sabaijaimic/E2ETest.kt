@@ -68,7 +68,7 @@ class E2ETest {
         // ไม่ใส่ IP → ทางตรงไม่เจอ (เครื่องจำลองตะโกนหาไม่ถึง) → ต้องไปทางเน็ต
         s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", emptyList()))
         MicService.testForceRelay = true
-        try { runMic(15); assertEquals("ต่อทาง อินเทอร์เน็ต", MicState.detail.ifEmpty { lastDetail }) } finally { MicService.testForceRelay = false }
+        try { runMic(15); assertEquals("เชื่อมต่อผ่าน อินเทอร์เน็ต", MicState.detail.ifEmpty { lastDetail }) } finally { MicService.testForceRelay = false }
     }
 
     @Test fun d_wrongKeyStopsWithMessage() {
@@ -79,7 +79,7 @@ class E2ETest {
         for (i in 0 until 40) { if (MicState.running) break; Thread.sleep(100) }
         for (i in 0 until 80) { if (!MicState.running) break; Thread.sleep(250) }
         log("wrongkey running=${MicState.running} reason=${MicState.stopReason}")
-        assertTrue(!MicState.running); assertTrue(MicState.stopReason?.contains("เพิ่มคอมใหม่") == true)
+        assertTrue(!MicState.running); assertTrue(MicState.stopReason?.contains("เพิ่มคอมพิวเตอร์อีกครั้ง") == true)
     }
 
     @android.annotation.SuppressLint("MissingPermission")
@@ -316,7 +316,7 @@ class E2ETest {
             pcSlow(7000)
             assertTrue("คอมตอบช้าแล้วไม่เปลี่ยนเป็นเสียงแบบเบา", waitFor(15) { MicService.lite })
             log("lite detail=${MicState.detail}")
-            assertTrue("ต้องบอกในแอปว่าสัญญาณช้า: ${MicState.detail}", MicState.detail.contains("แบบเบา"))
+            assertTrue("ต้องบอกในแอปว่าสัญญาณช้า: ${MicState.detail}", MicState.detail.contains("ลดอัตราข้อมูลเสียง"))
             shot("phone_20_slow_wifi_lite")
             var drops = 0; var was = true
             for (i in 0 until 120) { val c = MicState.connected; if (was && !c) drops++; was = c; Thread.sleep(250) }

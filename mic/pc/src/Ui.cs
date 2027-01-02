@@ -14,7 +14,7 @@ namespace SabaijaiMic
         public static Color Bg, Card, Border, Ink, Soft, Faint, Gray, RowHi;
         public static Color Green, GreenDark, GreenSoft, Blue, BlueSoft, Amber, AmberSoft, Red, RedSoft;
         // การ์ดสถานะสีเขียวเข้ม (เหมือนกันทั้งสองโหมด)
-        public static readonly Color Hero = Color.FromArgb(12, 59, 64), Live = Color.FromArgb(52, 211, 153), Pause = Color.FromArgb(251, 191, 36), Idle = Color.FromArgb(148, 163, 184);
+        public static readonly Color Hero = Color.FromArgb(11, 52, 58), Live = Color.FromArgb(52, 211, 153), Pause = Color.FromArgb(251, 191, 36), Idle = Color.FromArgb(148, 163, 184);
         static Theme() { Apply(false); }
         public static void Apply(bool dark)
         {
@@ -22,7 +22,7 @@ namespace SabaijaiMic
             if (dark)
             {
                 Bg = Color.FromArgb(11, 15, 20); Card = Color.FromArgb(19, 26, 34); Border = Color.FromArgb(35, 45, 58); Gray = Color.FromArgb(27, 36, 48); RowHi = Color.FromArgb(17, 42, 38);
-                Ink = Color.FromArgb(232, 237, 243); Soft = Color.FromArgb(166, 176, 189); Faint = Color.FromArgb(124, 135, 150);
+                Ink = Color.FromArgb(232, 237, 243); Soft = Color.FromArgb(166, 176, 189); Faint = Color.FromArgb(167, 180, 195);
                 Green = Color.FromArgb(52, 211, 153); GreenDark = Color.FromArgb(110, 231, 183); GreenSoft = Color.FromArgb(17, 48, 40);
                 Blue = Color.FromArgb(96, 165, 250); BlueSoft = Color.FromArgb(23, 37, 64);
                 Amber = Color.FromArgb(251, 191, 36); AmberSoft = Color.FromArgb(51, 38, 14);
@@ -31,8 +31,8 @@ namespace SabaijaiMic
             else
             {
                 Bg = Color.FromArgb(244, 246, 248); Card = Color.White; Border = Color.FromArgb(228, 232, 236); Gray = Color.FromArgb(241, 244, 247); RowHi = Color.FromArgb(241, 251, 246);
-                Ink = Color.FromArgb(15, 23, 42); Soft = Color.FromArgb(91, 100, 114); Faint = Color.FromArgb(107, 116, 128);
-                Green = Color.FromArgb(15, 159, 110); GreenDark = Color.FromArgb(6, 113, 79); GreenSoft = Color.FromArgb(231, 248, 240);
+                Ink = Color.FromArgb(15, 23, 42); Soft = Color.FromArgb(64, 81, 98); Faint = Color.FromArgb(81, 95, 112);
+                Green = Color.FromArgb(8, 122, 88); GreenDark = Color.FromArgb(6, 113, 79); GreenSoft = Color.FromArgb(231, 248, 240);
                 Blue = Color.FromArgb(37, 99, 235); BlueSoft = Color.FromArgb(219, 234, 254);
                 Amber = Color.FromArgb(180, 83, 9); AmberSoft = Color.FromArgb(254, 243, 199);
                 Red = Color.FromArgb(220, 38, 38); RedSoft = Color.FromArgb(254, 226, 226);
@@ -115,8 +115,8 @@ namespace SabaijaiMic
         public static void Style(ToolStripDropDown m)
         {
             m.Renderer = new ToolStripProfessionalRenderer(new MenuColors()) { RoundedEdges = false };
-            m.BackColor = Theme.Card; m.ForeColor = Theme.Ink; m.Font = Theme.F(9.5f);
-            foreach (ToolStripItem it in m.Items) { it.ForeColor = Theme.Ink; var mi = it as ToolStripMenuItem; if (mi != null && mi.HasDropDownItems) Style(mi.DropDown); }
+            m.BackColor = Theme.Card; m.ForeColor = Theme.Ink; m.Font = Theme.F(10f);
+            foreach (ToolStripItem it in m.Items) { it.ForeColor = Theme.Ink; if (it is ToolStripMenuItem) it.Padding = new Padding(4, 5, 4, 5); var mi = it as ToolStripMenuItem; if (mi != null && mi.HasDropDownItems) Style(mi.DropDown); }
         }
     }
 
@@ -141,7 +141,7 @@ namespace SabaijaiMic
     {
         public BtnKind Kind = BtnKind.Primary; bool hover, down;
         public Color Accent = Theme.Green;
-        public FlatBtn() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor | ControlStyles.ResizeRedraw, true); Cursor = Cursors.Hand; Font = Theme.F(10.5f, FontStyle.Bold); }
+        public FlatBtn() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor | ControlStyles.ResizeRedraw, true); Cursor = Cursors.Hand; Font = Theme.F(10f, FontStyle.Bold); }
         protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
         protected override void OnMouseLeave(EventArgs e) { hover = down = false; Invalidate(); base.OnMouseLeave(e); }
         protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
@@ -159,7 +159,7 @@ namespace SabaijaiMic
             Color fill, fg, line = Color.Empty;
             switch (Kind)
             {
-                case BtnKind.Primary: fill = Accent; fg = Theme.Dark && Accent == Theme.Green ? Color.FromArgb(6, 48, 42) : Color.White; break;
+                case BtnKind.Primary: fill = Accent; fg = Theme.Dark ? Color.FromArgb(6, 48, 42) : Color.White; break;
                 case BtnKind.Secondary: fill = Theme.Gray; fg = Theme.Ink; break;
                 case BtnKind.Danger: fill = Theme.Card; fg = Theme.Red; line = Theme.RedSoft; break;
                 case BtnKind.Link: fill = Color.Empty; fg = Theme.Green; break;
@@ -252,7 +252,7 @@ namespace SabaijaiMic
     public class Pill : Control
     {
         public Color Fill = Theme.Gray, Fg = Theme.Ink, Dot = Color.Empty;
-        public Pill() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true); Font = Theme.F(9.5f, FontStyle.Bold); Height = 28; }
+        public Pill() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true); Font = Theme.F(10f, FontStyle.Bold); Height = 28; }
         protected override void OnTextChanged(EventArgs e) { FitWidth(); Invalidate(); base.OnTextChanged(e); }
         public void FitWidth() { var sz = TextRenderer.MeasureText(Text ?? "", Font); Width = sz.Width + 24 + (Dot != Color.Empty ? 14 : 0); }
         public void Set(string t, Color fill, Color fg, Color dot) { if (t == Text && fill == Fill && fg == Fg && dot == Dot) return; Fill = fill; Fg = fg; Dot = dot; Text = t; FitWidth(); Invalidate(); }

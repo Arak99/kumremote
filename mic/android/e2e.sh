@@ -24,19 +24,21 @@ if waitver 9.9; then sleep 5; adb logcat -d -s SBJMIC_UPD:* > out/e2e_selfupdate
 else adb logcat -d -s SBJMIC_UPD:* > out/e2e_selfupdate_log.txt; echo "SELFUPDATE-SILENT FAIL ($(ver))" >> out/e2e_selfupdate.txt; fi
 adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > out/phone_17_updated_note.png; adb shell cmd statusbar collapse
 
-# ---- กดอัปเดตระหว่างไมค์เปิด (แอปอยู่เบื้องหลัง) → หลังอัปเดตเปิดไมค์ต่อเองไหม ----
+# ---- กดอัปเดตระหว่างไมค์เปิด (แอปอยู่เบื้องหน้า) → หลังอัปเดตเปิดไมค์ต่อเองไหม ----
 sleep 25   # Android ยอมให้อัปเดตเงียบได้ 1 ครั้งต่อ 30 วิ
 adb logcat -c
 adb shell am start -n $P/.MainActivity --ez startMic true; sleep 12
-adb shell input keyevent HOME; sleep 3
-adb shell dumpsys activity services $P | grep -c "MicService" | sed 's/^/mic service before: /' >> out/e2e_selfupdate.txt
-adb shell am broadcast -f 0x20 -n $P/.TestUpdate --es base http://10.0.2.2:8766/ --ez resume true
+mic_running() { adb shell dumpsys activity services "$P" | grep -q "ServiceRecord.*MicService"; }
+if mic_running; then echo "mic service before: running" >> out/e2e_selfupdate.txt
+else echo "UPDATE-WHILE-MIC FAIL (service not running before update)" >> out/e2e_selfupdate.txt; fi
+adb shell am broadcast -f 0x20 -n $P/.TestUpdate --es base http://10.0.2.2:8766/
 if waitver 9.10; then sleep 15
   adb logcat -d -s SBJMIC_UPD:* > out/e2e_selfupdate_resume_log.txt
   adb shell dumpsys activity services $P | grep -c "MicService" | sed 's/^/mic service after: /' >> out/e2e_selfupdate.txt
   adb shell dumpsys audio | grep -iA3 "RecordActivityMonitor\|recording" | head -40 > out/e2e_selfupdate_audio.txt
-  if grep -q "resume -> notification" out/e2e_selfupdate_resume_log.txt; then echo "RESUME-AFTER-UPDATE PASS (notification)" >> out/e2e_selfupdate.txt
-  else echo "RESUME-AFTER-UPDATE FAIL (no log)" >> out/e2e_selfupdate.txt; fi
+  if mic_running; then echo "RESUME-AFTER-UPDATE PASS (automatic)" >> out/e2e_selfupdate.txt
+  elif adb shell dumpsys notification | grep -qE "NotificationRecord.*$P .*id=6 "; then echo "RESUME-AFTER-UPDATE PASS (notification)" >> out/e2e_selfupdate.txt
+  else echo "RESUME-AFTER-UPDATE FAIL (no service or notification)" >> out/e2e_selfupdate.txt; fi
   adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > out/phone_18_after_update_mic.png; adb shell cmd statusbar collapse
 else adb logcat -d -s SBJMIC_UPD:* > out/e2e_selfupdate_resume_log.txt; echo "UPDATE-WHILE-MIC FAIL ($(ver))" >> out/e2e_selfupdate.txt; fi
 cat out/e2e_selfupdate.txt

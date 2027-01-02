@@ -5,11 +5,61 @@ class UiShot {
   static MainForm f; static string outDir;
   [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
   static void Pump(int ms, float level) { var end = DateTime.Now.AddMilliseconds(ms); var r = new Random(1); while (DateTime.Now < end) { if (level >= 0) f.Eng.Level = (float)(level * (0.35 + 0.65 * r.NextDouble())); Application.DoEvents(); Thread.Sleep(20); } }
-  static void Shot(string name) { var b = new Bitmap(f.Width, f.Height); f.DrawToBitmap(b, new Rectangle(0, 0, f.Width, f.Height)); b.Save(Path.Combine(outDir, name), ImageFormat.Png); Console.WriteLine("saved " + name + " " + f.Width + "x" + f.Height + " font=" + Theme.FontName); }
+  static void Inspect(Control parent, string state) {
+    var seen = new System.Collections.Generic.List<Control>();
+    foreach (Control c in parent.Controls) {
+      if (!c.Visible) continue;
+      foreach (var other in seen)
+        if (c.Bounds.IntersectsWith(other.Bounds))
+          Console.WriteLine("FAIL overlap " + state + " " + c + " " + c.Bounds + " with " + other + " " + other.Bounds);
+      seen.Add(c);
+      var boxes = c as CodeBoxes;
+      if (boxes != null && boxes.Code.Length > 0) {
+        var digit = TextRenderer.MeasureText("8", c.Font);
+        if (digit.Width > (c.Width - 30) / 6 || digit.Height > c.Height) Console.WriteLine("FAIL code " + state);
+      }
+      if (!String.IsNullOrEmpty(c.Text)) {
+        var flags = TextFormatFlags.NoPrefix | (c is Label ? TextFormatFlags.WordBreak : TextFormatFlags.SingleLine);
+        int width = c.ClientSize.Width - c.Padding.Horizontal;
+        var btn = c as FlatBtn;
+        if (btn != null && !String.IsNullOrEmpty(btn.Glyph)) width -= 22;
+        if (c is Pill) width -= ((Pill)c).Dot == Color.Empty ? 24 : 38;
+        var need = TextRenderer.MeasureText(c.Text, c.Font, new Size(Math.Max(1, width), int.MaxValue), flags);
+        if (need.Width > width || need.Height > c.ClientSize.Height - c.Padding.Vertical)
+          Console.WriteLine("FAIL text " + state + " " + c.Text + " needs " + need + " in " + c.Bounds);
+      }
+      Inspect(c, state);
+    }
+  }
+  static void Shot(string name, Form window = null) {
+    var target = window ?? f;
+    Inspect(target, name);
+    using (var b = new Bitmap(target.Width, target.Height)) {
+      target.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size));
+      b.Save(Path.Combine(outDir, name), ImageFormat.Png);
+    }
+    Console.WriteLine("saved " + name + " " + target.Size + " font=" + Theme.FontName);
+  }
+  static void Zoom(string name) {
+    string old = f.Eng.Code;
+    if (old == null) f.Eng.Code = "123456";
+    f.ZoomQr(); Pump(400, -1);
+    if (old == null && f.Eng.Code == "123456") f.Eng.Code = null;
+    var zoom = Application.OpenForms["zoomQr"];
+    if (zoom == null) { Console.WriteLine("FAIL missing zoom window"); return; }
+    Shot(name, zoom); zoom.Close(); Pump(200, -1);
+  }
+  static void Check(bool ok, string message) { Console.WriteLine((ok ? "PASS " : "FAIL ") + message); }
+  static void Timing() {
+    Check(!MainForm.CanUpdate(true, 59.99, 90) && MainForm.CanUpdate(true, 60, 90), "60 seconds of quiet");
+    Check(!MainForm.CanUpdate(false, 0, 9.99) && MainForm.CanUpdate(false, 0, 10), "recent speech after disconnect");
+    Check(MainForm.HoldDefault(true, true, 19.99) && !MainForm.HoldDefault(true, true, 20)
+      && !MainForm.HoldDefault(true, false, 0) && !MainForm.HoldDefault(false, true, 0), "post-update default grace");
+  }
   static void Click(string name) { foreach (Control c in f.Controls.Find(name, true)) c.GetType().GetMethod("OnClick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(c, new object[] { EventArgs.Empty }); }
   [STAThread] static void Main(string[] a) {
     outDir = a[0]; Directory.CreateDirectory(outDir);
-    Application.EnableVisualStyles();
+    Application.EnableVisualStyles(); Timing();
     // โปรไฟล์ Chrome ปลอมที่เลือกไมค์ตัวอื่นไว้ (ให้เห็นแถว Chrome / Edge แบบต้องแก้)
     try { var cd = System.IO.Path.Combine(BrowserMic.All[0].UserData, "Default"); Directory.CreateDirectory(cd); File.WriteAllText(System.IO.Path.Combine(cd, "Preferences"), "{\"media\":{\"audio_input\":{\"user_preference_ranking\":[\"{0.0.1.00000000}.{womic}\"]}}}"); } catch {}
     f = new MainForm(false, null, null); f.Show(); Pump(4000, -1);
@@ -17,9 +67,10 @@ class UiShot {
     if (a.Length > 1 && File.Exists(a[1])) { Directory.CreateDirectory(Program.Dir); File.Copy(a[1], Installer.InstalledExe, true); try { Installer.AutoStart = true; } catch {} }
     f.Eng.S.phones.Add(new PhoneInfo { id = "p1", name = "Samsung Galaxy S24 Ultra", last = "2026-11-29 17:40" });
     f.Eng.S.phones.Add(new PhoneInfo { id = "p2", name = "Xiaomi Redmi Note 13", last = "2026-11-28 21:05" });
-    Pump(1500, -1); Shot("ui_2_idle.png");
+    Pump(1500, -1); Shot("ui_2_idle.png"); Zoom("zoom_th.png");
     var s = new Session(f.Eng, new DummyLink { L = true }) { PhoneId = "p1", PhoneName = "Samsung Galaxy S24 Ultra", Via = "wifi", Authed = true };
     f.Eng.Active = s; Pump(3000, 0.02f); Shot("ui_3a_receiving_silent.png");
+    s.Muted = true; Pump(400, 0); Shot("ui_muted.png"); s.Muted = false;
     s.Via = "usb"; Pump(3000, 0.5f); Shot("ui_3_receiving_usb_voice.png"); s.Via = "wifi";
     var s2 = new Session(f.Eng, new DummyLink { L = false }) { PhoneId = "p2", PhoneName = "Xiaomi Redmi Note 13", Via = "net", Authed = true, Paused = true };
     f.Eng.Active = s2; Pump(2000, 0.5f); Shot("ui_4_paused_internet.png");
@@ -46,7 +97,18 @@ class UiShot {
       Console.WriteLine((MainForm.TestLastUpdate == null ? "PASS" : "FAIL") + " auto-update waits while the phone is sending (" + (MainForm.TestLastUpdate ?? "none") + ")");
       Shot("ui_14_update_waits.png");
       f.Eng.Active = null; Pump(2500, -1);
+      Check(MainForm.TestLastUpdate == null, "speech blocks update after disconnect");
+      Pump(8500, -1);
       Console.WriteLine((MainForm.TestLastUpdate == "auto 99.0" ? "PASS" : "FAIL") + " auto-update starts by itself when the phone stops (" + (MainForm.TestLastUpdate ?? "none") + ")");
+      MainForm.QuietSeconds = 2;
+      f.Eng.Active = s; MainForm.TestLastUpdate = null; f.Eng.LatestVersion = "99.1";
+      Pump(1200, 0.02f);
+      Check(MainForm.TestLastUpdate == null, "quiet interval not complete");
+      f.Eng.Level = 0.12f; Pump(3000, 0.02f);
+      Check(MainForm.TestLastUpdate == null, "threshold resets quiet time and speech blocks installation");
+      Pump(8000, 0.02f);
+      Check(MainForm.TestLastUpdate == "auto 99.1", "quiet phone can keep sending during automatic update");
+      MainForm.QuietSeconds = 60; f.Eng.Active = null;
       f.Eng.LatestVersion = null; Pump(800, -1);
     } catch (Exception ex) { Console.WriteLine("FAIL auto-update: " + ex.Message); }
     // v2.11 กฎ Lab: ทางลัดชื่อมีเลขรุ่น — ตัวเดิม (ชื่อเก่า/รุ่นเก่า) ต้องถูกเปลี่ยนชื่อ ไม่สร้างซ้ำ
@@ -92,7 +154,7 @@ class UiShot {
     f.Eng.Active = s2; Pump(1500, 0.5f); Shot("ui_8_dark_paused.png");
     f.Eng.Active = null; Pump(1000, -1); Shot("ui_9_dark_idle.png");
     f.SetLook("light", "en"); f.Eng.Active = s; Pump(2500, 0.5f); Shot("ui_10_english_receiving.png");
-    f.SetLook("dark", "en"); f.Eng.Active = null; Pump(1500, -1); Shot("ui_11_dark_english_idle.png");
+    f.SetLook("dark", "en"); f.Eng.Active = null; Pump(1500, -1); Shot("ui_11_dark_english_idle.png"); Zoom("zoom_en.png");
     Console.WriteLine((f.Controls.Find("themeBtn", false).Length == 1 ? "PASS" : "FAIL") + " rebuilt after theme change");
     Click("langBtn"); Pump(800, -1);
     Console.WriteLine((L.En == false ? "PASS" : "FAIL") + " language button outside switches language");

@@ -23,7 +23,7 @@ class CallMicA11y : AccessibilityService() {
             try {
                 val d = resources.displayMetrics.density
                 val v = android.widget.TextView(this).apply {
-                    text = L.t("● PhoneMic → คอม", "● PhoneMic → PC"); textSize = 11f; setTextColor(android.graphics.Color.WHITE)
+                    text = L.t("● PhoneMic ส่งเสียงไปยังคอมพิวเตอร์", "● PhoneMic → PC"); textSize = 13f; setTextColor(android.graphics.Color.WHITE)
                     setPadding((8 * d).toInt(), (3 * d).toInt(), (8 * d).toInt(), (3 * d).toInt())
                     background = android.graphics.drawable.GradientDrawable().apply { setColor(android.graphics.Color.argb(200, 15, 159, 110)); cornerRadius = 12 * d }
                 }
@@ -93,8 +93,8 @@ class CallTile : android.service.quicksettings.TileService() {
         L.load(this)
         val on = CallMic.on(this)
         t.state = if (on) android.service.quicksettings.Tile.STATE_ACTIVE else android.service.quicksettings.Tile.STATE_INACTIVE
-        t.label = L.t("PhoneMic คุยสาย", "PhoneMic calls")
-        if (android.os.Build.VERSION.SDK_INT >= 29) t.subtitle = if (on) L.t("เปิด · แตะเพื่อปิด", "On · tap to turn off") else L.t("ปิด", "Off")
+        t.label = L.t("PhoneMic ระหว่างสาย", "PhoneMic calls")
+        if (android.os.Build.VERSION.SDK_INT >= 29) t.subtitle = if (on) L.t("เปิดอยู่ แตะเพื่อปิด", "On. Tap to turn off") else L.t("ปิด", "Off")
         t.updateTile()
     }
 }
