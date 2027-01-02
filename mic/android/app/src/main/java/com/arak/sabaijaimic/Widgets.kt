@@ -154,6 +154,13 @@ class MicButton(ctx: Context, private val mute: Boolean, click: () -> Unit) : Li
         }
         super.onMeasure(w, h)
     }
+    // กล่องกว้างเท่าเดิมทุกคำ แต่วาดไอคอนชิดคำ ให้ไอคอนกับคำอยู่กลางปุ่มพอดี
+    override fun drawChild(canvas: Canvas, child: View, time: Long): Boolean {
+        if (mute || child !== icon) return super.drawChild(canvas, child, time)
+        val slack = (label.width - label.paint.measureText(label.text.toString())).coerceAtLeast(0f)
+        val n = canvas.save(); canvas.translate(slack / 2, 0f)
+        return super.drawChild(canvas, child, time).also { canvas.restoreToCount(n) }
+    }
     override fun getAccessibilityClassName() = "android.widget.Button"
     fun render(running: Boolean, muted: Boolean) {
         val state = if (!running) 0 else if (mute && muted) 2 else 1

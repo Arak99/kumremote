@@ -499,7 +499,7 @@ class E2ETest {
         assertTrue(buttons.all { it.height == (72 * density).toInt() })
         assertEquals((116 * density).toInt(), buttons.last().width)
         val labels = all.filterIsInstance<TextView>().filter { it.tag == "setting" || it.tag == "description" }
-        assertEquals(if (android.os.Build.VERSION.SDK_INT >= 33) 15 else 13, labels.size)
+        assertEquals(if (android.os.Build.VERSION.SDK_INT >= 33 || MainActivity.tileForTest) 15 else 13, labels.size)
         for (v in labels) {
             val l = requireNotNull(v.layout)
             assertTrue("$scale: ${v.text}", l.lineCount == 1 && l.getEllipsisCount(0) == 0 &&
