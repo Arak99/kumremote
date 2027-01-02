@@ -42,6 +42,8 @@ class MainActivity : Activity() {
     companion object {
         /** ใช้ในชุดทดสอบเท่านั้น: หน้าจอที่เปิดอยู่ */
         @Volatile var current: MainActivity? = null
+        /** ใช้ในชุดทดสอบ: แสดงแถวปุ่มลัด (ปกติมีเฉพาะ Android 13 ขึ้นไป) */
+        @Volatile var tileForTest = false
     }
     fun isVisibleNow() = visible
     /** ชุดทดสอบ: ข้อความยาวบนการ์ดต้องไม่โดนตัด ("…") */
@@ -75,6 +77,7 @@ class MainActivity : Activity() {
         for (i in 0 until root.childCount) walk(root.getChildAt(i))
         return out
     }
+    fun rebuildForTest() = rebuild()
     fun setThemeForTest(t: String) { store.theme = t; rebuild() }
     /** ใช้ในชุดทดสอบ: ตำแหน่งเลื่อนของทุกภาพที่วาดขึ้นจอ (ตรวจว่าไม่มีภาพไหนเด้งไปบนสุด) */
     @Volatile var logDraws = false
@@ -111,10 +114,10 @@ class MainActivity : Activity() {
                 if (isDestroyed || isFinishing) return@requestAddTileService
                 tickCall()
                 say(if (added)
-                    t("เพิ่มปุ่มในแผงการตั้งค่าด่วนแล้ว", "PhoneMic is in Quick Settings.")
-                    else t("หากต้องการเพิ่มปุ่ม ให้ปัดลง แตะ ✎ แล้วลากปุ่ม PhoneMic ระหว่างสายไปยังแผงการตั้งค่าด่วน", "To add PhoneMic, swipe down, tap Edit and drag PhoneMic calls into Quick Settings."))
+                    t("เพิ่มปุ่มในแถบด้านบนแล้ว", "PhoneMic is in Quick Settings.")
+                    else t("หากต้องการเพิ่มปุ่ม ให้ปัดลง แตะ ✎ แล้วลากปุ่ม PhoneMic ระหว่างสายไปยังแถบด้านบน", "To add PhoneMic, swipe down, tap Edit and drag PhoneMic calls into Quick Settings."))
             }
-        } catch (_: Exception) { say(t("ปัดลง แตะ ✎ แล้วลากปุ่ม PhoneMic ระหว่างสายไปยังแผงการตั้งค่าด่วน", "Swipe down, tap Edit and drag PhoneMic calls into Quick Settings.")) }
+        } catch (_: Exception) { say(t("ปัดลง แตะ ✎ แล้วลากปุ่ม PhoneMic ระหว่างสายไปยังแถบด้านบน", "Swipe down, tap Edit and drag PhoneMic calls into Quick Settings.")) }
     }
     private lateinit var updCheckT: Say
     @Volatile private var visible = false; private var pendingStart = false; private var lastUpdCheck = 0L
@@ -295,7 +298,7 @@ class MainActivity : Activity() {
         callToggle = calls.getChildAt(1) as ToggleView
         addView(calls)
         describe(t("ขณะเปิดอยู่ แอปธนาคารอาจเปิดไม่ได้", "Bank apps may not open while this is on"))
-        if (Build.VERSION.SDK_INT >= 33) {
+        if (Build.VERSION.SDK_INT >= 33 || tileForTest) {
             addView(divider(14))
             quick = column().apply {
                 addView(row().apply {
@@ -588,7 +591,7 @@ class MainActivity : Activity() {
         val box = column().apply {
             setPadding(dp(20), dp(18), dp(20), dp(20))
             addView(tv(title, 20f, Ui.ink, 600))
-            if (message.isNotEmpty()) addView(tv("", 16f, Ui.sub).apply { text = message }, lp(8))
+            if (message.isNotEmpty()) addView(tv("", 16f, Ui.sub).apply { text = message; setPadding(0, 0, 0, dp(8)) }, lp(8))
             content(d)
             if (cancel) addView(action(t("ยกเลิก", "Cancel")) { d.dismiss() })
         }
@@ -616,16 +619,19 @@ class MainActivity : Activity() {
 
     private fun pcMenu(anchor: View, p: PcInfo, selected: Boolean) {
         closePopups()
-        val items = column().apply { setPadding(dp(10), 0, dp(10), dp(10)) }
+        val items = column().apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }
         val popup = PopupWindow(items, minOf(dp(300), resources.displayMetrics.widthPixels - dp(32)), -2, true)
-        popup.setBackgroundDrawable(rounded(Ui.card, 20, Ui.line))
+        popup.setBackgroundDrawable(rounded(Ui.card, 14, Ui.line))
         popup.isOutsideTouchable = true
         popup.elevation = dpf(10f)
         popup.setOnDismissListener { if (menu === popup) menu = null }
-        if (!selected) items.addView(action(t("ส่งเสียงไปยังคอมพิวเตอร์เครื่องนี้", "Send to this computer")) {
+        fun item(label: String, color: Int, click: () -> Unit) = line(label, 16, color, 500).apply {
+            mid = true; setPadding(dp(14), 0, dp(14), 0); layoutParams = lp().apply { height = dp(48) }; setOnClickListener { click() }
+        }
+        if (!selected) items.addView(item(t("ส่งเสียงไปยังคอมพิวเตอร์เครื่องนี้", "Send to this computer"), Ui.ink) {
             popup.dismiss(); selectPc(p)
         })
-        items.addView(action(t("ลบ ${p.name} ออกจากรายชื่อ", "Remove ${p.name}"), danger = true) {
+        items.addView(item(t("ลบ ${p.name} ออกจากรายชื่อ", "Remove ${p.name}"), if (Ui.dark) 0xfff87171.toInt() else 0xffc81e1e.toInt()) {
             popup.dismiss()
             sheet(t("ลบคอมพิวเตอร์", "Remove computer"),
                 t("ต้องการลบ “${p.name}” ออกจากรายการหรือไม่ คุณสามารถเพิ่มได้อีกครั้ง", "Remove “${p.name}” from the list? You can add it again later.")) { d ->
@@ -741,7 +747,7 @@ class MainActivity : Activity() {
     /** v2.9: พาไปเปิดสวิตช์ "ส่งเสียงตอนคุยสาย" ในการช่วยเหลือพิเศษ */
     internal fun callGuide() {
         sheet(t("ส่งเสียงระหว่างการโทร", "Send audio during calls"),
-            t("เปิดสวิตช์ในหน้าถัดไป เลือก “อนุญาต” แล้วกลับมาที่ PhoneMic\n\nแอปการเงินบางแอปอาจไม่ทำงานเมื่อเปิดบริการนี้ โปรดปิดบริการใน PhoneMic หรือแตะปุ่ม PhoneMic ระหว่างสายในแผงการตั้งค่าด่วนก่อนใช้แอปการเงิน\n\nPhoneMic ไม่อ่านหน้าจอหรือแตะหน้าจอแทนคุณ",
+            t("เปิดสวิตช์ในหน้าถัดไป เลือก “อนุญาต” แล้วกลับมาที่ PhoneMic\n\nแอปการเงินบางแอปอาจไม่ทำงานเมื่อเปิดบริการนี้ โปรดปิดบริการใน PhoneMic หรือแตะปุ่ม PhoneMic ระหว่างสายในแถบด้านบนก่อนใช้แอปการเงิน\n\nPhoneMic ไม่อ่านหน้าจอหรือแตะหน้าจอแทนคุณ",
                           "Turn on the service, select Allow and return to PhoneMic.\n\nSome banking apps may block access while the service is on. Turn it off here or tap PhoneMic calls in Quick Settings before using a banking app.\n\nPhoneMic does not read your screen or tap on your behalf.")) { d ->
             addView(action(t("เปิดการตั้งค่า", "Open settings"), true) {
                 d.dismiss()
@@ -753,7 +759,7 @@ class MainActivity : Activity() {
     private fun tickCall() {
         val on = CallMic.on(this)
         if (callToggle.checked != on) callToggle.checked = on
-        if (Build.VERSION.SDK_INT >= 33) {
+        if (::quick.isInitialized) {
             val added = store.tileAdded
             quick.alpha = if (on) 1f else .5f
             tileButton.isEnabled = on && !added

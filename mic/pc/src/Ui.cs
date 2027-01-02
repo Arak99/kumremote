@@ -134,7 +134,7 @@ namespace SabaijaiMic
         public override Color CheckPressedBackground { get { return Theme.GreenSoft; } }
         public static void Style(ToolStripDropDown m)
         {
-            m.Renderer = new ToolStripProfessionalRenderer(new MenuColors()) { RoundedEdges = false };
+            m.Renderer = new MenuLook();
             m.BackColor = Theme.Card; m.ForeColor = Theme.Ink; m.Font = Theme.F(10f);
             foreach (ToolStripItem it in m.Items) { it.ForeColor = Theme.Ink; if (it is ToolStripMenuItem) it.Padding = new Padding(4, 5, 4, 5); var mi = it as ToolStripMenuItem; if (mi != null && mi.HasDropDownItems) Style(mi.DropDown); }
         }
@@ -317,6 +317,12 @@ namespace SabaijaiMic
     }
 
     /// <summary>สวิตช์เปิด/ปิด</summary>
+    /// <summary>เมนู: ลูกศรเมนูย่อยสีเดียวกับตัวหนังสือ (โหมดมืดเห็นชัด)</summary>
+    public class MenuLook : ToolStripProfessionalRenderer
+    {
+        public MenuLook() : base(new MenuColors()) { RoundedEdges = false; }
+        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e) { e.ArrowColor = Theme.Ink; base.OnRenderArrow(e); }
+    }
     public class Toggle : Control
     {
         bool on; public event EventHandler Changed;
