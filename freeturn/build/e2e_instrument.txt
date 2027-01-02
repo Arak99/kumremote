@@ -2,25 +2,25 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-......
-Error in i_oneTapOpens(com.arak.freeturn.E2ETest):
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
+..
+Error in g9k_switch(com.arak.freeturn.E2ETest):
+java.lang.AssertionError: แสงกระโดด -50 -1 want 55 [32, 0, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55]
+	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.i_oneTapOpens(E2ETest.kt:889)
-....
+	at com.arak.freeturn.E2ETest.g9k_switch$steady(E2ETest.kt:815)
+	at com.arak.freeturn.E2ETest.g9k_switch(E2ETest.kt:819)
+...
 
-Time: 509.075
+Time: 306.018
 There was 1 failure:
-1) i_oneTapOpens(com.arak.freeturn.E2ETest)
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
+1) g9k_switch(com.arak.freeturn.E2ETest)
+java.lang.AssertionError: แสงกระโดด -50 -1 want 55 [32, 0, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55]
+	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.i_oneTapOpens(E2ETest.kt:889)
+	at com.arak.freeturn.E2ETest.g9k_switch$steady(E2ETest.kt:815)
+	at com.arak.freeturn.E2ETest.g9k_switch(E2ETest.kt:819)
 
 FAILURES!!!
-Tests run: 11,  Failures: 1
+Tests run: 6,  Failures: 1
 
 
