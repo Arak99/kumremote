@@ -8,6 +8,9 @@ import org.json.JSONObject
 
 class Store(ctx: Context) {
     private val sp = ctx.getSharedPreferences("sabaijaimic", Context.MODE_PRIVATE)
+    var tileAdded: Boolean
+        get() = sp.getBoolean("tileAdded", false)
+        set(value) { sp.edit().putBoolean("tileAdded", value).apply() }
 
     val phoneId: String get() {
         var id = sp.getString("phoneId", null)

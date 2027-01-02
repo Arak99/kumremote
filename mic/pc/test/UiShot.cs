@@ -18,8 +18,17 @@ class UiShot {
         var digit = TextRenderer.MeasureText("8", c.Font);
         if (digit.Width > (c.Width - 30) / 6 || digit.Height > c.Height) Console.WriteLine("FAIL code " + state);
       }
-      if (!String.IsNullOrEmpty(c.Text)) {
+      if (c is Toggle) {
+        Control label = null;
+        foreach (Control item in parent.Controls)
+          if (item is DeviceLabel && item.Top <= c.Top && item.Bottom >= c.Bottom) label = item;
+        if (label == null || Math.Abs(label.Top + label.Height / 2f - c.Top - c.Height / 2f) > 1)
+          Console.WriteLine("FAIL switch centre " + state);
+      }
+      // Editable and scrolling text boxes have their own viewport.
+      if (!(c is TextBox) && !String.IsNullOrEmpty(c.Text)) {
         var flags = TextFormatFlags.NoPrefix | (c is Label ? TextFormatFlags.WordBreak : TextFormatFlags.SingleLine);
+        if (c is DeviceLabel) flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
         int width = c.ClientSize.Width - c.Padding.Horizontal;
         var btn = c as FlatBtn;
         if (btn != null && !String.IsNullOrEmpty(btn.Glyph)) width -= 22;
@@ -75,12 +84,80 @@ class UiShot {
       if (name == "langBtn") Check(Math.Abs(foot[0] - foot[1]) <= 1, "same baseline " + state + " " + foot[0] + " / " + foot[1]);
     }
   }
-  static void Places(Control p, System.Collections.Generic.List<string> to) { foreach (Control c in p.Controls) { if (!(c is Pill)) to.Add(c.GetType().Name + " " + c.Bounds); Places(c, to); } }
+  static void Places(Control p, System.Collections.Generic.List<string> to) { foreach (Control c in p.Controls) { to.Add(c.GetType().Name + " " + c.Bounds); Places(c, to); } }
   static void KeepsPlace(string state) {
     f.SetLook(null, "th"); Pump(400, -1); var a = new System.Collections.Generic.List<string>(); Places(f, a); var wa = f.Bounds;
     f.SetLook(null, "en"); Pump(400, -1); var b = new System.Collections.Generic.List<string>(); Places(f, b); var wb = f.Bounds;
     var moved = new System.Collections.Generic.List<string>(); for (int i = 0; i < Math.Min(a.Count, b.Count); i++) if (a[i] != b[i]) moved.Add(a[i] + " -> " + b[i]);
     Check(a.Count > 20 && a.Count == b.Count && moved.Count == 0 && wa == wb, "language switch keeps every place " + state + " n=" + a.Count + "/" + b.Count + " window " + wa + "/" + wb + " moved: " + String.Join("; ", moved.ToArray()));
+  }
+  static void Modal(string name, Action open) {
+    bool captured = false;
+    using (var timer = new System.Windows.Forms.Timer { Interval = 220 }) {
+      timer.Tick += (s, e) => {
+        var win = Form.ActiveForm;
+        if (win == null || win == f || !win.Modal)
+          foreach (Form item in Application.OpenForms) if (item != f && item.Modal && item.Visible) { win = item; break; }
+        if (win == null || win == f || !win.Modal) return;
+        timer.Stop();
+        try { Shot(name + ".png", win); captured = true; }
+        finally { win.DialogResult = DialogResult.Cancel; win.Close(); }
+      };
+      timer.Start();
+      open();
+    }
+    Check(captured, "modal " + name);
+  }
+  static void MenuShot(string name, ToolStripDropDown m) {
+    Pump(160, -1);
+    if (!m.Visible) { Console.WriteLine("FAIL missing menu " + name); return; }
+    var seen = new System.Collections.Generic.List<Rectangle>();
+    foreach (ToolStripItem it in m.Items) {
+      if (!it.Available) continue;
+      foreach (var other in seen) if (it.Bounds.IntersectsWith(other)) Console.WriteLine("FAIL menu overlap " + name);
+      seen.Add(it.Bounds);
+      if (String.IsNullOrEmpty(it.Text)) continue;
+      var size = TextRenderer.MeasureText(it.Text, it.Font, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+      if (size.Width > it.Width || size.Height > it.Height) Console.WriteLine("FAIL menu text " + name + " " + it.Text);
+    }
+    using (var bitmap = new Bitmap(m.Width, m.Height)) {
+      m.DrawToBitmap(bitmap, new Rectangle(Point.Empty, m.Size));
+      bitmap.Save(Path.Combine(outDir, name + ".png"), ImageFormat.Png);
+    }
+    int index = 0;
+    foreach (ToolStripItem item in m.Items) {
+      var child = item as ToolStripMenuItem;
+      if (child == null || !child.HasDropDownItems) continue;
+      child.ShowDropDown();
+      MenuShot(name + "_" + ++index, child.DropDown);
+      child.HideDropDown();
+    }
+  }
+  static void Menu(string name, ContextMenuStrip m) {
+    try { m.Show(f, new Point(80, 60)); MenuShot(name, m); }
+    finally { m.Close(); }
+  }
+  static void Dialogs() {
+    const string phone = "Samsung Galaxy S24 Ultra";
+    foreach (var theme in new[] { "light", "dark" }) foreach (var lang in new[] { "th", "en" }) {
+      var key = "ui_" + theme + "_" + lang + "_";
+      f.SetLook(theme, lang); Pump(400, -1);
+      Shot(key + "home.png");
+      Menu(key + "tray", f.TrayMenu);
+      using (var m = f.SettingsMenu()) Menu(key + "settings", m);
+      using (var m = f.MicrophoneMenu()) Menu(key + "microphones", m);
+      using (var m = f.PhoneMenu("p1", phone)) Menu(key + "phone", m);
+      Modal(key + "approval", () => f.Ask(phone));
+      Modal(key + "rename", f.Rename);
+      Modal(key + "history", f.ShowChangelog);
+      foreach (MainForm.Notice kind in Enum.GetValues(typeof(MainForm.Notice))) {
+        string arg = kind == MainForm.Notice.Remove ? phone : kind == MainForm.Notice.Browsers ? "Chrome" :
+          kind == MainForm.Notice.DownloadError ? L.T("ดาวน์โหลดไม่สำเร็จ โปรดลองอีกครั้ง", "Download failed. Try again.") :
+          L.T("ติดตั้งไม่สำเร็จ", "Installation failed.");
+        Modal(key + kind, () => f.Prompt(kind, arg, "Chrome"));
+      }
+      Zoom(key + "zoom.png");
+    }
   }
   static void Timing() {
     Check(!MainForm.CanUpdate(true, 59.99, 90) && MainForm.CanUpdate(true, 60, 90), "60 seconds of quiet");
@@ -199,6 +276,7 @@ class UiShot {
     Shot("ui_12_after_lang_button.png");
     foreach (string look in new[] { "light", "dark" }) { f.SetLook(look, "th"); Pump(500, -1); Centre(look + " th"); f.SetLook(look, "en"); Pump(500, -1); Centre(look + " en"); KeepsPlace(look); }
     Click("langBtn"); Pump(60, -1); Shot("ui_15_sliding.png"); Pump(500, -1);
+    Dialogs();
     f.SetLook("auto", "th"); Pump(500, -1);
   }
 }

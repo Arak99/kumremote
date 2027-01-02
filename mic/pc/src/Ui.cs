@@ -155,6 +155,20 @@ namespace SabaijaiMic
         }
     }
 
+    // Align the visible ink with the centre of the switch, including Thai combining marks.
+    public class DeviceLabel : Label
+    {
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (String.IsNullOrEmpty(Text)) return;
+            var ink = Theme.InkOf(Text, Font);
+            int y = (int)Math.Round((Height - ink.Box.Height) / 2f - ink.Box.Top);
+            var flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
+            if (TextAlign == ContentAlignment.MiddleRight) flags |= TextFormatFlags.Right;
+            TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(0, y, Width, ink.Line), ForeColor, flags);
+        }
+    }
+
     public enum BtnKind { Primary, Secondary, Ghost, Danger, Link }
 
     /// <summary>ปุ่มแบนมุมมน มีสีตอนชี้/กด</summary>
@@ -182,7 +196,7 @@ namespace SabaijaiMic
             {
                 case BtnKind.Primary: fill = Accent; fg = Theme.Dark ? Color.FromArgb(6, 48, 42) : Color.White; break;
                 case BtnKind.Secondary: fill = Theme.Gray; fg = Theme.Ink; break;
-                case BtnKind.Danger: fill = Theme.Card; fg = Theme.Red; line = Theme.RedSoft; break;
+                case BtnKind.Danger: fill = Color.FromArgb(220, 38, 38); fg = Color.White; break;
                 case BtnKind.Link: fill = Color.Empty; fg = Theme.Green; break;
                 default: fill = Theme.Card; fg = Theme.Ink; line = Theme.Border; break;
             }
@@ -324,14 +338,14 @@ namespace SabaijaiMic
     {
         public Color Fill = Theme.Gray, Fg = Theme.Ink, Dot = Color.Empty;
         public Pill() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true); Font = Theme.F(10f, FontStyle.Bold); Height = 28; }
-        protected override void OnTextChanged(EventArgs e) { FitWidth(); Invalidate(); base.OnTextChanged(e); }
-        public void FitWidth() { var sz = TextRenderer.MeasureText(Text ?? "", Font); Width = sz.Width + 24 + (Dot != Color.Empty ? 14 : 0); }
-        public void Set(string t, Color fill, Color fg, Color dot) { if (t == Text && fill == Fill && fg == Fg && dot == Dot) return; Fill = fill; Fg = fg; Dot = dot; Text = t; FitWidth(); Invalidate(); }
+        protected override void OnTextChanged(EventArgs e) { Invalidate(); base.OnTextChanged(e); }
+        public void Set(string t, Color fill, Color fg, Color dot) { if (t == Text && fill == Fill && fg == Fg && dot == Dot) return; Fill = fill; Fg = fg; Dot = dot; Text = t; Invalidate(); }
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; Theme.Smooth(g);
             using (var p = Theme.Round(new RectangleF(0, 0, Width - 1, Height - 1), (Height - 1) / 2f)) using (var b = new SolidBrush(Fill)) g.FillPath(b, p);
-            int x = 12;
+            int content = TextRenderer.MeasureText(Text, Font).Width + (Dot == Color.Empty ? 0 : 14);
+            int x = Math.Max(4, (Width - content) / 2);
             if (Dot != Color.Empty) { using (var b = new SolidBrush(Dot)) g.FillEllipse(b, x, (Height - 1) / 2f - 4, 8, 8); x += 14; }
             TextRenderer.DrawText(g, Text, Font, new Rectangle(x, Theme.Sink(Font), Width - x - 8, Height), Fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
         }

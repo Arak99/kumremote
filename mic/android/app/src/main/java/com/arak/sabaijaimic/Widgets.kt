@@ -11,22 +11,35 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
-import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.math.min
-import kotlin.math.sqrt
 
 /** ภาษาของข้อความ: t("ไทย", "English") */
 object L {
     @Volatile var en = false
     /** ข้อความที่แสดง → ข้อความเดียวกันอีกภาษา ใช้จองที่ให้เท่ากัน เปลี่ยนภาษาแล้วไม่มีอะไรขยับ */
-    private val twins = object : LinkedHashMap<String, String>(64, .75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, String>?) = size > 300 }
-    fun t(th: String, en: String): String { val s = if (this.en) en else th; if (th != en) synchronized(twins) { twins[s] = if (this.en) th else en }; return s }
-    fun twin(s: String): String? = synchronized(twins) { twins[s] }
+    private data class Words(val th: String, val english: String)
+    private val twins = object : LinkedHashMap<String, Words>(64, .75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Words>?) = size > 300
+    }
+    fun t(th: String, en: String): String {
+        val s = if (this.en) en else th
+        if (th != en) synchronized(twins) {
+            if (twins[s]?.th != th || twins[s]?.english != en) twins[s] = Words(th, en)
+        }
+        return s
+    }
+    // Service messages can predate a language change.
+    fun current(s: String): String = synchronized(twins) {
+        twins[s]?.let { if (en) it.english else it.th } ?: s
+    }
+    fun twin(s: String): String? = synchronized(twins) {
+        twins[s]?.let { if (s == it.th) it.english else it.th }
+    }
     fun load(ctx: Context) { en = Store(ctx).lang == "en" }
 }
 
@@ -37,10 +50,11 @@ object Ui {
     var accent = 0; var accentSoft = 0
     var off = 0; var pick = 0; var pickInk = 0; var pickTrack = 0   // สวิตช์ตอนปิด · แผ่นเลือกภาษา ตัวหนังสือบนแผ่น และราง
     // การ์ดสถานะสีเขียวเข้ม (เหมือนกันทั้งสองโหมด)
+    val strip = 0xff07262a.toInt()
     val hero = Color.rgb(12, 59, 64)
     val live = Color.rgb(52, 211, 153); val liveInk = Color.rgb(6, 48, 42)
     val pause = Color.rgb(251, 191, 36); val pauseInk = Color.rgb(74, 42, 2); val pauseTitle = Color.rgb(253, 230, 138)
-    val idle = Color.rgb(148, 163, 184)
+    val idle = Color.rgb(159, 196, 200)
     val err = Color.rgb(248, 113, 113); val errTitle = Color.rgb(254, 202, 202)
     val danger get() = if (dark) Color.rgb(248, 113, 113) else Color.rgb(220, 38, 38)
 
@@ -76,33 +90,105 @@ object Ui {
     }
 }
 
-/** ปุ่มไมค์วงกลม: ไส้สี + ไอคอนไมค์ + วงแสงกระพือตอนส่งเสียง */
-class MicButton(ctx: Context) : View(ctx) {
-    var fill = Ui.live; set(v) { field = v; invalidate() }
-    var iconColor = Ui.liveInk; set(v) { field = v; invalidate() }
-    var level = 0f; set(v) { field = v; invalidate() }
-    var glow = false; set(v) { field = v; invalidate() }
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var phase = 0f
+class LineIcon(ctx: Context, var symbol: String, var ink: Int = Ui.sub) : View(ctx) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        strokeWidth = 1.9f; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+    }
     override fun onDraw(c: Canvas) {
-        val s = min(width, height).toFloat(); val cx = width / 2f; val cy = height / 2f
-        val r = s / 2f * 0.78f
-        if (glow) {
-            phase = (phase + 0.025f) % 1f
-            val lv = sqrt(level.coerceIn(0f, 1f))
-            p.style = Paint.Style.FILL; p.color = fill
-            p.alpha = (70 * (1 - phase)).toInt(); c.drawCircle(cx, cy, r * (1f + 0.26f * phase), p)
-            p.alpha = (50 + 60 * lv).toInt(); c.drawCircle(cx, cy, r * (1.02f + 0.10f * lv), p)
-            p.alpha = 255; postInvalidateOnAnimation()
+        val size = min(min(width, height).toFloat(), 22 * resources.displayMetrics.density)
+        c.save()
+        c.translate((width - size) / 2, (height - size) / 2)
+        c.scale(size / 24, size / 24)
+        p.color = ink; p.style = Paint.Style.STROKE
+        when (symbol) {
+            "right" -> c.drawPath(Path().apply { moveTo(9.5f, 5f); lineTo(16.5f, 12f); lineTo(9.5f, 19f) }, p)
+            "reset" -> {
+                c.drawArc(4f, 4f, 20f, 20f, 212f, 288f, false, p)
+                c.drawPath(Path().apply { moveTo(4f, 3f); lineTo(4f, 9f); lineTo(10f, 9f) }, p)
+            }
+            "stop" -> {
+                p.style = Paint.Style.FILL
+                c.drawRoundRect(4f, 4f, 20f, 20f, 3f, 3f, p)
+            }
+            else -> {
+                c.drawRoundRect(9f, 2f, 15f, 14f, 3f, 3f, p)
+                c.drawArc(5f, 4f, 19f, 18f, 0f, 180f, false, p)
+                c.drawLine(12f, 18f, 12f, 22f, p)
+                c.drawLine(9f, 22f, 15f, 22f, p)
+                if (symbol == "off") c.drawLine(3f, 3f, 21f, 21f, p)
+            }
         }
-        p.style = Paint.Style.FILL; p.color = fill; c.drawCircle(cx, cy, r, p)
-        val u = r / 15f
-        p.color = iconColor
-        c.drawRoundRect(RectF(cx - 2.9f * u, cy - 8f * u, cx + 2.9f * u, cy + 2.2f * u), 2.9f * u, 2.9f * u, p)
-        p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f * u; p.strokeCap = Paint.Cap.ROUND
-        c.drawArc(RectF(cx - 6f * u, cy - 4.2f * u, cx + 6f * u, cy + 6f * u), 0f, 180f, false, p)
-        c.drawLine(cx, cy + 6f * u, cx, cy + 9f * u, p)
-        p.style = Paint.Style.FILL
+        c.restore()
+    }
+}
+
+/** The icon and label share one touch target. The button itself never changes size. */
+class MicButton(ctx: Context, private val mute: Boolean, click: () -> Unit) : LinearLayout(ctx) {
+    private val d = resources.displayMetrics.density
+    private fun dp(n: Int) = (n * d + .5f).toInt()
+    private val icon = LineIcon(ctx, "mic")
+    private val label = Say(ctx).apply {
+        mid = true; gravity = Gravity.CENTER; typeface = Ui.font(ctx, 600)
+        fit(if (mute) 14 else 16)
+    }
+    private var last = -1
+    init {
+        orientation = if (mute) VERTICAL else HORIZONTAL
+        gravity = Gravity.CENTER; isBaselineAligned = false; isFocusable = true
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+        setPadding(dp(6), 0, dp(6), 0)
+        addView(icon, LayoutParams(dp(22), dp(22)))
+        addView(label, LayoutParams(if (mute) -1 else -2, dp(if (mute) 30 else 48)).apply {
+            if (!mute) leftMargin = dp(8)
+        })
+        setOnClickListener { click() }
+        render(false, false)
+    }
+    // Keep the icon anchored when the action or language changes.
+    private val actionWidth = listOf("เริ่มส่งเสียง", "หยุดส่งเสียง", "Start", "Stop")
+        .maxOf { kotlin.math.ceil(label.paint.measureText(it)).toInt() }
+    override fun onMeasure(w: Int, h: Int) {
+        if (!mute) {
+            val available = MeasureSpec.getSize(w) - paddingLeft - paddingRight - dp(22) - dp(8)
+            label.layoutParams.width = min(actionWidth, available.coerceAtLeast(1))
+        }
+        super.onMeasure(w, h)
+    }
+    override fun getAccessibilityClassName() = "android.widget.Button"
+    fun render(running: Boolean, muted: Boolean) {
+        val state = if (!running) 0 else if (mute && muted) 2 else 1
+        if (last == state) return
+        last = state
+        val ink = when {
+            mute && state != 2 -> Color.WHITE
+            !mute && running -> Ui.live
+            else -> 0xff062428.toInt()
+        }
+        isEnabled = !mute || running
+        alpha = if (isEnabled) 1f else .5f
+        background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 14 * d
+            when {
+                state == 2 -> setColor(Ui.pause)
+                mute -> { setColor(0xff125158.toInt()); setStroke(dp(1), 0xff277680.toInt()) }
+                running -> { setColor(Ui.strip); setStroke(dp(2), Ui.live) }
+                else -> setColor(Ui.live)
+            }
+        }
+        icon.symbol = when {
+            mute && state != 2 -> "off"
+            !mute && running -> "stop"
+            else -> "mic"
+        }
+        icon.ink = ink; icon.invalidate()
+        label.setTextColor(ink)
+        label.text = when {
+            state == 2 -> L.t("เปิดเสียง", "Unmute")
+            mute -> L.t("ปิดเสียง", "Mute")
+            running -> L.t("หยุดส่งเสียง", "Stop")
+            else -> L.t("เริ่มส่งเสียง", "Start")
+        }
+        contentDescription = label.text
     }
 }
 
@@ -111,6 +197,7 @@ class MeterView(ctx: Context) : View(ctx) {
     private val hist = FloatArray(40); private var pos = 0
     var color = Ui.live
     var active = false
+        set(value) { if (!value && field) hist.fill(0f); field = value }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     fun push(v: Float) { hist[pos] = v.coerceIn(0f, 1f); pos = (pos + 1) % hist.size; invalidate() }
     override fun onDraw(c: Canvas) {
@@ -132,7 +219,54 @@ class MeterView(ctx: Context) : View(ctx) {
 @Suppress("AppCompatCustomView")
 class Say(ctx: Context) : TextView(ctx) {
     var mid = false
+    private var preferred = 0
+    private var minimum = 0
+    fun fit(sp: Int, lines: Int = 1, minSp: Int = 11) {
+        preferred = sp; minimum = minSp; maxLines = lines
+        includeFontPadding = false; mid = lines == 1
+        setLineSpacing(0f, 1f)
+        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sp.toFloat())
+    }
+
+    override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) {
+        super.onTextChanged(text, start, before, count)
+        // TextView can skip measuring when both dimensions are fixed.
+        if (preferred > 0) requestLayout()
+    }
+
+    // Measure at the requested scale first. The two-line strip also has a hard height limit.
+    private fun fitInside(w: Int, h: Int) {
+        val room = MeasureSpec.getSize(w) - paddingLeft - paddingRight
+        if (room < 1 || MeasureSpec.getMode(w) == MeasureSpec.UNSPECIFIED) return
+        val limit = if (MeasureSpec.getMode(h) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE
+                    else MeasureSpec.getSize(h) - paddingTop - paddingBottom
+        val probe = android.text.TextPaint(paint)
+        val s = text.toString()
+        val other = if (MeasureSpec.getMode(w) != MeasureSpec.EXACTLY) L.twin(s) else null
+        fun fits(): Boolean {
+            if (maxLines == 1) return probe.fontMetricsInt.run { descent - ascent <= limit } &&
+                probe.measureText(s) <= room && (other == null || probe.measureText(other) <= room)
+            val layout = StaticLayout.Builder.obtain(s, 0, s.length, probe, room).setIncludePad(false)
+                .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE).build()
+            return layout.lineCount <= maxLines && layout.height <= limit
+        }
+        val metrics = resources.displayMetrics
+        val floor = if (tag == "description")
+            TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, minimum.toFloat(), metrics).coerceAtMost(15 * metrics.density)
+        else minimum * metrics.density
+        probe.textScaleX = 1f
+        probe.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, preferred.toFloat(), metrics)
+        while (!fits() && probe.textSize > floor) probe.textSize = maxOf(floor, probe.textSize - .5f)
+        if (!fits()) {
+            if (maxLines == 1) probe.textScaleX = min(1f, (room - 1f).coerceAtLeast(1f) / maxOf(1f, probe.measureText(s), other?.let { probe.measureText(it) } ?: 0f))
+            else while (!fits() && probe.textScaleX > .25f) probe.textScaleX *= .95f
+        }
+        if (textScaleX != probe.textScaleX) textScaleX = probe.textScaleX
+        if (textSize != probe.textSize) setTextSize(TypedValue.COMPLEX_UNIT_PX, probe.textSize)
+    }
     override fun onMeasure(w: Int, h: Int) {
+        if (preferred > 0) fitInside(w, h)
         super.onMeasure(w, h)
         val exactW = MeasureSpec.getMode(w) == MeasureSpec.EXACTLY; val exactH = MeasureSpec.getMode(h) == MeasureSpec.EXACTLY
         if (exactW && exactH) return
@@ -158,9 +292,10 @@ class Say(ctx: Context) : TextView(ctx) {
 
 /** เลือกภาษาแบบเดียวกับ FreeTurn: สองช่องกว้างเท่ากัน แผ่นสีเลื่อนไปอยู่ใต้ภาษาที่ใช้ ที่แตะสูง 48dp
  *  สองคำวาดบนฐานบรรทัดเดียวกัน · title = ป้ายชื่อในแถวเดียวกัน (เผื่อที่ให้ภาษาที่ยาวกว่า) */
-class LangPill(ctx: Context, private val title: TextView, private val change: (String) -> Unit) : LinearLayout(ctx) {
+class LangPill(ctx: Context, title: TextView, private val change: (String) -> Unit) : LinearLayout(ctx) {
     companion object { private var from = -1f }   // ตำแหน่งแผ่นก่อนเปลี่ยนภาษา (หน้าจอสร้างใหม่แล้วเลื่อนต่อจากเดิม)
     private val d = resources.displayMetrics.density
+    private val titleWidth = listOf("ภาษา", "Language").maxOf { title.paint.measureText(it) }
     private val on = if (L.en) 1 else 0
     private var at = on.toFloat()
     private var words = listOf("ไทย", "English")
@@ -176,8 +311,7 @@ class LangPill(ctx: Context, private val title: TextView, private val change: (S
     }
     private fun wide(s: String): Float { p.typeface = bold; p.textSize = size; return p.measureText(s) }
     override fun onMeasure(w: Int, h: Int) {
-        val name = listOf("ภาษา", "Language").maxOf { title.paint.measureText(it) }
-        val room = if (MeasureSpec.getMode(w) == MeasureSpec.UNSPECIFIED) Float.MAX_VALUE else MeasureSpec.getSize(w) - name - 12 * d
+        val room = if (MeasureSpec.getMode(w) == MeasureSpec.UNSPECIFIED) Float.MAX_VALUE else MeasureSpec.getSize(w) - titleWidth - 12 * d
         val ways = listOf(Triple("ไทย", "English", 28), Triple("ไทย", "EN", 28), Triple("TH", "EN", 28), Triple("TH", "EN", 22))
         fun one(k: Triple<String, String, Int>) = kotlin.math.ceil(maxOf(wide(k.first), wide(k.second)) + k.third * d)
         val k = ways.firstOrNull { one(it) * 2 <= room } ?: ways.last()
@@ -219,28 +353,5 @@ class ToggleView(ctx: Context) : View(ctx) {
         c.drawRoundRect(RectF(x, y, x + w, y + h), h / 2, h / 2, p)
         p.color = Color.WHITE
         val r = 9 * d; c.drawCircle(if (checked) x + w - 3 * d - r else x + 3 * d + r, y + h / 2, r, p)
-    }
-}
-
-/** ไอคอนสลับ สว่าง/มืด (ดวงอาทิตย์ตอนมืด, ดวงจันทร์ตอนสว่าง) */
-class ThemeIcon(ctx: Context) : View(ctx) {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    override fun onDraw(c: Canvas) {
-        val d = resources.displayMetrics.density; val cx = width / 2f; val cy = height / 2f
-        p.color = Ui.ink; p.style = Paint.Style.STROKE; p.strokeWidth = 1.9f * d; p.strokeCap = Paint.Cap.ROUND
-        if (Ui.dark) {
-            c.drawCircle(cx, cy, 4 * d, p)
-            for (i in 0 until 8) {
-                val a = Math.toRadians(i * 45.0); val cs = Math.cos(a).toFloat(); val sn = Math.sin(a).toFloat()
-                c.drawLine(cx + cs * 7 * d, cy + sn * 7 * d, cx + cs * 9 * d, cy + sn * 9 * d, p)
-            }
-        } else {
-            // จันทร์เสี้ยวแบบเส้น กรอบ 18×18 กลางไอคอนพอดีเท่าดวงอาทิตย์
-            val path = Path(); val r = 8.1f * d; val k = r / 9f
-            path.addArc(RectF(cx - r, cy - r, cx + r, cy + r), 0f, 270f)
-            val ix = cx + 4.5f * k; val iy = cy - 4.5f * k; val ir = 6.364f * k
-            path.arcTo(RectF(ix - ir, iy - ir, ix + ir, iy + ir), 225f, -180f); path.close()
-            p.strokeJoin = Paint.Join.ROUND; c.drawPath(path, p)
-        }
     }
 }

@@ -1,6 +1,9 @@
 package com.arak.sabaijaimic
 
 import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -444,7 +447,10 @@ class E2ETest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync { r = MainActivity.current!!.cutTextsForTest(st, det) }
         Thread.sleep(500)
         InstrumentationRegistry.getInstrumentation().runOnMainSync { r = MainActivity.current!!.cutTextsForTest(st, det) }
-        log("long texts: $r"); shot("phone_21_long_texts")
+        log("long texts: $r")
+        val previous = MicState.stopReason
+        MicState.stopReason = det
+        try { shot("phone_21_long_texts") } finally { MicState.stopReason = previous }
         assertTrue("ข้อความโดนตัด: $r", r.contains("updCut=0") && r.contains("statusCut=0") && r.contains("detailCut=0") && r.contains("detailShown=${det.length}/"))
     }
 
@@ -452,12 +458,96 @@ class E2ETest {
     private fun shot(name: String) {
         val ua = ua()
         Thread.sleep(1200)
-        val b = ua.takeScreenshot() ?: return
+        val b = requireNotNull(ua.takeScreenshot())
         val dir = java.io.File(ctx.getExternalFilesDir(null), "shots"); dir.mkdirs()
         java.io.FileOutputStream(java.io.File(dir, "$name.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         log("shot $name")
     }
     private fun sh(cmd: String) { ua().executeShellCommand(cmd).close(); Thread.sleep(800) }
+
+    private fun ui(block: MainActivity.() -> Unit) {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { MainActivity.current!!.block() }
+        Thread.sleep(400)
+    }
+
+    private fun views(root: View): Sequence<View> = sequence {
+        if (root.visibility != View.VISIBLE) return@sequence
+        yield(root)
+        if (root is ViewGroup) for (i in 0 until root.childCount) yieldAll(views(root.getChildAt(i)))
+    }
+
+    private fun tap(vararg names: String, expand: Boolean = false) = ui {
+        val label = views(popupForTest() ?: window.decorView).firstOrNull {
+            it.contentDescription?.toString() in names || (it as? TextView)?.text?.toString() in names
+        } ?: error("Missing ${names.toList()}")
+        val button = generateSequence(label) { it.parent as? View }.first { it.isClickable }
+        if (!expand || !button.isSelected) assertTrue(button.isEnabled && button.performClick())
+    }
+
+    private fun openSettings() {
+        tap("เสียงและการโทร", "Audio and calls", expand = true)
+        tap("ความช่วยเหลือ", "Help", expand = true)
+    }
+
+    private fun inspectSettings(scale: String) = ui {
+        val all = views(window.decorView).toList()
+        val density = resources.displayMetrics.density
+        val card = all.single { it.tag == "micCard" }
+        assertEquals((192 * density).toInt(), card.height)
+        val buttons = all.filterIsInstance<MicButton>()
+        assertEquals(2, buttons.size)
+        assertTrue(buttons.all { it.height == (72 * density).toInt() })
+        assertEquals((116 * density).toInt(), buttons.last().width)
+        val labels = all.filterIsInstance<TextView>().filter { it.tag == "setting" || it.tag == "description" }
+        assertEquals(if (android.os.Build.VERSION.SDK_INT >= 33) 15 else 13, labels.size)
+        for (v in labels) {
+            val l = requireNotNull(v.layout)
+            assertTrue("$scale: ${v.text}", l.lineCount == 1 && l.getEllipsisCount(0) == 0 &&
+                l.getLineEnd(0) == v.length() && l.getLineWidth(0) <= v.width - v.paddingLeft - v.paddingRight + 1)
+        }
+        val switches = all.filterIsInstance<ToggleView>()
+        assertEquals(3, switches.size)
+        fun centre(v: View) = IntArray(2).also { v.getLocationOnScreen(it) }[1] + v.height / 2f
+        for (switch in switches) {
+            val title = (switch.parent as ViewGroup).getChildAt(0) as TextView
+            assertTrue("$scale: ${title.text}", kotlin.math.abs(centre(title) - centre(switch)) <= resources.displayMetrics.density)
+        }
+    }
+
+    @Test fun y_popups() {
+        val s = Store(ctx)
+        val old = s.pcs
+        val selected = s.selected
+        val lang = s.lang
+        val theme = s.theme
+        front()
+        try {
+            s.pcs = listOf(PcInfo("one", key, "RUBY-PC", emptyList()), PcInfo("two", key, "DESK", emptyList()))
+            s.selected = "one"
+            for (mode in listOf("light", "dark")) for (code in listOf("th", "en")) {
+                ui { setThemeForTest(mode); setLangForTest(code) }
+                fun capture(name: String) {
+                    ui { assertTrue(popupForTest()?.isShown == true) }
+                    shot("phone_${mode}_${code}_$name")
+                }
+                tap("+ เพิ่ม", "+ Add"); capture("add")
+                tap("ป้อนรหัส 6 หลัก", "Enter the 6-digit code"); capture("code")
+                tap("ยกเลิก", "Cancel")
+                tap("ตัวเลือกของ RUBY-PC", "Options for RUBY-PC"); capture("selected")
+                sh("input keyevent KEYCODE_BACK")
+                tap("ตัวเลือกของ DESK", "Options for DESK"); capture("menu")
+                tap("ลบ DESK ออกจากรายชื่อ", "Remove DESK"); capture("remove")
+                tap("ยกเลิก", "Cancel")
+                ui { pairingSheet("DESK") }; capture("pair")
+                ui { callGuide() }; capture("calls")
+                ui { say(L.t("ไม่พบคอมพิวเตอร์", "Computer not found.")) }; capture("notice")
+                ui { setLangForTest(if (code == "th") "en" else "th"); assertTrue(popupForTest() == null) }
+            }
+        } finally {
+            s.pcs = old; s.selected = selected
+            ui { setLangForTest(lang); setThemeForTest(theme) }
+        }
+    }
 
     @Test fun z_screens() {
         val s = Store(ctx)
@@ -467,14 +557,16 @@ class E2ETest {
         sh("input swipe 540 500 540 1700 300")
         s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "RUBY_PC", listOf("10.0.2.2")))
         front(); shot("phone_3_pc_added")
-        MicService.start(ctx); waitConnected(40); Thread.sleep(2500); shot("phone_4_mic_on")
-        MicService.toggleMute(ctx); Thread.sleep(800); shot("phone_5_muted"); MicService.toggleMute(ctx)
+        tap("เริ่มส่งเสียง", "Start"); assertTrue(waitConnected(40)); Thread.sleep(2500); shot("phone_4_mic_on")
+        tap("ปิดเสียง", "Mute"); assertTrue(MicState.muted); shot("phone_5_muted"); tap("เปิดเสียง", "Unmute")
         @android.annotation.SuppressLint("MissingPermission")
         val other = android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, 16000)
         other.startRecording(); for (i in 0 until 30) { if (MicState.paused) break; Thread.sleep(100) }
         shot("phone_7_paused_other_app"); other.stop(); other.release()
         sh("cmd statusbar expand-notifications"); shot("phone_6_notification"); sh("cmd statusbar collapse")
         MicService.stop(ctx); Thread.sleep(1500)
+        MicState.stopReason = L.t("เชื่อมต่อกับคอมพิวเตอร์ไม่ได้", "Unable to connect to the computer.")
+        try { shot("phone_error") } finally { MicState.stopReason = null }
         // v2.0: โหมดมืด + ภาษาอังกฤษ
         val home = { sh("input keyevent KEYCODE_HOME"); Thread.sleep(800) }
         home(); s.theme = "dark"; front(); shot("phone_8_dark_ready")
@@ -484,6 +576,7 @@ class E2ETest {
         home(); s.lang = "en"; front(); shot("phone_11_dark_english")
         home(); s.theme = "light"; front(); MicService.start(ctx); waitConnected(40); Thread.sleep(2500); shot("phone_12_english_mic_on")
         MicService.stop(ctx); Thread.sleep(1500)
+        openSettings()
         sh("input swipe 540 1700 540 200 300"); sh("input swipe 540 1700 540 200 300"); shot("phone_13_english_help")
         // v2.2: เปลี่ยนภาษาแล้วต้องอยู่ที่เดิม ไม่เด้งขึ้นบนสุด
         val a = MainActivity.current!!
@@ -505,9 +598,17 @@ class E2ETest {
         // v2.21: กดเปลี่ยนภาษาแล้วทุกแถวและทุกปุ่มต้องอยู่ที่เดิม ขนาดเท่าเดิม ทั้งตัวหนังสือปกติและขยาย
         fun sameSpot(name: String) {
             val now = MainActivity.current!!
-            val before = now.boxesForTest()
-            ins.runOnMainSync { now.setLangForTest("en") }; Thread.sleep(900); val en = now.boxesForTest(); shot("phone_22_pick_en_$name")
-            ins.runOnMainSync { now.setLangForTest("th") }; Thread.sleep(900); val th = now.boxesForTest(); shot("phone_22_pick_th_$name")
+            openSettings()
+            assertEquals(name.toFloat(), now.resources.configuration.fontScale, .01f)
+            inspectSettings(name)
+            fun boxes(): List<String> {
+                var result = emptyList<String>()
+                ins.runOnMainSync { result = now.boxesForTest() }
+                return result
+            }
+            val before = boxes()
+            ins.runOnMainSync { now.setLangForTest("en") }; Thread.sleep(900); val en = boxes(); inspectSettings(name); shot("phone_22_pick_en_$name")
+            ins.runOnMainSync { now.setLangForTest("th") }; Thread.sleep(900); val th = boxes(); shot("phone_22_pick_th_$name")
             val moved = before.zip(en).filter { it.first != it.second }
             log("lang keeps place $name n=${before.size} moved=$moved")
             assertTrue("$name: มีน้อยเกินไป ${before.size}", before.size > 30)
@@ -515,13 +616,17 @@ class E2ETest {
             assertTrue("$name: เปลี่ยนภาษาแล้วขยับ $moved", moved.isEmpty())
             assertEquals("$name: กลับมาไทยแล้วไม่เท่าเดิม", before, th)
         }
-        sameSpot("1.0")
-        for (k in listOf("1.3", "2.0")) {
-            sh("settings put system font_scale $k"); home(); front()
-            sh("input swipe 540 1700 540 200 300"); sh("input swipe 540 1700 540 900 300"); Thread.sleep(600)
-            sameSpot(k)
+        try {
+            sameSpot("1.0")
+            for (k in listOf("1.3", "2.0")) {
+                sh("settings put system font_scale $k"); home(); front()
+                openSettings()
+                sh("input swipe 540 1700 540 200 300"); sh("input swipe 540 1700 540 900 300"); Thread.sleep(600)
+                sameSpot(k)
+            }
+        } finally {
+            sh("settings put system font_scale 1.0"); home(); front()
+            s.theme = "auto"; s.lang = "th"
         }
-        sh("settings put system font_scale 1.0"); home(); front()
-        s.theme = "auto"; s.lang = "th"
     }
 }
