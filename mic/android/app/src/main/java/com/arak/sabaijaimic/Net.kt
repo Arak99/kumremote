@@ -58,7 +58,7 @@ object Net {
                         if (j.optString("t") == "here") {
                             val ip = (p.address as? Inet4Address)?.hostAddress ?: continue
                             val pc = j.optString("pc")
-                            if (!out.containsKey(pc)) out[pc] = Found(pc, j.optString("name", "คอม"), ip, j.optInt("port", Proto.TCP_PORT))
+                            if (!out.containsKey(pc)) out[pc] = Found(pc, j.optString("name", "คอมพิวเตอร์"), ip, j.optInt("port", Proto.TCP_PORT))
                         }
                     } catch (_: SocketTimeoutException) {} catch (_: Exception) {}
                 }
@@ -76,14 +76,14 @@ object Net {
                         val j = JSONObject(r.body?.string() ?: "{}")
                         val pc = j.optString("pc"); val key = j.optString("key")
                         if (pc.length != 16 || key.length != 32) Pair(null, L.t("ข้อมูลจากรหัสไม่ถูกต้อง", "The code returned bad data"))
-                        else Pair(PcInfo(pc, key, j.optString("name", "คอม"), j.optString("ips", "").split(",").filter { it.isNotBlank() }, j.optInt("port", Proto.TCP_PORT)), null)
+                        else Pair(PcInfo(pc, key, j.optString("name", "คอมพิวเตอร์"), j.optString("ips", "").split(",").filter { it.isNotBlank() }, j.optInt("port", Proto.TCP_PORT)), null)
                     }
-                    404 -> Pair(null, L.t("รหัสไม่ถูก หรือหมดอายุแล้ว — ดูรหัสใหม่บนจอคอม", "Wrong or expired code — check the new code on the computer"))
-                    429 -> Pair(null, L.t("ลองผิดหลายครั้งเกินไป รอ 1 นาทีแล้วลองใหม่", "Too many wrong tries — wait 1 minute and try again"))
-                    else -> Pair(null, L.t("ตัวกลางตอบผิดปกติ (${r.code})", "The server answered oddly (${r.code})"))
+                    404 -> Pair(null, L.t("รหัสไม่ถูกต้องหรือหมดอายุ โปรดตรวจสอบรหัสใหม่บนคอมพิวเตอร์", "Invalid or expired code. Check the new code on your computer."))
+                    429 -> Pair(null, L.t("ป้อนรหัสผิดหลายครั้ง โปรดลองอีกครั้งใน 1 นาที", "Too many attempts. Try again in one minute."))
+                    else -> Pair(null, L.t("เซิร์ฟเวอร์ส่งข้อมูลไม่ถูกต้อง (${r.code})", "Invalid server response (${r.code})"))
                 }
             }
-        } catch (e: Exception) { Pair(null, L.t("ต่ออินเทอร์เน็ตไม่ได้ — เช็กเน็ตมือถือ", "No internet — check the phone's connection")) }
+        } catch (e: Exception) { Pair(null, L.t("เชื่อมต่ออินเทอร์เน็ตไม่ได้ โปรดตรวจสอบเครือข่ายของโทรศัพท์", "Check the internet connection on your phone.")) }
     }
 }
 
@@ -186,26 +186,26 @@ object Handshake {
 
     /** ask = ขออนุญาตครั้งแรก (ทางตรงเท่านั้น) */
     fun run(link: Link, store: Store, pc: PcInfo?, ask: Boolean): Result {
-        val hello = link.next(6000) ?: return Result(false, L.t("คอมไม่ตอบ", "The computer didn't answer"))
-        if (hello.optString("t") != "hello") return Result(false, L.t("คอมตอบผิดแบบ", "The computer answered oddly"))
-        if (pc != null && hello.optString("pc") != pc.pc) return Result(false, L.t("เจอคอมคนละเครื่อง", "Found a different computer"))
+        val hello = link.next(6000) ?: return Result(false, L.t("คอมพิวเตอร์ไม่ตอบสนอง", "The computer did not respond."))
+        if (hello.optString("t") != "hello") return Result(false, L.t("คอมพิวเตอร์ส่งข้อมูลไม่ถูกต้อง", "The computer sent an invalid response."))
+        if (pc != null && hello.optString("pc") != pc.pc) return Result(false, L.t("พบคอมพิวเตอร์คนละเครื่อง", "Found a different computer"))
         val nonce = hello.optString("nonce")
         Updater.pcVersion = hello.optString("v").ifBlank { null } // v2.15: คอมรุ่นใหม่กว่า → มือถือเช็กอัปเดตทันที
         val m = JSONObject().put("t", if (ask) "ask" else "auth").put("phone", store.phoneId).put("pname", store.phoneName).put("via", link.via).put("v", Proto.VERSION)
         if (!ask && pc != null) m.put("mac", Proto.mac(pc.key, nonce))
         link.sendText(m.toString())
-        val r = link.next(if (ask) 70000 else 8000) ?: return Result(false, if (ask) L.t("คอมไม่ได้กดอนุญาต", "The computer didn't allow it") else L.t("คอมไม่ตอบ", "The computer didn't answer"))
+        val r = link.next(if (ask) 70000 else 8000) ?: return Result(false, if (ask) L.t("ไม่มีผู้อนุญาตการเชื่อมต่อบนคอมพิวเตอร์", "No one approved the connection on the computer.") else L.t("คอมพิวเตอร์ไม่ตอบสนอง", "The computer did not respond."))
         val ips = r.optString("ips", "").split(",").filter { it.isNotBlank() }
         return when (r.optString("t")) {
             "ok" -> Result(true, null, name = r.optString("name"), ips = ips)
-            "welcome" -> Result(true, null, welcome = PcInfo(r.optString("pc"), r.optString("key"), r.optString("name", "คอม"), ips, r.optInt("port", Proto.TCP_PORT)), name = r.optString("name"), ips = ips)
+            "welcome" -> Result(true, null, welcome = PcInfo(r.optString("pc"), r.optString("key"), r.optString("name", "คอมพิวเตอร์"), ips, r.optInt("port", Proto.TCP_PORT)), name = r.optString("name"), ips = ips)
             "no" -> when (r.optString("why")) {
-                "badkey" -> Result(false, L.t("คอมเครื่องนี้เปลี่ยนไปแล้ว ต้องเพิ่มคอมใหม่ (สแกน QR อีกครั้ง)", "This computer has changed — add it again (scan the QR again)"), fatal = true)
-                "removed" -> Result(false, L.t("คอมลบมือถือเครื่องนี้ออกแล้ว", "The computer removed this phone"), fatal = true)
-                "denied" -> Result(false, L.t("คอมไม่อนุญาต", "The computer said no"), fatal = true)
-                else -> Result(false, L.t("คอมปฏิเสธ (${r.optString("why")})", "The computer refused (${r.optString("why")})"), fatal = true)
+                "badkey" -> Result(false, L.t("ข้อมูลคอมพิวเตอร์เปลี่ยนแปลง โปรดสแกนรหัส QR เพื่อเพิ่มคอมพิวเตอร์อีกครั้ง", "The computer settings changed. Scan the QR code to add it again."), fatal = true)
+                "removed" -> Result(false, L.t("คอมพิวเตอร์นำโทรศัพท์เครื่องนี้ออกจากรายการแล้ว", "The computer removed this phone"), fatal = true)
+                "denied" -> Result(false, L.t("คอมพิวเตอร์ไม่อนุญาตให้เชื่อมต่อ", "The computer denied access."), fatal = true)
+                else -> Result(false, L.t("คอมพิวเตอร์ปฏิเสธการเชื่อมต่อ (${r.optString("why")})", "The computer refused (${r.optString("why")})"), fatal = true)
             }
-            else -> Result(false, L.t("คอมตอบผิดแบบ", "The computer answered oddly"))
+            else -> Result(false, L.t("คอมพิวเตอร์ส่งข้อมูลไม่ถูกต้อง", "The computer sent an invalid response."))
         }
     }
 }

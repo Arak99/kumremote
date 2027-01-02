@@ -40,7 +40,7 @@
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/callmic_a11y" />
         </service>
-        <service android:name=".CallTile" android:exported="true" android:label="PhoneMic คุยสาย"
+        <service android:name=".CallTile" android:exported="true" android:label="PhoneMic ระหว่างสาย"
             android:icon="@drawable/ic_stat_mic" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
         </service>

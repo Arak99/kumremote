@@ -28,11 +28,11 @@ object MicState {
     @Volatile var running = false
     @Volatile var connected = false
     @Volatile var muted = false
-    @Volatile var status = "ไมค์ปิดอยู่"
+    @Volatile var status = "ปิดไมโครโฟนอยู่"
     @Volatile var detail = ""
     @Volatile var level = 0f
     @Volatile var stopReason: String? = null
-    /** แอปอื่นในมือถือกำลังใช้ไมค์ → พักส่งให้คอมชั่วคราว */
+    /** แอปอื่นกำลังใช้ไมโครโฟน → พักส่งให้คอมชั่วคราว */
     @Volatile var paused = false
     /** ทางที่ต่ออยู่ (Wi-Fi / สาย USB / อินเทอร์เน็ต) โชว์เป็นป้ายบนการ์ด */
     @Volatile var via = ""
@@ -126,10 +126,10 @@ class MicService : Service() {
         if (MicState.running) { notifyNow(); return START_STICKY }
         store = Store(this); L.load(this)
         val pc = store.selectedPc()
-        if (pc == null) { MicState.status = L.t("ยังไม่มีคอม — เพิ่มคอมก่อน", "No computer yet — add one first"); stopSelf(); return START_NOT_STICKY }
+        if (pc == null) { MicState.status = L.t("เพิ่มคอมพิวเตอร์ก่อนเริ่มใช้งาน", "Add a computer to start."); stopSelf(); return START_NOT_STICKY }
         try { getSystemService(NotificationManager::class.java).cancel(2) } catch (_: Exception) {}
         MicState.running = true; MicState.connected = false; MicState.muted = false; MicState.stopReason = null; MicState.paused = false; MicState.pauseWhy = ""; MicState.waiting = false
-        MicState.status = L.t("กำลังหา ${pc.name}", "Looking for ${pc.name}"); MicState.detail = ""
+        MicState.status = L.t("กำลังค้นหา ${pc.name}", "Looking for ${pc.name}"); MicState.detail = ""
         stopping = false
         startFg()
         WakeTap.released = { quickUntil = System.currentTimeMillis() + 4000; conflictStreak = 0 }
@@ -159,11 +159,11 @@ class MicService : Service() {
             else PendingIntent.getService(this, rc, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH) else @Suppress("DEPRECATION") Notification.Builder(this)
-        val title = if (MicState.inCall && MicState.connected && !MicState.paused && !MicState.muted) L.t("ส่งเสียงให้คอม (ระหว่างคุยสาย)", "Sending to the computer (during the call)") else if (MicState.waiting) L.t("PhoneMic: รอคอมกลับมา", "PhoneMic: waiting for the computer") else if (MicState.paused) L.t("พักไว้ — ", "Paused — ") + MicState.pauseWhy.ifEmpty { L.t("แอปอื่นในมือถือใช้ไมค์อยู่", "another app is using the mic") } else if (MicState.muted) L.t("ไมค์ปิดเสียงอยู่", "Mic is muted") else if (MicState.connected) L.t("กำลังส่งเสียงให้คอม", "Sending your voice to the computer") else L.t("PhoneMic: กำลังต่อ", "PhoneMic: connecting")
+        val title = if (MicState.inCall && MicState.connected && !MicState.paused && !MicState.muted) L.t("กำลังส่งเสียงไปยังคอมพิวเตอร์ระหว่างสาย", "Sending call audio to the computer") else if (MicState.waiting) L.t("PhoneMic กำลังรอคอมพิวเตอร์", "PhoneMic: waiting for the computer") else if (MicState.paused) L.t("พักการส่งเสียง เนื่องจาก", "Paused because ") + MicState.pauseWhy.ifEmpty { L.t("แอปอื่นกำลังใช้ไมโครโฟน", "another app is using the mic") } else if (MicState.muted) L.t("ปิดเสียงไมโครโฟนอยู่", "Mic is muted") else if (MicState.connected) L.t("กำลังส่งเสียงไปยังคอมพิวเตอร์", "Sending your voice to the computer") else L.t("PhoneMic กำลังเชื่อมต่อ", "PhoneMic: connecting")
         b.setSmallIcon(R.drawable.ic_stat_mic).setColor(android.graphics.Color.rgb(15, 159, 110)).setContentTitle(title).setContentText(MicState.status).setStyle(Notification.BigTextStyle().bigText(if (MicState.detail.isBlank()) MicState.status else MicState.status + "\n" + MicState.detail))
             .setOngoing(true).setContentIntent(pi(null, 0))
         if (!MicState.waiting) b.addAction(Notification.Action.Builder(null, if (MicState.muted) L.t("เปิดเสียง", "Unmute") else L.t("ปิดเสียงชั่วคราว", "Mute for now"), pi(ACT_MUTE, 1)).build())
-        b.addAction(Notification.Action.Builder(null, if (MicState.waiting) L.t("หยุดรอ", "Stop waiting") else L.t("หยุดไมค์", "Stop mic"), pi(ACT_STOP, 2)).build())
+        b.addAction(Notification.Action.Builder(null, if (MicState.waiting) L.t("หยุดรอ", "Stop waiting") else L.t("ปิดไมโครโฟน", "Stop mic"), pi(ACT_STOP, 2)).build())
         return b.build()
     }
     private var lastNote = ""
@@ -234,14 +234,14 @@ class MicService : Service() {
         MicState.inCall = kcall
         // v2.9: โหมดส่งเสียงระหว่างสาย → ไม่หลบให้สาย หลบเฉพาะตอน Android ตัดเสียงเราจริงๆ
         val c = if (kcall) selfSilenced else (otherAppMic || callMode)
-        if (c) { lastConflict = System.currentTimeMillis(); MicState.pauseWhy = if (kcall) L.t("Android ไม่ให้ใช้ไมค์ระหว่างสาย — เช็กสวิตช์ในการช่วยเหลือพิเศษ", "Android blocks the mic during the call — check the Accessibility switch") else if (callMode) L.t("มีสายโทร หรือแอปคุยเสียงเปิดอยู่", "A call or voice-chat app is active") else L.t("แอปอื่นในมือถือกำลังใช้ไมค์", "Another app is using the mic") }
+        if (c) { lastConflict = System.currentTimeMillis(); MicState.pauseWhy = if (kcall) L.t("Android จำกัดการใช้ไมโครโฟนระหว่างสาย โปรดตรวจสอบการตั้งค่าการช่วยเหลือพิเศษ", "Android blocked mic access during this call. Check Accessibility settings.") else if (callMode) L.t("โทรศัพท์กำลังใช้งานสายสนทนา", "A call or voice-chat app is active") else L.t("แอปอื่นกำลังใช้ไมโครโฟน", "Another app is using the mic") }
         return c
     }
     private fun enterPause() {
         val now = System.currentTimeMillis()
         if (!MicState.paused) { conflictStreak = if (now - lastPauseAt < 60000) conflictStreak + 1 else 1; lastPauseAt = now }
         lastConflict = now
-        if (MicState.pauseWhy.isEmpty()) MicState.pauseWhy = if (callMode) L.t("มีสายโทร หรือแอปคุยเสียงเปิดอยู่", "A call or voice-chat app is active") else L.t("แอปอื่นในมือถือกำลังใช้ไมค์", "Another app is using the mic")
+        if (MicState.pauseWhy.isEmpty()) MicState.pauseWhy = if (callMode) L.t("โทรศัพท์กำลังใช้งานสายสนทนา", "A call or voice-chat app is active") else L.t("แอปอื่นกำลังใช้ไมโครโฟน", "Another app is using the mic")
         setPaused(true)
     }
     private fun setPaused(p: Boolean) {
@@ -303,7 +303,7 @@ class MicService : Service() {
             if (opened == null) {
                 android.util.Log.i("SBJMIC_CALL", "open failed callMode=$callMode keep=${keepCall()}")
                 openFails++
-                if (openFails >= 6) { shutdown(L.t("เปิดไมค์ของมือถือไม่ได้ (ไม่ได้ให้สิทธิ์ไมค์ หรือแอปอื่นยึดไว้)", "Couldn't open the phone mic (no permission, or another app holds it)")); return }
+                if (openFails >= 6) { shutdown(L.t("เปิดไมโครโฟนไม่ได้ โปรดตรวจสอบสิทธิ์หรือปิดแอปอื่นที่ใช้ไมโครโฟน", "Cannot access the mic. Check permissions or close other apps using it.")); return }
                 enterPause(); continue // เปิดไม่ได้ = มีแอปอื่นยึดอยู่ → พักแบบเดียวกัน ไม่รีบเปิดซ้ำ
             }
             openFails = 0
@@ -322,7 +322,7 @@ class MicService : Service() {
                     n20++
                     val cm = callMode || (n20 % 10 == 0 && inCallMode())
                     if (cm) callMode = true
-                    if (cm && keepCall()) { MicState.inCall = true; if (!recCall) { android.util.Log.i("SBJMIC_CALL", "call started -> reopen raw mic"); break }; if (selfSilenced) { android.util.Log.i("SBJMIC_CALL", "silenced in call"); callResult(false); MicState.pauseWhy = L.t("Android ไม่ให้ใช้ไมค์ระหว่างสาย", "Android blocks the mic during calls"); enterPause(); break } else if (n20 == 100) callResult(true) }
+                    if (cm && keepCall()) { MicState.inCall = true; if (!recCall) { android.util.Log.i("SBJMIC_CALL", "call started -> reopen raw mic"); break }; if (selfSilenced) { android.util.Log.i("SBJMIC_CALL", "silenced in call"); callResult(false); MicState.pauseWhy = L.t("Android จำกัดการใช้ไมโครโฟนระหว่างสาย", "Android blocks the mic during calls"); enterPause(); break } else if (n20 == 100) callResult(true) }
                     else if (otherAppMic || cm) { enterPause(); break }
                     if (recCall && !cm && n20 % 10 == 0 && !inCallMode()) { callMode = false; MicState.inCall = false; CallMicA11y.badge(false); break } // วางสายแล้ว → เปิดไมค์แบบปกติใหม่
                     var got = 0
@@ -380,14 +380,14 @@ class MicService : Service() {
     private fun tryRelay(pc: PcInfo): Link? {
         return try {
             val l = RelayLink(Proto.room(pc.key))
-            if (!l.alive) { MicState.detail = L.t("คอมยังไม่ได้เปิดโปรแกรม PhoneMic หรือคอมไม่มีเน็ต", "PhoneMic isn't open on the computer, or it has no internet"); return null }
+            if (!l.alive) { MicState.detail = L.t("โปรดเปิด PhoneMic บนคอมพิวเตอร์และตรวจสอบการเชื่อมต่ออินเทอร์เน็ต", "PhoneMic isn't open on the computer, or it has no internet"); return null }
             l.sendText("{\"t\":\"hi\"}")
             val r = Handshake.run(l, store, pc, false)
             if (r.ok) { store.updateNet(pc.pc, r.name, null); l } else { l.close(); if (r.fatal) shutdown(r.msg); null }
         } catch (_: Exception) { null }
     }
 
-    private fun viaText(v: String) = when (v) { "usb" -> L.t("สาย USB", "USB cable"); "hotspot" -> L.t("ฮอตสปอตมือถือ", "Phone hotspot"); "net" -> L.t("อินเทอร์เน็ต", "Internet"); else -> "Wi-Fi" }
+    private fun viaText(v: String) = when (v) { "usb" -> L.t("สาย USB", "USB cable"); "hotspot" -> L.t("ฮอตสปอตโทรศัพท์", "Phone hotspot"); "net" -> L.t("อินเทอร์เน็ต", "Internet"); else -> "Wi-Fi" }
 
     /** v2.7: ระหว่างรอคอมนานๆ ปล่อยตัวล็อก Wi-Fi แบบเร็ว (ประหยัดแบต) ต่อติดแล้วค่อยล็อกกลับ */
     private fun wifiHold(on: Boolean) { try { val w = wifiLock ?: return; if (on && !w.isHeld) w.acquire() else if (!on && w.isHeld) w.release() } catch (_: Exception) {} }
@@ -404,22 +404,22 @@ class MicService : Service() {
             val waiting = gone >= fastMs
             if (waiting != MicState.waiting) { MicState.waiting = waiting; wifiHold(!waiting) }
             if (waiting && gone >= fastMs + waitMaxMs) {
-                shutdown(L.t("รอ ${pc.name} มา 1 ชั่วโมงแล้วยังไม่กลับมา — หยุดรอแล้ว",
-                             "Waited an hour for ${pc.name} to come back — stopped waiting"))
+                shutdown(L.t("PhoneMic หยุดรอ ${pc.name} หลังจากครบ 1 ชั่วโมง",
+                             "PhoneMic stopped waiting for ${pc.name} after one hour."))
                 break
             }
-            if (!waiting) setStatus(if (fails == 0) L.t("กำลังต่อ ${pc.name}", "Connecting to ${pc.name}") else L.t("กำลังต่อ ${pc.name} ใหม่", "Reconnecting to ${pc.name}"), MicState.detail, false)
+            if (!waiting) setStatus(if (fails == 0) L.t("กำลังเชื่อมต่อกับ ${pc.name}", "Connecting to ${pc.name}") else L.t("กำลังเชื่อมต่อกับ ${pc.name} อีกครั้ง", "Reconnecting to ${pc.name}"), MicState.detail, false)
             var l = if (testPcOff) null else tryLocal(pc, waiting)
             if (l == null && !stopping && !testPcOff) l = tryRelay(pc)
             if (stopping) { l?.close(); break }
             if (l == null) {
                 fails++
                 if (waiting) {
-                    setStatus(L.t("รอ ${pc.name} กลับมา", "Waiting for ${pc.name} to come back"),
-                              L.t("กลับมาเมื่อไหร่ต่อเองทันที · ระหว่างรอไม่ใช้ไมค์ · แตะไมค์ = หยุดรอ", "Reconnects when it's back · mic not in use meanwhile · tap the mic to stop"), false)
+                    setStatus(L.t("กำลังรอ ${pc.name}", "Waiting for ${pc.name}"),
+                              L.t("PhoneMic จะเชื่อมต่ออีกครั้งโดยอัตโนมัติ ระหว่างรอจะไม่ใช้ไมโครโฟน", "PhoneMic releases the mic while waiting and reconnects automatically."), false)
                     sleepMs(waitPollMs)
                 } else {
-                    setStatus(L.t("ยังต่อ ${pc.name} ไม่ได้ — ลองใหม่เองอยู่", "Can't reach ${pc.name} yet — still trying"), if (MicState.detail.isBlank()) L.t("เช็กว่าคอมเปิดโปรแกรม PhoneMic อยู่ และมีเน็ต หรืออยู่ Wi-Fi/สาย USB เดียวกัน", "Check that PhoneMic is open on the computer and it has internet, or that both are on the same Wi-Fi or USB cable") else MicState.detail, false)
+                    setStatus(L.t("กำลังลองเชื่อมต่อกับ ${pc.name} อีกครั้ง", "Retrying connection to ${pc.name}"), if (MicState.detail.isBlank()) L.t("ตรวจสอบว่าเปิด PhoneMic บนคอมพิวเตอร์และเชื่อมต่อเครือข่ายหรือสาย USB แล้ว", "Check PhoneMic on your computer and the network or USB connection.") else MicState.detail, false)
                     sleepMs(if (fails < 3) 1500 else 4000)
                 }
                 continue
@@ -429,7 +429,7 @@ class MicService : Service() {
             // v2.15: คอมเป็นรุ่นใหม่กว่า → เช็กอัปเดตเลย (ไมค์ใช้อยู่ = อัปเดตเองตอนหยุดไมค์ · แถบในแอปบอก)
             if (Updater.pcNewer() && Updater.newVer == null) { val c = applicationContext; Thread { Updater.run(c) }.start() }
             link = l
-            MicState.via = viaText(l.via); setStatus(L.t("${pc.name} ได้ยินแล้ว", "${pc.name} can hear you"), L.t("ต่อทาง ", "Connected via ") + viaText(l.via), true)
+            MicState.via = viaText(l.via); setStatus(L.t("${pc.name} กำลังรับเสียง", "${pc.name} is receiving audio"), L.t("เชื่อมต่อผ่าน ", "Connected via ") + viaText(l.via), true)
             if (MicState.muted) l.sendText(JSONObject().put("t", "mute").put("on", true).toString())
             if (MicState.paused) l.sendText(JSONObject().put("t", "pause").put("on", true).toString())
             // อยู่ในสาย: ping ทุก 2 วิ, ถ้าใช้ทางเน็ตอยู่ คอยหาทางตรงทุก 10 วิ
@@ -440,9 +440,9 @@ class MicService : Service() {
             fun setLite(on: Boolean) {
                 if (lite == on || !l!!.local) return
                 lite = on; android.util.Log.i("SBJMIC_NET", "lite=$on")
-                setStatus(L.t("${pc.name} ได้ยินแล้ว", "${pc.name} can hear you"),
-                    if (on) L.t("ต่อทาง ${viaText(l!!.via)} · สัญญาณช้า เลยส่งเสียงแบบเบาให้สายไม่หลุด", "Connected via ${viaText(l!!.via)} · slow signal, sending lighter audio so it stays connected")
-                    else L.t("ต่อทาง ", "Connected via ") + viaText(l!!.via), true)
+                setStatus(L.t("${pc.name} กำลังรับเสียง", "${pc.name} is receiving audio"),
+                    if (on) L.t("เชื่อมต่อผ่าน ${viaText(l!!.via)} สัญญาณอ่อน PhoneMic จึงลดอัตราข้อมูลเสียง", "Weak signal on ${viaText(l!!.via)}. PhoneMic reduced the audio bitrate.")
+                    else L.t("เชื่อมต่อผ่าน ", "Connected via ") + viaText(l!!.via), true)
             }
             while (!stopping && l!!.alive) {
                 val now = System.currentTimeMillis()
@@ -463,8 +463,8 @@ class MicService : Service() {
                     else try {
                         val j = JSONObject(m)
                         when (j.optString("t")) {
-                            "taken" -> { shutdown(L.t("มือถือเครื่องอื่น (${j.optString("by")}) เป็นไมค์ของคอมนี้แทนแล้ว", "Another phone (${j.optString("by")}) is now this computer's mic")); break }
-                            "no" -> { shutdown(if (j.optString("why") == "removed") L.t("คอมลบมือถือเครื่องนี้ออกแล้ว", "The computer removed this phone") else L.t("คอมตัดการเชื่อมต่อ", "The computer disconnected")); break }
+                            "taken" -> { shutdown(L.t("โทรศัพท์อีกเครื่อง (${j.optString("by")}) ทำหน้าที่เป็นไมโครโฟนแทนแล้ว", "Another phone (${j.optString("by")}) is now this computer's mic")); break }
+                            "no" -> { shutdown(if (j.optString("why") == "removed") L.t("คอมพิวเตอร์นำโทรศัพท์เครื่องนี้ออกจากรายการแล้ว", "The computer removed this phone") else L.t("คอมพิวเตอร์ยุติการเชื่อมต่อ", "The computer disconnected")); break }
                         }
                     } catch (_: Exception) {}
                 }
@@ -480,12 +480,12 @@ class MicService : Service() {
                     val loc = probeResult; probeResult = null
                     if (loc != null) {
                         link = loc; val old = l; l = loc; old.close(); lastPong = System.currentTimeMillis(); pingAt = 0L; goodSince = 0L; lite = false
-                        MicState.via = viaText(loc.via); setStatus(L.t("${pc.name} ได้ยินแล้ว", "${pc.name} can hear you"), L.t("ต่อทาง ${viaText(loc.via)} (สลับจากอินเทอร์เน็ตเอง)", "Connected via ${viaText(loc.via)} (switched from internet)"), true)
+                        MicState.via = viaText(loc.via); setStatus(L.t("${pc.name} กำลังรับเสียง", "${pc.name} is receiving audio"), L.t("PhoneMic เปลี่ยนจากอินเทอร์เน็ตมาเชื่อมต่อผ่าน ${viaText(loc.via)}", "PhoneMic switched from the internet to ${viaText(loc.via)}."), true)
                     }
                 }
             }
             link = null; l?.close(); since = System.currentTimeMillis(); fails = 0; lite = false
-            if (!stopping) setStatus(L.t("สายหลุด — กำลังต่อใหม่เอง", "Connection lost — reconnecting"), "", false)
+            if (!stopping) setStatus(L.t("การเชื่อมต่อขาดหาย กำลังเชื่อมต่ออีกครั้ง", "Connection lost. Reconnecting"), "", false)
         }
     }
     private fun sleepMs(ms: Long) { val end = System.currentTimeMillis() + ms; while (!stopping && System.currentTimeMillis() < end) Thread.sleep(100) }
@@ -497,7 +497,7 @@ class MicService : Service() {
         MicState.running = false; MicState.connected = false; MicState.level = 0f
         syncTap(); WakeTap.released = null; if (sharing) { sharing = false; try { unbindService(shareCon) } catch (_: Exception) {} }
         try { curRec?.stop() } catch (_: Exception) {} // v2.6: คืนไมค์ให้มือถือทันทีที่กดหยุด
-        MicState.status = reason ?: L.t("ไมค์ปิดอยู่", "Mic is off"); MicState.detail = ""
+        MicState.status = reason ?: L.t("ปิดไมโครโฟนอยู่", "Mic is off"); MicState.detail = ""
         try { link?.close() } catch (_: Exception) {}
         try { if (Build.VERSION.SDK_INT >= 24) (recCb as? AudioManager.AudioRecordingCallback)?.let { getSystemService(AudioManager::class.java)?.unregisterAudioRecordingCallback(it) } } catch (_: Exception) {}
         try { if (Build.VERSION.SDK_INT >= 31) (modeCb as? AudioManager.OnModeChangedListener)?.let { getSystemService(AudioManager::class.java)?.removeOnModeChangedListener(it) } } catch (_: Exception) {}
@@ -510,7 +510,7 @@ class MicService : Service() {
             val nm = getSystemService(NotificationManager::class.java)
             val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH) else @Suppress("DEPRECATION") Notification.Builder(this)
             nm.notify(2, b.setSmallIcon(R.drawable.ic_stat_mic).setColor(android.graphics.Color.rgb(15, 159, 110))
-                .setContentTitle(L.t("PhoneMic หยุดไมค์แล้ว", "PhoneMic stopped the mic")).setContentText(reason)
+                .setContentTitle(L.t("PhoneMic หยุดใช้ไมโครโฟนแล้ว", "PhoneMic stopped the mic")).setContentText(reason)
                 .setStyle(Notification.BigTextStyle().bigText(reason)).setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(this, 3, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
         } catch (_: Exception) {}

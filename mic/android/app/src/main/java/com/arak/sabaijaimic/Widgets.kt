@@ -23,7 +23,7 @@ object L {
 /** สีทั้งแอป — เรียก Ui.apply() ก่อนสร้างหน้าจอ */
 object Ui {
     var dark = false; private set
-    var bg = 0; var card = 0; var line = 0; var ink = 0; var sub = 0; var faint = 0; var soft = 0; var segOn = 0
+    var bg = 0; var card = 0; var line = 0; var ink = 0; var sub = 0; var soft = 0; var segOn = 0
     var accent = 0; var accentSoft = 0
     // การ์ดสถานะสีเขียวเข้ม (เหมือนกันทั้งสองโหมด)
     val hero = Color.rgb(12, 59, 64)
@@ -41,11 +41,11 @@ object Ui {
         dark = isDark(ctx)
         if (dark) {
             bg = Color.rgb(11, 15, 20); card = Color.rgb(19, 26, 34); line = Color.rgb(35, 45, 58); ink = Color.rgb(232, 237, 243)
-            sub = Color.rgb(166, 176, 189); faint = Color.rgb(124, 135, 150); soft = Color.rgb(27, 36, 48); segOn = Color.rgb(42, 52, 65)
+            sub = Color.rgb(180, 192, 206); soft = Color.rgb(27, 36, 48); segOn = Color.rgb(42, 52, 65)
             accent = Color.rgb(52, 211, 153); accentSoft = Color.argb(36, 16, 185, 129)
         } else {
             bg = Color.rgb(244, 246, 248); card = Color.WHITE; line = Color.rgb(228, 232, 236); ink = Color.rgb(15, 23, 42)
-            sub = Color.rgb(91, 100, 114); faint = Color.rgb(107, 116, 128); soft = Color.rgb(238, 241, 244); segOn = Color.WHITE
+            sub = Color.rgb(64, 81, 98); soft = Color.rgb(238, 241, 244); segOn = Color.WHITE
             accent = Color.rgb(15, 159, 110); accentSoft = Color.rgb(231, 248, 240)
         }
     }

@@ -1,6 +1,6 @@
 // PhoneMic (ไมค์มือถือ) — v2.8: อัปเดตแอปตัวเอง (โหลด + ติดตั้งเองเงียบๆ ไม่ต้องไปหาไฟล์กด)
 // Android 12+: แอปที่ "อัปเดตตัวเอง" ติดตั้งได้โดยไม่ถามผู้ใช้ ถ้าได้สิทธิ์ "ติดตั้งแอปจากแหล่งนี้" ไว้ (เปิดครั้งเดียว)
-// หลัก: ไม่อัปเดตตอนไมค์กำลังทำงาน (จะได้ไม่เงียบกลางคัน) → รอหยุดไมค์ก่อน
+// Manual installs pause capture only after staging. Background installs wait for idle.
 package com.arak.sabaijaimic
 
 import android.app.Notification
@@ -54,12 +54,16 @@ object Updater {
     /** เช็ก → โหลด → ติดตั้ง. เรียกจากเธรดเบื้องหลังเท่านั้น
      *  @param now กดเองจากหน้าจอ (ไม่รอรอบ, ไมค์เปิดอยู่ก็หยุดไมค์แล้วอัปเดต แล้วเปิดไมค์ต่อให้หลังอัปเดต)
      *  @param fromUi เรียกจากหน้าแอป (ไม่ต้องเด้งแจ้งเตือนขอสิทธิ์ เพราะหน้าจอบอกเอง) */
+    // All callers are workers. A tap during a background check must still get a manual turn.
+    @Synchronized
     fun run(ctx0: Context, now: Boolean = false, fromUi: Boolean = false): Res {
         val ctx = ctx0.applicationContext
         if (busy || System.currentTimeMillis() - committedAt < 90_000L) return Res.BUSY
         if (!now && System.currentTimeMillis() - lastRun < 10 * 60_000L && newVer == null && !pcNewer()) return Res.LATEST
         lastRun = System.currentTimeMillis()
         busy = true
+        failed = false
+        state = L.t("กำลังตรวจสอบ", "Checking for updates")
         try {
             var nv: String? = null
             try {
@@ -67,20 +71,22 @@ object Updater {
                     if (r.isSuccessful) nv = JSONObject(r.body?.string() ?: "{}").optString("android").ifBlank { null }
                 }
             } catch (e: Exception) { log("check failed: ${e.message}") }
-            val v = nv ?: return Res.NO_NET
+            val v = nv ?: run {
+                state = L.t("ตรวจสอบอินเทอร์เน็ต", "Check your internet connection")
+                return Res.NO_NET
+            }
             if (!newer(v, Proto.VERSION)) { newVer = null; state = ""; return Res.LATEST }
             newVer = v
-            if (MicState.running && !now) { state = L.t("มีรุ่นใหม่ v$v — จะอัปเดตเองตอนหยุดไมค์", "New version v$v — updates itself when the mic stops"); log("wait mic $v"); return Res.WAIT_MIC }
+            if (MicState.running && !now) return waitForMic(v)
             if (!canInstall(ctx)) {
-                state = L.t("มีรุ่นใหม่ v$v — แตะเพื่อตั้งให้อัปเดตเอง (ครั้งเดียว)", "New version v$v — tap to allow automatic updates (once)")
+                state = L.t("อนุญาตให้ติดตั้ง v$v", "Allow installation of v$v")
                 if (!fromUi) notePermission(ctx, v)
                 log("need permission $v"); return Res.NEED_PERMISSION
             }
-            if (MicState.running) { Store(ctx).resumeMic = true; MicService.stop(ctx); Thread.sleep(1500) }
             // โหลดไฟล์
             val dir = File(ctx.cacheDir, "upd"); dir.mkdirs(); dir.listFiles()?.forEach { it.delete() }
             val f = File(dir, "PhoneMic.apk")
-            state = L.t("กำลังโหลดรุ่นใหม่ v$v — เสร็จแล้วติดตั้งเอง ไม่ต้องกดอะไร", "Downloading v$v — it installs by itself when done")
+            state = L.t("กำลังดาวน์โหลด", "Downloading")
             try {
                 Net.http.newCall(okhttp3.Request.Builder().url(base + "PhoneMic_v$v.apk").build()).execute().use { r ->
                     if (!r.isSuccessful) throw IllegalStateException("HTTP ${r.code}")
@@ -89,10 +95,10 @@ object Updater {
                     body.byteStream().use { ins -> f.outputStream().use { out ->
                         val buf = ByteArray(64 * 1024)
                         while (true) { val n = ins.read(buf); if (n < 0) break; out.write(buf, 0, n); got += n
-                            if (total > 0) { val p = (got * 100 / total).toInt(); if (p != lastPct) { lastPct = p; state = L.t("กำลังโหลดรุ่นใหม่ v$v ($p%) — เสร็จแล้วติดตั้งเอง ไม่ต้องกดอะไร", "Downloading v$v ($p%) — it installs by itself when done") } } }
+                            if (total > 0) { val p = (got * 100 / total).toInt(); if (p != lastPct) { lastPct = p; state = L.t("กำลังดาวน์โหลด $p%", "Downloading $p%") } } }
                     } }
                 }
-            } catch (e: Exception) { return fail(ctx, v, L.t("โหลดไม่สำเร็จ — เน็ตหลุด?", "Download failed — no internet?"), e) }
+            } catch (e: Exception) { return fail(ctx, v, L.t("ดาวน์โหลดไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ต", "Download failed. Check your internet connection."), e) }
             // ตรวจว่าเป็นแอปนี้จริง และใหม่กว่าจริง
             @Suppress("DEPRECATION")
             val info = ctx.packageManager.getPackageArchiveInfo(f.path, 0)
@@ -100,9 +106,8 @@ object Updater {
             @Suppress("DEPRECATION")
             fun code(p: android.content.pm.PackageInfo) = if (Build.VERSION.SDK_INT >= 28) p.longVersionCode else p.versionCode.toLong()
             if (info == null || info.packageName != ctx.packageName || code(info) <= code(cur))
-                return fail(ctx, v, L.t("ไฟล์ที่โหลดมาไม่ถูกต้อง", "The downloaded file isn't right"), null)
+                return fail(ctx, v, L.t("ไฟล์ที่ดาวน์โหลดไม่ถูกต้อง", "The downloaded file is invalid."), null)
             // ติดตั้ง
-            state = L.t("กำลังติดตั้ง v$v — แอปจะปิดไปครู่เดียว เสร็จแล้วมีแจ้งเตือนบอก", "Installing v$v — the app closes for a moment; a notification tells you when it's done")
             val pi = ctx.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
             params.setAppPackageName(ctx.packageName)
@@ -112,7 +117,27 @@ object Updater {
                 s.openWrite("base.apk", 0, f.length()).use { out -> f.inputStream().use { it.copyTo(out) }; s.fsync(out) }
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
                 val cb = PendingIntent.getBroadcast(ctx, 41, Intent(ctx, InstallResult::class.java).putExtra("v", v), flags)
-                Store(ctx).updatingTo = v
+                val store = Store(ctx)
+                val running = MicState.running
+                if (running && !now) {
+                    s.abandon()
+                    return waitForMic(v)
+                }
+                state = L.t("กำลังติดตั้ง", "Installing")
+                store.updatingTo = v
+                store.resumeMic = running
+                if (running) {
+                    MicService.stop(ctx)
+                    val limit = android.os.SystemClock.elapsedRealtime() + 2000
+                    while (MicState.running && android.os.SystemClock.elapsedRealtime() < limit) Thread.sleep(50)
+                }
+                store.updAt = if (now || MainActivity.current?.isVisibleNow() == true) System.currentTimeMillis() else 0L
+                if (!now && MicState.running) {
+                    store.updatingTo = null
+                    store.updAt = 0L
+                    s.abandon()
+                    return waitForMic(v)
+                }
                 log("commit $v")
                 committedAt = System.currentTimeMillis()
                 s.commit(cb.intentSender)
@@ -123,10 +148,35 @@ object Updater {
         } finally { busy = false }
     }
 
+    private fun waitForMic(v: String): Res {
+        state = L.t("พร้อมอัปเดตเป็น v$v", "Update to v$v available")
+        log("wait mic $v")
+        return Res.WAIT_MIC
+    }
+
+    fun installFailed(ctx: Context) {
+        committedAt = 0L
+        failed = true
+        val st = Store(ctx)
+        st.updAt = 0L
+        st.updatingTo = null
+        if (!st.resumeMic) return
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            if (MainActivity.current?.isVisibleNow() == true) {
+                try {
+                    MicService.start(ctx)
+                    st.resumeMic = false
+                    return@post
+                } catch (_: Exception) {}
+            }
+            resumeMic(ctx)
+        }
+    }
+
     private fun fail(ctx: Context, v: String, msg: String, e: Exception?): Res {
         log("fail $v: $msg ${e?.message ?: ""}")
-        failed = true; state = L.t("$msg — แตะเพื่อลองใหม่", "$msg — tap to try again")
-        if (Store(ctx).resumeMic) resumeMic(ctx)
+        state = L.t("$msg แตะเพื่อลองอีกครั้ง", "$msg Tap to try again.")
+        installFailed(ctx)
         return Res.FAILED
     }
 
@@ -150,8 +200,8 @@ object Updater {
 
     private fun notePermission(ctx: Context, v: String) {
         val st = Store(ctx); if (st.askedPermFor == v) return; st.askedPermFor = v
-        note(ctx, 4, L.t("PhoneMic มีรุ่นใหม่ v$v", "PhoneMic v$v is available"),
-            L.t("แตะเพื่อตั้งให้แอปอัปเดตตัวเอง (ทำครั้งเดียว ครั้งต่อไปอัปเดตเองเงียบๆ)", "Tap to let the app update itself (once — later updates install by themselves)"), null)
+        note(ctx, 4, L.t("PhoneMic v$v พร้อมให้ดาวน์โหลด", "PhoneMic v$v is available"),
+            L.t("แตะเพื่ออนุญาตให้ PhoneMic ติดตั้งการอัปเดตอัตโนมัติ", "Tap to allow PhoneMic to install updates automatically."), null)
     }
 
     /** หลังอัปเดตแบบกดเองระหว่างไมค์เปิด → แจ้งเตือนให้แตะครั้งเดียวเพื่อเปิดไมค์ต่อ
@@ -159,7 +209,7 @@ object Updater {
     fun resumeMic(ctx: Context) {
         val st = Store(ctx); if (!st.resumeMic) return; st.resumeMic = false
         log("resume -> notification")
-        note(ctx, 6, L.t("แตะเพื่อเปิดไมค์ต่อ", "Tap to turn the mic back on"), L.t("อัปเดตเสร็จแล้ว แตะครั้งเดียวไมค์จะกลับมาส่งเสียงให้คอม", "The update is done — one tap and the mic goes back to the computer"),
+        note(ctx, 6, L.t("แตะเพื่อเปิดไมโครโฟนอีกครั้ง", "Tap to turn the mic back on"), L.t("ติดตั้ง PhoneMic v${Proto.VERSION} แล้ว", "PhoneMic v${Proto.VERSION} is installed."),
             PendingIntent.getActivity(ctx, 7, Intent(ctx, MainActivity::class.java).putExtra("startMic", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
     }
 
@@ -173,7 +223,11 @@ object Updater {
         } catch (e: Exception) { log("schedule: ${e.message}") }
     }
     /** หลังหยุดไมค์ → ถ้ามีรุ่นใหม่ค้างอยู่ อัปเดตเลย */
-    fun afterMicStop(ctx: Context) { val c = ctx.applicationContext; Thread { Thread.sleep(3000); if (!MicState.running) run(c) }.start() }
+    fun afterMicStop(ctx: Context) {
+        val c = ctx.applicationContext
+        if (Store(c).resumeMic) return
+        Thread { Thread.sleep(3000); if (!MicState.running) run(c) }.start()
+    }
 }
 
 /** ผลการติดตั้งจาก Android */
@@ -189,15 +243,14 @@ class InstallResult : BroadcastReceiver() {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 val a = MainActivity.current
                 if (a != null && a.isVisibleNow()) a.startActivity(confirm)
-                else Updater.note(ctx, 4, L.t("แตะเพื่อติดตั้ง PhoneMic v$v", "Tap to install PhoneMic v$v"), L.t("โหลดเสร็จแล้ว แตะแล้วกด \"ติดตั้ง\"", "Downloaded — tap, then tap \"Install\""),
+                else Updater.note(ctx, 4, L.t("แตะเพื่อติดตั้ง PhoneMic v$v", "Tap to install PhoneMic v$v"), L.t("ดาวน์โหลดแล้ว แตะเพื่อเลือก “ติดตั้ง”", "Download complete. Tap and select Install."),
                     PendingIntent.getActivity(ctx, 8, confirm, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-                Updater.state = L.t("รอกด \"ติดตั้ง\" v$v", "Waiting for you to tap \"Install\" v$v")
+                Updater.state = L.t("รอยืนยันการติดตั้ง v$v", "Waiting for installation approval for v$v")
             }
             PackageInstaller.STATUS_SUCCESS -> {}
             else -> {
-                Updater.committedAt = 0L; Updater.failed = true
-                Updater.state = L.t("ติดตั้ง v$v ไม่สำเร็จ — แตะเพื่อลองใหม่", "Couldn't install v$v — tap to try again")
-                if (Store(ctx).resumeMic) Updater.resumeMic(ctx)
+                Updater.state = L.t("ติดตั้ง v$v ไม่สำเร็จ แตะเพื่อลองอีกครั้ง", "Installation of v$v failed. Tap to try again.")
+                Updater.installFailed(ctx)
             }
         }
     }
@@ -211,9 +264,17 @@ class Replaced : BroadcastReceiver() {
         val st = Store(ctx); val to = st.updatingTo; st.updatingTo = null
         val vn = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName } catch (_: Exception) { Proto.VERSION }
         android.util.Log.i("SBJMIC_UPD", "replaced now=$vn expected=$to")
-        Updater.note(ctx, 4, L.t("อัปเดต PhoneMic เป็น v$vn แล้ว", "PhoneMic updated to v$vn"),
-            L.t("อัปเดตเองเรียบร้อย ใช้ต่อได้เลย", "Updated by itself — ready to use"), null, 3600_000L)
-        Updater.resumeMic(ctx)
+        val reopen = System.currentTimeMillis() - st.updAt in 0L until 120_000L
+        val resume = st.resumeMic
+        st.updAt = 0L
+        if (resume) Updater.resumeMic(ctx)
+        else Updater.note(ctx, 4, L.t("อัปเดต PhoneMic เป็น v$vn แล้ว", "PhoneMic updated to v$vn"),
+            L.t("PhoneMic พร้อมใช้งานแล้ว", "PhoneMic is ready to use."), null, 3600_000L)
+        if (reopen) try {
+            ctx.startActivity(Intent(ctx, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra("startMic", resume))
+        } catch (_: Exception) {} // Android may block background launches.
         Updater.schedule(ctx)
     }
 }
