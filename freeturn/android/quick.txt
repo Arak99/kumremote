@@ -1,4 +1,13 @@
-full
+2.32
+g92_videoMixed
+g97_clipStays
+g9a_sharpDrag
+g9g_oneRow
+g9h_align
+g9m_vertical
+g9n_sameFrame
+g91_videoControls
+g9i_pull
 g95_takeOut
-g4_dragIcon
 g96_staysAsLeft
+i_zz_sameInBoth

@@ -995,7 +995,7 @@ class MainActivity : Activity() {
     inner class Mid : TextView(this) {
         var on = false; private val seen = Rect()
         /** คำไทยที่เรียงแถวเดียวกันเลื่อนเท่ากัน ไม่งั้นตัวอักษรสูงต่ำไม่เท่ากัน */
-        fun down(): Float { (parent as? Pick2)?.let { g -> return (0 until g.childCount).mapNotNull { (g.getChildAt(it) as? Mid)?.own() }.average().toFloat() }   // ไทย กับ English ต้องอยู่บรรทัดเดียวกัน ไม่จัดกลางแยกกัน
+        fun down(): Float { (parent as? Pick2)?.let { g -> val o = (0 until g.childCount).mapNotNull { (g.getChildAt(it) as? Mid)?.own() }; if (o.size == 2) return o[0] * .3f + o[1] * .7f }   // ไทย กับ English อยู่บรรทัดเดียวกัน และทั้งสองคำยังอยู่กลางปุ่ม
             val me = own(); val p = parent as? LinearLayout ?: return me; if (!thai() || lineCount > 1 || p.orientation != LinearLayout.HORIZONTAL) return me
             var sum = 0f; var n = 0; for (i in 0 until p.childCount) { val v = p.getChildAt(i) as? Mid ?: continue; if (v.visibility == View.VISIBLE && v.thai() && v.lineCount == 1 && v.textSize == textSize) { sum += v.own(); n++ } }
             return if (n == 0) me else sum / n }
