@@ -26,6 +26,8 @@ import kotlin.math.hypot
 class MainActivity : Activity() {
     private val sp by lazy { getSharedPreferences("freeturn", MODE_PRIVATE) }
     private val work = Executors.newSingleThreadExecutor()
+    /** ถอดภาพที่กำลังจะเห็น แยกจากงานบันทึก จะได้ไม่ต้องรอคิวกัน */
+    private val eyes = Executors.newFixedThreadPool(2)
     private val ui = Handler(Looper.getMainLooper())
     val sets by lazy { Sets(applicationContext) }
     private val ver by lazy { packageManager.getPackageInfo(packageName, 0).versionName ?: "" }
@@ -67,7 +69,6 @@ class MainActivity : Activity() {
     private var cur = ""; private var curKey = ""; private var curTime = 0L
     private var barOpen = false; /** เมนูบนค้างตามที่กดไว้ล่าสุด (ถูกซ่อนชั่วคราวตอนลากไอคอนหรือไม่มีไฟล์ ไม่นับ) */ private var barWant = false; private var panel = true; private var fabKey = ""
     private var cutL = 0; private var cutT = 0; private var cutR = 0
-    private var clearing = false
 
     private val th get() = when (sp.getString("lang", "")) { "th" -> true; "en" -> false; else -> resources.configuration.locales[0].language == "th" }
     private val phoneDark get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
@@ -91,6 +92,7 @@ class MainActivity : Activity() {
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         val sent = if (b == null && !fromHistory) sentPhotos(intent) else emptyList()
         sets.adopt(File(filesDir, "photo"), sp.getString("pose", "") ?: "")?.let { sp.edit().putString("cur", it).remove("pose").apply() }
+        sp.getStringSet("gone", null)?.let { g -> val l = HashSet(g); sets.hidden = l; work.execute { sets.purge(l) }; sp.edit().remove("gone").apply() }
         if (sent.isNotEmpty()) openAll(sent) else { val o = sets.get(sp.getString("cur", "") ?: ""); if (o != null) enter(o, false) else sync() }
         val was = sp.getString("ran", null); if (was != ver) { sp.edit().putString("ran", ver).apply(); File(cacheDir, "upd").deleteRecursively()
             if (was != null) { say(s("อัปเดตเป็น v$ver แล้ว", "Updated to v$ver")) }
@@ -98,7 +100,7 @@ class MainActivity : Activity() {
         AutoUpdate.plan(this)
     }
 
-    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); val l = sentPhotos(i); if (l.isNotEmpty()) { closeSheet(); closeGallery(); openAll(l) } }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); val l = sentPhotos(i); if (l.isNotEmpty()) { closeSheet(); hero.off(); closeGallery(); openAll(l) } }
 
     @Suppress("DEPRECATION")
     private fun sentPhotos(i: Intent): List<Uri> = try { when (i.action) {
@@ -107,7 +109,12 @@ class MainActivity : Activity() {
         Intent.ACTION_VIEW -> listOfNotNull(i.data); else -> emptyList() } } catch (e: RuntimeException) { emptyList() }
 
     /** จำท่าของทุกรูปในชุด */
-    private fun keep() { if (cur != "" && view.pages.isNotEmpty()) { player?.let { it.clip.at = it.pos }; sets.save(cur, view.pages.map { it.state() }, view.at, view.locked, curKey, curTime, view.pages.map { it.clip?.at ?: 0L }, view.pages.map { it.light }, view.pages.map { it.file.name.toInt() }) } }
+    private val kept = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    /** later = เขียนข้างหลัง (ตอนปัดเปลี่ยนไฟล์ จอจะได้ไม่สะดุด) ถ้ามีการจดใหม่กว่าแล้ว อันเก่าไม่เขียนทับ */
+    private fun keep(later: Boolean = false) { if (cur == "" || view.pages.isEmpty()) return; player?.let { it.clip.at = it.pos }
+        val id = cur; val no = (kept[id] ?: 0) + 1; kept[id] = no; val ps = view.pages; val at = view.at; val lock = view.locked; val key = curKey; val t = curTime
+        val a = ps.map { it.state() }; val b = ps.map { it.clip?.at ?: 0L }; val c = ps.map { it.light }; val d = ps.map { it.file.name.toInt() }
+        if (!later) sets.save(id, a, at, lock, key, t, b, c, d) else try { work.execute { if (kept[id] == no) sets.save(id, a, at, lock, key, t, b, c, d) } } catch (e: RejectedExecutionException) {} }
     /** ไปหน้าเลือกไฟล์ของมือถือ = ยังใช้แอปอยู่ ห้ามอัปเดตแทรก */
     private var outside = false
     /** อยู่หน้าจอจริง: พับแอปไปแล้ววิดีโอที่เพิ่งเปิดเสร็จต้องไม่เล่นเสียงออกมา และไม่เตรียมเฟรมทิ้งไว้ข้างหลัง */
@@ -115,7 +122,7 @@ class MainActivity : Activity() {
     override fun onStart() { super.onStart(); outside = false; Updater.live += this }
     override fun onStop() { super.onStop(); if (!outside) Updater.leave(this) }
     override fun onPause() { active = false; Updater.pause(this); super.onPause(); view.cancelHold(); dropScrub(); player?.pause(); still(false); keep() }
-    override fun onDestroy() { super.onDestroy(); Updater.leave(this); dropScrub(); player?.release(); player = null; ui.removeCallbacks(clock); if (Updater.owner === this) { Updater.onChange = {}; Updater.confirm = null; Updater.owner = null; Awake.onChange = null }; job++; work.shutdown(); gallery.close(); view.close() }
+    override fun onDestroy() { super.onDestroy(); Updater.leave(this); dropScrub(); player?.release(); player = null; ui.removeCallbacks(clock); if (Updater.owner === this) { Updater.onChange = {}; Updater.confirm = null; Updater.owner = null; Awake.onChange = null }; job++; work.shutdown(); eyes.shutdownNow(); gallery.close(); view.close() }
     override fun onResume() { super.onResume(); active = true; player?.let { if (panel && it.ready && !it.playing && scrubAt < 0) ready()?.aim(it.pos) }; near(); backAwake(); Updater.back(this); continueUpdate(); checkUpdate(); if (pickPage.visibility == View.VISIBLE) { if (allPhotos || somePhotos) showGallery() else closeGallery() } }
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) { fullScreen(); Updater.focus(this) } else view.cancelHold() }
     override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c)
@@ -124,7 +131,7 @@ class MainActivity : Activity() {
         paint(); texts() }
     private var fontWas = 1f; private var denWas = 0
     override fun onTrimMemory(l: Int) { super.onTrimMemory(l); if (scrubAt < 0) dropScrub(); view.pages.forEachIndexed { i, p -> if (i != view.at) p.drop() } }
-    @Deprecated("") override fun onBackPressed() { if (sheet.visibility == View.VISIBLE) closeSheet() else if (pickPage.visibility == View.VISIBLE) { if (!gallery.back()) closeGallery() }
+    @Deprecated("") override fun onBackPressed() { if (hero.visibility == View.VISIBLE) { ++job; hero.off(); hush() } else if (sheet.visibility == View.VISIBLE) closeSheet() else if (pickPage.visibility == View.VISIBLE) { if (!gallery.back()) closeGallery() }
         else if (popOpen) hideTip() else if (barOpen) flipBar() else @Suppress("DEPRECATION") super.onBackPressed() }
 
     @Suppress("DEPRECATION")
@@ -158,9 +165,10 @@ class MainActivity : Activity() {
 
     private fun showGallery() {
         partBtn.visibility = if (allPhotos) View.GONE else View.VISIBLE
-        player?.pause(); keep(); clearing = false; hideTip(); dropScrub(); counter.visibility = View.GONE
+        player?.pause(); keep(); hideTip(); dropScrub(); counter.visibility = View.GONE
         pickPage.visibility = View.VISIBLE; place(); pickBar(); gallery.reload(); updTexts()
         if (!sp.getBoolean("hintPick", false)) { sp.edit().putBoolean("hintPick", true).apply(); say(s("แตะรูปหรือวิดีโอเพื่อเปิด\nกดค้างแล้วลากเพื่อเลือกหลายไฟล์", "Tap a photo or video to open it.\nHold and drag to choose several files")) }
+        else if (!gallery.inAlbums && !gallery.inRecent && !sp.getBoolean("hintZoom", false)) { sp.edit().putBoolean("hintZoom", true).apply(); say(s("กางหรือหุบสองนิ้วเพื่อเปลี่ยนขนาดรูป\nลากแถบด้านขวาเพื่อเลื่อนเร็ว", "Pinch to make the photos bigger or smaller.\nDrag the bar on the right to scroll fast")) }
     }
     fun closeGallery() { if (pickPage.visibility != View.GONE) { hush(); pickPage.visibility = View.GONE; place(); updTexts() } }
 
@@ -171,7 +179,7 @@ class MainActivity : Activity() {
         val kind = gallery.kind
         pickTitle.text = if (al != null) "${al.name}  ${gallery.count(al)}".trim() else if (kind == 1) s("เฉพาะรูป", "Photos only") else if (kind == 2) s("เฉพาะวิดีโอ", "Videos only") else if (gallery.inAlbums) s("เลือกอัลบั้ม", "Choose an album") else if (rec) s("แตะเพื่อดูต่อ", "Tap to continue") else s("เลือกไฟล์", "Choose files")
         onlyPhoto.look(kind == 1, if (kind == 1) s("กำลังดูเฉพาะรูป แตะเพื่อดูทั้งหมด", "Photos only. Tap to show all") else s("ดูเฉพาะรูป", "Show photos only")); onlyVideo.look(kind == 2, if (kind == 2) s("กำลังดูเฉพาะวิดีโอ แตะเพื่อดูทั้งหมด", "Videos only. Tap to show all") else s("ดูเฉพาะวิดีโอ", "Show videos only"))
-        otherBtn.text = if (rec && kind != 0) s("ดูทั้งหมด", "Show all") else if (rec) (if (clearing) s("แตะอีกครั้งเพื่อลบ", "Tap again to clear") else s("ล้างรายการนี้", "Clear this list")) else if (n > 0) s("ล้างที่เลือก", "Untick all") else s("เลือกจากที่อื่น", "Other places")
+        otherBtn.text = if (rec && kind != 0) s("ดูทั้งหมด", "Show all") else if (rec) s("ล้างประวัติ", "Clear history") else if (n > 0) s("ล้างที่เลือก", "Untick all") else s("เลือกจากที่อื่น", "Other places")
         val go = !rec && n > 0
         pickClose.text = if (go) s("เปิดที่เลือก $n ไฟล์", if (n == 1) "Open 1 file" else "Open set of $n") else s("ปิดหน้านี้", "Close this page")
         listOf(s("แกลเลอรี", "Gallery"), s("ดูล่าสุด", "Recent"), s("อัลบั้ม", "Albums")).forEachIndexed { i, t -> tabs[i].text = t }
@@ -181,19 +189,23 @@ class MainActivity : Activity() {
         pickClose.setTextColor(if (go) -1 else ink); pickClose.background = round(if (go) Gallery.MAIN else chip, 14, 0x33808080)
         tabBox.background = round(chip, 16); tabs.forEachIndexed { i, t -> val on = gallery.tab == i; t.isSelected = on; t.setTextColor(if (on) -1 else ink); t.background = round(if (on) Gallery.MAIN else 0, 12, 0x33808080) }
         dim(otherBtn, !rec || kind != 0 || gallery.size > 0)
-        otherBtn.setTextColor(if (clearing) -1 else ink); otherBtn.background = round(if (clearing) 0xFFC92A2A.toInt() else chip, 14, 0x33808080)
+        otherBtn.setTextColor(ink); otherBtn.background = round(chip, 14, 0x33808080)
         pickEmpty.visibility = if (gallery.loaded && gallery.size == 0) View.VISIBLE else View.GONE
     }
     private fun pickLeft() {
         if (!gallery.inRecent) { if (gallery.picked.isNotEmpty()) gallery.unpick() else pickElsewhere(); return }
         if (gallery.kind != 0) { gallery.only(0); return }   // กรองอยู่: ไม่ให้เผลอลบชุดที่มองไม่เห็น
         if (gallery.size == 0) return
-        if (!clearing) { clearing = true; pickBar(); ui.postDelayed({ if (clearing && !isDestroyed) { clearing = false; pickBar() } }, 4000); return }
-        clearing = false; forget(); val k = cur; work.execute { sets.clear(k); ui.post { if (!isDestroyed) { gallery.reload(); pickBar() } } }
+        // กดครั้งเดียวล้างเลย ยังไม่ลบจริงจนกว่าจะหมดเวลาเลิกทำ · ชุดที่เปิดค้างอยู่ไม่ล้าง
+        forget(); val k = cur; val l = sets.all().map { it.dir.name }.filter { it != k }.toSet()
+        if (l.isEmpty()) { say(s("เหลือแค่ไฟล์ที่เปิดอยู่", "Only the open file is left")); return }
+        hush(); sets.hidden = l; sp.edit().putStringSet("gone", l).apply(); gallery.reload()
+        back = { sets.hidden = emptySet(); sp.edit().remove("gone").apply(); gallery.reload() }
+        undoText.text = s("ล้างประวัติแล้ว", "History cleared"); undoBox.visibility = View.VISIBLE; ui.postDelayed(undoOver, 8000)
     }
     private fun pickRight() {
         if (gallery.inRecent || gallery.picked.isEmpty()) { closeGallery(); return }
-        val l = gallery.uris(); gallery.unpick(); closeGallery(); openAll(l)
+        val l = gallery.uris(); gallery.unpick(); openAll(l)
     }
 
     @Suppress("DEPRECATION")
@@ -207,7 +219,7 @@ class MainActivity : Activity() {
         if (q != 1 || r != RESULT_OK || d == null) return
         val c = d.clipData; val l = if (c != null && c.itemCount > 0) (0 until c.itemCount).mapNotNull { c.getItemAt(it).uri } else listOfNotNull(d.data)
         l.distinct().take(Gallery.MAX).forEach { try { if (Videos.isVideo(this, it)) contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (e: Exception) {} }   // วิดีโอเปิดซ้ำได้โดยไม่ต้องคัดลอก · รูปคัดลอกอยู่แล้ว Android ให้จำได้จำนวนจำกัด
-        if (l.isNotEmpty()) { closeGallery(); openAll(l) }
+        if (l.isNotEmpty()) openAll(l)
     }
 
     fun open(u: Uri) = openAll(listOf(u))
@@ -215,14 +227,16 @@ class MainActivity : Activity() {
         val l = list.distinct().take(Gallery.MAX); val me = ++job; val many = l.size > 1
         keep()
         var done = 0; var slow = false
+        /** พร้อมแล้ว: ปิดหน้าเลือกไฟล์พร้อมกับรูปขึ้น ไม่มีหน้าแรกโผล่คั่น */
         fun tell() { if (slow && me == job && !isDestroyed) say(if (many) s("กำลังเปิดไฟล์ที่ $done จาก ${l.size}", "Opening file $done of ${l.size}") else s("กำลังเปิดไฟล์", "Opening the file"), true) }
         ui.postDelayed({ slow = done >= 0; tell() }, 300)
         work.execute {
             val (o, bad) = sets.make(l, { me == job }) { n -> ui.post { if (done >= 0) { done = n; tell() } } }
-            val first = if (o != null && me == job) firstOf(o) else null   // ถอดรูปเสร็จก่อนค่อยสลับ จอไม่แวบว่าง
+            val ready = sets.first; sets.first = null; val first = if (o == null || me != job) null else if (ready != null && o.at == 0 && sets.clip(o, 0)?.midway != true) ready else firstOf(o)   // ถอดรูปเสร็จก่อนค่อยสลับ จอไม่แวบว่าง
             ui.post {
                 done = -1; slow = false
                 if (me != job || isDestroyed) return@post
+                if (o != null) closeGallery() else hero.off()
                 if (sets.full && o != null) { enter(o, true, first); say(s("พื้นที่ในมือถือไม่พอ เปิดได้แค่ ${o.n} ไฟล์\nลบไฟล์ที่ไม่ใช้ออกก่อน แล้วลองใหม่", "The phone is out of space. Only ${o.n} of ${l.size} opened.\nDelete some files, then try again.")); return@post }
                 if (sets.full) { say(s("พื้นที่ในมือถือไม่พอ จึงเปิดไฟล์ไม่ได้\nลบไฟล์ที่ไม่ใช้ออกก่อน แล้วลองใหม่", "The phone is out of space, so the file could not be opened.\nDelete some files, then try again.")); sync(); return@post }
                 if (o == null) { say(if (many) s("เปิดไฟล์ชุดนี้ไม่ได้เลย ไฟล์อาจเสียหรือยังโหลดมาไม่ครบ\nลองเลือกไฟล์อื่น", "None of these files could be opened. They may be damaged or not fully downloaded.\nTry other files.")
@@ -241,47 +255,69 @@ class MainActivity : Activity() {
         if (k != null && k.midway) { val l = File(f.path + ".last"); if (l.exists()) try { Photos.decode(l)?.let { return it } } catch (e: Throwable) {} }
         val b = Photos.decode(f); return if (k != null && k.midway && b != null) Videos.still(this, k, b.width, b.height) ?: b else b }
     private fun enter(o: Sets.One, fresh: Boolean, first: Bitmap? = null) {
-        if (cur != o.dir.name) keep(); forget()
+        if (cur != o.dir.name) keep(); forget(); val id = o.dir.name; if (fresh) try { work.execute { sets.tidy(id) } } catch (e: RejectedExecutionException) {}
         cur = o.dir.name; curKey = o.key; curTime = o.time; sp.edit().putString("cur", cur).apply()
         view.locked = o.locked
         val ps = (0 until o.n).map { Page(o.file(it), o.poses.getOrElse(it) { "" }, sets.clip(o, it), o.lights.getOrElse(it) { 0 }) }; if (first != null) ps.getOrNull(o.at)?.give(first)
         val v = ps.getOrNull(o.at.coerceIn(0, maxOf(0, ps.size - 1)))?.clip != null
         view.setPages(ps, o.at); film(fresh); lockLook(); if (fresh && (first != null || v)) firstHint()
-        setBar(barWant); near(fresh && first == null && !v); sync(); showCount()
+        setBar(barWant); near(fresh && first == null && !v); sync(); showCount(); hero.done()
     }
     private fun resume(o: Sets.One) {
-        val me = ++job; closeGallery(); if (o.dir.name == cur) return
+        val me = ++job; if (o.dir.name == cur) { hero.off(); closeGallery(); return }
         keep(); val now = System.currentTimeMillis()
         work.execute {
             val q = sets.get(o.dir.name) ?: o   // อ่านท่าล่าสุดจากเครื่อง รายการบนจออาจเก่ากว่า
             sets.save(o.dir.name, q.poses, q.at, q.locked, q.key, now, q.times, q.lights, q.ids); val n = sets.get(o.dir.name); val first = n?.let { firstOf(it) }
-            ui.post { if (me != job || isDestroyed) return@post
-                if (n == null) say(s("เปิดชุดนี้ไม่ได้ ไฟล์ถูกลบไปแล้ว", "This set could not be opened. Its files are gone.")) else enter(n, false, first) }
+            ui.post { if (me != job || isDestroyed) return@post; closeGallery()
+                if (n == null) hero.off(); if (n == null) say(s("เปิดชุดนี้ไม่ได้ ไฟล์ถูกลบไปแล้ว", "This set could not be opened. Its files are gone.")) else enter(n, false, first) }
         }
     }
 
     /** โหลดรูปที่ดูอยู่ก่อน แล้วเตรียมรูปข้างๆ ไว้ให้ปัดได้ทันที รูปไกลปล่อยออกจากความจำ */
+    private var lastAt = 0
     private fun near(hint: Boolean = false) {
         val ps = view.pages; val i = view.at
         ps.forEachIndexed { k, p -> if (abs(k - i) > 1) p.drop() }
         val roomy = !(getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice
-        for (k in listOf(i, i + 1, i - 1)) { val p = ps.getOrNull(k) ?: continue; if (p.bmp != null || p.bad || k != i && !roomy) continue
-            try { work.execute {
+        val on = if (i >= lastAt) 1 else -1; lastAt = i   // ทางที่กำลังปัดไปมาก่อน
+        for (k in listOf(i, i + on, i - on)) { val p = ps.getOrNull(k) ?: continue; if (p.bmp != null || p.bad || p.loading || k != i && !roomy) continue
+            p.loading = true
+            try { eyes.execute { try {
                 if (view.pages !== ps || abs(view.at - k) > 1 || p.bmp != null) return@execute
+                // ปัดเร็วจนรูปยังไม่ทัน: ขึ้นภาพหยาบให้เห็นก่อน แล้วค่อยคมเต็ม
+                if (view.at == k && p.clip == null) { val q = try { Photos.decode(p.file, 800) } catch (e: Throwable) { null }; if (q != null) ui.post { if (!isDestroyed && view.pages === ps && p.bmp == null) { p.give(q); p.rough = true; view.loaded(p); sync() } } }
                 val b = try { picOf(p.file, p.clip) } catch (e: Throwable) { null }
                 ui.post {
                     if (isDestroyed || view.pages !== ps || abs(view.at - k) > 1) return@post
                     if (b == null) { p.bad = true; if (k == view.at) say(s("เปิดรูปนี้ไม่ได้ ลองเลือกรูปใหม่", "This photo could not be opened. Try choosing it again.")) }
-                    else { p.give(b); view.loaded(p); if (k == view.at) { sync(); if (hint) firstHint() } }
+                    else { p.give(b); p.rough = false; view.loaded(p); if (k == view.at) { sync(); if (hint) firstHint() } }
                 }
-            } } catch (e: RejectedExecutionException) {} }
+            } finally { p.loading = false } } } catch (e: RejectedExecutionException) { p.loading = false } }
+    }
+
+    // ---------- แตะรูปแล้วรูปนั้นขยายขึ้นมาเต็มจอทันที ระหว่างรอไฟล์จริง ----------
+    lateinit var hero: Hero
+    inner class Hero : View(this) {
+        private var b: Bitmap? = null; private val from = RectF(); private var t = 0f; private val pen = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG); private var run: ValueAnimator? = null; private val at = RectF(); private val m = Matrix()
+        init { visibility = GONE; isClickable = true; elevation = dp(7).toFloat(); outlineProvider = null }
+        fun on(c: Gallery.Cell?) { val q = gallery.face(c); if (c == null || q == null) return; val l = IntArray(2); c.getLocationInWindow(l); val z = IntArray(2); root.getLocationInWindow(z)
+            b = q; from.set(l[0] - z[0].toFloat(), l[1] - z[1].toFloat(), l[0] - z[0] + c.width.toFloat(), l[1] - z[1] + c.height.toFloat()); t = 0f; animate().cancel(); alpha = 1f; visibility = VISIBLE
+            run?.cancel(); run = ValueAnimator.ofFloat(0f, 1f).apply { duration = 220; interpolator = android.view.animation.DecelerateInterpolator(1.6f); addUpdateListener { t = it.animatedValue as Float; invalidate() }; start() } }
+        fun off() { run?.cancel(); animate().cancel(); visibility = GONE; b = null }
+        /** รูปจริงขึ้นแล้ว: รอให้ขยายสุดก่อน แล้วจางออก */
+        fun done() { if (visibility != VISIBLE) return; val left = ((1f - t) * 220).toLong(); animate().alpha(0f).setStartDelay(left + 30).setDuration(120).withEndAction { off() }.start() }
+        override fun onDraw(c: Canvas) { val q = b ?: return; c.drawColor((bg and 0xFFFFFF) or ((255 * t).toInt() shl 24)); val w = width.toFloat(); val h = height.toFloat(); val k = minOf(w / q.width, h / q.height); val fw = q.width * k; val fh = q.height * k
+            fun mix(x: Float, y: Float) = x + (y - x) * t
+            at.set(mix(from.left, (w - fw) / 2), mix(from.top, (h - fh) / 2), mix(from.right, (w + fw) / 2), mix(from.bottom, (h + fh) / 2))
+            val z = mix(maxOf(from.width() / q.width, from.height() / q.height), k); m.setScale(z, z); m.postTranslate(at.centerX() - q.width * z / 2, at.centerY() - q.height * z / 2); c.save(); c.clipRect(at); c.drawBitmap(q, m, pen); c.restore() }
     }
 
     // ---------- ปิดไฟล์ ----------
     private var back: (() -> Unit)? = null; private var sweep: String? = null
     private val undoOver = Runnable { forget() }
     /** หมดเวลาเอากลับ (หรือเปิดอย่างอื่นแล้ว): ลบสำเนาที่ไม่ใช้ */
-    private fun forget() { ui.removeCallbacks(undoOver); if (::undoBox.isInitialized) undoBox.visibility = View.GONE; back = null; val k = sweep ?: return; sweep = null; try { work.execute { sets.sweep(k) } } catch (e: RejectedExecutionException) {} }
+    private fun forget() { ui.removeCallbacks(undoOver); if (::undoBox.isInitialized) undoBox.visibility = View.GONE; back = null; val g = sets.hidden; if (g.isNotEmpty()) { sp.edit().remove("gone").apply(); try { work.execute { sets.purge(g); if (sets.hidden === g) sets.hidden = emptySet() } } catch (e: RejectedExecutionException) {} }; val k = sweep ?: return; sweep = null; try { work.execute { sets.sweep(k) } } catch (e: RejectedExecutionException) {} }
     /** เอาไฟล์ที่ดูอยู่ออกจากจอ · เป็นชุดก็เอาออกเฉพาะไฟล์นี้ · ไฟล์จริงในมือถือไม่ถูกลบ */
     private fun takeOut(all: Boolean = false) {
         val ps = view.pages; if (ps.isEmpty()) return; val i = view.at; val p = ps[i]; val id = cur; val key = curKey; hush(); hideTip(); dropScrub(); keep(); forget(); ++job
@@ -716,6 +752,7 @@ class MainActivity : Activity() {
         else if (!seekHeld) { val t = p.pos.coerceIn(0, maxOf(1L, d)); seekBar.progress = t.toInt(); val x = Videos.time(t); if (nowText.text.toString() != x) nowText.text = x }
         val y = Videos.time(d); if (durText.text.toString() != y) { durText.text = y; val z = maxOf(dp(46), kotlin.math.ceil(durText.paint.measureText(y.replace(Regex("\\d"), "8"))).toInt() + dp(6)); nowText.minWidth = z; durText.minWidth = z } }
 
+    private val soon = Runnable { val p = player; if (p != null && panel && !p.playing && p.ready && scrubAt < 0) ready()?.let { it.aim(p.pos); tune() } }
     /** หน้าตาแถบเล่นให้ตรงกับที่เป็นอยู่จริง */
     private fun vlook() {
         val p = player; val on = p != null && panel; val v = if (on) View.VISIBLE else View.GONE
@@ -725,7 +762,7 @@ class MainActivity : Activity() {
         if (k != stepIcons) { stepIcons = k; playBtn.setImageDrawable(edged(if (p.playing) R.drawable.ic_pause else R.drawable.ic_play, -1)); name(playBtn, if (p.playing) s("หยุด", "Pause") else s("เล่น", "Play"))
             backStep.setImageDrawable(edged(if (p.playing) R.drawable.ic_back5 else R.drawable.ic_frame_back, -1)); name(backStep, if (p.playing) s("ถอย 5 วินาที", "Back 5 seconds") else s("ถอยหนึ่งเฟรม", "Back one frame"))
             fwdStep.setImageDrawable(edged(if (p.playing) R.drawable.ic_fwd5 else R.drawable.ic_frame_fwd, -1)); name(fwdStep, if (p.playing) s("ไป 5 วินาที", "Forward 5 seconds") else s("ไปหนึ่งเฟรม", "Forward one frame")) }
-        if (on && !p.playing && p.ready && scrubAt < 0) ready()?.let { it.aim(p.pos); tune() }      // หยุดอยู่: เตรียมเฟรมรอบๆ ไว้ก่อน แตะลากแล้วลื่นทันที
+        ui.removeCallbacks(soon); if (on && !p.playing && p.ready && scrubAt < 0) { if (scrub != null) soon.run() else ui.postDelayed(soon, 450) }      // หยุดอยู่: เตรียมเฟรมรอบๆ ไว้ก่อน แตะลากแล้วลื่นทันที · รอครู่หนึ่ง เผื่อแค่ปัดผ่าน
         loopBtn.setImageDrawable(edged(R.drawable.ic_loop, if (p.loop) AMBER else -1)); sound(); times()
     }
     private fun sound() {
@@ -1043,7 +1080,7 @@ class MainActivity : Activity() {
         root = FrameLayout(this).apply { clipChildren = false }   // สัญลักษณ์บนหัวไอคอนลอยอยู่เหนือกรอบปุ่ม
         view = PhotoView(this)
         view.onPose = { sync() }
-        view.onPage = { hideTip(); film(view.page?.clip?.on ?: false); fab(); if (view.page?.clip != null && !sp.getBoolean("hintVid", false)) firstHint(); showCount(); lockLook(); near(); keep() }
+        view.onPage = { hideTip(); film(view.page?.clip?.on ?: false); fab(); if (view.page?.clip != null && !sp.getBoolean("hintVid", false)) firstHint(); showCount(); lockLook(); near(); keep(true) }
         view.onMove = { follow() }; view.onTap = { tapped() }; view.onDown = { tapDown() }; view.onHoldStart = { holdFast() }; view.onHoldEnd = { holdDone() }
         view.onLockedTouch = { shakeLock() }
         root.addView(view, lp(-1, -1)); vbox = FrameLayout(this).apply { clipChildren = true; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(vbox, lp(-1, -1)); volumeControlStream = android.media.AudioManager.STREAM_MUSIC
@@ -1090,8 +1127,8 @@ class MainActivity : Activity() {
         buildVideo()
 
         // หน้าเลือกรูป
-        gallery = Gallery(this, sets, bold, reg, { closeGallery(); open(it) }, { resume(it) })
-        gallery.onChange = { clearing = false; pickBar() }
+        gallery = Gallery(this, sets, bold, reg, { u, c -> hero.on(c); open(u) }, { o, c -> if (o.dir.name != cur && o.at == 0) hero.on(c); resume(o) })
+        gallery.onChange = { pickBar() }
         gallery.onFull = { say(s("ชุดหนึ่งใส่ได้ไม่เกิน ${Gallery.MAX} ไฟล์", "A set holds up to ${Gallery.MAX} files")) }
         pickTitle = text(18f, bold).fixed(18f, 2).mid().apply { gravity = Gravity.CENTER_VERTICAL; minHeight = dp(48) }; pickEmpty = text(16f).apply { gravity = Gravity.CENTER; visibility = View.GONE; setPadding(dp(28), 0, dp(28), 0) }
         partBtn = button(16f) { askPhotos() }.apply { setPadding(dp(16), dp(12), dp(16), dp(12)) }
@@ -1109,7 +1146,7 @@ class MainActivity : Activity() {
         pickPage.addView(LinearLayout(this).apply {
             isBaselineAligned = false; addView(otherBtn, LinearLayout.LayoutParams(0, -1, 1f)); addView(pickClose, LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = dp(8) }) },
             row(10).apply { leftMargin = dp(16); rightMargin = dp(16); bottomMargin = dp(24) })
-        root.addView(pickPage, lp(-1, -1))
+        root.addView(pickPage, lp(-1, -1)); hero = Hero(); root.addView(hero, lp(-1, -1))
 
         // หน้าตั้งค่า
         sheet = FrameLayout(this).apply { setBackgroundColor(0x99000000.toInt()); visibility = View.GONE; elevation = dp(8).toFloat(); setOnClickListener { closeSheet() } }
@@ -1225,7 +1262,7 @@ class MainActivity : Activity() {
         lockLook()
         pickPage.setBackgroundColor(if (d) canvas() else 0xFFF8F9FA.toInt()); pickTitle.setTextColor(ink); pickEmpty.setTextColor(soft)
         partBtn.setTextColor(ink); partBtn.background = round(chip, 14, rip)
-        gallery.blank = chip
+        gallery.blank = chip; gallery.page = if (d) canvas() else 0xFFF8F9FA.toInt()
         gallery.ink = ink; gallery.soft = soft; backBtn.imageTintList = ColorStateList.valueOf(ink); backBtn.background = round(0, 24, rip); gallery.words(); pickBar()
         val link = if (d) 0xFF91A7FF.toInt() else main
         (sheet.tag as View).background = round(if (d) 0xFF1E1F23.toInt() else 0xFFEEF0F3.toInt(), 24)
@@ -1264,7 +1301,11 @@ class MainActivity : Activity() {
         name(openBtn, s("เปิดไฟล์", "Open")); name(outBtn, s("ปิดไฟล์", "Close")); name(fitBtn, s("ตั้งตรง", "Straight")); name(flipBtn, s("กลับด้าน", "Mirror")); name(infoBtn, s("ตั้งค่า", "Settings")); name(bgBtn, s("สีพื้นและความสว่าง", "Background and brightness")); listOf(s("สีเทา", "Grey"), s("สีขาว", "White"), s("สีดำ", "Black"), s("เลือกสีเอง", "Pick a color")).forEachIndexed { i, t -> swatches[i].contentDescription = t }; lockLook()
         prevBtn.contentDescription = s("ไฟล์ก่อนหน้า", "Previous file"); nextBtn.contentDescription = s("ไฟล์ถัดไป", "Next file")
         partBtn.text = s("ตอนนี้เห็นแค่บางไฟล์ที่อนุญาตไว้\nแตะที่นี่เพื่ออนุญาตทั้งหมด", "Only the files you allowed are shown.\nTap here to allow all")
-        gallery.countName = { p, v -> listOfNotNull(if (p > 0 || v == 0) s("$p รูป", if (p == 1) "1 photo" else "$p photos") else null, if (v > 0) s("$v วิดีโอ", if (v == 1) "1 video" else "$v videos") else null).joinToString(" ") }; gallery.videoName = s("วิดีโอ", "Video"); vtexts(); undoBtn.text = s("เลิกทำ", "Undo"); name(sunBtn, s("ความสว่าง", "Brightness")); lightRow.words(); lightPop.words()
+        gallery.countName = { p, v -> listOfNotNull(if (p > 0 || v == 0) s("$p รูป", if (p == 1) "1 photo" else "$p photos") else null, if (v > 0) s("$v วิดีโอ", if (v == 1) "1 video" else "$v videos") else null).joinToString(" ") }; gallery.videoName = s("วิดีโอ", "Video")
+        gallery.fileName = { n -> s("$n ไฟล์", if (n == 1) "1 file" else "$n files") }; gallery.headSize = full(16f).toFloat()
+        gallery.dayName = { d, month -> val now = java.time.LocalDate.now(); val m = (if (th) TH_MON else EN_MON)[d.monthValue - 1]
+            if (month) "$m ${d.year}" else if (d == now) s("วันนี้", "Today") else if (d == now.minusDays(1)) s("เมื่อวาน", "Yesterday") else if (d.year == now.year || d.isAfter(now.minusMonths(6))) "${(if (th) TH_DAY else EN_DAY)[d.dayOfWeek.value - 1]} ${d.dayOfMonth} $m" else "${d.dayOfMonth} $m ${d.year}" }
+        vtexts(); undoBtn.text = s("เลิกทำ", "Undo"); name(sunBtn, s("ความสว่าง", "Brightness")); lightRow.words(); lightPop.words()
         gallery.photoName = { i, v -> if (v) s("วิดีโอ ลำดับที่ $i", "Video $i") else s("รูปที่ $i", "Photo $i") }
         gallery.tickName = { i, n -> if (n > 0) s("ไฟล์ที่ $i อยู่ในชุดลำดับ $n แตะเพื่อเอาออก", "File $i is number $n in the set. Tap to remove") else s("เอาไฟล์ที่ $i เข้าชุด", "Add file $i to the set") }
         gallery.words(); pickBar()
@@ -1288,7 +1329,7 @@ class MainActivity : Activity() {
     private fun howText() {
         val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(); val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt()
         val l = listOfNotNull(R.drawable.ic_bar to s("ไอคอนลอย กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบซ้ายหรือขวาก็ได้ สัญลักษณ์บนหัวบอกว่าไฟล์นี้เป็นรูปหรือวิดีโอ", "Floating icon. Press to show or hide the buttons, drag it to the left or right edge. The mark above it tells you if this file is a photo or a video"),
-            R.drawable.ic_folder to s("เปิดไฟล์ แตะรูปหรือวิดีโอเปิดเลย หรือกดค้างแล้วลากเพื่อเลือกหลายไฟล์ หรือแตะวงกลมทีละไฟล์ ปุ่มมุมขวาบนใช้ดูเฉพาะรูปหรือเฉพาะวิดีโอ", "Open. Tap a photo or video to open it, or hold and drag to choose several. You can also tick circles one by one. The buttons at the top right show only photos or only videos"),
+            R.drawable.ic_folder to s("เปิดไฟล์ แตะรูปหรือวิดีโอเปิดเลย หรือกดค้างแล้วลากเพื่อเลือกหลายไฟล์ หรือแตะวงกลมทีละไฟล์ ปุ่มมุมขวาบนใช้ดูเฉพาะรูปหรือเฉพาะวิดีโอ กางหรือหุบสองนิ้วเพื่อเปลี่ยนขนาดรูป", "Open. Tap a photo or video to open it, or hold and drag to choose several. You can also tick circles one by one. The buttons at the top right show only photos or only videos. Pinch to change the size of the photos"),
             R.drawable.ic_out to s("ปิดไฟล์ เอาไฟล์นี้ออกจากจอหรือจากชุด ไฟล์จริงในมือถือไม่ถูกลบ ปิดผิดไฟล์ให้แตะเลิกทำ", "Close. Removes this file from the screen or the set. The real file on your phone is not deleted, and you can undo it"),
             R.drawable.ic_fit to s("ตั้งตรง ภาพกลับมาตรงและพอดีจอ", "Straight. The picture goes back upright and fits the screen"),
             R.drawable.ic_flip to s("กลับด้าน กลับซ้ายขวาแบบกระจก", "Mirror. Flips left and right"),
@@ -1300,7 +1341,7 @@ class MainActivity : Activity() {
             R.drawable.ic_set to s("ตั้งค่า ภาษา โหมดมืด ความเข้มของไอคอน และอัปเดตแอป", "Settings. Language, dark mode, icon strength and app updates"),
             0 to s("สองนิ้ว: หมุน ซูม และเลื่อนรูปพร้อมกัน", "Two fingers: turn, zoom and move the photo together"),
             0 to s("นิ้วเดียว: ลากเพื่อเลื่อนรูป ปัดเร็วซ้ายหรือขวาเพื่อเปลี่ยนไฟล์ในชุด", "One finger: drag to move the photo. Flick left or right to change file in a set"),
-            0 to s("ดูล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ 12 ชุด", "Recent: go back to a set with every photo as you left it. 12 sets are kept"),
+            0 to s("ดูล่าสุด: กลับมาดูชุดเดิม ทุกรูปอยู่ท่าเดิม เก็บไว้ ${Sets.KEEP} ชุด", "Recent: go back to a set with every photo as you left it. ${Sets.KEEP} sets are kept"),
             0 to s("จากแอปรูปภาพของมือถือ: เลือกรูปเดียวหรือหลายรูป กดแชร์ แล้วเลือก FreeTurn", "From your phone's photo app: share one or more photos and choose FreeTurn"),
             0 to s("ไม่ให้หน้าจอดับจะใช้แบตมากขึ้น ก่อนลบแอปนี้ให้ปิดสวิตช์นี้ เพื่อให้เวลาดับจอของมือถือกลับเป็นค่าเดิม", "Keeping the screen on uses more battery. Before you uninstall this app, turn this off so your phone gets its own screen timeout back"),
             if (Build.VERSION.SDK_INT < 31) null else 0 to s("อัปเดตอัตโนมัติ: โหลดตอนต่อ Wi-Fi และติดตั้งตอนไม่ได้ใช้แอป ปิดได้ในกลุ่มแอป", "Auto update: downloads on Wi-Fi and installs while you are not using the app. Turn it off under App"),
@@ -1395,6 +1436,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        private val TH_MON = listOf("ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."); private val EN_MON = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        private val TH_DAY = listOf("จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"); private val EN_DAY = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
         const val AMBER = 0xFFFFD43B.toInt(); const val INK = 0xFF15171A.toInt(); const val EDGE = 0xB8000000.toInt(); const val SMOKE = 0xD9141517.toInt(); const val MIN_ICON = 15; const val D_ICON = 75
         private const val MID = 0xFF808080.toInt()   // เทากลาง ดูรูปขาวดำง่าย
         private const val IMAGES = "android.permission.READ_MEDIA_IMAGES"; private const val VIDEO = "android.permission.READ_MEDIA_VIDEO"
