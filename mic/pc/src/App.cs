@@ -835,7 +835,7 @@ namespace SabaijaiMic
             string c = eng.Code;
             codeBox.Code = c ?? "";
             if (c != null) { var left = eng.CodeExpiry - DateTime.Now; if (left.TotalSeconds < 0) left = TimeSpan.Zero; codeSub.Text = T("รหัสจะเปลี่ยนใน ", "Changes in ") + (int)left.TotalMinutes + ":" + left.Seconds.ToString("00"); }
-            else codeSub.Text = eng.CodeError ?? T("กำลังขอรหัส", "Getting a code");
+            else codeSub.Text = eng.CodeError != null ? T("ต้องใช้อินเทอร์เน็ตเพื่อขอรหัส", "Internet required for codes") : T("กำลังขอรหัส", "Getting a code");
             nameText.Text = T("คอมพิวเตอร์  ", "PC name  ") + eng.S.name;
 
             string ps = Json.Serialize(eng.S.phones) + (a == null ? "" : a.PhoneId + a.Paused + a.Muted);
