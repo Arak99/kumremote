@@ -1,83 +1,13 @@
-before 2.35
+before 2.34
 1
 Starting: Intent { cmp=com.arak.freeturn/.MainActivity }
-not found: text="อัปเดตเลย"
-not found: Allow from this source
-after 2.35
+after 9.9
 Starting: Intent { cmp=com.arak.freeturn/.MainActivity }
-UPDATE-IN-APP FAIL
---------- beginning of crash
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: FATAL EXCEPTION: main
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: Process: com.arak.freeturn, PID: 5875
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.arak.freeturn/com.arak.freeturn.MainActivity}: kotlin.UninitializedPropertyAccessException: lateinit property resetBtn has not been initialized
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3782)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: Caused by: kotlin.UninitializedPropertyAccessException: lateinit property resetBtn has not been initialized
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.getResetBtn(MainActivity.kt:60)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.name(MainActivity.kt:539)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.sound(MainActivity.kt:893)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.access$sound(MainActivity.kt:26)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.arak.freeturn.MainActivity$buildVideo$12.invoke(MainActivity.kt:1035)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.arak.freeturn.MainActivity$buildVideo$12.invoke(MainActivity.kt:1035)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.arak.freeturn.MainActivity$slide$1$1.onProgressChanged(MainActivity.kt:987)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.widget.SeekBar.onProgressRefresh(SeekBar.java:99)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.widget.ProgressBar.doRefreshProgress(ProgressBar.java:1578)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.widget.ProgressBar.refreshProgress(ProgressBar.java:1690)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.widget.ProgressBar.setProgressInternal(ProgressBar.java:1756)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.widget.ProgressBar.setProgress(ProgressBar.java:1722)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.buildVideo(MainActivity.kt:1039)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.build(MainActivity.kt:1290)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.onCreate(MainActivity.kt:90)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8595)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8573)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
-01-02 14:54:10.460  5875  5875 E AndroidRuntime: 	... 12 more
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: FATAL EXCEPTION: main
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: Process: com.arak.freeturn, PID: 6792
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.arak.freeturn/com.arak.freeturn.MainActivity}: kotlin.UninitializedPropertyAccessException: lateinit property resetBtn has not been initialized
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3782)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: Caused by: kotlin.UninitializedPropertyAccessException: lateinit property resetBtn has not been initialized
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.getResetBtn(MainActivity.kt:60)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.name(MainActivity.kt:539)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.sound(MainActivity.kt:893)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.access$sound(MainActivity.kt:26)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.arak.freeturn.MainActivity$buildVideo$12.invoke(MainActivity.kt:1035)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.arak.freeturn.MainActivity$buildVideo$12.invoke(MainActivity.kt:1035)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.arak.freeturn.MainActivity$slide$1$1.onProgressChanged(MainActivity.kt:987)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.widget.SeekBar.onProgressRefresh(SeekBar.java:99)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.widget.ProgressBar.doRefreshProgress(ProgressBar.java:1578)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.widget.ProgressBar.refreshProgress(ProgressBar.java:1690)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.widget.ProgressBar.setProgressInternal(ProgressBar.java:1756)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.widget.ProgressBar.setProgress(ProgressBar.java:1722)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.buildVideo(MainActivity.kt:1039)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.build(MainActivity.kt:1290)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at com.arak.freeturn.MainActivity.onCreate(MainActivity.kt:90)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8595)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8573)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
-01-02 14:56:26.016  6792  6792 E AndroidRuntime: 	... 12 more
+UPDATE-IN-APP PASS
+--------- beginning of main
+01-02 14:10:48.020  9033  9055 I FT_UPD  : NEWER 9.9 
+01-02 14:10:54.664  9033  9033 I FT_UPD  : PERM 9.9 
+01-02 14:11:02.904  9033  9033 I FT_UPD  : LOADING 9.9 
+01-02 14:11:08.187  9033  9167 I FT_UPD  : INSTALLING 9.9 
+01-02 14:11:12.356  9219  9219 I FT_UPD  : IDLE  
+01-02 14:11:12.389  9219  9219 I FT_UPD  : result 0 INSTALL_SUCCEEDED: Session installed

@@ -536,7 +536,7 @@ class MainActivity : Activity() {
     /** กดค้างที่ปุ่มไหน ชื่อปุ่มนั้นขึ้นข้างปุ่ม (ไม่ใช้ tooltip ของระบบที่บังปุ่มอื่น) */
     private fun name(b: View, n: String) {
         b.contentDescription = n; b.tooltipText = null; labels[b] = n
-        if (b === sunBtn || b === volBtn || b === backStep || b === fwdStep || b === barBtn || b === resetBtn || !labeled.add(b)) return
+        if (b === sunBtn || b === volBtn || b === backStep || b === fwdStep || b === barBtn || ::resetBtn.isInitialized && b === resetBtn || !labeled.add(b)) return
         var held = false
         b.setOnLongClickListener { held = true; labels[b]?.let { label(b, it, true) }; true }
         b.setOnTouchListener { _, e -> if (held && (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL)) { held = false; ui.removeCallbacks(tipOff); ui.postDelayed(tipOff, 1200L) }; false }
