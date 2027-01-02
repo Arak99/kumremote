@@ -1,5 +1,4 @@
 full
-g3_set
 g95_takeOut
-g9i_pull
-g9m_vertical
+g4_dragIcon
+g96_staysAsLeft
