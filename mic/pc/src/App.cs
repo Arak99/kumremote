@@ -995,41 +995,38 @@ namespace SabaijaiMic
 
         internal void ZoomQr()
         {
+            // One opaque full-screen window. Everything inside is stacked from measured heights, so nothing can overlap.
             var bounds = Screen.FromControl(this).Bounds;
-            var shade = new Form { FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual,
-                Bounds = bounds, BackColor = Color.Black, Opacity = 0.72, ShowInTaskbar = false };
-            var card = new Form { Name = "zoomQr", FormBorderStyle = FormBorderStyle.None, AutoScaleMode = AutoScaleMode.None,
-                StartPosition = FormStartPosition.Manual, BackColor = Color.White, ShowInTaskbar = false, KeyPreview = true, AutoScroll = true };
+            var zoom = new Form { Name = "zoomQr", FormBorderStyle = FormBorderStyle.None, AutoScaleMode = AutoScaleMode.None,
+                StartPosition = FormStartPosition.Manual, Bounds = bounds, BackColor = Color.FromArgb(10, 28, 34), ShowInTaskbar = false, KeyPreview = true };
             var image = QrBitmap(eng.QrText(), 16);
             var refresh = new System.Windows.Forms.Timer { Interval = 500 };
             int pad = Math.Max(8, Math.Min((int)(24 * dpi), bounds.Height / 30));
             int width = Math.Min(bounds.Width - 2 * pad, Math.Min((int)(740 * dpi), Math.Max(360, bounds.Height)));
             int inner = width - 2 * pad;
             Color ink = Color.FromArgb(15, 35, 45);
-            var title = Lbl(card, T("สแกนรหัส QR ด้วย PhoneMic", "Scan with PhoneMic"), Theme.F(13f, FontStyle.Bold),
-                ink, pad, pad, inner, 1, ContentAlignment.MiddleCenter);
+            var card = new Panel { Name = "zoomCard", BackColor = Color.White, Width = width };
+            zoom.Controls.Add(card);
+            var title = Lbl(card, T("สแกนรหัส QR ด้วย PhoneMic", "Scan with PhoneMic"), Theme.F(13f, FontStyle.Bold), ink, pad, pad, inner, 1, ContentAlignment.MiddleCenter);
             var code = Lbl(card, eng.Code ?? "------", Theme.F(20f, FontStyle.Bold), ink, pad, 0, inner, 1, ContentAlignment.MiddleCenter);
-            var hint = Lbl(card, T("คลิกที่ใดก็ได้เพื่อปิด", "Click anywhere to close"), Theme.F(10f),
-                Color.FromArgb(62, 78, 90), pad, 0, inner, 1, ContentAlignment.MiddleCenter);
+            var hint = Lbl(card, T("คลิกที่ใดก็ได้เพื่อปิด", "Click anywhere to close"), Theme.F(10f), Color.FromArgb(62, 78, 90), pad, 0, inner, 1, ContentAlignment.MiddleCenter);
             foreach (Label l in new[] { title, code, hint }) l.Height = TextHeight(l);
             int side = Math.Max(1, Math.Min(inner, bounds.Height - 7 * pad - title.Height - code.Height - hint.Height));
-            var picture = new PictureBox { Image = image, SizeMode = PictureBoxSizeMode.Zoom,
-                Bounds = new Rectangle((width - side) / 2, title.Bottom + pad, side, side) };
+            var picture = new PictureBox { Image = image, SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle((width - side) / 2, title.Bottom + pad, side, side) };
             card.Controls.Add(picture);
             code.Top = picture.Bottom + pad;
             hint.Top = code.Bottom + pad;
-            int height = Math.Min(bounds.Height - 2 * pad, hint.Bottom + pad);
-            card.Bounds = new Rectangle(bounds.Left + (bounds.Width - width) / 2, bounds.Top + (bounds.Height - height) / 2, width, height);
-            EventHandler close = (s, e) => card.Close();
+            card.Height = hint.Bottom + pad;
+            card.Location = new Point((bounds.Width - width) / 2, Math.Max(0, (bounds.Height - card.Height) / 2));
+            EventHandler close = (s, e) => zoom.Close();
             foreach (Control c in card.Controls) c.Click += close;
-            card.Click += close; shade.Click += close;
-            card.KeyDown += (s, e) => card.Close();
-            card.Deactivate += (s, e) => { if (!card.IsDisposed && card.Visible) card.BeginInvoke(new Action(card.Close)); };
-            refresh.Tick += (s, e) => code.Text = eng.Code ?? "------";
+            card.Click += close; zoom.Click += close;
+            zoom.KeyDown += (s, e) => zoom.Close();
+            refresh.Tick += (s, e) => { string now = eng.Code ?? "------"; if (code.Text != now) code.Text = now; };
             refresh.Start();
-            card.FormClosed += (s, e) => { refresh.Dispose(); image.Dispose(); shade.Close(); };
-            shade.Show(this);
-            card.Show(shade);
+            zoom.FormClosing += (s, e) => { refresh.Stop(); picture.Image = null; };
+            zoom.Disposed += (s, e) => { refresh.Dispose(); image.Dispose(); };
+            zoom.Show(this);
         }
 
         void FitDialog(Form dialog, int height)

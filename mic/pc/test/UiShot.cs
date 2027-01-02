@@ -58,6 +58,12 @@ class UiShot {
   }
   static void Click(string name) { foreach (Control c in f.Controls.Find(name, true)) c.GetType().GetMethod("OnClick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(c, new object[] { EventArgs.Empty }); }
   [STAThread] static void Main(string[] a) {
+    Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+    Application.ThreadException += (o, e) => Console.WriteLine("FAIL crash " + e.Exception);
+    try { Run(a); Console.WriteLine("PASS screen test reached the end"); Environment.Exit(0); }
+    catch (Exception ex) { Console.WriteLine("FAIL crash " + ex); Environment.Exit(1); }
+  }
+  static void Run(string[] a) {
     outDir = a[0]; Directory.CreateDirectory(outDir);
     Application.EnableVisualStyles(); Timing();
     // โปรไฟล์ Chrome ปลอมที่เลือกไมค์ตัวอื่นไว้ (ให้เห็นแถว Chrome / Edge แบบต้องแก้)
@@ -160,6 +166,5 @@ class UiShot {
     Console.WriteLine((L.En == false ? "PASS" : "FAIL") + " language button outside switches language");
     Shot("ui_12_after_lang_button.png");
     f.SetLook("auto", "th"); Pump(500, -1);
-    Environment.Exit(0);
   }
 }

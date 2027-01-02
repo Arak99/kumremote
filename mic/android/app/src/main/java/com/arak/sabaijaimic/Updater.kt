@@ -209,7 +209,7 @@ object Updater {
     fun resumeMic(ctx: Context) {
         val st = Store(ctx); if (!st.resumeMic) return; st.resumeMic = false
         log("resume -> notification")
-        note(ctx, 6, L.t("แตะเพื่อเปิดไมโครโฟนอีกครั้ง", "Tap to turn the mic back on"), L.t("แตะเพื่อให้ PhoneMic ส่งเสียงไปยังคอมพิวเตอร์อีกครั้ง", "Tap to resume sending audio to the computer."),
+        note(ctx, 6, L.t("แตะเพื่อเปิดไมโครโฟนอีกครั้ง", "Tap to turn the mic back on"), L.t("ติดตั้ง PhoneMic v${Proto.VERSION} แล้ว", "PhoneMic v${Proto.VERSION} is installed."),
             PendingIntent.getActivity(ctx, 7, Intent(ctx, MainActivity::class.java).putExtra("startMic", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
     }
 
@@ -264,12 +264,12 @@ class Replaced : BroadcastReceiver() {
         val st = Store(ctx); val to = st.updatingTo; st.updatingTo = null
         val vn = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName } catch (_: Exception) { Proto.VERSION }
         android.util.Log.i("SBJMIC_UPD", "replaced now=$vn expected=$to")
-        Updater.note(ctx, 4, L.t("อัปเดต PhoneMic เป็น v$vn แล้ว", "PhoneMic updated to v$vn"),
-            L.t("PhoneMic พร้อมใช้งานแล้ว", "PhoneMic is ready to use."), null, 3600_000L)
         val reopen = System.currentTimeMillis() - st.updAt in 0L until 120_000L
         val resume = st.resumeMic
         st.updAt = 0L
-        Updater.resumeMic(ctx)
+        if (resume) Updater.resumeMic(ctx)
+        else Updater.note(ctx, 4, L.t("อัปเดต PhoneMic เป็น v$vn แล้ว", "PhoneMic updated to v$vn"),
+            L.t("PhoneMic พร้อมใช้งานแล้ว", "PhoneMic is ready to use."), null, 3600_000L)
         if (reopen) try {
             ctx.startActivity(Intent(ctx, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)

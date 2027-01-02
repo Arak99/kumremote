@@ -153,7 +153,7 @@ class MainActivity : Activity() {
     private fun segmented(opts: List<Pair<String, String>>, cur: String, pick: (String) -> Unit) = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; setPadding(dp(3), dp(3), dp(3), dp(3)); background = rounded(Ui.soft, 10)
         for ((key, label) in opts) addView(tv(label, 13f, if (key == cur) Ui.ink else Ui.sub, 500).apply {
-            gravity = Gravity.CENTER; minHeight = dp(46); setPadding(dp(7), 0, dp(7), 0)
+            gravity = Gravity.CENTER; minHeight = dp(40); setPadding(dp(7), 0, dp(7), 0)
             if (key == cur) background = rounded(Ui.segOn, 8)
             setOnClickListener { if (key != cur) pick(key) }
         })
@@ -417,7 +417,7 @@ class MainActivity : Activity() {
                     layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { rightMargin = dp(12) }
                 })
                 addView(tv(p.name, 16f, Ui.ink, 500).apply { maxLines = 2 }, flex())
-                addView(tv(if (isSel) t("เลือกแล้ว", "Selected") else t("แตะเพื่อเลือก", "Tap to select"), 13f, if (isSel) Ui.accent else Ui.sub).apply { setPadding(dp(8), 0, 0, 0); maxLines = 2 }, flex())
+                addView(tv(if (isSel) t("เลือกแล้ว", "Selected") else t("แตะเพื่อเลือก", "Tap to select"), 13f, if (isSel) Ui.accent else Ui.sub).apply { setPadding(dp(8), 0, 0, 0); maxLines = 1; gravity = Gravity.END })
                 addView(tv("⋯", 20f, Ui.sub).apply {
                     gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
                     contentDescription = t("ตัวเลือกของ ${p.name}", "Options for ${p.name}")
