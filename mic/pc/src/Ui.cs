@@ -123,7 +123,8 @@ namespace SabaijaiMic
     /// <summary>การ์ดพื้นขาวมุมมน (ลูกข้างในควรใช้ BackColor = Fill)</summary>
     public class Card : Panel
     {
-        public Color Fill = Theme.Card, Line = Theme.Border; public int Radius = 16;
+        Color fill = Theme.Card; public Color Fill { get { return fill; } set { if (fill == value) return; fill = value; Invalidate(); } }
+        public Color Line = Theme.Border; public int Radius = 16;
         public Card() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true); BackColor = Theme.Bg; }
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -187,7 +188,7 @@ namespace SabaijaiMic
                 TextRenderer.DrawText(g, Text, Font, rc, Enabled ? fg : Theme.Faint, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 return;
             }
-            TextRenderer.DrawText(g, Text, Font, rc, Enabled ? fg : Theme.Faint, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            TextRenderer.DrawText(g, Text, Font, rc, Enabled ? fg : Theme.Faint, (Kind == BtnKind.Link ? TextFormatFlags.Right | TextFormatFlags.NoPadding : TextFormatFlags.HorizontalCenter) | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
     }
 
@@ -275,7 +276,7 @@ namespace SabaijaiMic
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; Theme.Smooth(g);
-            int n = hist.Length; float w = 4f, gap = (Width - w * n) / (n - 1), minH = 4f;
+            int n = hist.Length; float w = 4f, gap = (Width - 1 - w * n) / (n - 1), minH = 4f;
             for (int i = 0; i < n; i++)
             {
                 float v = Active ? hist[(pos + i) % n] : 0;
@@ -297,7 +298,7 @@ namespace SabaijaiMic
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics; Theme.Smooth(g);
-            float gap = 8, mid = 12, w = (Width - gap * 4 - mid) / 6f;
+            float gap = 8, mid = 12, w = (Width - 1 - gap * 4 - mid) / 6f;
             for (int i = 0; i < 6; i++)
             {
                 float x = i * (w + gap) + (i >= 3 ? mid - gap : 0) + (i >= 3 ? gap : 0) - (i >= 3 ? gap : 0);

@@ -598,8 +598,8 @@ namespace SabaijaiMic
 
             // ---- ขวา: เพิ่มมือถือเครื่องใหม่ ----
             pairCard = NewCard(this, RX, Top0, RW, HBody);
-            Lbl(pairCard, T("เพิ่มโทรศัพท์", "Add a new phone"), Theme.F(10f, FontStyle.Bold), Theme.Ink, 20, 12, RW - 40, 30);
-            Lbl(pairCard, T("เปิด PhoneMic บนโทรศัพท์แล้วเลือกสแกนรหัส QR", "On your phone, tap Scan the QR code."), Theme.F(9f), Theme.Soft, 20, 44, RW - 40, 26);
+            Lbl(pairCard, T("เพิ่มโทรศัพท์", "Add a new phone"), Theme.F(10f, FontStyle.Bold), Theme.Ink, 16, 12, RW - 32, 30);
+            Lbl(pairCard, T("เปิด PhoneMic บนโทรศัพท์แล้วเลือกสแกนรหัส QR", "On your phone, tap Scan the QR code."), Theme.F(9f), Theme.Soft, 16, 44, RW - 32, 26);
             qr = new PictureBox { Size = new Size(196, 196), Location = new Point((RW - 196) / 2, 74), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White, Cursor = Cursors.Hand };
             qr.Click += (s, e) => ZoomQr(); tip.SetToolTip(qr, T("คลิกเพื่อขยายเต็มจอ", "Click to show full screen"));
             pairCard.Controls.Add(qr);

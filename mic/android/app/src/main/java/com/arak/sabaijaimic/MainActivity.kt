@@ -227,7 +227,7 @@ class MainActivity : Activity() {
         set.addView(row().apply {
             addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(8))
-                addView(tv(t("ลดเสียงรบกวนและเสียงสะท้อน", "Noise and echo reduction"), 14f).apply { maxLines = 2 })
+                addView(tv(t("ลดเสียงรบกวนและเสียงสะท้อน", "Noise and echo reduction"), 16f).apply { maxLines = 2 })
                 addView(tv(t("เหมาะสำหรับการสนทนาและการสั่งงานด้วยเสียง", "Recommended for calls and dictation"), 13f, Ui.sub))
             }, flex())
             addView(ToggleView(this@MainActivity).apply {
@@ -242,7 +242,7 @@ class MainActivity : Activity() {
             setOnClickListener { if (!CallMic.on(this@MainActivity)) callGuide() }
             addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(8))
-                addView(tv(t("ส่งเสียงระหว่างการโทร", "Send audio during calls"), 14f).apply { maxLines = 2 })
+                addView(tv(t("ส่งเสียงระหว่างการโทร", "Send audio during calls"), 16f).apply { maxLines = 2 })
                 addView(callSubT)
             }, flex())
             addView(ToggleView(this@MainActivity).apply {
@@ -266,7 +266,7 @@ class MainActivity : Activity() {
         set.addView(divider(14))
         val gainT = tv("${store.gainPct}%", 13f, Ui.ink, 500).apply { gravity = Gravity.END; minWidth = dp(44) }
         set.addView(row().apply {
-            addView(tv(t("ระดับเสียง", "Volume"), 14f))
+            addView(tv(t("ระดับเสียง", "Volume"), 16f))
             addView(SeekBar(this@MainActivity).apply {
                 max = 250; progress = store.gainPct - 50
                 progressTintList = ColorStateList.valueOf(Ui.accent); thumbTintList = ColorStateList.valueOf(Ui.accent)
@@ -282,12 +282,12 @@ class MainActivity : Activity() {
         })
         set.addView(divider(14))
         set.addView(row(14, 8).apply {
-            addView(tv(t("รูปแบบ", "Theme"), 14f).apply { maxLines = 2 }, flex())
+            addView(tv(t("รูปแบบ", "Theme"), 16f).apply { maxLines = 2 }, flex())
             addView(segmented(listOf("auto" to t("ระบบ", "System"), "light" to t("สว่าง", "Light"), "dark" to t("มืด", "Dark")), store.theme) { store.theme = it; rebuild() })
         }.apply { minimumHeight = dp(54) })
         set.addView(divider(14))
         set.addView(row(14, 8).apply {
-            addView(tv(t("ภาษา", "Language"), 14f).apply { maxLines = 2 }, flex())
+            addView(tv(t("ภาษา", "Language"), 16f).apply { maxLines = 2 }, flex())
             addView(segmented(listOf("th" to "ไทย", "en" to "English"), store.lang) { store.lang = it; rebuild() })
         }.apply { minimumHeight = dp(54) })
         root.addView(set)
@@ -297,7 +297,7 @@ class MainActivity : Activity() {
         val help = card()
         fun helpRow(label: String, trail: String, click: () -> Unit) = row().apply {
             setOnClickListener { click() }
-            addView(tv(label, 14f).apply { maxLines = 2 }, flex())
+            addView(tv(label, 16f).apply { maxLines = 2 }, flex())
             addView(tv(trail, 13f, Ui.accent, 500).apply { setPadding(dp(10), 0, 0, 0) })
         }
         val usbRow = helpRow(t("เชื่อมต่อผ่านสาย USB", "Connect via USB"), if (usbOpen) "▴" else "▾") {}
@@ -440,12 +440,12 @@ class MainActivity : Activity() {
         pcBox.addView(row().apply {
             setOnClickListener { addPcDialog() }
             addView(tv("+", 20f, Ui.accent, 500).apply { setPadding(0, 0, dp(10), 0) })
-            addView(tv(t("เพิ่มคอมพิวเตอร์", "Add computer"), 14f, Ui.accent, 500))
+            addView(tv(t("เพิ่มคอมพิวเตอร์", "Add computer"), 16f, Ui.accent, 500))
         })
     }
     private fun pcMenu(anchor: View, p: PcInfo, isSel: Boolean) {
         val m = PopupMenu(this, anchor)
-        if (!isSel) m.menu.add(0, 1, 0, t("เลือกแล้ว", "Send to this computer"))
+        if (!isSel) m.menu.add(0, 1, 0, t("ส่งเสียงไปยังคอมพิวเตอร์เครื่องนี้", "Send to this computer"))
         m.menu.add(0, 2, 1, t("ลบ ${p.name} ออกจากรายชื่อ", "Remove ${p.name}"))
         m.setOnMenuItemClickListener { it ->
             when (it.itemId) {
