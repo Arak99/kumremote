@@ -1,0 +1,19 @@
+
+com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+..................
+Error in g95_takeOut(com.arak.freeturn.E2ETest):
+java.lang.AssertionError: ตกจอ Rect(-18, 1669 - 733, 1845)
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.arak.freeturn.E2ETest.g95_takeOut(E2ETest.kt:474)
+.
+Error in g97_clipStays(com.arak.freeturn.E2ETest):
+java.lang.AssertionError: clip.avi กลับจากแอปอื่น want=91 133ms:0/true expected:<0> but was:<1>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.arak.freeturn.E2ETest.g97_clipStays$seen(E2ETest.kt:306)
+	at com.arak.freeturn.E2ETest.g97_clipStays(E2ETest.kt:311)
+..
