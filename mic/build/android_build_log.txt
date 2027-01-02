@@ -30,12 +30,12 @@ Daemon will be stopped at the end of the build
 > Task :othermic:mergeReleaseResources
 > Task :othermic:packageReleaseResources
 > Task :othermic:createReleaseCompatibleScreenManifests
-> Task :othermic:extractDeepLinksRelease
 > Task :othermic:parseReleaseLocalResources
+> Task :othermic:extractDeepLinksRelease
 > Task :othermic:processReleaseMainManifest
 > Task :othermic:processReleaseManifest
-> Task :othermic:processReleaseManifestForPackage
 > Task :othermic:preReleaseUnitTestBuild UP-TO-DATE
+> Task :othermic:processReleaseManifestForPackage
 > Task :othermic:javaPreCompileRelease
 > Task :othermic:javaPreCompileReleaseUnitTest
 > Task :app:mergeReleaseJniLibFolders
@@ -74,19 +74,19 @@ Daemon will be stopped at the end of the build
 > Task :othermic:mergeReleaseShaders
 > Task :othermic:compileReleaseShaders NO-SOURCE
 > Task :othermic:generateReleaseAssets UP-TO-DATE
-> Task :othermic:mergeExtDexRelease
 > Task :othermic:mergeReleaseAssets
 > Task :othermic:compressReleaseAssets
 > Task :othermic:extractReleaseVersionControlInfo
+> Task :othermic:mergeExtDexRelease
+> Task :othermic:optimizeReleaseResources
 > Task :othermic:collectReleaseDependencies
 > Task :othermic:sdkReleaseDependencyData
 > Task :othermic:writeReleaseAppMetadata
 > Task :othermic:writeReleaseSigningConfigVersions
-> Task :othermic:optimizeReleaseResources
 > Task :othermic:compileReleaseKotlin
 > Task :othermic:compileReleaseJavaWithJavac NO-SOURCE
-> Task :othermic:bundleReleaseClassesToRuntimeJar
 > Task :othermic:bundleReleaseClassesToCompileJar
+> Task :othermic:bundleReleaseClassesToRuntimeJar
 > Task :othermic:processReleaseJavaRes
 > Task :othermic:compileReleaseUnitTestKotlin NO-SOURCE
 > Task :othermic:compileReleaseUnitTestJavaWithJavac NO-SOURCE
@@ -122,7 +122,7 @@ w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/co
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798892564322.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798896335871.json
 
 BUILD SUCCESSFUL in 38s
 90 actionable tasks: 90 executed
