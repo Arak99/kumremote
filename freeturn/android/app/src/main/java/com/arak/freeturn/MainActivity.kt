@@ -552,7 +552,7 @@ class MainActivity : Activity() {
         val lim = (vbar.y - dp(8)).coerceAtMost((root.height - dp(8)).toFloat())
         if (inBar && tall) { tip.x = sideX(w); tip.y = (cy - h / 2f).coerceIn(dp(4).toFloat(), maxOf(dp(4).toFloat(), lim - h)) }
         else if (inBar) { tip.x = (cx - w / 2f).coerceIn(dp(8).toFloat(), maxOf(dp(8), root.width - w - dp(8)).toFloat()); beside(tip, h) }
-        else { tip.x = (cx - w / 2f).coerceIn(dp(8).toFloat(), maxOf(dp(8), root.width - w - dp(8)).toFloat()); tip.y = (if (b === muteBtn || b === lightPop.reset) l[1] - z[1] - h - dp(8) else vbar.y - h - dp(8)).coerceIn(dp(4).toFloat(), maxOf(dp(4).toFloat(), lim - h)) }
+        else { tip.x = (cx - w / 2f).coerceIn(dp(8).toFloat(), maxOf(dp(8), root.width - w - dp(8)).toFloat()); tip.y = (if (b === muteBtn || b === lightPop.reset) (l[1] - z[1] - h - dp(8)).toFloat() else vbar.y - h - dp(8)).coerceIn(dp(4).toFloat(), maxOf(dp(4).toFloat(), lim - h)) }
         tip.visibility = View.VISIBLE; if (!stay) ui.postDelayed(tipOff, 1200L)
     }
     private fun free(b: View, f: () -> Unit) { if (view.locked) tell(b, s("ล็อกอยู่ แตะแม่กุญแจเพื่อปลดล็อก", "Locked. Press the lock first")) else f() }

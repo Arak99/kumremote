@@ -15,17 +15,17 @@ Daemon will be stopped at the end of the build
 > Task :app:parseReleaseLocalResources
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
-> Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:processReleaseManifestForPackage
 > Task :app:javaPreCompileRelease
+> Task :app:preReleaseUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileReleaseUnitTest
 > Task :app:mergeReleaseJniLibFolders
-> Task :app:processReleaseManifestForPackage
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
 > Task :app:checkReleaseDuplicateClasses
+> Task :app:mergeReleaseArtProfile
 > Task :app:processReleaseResources
 > Task :app:mergeReleaseNativeLibs
-> Task :app:mergeReleaseArtProfile
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
@@ -39,8 +39,8 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
 > Task :app:collectReleaseDependencies
-> Task :app:sdkReleaseDependencyData
 > Task :app:optimizeReleaseResources
+> Task :app:sdkReleaseDependencyData
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
@@ -51,26 +51,26 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
+> Task :app:mergeExtDexRelease
 > Task :app:parseDebugLocalResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugAssets
-> Task :app:processDebugResources
 > Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies
-> Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugStartupProfile
-> Task :app:mergeExtDexRelease
-> Task :app:mergeLibDexDebug
+> Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugJniLibFolders
+> Task :app:processDebugResources
+> Task :app:mergeLibDexDebug
 > Task :app:mergeExtDexDebug
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
@@ -81,8 +81,8 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 > Task :app:mapDebugAndroidTestSourceSetPaths
 > Task :app:generateDebugAndroidTestResources
 > Task :app:mergeDebugAndroidTestResources
-> Task :app:mergeDebugNativeLibs
 > Task :app:processDebugAndroidTestManifest
+> Task :app:mergeDebugNativeLibs
 > Task :app:processDebugAndroidTestResources
 > Task :app:javaPreCompileDebugAndroidTest
 > Task :app:mergeDebugAndroidTestShaders
@@ -94,88 +94,76 @@ Unable to strip the following libraries, packaging them as they are: libc++_shar
 
 > Task :app:mergeDebugAndroidTestAssets
 > Task :app:desugarDebugAndroidTestFileDependencies
-> Task :app:checkDebugAndroidTestDuplicateClasses
 > Task :app:compressDebugAndroidTestAssets
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:mergeDebugAndroidTestJniLibFolders
 > Task :app:mergeExtDexDebugAndroidTest
 > Task :app:mergeLibDexDebugAndroidTest
-> Task :app:mergeDebugAndroidTestJniLibFolders
 > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebugAndroidTest
 > Task :app:writeDebugAndroidTestSigningConfigVersions
 > Task :app:compileReleaseKotlin
 > Task :app:compileDebugKotlin
-e: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:555:214 Unresolved reference. None of the following candidates is applicable because of receiver type mismatch: 
-public fun <T : Comparable<TypeVariable(T)>> TypeVariable(T).coerceIn(minimumValue: TypeVariable(T)?, maximumValue: TypeVariable(T)?): TypeVariable(T) defined in kotlin.ranges
-public fun <T : Comparable<TypeVariable(T)>> TypeVariable(T).coerceIn(range: ClosedFloatingPointRange<TypeVariable(T)>): TypeVariable(T) defined in kotlin.ranges
-public fun <T : Comparable<TypeVariable(T)>> TypeVariable(T).coerceIn(range: ClosedRange<TypeVariable(T)>): TypeVariable(T) defined in kotlin.ranges
-public fun Byte.coerceIn(minimumValue: Byte, maximumValue: Byte): Byte defined in kotlin.ranges
-public fun Double.coerceIn(minimumValue: Double, maximumValue: Double): Double defined in kotlin.ranges
-public fun Float.coerceIn(minimumValue: Float, maximumValue: Float): Float defined in kotlin.ranges
-public fun Int.coerceIn(minimumValue: Int, maximumValue: Int): Int defined in kotlin.ranges
-public fun Int.coerceIn(range: ClosedRange<Int>): Int defined in kotlin.ranges
-public fun Long.coerceIn(minimumValue: Long, maximumValue: Long): Long defined in kotlin.ranges
-public fun Long.coerceIn(range: ClosedRange<Long>): Long defined in kotlin.ranges
-public fun Short.coerceIn(minimumValue: Short, maximumValue: Short): Short defined in kotlin.ranges
-public fun UByte.coerceIn(minimumValue: UByte, maximumValue: UByte): UByte defined in kotlin.ranges
-public fun UInt.coerceIn(minimumValue: UInt, maximumValue: UInt): UInt defined in kotlin.ranges
-public fun UInt.coerceIn(range: ClosedRange<UInt>): UInt defined in kotlin.ranges
-public fun ULong.coerceIn(minimumValue: ULong, maximumValue: ULong): ULong defined in kotlin.ranges
-public fun ULong.coerceIn(range: ClosedRange<ULong>): ULong defined in kotlin.ranges
-public fun UShort.coerceIn(minimumValue: UShort, maximumValue: UShort): UShort defined in kotlin.ranges
 
-> Task :app:compileDebugKotlin FAILED
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:141:52 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:217:24 Name shadowed: p
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:278:108 Unnecessary safe call on a non-null receiver of type Bitmap
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:279:71 Condition 'b != null' is always 'true'
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:795:30 Variable 'p' is never used
 
-> Task :app:compileReleaseKotlin FAILED
-e: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:555:214 Unresolved reference. None of the following candidates is applicable because of receiver type mismatch: 
-public fun <T : Comparable<TypeVariable(T)>> TypeVariable(T).coerceIn(minimumValue: TypeVariable(T)?, maximumValue: TypeVariable(T)?): TypeVariable(T) defined in kotlin.ranges
-public fun <T : Comparable<TypeVariable(T)>> TypeVariable(T).coerceIn(range: ClosedFloatingPointRange<TypeVariable(T)>): TypeVariable(T) defined in kotlin.ranges
-public fun <T : Comparable<TypeVariable(T)>> TypeVariable(T).coerceIn(range: ClosedRange<TypeVariable(T)>): TypeVariable(T) defined in kotlin.ranges
-public fun Byte.coerceIn(minimumValue: Byte, maximumValue: Byte): Byte defined in kotlin.ranges
-public fun Double.coerceIn(minimumValue: Double, maximumValue: Double): Double defined in kotlin.ranges
-public fun Float.coerceIn(minimumValue: Float, maximumValue: Float): Float defined in kotlin.ranges
-public fun Int.coerceIn(minimumValue: Int, maximumValue: Int): Int defined in kotlin.ranges
-public fun Int.coerceIn(range: ClosedRange<Int>): Int defined in kotlin.ranges
-public fun Long.coerceIn(minimumValue: Long, maximumValue: Long): Long defined in kotlin.ranges
-public fun Long.coerceIn(range: ClosedRange<Long>): Long defined in kotlin.ranges
-public fun Short.coerceIn(minimumValue: Short, maximumValue: Short): Short defined in kotlin.ranges
-public fun UByte.coerceIn(minimumValue: UByte, maximumValue: UByte): UByte defined in kotlin.ranges
-public fun UInt.coerceIn(minimumValue: UInt, maximumValue: UInt): UInt defined in kotlin.ranges
-public fun UInt.coerceIn(range: ClosedRange<UInt>): UInt defined in kotlin.ranges
-public fun ULong.coerceIn(minimumValue: ULong, maximumValue: ULong): ULong defined in kotlin.ranges
-public fun ULong.coerceIn(range: ClosedRange<ULong>): ULong defined in kotlin.ranges
-public fun UShort.coerceIn(minimumValue: UShort, maximumValue: UShort): UShort defined in kotlin.ranges
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798901119695.json
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
 
-FAILURE: Build completed with 2 failures.
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:141:52 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/Gallery.kt:217:24 Name shadowed: p
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:278:108 Unnecessary safe call on a non-null receiver of type Bitmap
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:279:71 Condition 'b != null' is always 'true'
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/main/java/com/arak/freeturn/MainActivity.kt:795:30 Variable 'p' is never used
 
-1: Task failed with an exception.
------------
-* What went wrong:
-Execution failed for task ':app:compileReleaseKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
+> Task :app:processReleaseJavaRes
+> Task :app:bundleReleaseClassesToRuntimeJar
+> Task :app:bundleReleaseClassesToCompileJar
+> Task :app:dexBuilderRelease
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:mergeReleaseJavaResource
+> Task :app:compileReleaseUnitTestKotlin
+> Task :app:mergeDexRelease
+> Task :app:dexBuilderDebug
+> Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processReleaseUnitTestJavaRes
+> Task :app:testReleaseUnitTest
+> Task :app:compileReleaseArtProfile
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-==============================================================================
+> Task :app:compileDebugAndroidTestKotlin
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:130:196 'scaledDensity: Float' is deprecated. Deprecated in Java
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:381:117 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. 
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:384:38 'onActivityResult(Int, Int, Intent?): Unit' is deprecated. 
+w: file:///home/runner/work/kumremote/kumremote/freeturn/android/app/src/androidTest/java/com/arak/freeturn/E2ETest.kt:503:264 Variable 'd' is never used
 
-2: Task failed with an exception.
------------
-* What went wrong:
-Execution failed for task ':app:compileDebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
+> Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeDebugAndroidTestGlobalSynthetics
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:assembleDebugAndroidTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798897885827.json
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-==============================================================================
-
-BUILD FAILED in 51s
-84 actionable tasks: 84 executed
+BUILD SUCCESSFUL in 1m 22s
+113 actionable tasks: 113 executed
