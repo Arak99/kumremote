@@ -448,7 +448,7 @@ class MainActivity : Activity() {
         val f = floaters.layoutParams as FrameLayout.LayoutParams; val top = f.gravity and Gravity.VERTICAL_GRAVITY_MASK == Gravity.TOP; val h = dp(if (offerBox.visibility == View.VISIBLE) 190 else 76)
         val hit = tall && barOpen && (if (top) bar.y < f.topMargin + h else bar.y + bar.layoutParams.height > root.height - f.bottomMargin - h)
         val l = if (!hit) dp(20) else if (fabLeft) dp(62) else dp(8); val r = if (!hit) dp(20) else if (fabLeft) dp(8) else dp(62)
-        if (f.leftMargin != l || f.rightMargin != r) { f.leftMargin = l; f.rightMargin = r; floaters.layoutParams = f }
+        val m = (l + r) / 2; floaters.translationX = (l - r) / 2f; if (f.leftMargin != m || f.rightMargin != m) { f.leftMargin = m; f.rightMargin = m; floaters.layoutParams = f }   // จัดกลางในที่ว่างข้างเมนู
         val w = minOf(dp(300), root.width - l - r); offerBox.layoutParams.let { q -> if (q.width != w) { q.width = w; offerBox.layoutParams = q } }
     }
     /** ลากไอคอนไปวางที่ไหนก็ได้ ปล่อยแล้วชิดขอบซ้ายหรือขวา */
