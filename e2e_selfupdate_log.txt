@@ -1,0 +1,5 @@
+--------- beginning of main
+01-02 17:15:45.328  8417  8432 I SBJMIC_UPD: commit 9.9
+01-02 17:15:45.329  8417  8432 I SBJMIC_UPD: test run=INSTALLING
+01-02 17:15:45.776  8457  8457 I SBJMIC_UPD: replaced now=9.9 expected=9.9
+01-02 17:15:45.815  8457  8457 I SBJMIC_UPD: result 9.9 status=0 msg=INSTALL_SUCCEEDED
