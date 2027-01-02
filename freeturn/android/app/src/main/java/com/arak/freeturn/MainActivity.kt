@@ -38,7 +38,7 @@ class MainActivity : Activity() {
     /** bar = ปุ่มพื้นใสที่ยืดออกมา · barBtn = ไอคอนลอย */
     lateinit var bar: FrameLayout; lateinit var barBtn: Fab
     lateinit var openBtn: ImageView; lateinit var fitBtn: ImageView; lateinit var flipBtn: ImageView; lateinit var lockBtn: ImageView; lateinit var infoBtn: ImageView; lateinit var bgBtn: ImageView; lateinit var outBtn: ImageView; private lateinit var infoBox: FrameLayout
-    lateinit var colorBox: LinearLayout; lateinit var swatches: List<Swatch>; lateinit var picker: Picker; lateinit var lightRow: LightRow; lateinit var lightPop: LightRow; lateinit var sunBtn: ImageView; lateinit var flash: ImageView
+    lateinit var colorBox: LinearLayout; lateinit var swatches: List<Swatch>; lateinit var picker: Picker; private lateinit var swatchBox: LinearLayout; lateinit var lightPop: LightRow; lateinit var sunBtn: ImageView; lateinit var flash: ImageView
     lateinit var wheel: Wheel; lateinit var strip: ImageView; var scrub: Scrub? = null
     lateinit var undoBox: LinearLayout; private lateinit var undoText: TextView; lateinit var undoBtn: TextView
     lateinit var tabs: List<TextView>; private lateinit var tabBox: LinearLayout; lateinit var backBtn: ImageView
@@ -46,7 +46,7 @@ class MainActivity : Activity() {
     /** vbar = แถบเล่นวิดีโอ · vbox = ที่วางภาพวิดีโอ ซ้อนบนรูป */
     lateinit var vbar: LinearLayout; private lateinit var vbox: FrameLayout; lateinit var seekBar: SeekBar; lateinit var nowText: TextView; lateinit var durText: TextView; lateinit var rateBtn: TextView
     lateinit var volBtn: ImageView; lateinit var backStep: ImageView; lateinit var playBtn: ImageView; lateinit var fwdStep: ImageView; lateinit var loopBtn: ImageView
-    lateinit var volBox: LinearLayout; lateinit var muteBtn: ImageView; lateinit var volBar: SeekBar; lateinit var volText: TextView; lateinit var rateBox: LinearLayout
+    lateinit var volBox: LinearLayout; lateinit var muteBtn: ImageView; lateinit var volBar: Rail; lateinit var volText: TextView; lateinit var rateBox: LinearLayout; lateinit var rates: List<TextView>
     var player: Player? = null; private var seekHeld = false; private var stepIcons = ""
     private lateinit var root: FrameLayout; private lateinit var empty: LinearLayout; lateinit var emptyTop: LinearLayout; lateinit var emptyTitle: TextView
     private lateinit var emptyHint: TextView; lateinit var bigBtn: TextView
@@ -111,7 +111,7 @@ class MainActivity : Activity() {
     /** จำท่าของทุกรูปในชุด */
     private val kept = java.util.concurrent.ConcurrentHashMap<String, Int>()
     /** later = เขียนข้างหลัง (ตอนปัดเปลี่ยนไฟล์ จอจะได้ไม่สะดุด) ถ้ามีการจดใหม่กว่าแล้ว อันเก่าไม่เขียนทับ */
-    private fun keep(later: Boolean = false) { if (cur == "" || view.pages.isEmpty()) return; player?.let { it.clip.at = it.pos }
+    private fun keep(later: Boolean = false) { if (cur == "" || view.pages.isEmpty()) return; player?.let { it.clip.at = it.spot }
         val id = cur; val no = (kept[id] ?: 0) + 1; kept[id] = no; val ps = view.pages; val at = view.at; val lock = view.locked; val key = curKey; val t = curTime
         val a = ps.map { it.state() }; val b = ps.map { it.clip?.at ?: 0L }; val c = ps.map { it.light }; val d = ps.map { it.file.name.toInt() }
         if (!later) sets.save(id, a, at, lock, key, t, b, c, d) else try { work.execute { if (kept[id] == no) sets.save(id, a, at, lock, key, t, b, c, d) } } catch (e: RejectedExecutionException) {} }
@@ -332,9 +332,9 @@ class MainActivity : Activity() {
     lateinit var outBox: LinearLayout; lateinit var outOne: TextView; lateinit var outAll: TextView
     private fun askOut() {
         val was = outBox.visibility == View.VISIBLE; hideTip(); if (was) return
-        val n = view.pages.size; outOne.text = s("ปิดไฟล์นี้", "Close this file"); outAll.text = s("ปิดทั้งหมด $n ไฟล์", "Close all $n files")
-        outBox.measure(View.MeasureSpec.makeMeasureSpec(bar.layoutParams.width, View.MeasureSpec.AT_MOST), 0); val w = outBox.measuredWidth
-        outBox.x = mid(w); beside(outBox, outBox.measuredHeight); outBox.visibility = View.VISIBLE; hideCount.run()
+        val n = view.pages.size; outOne.text = s("ปิดไฟล์นี้", "Close this file"); outAll.text = s("ปิดทั้งหมด $n ไฟล์", "Close all $n files"); outBox.layoutParams.width = -2
+        outBox.measure(View.MeasureSpec.makeMeasureSpec(if (tall) sideRoom() else bar.layoutParams.width, View.MeasureSpec.AT_MOST), 0)
+        outBox.layoutParams = outBox.layoutParams.apply { width = outBox.measuredWidth }; by(outBtn, outBox, outBox.measuredWidth, outBox.measuredHeight); outBox.visibility = View.VISIBLE; hideCount.run()
     }
     private fun bringBack() { val f = back; back = null; f?.invoke(); forget() }
     private fun swap(l: List<Page>, at: Int, key: String) { curKey = key; view.setPages(l, at); film(false); lockLook(); near(); sync(); keep(); showCount(); val k = cur; try { work.execute { sets.cover(k) } } catch (e: RejectedExecutionException) {} }
@@ -378,9 +378,9 @@ class MainActivity : Activity() {
     fun setBar(open: Boolean) {
         if (open == barOpen) return
         barOpen = open; bar.animate().cancel()
-        if (open) { place(); bar.visibility = View.VISIBLE; bar.alpha = 0f; bar.scaleX = .9f; vlook(); bar.animate().alpha(iconA / 100f).scaleX(1f).setDuration(130).withEndAction(null).start() }
-        else { hideTip(); vlook(); bar.animate().alpha(0f).scaleX(.9f).setDuration(110).withEndAction { bar.visibility = View.INVISIBLE }.start() }
-        sync()
+        if (open) { place(); bar.visibility = View.VISIBLE; bar.alpha = 0f; bar.scaleX = if (tall) 1f else .9f; bar.scaleY = if (tall) .9f else 1f; vlook(); bar.animate().alpha(iconA / 100f).scaleX(1f).scaleY(1f).setDuration(130).withEndAction(null).start() }
+        else { hideTip(); vlook(); bar.animate().alpha(0f).scaleX(if (tall) 1f else .9f).scaleY(if (tall) .9f else 1f).setDuration(110).withEndAction { bar.visibility = View.INVISIBLE }.start() }
+        aside(); sync()
     }
 
     private val fabLeft get() = sp.getBoolean("fabL", false)
@@ -394,11 +394,14 @@ class MainActivity : Activity() {
         val y = topY() + (botY() - topY()) * fabY.coerceIn(0f, 1f); val b = dp(52)
         (sheet.tag as View).let { v -> val q = v.layoutParams; val mw = if (w > dp(520)) dp(480) else -1; if (q.width != mw) { q.width = mw; v.layoutParams = q } }
         barBtn.animate().cancel(); barBtn.scaleX = 1f; barBtn.scaleY = 1f; barBtn.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - b).toFloat(); barBtn.y = y
-        val bw = if (w < dp(600)) w - cutL - cutR - dp(8) else 9 * b
-        val q = bar.layoutParams; if (q.width != bw) { q.width = bw; bar.layoutParams = q }
-        bar.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - bw).toFloat(); bar.y = y
-        spread(bar, listOf(openBtn, outBtn, fitBtn, flipBtn, lockBtn, bgBtn, bulbBtn, infoBox), bw)
-        bar.pivotX = if (fabLeft) 0f else bw.toFloat(); bar.pivotY = dp(26).toFloat()
+        val l = listOf(openBtn, outBtn, fitBtn, flipBtn, sunBtn, lockBtn, bgBtn, bulbBtn, infoBox); val was = tall; val on = stack(l, y)
+        if (!on) {
+            val bw = if (w < dp(600)) w - cutL - cutR - dp(8) else (l.size + 1) * b
+            bar.layoutParams.let { q -> if (q.width != bw || q.height != b) { q.width = bw; q.height = b; bar.layoutParams = q } }
+            bar.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - bw).toFloat(); bar.y = y
+            spread(l, bw); barBtn.way = if (fabLeft) R.drawable.ic_bar_right else R.drawable.ic_bar; bar.pivotX = if (fabLeft) 0f else bw.toFloat(); bar.pivotY = dp(26).toFloat()
+        }
+        if (was != on || laidW != w || laidH != root.height) { laidW = w; laidH = root.height; hideTip() }   // หมุนจอหรือปรับขนาดหน้าต่าง: กล่องที่เปิดค้างวางคนละที่ ปิดไปเลย
         // ข้อความและตัวนับอยู่ครึ่งจอตรงข้ามไอคอน ไม่ทับปุ่ม
         val up = y > root.height / 2f && pickPage.visibility != View.VISIBLE; val f = floaters.layoutParams as FrameLayout.LayoutParams
         val g = (if (up) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL
@@ -409,17 +412,44 @@ class MainActivity : Activity() {
         val lift = if ((vbar.visibility == View.VISIBLE || view.pages.size > 1 && view.pages.any { it.clip != null }) && pickPage.visibility != View.VISIBLE && sheet.visibility != View.VISIBLE) dp(V_H) + dp(4) else 0
         val t = if (up) roof().toInt() + lift else 0; val m = if (up) 0 else if (pickPage.visibility == View.VISIBLE) dp(96) else if (lift > 0) dp(20) + lift else dp(36)
         if (f.gravity != g || f.topMargin != t || f.bottomMargin != m) { f.gravity = g; f.topMargin = t; f.bottomMargin = m; floaters.layoutParams = f }
-        for (v in listOf<View>(volBox, rateBox, lightPop)) if (v.visibility == View.VISIBLE) seat(v)   // หมุนจอ: กล่องที่เปิดอยู่ตามแผงเล่นไป
-        fab(); hatHere()
+        for (v in listOf<View>(volBox, rateBox, lightPop)) if (v.visibility == View.VISIBLE) seat(v)   // กล่องที่เปิดอยู่ตามแผงเล่นไป
+        slots(); aside(); fab(); hatHere()
     }
     /** พื้นที่แตะของวงกลมบนหัว: แตะหรือลากได้เหมือนไอคอนลอย */
     lateinit var hat: View
     private fun hatHere() { hat.x = barBtn.x; hat.y = barBtn.y - dp(HAT) }
-    /** ปุ่มทุกตัวรวมไอคอนลอยห่างเท่ากัน ขอบซ้ายขวาเท่ากัน แถบจึงอยู่กลางจอพอดีโดยไอคอนลอยไม่ต้องขยับ */
-    private var cell = 0
-    private fun spread(box: FrameLayout, l: List<View>, bw: Int) {
-        val b = dp(52); val gap = (bw - b) / 8f; val cw = minOf(b.toFloat(), gap).toInt(); cell = cw; val from = if (fabLeft) 1 else 0
-        l.forEachIndexed { i, v -> val q = v.layoutParams as FrameLayout.LayoutParams; if (q.width != cw) { q.width = cw; v.layoutParams = q }; v.x = b / 2f + gap * (i + (if (l.size == 9) 0 else from)) - cw / 2f }
+    /** เมนูกางเป็นแถวตั้งอยู่ (ถือแนวตั้ง) · เท็จ = แถวนอน (ถือแนวนอน หรือหน้าต่างเตี้ยจนแถวตั้งไม่พอ) · แถบปรับและกล่องเล็กทุกอันหันตามนี้ */
+    var tall = false; private set
+    private var cell = 0; private var laidW = 0; private var laidH = 0
+    /** ช่วงบนล่างของเมนูแถวตั้งและกล่องข้างเมนู เว้นที่แผงเล่นวิดีโอไว้เสมอ ปัดสลับรูปกับวิดีโอแล้วปุ่มไม่ขยับ */
+    private fun zone(y: Float) = if (y > root.height / 2f) roof() + dp(V_H + 8) to (root.height - dp(36)).toFloat() else topY() to (root.height - dp(20 + V_H + 8)).toFloat()
+    /** แถวตั้งชิดขอบเดียวกับไอคอนลอย โดยไอคอนลอยไม่ขยับ: กางลงถ้าไอคอนอยู่ครึ่งบน กางขึ้นถ้าอยู่ครึ่งล่าง ที่ฝั่งนั้นไม่พอ ส่วนที่เหลือไปอยู่อีกฝั่ง · คืนค่าว่าวางได้ไหม */
+    private fun stack(l: List<View>, y: Float): Boolean {
+        val b = dp(52); val n = l.size; val (z0, z1) = zone(y); val c = y + b / 2f; val gap = dp(HAT + 2)   // เว้นให้วงกลมบนหัวไอคอน
+        var step = minOf(dp(48).toFloat(), (z1 - z0 - b) / n)
+        fun below() = ((z1 - c - step / 2) / step).toInt().coerceIn(0, n)
+        fun above() = ((c - gap - step / 2 - z0) / step).toInt().coerceIn(0, n)
+        if (root.height > root.width) while (step >= dp(38) && below() + above() < n) step -= 1f
+        tall = root.height > root.width && step >= dp(38); if (!tall) return false
+        val k = if (y > root.height / 2f) above() else n - below(); cell = b
+        val top = if (k > 0) c - gap - step * k - step / 2 else y; val end = if (k < n) c + step * (n - k) + step / 2 else y + b
+        bar.layoutParams.let { q -> val h = Math.round(end - top); if (q.width != b || q.height != h) { q.width = b; q.height = h; bar.layoutParams = q } }
+        bar.x = barBtn.x; bar.y = top; bar.pivotX = b / 2f; bar.pivotY = c - top; barBtn.way = if (k * 2 > n) R.drawable.ic_bar_up else R.drawable.ic_bar_down; val h = step.toInt()
+        l.forEachIndexed { i, v -> val q = v.layoutParams; if (q.width != b || q.height != h) { q.width = b; q.height = h; v.layoutParams = q }; v.x = 0f; v.y = (if (i < k) c - gap - step * (k - i) else c + step * (i - k + 1)) - h / 2f - top }
+        return true
+    }
+    /** แถวนอน: ปุ่มทุกตัวรวมไอคอนลอยห่างเท่ากัน ขอบซ้ายขวาเท่ากัน แถบจึงอยู่กลางจอพอดีโดยไอคอนลอยไม่ต้องขยับ */
+    private fun spread(l: List<View>, bw: Int) {
+        val b = dp(52); val gap = (bw - b) / l.size.toFloat(); val cw = minOf(b.toFloat(), gap).toInt(); cell = cw; val from = if (fabLeft) 1 else 0
+        l.forEachIndexed { i, v -> val q = v.layoutParams; if (q.width != cw || q.height != b) { q.width = cw; q.height = b; v.layoutParams = q }; v.x = b / 2f + gap * (i + from) - cw / 2f; v.y = 0f }
+    }
+    /** ข้อความลอยหลบไปอีกฝั่ง เฉพาะตอนเมนูแถวตั้งยาวลงมาถึง (จอเตี้ย) */
+    private fun aside() {
+        val f = floaters.layoutParams as FrameLayout.LayoutParams; val top = f.gravity and Gravity.VERTICAL_GRAVITY_MASK == Gravity.TOP; val h = dp(if (offerBox.visibility == View.VISIBLE) 190 else 76)
+        val hit = tall && barOpen && (if (top) bar.y < f.topMargin + h else bar.y + bar.layoutParams.height > root.height - f.bottomMargin - h)
+        val l = if (!hit) dp(20) else if (fabLeft) dp(62) else dp(8); val r = if (!hit) dp(20) else if (fabLeft) dp(8) else dp(62)
+        if (f.leftMargin != l || f.rightMargin != r) { f.leftMargin = l; f.rightMargin = r; floaters.layoutParams = f }
+        val w = minOf(dp(300), root.width - l - r); offerBox.layoutParams.let { q -> if (q.width != w) { q.width = w; offerBox.layoutParams = q } }
     }
     /** ลากไอคอนไปวางที่ไหนก็ได้ ปล่อยแล้วชิดขอบซ้ายหรือขวา */
     private val drag = object : View.OnTouchListener {
@@ -476,23 +506,34 @@ class MainActivity : Activity() {
     private val popOpen get() = listOf(outBox, colorBox, volBox, rateBox, lightPop, awakePop).any { it.visibility == View.VISIBLE }
     /** ทุกกล่องที่โผล่จากเมนูอยู่กลางเมนู (จอแนวตั้ง = กลางจอ) */
     private fun mid(w: Int) = bar.x + (bar.layoutParams.width - w) / 2f
-    private fun beside(v: View, h: Int) { v.y = if (barBtn.y > root.height / 2f) bar.y - h - dp(HAT + 3) else bar.y + bar.height + dp(8) }
-    /** ข้อความสั้นใต้เมนู แล้วหายไปเอง */
+    private fun beside(v: View, h: Int) { val over = bar.y - h - dp(HAT + 3); val under = bar.y + bar.layoutParams.height + dp(8); val fits = under + h <= root.height - dp(8)
+        v.y = if (if (barBtn.y > root.height / 2f) over >= dp(8) || !fits else !fits && over >= dp(8)) over else under }
+    /** ที่ว่างด้านข้างเมนูแถวตั้ง */
+    private fun sideRoom() = root.width - cutL - cutR - dp(4 + 52 + 6 + 8)
+    private fun sideX(w: Int) = if (fabLeft) barBtn.x + dp(52 + 6) else barBtn.x - dp(6) - w
+    private fun level(b: View, h: Int): Float { val v = if (b === infoBtn) infoBox else b; val (z0, z1) = zone(barBtn.y); return (bar.y + v.y + v.layoutParams.height / 2f - h / 2f).coerceIn(z0, maxOf(z0, z1 - h)) }
+    /** กล่องและคำอธิบายที่มาจากปุ่มในเมนู: แถวตั้ง = อยู่ข้างปุ่มที่กด · แถวนอน = กลางเมนู ใต้หรือเหนือแถว */
+    private fun by(b: View, v: View, w: Int, h: Int) {
+        if (tall) { v.x = sideX(w); v.y = level(b, h) } else { v.x = mid(w).coerceIn(dp(8).toFloat(), maxOf(dp(8), root.width - w - dp(8)).toFloat()); beside(v, h) } }
+    /** ข้อความสั้นข้างปุ่มที่กด แล้วหายไปเอง */
     private fun tell(b: View, t: String) {
-        hideTip(); tip.text = t; tip.measure(View.MeasureSpec.makeMeasureSpec(root.width - dp(16), View.MeasureSpec.AT_MOST), 0)
-        val w = tip.measuredWidth
-        tip.x = mid(w).coerceIn(dp(8).toFloat(), maxOf(dp(8), root.width - w - dp(8)).toFloat()); beside(tip, tip.measuredHeight); tip.visibility = View.VISIBLE
+        hideTip(); tip.text = t; tip.layoutParams.width = -2; tip.measure(View.MeasureSpec.makeMeasureSpec(if (tall) sideRoom() else root.width - dp(16), View.MeasureSpec.AT_MOST), 0)
+        tip.layoutParams = tip.layoutParams.apply { width = tip.measuredWidth }; by(b, tip, tip.measuredWidth, tip.measuredHeight); tip.visibility = View.VISIBLE
         ui.postDelayed(tipOff, 1300L + t.length * 45)
     }
     // ---------- หน้าจอไม่ดับ ----------
     /** ช่องเรียงกันที่ขนาดตัวหนังสือคงที่: ความกว้างคิดจากคำที่ยาวกว่าของสองภาษา สลับภาษาแล้วช่องไม่ขยับ · ไม่พอจริงๆ วางเป็นแถวลงมา ไม่ย่อตัวหนังสือ */
     open inner class Fair(val pairs: List<Pair<String, String>>) : LinearLayout(this) {
         var stacked = false; private set
+        /** เรียงลงมาเสมอ (กล่องข้างเมนูแถวตั้ง) */
+        var stand = false; set(v) { if (field != v) { field = v; requestLayout() } }
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private fun need(): List<Int> { p.typeface = bold; p.textSize = full(16f).toFloat(); return pairs.map { kotlin.math.ceil(maxOf(p.measureText(it.first), p.measureText(it.second))).toInt() + dp(16) } }
+        fun wide() = need().max() + dp(8 + 16)
         init { isBaselineAligned = false; setPadding(dp(4), dp(4), dp(4), dp(4)) }
         override fun onMeasure(w: Int, h: Int) {
-            val n = childCount; val room = MeasureSpec.getSize(w) - paddingLeft - paddingRight; val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = full(16f).toFloat() }
-            val need = pairs.map { kotlin.math.ceil(maxOf(p.measureText(it.first), p.measureText(it.second))).toInt() + dp(16) }
-            stacked = need.sum() > room; orientation = if (stacked) VERTICAL else HORIZONTAL; val even = need.max() * n <= room; val more = maxOf(0, room - need.sum()) / n
+            val n = childCount; val room = MeasureSpec.getSize(w) - paddingLeft - paddingRight; val need = need()
+            stacked = stand || need.sum() > room; orientation = if (stacked) VERTICAL else HORIZONTAL; val even = need.max() * n <= room; val more = maxOf(0, room - need.sum()) / n
             for (k in 0 until n) { val c = getChildAt(k); val q = c.layoutParams as LayoutParams; q.weight = 0f; q.height = dp(48); q.width = if (stacked) -1 else if (even) room * (k + 1) / n - room * k / n else if (k == n - 1) room - (0 until n - 1).sumOf { (getChildAt(it).layoutParams as LayoutParams).width } else need[k] + more; c.forceLayout() }
             super.onMeasure(w, h)
         }
@@ -505,7 +546,8 @@ class MainActivity : Activity() {
         init { for (k in words.indices) addView(text(16f).fixed(16f).mid().apply { gravity = Gravity.CENTER; isClickable = true; isFocusable = true; setOnClickListener { press(k) } }, LayoutParams(0, dp(48))) }
         private val thin = Paint()
         /** เส้นคั่นเฉพาะระหว่างสองช่องที่ยังไม่ได้เลือก */
-        override fun dispatchDraw(c: Canvas) { super.dispatchDraw(c); if (stacked) return; val h = dp(19) / 2f; val t = dp(1) / 2f; thin.color = 0x59000000 or (ink and 0xFFFFFF)
+        override fun dispatchDraw(c: Canvas) { super.dispatchDraw(c); val h = dp(19) / 2f; val t = dp(1) / 2f; thin.color = 0x59000000 or (ink and 0xFFFFFF)
+            if (stacked) { for (k in 1..2) if (on != k && on != k - 1) { val y = getChildAt(k).top; c.drawRect(width / 2f - 2 * h, y - t, width / 2f + 2 * h, y + t, thin) }; return }
             for (k in 1..2) if (on != k && on != k - 1) { val x = getChildAt(k).left; c.drawRect(x - t, height / 2f - h, x + t, height / 2f + h, thin) } }
         fun words() { pairs.forEachIndexed { k, t -> (getChildAt(k) as TextView).text = if (th) t.first else t.second } }
         fun look(m: Int) { on = m; invalidate(); for (k in 0..2) (getChildAt(k) as TextView).apply { isSelected = k == m; setTextColor(if (k == m) -1 else ink); typeface = if (k == m) bold else reg; background = round(if (k == m) Gallery.MAIN else 0, if (this@Pick3 === awakePop) 22 else 10, 0x33808080) } }
@@ -560,7 +602,8 @@ class MainActivity : Activity() {
     }
     private fun toggleAwake() {
         val was = awakePop.visibility == View.VISIBLE; hideTip(); if (was) return
-        val w = minOf(dp(304), bar.layoutParams.width).let { q -> awakePop.measure(View.MeasureSpec.makeMeasureSpec(q, View.MeasureSpec.EXACTLY), 0); if (awakePop.stacked) minOf(dp(360), bar.layoutParams.width) else q }; awakePop.layoutParams = awakePop.layoutParams.apply { width = w }; awakePop.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), 0); awakePop.x = mid(w); beside(awakePop, awakePop.measuredHeight); awakePop.visibility = View.VISIBLE; hideCount.run()
+        awakePop.stand = tall
+        val w = if (tall) minOf(awakePop.wide(), sideRoom()) else minOf(dp(304), bar.layoutParams.width).let { q -> awakePop.measure(View.MeasureSpec.makeMeasureSpec(q, View.MeasureSpec.EXACTLY), 0); if (awakePop.stacked) minOf(dp(360), bar.layoutParams.width) else q }; awakePop.layoutParams = awakePop.layoutParams.apply { width = w }; awakePop.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), 0); by(bulbBtn, awakePop, w, awakePop.measuredHeight); awakePop.visibility = View.VISIBLE; hideCount.run()
     }
     private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
     /** เลือกทั้งโทรศัพท์ครั้งแรก Android ให้เปิดสวิตช์อนุญาตก่อน กลับมาแล้วทำต่อเอง (backAwake) */
@@ -594,26 +637,43 @@ class MainActivity : Activity() {
     private val mine get() = sp.getInt("bgMine", 0xFFE9DCC3.toInt())
     private fun toggleColors() {
         if (colorBox.visibility == View.VISIBLE) { hideTip(); return }
-        hideTip(); picker.visibility = View.GONE; lightLook(); showColors()
+        hideTip(); picker.visibility = View.GONE; showColors()
     }
     private fun showColors() {
+        if (tall) {   // วงสีเรียงลงมาข้างปุ่ม ช่องเลือกสีเองกางไปทางกลางจอ วงสีอยู่ที่เดิม
+            turnColors(true); val pw = minOf(dp(230), sideRoom() - dp(56 + 14)); picker.layoutParams = (picker.layoutParams as LinearLayout.LayoutParams).apply { width = pw; height = dp(200) }
+            colorBox.layoutParams = colorBox.layoutParams.apply { width = -2 }; val any = View.MeasureSpec.makeMeasureSpec(sideRoom(), View.MeasureSpec.AT_MOST); colorBox.measure(any, 0); by(bgBtn, colorBox, colorBox.measuredWidth, colorBox.measuredHeight)
+            colorBox.visibility = View.VISIBLE; swatches.forEach { it.invalidate() }; hideCount.run(); return
+        }
+        turnColors(false)
         val room = (if (barBtn.y > root.height / 2f) bar.y - topY() else botY() + dp(60) - bar.y - dp(52)) - dp(8 + 52 + 8 + 8) - (if (barBtn.y > root.height / 2f) dp(HAT) else 0) - (if (vbar.visibility == View.VISIBLE) dp(V_H) else 0)   // จอเตี้ยก็ไม่ล้น
-        val tight = room < dp(52 + 96); lightRow.visibility = if (tight && picker.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-        picker.layoutParams = picker.layoutParams.apply { height = minOf(dp(200), maxOf(dp(72), room.toInt() - if (tight) 0 else dp(52))) }
+        picker.layoutParams = (picker.layoutParams as LinearLayout.LayoutParams).apply { width = -1; height = minOf(dp(200), maxOf(dp(72), room.toInt())) }
         val w = minOf(bar.layoutParams.width, dp(320)); colorBox.layoutParams = colorBox.layoutParams.apply { width = w }
         colorBox.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), 0)
-        colorBox.x = mid(w); beside(colorBox, colorBox.measuredHeight); colorBox.visibility = View.VISIBLE
+        by(bgBtn, colorBox, w, colorBox.measuredHeight); colorBox.visibility = View.VISIBLE
         // จอเตี้ย (มือถือแนวนอน) ที่ว่างไม่พอ: แผงเล่นหลบให้จนกว่าจะปิดกล่องสี
         if (vbar.visibility != View.GONE) vbar.visibility = if (colorBox.y < vbar.y + dp(V_H) && colorBox.y + colorBox.measuredHeight > vbar.y) View.INVISIBLE else View.VISIBLE
         swatches.forEach { it.invalidate() }; hideCount.run()
     }
+    private fun turnColors(t: Boolean) {
+        val want = if (t) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL; val first: View = if (t && !fabLeft) picker else swatchBox
+        if (colorBox.orientation == want && colorBox.getChildAt(0) === first) return
+        colorBox.orientation = want; swatchBox.orientation = if (t) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL; colorBox.removeAllViews()
+        swatches.forEach { it.layoutParams = if (t) LinearLayout.LayoutParams(dp(56), dp(52)) else LinearLayout.LayoutParams(0, dp(52), 1f) }; val m = dp(6)
+        swatchBox.setPadding(0, if (t) dp(4) else 0, 0, if (t) dp(4) else 0); swatchBox.layoutParams = LinearLayout.LayoutParams(if (t) -2 else -1, -2)
+        picker.layoutParams = LinearLayout.LayoutParams(-1, dp(200)).apply { leftMargin = m; rightMargin = if (t) 0 else m; topMargin = if (t) m else 0; bottomMargin = if (t) m else dp(8) }
+        for (v in if (first === picker) listOf<View>(picker, swatchBox) else listOf<View>(swatchBox, picker)) colorBox.addView(v)
+    }
     /** ความสว่างของไฟล์ที่ดูอยู่ แต่ละไฟล์จำของตัวเอง · มีปุ่มกลับเท่าเดิมที่ปลายแถบ */
-    private fun lightLook() { val v = view.page?.light ?: 0; lightRow.look(v); lightPop.look(v); sunBtn.setImageDrawable(edged(R.drawable.ic_sun, if (v == 0) -1 else AMBER)) }
-    /** แถบปรับความสว่าง ใช้ทั้งในปุ่มหยดน้ำและในแผงเล่นวิดีโอ */
+    private fun lightLook() { val v = view.page?.light ?: 0; lightPop.look(v); sunBtn.setImageDrawable(edged(R.drawable.ic_sun, if (v == 0) -1 else AMBER)) }
+    /** แถบปรับความสว่างของไฟล์ที่ดูอยู่ หันตามเมนู: แถวตั้ง = ตัวเลข แถบ ปุ่มเท่าเดิม เรียงลงมา */
     inner class LightRow : LinearLayout(this) {
         val icon = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER }; val text = num(); val reset = tool { setLight(0); keep() }
         val bar = slide(200, { v, u -> if (u) setLight(if (v in 95..105) 0 else v - 100) }, { h -> if (!h) keep() })
-        init { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), 0, dp(4), 0); reset.setImageDrawable(edged(R.drawable.ic_reset, -1)); addView(icon, LayoutParams(dp(36), dp(52))); addView(bar, LayoutParams(0, dp(52), 1f)); addView(text, LayoutParams(dp(52), dp(52))); addView(reset, LayoutParams(dp(48), dp(52))) }
+        init { reset.setImageDrawable(edged(R.drawable.ic_reset, -1)); turn(false) }
+        fun turn(t: Boolean) { if (childCount > 0 && bar.stand == t) return; removeAllViews(); bar.stand = t; gravity = if (t) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL; orientation = if (t) VERTICAL else HORIZONTAL
+            if (t) { setPadding(0, dp(6), 0, dp(4)); addView(text, LayoutParams(-1, dp(36))); addView(bar, LayoutParams(dp(52), 0, 1f)); addView(reset, LayoutParams(dp(52), dp(48))) }
+            else { setPadding(dp(8), 0, dp(4), 0); addView(icon, LayoutParams(dp(36), dp(52))); addView(bar, LayoutParams(0, dp(52), 1f)); addView(text, LayoutParams(dp(52), dp(52))); addView(reset, LayoutParams(dp(48), dp(52))) } }
         fun look(v: Int) { if (bar.progress != v + 100) bar.progress = v + 100; val c = if (v == 0) -1 else AMBER; icon.setImageDrawable(edged(R.drawable.ic_sun, c)); dim(reset, v != 0); reset.isEnabled = v != 0
             text.text = if (v > 0) "+$v" else "$v"; text.setTextColor(c); bar.progressTintList = ColorStateList.valueOf(c); bar.thumbTintList = ColorStateList.valueOf(c) }
         fun words() { reset.contentDescription = s("ความสว่างเท่าเดิม", "Original brightness"); reset.tooltipText = reset.contentDescription; bar.contentDescription = s("ความสว่าง", "Brightness") }
@@ -661,7 +721,9 @@ class MainActivity : Activity() {
     private fun film(start: Boolean) {
         val p = view.page; val old = player
         if (old != null && old.clip === p?.clip) return
-        still(true); filmed = p; view.cancelHold(); waiting = false; ui.removeCallbacks(oneTap); old?.let { it.clip.on = it.playing || scrubAt >= 0 && resumeAfter }; dropScrub(); old?.release(); player = null; vbox.removeAllViews(); ui.removeCallbacks(clock); stepIcons = ""
+        view.cancelHold(); old?.let { it.clip.on = it.going || scrubAt >= 0 && resumeAfter; it.pause(true) }   // หยุดก่อนเก็บภาพ ภาพที่เก็บกับเวลาที่จดจึงเป็นเฟรมเดียวกัน
+        if (scrubAt >= 0 && seenAt >= 0) scrubAt = seenAt   // ปัดออกกลางการลากเวลา: จำเวลาของภาพที่เห็นจริง ไม่ใช่จุดที่นิ้วขอไป
+        still(true); filmed = p; waiting = false; ui.removeCallbacks(oneTap); dropScrub(); old?.release(); player = null; vbox.removeAllViews(); ui.removeCallbacks(clock); stepIcons = ""
         val k = p?.clip; if (k == null) { vlook(); return }
         val i = p.file.name.toInt(); val dir = p.file.parentFile!!; val t = TextureView(this).apply { isClickable = false; pivotX = 0f; pivotY = 0f; alpha = 0f }
         vbox.addView(t, FrameLayout.LayoutParams(2, 2)); strip = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_XY; visibility = View.GONE; pivotX = 0f; pivotY = 0f }; vbox.addView(strip, FrameLayout.LayoutParams(2, 2)); vboxLight = Int.MIN_VALUE
@@ -673,10 +735,10 @@ class MainActivity : Activity() {
     private var filmed: Page? = null
     /** จำภาพที่เห็นอยู่ไว้ใต้ตัวเล่น: ปัดกลับมาหรือกลับเข้าแอป เห็นภาพเดิมทันที ไม่แวบต้นคลิป */
     private fun still(leave: Boolean) { val q = player ?: return; val p = filmed ?: return; val was = p.bmp ?: return; if (p.clip !== q.clip || !q.ready) return
-        val at = if (scrubAt >= 0) scrubAt else q.pos; if (at <= 0 || at >= q.dur - 200) { if (leave) { p.last.delete(); p.drop() }; return }   // จบแล้วหรืออยู่ต้นคลิป: ครั้งหน้าเริ่มจากต้น
+        val at = if (scrubAt >= 0) scrubAt else q.spot; if (at <= 0 || at >= q.dur - 200) { if (leave) { p.last.delete(); p.drop() }; return }   // จบแล้วหรืออยู่ต้นคลิป: ครั้งหน้าเริ่มจากต้น
         val b = try { val s = (strip.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
             if (strip.visibility == View.VISIBLE && s != null) Bitmap.createScaledBitmap(s, was.width, was.height, true).let { if (it === s) it.copy(Bitmap.Config.ARGB_8888, false) else it } else q.tv.getBitmap(was.width, was.height) } catch (e: Throwable) { null } ?: return
-        p.give(b); view.invalidate()
+        q.freeze(); p.give(b); view.invalidate()
         try { work.execute { try { if (p.file.exists()) { val t = File(p.file.path + ".tmp"); t.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }; t.renameTo(p.last) } } catch (e: Exception) {} } } catch (e: RejectedExecutionException) {} }
     // ---- ลากแล้วภาพเดินตามนิ้ว: โชว์เฟรมที่เตรียมไว้ทับตัวเล่น พอนิ้วนิ่งตัวเล่นตามมาถึงแล้วค่อยเอาออก
     var scrubAt = -1L; private set
@@ -687,7 +749,7 @@ class MainActivity : Activity() {
         var me: Scrub? = null   // เฟรมของวิดีโอก่อนหน้าที่มาช้า ห้ามโชว์ทับวิดีโอใหม่
         return Scrub(applicationContext, p.clip, room shl 20, { ui.post { if (scrub === me && scrubAt >= 0) showFrame() } }, { us, b -> ui.post { if (scrub === me) painted(us, b) } }).also { me = it; scrub = it } }
     private fun dropScrub() { ui.removeCallbacks(rest); ui.removeCallbacks(settle); if (scrubAt >= 0) player?.seek(scrubAt); scrubAt = -1; seenAt = -1; wanted = -1; if (::strip.isInitialized) { strip.visibility = View.GONE; strip.setImageDrawable(null) }; scrub?.close(); scrub = null }
-    private fun grab() { val p = player ?: return; hidePops(); if (scrubAt < 0) { resumeAfter = p.playing; seenAt = p.pos; scrubAt = p.pos }; if (p.playing) p.pause(true); ready()?.aim(scrubAt) }
+    private fun grab() { val p = player ?: return; hidePops(); if (scrubAt < 0) { resumeAfter = p.going; seenAt = p.pos; scrubAt = p.pos }; if (p.going) p.pause(true); ready()?.aim(scrubAt) }
     private fun scrubTo(ms: Long) { val p = player ?: return; val t = ms.coerceIn(0, maxOf(0L, p.dur - 1)); if (scrubAt < 0) grab(); ui.removeCallbacks(settle); ui.removeCallbacks(rest); scrubAt = t
         val q = ready(); if (q != null && q.ok) { q.aim(t); showFrame(); ui.postDelayed(rest, 220) } else p.seek(t); times() }
     private fun showFrame() { val f = scrub?.best(scrubAt) ?: return; val ms = f.us / 1000; if (kotlin.math.abs(ms - scrubAt) >= kotlin.math.abs(seenAt - scrubAt) && strip.visibility == View.VISIBLE) return
@@ -750,13 +812,18 @@ class MainActivity : Activity() {
     private fun times() { val p = player ?: return; val d = p.dur; val m = maxOf(1L, d).toInt(); if (seekBar.max != m) seekBar.max = m
         if (!wheel.still || !p.playing || scrubAt >= 0) wheel.invalidate(); if (scrubAt >= 0) { val x = Videos.time(scrubAt); if (nowText.text.toString() != x) nowText.text = x; if (!seekHeld) seekBar.progress = scrubAt.toInt() }
         else if (!seekHeld) { val t = p.pos.coerceIn(0, maxOf(1L, d)); seekBar.progress = t.toInt(); val x = Videos.time(t); if (nowText.text.toString() != x) nowText.text = x }
-        val y = Videos.time(d); if (durText.text.toString() != y) { durText.text = y; val z = maxOf(dp(46), kotlin.math.ceil(durText.paint.measureText(y.replace(Regex("\\d"), "8"))).toInt() + dp(6)); nowText.minWidth = z; durText.minWidth = z } }
+        val y = Videos.time(d); if (durText.text.toString() != y) { durText.text = y; slots() } }
+    /** แถวเวลาแบ่งช่องเดียวกับแถวปุ่ม: เวลาอยู่เหนือ 1x เล่นวนอยู่เหนือเสียง เส้นเวลาได้ที่เหลือทั้งหมด */
+    fun slots() { val vw = vbar.layoutParams.width; if (vw <= 0) return; val slot = vw / 5; val z = maxOf(dp(46), kotlin.math.ceil(durText.paint.measureText(durText.text.toString().replace(Regex("\\d"), "8"))).toInt() + dp(6)); val w = maxOf(z, slot)
+        if (nowText.minWidth != w) nowText.minWidth = w; if (durText.minWidth != z) durText.minWidth = z
+        fun put(v: View, width: Int, l: Int, r: Int) { val q = v.layoutParams as LinearLayout.LayoutParams; if (q.width != width || q.leftMargin != l || q.rightMargin != r) { q.width = width; q.leftMargin = l; q.rightMargin = r; v.layoutParams = q } }
+        put(seekBar, 0, -(w - z) / 2, 0); put(durText, -2, 0, -maxOf(0, slot / 2 - dp(19))); put(loopBtn, slot, 0, 0) }
 
     private val soon = Runnable { val p = player; if (p != null && panel && !p.playing && p.ready && scrubAt < 0) ready()?.let { it.aim(p.pos); tune() } }
     /** หน้าตาแถบเล่นให้ตรงกับที่เป็นอยู่จริง */
     private fun vlook() {
         val p = player; val on = p != null && panel; val v = if (on) View.VISIBLE else View.GONE
-        if (vbar.visibility != v) { vbar.visibility = v; if (!on) { volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE }; place() }
+        if (vbar.visibility != v) { vbar.visibility = v; if (!on) { volBox.visibility = View.GONE; rateBox.visibility = View.GONE }; place() }
         lightLook(); if (p == null) return
         val k = "${p.playing}$th"
         if (k != stepIcons) { stepIcons = k; playBtn.setImageDrawable(edged(if (p.playing) R.drawable.ic_pause else R.drawable.ic_play, -1)); name(playBtn, if (p.playing) s("หยุด", "Pause") else s("เล่น", "Play"))
@@ -772,7 +839,7 @@ class MainActivity : Activity() {
         val rate = if (fastOn != null) 2f else sp.getFloat("rate", 1f); rateBtn.text = rateName(rate); rateBtn.setTextColor(if (rate == 1f) -1 else AMBER)   // กดค้างอยู่ = บอกความเร็วจริงตอนนั้น
     }
     private fun rateName(r: Float) = (if (r == r.toInt().toFloat()) "${r.toInt()}" else "$r") + "x"
-    private fun setRate(r: Float) { sp.edit().putFloat("rate", r).apply(); player?.speed = r; sound(); for (i in RATES.indices) (rateBox.getChildAt(i) as TextView).setTextColor(if (RATES[i] == r) AMBER else -1) }
+    private fun setRate(r: Float) { sp.edit().putFloat("rate", r).apply(); player?.speed = r; sound(); for (i in RATES.indices) rates[i].setTextColor(if (RATES[i] == r) AMBER else -1) }
     private fun setMute(m: Boolean) { sp.edit().putBoolean("mute", m).apply(); player?.mute = m; sound() }
     private fun jump(d: Int) { val p = player ?: return; hidePops(); if (scrubAt >= 0) land(scrubAt); if (p.playing) p.seek(p.pos + d * 5000L) else p.step(d); times() }
     private fun hidePops() { volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE }
@@ -781,56 +848,84 @@ class MainActivity : Activity() {
         val was = b.visibility == View.VISIBLE; hideTip(); if (was) return; hush(); seat(b); b.visibility = View.VISIBLE; hideCount.run()
     }
     private fun seat(b: View) {
-        val bw = minOf(dp(304), vbar.layoutParams.width); if (b.layoutParams.width != bw) b.layoutParams = b.layoutParams.apply { width = bw }
-        b.x = vbar.x + (vbar.layoutParams.width - bw) / 2f; val up = vbar.y + dp(V_H) / 2f > root.height / 2f; b.y = if (up) vbar.y - dp(56 + 8) else vbar.y + dp(V_H + 8)
+        fun size(w: Int, h: Int) = b.layoutParams.let { q -> if (q.width != w || q.height != h) { q.width = w; q.height = h; b.layoutParams = q } }
+        if (b === lightPop) { lightPop.turn(tall); val (z0, z1) = zone(barBtn.y); val w = if (tall) dp(56) else minOf(dp(304), bar.layoutParams.width); val h = if (tall) minOf(dp(264), (z1 - z0).toInt()) else dp(56); size(w, h); by(sunBtn, b, w, h); return }
+        val down = vbar.y + dp(V_H) / 2f > root.height / 2f; val vw = vbar.layoutParams.width; turnVol(tall); turnRates(tall)
+        if (tall) {   // เหนือปุ่มที่กดในแผงเล่น · ถ้าเมนูอยู่ฝั่งเดียวกัน ขยับเข้ามาข้างเมนู
+            val room = (if (down) vbar.y - dp(8) - topY() else root.height - dp(36) - vbar.y - dp(V_H + 8)).toInt(); val w = if (b === volBox) dp(60) else dp(76); val h = minOf(if (b === volBox) dp(264) else dp(48 * RATES.size + 8), room); size(w, h)
+            var x = vbar.x + vw * (if (b === volBox) .9f else .1f) - w / 2f; if (fabLeft) { if (b !== volBox) x = maxOf(x, sideX(w)) } else if (b === volBox) x = minOf(x, sideX(w))
+            b.x = x.coerceIn((cutL + dp(4)).toFloat(), (root.width - cutR - dp(4) - w).toFloat()); b.y = if (down) vbar.y - dp(8) - h else vbar.y + dp(V_H + 8); return
+        }
+        val bw = minOf(dp(304), vw); size(bw, dp(56)); b.x = vbar.x + (vw - bw) / 2f; b.y = if (down) vbar.y - dp(56 + 8) else vbar.y + dp(V_H + 8)
     }
-    /** แช่ที่ปุ่มแล้วลากซ้ายขวา = ปรับค่าได้เลยโดยไม่ยกนิ้ว สองทางไวเท่ากัน 1dp = 2 หน่วย ปล่อยแล้วกล่องหายเอง
-        แตะเฉยๆ = เปิดกล่องค้างไว้เหมือนเดิม · ค่านับ 0-200 ค่าปกติ 100 มีจุดหยุดให้ */
+    private fun turnVol(t: Boolean) { if (volBox.childCount > 0 && volBar.stand == t) return; volBox.removeAllViews(); volBar.stand = t; volBox.orientation = if (t) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL; volBox.gravity = if (t) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
+        if (t) { volBox.setPadding(0, dp(6), 0, dp(4)); volBox.addView(volText, LinearLayout.LayoutParams(-1, dp(36))); volBox.addView(volBar, LinearLayout.LayoutParams(dp(52), 0, 1f)); volBox.addView(muteBtn, LinearLayout.LayoutParams(dp(52), dp(48))) }
+        else { volBox.setPadding(dp(4), 0, dp(8), 0); volBox.addView(muteBtn, LinearLayout.LayoutParams(dp(50), dp(52))); volBox.addView(volBar, LinearLayout.LayoutParams(0, dp(52), 1f)); volBox.addView(volText, LinearLayout.LayoutParams(dp(58), dp(52))) } }
+    /** ความเร็วแถวตั้ง: เร็วอยู่บน ช้าอยู่ล่าง ทางเดียวกับแถบเสียงและความสว่าง */
+    private fun turnRates(t: Boolean) { val want = if (t) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL; if (rateBox.childCount > 0 && rateBox.orientation == want) return; rateBox.removeAllViews(); rateBox.orientation = want; rateBox.setPadding(dp(4), if (t) dp(4) else 0, dp(4), if (t) dp(4) else 0)
+        for (v in if (t) rates.reversed() else rates) rateBox.addView(v, if (t) LinearLayout.LayoutParams(-1, 0, 1f) else LinearLayout.LayoutParams(0, dp(50), 1f)) }
+    /** แช่ที่ปุ่มแล้วลากตามแนวแถบ = ปรับค่าได้เลยโดยไม่ยกนิ้ว (แถบตั้งลากขึ้นเพิ่ม ลงลด · แถบนอนลากขวาเพิ่ม ซ้ายลด) ลากผิดแนวไม่มีผล
+        1dp = 2 หน่วย · ระยะถึงขอบจอไม่พอให้ค่าไปสุด ฝั่งนั้นเดินเร็วขึ้นพอดีถึงสุด · ปล่อยแล้วกล่องหายเอง · แตะเฉยๆ = เปิดกล่องค้างไว้ · ค่านับ 0-200 ค่าปกติ 100 มีจุดหยุดให้ */
     private fun pull(b: View, box: ViewGroup, bar: SeekBar, put: (Int) -> Unit, end: () -> Unit) {
-        val slop = android.view.ViewConfiguration.get(this).scaledTouchSlop; val k = 2f / resources.displayMetrics.density
-        var x0 = 0f; var from = 0f; var on = false; var held = false; var mine = false
+        val slop = android.view.ViewConfiguration.get(this).scaledTouchSlop; val den = resources.displayMetrics.density; val loc = IntArray(2); val scr = IntArray(2)
+        var x0 = 0f; var y0 = 0f; var p0 = 0f; var from = 0f; var inc = 2f; var dec = 2f; var on = false; var held = false; var mine = false; var dead = false
         fun pressed(v: View): Boolean = v.isPressed || v is ViewGroup && (0 until v.childCount).any { pressed(v.getChildAt(it)) }   // กำลังกดปุ่มในกล่องอยู่ อย่าเพิ่งหาย
         val away = object : Runnable { override fun run() { if (pressed(box)) ui.postDelayed(this, 900) else { mine = false; box.visibility = View.GONE } } }
         fun open() { if (box.visibility != View.VISIBLE) { mine = true; pop(box) } }
-        fun anchor(x: Float) { x0 = x; from = bar.progress.toFloat() }
+        fun along(x: Float, y: Float) = if (tall) -y else x
+        fun anchor(x: Float, y: Float) { p0 = along(x, y); from = bar.progress.toFloat(); b.getLocationOnScreen(loc); root.getLocationOnScreen(scr); val sx = loc[0] - scr[0] + x; val sy = loc[1] - scr[1] + y
+            val more = (if (tall) sy else root.width - sx) / den - 12; val less = (if (tall) root.height - sy else sx) / den - 12; inc = maxOf(2f, (200 - from) / maxOf(8f, more)); dec = maxOf(2f, from / maxOf(8f, less)) }
         b.setOnLongClickListener { held = true; open(); true }
         b.setOnTouchListener { v, e ->
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { ui.removeCallbacks(away); if (box.visibility != View.VISIBLE) mine = false; on = false; held = false; x0 = e.x; false }
+                MotionEvent.ACTION_DOWN -> { ui.removeCallbacks(away); if (box.visibility != View.VISIBLE) mine = false; on = false; held = false; dead = false; x0 = e.x; y0 = e.y; false }
                 MotionEvent.ACTION_MOVE -> {
-                    if (!on && (held || abs(e.x - x0) > slop)) { on = true; v.cancelLongPress(); v.isPressed = false; v.parent.requestDisallowInterceptTouchEvent(true); open(); anchor(e.x) }
-                    if (on) { val raw = from + (e.x - x0) * k; val z = raw.coerceIn(0f, 200f); if (z != raw) { from = z; x0 = e.x }; put(if (z > 95f && z < 105f) 100 else kotlin.math.round(z).toInt()) }
-                    on }
-                MotionEvent.ACTION_POINTER_UP -> { if (on && e.actionIndex == 0) anchor(e.getX(1)); on }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { val was = on || held; on = false; held = false; if (was) { v.isPressed = false; end(); if (mine) ui.postDelayed(away, 900) }; was }
-                else -> on
+                    val go = abs(if (tall) e.y - y0 else e.x - x0); val off = abs(if (tall) e.x - x0 else e.y - y0)
+                    if (!on && !dead) { if (if (held) go > slop / 2f else go > slop && go >= off) { on = true; v.cancelLongPress(); v.isPressed = false; v.parent.requestDisallowInterceptTouchEvent(true); open(); anchor(e.x, e.y) } else if (!held && off > slop) { dead = true; v.cancelLongPress(); v.isPressed = false } }
+                    if (on) { val m = (along(e.x, e.y) - p0) / den; val raw = from + m * (if (m > 0) inc else dec); val z = raw.coerceIn(0f, 200f); put(if (z > 95f && z < 105f) 100 else kotlin.math.round(z).toInt()); if (z != raw) { anchor(e.x, e.y); from = z } }
+                    on || dead }
+                MotionEvent.ACTION_POINTER_UP -> { if (on && e.actionIndex == 0) anchor(e.getX(1), e.getY(1)); on || dead }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { val was = on || held; val eat = was || dead; on = false; held = false; dead = false; if (eat) v.isPressed = false; if (was) { end(); if (mine) ui.postDelayed(away, 900) }; eat }
+                else -> on || dead
             }
         }
     }
     private fun vtexts() { stepIcons = ""; name(loopBtn, s("เล่นวน", "Repeat")); name(volBtn, s("เสียง", "Volume")); name(rateBtn, s("ความเร็ว", "Speed")); seekBar.contentDescription = s("ตำแหน่งในวิดีโอ", "Position in the video"); wheel.contentDescription = s("เลื่อนทีละเฟรม ลากซ้ายหรือขวา", "Move frame by frame. Drag left or right"); volBar.contentDescription = s("ความดังเสียง", "Volume")
-        RATES.forEachIndexed { i, r -> rateBox.getChildAt(i).contentDescription = s("ความเร็ว ${rateName(r)}", "Speed ${rateName(r)}") }; vlook() }
+        RATES.forEachIndexed { i, r -> rates[i].contentDescription = s("ความเร็ว ${rateName(r)}", "Speed ${rateName(r)}") }; vlook() }
 
     /** แถบเลื่อนมีเส้นดำรอบได้ ใช้ในแผงเล่นที่ไม่มีพื้นหลัง */
-    inner class Rail : SeekBar(this) {
+    inner class Rail(private val move: (Int, Boolean) -> Unit, private val hold: (Boolean) -> Unit) : SeekBar(this) {
+        /** ตั้งขึ้น: บน = มาก */
+        var stand = false; set(v) { field = v; requestLayout(); invalidate() }
+        private val end get() = dp(12).toFloat()
         /** วางบนวิดีโอโดยไม่มีพื้นหลัง: วาดรางเอง เส้นดำบาง 1dp เท่ากันทุกด้านรวมรอบหัวเลื่อน */
         var edge = false; private val q = Paint(Paint.ANTI_ALIAS_FLAG); private val line = Path()
         override fun onDraw(c: Canvas) {
+            val d = resources.displayMetrics.density
+            if (stand) { val x = width / 2f; val b = height - end; val y = b - (b - end) * progress / max.coerceAtLeast(1); val h = 1.25f * d; q.color = 0x55FFFFFF; c.drawRoundRect(x - h, end, x + h, b, h, h, q); q.color = progressTintList?.defaultColor ?: -1; c.drawRoundRect(x - h, y, x + h, b, h, h, q); c.drawCircle(x, y, 7.5f * d, q); return }
             if (!edge) { super.onDraw(c); return }
-            val d = resources.displayMetrics.density; val l = paddingLeft.toFloat(); val e = (width - paddingRight).toFloat(); val y = height / 2f
+            val l = paddingLeft.toFloat(); val e = (width - paddingRight).toFloat(); val y = height / 2f
             val x = l + (e - l) * (if (max > 0) progress.toFloat() / max else 0f); val h = 1.25f * d; val r = 6.5f * d; val o = d
             line.rewind(); line.addRoundRect(l - o, y - h - o, e + o, y + h + o, h + o, h + o, Path.Direction.CW); line.addCircle(x, y, r + o, Path.Direction.CW)
             q.color = 0x73000000; c.drawPath(line, q)
             q.color = 0x38FFFFFF; c.drawRoundRect(l, y - h, e, y + h, h, h, q)   // ส่วนที่ยังเล่นไม่ถึง: ขาวโปร่ง 22% จางเท่าที่ Facebook และเว็บวิดีโออื่นใช้
             q.color = -1; c.drawRoundRect(l, y - h, x, y + h, h, h, q); c.drawCircle(x, y, r, q)
         }
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(e: MotionEvent): Boolean { if (!stand) return super.onTouchEvent(e)
+            fun at() { val b = height - end; val v = ((b - e.y) / maxOf(1f, b - end) * max + .5f).toInt().coerceIn(0, max); progress = v; move(v, true) }
+            when (e.actionMasked) { MotionEvent.ACTION_DOWN -> { parent.requestDisallowInterceptTouchEvent(true); isPressed = true; hold(true); at() }; MotionEvent.ACTION_MOVE -> at(); MotionEvent.ACTION_UP -> { at(); isPressed = false; hold(false) }; MotionEvent.ACTION_CANCEL -> { isPressed = false; hold(false) } }
+            return true }
     }
-    private fun slide(max0: Int, move: (Int, Boolean) -> Unit, hold: (Boolean) -> Unit) = Rail().apply { max = max0; setPadding(dp(12), 0, dp(12), 0); splitTrack = false
+    private fun slide(max0: Int, move: (Int, Boolean) -> Unit, hold: (Boolean) -> Unit) = Rail(move, hold).apply { max = max0; setPadding(dp(12), 0, dp(12), 0); splitTrack = false
             progressTintList = ColorStateList.valueOf(-1); thumbTintList = ColorStateList.valueOf(-1); progressBackgroundTintList = ColorStateList.valueOf(0xB3FFFFFF.toInt())
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(b: SeekBar, v: Int, u: Boolean) = move(v, u); override fun onStartTrackingTouch(b: SeekBar) = hold(true); override fun onStopTrackingTouch(b: SeekBar) = hold(false) }) }
     /** ตัวเลขบนแผงเล่น: ขอบดำบางรอบตัวหนังสือเหมือนไอคอน อ่านออกแม้พื้นสีอ่อน */
     inner class Num : TextView(this) {
-        override fun onDraw(c: Canvas) { val l = layout; if (l != null) { val p = paint; c.save(); c.translate(totalPaddingLeft.toFloat(), totalPaddingTop.toFloat()); p.style = Paint.Style.STROKE; p.strokeJoin = Paint.Join.ROUND; p.strokeWidth = dp(2.5f).toFloat(); p.color = EDGE; l.draw(c); p.style = Paint.Style.FILL; c.restore() }
-            super.onDraw(c) } }
+        private val seen = Rect()
+        override fun onDraw(c: Canvas) { val l = layout; paint.getTextBounds("0", 0, 1, seen); val m = paint.fontMetricsInt; c.save(); c.translate(0f, (m.ascent + m.descent) / 2f - seen.exactCenterY())   // กลางตัวเลขตรงกลางช่องพอดี อยู่ระดับเดียวกับเส้นและไอคอนข้างๆ
+            if (l != null) { val p = paint; c.save(); c.translate(totalPaddingLeft.toFloat(), totalPaddingTop.toFloat()); p.style = Paint.Style.STROKE; p.strokeJoin = Paint.Join.ROUND; p.strokeWidth = dp(2.5f).toFloat(); p.color = EDGE; l.draw(c); p.style = Paint.Style.FILL; c.restore() }
+            super.onDraw(c); c.restore() } }
     private fun num(): TextView = Num().apply { typeface = bold; includeFontPadding = false; gravity = Gravity.CENTER; setTextColor(-1) }.fixed(16f)
 
     private fun playPause() { val p = player ?: return; if (scrubAt >= 0) { resumeAfter = !resumeAfter; land(scrubAt) } else p.toggle() }
@@ -851,7 +946,7 @@ class MainActivity : Activity() {
     lateinit var fast: TextView; private var fastOn: Player? = null
     private fun holdFast(): Boolean { val p = player ?: return false; if (!p.playing || scrubAt >= 0 || p.speed >= 2f || pickPage.visibility == View.VISIBLE) return false
         fastOn = p; p.speed = 2f; sound(); fast.visibility = View.VISIBLE; fast.bringToFront(); val h = root.height; val t = dp(34)
-        fast.translationY = listOf(.2f, .3f, .4f).map { h * it }.first { y -> listOf<View>(bar, barBtn).none { it.isShown && y < it.y + it.height + dp(6) && y + t > it.y - dp(30) } || y > h * .39f }; return true }
+        fast.translationY = listOf(.2f, .3f, .4f).map { h * it }.first { y -> listOf<View>(if (tall) barBtn else bar, barBtn).none { it.isShown && y < it.y + it.height + dp(6) && y + t > it.y - dp(30) } || y > h * .39f }; return true }
     private fun holdDone() { val was = fastOn != null; fastOn?.speed = sp.getFloat("rate", 1f); fastOn = null; if (was) sound(); fast.visibility = View.GONE }
 
     private fun buildVideo() {
@@ -860,23 +955,21 @@ class MainActivity : Activity() {
         nowText = num(); durText = num(); rateBtn = num().apply { fixed(14f); isClickable = true; isFocusable = true; background = round(0, 22, 0x55FFFFFF); setOnClickListener { setRate(sp.getFloat("rate", 1f)); pop(rateBox) } }
         seekBar = slide(1, { v, u -> if (u) scrubTo(v.toLong()) }, { h -> seekHeld = h; if (h) grab() else drop() }).apply { edge = true }
         wheel = Wheel()
-        volBtn = tool { sound(); pop(volBox) }; playBtn = tool { hidePops(); playPause() }; sunBtn = tool { lightLook(); pop(lightPop) }; loopBtn = tool { hidePops(); val p = player; if (p != null) { p.loop = !p.loop; sp.edit().putBoolean("loop", p.loop).apply(); vlook(); if (p.loop) say(s("เล่นวน: เปิด", "Repeat: On")) else say(s("เล่นวน: ปิด\nเล่นจบแล้วหยุด", "Repeat: Off\nIt stops at the end")) } }
+        volBtn = tool { sound(); pop(volBox) }; playBtn = tool { hidePops(); playPause() }; loopBtn = tool { hidePops(); val p = player; if (p != null) { p.loop = !p.loop; sp.edit().putBoolean("loop", p.loop).apply(); vlook(); if (p.loop) say(s("เล่นวน: เปิด", "Repeat: On")) else say(s("เล่นวน: ปิด\nเล่นจบแล้วหยุด", "Repeat: Off\nIt stops at the end")) } }
         fun held(d: Int) = tool { jump(d) }.apply { val again = object : Runnable { override fun run() { if (isPressed && player?.playing == false) { val q = scrub; if (q != null && q.ok) { if (scrubAt < 0) grab(); scrubTo(q.beside(scrubAt.coerceAtLeast(0), d) ?: (scrubAt + (d * (player?.clip?.frame ?: 33f)).toLong())); ui.postDelayed(this, 45) } else { jump(d); ui.postDelayed(this, 110) } } else if (scrubAt >= 0) drop() } }
             setOnLongClickListener { if (player?.playing == false) { ui.post(again); true } else false } }
         backStep = held(-1); fwdStep = held(1)
         vbar = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isClickable = true; visibility = View.GONE
-            addView(LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), 0, dp(8), 0); addView(nowText, LinearLayout.LayoutParams(-2, dp(46))); addView(seekBar, LinearLayout.LayoutParams(0, dp(46), 1f)); addView(durText, LinearLayout.LayoutParams(-2, dp(46))) }, LinearLayout.LayoutParams(-1, dp(46)))
+            addView(LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; addView(nowText, LinearLayout.LayoutParams(-2, dp(46))); addView(seekBar, LinearLayout.LayoutParams(0, dp(46), 1f)); addView(durText, LinearLayout.LayoutParams(-2, dp(46))); addView(loopBtn, LinearLayout.LayoutParams(dp(70), dp(46))) }, LinearLayout.LayoutParams(-1, dp(46)))
             addView(wheel, LinearLayout.LayoutParams(-1, dp(40)).apply { leftMargin = dp(16); rightMargin = dp(16) })
-            addView(LinearLayout(context).apply { for (b in listOf(rateBtn, sunBtn, backStep, playBtn, fwdStep, volBtn, loopBtn)) addView(b, LinearLayout.LayoutParams(0, dp(52), if (resources.configuration.smallestScreenWidthDp < 340 && (b === rateBtn || b === loopBtn)) 1.15f else 1f)) }, LinearLayout.LayoutParams(-1, dp(54))) }
+            addView(LinearLayout(context).apply { for (b in listOf(rateBtn, backStep, playBtn, fwdStep, volBtn)) addView(b, LinearLayout.LayoutParams(0, dp(52), 1f)) }, LinearLayout.LayoutParams(-1, dp(54))) }
         root.addView(vbar, lp(dp(300), dp(V_H)))
         volText = num(); muteBtn = tool { setMute(!sp.getBoolean("mute", false)) }
         volBar = slide(200, { v0, u -> val v = if (u && v0 in 96..104) 100 else v0; if (v != sp.getInt("vol", 100)) { sp.edit().putInt("vol", v).apply(); player?.volume = v }; if (u && v > 0 && sp.getBoolean("mute", false)) setMute(false); sound() }, {})
-        volBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 28); isClickable = true; visibility = View.GONE; setPadding(dp(4), 0, dp(8), 0); addView(muteBtn, LinearLayout.LayoutParams(dp(50), dp(52))); addView(volBar, LinearLayout.LayoutParams(0, dp(52), 1f)); addView(volText, LinearLayout.LayoutParams(dp(58), dp(52))) }
-        root.addView(volBox, lp(dp(300), dp(56)))
+        volBox = LinearLayout(this).apply { background = round(SMOKE, 28); isClickable = true; visibility = View.GONE }; turnVol(false); root.addView(volBox, lp(dp(300), dp(56)))
         lightPop = LightRow().apply { background = round(SMOKE, 28); isClickable = true; visibility = View.GONE }; root.addView(lightPop, lp(dp(300), dp(56)))
-        rateBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 28); isClickable = true; visibility = View.GONE; setPadding(dp(4), 0, dp(4), 0)
-            for (r in RATES) addView(num().apply { text = rateName(r); isClickable = true; isFocusable = true; background = round(0, 24, 0x55FFFFFF); setOnClickListener { setRate(r); hidePops() } }, LinearLayout.LayoutParams(0, dp(50), 1f)) }
-        root.addView(rateBox, lp(dp(290), dp(56))); volBar.progress = sp.getInt("vol", 100)
+        rates = RATES.map { r -> num().apply { text = rateName(r); isClickable = true; isFocusable = true; background = round(0, 24, 0x55FFFFFF); setOnClickListener { setRate(r); hidePops() } } }
+        rateBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 28); isClickable = true; visibility = View.GONE }; turnRates(false); root.addView(rateBox, lp(dp(290), dp(56))); volBar.progress = sp.getInt("vol", 100)
         pull(volBtn, volBox, volBar, { v -> volBar.progress = v; if (v > 0 && sp.getBoolean("mute", false)) setMute(false) }, {}); pull(sunBtn, lightPop, lightPop.bar, { v -> setLight(v - 100) }, { keep() })
     }
     private var resumeAfter = false
@@ -902,7 +995,8 @@ class MainActivity : Activity() {
     inner class Mid : TextView(this) {
         var on = false; private val seen = Rect()
         /** คำไทยที่เรียงแถวเดียวกันเลื่อนเท่ากัน ไม่งั้นตัวอักษรสูงต่ำไม่เท่ากัน */
-        fun down(): Float { val me = own(); val p = parent as? LinearLayout ?: return me; if (!thai() || lineCount > 1 || p.orientation != LinearLayout.HORIZONTAL) return me
+        fun down(): Float { (parent as? Pick2)?.let { g -> return (0 until g.childCount).mapNotNull { (g.getChildAt(it) as? Mid)?.own() }.average().toFloat() }   // ไทย กับ English ต้องอยู่บรรทัดเดียวกัน ไม่จัดกลางแยกกัน
+            val me = own(); val p = parent as? LinearLayout ?: return me; if (!thai() || lineCount > 1 || p.orientation != LinearLayout.HORIZONTAL) return me
             var sum = 0f; var n = 0; for (i in 0 until p.childCount) { val v = p.getChildAt(i) as? Mid ?: continue; if (v.visibility == View.VISIBLE && v.thai() && v.lineCount == 1 && v.textSize == textSize) { sum += v.own(); n++ } }
             return if (n == 0) me else sum / n }
         fun thai() = on && text.any { it in '\u0E00'..'\u0E7F' }
@@ -963,7 +1057,9 @@ class MainActivity : Activity() {
         /** แม่กุญแจที่มุมเลื่อนซ้ายขวาเท่านี้ (ตอนสั่น) */
         var nod = 0f; set(v) { field = v; invalidate() }
         private val hole = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
-        fun look(f: Boolean, locked: Boolean, a: Int) { film = f; on = locked; see = a; if (lock == null) { lock = edged(R.drawable.ic_lock_s, AMBER, .91f); setImageDrawable(edged(R.drawable.ic_bar, -1, .91f)) }; invalidate() }
+        fun look(f: Boolean, locked: Boolean, a: Int) { film = f; on = locked; see = a; if (lock == null) { lock = edged(R.drawable.ic_lock_s, AMBER, .91f); setImageDrawable(edged(way, -1, .91f)) }; invalidate() }
+        /** ขีดในกรอบอยู่ด้านที่เมนูกางไป: ลง ขึ้น ซ้าย หรือขวา */
+        var way = R.drawable.ic_bar; set(v) { if (field != v) { field = v; if (lock != null) setImageDrawable(edged(v, -1, .91f)) } }
         /** วาดทั้งชุดเต็มสีเป็นแผ่นเดียวก่อนแล้วค่อยจาง เส้นข้างใต้จึงไม่ทะลุขึ้นมา */
         override fun onDraw(c: Canvas) {
             val n = c.saveLayerAlpha(-dp(4).toFloat(), -dp(HAT + 4).toFloat(), width + dp(4).toFloat(), height + dp(4).toFloat(), see)
@@ -1066,11 +1162,11 @@ class MainActivity : Activity() {
             val w = width.toFloat(); val h = height.toFloat(); val b = view.bitmap; val k = if (b == null) 1f else maxOf(w * 1.7f / b.width, h / b.height); val room = if (b == null) 0f else (b.width * k - w) / 2; off = off.coerceIn(-room, room)
             clip.reset(); clip.addRoundRect(0f, 0f, w, h, dp(12).toFloat(), dp(12).toFloat(), Path.Direction.CW); c.save(); c.clipPath(clip); c.drawColor(bg)
             if (b == null) squares(c, w, h) else { m.setScale(k, k); m.postTranslate((w - b.width * k) / 2 + off, (h - b.height * k) / 2); c.drawBitmap(b, m, p) }
-            val l = dp(4).toFloat(); val s = (w - l * 2) / 9; val q = Paint(Paint.ANTI_ALIAS_FLAG); val n = c.saveLayerAlpha(0f, 0f, w, h, iconA * 255 / 100)
+            val l = dp(4).toFloat(); val s = (w - l * 2) / 10; val q = Paint(Paint.ANTI_ALIAS_FLAG); val n = c.saveLayerAlpha(0f, 0f, w, h, iconA * 255 / 100)
             fun put(ic: Int, x: Float, z: Int) = edged(ic, if (ic == R.drawable.ic_bulb_on && Awake.mode(this@MainActivity) == 2) AMBER else -1, 0f).apply { setBounds((x - z / 2).toInt(), ((h - z) / 2).toInt(), (x + z / 2).toInt(), ((h + z) / 2).toInt()); draw(c) }
-            val all = listOf(R.drawable.ic_folder, R.drawable.ic_out, R.drawable.ic_fit, R.drawable.ic_flip, R.drawable.ic_unlock, R.drawable.ic_drop, bulb(), R.drawable.ic_set)   // จอแคบย่อตามช่อง ไม่ชนกัน
+            val all = listOf(R.drawable.ic_folder, R.drawable.ic_out, R.drawable.ic_fit, R.drawable.ic_flip, R.drawable.ic_sun, R.drawable.ic_unlock, R.drawable.ic_bucket, bulb(), R.drawable.ic_set)   // จอแคบย่อตามช่อง ไม่ชนกัน
             for ((i, ic) in all.withIndex()) put(ic, l + s * (i + (if (fabLeft) 1.5f else .5f)), minOf(dp(28), (s - dp(4)).toInt()))
-            val ix = l + s * (if (fabLeft) .5f else 8.5f); put(R.drawable.ic_bar, ix, minOf(dp(30), (s - dp(2)).toInt())); head(c, ix, h / 2, view.page?.clip != null)
+            val ix = l + s * (if (fabLeft) .5f else 9.5f); put(if (fabLeft) R.drawable.ic_bar_right else R.drawable.ic_bar, ix, minOf(dp(30), (s - dp(2)).toInt())); head(c, ix, h / 2, view.page?.clip != null)
             c.restoreToCount(n)
             c.restore(); q.style = Paint.Style.STROKE; q.strokeWidth = dp(1).toFloat(); q.color = 0x33808080; c.drawPath(clip, q)   // ขอบบาง รูปขาวไม่กลืนกับการ์ดขาว
         }
@@ -1099,8 +1195,8 @@ class MainActivity : Activity() {
 
         bar = FrameLayout(this).apply { isClickable = true; visibility = View.INVISIBLE }
         openBtn = tool { pick() }; outBtn = tool { free(outBtn) { if (view.pages.size > 1) askOut() else takeOut() } }; fitBtn = tool { free(fitBtn) { view.fitAnimated(); tell(fitBtn, s("ตั้งตรงแล้ว", "Straightened")) } }; flipBtn = tool { free(flipBtn) { view.flip(); lockLook(); keep(); tell(flipBtn, if (view.pose.flip) s("กลับซ้ายขวาแล้ว", "Mirrored") else s("กลับเป็นปกติแล้ว", "Back to normal")) } }; lockBtn = tool { toggleLock() }; infoBtn = tool { openSheet() }
-        bgBtn = tool { toggleColors() }; bulbBtn = tool { toggleAwake() }
-        for (b in listOf(openBtn, outBtn, fitBtn, flipBtn, lockBtn, bgBtn, bulbBtn)) bar.addView(b, lp(dp(52), dp(52)))
+        sunBtn = tool { lightLook(); pop(lightPop) }; bgBtn = tool { toggleColors() }; bulbBtn = tool { toggleAwake() }
+        for (b in listOf(openBtn, outBtn, fitBtn, flipBtn, sunBtn, lockBtn, bgBtn, bulbBtn)) bar.addView(b, lp(dp(52), dp(52)))
         dot = View(this).apply { background = round(0xFFFA5252.toInt(), 5); visibility = View.GONE }
         infoBox = FrameLayout(this).apply { addView(infoBtn, lp(-1, -1)); addView(dot, lp(dp(10), dp(10), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(9); leftMargin = dp(13) }) }; bar.addView(infoBox, lp(dp(52), dp(52)))
         root.addView(bar, lp(dp(200), dp(52)))
@@ -1111,17 +1207,16 @@ class MainActivity : Activity() {
         tip = text(16f).apply { gravity = Gravity.CENTER; setTextColor(-1); setPadding(dp(16), dp(8), dp(16), dp(8)); background = round(SMOKE, 18); visibility = View.GONE; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         root.addView(tip, lp(-2, -2))
 
-        fun choice(ic: Int, press: () -> Unit) = text(16f, bold).mid().apply { gravity = Gravity.CENTER_VERTICAL; setTextColor(-1); setPadding(dp(18), 0, dp(24), 0); compoundDrawablePadding = dp(14); isClickable = true; isFocusable = true; background = round(0, 22, 0x40FFFFFF)
+        fun choice(ic: Int, press: () -> Unit) = text(16f, bold).mid().apply { gravity = Gravity.CENTER_VERTICAL; setTextColor(-1); setPadding(dp(18), dp(6), dp(20), dp(6)); minHeight = dp(50); compoundDrawablePadding = dp(14); isClickable = true; isFocusable = true; background = round(0, 22, 0x40FFFFFF)
             setCompoundDrawables(Still(tinted(ic, -1), this).apply { setBounds(0, 0, dp(24), dp(24)) }, null, null, null); setOnClickListener { press() } }
         outOne = choice(R.drawable.ic_one) { takeOut() }; outAll = choice(R.drawable.ic_all) { takeOut(true) }
-        outBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = round(SMOKE, 26); visibility = View.GONE; isClickable = true; setPadding(dp(4), dp(4), dp(4), dp(4)); for (b in listOf(outOne, outAll)) addView(b, LinearLayout.LayoutParams(-1, dp(50))) }
+        outBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = round(SMOKE, 26); visibility = View.GONE; isClickable = true; setPadding(dp(4), dp(4), dp(4), dp(4)); for (b in listOf(outOne, outAll)) addView(b, LinearLayout.LayoutParams(-1, -2)) }
         root.addView(outBox, lp(-2, -2))
         awakePop = Pick3(awakeWords) { k -> hideTip(); askAwake(k, true) }.apply { background = round(SMOKE, 26); visibility = View.GONE; isClickable = true }; root.addView(awakePop, lp(dp(304), -2))
 
         picker = Picker(); swatches = (0..3).map { Swatch(it) }
-        lightRow = LightRow()
-        colorBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = round(SMOKE, 26); visibility = View.GONE; isClickable = true
-            addView(LinearLayout(context).apply { swatches.forEach { addView(it, LinearLayout.LayoutParams(0, dp(52), 1f)) } }, LinearLayout.LayoutParams(-1, dp(52))); addView(lightRow, LinearLayout.LayoutParams(-1, dp(52))); addView(picker.apply { visibility = View.GONE }, LinearLayout.LayoutParams(-1, dp(200)).apply { leftMargin = dp(6); rightMargin = dp(6); bottomMargin = dp(8) }) }
+        swatchBox = LinearLayout(this); swatches.forEach { swatchBox.addView(it) }; picker.visibility = View.GONE
+        colorBox = LinearLayout(this).apply { background = round(SMOKE, 26); visibility = View.GONE; isClickable = true; gravity = Gravity.CENTER_VERTICAL }; turnColors(false)
         root.addView(colorBox, lp(dp(300), -2))
 
         buildVideo()
@@ -1207,7 +1302,7 @@ class MainActivity : Activity() {
         prevBtn = arrow(R.drawable.ic_left, -1); nextBtn = arrow(R.drawable.ic_right, 1); countText = text(16f, bold).mid().apply { gravity = Gravity.CENTER; setTextColor(-1); minWidth = dp(48) }
         counter = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); visibility = View.GONE; addView(prevBtn, LinearLayout.LayoutParams(dp(48), dp(48))); addView(countText, LinearLayout.LayoutParams(-2, -2)); addView(nextBtn, LinearLayout.LayoutParams(dp(48), dp(48))) }
         undoText = text(16f).apply { setTextColor(-1); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; undoBtn = button(16f) { bringBack() }.apply { fixed(16f); gravity = Gravity.CENTER; setTextColor(AMBER); setPadding(dp(14), 0, dp(14), 0); background = round(0, 22, 0x55FFFFFF); maxLines = 1; compoundDrawablePadding = dp(8) }
-        undoBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); isClickable = true; visibility = View.GONE; setPadding(dp(18), dp(2), dp(4), dp(2)); addView(undoText, LinearLayout.LayoutParams(-2, -2)); addView(undoBtn, LinearLayout.LayoutParams(-2, dp(48)).apply { leftMargin = dp(6) }) }
+        undoBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); isClickable = true; visibility = View.GONE; setPadding(dp(18), dp(2), dp(4), dp(2)); addView(undoText, LinearLayout.LayoutParams(-2, -2, 1f)); addView(undoBtn, LinearLayout.LayoutParams(-2, dp(48)).apply { leftMargin = dp(6) }) }
         floaters = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; elevation = dp(10).toFloat(); outlineProvider = null }
         offerText = text(16f).apply { setTextColor(-1); gravity = Gravity.CENTER; minLines = 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; offerBar = ThinBar()
         offerLater = button(16f) { sp.edit().putString("laterV", Updater.newer).putLong("laterT", System.currentTimeMillis()).apply(); offerBox.visibility = View.GONE }; offerGo = button(16f) { startUpdate() }
@@ -1258,7 +1353,7 @@ class MainActivity : Activity() {
         emptyTitle.setTextColor(ink); emptyHint.setTextColor(soft)
         bigBtn.setTextColor(-1); bigBtn.background = round(main, 28, 0x55FFFFFF)
         emptyInfo.setTextColor(ink); emptyInfo.background = round(if (d) chip else 0xFFEDEFF2.toInt(), 24, rip)
-        for ((b, ic) in listOf(openBtn to R.drawable.ic_folder, outBtn to R.drawable.ic_out, fitBtn to R.drawable.ic_fit, infoBtn to R.drawable.ic_set, bgBtn to R.drawable.ic_drop)) b.setImageDrawable(edged(ic, -1))
+        for ((b, ic) in listOf(openBtn to R.drawable.ic_folder, outBtn to R.drawable.ic_out, fitBtn to R.drawable.ic_fit, infoBtn to R.drawable.ic_set, bgBtn to R.drawable.ic_bucket)) b.setImageDrawable(edged(ic, -1))
         lockLook()
         pickPage.setBackgroundColor(if (d) canvas() else 0xFFF8F9FA.toInt()); pickTitle.setTextColor(ink); pickEmpty.setTextColor(soft)
         partBtn.setTextColor(ink); partBtn.background = round(chip, 14, rip)
@@ -1298,14 +1393,14 @@ class MainActivity : Activity() {
         emptyTitle.text = s(wTitle.first, wTitle.second)
         emptyHint.text = s(wHint.first, wHint.second)
         bigBtn.text = s(wBig.first, wBig.second)
-        name(openBtn, s("เปิดไฟล์", "Open")); name(outBtn, s("ปิดไฟล์", "Close")); name(fitBtn, s("ตั้งตรง", "Straight")); name(flipBtn, s("กลับด้าน", "Mirror")); name(infoBtn, s("ตั้งค่า", "Settings")); name(bgBtn, s("สีพื้นและความสว่าง", "Background and brightness")); listOf(s("สีเทา", "Grey"), s("สีขาว", "White"), s("สีดำ", "Black"), s("เลือกสีเอง", "Pick a color")).forEachIndexed { i, t -> swatches[i].contentDescription = t }; lockLook()
+        name(openBtn, s("เปิดไฟล์", "Open")); name(outBtn, s("ปิดไฟล์", "Close")); name(fitBtn, s("ตั้งตรง", "Straight")); name(flipBtn, s("กลับด้าน", "Mirror")); name(infoBtn, s("ตั้งค่า", "Settings")); name(bgBtn, s("สีพื้นหลัง", "Background color")); listOf(s("สีเทา", "Grey"), s("สีขาว", "White"), s("สีดำ", "Black"), s("เลือกสีเอง", "Pick a color")).forEachIndexed { i, t -> swatches[i].contentDescription = t }; lockLook()
         prevBtn.contentDescription = s("ไฟล์ก่อนหน้า", "Previous file"); nextBtn.contentDescription = s("ไฟล์ถัดไป", "Next file")
         partBtn.text = s("ตอนนี้เห็นแค่บางไฟล์ที่อนุญาตไว้\nแตะที่นี่เพื่ออนุญาตทั้งหมด", "Only the files you allowed are shown.\nTap here to allow all")
         gallery.countName = { p, v -> listOfNotNull(if (p > 0 || v == 0) s("$p รูป", if (p == 1) "1 photo" else "$p photos") else null, if (v > 0) s("$v วิดีโอ", if (v == 1) "1 video" else "$v videos") else null).joinToString(" ") }; gallery.videoName = s("วิดีโอ", "Video")
         gallery.fileName = { n -> s("$n ไฟล์", if (n == 1) "1 file" else "$n files") }; gallery.headSize = full(16f).toFloat()
         gallery.dayName = { d, month -> val now = java.time.LocalDate.now(); val m = (if (th) TH_MON else EN_MON)[d.monthValue - 1]
             if (month) "$m ${d.year}" else if (d == now) s("วันนี้", "Today") else if (d == now.minusDays(1)) s("เมื่อวาน", "Yesterday") else if (d.year == now.year || d.isAfter(now.minusMonths(6))) "${(if (th) TH_DAY else EN_DAY)[d.dayOfWeek.value - 1]} ${d.dayOfMonth} $m" else "${d.dayOfMonth} $m ${d.year}" }
-        vtexts(); undoBtn.text = s("เลิกทำ", "Undo"); name(sunBtn, s("ความสว่าง", "Brightness")); lightRow.words(); lightPop.words()
+        vtexts(); undoBtn.text = s("เลิกทำ", "Undo"); name(sunBtn, s("ความสว่าง", "Brightness")); lightPop.words()
         gallery.photoName = { i, v -> if (v) s("วิดีโอ ลำดับที่ $i", "Video $i") else s("รูปที่ $i", "Photo $i") }
         gallery.tickName = { i, n -> if (n > 0) s("ไฟล์ที่ $i อยู่ในชุดลำดับ $n แตะเพื่อเอาออก", "File $i is number $n in the set. Tap to remove") else s("เอาไฟล์ที่ $i เข้าชุด", "Add file $i to the set") }
         gallery.words(); pickBar()
@@ -1328,15 +1423,16 @@ class MainActivity : Activity() {
     /** วิธีใช้: ไอคอนจริงคู่กับคำอธิบาย จะได้รู้ว่าปุ่มไหนคืออะไร */
     private fun howText() {
         val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(); val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt()
-        val l = listOfNotNull(R.drawable.ic_bar to s("ไอคอนลอย กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบซ้ายหรือขวาก็ได้ สัญลักษณ์บนหัวบอกว่าไฟล์นี้เป็นรูปหรือวิดีโอ", "Floating icon. Press to show or hide the buttons, drag it to the left or right edge. The mark above it tells you if this file is a photo or a video"),
+        val l = listOfNotNull(R.drawable.ic_bar_down to s("ไอคอนลอย กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบซ้ายหรือขวาก็ได้ สัญลักษณ์บนหัวบอกว่าไฟล์นี้เป็นรูปหรือวิดีโอ", "Floating icon. Press to show or hide the buttons, drag it to the left or right edge. The mark above it tells you if this file is a photo or a video"),
             R.drawable.ic_folder to s("เปิดไฟล์ แตะรูปหรือวิดีโอเปิดเลย หรือกดค้างแล้วลากเพื่อเลือกหลายไฟล์ หรือแตะวงกลมทีละไฟล์ ปุ่มมุมขวาบนใช้ดูเฉพาะรูปหรือเฉพาะวิดีโอ กางหรือหุบสองนิ้วเพื่อเปลี่ยนขนาดรูป", "Open. Tap a photo or video to open it, or hold and drag to choose several. You can also tick circles one by one. The buttons at the top right show only photos or only videos. Pinch to change the size of the photos"),
             R.drawable.ic_out to s("ปิดไฟล์ เอาไฟล์นี้ออกจากจอหรือจากชุด ไฟล์จริงในมือถือไม่ถูกลบ ปิดผิดไฟล์ให้แตะเลิกทำ", "Close. Removes this file from the screen or the set. The real file on your phone is not deleted, and you can undo it"),
             R.drawable.ic_fit to s("ตั้งตรง ภาพกลับมาตรงและพอดีจอ", "Straight. The picture goes back upright and fits the screen"),
             R.drawable.ic_flip to s("กลับด้าน กลับซ้ายขวาแบบกระจก", "Mirror. Flips left and right"),
+            R.drawable.ic_sun to s("ความสว่าง แตะเพื่อเปิดแถบปรับ หรือแตะค้างแล้วลากขึ้นลงเพื่อปรับทันที ถือแนวนอนให้ลากซ้ายขวา แต่ละไฟล์จำความสว่างของตัวเอง ปุ่มท้ายแถบคือกลับเท่าเดิม", "Brightness. Tap to open the slider, or hold the button and drag up or down to change it at once. In landscape, drag left or right. Each file keeps its own brightness. The button at the end of the bar goes back to the original"),
             R.drawable.ic_lock to s("ล็อก ภาพไม่ขยับและจอไม่พลิก แต่ยังปัดเปลี่ยนไฟล์ได้", "Lock. The picture stays still and the screen does not rotate. You can still flick to change file"),
-            R.drawable.ic_drop to s("สีพื้นและความสว่าง แต่ละไฟล์จำความสว่างของตัวเอง ปุ่มท้ายแถบคือกลับเท่าเดิม", "Background and brightness. Each file keeps its own brightness. The button at the end of the bar goes back to the original"),
+            R.drawable.ic_bucket to s("สีพื้นหลัง เลือกเทา ขาว ดำ หรือสีที่ชอบ เห็นกับรูปทันที", "Background color. Choose grey, white, black or your own color and see it behind the picture at once"),
             R.drawable.ic_film to s("วิดีโอ แตะสองครั้งเพื่อเล่นหรือหยุด แตะหนึ่งครั้งเพื่อซ่อนหรือแสดงปุ่ม กดค้างขณะเล่นเพื่อดูเร็ว 2 เท่า ขณะหยุด ลากแถบขีดหรือกดปุ่มข้างปุ่มเล่นเพื่อเลื่อนทีละเฟรม", "Video. Double tap the picture to play or pause, hold it while playing to watch at 2x, tap once to hide or show the controls. While paused, drag the ruler or press the buttons beside Play to move one frame at a time"),
-            R.drawable.ic_vol to s("เสียง แตะเพื่อเปิดแถบปรับ หรือแตะค้างแล้วลากซ้ายขวาเพื่อปรับทันที เร่งได้ถึง 200% ช่วงสีเหลืองเสียงอาจแตก ปุ่มความสว่างของวิดีโอใช้แบบเดียวกัน", "Volume. Tap to open the slider, or hold the button and drag left or right to change it at once. Goes up to 200%. In the yellow part the sound may distort. The brightness button of a video works the same way"),
+            R.drawable.ic_vol to s("เสียง แตะเพื่อเปิดแถบปรับ หรือแตะค้างแล้วลากขึ้นลงเพื่อปรับทันที ถือแนวนอนให้ลากซ้ายขวา เร่งได้ถึง 200% ช่วงสีเหลืองเสียงอาจแตก", "Volume. Tap to open the slider, or hold the button and drag up or down to change it at once. In landscape, drag left or right. Goes up to 200%. In the yellow part the sound may distort"),
             R.drawable.ic_bulb_on to s("ไม่ให้หน้าจอดับ เลือกได้ว่าเฉพาะแอปนี้หรือทุกแอป สีเหลืองคือใช้กับทุกแอปอยู่ แบตเหลือ 15% จะเลิกใช้กับทุกแอปเอง", "Keep screen on, in this app only or in all apps. Yellow means all apps. All apps turns off by itself when the battery is at 15%"),
             R.drawable.ic_set to s("ตั้งค่า ภาษา โหมดมืด ความเข้มของไอคอน และอัปเดตแอป", "Settings. Language, dark mode, icon strength and app updates"),
             0 to s("สองนิ้ว: หมุน ซูม และเลื่อนรูปพร้อมกัน", "Two fingers: turn, zoom and move the photo together"),
