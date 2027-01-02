@@ -811,7 +811,7 @@ class E2ETest {
     /** วัดความสว่างบนจอตั้งแต่ปัดกลับมาที่วิดีโอ และเวลาตั้งแต่สั่งเปิดจนเห็นรูป */
     @Test fun g9k_switch() {
         val out = StringBuilder(); fun lum(): Int { val b = ua.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false); return Color.green(b.getPixel(W / 2, H / 2)) }
-        fun watch(tag: String, ms: Long = 3500): List<Int> { val t0 = SystemClock.uptimeMillis(); val l = ArrayList<Int>(); out.append(tag); while (SystemClock.uptimeMillis() - t0 < ms) { val t = SystemClock.uptimeMillis() - t0; val v = lum(); l += v; out.append(" $t:$v/${if (a.player?.ready == true) "V" else "-"}") }; out.append("\n"); return l }
+        fun watch(tag: String, ms: Long = 3500): List<Int> { val t0 = SystemClock.uptimeMillis(); val l = ArrayList<Int>(); out.append(tag); while (SystemClock.uptimeMillis() - t0 < ms) { val t = SystemClock.uptimeMillis() - t0; val moving = a.view.slide != 0f; val v = lum(); if (!moving) l += v;   /* ภาพที่กำลังเลื่อนผ่านมีแถบดำของคลิปเอง ไม่นับ */ out.append(" $t:$v/${if (a.player?.ready == true) "V" else "-"}") }; out.append("\n"); return l }
         fun steady(l: List<Int>, want: Int, tag: String) = assertTrue("แสงกระโดด $tag want $want $l", l.all { abs(it - 32) <= 3 || abs(it - want) <= 3 } && abs(l.last() - want) <= 3)
         lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("hintSet2", true); putBoolean("hint13", true) }; start()
         loadAll(solid("k1.png", 0xFF202020.toInt()), vid("clip.mp4"), solid("k2.png", 0xFF202020.toInt())); ins.runOnMainSync { a.view.go(1) }; until(15000) { a.player?.ready == true }; on { a.player!!.pause(); a.player!!.seek(3000) }; SystemClock.sleep(2500)
