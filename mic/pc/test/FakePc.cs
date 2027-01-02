@@ -6,6 +6,7 @@ class FakePc {
     System.Net.ServicePointManager.ServerCertificateValidationCallback = (o1, c1, ch1, e1) => true;
     string dir = a[0]; int secs = int.Parse(a[1]); Directory.CreateDirectory(dir);
     File.WriteAllText(Path.Combine(dir, "settings.json"), "{\"pc\":\"e2e0e2e0e2e0e2e0\",\"key\":\"" + new string('k', 16) + "0123456789abcdef" + "\",\"name\":\"FAKE-PC\"}", Encoding.UTF8);
+    Engine.TestCmds = true;
     var e = new Engine(dir); e.AskApprove = n => { Console.WriteLine("ASK " + n); return true; };
     e.Start();
     string lastKey = ""; long frames = 0; int lastBuf = 0;

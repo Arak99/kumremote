@@ -297,6 +297,38 @@ class E2ETest {
         } finally { MicService.testPcOff = false; MicService.fastMs = 120_000; MicService.waitPollMs = 15_000; MicService.stop(ctx); Thread.sleep(800) }
     }
 
+    /** v2.19: สั่งคอมจำลองให้ตอบช้า (จำลอง Wi-Fi ร้านช้า) — ต่อแยกสายสั้นๆ ไม่ยุ่งกับสายไมค์ */
+    private fun pcSlow(ms: Int) {
+        val l = TcpLink(ctx, "10.0.2.2", Proto.TCP_PORT, 3000)
+        l.sendText("{\"t\":\"testslow\",\"ms\":\"$ms\"}"); Thread.sleep(500); l.close()
+    }
+
+    @Test fun g1_slowWifiStaysConnectedWithLiteAudio() {
+        // v2.19 (Arak 2/1/2027): Wi-Fi ร้านช้า คอมตอบช้า 7 วิ → v2.18 ตัดสายแล้วต่อใหม่ทุก 7–13 วิ
+        // ต้อง: ไม่หลุดเลย + เปลี่ยนเป็นเสียงแบบเบาเอง + บอกในแอป · Wi-Fi กลับมาดี → กลับเป็นเสียงเต็มเอง
+        val s = Store(ctx); s.pcs = emptyList()
+        s.upsert(PcInfo("e2e0e2e0e2e0e2e0", key, "FAKE-PC", listOf("10.0.2.2")))
+        MicService.goodBackMs = 8000
+        try {
+            front(); MicService.start(ctx)
+            assertTrue("ต่อไม่ได้", waitConnected(40)); Thread.sleep(3000)
+            assertTrue("Wi-Fi ปกติต้องส่งเสียงเต็ม", !MicService.lite)
+            pcSlow(7000)
+            assertTrue("คอมตอบช้าแล้วไม่เปลี่ยนเป็นเสียงแบบเบา", waitFor(15) { MicService.lite })
+            log("lite detail=${MicState.detail}")
+            assertTrue("ต้องบอกในแอปว่าสัญญาณช้า: ${MicState.detail}", MicState.detail.contains("แบบเบา"))
+            shot("phone_20_slow_wifi_lite")
+            var drops = 0; var was = true
+            for (i in 0 until 120) { val c = MicState.connected; if (was && !c) drops++; was = c; Thread.sleep(250) }
+            log("slow 30s drops=$drops connected=${MicState.connected}")
+            assertEquals("คอมตอบช้าแล้วสายหลุด", 0, drops)
+            pcSlow(0)
+            assertTrue("Wi-Fi ดีขึ้นแล้วไม่กลับเป็นเสียงเต็ม", waitFor(30) { !MicService.lite })
+            assertTrue("กลับเป็นเสียงเต็มแล้วต้องยังต่ออยู่", MicState.connected)
+            log("back to full detail=${MicState.detail}")
+        } finally { try { pcSlow(0) } catch (_: Exception) {}; MicService.goodBackMs = 60_000; MicService.stop(ctx); Thread.sleep(1500) }
+    }
+
     @Test fun f3_stopsAfterWaitingTooLong() {
         // รอนานเกินกำหนด (จริง 1 ชม. — ทดสอบ 6 วิ) → หยุดเองพร้อมบอกเหตุผล + แตะลองใหม่ได้
         val s = Store(ctx); s.pcs = emptyList()

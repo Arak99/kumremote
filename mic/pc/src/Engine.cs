@@ -18,19 +18,21 @@ namespace SabaijaiMic
         public readonly ILink Link; readonly Engine E;
         public string Nonce = Proto.RandomHex(16), PhoneId, PhoneName, Via;
         public bool Authed, Muted, Paused, Closed;
+        public byte LastType; public string Why;   // v2.19 ชนิดเสียงล่าสุด · เหตุที่ปิดสาย (จดลงบันทึก)
         public volatile bool Asking;
         public DateTime LastRx = DateTime.UtcNow;
         public Session(Engine e, ILink l) { E = e; Link = l; }
         public void SendHello() { Nonce = Proto.RandomHex(16); Send(Json.Make("t", "hello", "pc", E.S.pc, "name", E.S.name, "nonce", Nonce, "v", Proto.Version)); }
-        public void Send(string s) { try { Link.SendText(s); } catch (Exception ex) { E.Log("ส่งไม่ได้: " + ex.Message); Close(); } }
-        public void Close() { if (Closed) return; Closed = true; try { Link.Close(); } catch { } E.SessionClosed(this); }
+        public void Send(string s) { try { Link.SendText(s); } catch (Exception ex) { Close("คอมส่งข้อความหามือถือไม่ได้ (" + ex.Message + ")"); } }
+        public void Close(string why = null) { if (Closed) return; Closed = true; Why = why; try { Link.Close(); } catch { } E.SessionClosed(this); }
         public void OnText(string s)
         {
             LastRx = DateTime.UtcNow;
             var j = Json.Parse(s); string t = Json.Str(j, "t");
             if (t == null) return;
             if (t == "hi") { SendHello(); return; }
-            if (t == "ping") { Send("{\"t\":\"pong\"}"); return; }
+            if (t == "ping") { int d = E.TestPongDelayMs; if (d > 0) Engine.Later(d, () => Send("{\"t\":\"pong\"}")); else Send("{\"t\":\"pong\"}"); return; }
+            if (t == "testslow" && Engine.TestCmds) { int ms; int.TryParse(Json.Str(j, "ms") ?? "0", out ms); E.TestPongDelayMs = ms; E.Log("ทดสอบ: ตอบช้า " + ms + " ms"); return; }
             if (t == "mute") { Muted = Json.Bool(j, "on"); return; }
             if (t == "pause") { Paused = Json.Bool(j, "on"); return; }
             if (t == "auth" || t == "ask") E.HandleAuth(this, t, j);
@@ -126,6 +128,9 @@ namespace SabaijaiMic
             lock (lk) foreach (var s in sessions.ToArray()) try { s.Link.Close(); } catch { }
         }
         static void Thread(ThreadStart f) { var t = new Thread(f); t.IsBackground = true; t.Start(); }
+        public static void Later(int ms, Action f) { Thread(() => { System.Threading.Thread.Sleep(ms); try { f(); } catch { } }); }
+        /// <summary>v2.19 ทดสอบเท่านั้น (คอมจำลองเปิด): ให้มือถือสั่งคอมตอบช้าได้ เพื่อจำลอง Wi-Fi ช้า</summary>
+        public static bool TestCmds; public volatile int TestPongDelayMs;
 
         // ---------- หาคอม ----------
         void UdpLoop()
@@ -183,7 +188,7 @@ namespace SabaijaiMic
             lock (lk) sessions.Add(s);
             try
             {
-                c.ReceiveTimeout = 10000;
+                c.ReceiveTimeout = 20000;
                 s.SendHello();
                 while (!s.Closed)
                 {
@@ -191,8 +196,9 @@ namespace SabaijaiMic
                     if (kind == 0) s.OnText(Encoding.UTF8.GetString(d)); else if (kind == 1) s.OnAudio(d);
                 }
             }
-            catch { }
-            s.Close();
+            catch (EndOfStreamException) { s.Close("มือถือปิดสายเอง (หยุดไมค์ หรือเปลี่ยนไปต่อทางอื่น)"); }
+            catch (Exception ex) { s.Close("สาย Wi-Fi/USB ขาด (" + Short(ex) + ")"); }
+            s.Close("มือถือปิดสายเอง");
         }
 
         // ---------- ทางเน็ต ----------
@@ -243,7 +249,7 @@ namespace SabaijaiMic
                 }
                 catch (Exception ex) { RelayError = "ต่อเน็ตไม่ได้ (" + Short(ex) + ")"; }
                 RelayOk = false; ws = null;
-                var rs = relaySession; if (rs != null) rs.Close();
+                var rs = relaySession; if (rs != null) rs.Close("ทางอินเทอร์เน็ตของคอมหลุด" + (RelayError != null ? " (" + RelayError + ")" : ""));
                 try { w.Abort(); w.Dispose(); } catch { }
                 if (stop) return;
                 if (RelayError == null) RelayError = "หลุดจากเน็ต กำลังต่อใหม่";
@@ -258,12 +264,12 @@ namespace SabaijaiMic
             var j = Json.Parse(s);
             if (Json.Str(j, "t") == "peer")
             {
-                if (!Json.Bool(j, "on")) { var old = relaySession; if (old != null) old.Close(); }
+                if (!Json.Bool(j, "on")) { var old = relaySession; if (old != null) old.Close("มือถือออกจากทางอินเทอร์เน็ต"); }
                 return;
             }
             if (Json.Str(j, "t") == "hi")
             {
-                var old = relaySession; if (old != null) old.Close();
+                var old = relaySession; if (old != null) old.Close("มือถือต่อทางอินเทอร์เน็ตใหม่");
                 var ns = new Session(this, new RelayLink(this)); relaySession = ns; lock (lk) sessions.Add(ns);
             }
             var rs = relaySession; if (rs != null) rs.OnText(s);
@@ -307,10 +313,19 @@ namespace SabaijaiMic
             Jb.Reset(s.Link.Local ? 40 : 160);
             if (prev != null && prev != s && prev.PhoneId != pid) prev.Send(Json.Make("t", "taken", "by", pname));
             Log("รับเสียงจาก " + pname + " ทาง " + via);
+            // v2.19: มือถือเครื่องเดิมต่อเข้ามาใหม่ทั้งที่สายเดิมยังไม่ปิด = สายเดิมค้าง → ปิดทิ้งและจดไว้
+            if (prev != null && prev != s && prev.PhoneId == pid) { Log("  (สายเดิมทาง " + prev.Via + " ค้างอยู่ มือถือเลยต่อใหม่)"); prev.Close("มีสายใหม่แทน"); }
         }
         public void Audio(Session s, byte[] p)
         {
             if (s != Active) return;
+            // v2.19: มือถือสลับชนิดเสียงเอง (Wi-Fi ช้า = แบบเบา) → จด + ปรับที่พักเสียงให้พอดี
+            if (p.Length > 0 && p[0] != s.LastType)
+            {
+                if (s.LastType != 0 && s.Link.Local) Log(p[0] == Proto.AudioAdpcm24 ? "Wi-Fi ช้า มือถือเปลี่ยนไปส่งเสียงแบบเบา" : "Wi-Fi ดีขึ้น มือถือกลับมาส่งเสียงแบบเต็ม");
+                s.LastType = p[0];
+                if (s.Link.Local) Jb.Reset(p[0] == Proto.AudioAdpcm24 ? 120 : 40);
+            }
             short[] pcm = Proto.DecodeAudio(p);
             int peak = 0; foreach (short v in pcm) { int a = v < 0 ? -v : v; if (a > peak) peak = a; }
             Level = Math.Max(Level * 0.88f, Proto.Loud(peak));
@@ -320,15 +335,17 @@ namespace SabaijaiMic
         {
             lock (lk) sessions.Remove(s);
             if (relaySession == s) relaySession = null;
-            if (Active == s) { Active = null; Jb.Reset(40); Log("มือถือหลุด/หยุด: " + s.PhoneName); }
+            if (Active == s) { Active = null; Jb.Reset(40); Log("มือถือหลุด/หยุด: " + s.PhoneName + " ทาง " + s.Via + (string.IsNullOrEmpty(s.Why) ? "" : " — " + s.Why)); }
         }
+        /// <summary>v2.19: เดิม 8 วิ สั้นไปตอน Wi-Fi/เน็ตช้า (ตัดสายทิ้งทั้งที่ยังใช้ได้) → 15 วิ</summary>
+        public const int DeadSec = 15;
         void Watchdog()
         {
             while (!stop)
             {
                 System.Threading.Thread.Sleep(1000);
                 Session[] all; lock (lk) all = sessions.ToArray();
-                foreach (var s in all) if (!s.Asking && (DateTime.UtcNow - s.LastRx).TotalSeconds > 8) s.Close();
+                foreach (var s in all) if (!s.Asking && (DateTime.UtcNow - s.LastRx).TotalSeconds > DeadSec) s.Close("ไม่ได้ยินอะไรจากมือถือ " + DeadSec + " วินาที");
                 if (Active == null) Level *= 0.5f;
             }
         }
