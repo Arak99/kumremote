@@ -44,8 +44,8 @@ Daemon will be stopped at the end of the build
 > Task :othermic:mergeDebugResources
 > Task :othermic:packageDebugResources
 > Task :othermic:createDebugCompatibleScreenManifests
-> Task :othermic:parseDebugLocalResources
 > Task :othermic:extractDeepLinksDebug
+> Task :othermic:parseDebugLocalResources
 > Task :othermic:processDebugMainManifest
 > Task :othermic:processDebugManifest
 > Task :othermic:javaPreCompileDebug
@@ -81,21 +81,21 @@ Daemon will be stopped at the end of the build
 
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MainActivity.kt:54:141 'scaledDensity: Float' is deprecated. Deprecated in Java
-w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MicService.kt:419:13 The value '0' assigned to 'var fails: Int defined in com.arak.sabaijaimic.MicService.connectLoop' is never used
+w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/MicService.kt:428:13 The value '0' assigned to 'var fails: Int defined in com.arak.sabaijaimic.MicService.connectLoop' is never used
 w: file:///home/runner/work/kumremote/kumremote/mic/android/app/src/main/java/com/arak/sabaijaimic/WakeShare.kt:83:18 Annotations on block-level expressions are being parsed differently depending on presence of a new line after them. Use new line if whole block-level expression must be annotated or wrap annotated expression in parentheses
 
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebug
-> Task :app:processDebugJavaRes
 > Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
 > Task :app:mergeProjectDexDebug
 > Task :app:mergeDebugJavaResource
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798650791445.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798881603445.json
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 48s
 70 actionable tasks: 70 executed
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -117,9 +117,9 @@ Daemon will be stopped at the end of the build
 > Task :app:javaPreCompileDebug UP-TO-DATE
 > Task :app:mergeDebugShaders UP-TO-DATE
 > Task :app:compileDebugShaders NO-SOURCE
-> Task :app:processDebugManifestForPackage
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:processDebugManifestForPackage
 > Task :app:compressDebugAssets UP-TO-DATE
 > Task :app:desugarDebugFileDependencies UP-TO-DATE
 > Task :app:checkDebugDuplicateClasses UP-TO-DATE
@@ -143,15 +143,7 @@ Daemon will be stopped at the end of the build
 > Task :othermic:mergeDebugResources UP-TO-DATE
 > Task :othermic:packageDebugResources UP-TO-DATE
 > Task :othermic:parseDebugLocalResources UP-TO-DATE
-> Task :app:processDebugResources
 > Task :othermic:createDebugCompatibleScreenManifests UP-TO-DATE
-> Task :app:compileDebugKotlin UP-TO-DATE
-> Task :app:compileDebugJavaWithJavac NO-SOURCE
-> Task :app:dexBuilderDebug UP-TO-DATE
-> Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
-> Task :app:processDebugJavaRes UP-TO-DATE
-> Task :app:mergeDebugJavaResource UP-TO-DATE
-> Task :app:mergeProjectDexDebug UP-TO-DATE
 > Task :othermic:extractDeepLinksDebug UP-TO-DATE
 > Task :othermic:processDebugMainManifest UP-TO-DATE
 > Task :othermic:processDebugManifest UP-TO-DATE
@@ -169,7 +161,15 @@ Daemon will be stopped at the end of the build
 > Task :othermic:dexBuilderDebug UP-TO-DATE
 > Task :othermic:mergeDebugGlobalSynthetics UP-TO-DATE
 > Task :othermic:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugResources
 > Task :othermic:mergeDebugJavaResource UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebug UP-TO-DATE
+> Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:mergeProjectDexDebug UP-TO-DATE
 > Task :othermic:checkDebugDuplicateClasses UP-TO-DATE
 > Task :othermic:mergeDebugStartupProfile UP-TO-DATE
 > Task :othermic:mergeExtDexDebug UP-TO-DATE
@@ -187,7 +187,7 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798650839050.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798881652538.json
 
-BUILD SUCCESSFUL in 12s
+BUILD SUCCESSFUL in 13s
 70 actionable tasks: 9 executed, 61 up-to-date

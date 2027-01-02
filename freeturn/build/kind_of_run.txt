@@ -1,1 +1,1 @@
-quick=1 com.arak.freeturn.E2ETest#g95_takeOut,com.arak.freeturn.E2ETest#g4_dragIcon,com.arak.freeturn.E2ETest#g96_staysAsLeft
+quick=0 com.arak.freeturn.E2ETest

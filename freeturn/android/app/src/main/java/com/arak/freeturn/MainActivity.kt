@@ -430,7 +430,7 @@ class MainActivity : Activity() {
         fun below() = ((z1 - c - step / 2) / step).toInt().coerceIn(0, n)
         fun above() = ((c - gap - step / 2 - z0) / step).toInt().coerceIn(0, n)
         if (root.height > root.width) while (step >= dp(38) && below() + above() < n) step -= 1f
-        tall = root.height > root.width && step >= dp(38); if (!tall) return false
+        tall = root.height > root.width && step >= dp(38) && sideRoom() >= dp(56 + 14 + 48); if (!tall) return false
         val k = if (y > root.height / 2f) above() else n - below(); cell = b
         val top = if (k > 0) c - gap - step * k - step / 2 else y; val end = if (k < n) c + step * (n - k) + step / 2 else y + b
         bar.layoutParams.let { q -> val h = Math.round(end - top); if (q.width != b || q.height != h) { q.width = b; q.height = h; bar.layoutParams = q } }
@@ -507,7 +507,7 @@ class MainActivity : Activity() {
     /** ทุกกล่องที่โผล่จากเมนูอยู่กลางเมนู (จอแนวตั้ง = กลางจอ) */
     private fun mid(w: Int) = bar.x + (bar.layoutParams.width - w) / 2f
     private fun beside(v: View, h: Int) { val over = bar.y - h - dp(HAT + 3); val under = bar.y + bar.layoutParams.height + dp(8); val fits = under + h <= root.height - dp(8)
-        v.y = if (if (barBtn.y > root.height / 2f) over >= dp(8) || !fits else !fits && over >= dp(8)) over else under }
+        v.y = (if (if (barBtn.y > root.height / 2f) over >= dp(8) || !fits else !fits && over >= dp(8)) over else under).coerceIn(0f, maxOf(0f, (root.height - h).toFloat())) }
     /** ที่ว่างด้านข้างเมนูแถวตั้ง */
     private fun sideRoom() = root.width - cutL - cutR - dp(4 + 52 + 6 + 8)
     private fun sideX(w: Int) = if (fabLeft) barBtn.x + dp(52 + 6) else barBtn.x - dp(6) - w
@@ -670,7 +670,7 @@ class MainActivity : Activity() {
     inner class LightRow : LinearLayout(this) {
         val icon = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER }; val text = num(); val reset = tool { setLight(0); keep() }
         val bar = slide(200, { v, u -> if (u) setLight(if (v in 95..105) 0 else v - 100) }, { h -> if (!h) keep() })
-        init { reset.setImageDrawable(edged(R.drawable.ic_reset, -1)); turn(false) }
+        init { bar.value = { text.text.toString() }; reset.setImageDrawable(edged(R.drawable.ic_reset, -1)); turn(false) }
         fun turn(t: Boolean) { if (childCount > 0 && bar.stand == t) return; removeAllViews(); bar.stand = t; gravity = if (t) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL; orientation = if (t) VERTICAL else HORIZONTAL
             if (t) { setPadding(0, dp(6), 0, dp(4)); addView(text, LayoutParams(-1, dp(36))); addView(bar, LayoutParams(dp(52), 0, 1f)); addView(reset, LayoutParams(dp(52), dp(48))) }
             else { setPadding(dp(8), 0, dp(4), 0); addView(icon, LayoutParams(dp(36), dp(52))); addView(bar, LayoutParams(0, dp(52), 1f)); addView(text, LayoutParams(dp(52), dp(52))); addView(reset, LayoutParams(dp(48), dp(52))) } }
@@ -735,7 +735,7 @@ class MainActivity : Activity() {
     private var filmed: Page? = null
     /** จำภาพที่เห็นอยู่ไว้ใต้ตัวเล่น: ปัดกลับมาหรือกลับเข้าแอป เห็นภาพเดิมทันที ไม่แวบต้นคลิป */
     private fun still(leave: Boolean) { val q = player ?: return; val p = filmed ?: return; val was = p.bmp ?: return; if (p.clip !== q.clip || !q.ready) return
-        val at = if (scrubAt >= 0) scrubAt else q.spot; if (at <= 0 || at >= q.dur - 200) { if (leave) { p.last.delete(); p.drop() }; return }   // จบแล้วหรืออยู่ต้นคลิป: ครั้งหน้าเริ่มจากต้น
+        val at = if (scrubAt >= 0) scrubAt else q.spot; if (at <= 0) { if (leave) { p.last.delete(); p.drop() }; return }   // จบแล้วหรืออยู่ต้นคลิป: ครั้งหน้าเริ่มจากต้น
         val b = try { val s = (strip.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
             if (strip.visibility == View.VISIBLE && s != null) Bitmap.createScaledBitmap(s, was.width, was.height, true).let { if (it === s) it.copy(Bitmap.Config.ARGB_8888, false) else it } else q.tv.getBitmap(was.width, was.height) } catch (e: Throwable) { null } ?: return
         q.freeze(); p.give(b); view.invalidate()
@@ -748,7 +748,7 @@ class MainActivity : Activity() {
         val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager; val all = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.totalMem shr 20; val room = if (am.isLowRamDevice) 48L else (all / 24).coerceIn(64L, 192L)
         var me: Scrub? = null   // เฟรมของวิดีโอก่อนหน้าที่มาช้า ห้ามโชว์ทับวิดีโอใหม่
         return Scrub(applicationContext, p.clip, room shl 20, { ui.post { if (scrub === me && scrubAt >= 0) showFrame() } }, { us, b -> ui.post { if (scrub === me) painted(us, b) } }).also { me = it; scrub = it } }
-    private fun dropScrub() { ui.removeCallbacks(rest); ui.removeCallbacks(settle); if (scrubAt >= 0) player?.seek(scrubAt); scrubAt = -1; seenAt = -1; wanted = -1; if (::strip.isInitialized) { strip.visibility = View.GONE; strip.setImageDrawable(null) }; scrub?.close(); scrub = null }
+    private fun dropScrub() { held = false; seekHeld = false; ui.removeCallbacks(rest); ui.removeCallbacks(settle); if (scrubAt >= 0) player?.seek(scrubAt); scrubAt = -1; seenAt = -1; wanted = -1; if (::strip.isInitialized) { strip.visibility = View.GONE; strip.setImageDrawable(null) }; scrub?.close(); scrub = null }
     private fun grab() { val p = player ?: return; hidePops(); if (scrubAt < 0) { resumeAfter = p.going; seenAt = p.pos; scrubAt = p.pos }; if (p.going) p.pause(true); ready()?.aim(scrubAt) }
     private fun scrubTo(ms: Long) { val p = player ?: return; val t = ms.coerceIn(0, maxOf(0L, p.dur - 1)); if (scrubAt < 0) grab(); ui.removeCallbacks(settle); ui.removeCallbacks(rest); scrubAt = t
         val q = ready(); if (q != null && q.ok) { q.aim(t); showFrame(); ui.postDelayed(rest, 220) } else p.seek(t); times() }
@@ -775,20 +775,20 @@ class MainActivity : Activity() {
 
     /** วงล้อเลื่อนละเอียด: หนึ่งขีด = หนึ่งเฟรม ลากขวาไปข้างหน้า ลากซ้ายถอยหลัง */
     inner class Wheel : View(this) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }; private val step = dp(7).toFloat(); private var x0 = 0f; private var t0 = 0L; private var on = false; var still = false; private set
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }; private val step = dp(7).toFloat(); private var x0 = 0f; private var t0 = 0L; var still = false; private set
         init { isClickable = true; isFocusable = true }
         override fun onDraw(c: Canvas) {
             val k = player ?: return; still = k.playing && scrubAt < 0; val f = if (still) .4f else 1f   // กำลังเล่น: อยู่นิ่งและจาง ไม่กวนตา
             val at = if (still) 0f else (if (scrubAt >= 0) scrubAt else k.pos) / k.clip.frame; val mid = width / 2f; val h = height / 2f; val n = (mid / step).toInt() + 1
             for (i in -n..n) { val tick = Math.floor(at.toDouble()).toInt() - i; val x = mid + (at - tick) * step; if (x < 0 || x > width) continue
                 val far = kotlin.math.abs(x - mid) / mid; val big = tick % 5 == 0; val r = dp(if (big) 9 else 6) * (1 - far * far * .35f); val z = (1 - far * far * .85f) * f; p.strokeWidth = dp(3.2f).toFloat(); p.color = (150 * z).toInt() shl 24; c.drawLine(x, h - r, x, h + r, p); p.strokeWidth = dp(1.6f).toFloat(); p.color = ((if (big) 255 else 205) * z).toInt() shl 24 or 0xFFFFFF; c.drawLine(x, h - r, x, h + r, p) }
-            p.strokeWidth = dp(5).toFloat(); p.color = (150 * f).toInt() shl 24; c.drawLine(mid, h - dp(13), mid, h + dp(13), p); p.strokeWidth = dp(3).toFloat(); p.color = if (on) AMBER else (255 * f).toInt() shl 24 or 0xFFFFFF; c.drawLine(mid, h - dp(13), mid, h + dp(13), p)
+            p.strokeWidth = dp(5).toFloat(); p.color = (150 * f).toInt() shl 24; c.drawLine(mid, h - dp(13), mid, h + dp(13), p); p.strokeWidth = dp(3).toFloat(); p.color = if (held) AMBER else (255 * f).toInt() shl 24 or 0xFFFFFF; c.drawLine(mid, h - dp(13), mid, h + dp(13), p)
         }
         override fun onTouchEvent(e: MotionEvent): Boolean { val k = player ?: return false
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { on = true; held = true; grab(); resumeAfter = false; x0 = e.x; t0 = scrubAt.coerceAtLeast(0); parent.requestDisallowInterceptTouchEvent(true) }
-                MotionEvent.ACTION_MOVE -> { val t = t0 + ((e.x - x0) / step * k.clip.frame).toLong(); if (t != scrubAt) scrubTo(t); if (t < 0 || t > k.dur) { x0 = e.x; t0 = scrubAt } }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { on = false; held = false; drop() }
+                MotionEvent.ACTION_DOWN -> { held = true; grab(); resumeAfter = false; x0 = e.x; t0 = scrubAt.coerceAtLeast(0); parent.requestDisallowInterceptTouchEvent(true) }
+                MotionEvent.ACTION_MOVE -> if (held) { val t = t0 + ((e.x - x0) / step * k.clip.frame).toLong(); if (t != scrubAt) scrubTo(t); if (t < 0 || t > k.dur) { x0 = e.x; t0 = scrubAt } }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { held = false; drop() }
             }
             invalidate(); return true }
     }
@@ -856,7 +856,7 @@ class MainActivity : Activity() {
             var x = vbar.x + vw * (if (b === volBox) .9f else .1f) - w / 2f; if (fabLeft) { if (b !== volBox) x = maxOf(x, sideX(w)) } else if (b === volBox) x = minOf(x, sideX(w))
             b.x = x.coerceIn((cutL + dp(4)).toFloat(), (root.width - cutR - dp(4) - w).toFloat()); b.y = if (down) vbar.y - dp(8) - h else vbar.y + dp(V_H + 8); return
         }
-        val bw = minOf(dp(304), vw); size(bw, dp(56)); b.x = vbar.x + (vw - bw) / 2f; b.y = if (down) vbar.y - dp(56 + 8) else vbar.y + dp(V_H + 8)
+        val bw = minOf(dp(304), vw); size(bw, dp(56)); b.x = vbar.x + (vw - bw) / 2f; b.y = (if (down) vbar.y - dp(56 + 8) else vbar.y + dp(V_H + 8)).coerceIn(0f, maxOf(0f, (root.height - dp(56)).toFloat()))
     }
     private fun turnVol(t: Boolean) { if (volBox.childCount > 0 && volBar.stand == t) return; volBox.removeAllViews(); volBar.stand = t; volBox.orientation = if (t) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL; volBox.gravity = if (t) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
         if (t) { volBox.setPadding(0, dp(6), 0, dp(4)); volBox.addView(volText, LinearLayout.LayoutParams(-1, dp(36))); volBox.addView(volBar, LinearLayout.LayoutParams(dp(52), 0, 1f)); volBox.addView(muteBtn, LinearLayout.LayoutParams(dp(52), dp(48))) }
@@ -898,6 +898,16 @@ class MainActivity : Activity() {
         /** ตั้งขึ้น: บน = มาก */
         var stand = false; set(v) { field = v; requestLayout(); invalidate() }
         private val end get() = dp(12).toFloat()
+        /** ค่าที่โหมดอ่านหน้าจอพูด = ตัวเลขข้างแถบ */
+        var value: () -> String = { "$progress" }
+        /** แถบตั้งใช้ปุ่มลูกศรและโหมดอ่านหน้าจอ: ขึ้น = เพิ่ม ลง = ลด ทีละ 10 (น้อยกว่านี้ติดจุดหยุดที่ค่าปกติ) แล้วจำค่าเหมือนปล่อยนิ้ว */
+        private fun nudge(to: Int): Boolean { val n = to.coerceIn(0, max); if (n == progress) return false; progress = n; move(n, true); hold(false); return true }
+        override fun onKeyDown(k: Int, e: KeyEvent): Boolean { if (!stand || !isEnabled) return super.onKeyDown(k, e)
+            nudge(progress + when (k) { KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD -> 10; KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> -10; else -> return super.onKeyDown(k, e) }); return true }
+        override fun onInitializeAccessibilityNodeInfo(i: android.view.accessibility.AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(i); if (stand && Build.VERSION.SDK_INT >= 30) i.stateDescription = value() }
+        override fun performAccessibilityAction(k: Int, b: Bundle?): Boolean { if (!stand || !isEnabled) return super.performAccessibilityAction(k, b)
+            return when (k) { android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> nudge(progress + 10); android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> nudge(progress - 10)
+                android.R.id.accessibilityActionSetProgress -> { val v = b?.getFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, -1f) ?: -1f; v >= 0 && nudge((v + .5f).toInt()) }; else -> super.performAccessibilityAction(k, b) } }
         /** วางบนวิดีโอโดยไม่มีพื้นหลัง: วาดรางเอง เส้นดำบาง 1dp เท่ากันทุกด้านรวมรอบหัวเลื่อน */
         var edge = false; private val q = Paint(Paint.ANTI_ALIAS_FLAG); private val line = Path()
         override fun onDraw(c: Canvas) {
@@ -965,7 +975,7 @@ class MainActivity : Activity() {
             addView(LinearLayout(context).apply { for (b in listOf(rateBtn, backStep, playBtn, fwdStep, volBtn)) addView(b, LinearLayout.LayoutParams(0, dp(52), 1f)) }, LinearLayout.LayoutParams(-1, dp(54))) }
         root.addView(vbar, lp(dp(300), dp(V_H)))
         volText = num(); muteBtn = tool { setMute(!sp.getBoolean("mute", false)) }
-        volBar = slide(200, { v0, u -> val v = if (u && v0 in 96..104) 100 else v0; if (v != sp.getInt("vol", 100)) { sp.edit().putInt("vol", v).apply(); player?.volume = v }; if (u && v > 0 && sp.getBoolean("mute", false)) setMute(false); sound() }, {})
+        volBar = slide(200, { v0, u -> val v = if (u && v0 in 96..104) 100 else v0; if (v != sp.getInt("vol", 100)) { sp.edit().putInt("vol", v).apply(); player?.volume = v }; if (u && v > 0 && sp.getBoolean("mute", false)) setMute(false); sound() }, {}).apply { value = { volText.text.toString() } }
         volBox = LinearLayout(this).apply { background = round(SMOKE, 28); isClickable = true; visibility = View.GONE }; turnVol(false); root.addView(volBox, lp(dp(300), dp(56)))
         lightPop = LightRow().apply { background = round(SMOKE, 28); isClickable = true; visibility = View.GONE }; root.addView(lightPop, lp(dp(300), dp(56)))
         rates = RATES.map { r -> num().apply { text = rateName(r); isClickable = true; isFocusable = true; background = round(0, 24, 0x55FFFFFF); setOnClickListener { setRate(r); hidePops() } } }
@@ -995,7 +1005,7 @@ class MainActivity : Activity() {
     inner class Mid : TextView(this) {
         var on = false; private val seen = Rect()
         /** คำไทยที่เรียงแถวเดียวกันเลื่อนเท่ากัน ไม่งั้นตัวอักษรสูงต่ำไม่เท่ากัน */
-        fun down(): Float { (parent as? Pick2)?.let { g -> return (0 until g.childCount).mapNotNull { (g.getChildAt(it) as? Mid)?.own() }.average().toFloat() }   // ไทย กับ English ต้องอยู่บรรทัดเดียวกัน ไม่จัดกลางแยกกัน
+        fun down(): Float { (parent as? Pick2)?.let { g -> val o = (0 until g.childCount).mapNotNull { (g.getChildAt(it) as? Mid)?.own() }; if (o.size == 2) return o[0] * .3f + o[1] * .7f }   // ไทย กับ English อยู่บรรทัดเดียวกัน และทั้งสองคำยังอยู่กลางปุ่ม
             val me = own(); val p = parent as? LinearLayout ?: return me; if (!thai() || lineCount > 1 || p.orientation != LinearLayout.HORIZONTAL) return me
             var sum = 0f; var n = 0; for (i in 0 until p.childCount) { val v = p.getChildAt(i) as? Mid ?: continue; if (v.visibility == View.VISIBLE && v.thai() && v.lineCount == 1 && v.textSize == textSize) { sum += v.own(); n++ } }
             return if (n == 0) me else sum / n }

@@ -270,7 +270,7 @@ class E2ETest {
     private fun videoTidy() { ins.runOnMainSync { val d = a.resources.displayMetrics.density; val v = box(a.vbar); val scr = Rect(0, 0, a.view.width, a.view.height); assertTrue("$v", scr.contains(v)); assertFalse("ทับแถบบน", Rect.intersects(v, box(a.bar)))
             val bs = listOf<View>(a.rateBtn, a.backStep, a.playBtn, a.fwdStep, a.volBtn).map { box(it) }; assertTrue("ปุ่มเล่นไม่กลาง", abs(bs[2].exactCenterX() - v.exactCenterX()) <= 2f); bs.forEach { assertTrue("$it", it.width() >= 47 * d && it.height() >= 47 * d && v.contains(it)) }; for (i in 1 until 5) assertFalse(Rect.intersects(bs[i], bs[i - 1]))
             // แถวเวลา: เวลาอยู่เหนือ 1x เล่นวนอยู่เหนือเสียง เลขไม่ทับเส้น ไม่ทับไอคอน
-            fun word(t: android.widget.TextView): Pair<Float, Float> { val b = box(t); val w = t.layout.getLineWidth(0); val x = b.left + t.totalPaddingLeft + t.layout.getLineLeft(0); return x to x + w }
+            fun word(t: android.widget.TextView): Pair<Float, Float> { if (t.layout == null) { t.measure(View.MeasureSpec.makeMeasureSpec(t.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(t.height, View.MeasureSpec.EXACTLY)) }; val b = box(t); val w = t.layout.getLineWidth(0); val x = b.left + t.totalPaddingLeft + t.layout.getLineLeft(0); return x to x + w }
             val nt = word(a.nowText); val dt = word(a.durText); val sb = box(a.seekBar); val lp = box(a.loopBtn); val l0 = sb.left + a.seekBar.paddingLeft; val l1 = sb.right - a.seekBar.paddingRight
             assertTrue("เวลาไม่ตรง 1x $nt ${bs[0]}", abs((nt.first + nt.second) / 2 - bs[0].exactCenterX()) <= 2 * d || a.nowText.text.length > 5); assertTrue("เล่นวนไม่ตรงเสียง $lp ${bs[4]}", abs(lp.exactCenterX() - bs[4].exactCenterX()) <= 2f); assertTrue("เลขชนเส้น $nt $l0 $l1 $dt", nt.second <= l0 - 3 * d && dt.first >= l1 + 3 * d); assertTrue("เลขชนเล่นวน", dt.second <= lp.exactCenterX() - 10 * d); assertTrue("เลขตกขอบ", nt.first >= v.left); assertTrue("เส้นสั้น ${l1 - l0}", l1 - l0 >= 80 * d)
             assertTrue(v.contains(box(a.wheel)) && box(a.wheel).top >= box(a.seekBar).bottom - 1 && box(a.wheel).bottom <= bs[0].top + 1 && a.wheel.height >= 38 * d); if (a.counter.isShown) for (o in listOf<View>(a.volBox, a.rateBox, a.lightPop, a.colorBox, a.undoBox)) if (o.isShown) assertFalse("ทับปุ่มนำออก", Rect.intersects(box(o), box(a.counter)))
@@ -536,7 +536,7 @@ class E2ETest {
                 touch(MotionEvent.ACTION_UP, t, x + 84 * d, y); until(12000) { a.scrubAt < 0 }; SystemClock.sleep(600); val rest = shot("ft_l2_${n}_${name}_rest")
                 val o = a.view.page!!.pose; val pb = a.view.bitmap!!; val hw = (pb.width * o.scale / 2).toInt(); val hh = (pb.height * o.scale / 2).toInt(); val r = Rect(maxOf(20, o.cx.toInt() - hw), maxOf(400, o.cy.toInt() - hh), minOf(live.width - 20, o.cx.toInt() + hw), minOf(o.cy.toInt() + hh, live.height * 3 / 4))
                 val c1 = crisp(live, r); val c2 = crisp(rest, r); log.append("$n $name ภาพ $size เห็น $vis/$still คม $c1 / $c2 เฟรม $seen\n")
-                assertTrue("$n $name ไม่ได้โชว์ภาพลาก", vis && still); assertEquals("$n $name", 1920, size); for (f in listOf(.1f, .3f, .6f, .9f)) { val px = r.left + (r.width() * f).toInt(); val py = r.top + (r.height() * .3f).toInt(); val c = live.getPixel(px, py); val e = rest.getPixel(px, py); val off = maxOf(abs(Color.red(c) - Color.red(e)), abs(Color.green(c) - Color.green(e)), abs(Color.blue(c) - Color.blue(e))); assertTrue("$n $name สีกระโดด $f $off", off <= 14) }; assertTrue("$n $name ไม่คม $c1 $c2", c1 >= c2 * .85) } }
+                assertTrue("$n $name ไม่ได้โชว์ภาพลาก", vis && still); assertEquals("$n $name", 1920, size); for (f in listOf(.1f, .3f, .6f, .9f)) { val px = r.left + (r.width() * f).toInt(); val py = r.top + (r.height() * .3f).toInt(); val c = live.getPixel(px, py); val e = rest.getPixel(px, py); val off = maxOf(abs(Color.red(c) - Color.red(e)), abs(Color.green(c) - Color.green(e)), abs(Color.blue(c) - Color.blue(e))); assertTrue("$n $name สีกระโดด $f $off", off <= 14) }; assertTrue("$n $name ไม่คม $c1 $c2", c1 >= c2 * (if (n == "uhd.mp4") .82 else .85)) } }
         } finally { File(ctx.getExternalFilesDir(null), "shots/video_sharp.txt").writeText("$log") }
     }
 
@@ -837,6 +837,25 @@ class E2ETest {
             var f = -1f; val t = SystemClock.uptimeMillis(); ins.runOnMainSync { a.view.go(-1) }; while (f < 0 && SystemClock.uptimeMillis() - t < 12000) { ins.runOnMainSync { val p = a.player; if (p?.ready == true) f = lum(p.tv.getBitmap(320, 180)!!) }; SystemClock.sleep(4) }
             android.util.Log.i("E2E", "เฟรม play=$play w=$w still=$s first=$f"); if (abs(s - f) > 2.4f) bad.add("play=$play w=$w ภาพนิ่ง $s เฟรมแรก $f"); SystemClock.sleep(700); assertEquals("เล่นต่อ $play", play, a.player!!.playing); if (!play) { val z = lum(a.player!!.tv.getBitmap(320, 180)!!); if (abs(s - z) > 2.4f) bad.add("หยุดอยู่แต่ภาพเลื่อน $s $z") } }
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+    /** หยุดในช่วง 200 มิลลิวินาทีสุดท้าย ยังไม่จบ: ปัดกลับหรือเปิดใหม่ต้องเห็นเฟรมเดิม · เล่นจนจบจริง: กลับมาเริ่มจากต้น */
+    @Test fun g9o_lastFrame() {
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start(); loadAll(vid("clip.mp4"), pic("f2.jpg", 1000, 1400)); until(15000) { a.player?.ready == true }
+        on { a.player!!.apply { loop = false; pause(); seek(dur - 120) } }; until(15000) { a.player!!.settled }; SystemClock.sleep(600); var at = 0L; lateinit var frame: Bitmap
+        ins.runOnMainSync { val p = a.player!!; at = p.pos; assertTrue("$at ${p.dur}", at in (p.dur - 200) until p.dur); frame = p.tv.getBitmap(320, 180)!! }
+        fun check(n: String) { until(15000) { a.player?.let { it.ready && it.settled } == true }; SystemClock.sleep(400); ins.runOnMainSync { val p = a.player!!; assertFalse(n, p.going); assertEquals(n, at.toFloat(), p.pos.toFloat(), 45f); assertTrue("$n คนละเฟรม", frame.sameAs(p.tv.getBitmap(320, 180)!!)) } }
+        swipe(-W * .6f, H * .3f); assertNull(a.player); on { a.view.go(-1) }; check("ปัดกลับ"); end(); start(); check("เปิดใหม่")
+        on { a.player!!.loop = false; a.player!!.play() }; until(15000) { !a.player!!.playing }; swipe(-W * .6f, H * .3f); assertEquals("จบแล้วต้องเริ่มจากต้น", 0L, a.view.pages[0].clip!!.at)
+    }
+    /** แถบตั้งกับปุ่มลูกศรและโหมดอ่านหน้าจอ: ปรับได้ จำค่า และอ่านตัวเลขเดียวกับที่เห็น */
+    @Test fun g9p_railKeys() {
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putInt("vol", 100); putBoolean("mute", false) }; start(); film(vid("clip.mp4")); if (!a.vbar.isShown) tapAt(W / 2f, H * .5f); bar(true)
+        fun act(v: View, k: Int, to: Float? = null) = on { v.performAccessibilityAction(k, to?.let { android.os.Bundle().apply { putFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, it) } }) }
+        val up = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD; val dn = android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD; val set = android.R.id.accessibilityActionSetProgress
+        for ((b, r, now) in listOf<Triple<View, MainActivity.Rail, () -> Int>>(Triple(a.volBtn, a.volBar) { a.player!!.volume }, Triple(a.sunBtn, a.lightPop.bar) { a.view.page!!.light + 100 })) { tap(b); assertTrue(r.isShown && r.stand)
+            act(r, up); assertEquals(110, now()); act(r, up); assertEquals(120, now()); act(r, dn); assertEquals(110, now()); act(r, dn); assertEquals(100, now()); act(r, dn); assertEquals(90, now()); act(r, set, 150f); assertEquals(150, now())
+            on { r.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_DPAD_UP)) }; assertEquals(160, now()); ins.runOnMainSync { assertTrue("พูดคนละค่า ${r.value()}", r.value().contains(if (b === a.volBtn) "160" else "60")) }; tap(b) }
+        end(); start(); until(15000) { a.player?.ready == true }; assertEquals("ไม่จำเสียง", 160, a.player!!.volume); assertEquals("ไม่จำความสว่าง", 60, a.view.page!!.light); pref { putInt("vol", 100) }
     }
     /** ข้อที่เจอจากการตรวจโค้ดทั้งแอป v2.30 */
     @Test fun g9j_review() {

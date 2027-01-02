@@ -69,6 +69,15 @@ class MicService : Service() {
         @Volatile var testPcOff = false
         /** เปลี่ยนตัวเลือกเสียงระหว่างใช้งาน → เปิดไมค์ใหม่ทันที */
         @Volatile var restartRecorder = false
+        /** v2.19: Wi-Fi ช้า → ส่งเสียงแบบเบา (บีบอัด เบากว่าราว 8 เท่า) แทนเสียงเต็ม กันสายหลุด */
+        @Volatile var lite = false
+        /** v2.19: ไม่ได้ยินคอมตอบนานเท่านี้ถึงถือว่าหลุด (เดิม 6 วิ สั้นไป ตอน Wi-Fi/เน็ตช้าตัดทิ้งทั้งที่ยังใช้ได้) */
+        const val DEAD_LOCAL_MS = 12_000L
+        const val DEAD_NET_MS = 15_000L
+        /** ตอบช้ากว่านี้ = Wi-Fi ช้า เปลี่ยนเป็นเสียงแบบเบา · เร็วกว่า GOOD ติดกัน 1 นาที = กลับเป็นเสียงเต็ม */
+        const val SLOW_MS = 700L
+        const val GOOD_MS = 300L
+        @Volatile var goodBackMs = 60_000L
         fun toggleMute(ctx: Context) { ctx.startService(Intent(ctx, MicService::class.java).setAction(ACT_MUTE)) }
     }
 
@@ -334,7 +343,7 @@ class MicService : Service() {
                     if (WakeTap.on && !recCall && !MicState.muted) WakeTap.offer(out48, 960)   // ระหว่างคุยสายไม่แบ่ง
                     val l = link
                     if (l == null || !l.alive || !MicState.connected || MicState.muted) { relayFill = 0; continue }
-                    if (l.local) {
+                    if (l.local && !lite) {
                         l.sendAudio(Proto.audioPacket(Proto.AUDIO_PCM48, seq++, Proto.pcmBytes(out48, 960)))
                     } else {
                         for (i in 0 until 480) relayBuf[relayFill + i] = ((out48[i * 2] + out48[i * 2 + 1]) / 2).toShort()
@@ -426,13 +435,31 @@ class MicService : Service() {
             // อยู่ในสาย: ping ทุก 2 วิ, ถ้าใช้ทางเน็ตอยู่ คอยหาทางตรงทุก 10 วิ
             var lastPong = System.currentTimeMillis(); var lastPing = 0L; var lastProbe = System.currentTimeMillis()
             var probe: Thread? = null
+            // v2.19: วัดว่าคอมตอบเร็วแค่ไหน → ช้า = เสียงแบบเบา · เร็วต่อเนื่อง 1 นาที = กลับเป็นเสียงเต็ม
+            var pingAt = 0L; var goodSince = 0L; lite = false
+            fun setLite(on: Boolean) {
+                if (lite == on || !l!!.local) return
+                lite = on; android.util.Log.i("SBJMIC_NET", "lite=$on")
+                setStatus(L.t("${pc.name} ได้ยินแล้ว", "${pc.name} can hear you"),
+                    if (on) L.t("ต่อทาง ${viaText(l!!.via)} · สัญญาณช้า เลยส่งเสียงแบบเบาให้สายไม่หลุด", "Connected via ${viaText(l!!.via)} · slow signal, sending lighter audio so it stays connected")
+                    else L.t("ต่อทาง ", "Connected via ") + viaText(l!!.via), true)
+            }
             while (!stopping && l!!.alive) {
                 val now = System.currentTimeMillis()
-                if (now - lastPing > 2000) { l.sendText("{\"t\":\"ping\"}"); lastPing = now }
+                if (now - lastPing > 2000) { l.sendText("{\"t\":\"ping\"}"); lastPing = now; if (pingAt == 0L) pingAt = now }
+                if (pingAt != 0L && now - pingAt > SLOW_MS * 2) setLite(true)   // ยังไม่ตอบ ก็รู้แล้วว่าช้า
                 val m = l.inbox.poll(250, java.util.concurrent.TimeUnit.MILLISECONDS)
                 if (m == Link.CLOSED) break
                 if (m != null) {
-                    if (m.contains("\"pong\"") || m == "pong") lastPong = System.currentTimeMillis()
+                    if (m.contains("\"pong\"") || m == "pong") {
+                        val t = System.currentTimeMillis(); lastPong = t
+                        if (pingAt != 0L) {
+                            val rtt = t - pingAt; pingAt = 0L
+                            if (rtt > SLOW_MS) { setLite(true); goodSince = 0L }
+                            else if (rtt < GOOD_MS) { if (goodSince == 0L) goodSince = t; if (lite && t - goodSince > goodBackMs) setLite(false) }
+                            else goodSince = 0L
+                        }
+                    }
                     else try {
                         val j = JSONObject(m)
                         when (j.optString("t")) {
@@ -441,7 +468,7 @@ class MicService : Service() {
                         }
                     } catch (_: Exception) {}
                 }
-                if (System.currentTimeMillis() - lastPong > 6000) break
+                if (System.currentTimeMillis() - lastPong > (if (l.local) DEAD_LOCAL_MS else DEAD_NET_MS)) { android.util.Log.i("SBJMIC_NET", "no pong, drop"); break }
                 if (testPcOff) break
                 if (!l.local && probe == null && System.currentTimeMillis() - lastProbe > 10000) {
                     lastProbe = System.currentTimeMillis()
@@ -452,12 +479,12 @@ class MicService : Service() {
                     probe = null
                     val loc = probeResult; probeResult = null
                     if (loc != null) {
-                        link = loc; val old = l; l = loc; old.close(); lastPong = System.currentTimeMillis()
+                        link = loc; val old = l; l = loc; old.close(); lastPong = System.currentTimeMillis(); pingAt = 0L; goodSince = 0L; lite = false
                         MicState.via = viaText(loc.via); setStatus(L.t("${pc.name} ได้ยินแล้ว", "${pc.name} can hear you"), L.t("ต่อทาง ${viaText(loc.via)} (สลับจากอินเทอร์เน็ตเอง)", "Connected via ${viaText(loc.via)} (switched from internet)"), true)
                     }
                 }
             }
-            link = null; l?.close(); since = System.currentTimeMillis(); fails = 0
+            link = null; l?.close(); since = System.currentTimeMillis(); fails = 0; lite = false
             if (!stopping) setStatus(L.t("สายหลุด — กำลังต่อใหม่เอง", "Connection lost — reconnecting"), "", false)
         }
     }
