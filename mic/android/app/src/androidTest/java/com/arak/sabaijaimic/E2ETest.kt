@@ -502,6 +502,26 @@ class E2ETest {
         }
         ins.runOnMainSync { a.setLangForTest("th") }; Thread.sleep(800)
         shot("phone_14_after_lang_switch")
+        // v2.21: กดเปลี่ยนภาษาแล้วทุกแถวและทุกปุ่มต้องอยู่ที่เดิม ขนาดเท่าเดิม ทั้งตัวหนังสือปกติและขยาย
+        fun sameSpot(name: String) {
+            val now = MainActivity.current!!
+            val before = now.boxesForTest()
+            ins.runOnMainSync { now.setLangForTest("en") }; Thread.sleep(900); val en = now.boxesForTest(); shot("phone_22_pick_en_$name")
+            ins.runOnMainSync { now.setLangForTest("th") }; Thread.sleep(900); val th = now.boxesForTest(); shot("phone_22_pick_th_$name")
+            val moved = before.zip(en).filter { it.first != it.second }
+            log("lang keeps place $name n=${before.size} moved=$moved")
+            assertTrue("$name: มีน้อยเกินไป ${before.size}", before.size > 30)
+            assertEquals("$name: จำนวนชิ้นไม่เท่าเดิม", before.size, en.size)
+            assertTrue("$name: เปลี่ยนภาษาแล้วขยับ $moved", moved.isEmpty())
+            assertEquals("$name: กลับมาไทยแล้วไม่เท่าเดิม", before, th)
+        }
+        sameSpot("1.0")
+        for (k in listOf("1.3", "2.0")) {
+            sh("settings put system font_scale $k"); home(); front()
+            sh("input swipe 540 1700 540 200 300"); sh("input swipe 540 1700 540 900 300"); Thread.sleep(600)
+            sameSpot(k)
+        }
+        sh("settings put system font_scale 1.0"); home(); front()
         s.theme = "auto"; s.lang = "th"
     }
 }
