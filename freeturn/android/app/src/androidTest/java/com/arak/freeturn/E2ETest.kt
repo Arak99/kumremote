@@ -944,7 +944,8 @@ class E2ETest {
         lang("th"); wipe(); pref { putInt("tab", 0); remove("album"); putInt("zoom", 1); putBoolean("hintPick", true); putBoolean("hintZoom", true); putBoolean("hint13", true); putBoolean("hintVid", true) }; start(); val g = a.gallery; val now = java.time.LocalDate.now().toEpochDay().toInt()
         g.probe = { i, _ -> now - (if (i < 5) 0 else if (i < 7) 1 else (i - 7) / 4 * 9 + 3) }; tap(a.bigBtn); until { a.pickPage.isShown && g.size >= 49 }; SystemClock.sleep(2500); val d = a.resources.displayMetrics.density
         assertEquals(listOf("วันนี้", "เมื่อวาน"), g.titles().take(2)); assertEquals(3, g.grid.cols); shot("ft_r0_days"); val c = cells(); assertEquals(g.at(0)!!.id, c[0].tag); assertTrue("วันใหม่ต้องขึ้นแถวใหม่", c[5].left == c[0].left && c[5].top - c[4].bottom > 35 * d); assertEquals(c[0].width, c[5].width)
-        fun touch(act: Int, t: Long, l: List<FloatArray>) = send(act, t, l); val gb = box(g.grid)
+        fun touch(act: Int, t: Long, l: List<FloatArray>) = send(act, t, l)
+        val gb = box(g.grid)
         fun squeeze(r0: Float, r1: Float, name: String? = null) { val x = gb.exactCenterX(); val y = gb.exactCenterY(); val t = SystemClock.uptimeMillis(); fun p(r: Float) = listOf(floatArrayOf(x - r, y), floatArrayOf(x + r, y))
             touch(MotionEvent.ACTION_DOWN, t, p(r0).take(1)); touch(MotionEvent.ACTION_POINTER_DOWN or (1 shl 8), t, p(r0)); for (k in 1..12) { SystemClock.sleep(16); touch(MotionEvent.ACTION_MOVE, t, p(r0 + (r1 - r0) * k / 12)) }
             if (name != null) shot(name); touch(MotionEvent.ACTION_POINTER_UP or (1 shl 8), t, p(r1)); touch(MotionEvent.ACTION_UP, t, p(r1).take(1)); SystemClock.sleep(700); ins.waitForIdleSync() }
