@@ -939,11 +939,16 @@ class E2ETest {
             for (r in rows) { val b = r.map { box(it.img) }; assertTrue("ปกเหลื่อม $b", b.map { it.top }.distinct().size == 1 && b.map { it.height() }.distinct().size == 1 && b.maxOf { it.width() } - b.minOf { it.width() } <= 1)
                 assertTrue("แถวทับ", b[0].top >= end); assertEquals("จำนวนไม่อยู่แนวเดียวกัน", 1, r.map { box(it.num).top }.distinct().size); assertTrue(r.all { it.name.lineCount == 1 }); r.forEach { c -> assertTrue(c.name.bottom <= c.num.top && c.num.bottom <= c.height); end = max(end, box(c).bottom) } } } }
 
+    /** หมุนจอกลับแนวตั้งขณะที่แอปยังเปิดอยู่ แล้วรอจนกลับจริง (ปิดแอปก่อนแล้วค่อยหมุน จอค้างแนวนอนไปถึงข้อถัดไป) */
+    private fun upright() { for (k in 1..5) { ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(2000); if (!::a.isInitialized || a.view.height > a.view.width) return } }
     /** แกลเลอรีแบ่งวัน กางหุบสองนิ้ว แถบเลื่อนเร็ว และแตะรูปแล้วห้ามเห็นหน้าแรกคั่น */
     @Test fun i_x_days() {
-        lang("th"); wipe(); pref { putInt("tab", 0); remove("album"); putInt("zoom", 1); putBoolean("hintPick", true); putBoolean("hintZoom", true); putBoolean("hint13", true); putBoolean("hintVid", true) }; start(); val g = a.gallery; val now = java.time.LocalDate.now().toEpochDay().toInt()
+        lang("th"); wipe(); pref { putInt("tab", 0); remove("album"); putInt("zoom", 1); putBoolean("hintPick", true); putBoolean("hintZoom", true); putBoolean("hint13", true); putBoolean("hintVid", true) }; start(); upright(); assertTrue("จอต้องเป็นแนวตั้งก่อนเริ่ม", a.view.height > a.view.width); val g = a.gallery; val now = java.time.LocalDate.now().toEpochDay().toInt()
         g.probe = { i, _ -> now - (if (i < 5) 0 else if (i < 7) 1 else (i - 7) / 4 * 9 + 3) }; tap(a.bigBtn); until { a.pickPage.isShown && g.size >= 49 }; SystemClock.sleep(2500); val d = a.resources.displayMetrics.density
         assertEquals(listOf("วันนี้", "เมื่อวาน"), g.titles().take(2)); assertEquals(3, g.grid.cols); shot("ft_r0_days"); val c = cells(); assertEquals(g.at(0)!!.id, c[0].tag); assertTrue("วันใหม่ต้องขึ้นแถวใหม่", c[5].left == c[0].left && c[5].top - c[4].bottom > 35 * d); assertEquals(c[0].width, c[5].width)
+        // หมุนจอทั้งที่หน้าเลือกไฟล์เปิดอยู่: จำนวนช่องปรับตามความกว้าง หมุนกลับแล้วต้องเหมือนเดิม
+        try { ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90); until { a.view.width > a.view.height }; SystemClock.sleep(2000); assertTrue("แนวนอนต้องได้หลายช่องขึ้น ${g.grid.cols}", g.grid.cols >= 6); shot("ft_r8_land") } finally { upright() }
+        SystemClock.sleep(1500); assertEquals(3, g.grid.cols); assertEquals(g.at(0)!!.id, cells()[0].tag); assertTrue(a.pickPage.isShown)
         fun touch(act: Int, t: Long, l: List<FloatArray>) = send(act, t, l)
         val gb = box(g.grid)
         fun squeeze(r0: Float, r1: Float, name: String? = null) { val x = gb.exactCenterX(); val y = gb.exactCenterY(); val t = SystemClock.uptimeMillis(); fun p(r: Float) = listOf(floatArrayOf(x - r, y), floatArrayOf(x + r, y))
@@ -980,7 +985,7 @@ class E2ETest {
             assertTrue(albumCells().flatten().first { it.name.text == "Bualuang mBanking" }.img.drawable is android.graphics.drawable.BitmapDrawable)   // รูปล่าสุดเสีย ใช้รูปถัดไป
             end(); sh("settings put system font_scale 1.3"); go("ft_91_albums_big"); end(); sh("settings put system font_scale 1.0"); sh("wm density 540"); go("ft_92_albums_narrow"); end(); sh("wm density reset")
             go("ft_93_tmp"); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(3000); albumsTidy(); shot("ft_93_albums_land")
-        } finally { end(); ua.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0); sh("settings put system font_scale 1.0"); sh("wm density reset"); pref { putInt("tab", 0) } }
+        } finally { upright(); end(); sh("settings put system font_scale 1.0"); sh("wm density reset"); pref { putInt("tab", 0) } }
     }
 
     /** รุ่นใหม่: การ์ดขึ้นเอง · ไว้ก่อน · โหลดไม่ได้ · ไฟล์เสียต้องไม่ติดตั้ง */
