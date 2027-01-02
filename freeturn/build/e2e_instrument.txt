@@ -2,86 +2,25 @@
 com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
-...............
-Error in g92_videoMixed(com.arak.freeturn.E2ETest):
-java.lang.NullPointerException: Attempt to invoke virtual method 'float android.text.Layout.getLineWidth(int)' on a null object reference
-	at com.arak.freeturn.E2ETest.videoTidy$lambda$73$word(E2ETest.kt:273)
-	at com.arak.freeturn.E2ETest.videoTidy$lambda$73(E2ETest.kt:274)
-	at com.arak.freeturn.E2ETest.$r8$lambda$Mwj7JnwkpPlN7EYcQUybCaSer1Q(Unknown Source:0)
-	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda109.run(D8$$SyntheticClass:0)
-	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
-	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
-	at android.os.Handler.handleCallback(Handler.java:958)
-	at android.os.Handler.dispatchMessage(Handler.java:99)
-	at android.os.Looper.loopOnce(Looper.java:205)
-	at android.os.Looper.loop(Looper.java:294)
-	at android.app.ActivityThread.main(ActivityThread.java:8177)
-	at java.lang.reflect.Method.invoke(Native Method)
-	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-....
-Error in g97_clipStays(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: clip.avi ปิดเปิดแอป want=91 2ms:5/true 37ms:5/true 64ms:5/true 90ms:5/true 137ms:5/true 164ms:5/true 191ms:5/true 238ms:5/true 264ms:5/true 291ms:5/true 336ms:5/true 363ms:5/true 390ms:5/true 417ms:5/true 453ms:5/true 480ms:5/true 506ms:5/true 535ms:5/true 562ms:5/true 588ms:5/true 615ms:5/true 651ms:5/true 678ms:5/true 705ms:5/true 735ms:5/true 762ms:5/true 789ms:5/true 816ms:5/true 855ms:5/true 881ms:5/true 908ms:5/true 935ms:5/true 962ms:5/true 988ms:5/true 1015ms:5/true 1056ms:5/true 1083ms:5/true 1110ms:5/true 1136ms:5/true 1163ms:5/true 1190ms:5/true 1217ms:5/true 1256ms:5/true 1283ms:5/true 1310ms:5/true 1336ms:5/true 1363ms:5/true 1391ms:5/true 1417ms:5/true 1456ms:5/true 1483ms:5/true 1509ms:5/true 1536ms:5/true 1563ms:5/true 1590ms:5/true 1617ms:5/true 1653ms:5/true 1680ms:5/true 1706ms:5/true 1753ms:5/true 1780ms:5/true 1806ms:5/true 1855ms:5/true 1881ms:5/true 1908ms:5/true 1954ms:5/true 1981ms:5/true 2007ms:5/true 2055ms:5/true 2082ms:5/true 2108ms:5/true 2153ms:5/true 2180ms:5/true 2206ms:5/true 2253ms:5/true 2280ms:5/true 2307ms:5/true 2354ms:5/true 2380ms:5/true 2407ms:5/true 2454ms:5/true 2481ms:5/true 2508ms:5/true 2554ms:5/true 2581ms:5/true 2607ms:5/true 2653ms:5/true 2680ms:5/true 2706ms:5/true 2734ms:5/true 2768ms:5/true 2795ms:5/true 2821ms:5/true 2853ms:5/true 2880ms:5/true 2906ms:5/true 2933ms:5/true 2966ms:5/true 2992ms:5/true 3019ms:5/true 3054ms:5/true 3081ms:5/true 3108ms:5/true 3135ms:5/true 3172ms:5/true 3199ms:5/true 3226ms:5/true 3253ms:5/true 3279ms:5/true 3306ms:5/true 3333ms:5/true 3368ms:5/true 3395ms:5/true 3422ms:5/true 3453ms:5/true 3479ms:5/true expected:<0> but was:<116>
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at com.arak.freeturn.E2ETest.g97_clipStays$seen(E2ETest.kt:306)
-	at com.arak.freeturn.E2ETest.g97_clipStays(E2ETest.kt:309)
-....
-Error in g9a_sharpDrag(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: uhd.mp4 bar ไม่คม 2.2557168697638996 2.66639216806296
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g9a_sharpDrag(E2ETest.kt:539)
-.....
+......
 Error in g9g_oneRow(com.arak.freeturn.E2ETest):
-java.lang.AssertionError: คำไม่อยู่กลางปุ่ม 1.0_420_0 en 409..535 457..495
+java.lang.AssertionError: คำไม่อยู่กลางปุ่ม 1.3_420_0 th 427..553 463..509
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
 	at com.arak.freeturn.E2ETest.inkMid(E2ETest.kt:723)
 	at com.arak.freeturn.E2ETest.g9g_oneRow(E2ETest.kt:729)
-....................
+.....
 
-Time: 3,063.981
-There were 4 failures:
-1) g92_videoMixed(com.arak.freeturn.E2ETest)
-java.lang.NullPointerException: Attempt to invoke virtual method 'float android.text.Layout.getLineWidth(int)' on a null object reference
-	at com.arak.freeturn.E2ETest.videoTidy$lambda$73$word(E2ETest.kt:273)
-	at com.arak.freeturn.E2ETest.videoTidy$lambda$73(E2ETest.kt:274)
-	at com.arak.freeturn.E2ETest.$r8$lambda$Mwj7JnwkpPlN7EYcQUybCaSer1Q(Unknown Source:0)
-	at com.arak.freeturn.E2ETest$$ExternalSyntheticLambda109.run(D8$$SyntheticClass:0)
-	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
-	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2420)
-	at android.os.Handler.handleCallback(Handler.java:958)
-	at android.os.Handler.dispatchMessage(Handler.java:99)
-	at android.os.Looper.loopOnce(Looper.java:205)
-	at android.os.Looper.loop(Looper.java:294)
-	at android.app.ActivityThread.main(ActivityThread.java:8177)
-	at java.lang.reflect.Method.invoke(Native Method)
-	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-2) g97_clipStays(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: clip.avi ปิดเปิดแอป want=91 2ms:5/true 37ms:5/true 64ms:5/true 90ms:5/true 137ms:5/true 164ms:5/true 191ms:5/true 238ms:5/true 264ms:5/true 291ms:5/true 336ms:5/true 363ms:5/true 390ms:5/true 417ms:5/true 453ms:5/true 480ms:5/true 506ms:5/true 535ms:5/true 562ms:5/true 588ms:5/true 615ms:5/true 651ms:5/true 678ms:5/true 705ms:5/true 735ms:5/true 762ms:5/true 789ms:5/true 816ms:5/true 855ms:5/true 881ms:5/true 908ms:5/true 935ms:5/true 962ms:5/true 988ms:5/true 1015ms:5/true 1056ms:5/true 1083ms:5/true 1110ms:5/true 1136ms:5/true 1163ms:5/true 1190ms:5/true 1217ms:5/true 1256ms:5/true 1283ms:5/true 1310ms:5/true 1336ms:5/true 1363ms:5/true 1391ms:5/true 1417ms:5/true 1456ms:5/true 1483ms:5/true 1509ms:5/true 1536ms:5/true 1563ms:5/true 1590ms:5/true 1617ms:5/true 1653ms:5/true 1680ms:5/true 1706ms:5/true 1753ms:5/true 1780ms:5/true 1806ms:5/true 1855ms:5/true 1881ms:5/true 1908ms:5/true 1954ms:5/true 1981ms:5/true 2007ms:5/true 2055ms:5/true 2082ms:5/true 2108ms:5/true 2153ms:5/true 2180ms:5/true 2206ms:5/true 2253ms:5/true 2280ms:5/true 2307ms:5/true 2354ms:5/true 2380ms:5/true 2407ms:5/true 2454ms:5/true 2481ms:5/true 2508ms:5/true 2554ms:5/true 2581ms:5/true 2607ms:5/true 2653ms:5/true 2680ms:5/true 2706ms:5/true 2734ms:5/true 2768ms:5/true 2795ms:5/true 2821ms:5/true 2853ms:5/true 2880ms:5/true 2906ms:5/true 2933ms:5/true 2966ms:5/true 2992ms:5/true 3019ms:5/true 3054ms:5/true 3081ms:5/true 3108ms:5/true 3135ms:5/true 3172ms:5/true 3199ms:5/true 3226ms:5/true 3253ms:5/true 3279ms:5/true 3306ms:5/true 3333ms:5/true 3368ms:5/true 3395ms:5/true 3422ms:5/true 3453ms:5/true 3479ms:5/true expected:<0> but was:<116>
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at com.arak.freeturn.E2ETest.g97_clipStays$seen(E2ETest.kt:306)
-	at com.arak.freeturn.E2ETest.g97_clipStays(E2ETest.kt:309)
-3) g9a_sharpDrag(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: uhd.mp4 bar ไม่คม 2.2557168697638996 2.66639216806296
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.arak.freeturn.E2ETest.g9a_sharpDrag(E2ETest.kt:539)
-4) g9g_oneRow(com.arak.freeturn.E2ETest)
-java.lang.AssertionError: คำไม่อยู่กลางปุ่ม 1.0_420_0 en 409..535 457..495
+Time: 1,482.587
+There was 1 failure:
+1) g9g_oneRow(com.arak.freeturn.E2ETest)
+java.lang.AssertionError: คำไม่อยู่กลางปุ่ม 1.3_420_0 th 427..553 463..509
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
 	at com.arak.freeturn.E2ETest.inkMid(E2ETest.kt:723)
 	at com.arak.freeturn.E2ETest.g9g_oneRow(E2ETest.kt:729)
 
 FAILURES!!!
-Tests run: 52,  Failures: 4
+Tests run: 12,  Failures: 1
 
 
