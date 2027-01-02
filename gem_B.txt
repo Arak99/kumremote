@@ -1,0 +1,449 @@
+@@@ MainActivity.kt
+<<<<
+    private val fabLeft get() = sp.getBoolean("fabL", false)
+    private val fabY get() = sp.getFloat("fabY", 0f)
+    /** ขอบบนของแผงและข้อความ · ไอคอนลอยลงมาอีกให้วงกลมบนหัวไม่ชนรูกล้องหน้า */
+    private fun roof() = maxOf(dp(12), cutT + dp(8)).toFloat()
+    private fun topY() = maxOf(dp(HAT + 4), cutT + dp(HAT)).toFloat()
+    private fun botY() = maxOf(topY(), root.height - dp(28 + 60).toFloat())
+    private fun place() {
+        val w = root.width; if (w == 0) return; holdEmpty(w)
+        val y = topY() + (botY() - topY()) * fabY.coerceIn(0f, 1f); val b = dp(52)
+        (sheet.tag as View).let { v -> val q = v.layoutParams; val mw = if (w > dp(520)) dp(480) else -1; if (q.width != mw) { q.width = mw; v.layoutParams = q } }
+        barBtn.animate().cancel(); barBtn.scaleX = 1f; barBtn.scaleY = 1f; barBtn.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - b).toFloat(); barBtn.y = y
+        val l = listOf(openBtn, outBtn, fitBtn, flipBtn, sunBtn, lockBtn, bgBtn, bulbBtn, infoBox); val was = tall; val on = stack(l, y)
+        if (!on) {
+            val bw = if (w < dp(600)) w - cutL - cutR - dp(8) else (l.size + 1) * b
+            bar.layoutParams.let { q -> if (q.width != bw || q.height != b) { q.width = bw; q.height = b; bar.layoutParams = q } }
+            bar.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - bw).toFloat(); bar.y = y
+            spread(l, bw); barBtn.way = if (fabLeft) R.drawable.ic_bar_right else R.drawable.ic_bar; bar.pivotX = if (fabLeft) 0f else bw.toFloat(); bar.pivotY = dp(26).toFloat()
+        }
+        if (was != on || laidW != w || laidH != root.height) { laidW = w; laidH = root.height; hideTip() }   // หมุนจอหรือปรับขนาดหน้าต่าง: กล่องที่เปิดค้างวางคนละที่ ปิดไปเลย
+        // ข้อความและตัวนับอยู่ครึ่งจอตรงข้ามไอคอน ไม่ทับปุ่ม
+        val up = y > root.height / 2f && pickPage.visibility != View.VISIBLE; val f = floaters.layoutParams as FrameLayout.LayoutParams
+        val g = (if (up) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL
+        // แถบเล่นวิดีโออยู่ครึ่งจอตรงข้ามไอคอนเหมือนกัน ข้อความกับตัวนับขยับหลบ
+        val vq = vbar.layoutParams; val vw = minOf(w - cutL - cutR - dp(8), dp(480)); if (vq.width != vw) { vq.width = vw; vbar.layoutParams = vq }
+        vbar.x = cutL + (w - cutL - cutR - vw) / 2f; vbar.y = if (up) roof() else (root.height - dp(20) - dp(V_H)).toFloat()
+        // ชุดที่มีวิดีโอปนอยู่: ตัวนับอยู่เหนือแผงเล่นตลอดทั้งชุด ปัดเจอรูปหรือซ่อนแผงก็ไม่เลื่อนขึ้นลง
+        val lift = if ((vbar.visibility == View.VISIBLE || view.pages.size > 1 && view.pages.any { it.clip != null }) && pickPage.visibility != View.VISIBLE && sheet.visibility != View.VISIBLE) dp(V_H) + dp(4) else 0
+        val t = if (up) roof().toInt() + lift else 0; val m = if (up) 0 else if (pickPage.visibility == View.VISIBLE) dp(96) else if (lift > 0) dp(20) + lift else dp(36)
+        if (f.gravity != g || f.topMargin != t || f.bottomMargin != m) { f.gravity = g; f.topMargin = t; f.bottomMargin = m; floaters.layoutParams = f }
+        for (v in listOf<View>(volBox, rateBox, lightPop)) if (v.visibility == View.VISIBLE) seat(v)   // กล่องที่เปิดอยู่ตามแผงเล่นไป
+        slots(); aside(); fab(); hatHere()
+    }
+    /** พื้นที่แตะของวงกลมบนหัว: แตะหรือลากได้เหมือนไอคอนลอย */
+    lateinit var hat: View
+    private fun hatHere() { hat.x = barBtn.x; hat.y = barBtn.y - dp(HAT) }
+    /** เมนูกางเป็นแถวตั้งอยู่ (ถือแนวตั้ง) · เท็จ = แถวนอน (ถือแนวนอน หรือหน้าต่างเตี้ยจนแถวตั้งไม่พอ) · แถบปรับและกล่องเล็กทุกอันหันตามนี้ */
+    var tall = false; private set
+    private var cell = 0; private var laidW = 0; private var laidH = 0
+    /** ช่วงบนล่างของเมนูแถวตั้งและกล่องข้างเมนู เว้นที่แผงเล่นวิดีโอไว้เสมอ ปัดสลับรูปกับวิดีโอแล้วปุ่มไม่ขยับ */
+    private fun zone(y: Float) = if (y > root.height / 2f) roof() + dp(V_H + 8) to (root.height - dp(36)).toFloat() else topY() to (root.height - dp(20 + V_H + 8)).toFloat()
+    /** แถวตั้งชิดขอบเดียวกับไอคอนลอย โดยไอคอนลอยไม่ขยับ: กางลงถ้าไอคอนอยู่ครึ่งบน กางขึ้นถ้าอยู่ครึ่งล่าง ที่ฝั่งนั้นไม่พอ ส่วนที่เหลือไปอยู่อีกฝั่ง · คืนค่าว่าวางได้ไหม */
+    private fun stack(l: List<View>, y: Float): Boolean {
+        val b = dp(52); val n = l.size; val (z0, z1) = zone(y); val c = y + b / 2f; val gap = dp(HAT + 2)   // เว้นให้วงกลมบนหัวไอคอน
+        var step = minOf(dp(48).toFloat(), (z1 - z0 - b) / n)
+        fun below() = ((z1 - c - step / 2) / step).toInt().coerceIn(0, n)
+        fun above() = ((c - gap - step / 2 - z0) / step).toInt().coerceIn(0, n)
+        if (root.height > root.width) while (step >= dp(38) && below() + above() < n) step -= 1f
+        tall = root.height > root.width && step >= dp(38) && sideRoom() >= dp(56 + 14 + 48); if (!tall) return false
+        val k = if (y > root.height / 2f) above() else n - below(); cell = b
+        val top = if (k > 0) c - gap - step * k - step / 2 else y; val end = if (k < n) c + step * (n - k) + step / 2 else y + b
+        bar.layoutParams.let { q -> val h = Math.round(end - top); if (q.width != b || q.height != h) { q.width = b; q.height = h; bar.layoutParams = q } }
+        bar.x = barBtn.x; bar.y = top; bar.pivotX = b / 2f; bar.pivotY = c - top; barBtn.way = if (k * 2 > n) R.drawable.ic_bar_up else R.drawable.ic_bar_down; val h = step.toInt()
+        l.forEachIndexed { i, v -> val q = v.layoutParams; if (q.width != b || q.height != h) { q.width = b; q.height = h; v.layoutParams = q }; v.x = 0f; v.y = (if (i < k) c - gap - step * (k - i) else c + step * (i - k + 1)) - h / 2f - top }
+        return true
+    }
+    /** แถวนอน: ปุ่มทุกตัวรวมไอคอนลอยห่างเท่ากัน ขอบซ้ายขวาเท่ากัน แถบจึงอยู่กลางจอพอดีโดยไอคอนลอยไม่ต้องขยับ */
+    private fun spread(l: List<View>, bw: Int) {
+        val b = dp(52); val gap = (bw - b) / l.size.toFloat(); val cw = minOf(b.toFloat(), gap).toInt(); cell = cw; val from = if (fabLeft) 1 else 0
+        l.forEachIndexed { i, v -> val q = v.layoutParams; if (q.width != cw || q.height != b) { q.width = cw; q.height = b; v.layoutParams = q }; v.x = b / 2f + gap * (i + from) - cw / 2f; v.y = 0f }
+    }
+    /** ข้อความลอยหลบไปอีกฝั่ง เฉพาะตอนเมนูแถวตั้งยาวลงมาถึง (จอเตี้ย) */
+    private fun aside() {
+        val f = floaters.layoutParams as FrameLayout.LayoutParams; val top = f.gravity and Gravity.VERTICAL_GRAVITY_MASK == Gravity.TOP; val h = dp(if (offerBox.visibility == View.VISIBLE) 190 else 76)
+        val hit = tall && barOpen && (if (top) bar.y < f.topMargin + h else bar.y + bar.layoutParams.height > root.height - f.bottomMargin - h)
+        val l = if (!hit) dp(20) else if (fabLeft) dp(62) else dp(8); val r = if (!hit) dp(20) else if (fabLeft) dp(8) else dp(62)
+        val m = (l + r) / 2; floaters.translationX = (l - r) / 2f; if (f.leftMargin != m || f.rightMargin != m) { f.leftMargin = m; f.rightMargin = m; floaters.layoutParams = f }   // จัดกลางในที่ว่างข้างเมนู
+        val w = minOf(dp(300), root.width - l - r); offerBox.layoutParams.let { q -> if (q.width != w) { q.width = w; offerBox.layoutParams = q } }
+    }
+    /** ลากไอคอนไปวางที่ไหนก็ได้ ปล่อยแล้วชิดขอบซ้ายหรือขวา */
+    private val drag = object : View.OnTouchListener {
+        var ox = 0f; var oy = 0f; var sx = 0f; var sy = 0f; var on = false
+        val slop by lazy { ViewConfiguration.get(this@MainActivity).scaledTouchSlop * 1.3f }
+        override fun onTouch(v: View, e: MotionEvent): Boolean {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { v.animate().cancel(); ox = e.rawX; oy = e.rawY; sx = v.x; sy = v.y; on = false; v.isPressed = true }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = e.rawX - ox; val dy = e.rawY - oy
+                    if (!on && hypot(dx, dy) > slop) { on = true; v.isPressed = false; setBar(false); v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); v.animate().scaleX(1.25f).scaleY(1.25f).setDuration(100).start() }
+                    if (on) { v.x = (sx + dx).coerceIn(0f, (root.width - v.width).toFloat()); v.y = (sy + dy).coerceIn(topY(), botY()); fab(); hatHere() }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.isPressed = false
+                    if (!on) { if (e.actionMasked == MotionEvent.ACTION_UP) v.performClick() }
+                    else {
+                        val left = v.x + v.width / 2f < root.width / 2f; val span = botY() - topY()
+                        sp.edit().putBoolean("fabL", left).putFloat("fabY", if (span > 0) (v.y - topY()) / span else 0f).apply()
+                        val to = if (left) (cutL + dp(4)).toFloat() else (root.width - cutR - dp(4) - v.width).toFloat()
+                        v.animate().scaleX(1f).scaleY(1f).x(to).setDuration(180).withEndAction { place(); if (view.pages.isNotEmpty()) setBar(barWant) }.start()
+                    }
+                    on = false
+                }
+            }
+            return true
+        }
+    }
+====
+    private val fabLeft get() = sp.getBoolean("fabL", false)
+    private val fabY get() = if (sp.getFloat("fabY", 0f) >= .5f) 1f else 0f
+    /** ขอบบนของไอคอนลอย เว้นให้วงกลมบนหัวไม่ชนรูกล้องหน้า */
+    private fun topY() = maxOf(dp(HAT + 4), cutT + dp(HAT)).toFloat()
+    /** มุมล่าง: อยู่เหนือแผงเล่นวิดีโอเสมอ ทั้งตอนดูรูปและวิดีโอ */
+    private fun botY() = maxOf(topY(), root.height - dp(20 + V_H + 8 + 52).toFloat())
+    private fun place() {
+        val w = root.width; if (w == 0) return; holdEmpty(w)
+        val y = if (fabY >= .5f) botY() else topY(); val b = dp(52)
+        (sheet.tag as View).let { v -> val q = v.layoutParams; val mw = if (w > dp(520)) dp(480) else -1; if (q.width != mw) { q.width = mw; v.layoutParams = q } }
+        barBtn.animate().cancel(); barBtn.scaleX = 1f; barBtn.scaleY = 1f; barBtn.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - b).toFloat(); barBtn.y = y
+        val l = listOf(openBtn, outBtn, fitBtn, flipBtn, sunBtn, lockBtn, bgBtn, bulbBtn, infoBox); val was = tall; val on = stack(l, y)
+        if (!on) {
+            val bw = if (w < dp(600)) w - cutL - cutR - dp(8) else (l.size + 1) * b
+            bar.layoutParams.let { q -> if (q.width != bw || q.height != b) { q.width = bw; q.height = b; bar.layoutParams = q } }
+            bar.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - bw).toFloat(); bar.y = y
+            spread(l, bw); barBtn.way = if (fabLeft) R.drawable.ic_bar_right else R.drawable.ic_bar; bar.pivotX = if (fabLeft) 0f else bw.toFloat(); bar.pivotY = dp(26).toFloat()
+        }
+        if (was != on || laidW != w || laidH != root.height) { laidW = w; laidH = root.height; hideTip() }   // หมุนจอหรือปรับขนาดหน้าต่าง: กล่องที่เปิดค้างวางคนละที่ ปิดไปเลย
+        // แถบเล่นวิดีโออยู่ด้านล่างเสมอ ข้อความกับตัวนับอยู่ด้านล่างเหนือแผงเล่น
+        val f = floaters.layoutParams as FrameLayout.LayoutParams; val g = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        val vq = vbar.layoutParams; val vw = minOf(w - cutL - cutR - dp(8), dp(480)); if (vq.width != vw) { vq.width = vw; vbar.layoutParams = vq }
+        vbar.x = cutL + (w - cutL - cutR - vw) / 2f; vbar.y = (root.height - dp(20) - dp(V_H)).toFloat()
+        // ชุดที่มีวิดีโอปนอยู่: ตัวนับอยู่เหนือแผงเล่นตลอดทั้งชุด ปัดเจอรูปหรือซ่อนแผงก็ไม่เลื่อนขึ้นลง
+        val lift = if ((vbar.visibility == View.VISIBLE || view.pages.size > 1 && view.pages.any { it.clip != null }) && pickPage.visibility != View.VISIBLE && sheet.visibility != View.VISIBLE) dp(V_H) + dp(4) else 0
+        val m = if (pickPage.visibility == View.VISIBLE) dp(96) else if (lift > 0) dp(20) + lift else dp(36)
+        if (f.gravity != g || f.topMargin != 0 || f.bottomMargin != m) { f.gravity = g; f.topMargin = 0; f.bottomMargin = m; floaters.layoutParams = f }
+        for (v in listOf<View>(volBox, rateBox, lightPop)) if (v.visibility == View.VISIBLE) seat(v)   // กล่องที่เปิดอยู่ตามแผงเล่นไป
+        slots(); aside(); fab(); hatHere()
+    }
+    /** พื้นที่แตะของวงกลมบนหัว: แตะหรือลากได้เหมือนไอคอนลอย */
+    lateinit var hat: View
+    private lateinit var corners: Corners
+    /** กรอบประ 4 มุมตอนลากไอคอนลอย มุมที่ใกล้สุดเป็นสีเหลือง */
+    inner class Corners : View(this) {
+        var hit = -1; set(v) { if (field != v) { field = v; invalidate() } }
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(2).toFloat(); pathEffect = DashPathEffect(floatArrayOf(dp(6).toFloat(), dp(4).toFloat()), 0f) }
+        override fun onDraw(c: Canvas) {
+            val b = dp(52).toFloat(); val m = dp(1).toFloat(); val r = dp(14).toFloat()
+            val xs = floatArrayOf((cutL + dp(4)).toFloat(), (width - cutR - dp(4)).toFloat() - b); val ys = floatArrayOf(topY(), botY())
+            for (i in 0..3) { val x = xs[i and 1]; val y = ys[i shr 1]; p.color = if (i == hit) AMBER else 0xAAFFFFFF.toInt(); c.drawRoundRect(x + m, y + m, x + b - m, y + b - m, r, r, p) }
+        }
+    }
+    private fun hatHere() { hat.x = barBtn.x; hat.y = barBtn.y - dp(HAT) }
+    /** เมนูกางเป็นแถวตั้งอยู่ (ถือแนวตั้ง) · เท็จ = แถวนอน (ถือแนวนอน หรือหน้าต่างเตี้ยจนแถวตั้งไม่พอ) · แถบปรับและกล่องเล็กทุกอันหันตามนี้ */
+    var tall = false; private set
+    private var cell = 0; private var laidW = 0; private var laidH = 0
+    /** ช่วงบนล่างของเมนูแถวตั้งและกล่องข้างเมนู เว้นที่แผงเล่นวิดีโอไว้เสมอ ปัดสลับรูปกับวิดีโอแล้วปุ่มไม่ขยับ */
+    private fun zone() = topY() to (root.height - dp(20 + V_H + 8)).toFloat()
+    /** แถวตั้งแถวเดียวไม่แยกฝั่ง: กางลงจากมุมบน กางขึ้นจากมุมล่าง ลำดับปุ่มบนลงล่างเหมือนเดิม */
+    private fun stack(l: List<View>, y: Float): Boolean {
+        val b = dp(52); val n = l.size; val (z0, z1) = zone(); val up = fabY >= .5f; val gap = dp(HAT)
+        val avail = if (up) y - gap - z0 else z1 - (y + b)
+        val step = minOf(dp(48).toFloat(), avail / n)
+        tall = root.height > root.width && step >= dp(38) && sideRoom() >= dp(56 + 14 + 48); if (!tall) return false
+        cell = b; val top = if (up) y - gap - step * n else y; val end = if (up) y + b else y + b + step * n
+        bar.layoutParams.let { q -> val h = Math.round(end - top); if (q.width != b || q.height != h) { q.width = b; q.height = h; bar.layoutParams = q } }
+        bar.x = barBtn.x; bar.y = top; bar.pivotX = b / 2f; bar.pivotY = y + b / 2f - top; barBtn.way = if (up) R.drawable.ic_bar_up else R.drawable.ic_bar_down; val h = step.toInt()
+        l.forEachIndexed { i, v -> val q = v.layoutParams; if (q.width != b || q.height != h) { q.width = b; q.height = h; v.layoutParams = q }; v.x = 0f; v.y = (if (up) step * i else b + step * i) }
+        return true
+    }
+    /** แถวนอน: ปุ่มทุกตัวรวมไอคอนลอยห่างเท่ากัน ขอบซ้ายขวาเท่ากัน แถบจึงอยู่กลางจอพอดีโดยไอคอนลอยไม่ต้องขยับ */
+    private fun spread(l: List<View>, bw: Int) {
+        val b = dp(52); val gap = (bw - b) / l.size.toFloat(); val cw = minOf(b.toFloat(), gap).toInt(); cell = cw; val from = if (fabLeft) 1 else 0
+        l.forEachIndexed { i, v -> val q = v.layoutParams; if (q.width != cw || q.height != b) { q.width = cw; q.height = b; v.layoutParams = q }; v.x = b / 2f + gap * (i + from) - cw / 2f; v.y = 0f }
+    }
+    /** ข้อความลอยหลบไปอีกฝั่ง เฉพาะตอนเมนูแถวตั้งยาวลงมาถึง (จอเตี้ย) */
+    private fun aside() {
+        val f = floaters.layoutParams as FrameLayout.LayoutParams; val h = dp(if (offerBox.visibility == View.VISIBLE) 190 else 76)
+        val hit = tall && barOpen && bar.y + bar.layoutParams.height > root.height - f.bottomMargin - h
+        val l = if (!hit) dp(20) else if (fabLeft) dp(62) else dp(8); val r = if (!hit) dp(20) else if (fabLeft) dp(8) else dp(62)
+        val m = (l + r) / 2; floaters.translationX = (l - r) / 2f; if (f.leftMargin != m || f.rightMargin != m) { f.leftMargin = m; f.rightMargin = m; floaters.layoutParams = f }   // จัดกลางในที่ว่างข้างเมนู
+        val w = minOf(dp(300), root.width - l - r); offerBox.layoutParams.let { q -> if (q.width != w) { q.width = w; offerBox.layoutParams = q } }
+    }
+    /** ลากไอคอนไปวางได้ 4 มุม ปล่อยแล้วเลื่อนเข้ามุมที่ใกล้สุด · กดค้างเฉยๆ ขึ้นชื่อปุ่ม */
+    private val drag = object : View.OnTouchListener {
+        var ox = 0f; var oy = 0f; var sx = 0f; var sy = 0f; var on = false; var held = false
+        val slop by lazy { ViewConfiguration.get(this@MainActivity).scaledTouchSlop * 1.3f }
+        val show = Runnable { if (!on) { held = true; label(barBtn, if (barOpen) s("ซ่อนปุ่ม", "Hide buttons") else s("แสดงปุ่ม", "Show buttons"), true) } }
+        private fun near(v: View) = (if (v.x + v.width / 2f < root.width / 2f) 0 else 1) + (if (v.y >= (topY() + botY()) / 2f) 2 else 0)
+        override fun onTouch(v: View, e: MotionEvent): Boolean {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { v.animate().cancel(); ox = e.rawX; oy = e.rawY; sx = v.x; sy = v.y; on = false; held = false; v.isPressed = true; ui.removeCallbacks(show); ui.postDelayed(show, ViewConfiguration.getLongPressTimeout().toLong()) }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = e.rawX - ox; val dy = e.rawY - oy
+                    if (!on && hypot(dx, dy) > slop) { ui.removeCallbacks(show); if (held) { held = false; hideTip() }; on = true; v.isPressed = false; setBar(false); corners.hit = near(v); corners.visibility = View.VISIBLE; v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); v.animate().scaleX(1.25f).scaleY(1.25f).setDuration(100).start() }
+                    if (on) { v.x = (sx + dx).coerceIn(0f, (root.width - v.width).toFloat()); v.y = (sy + dy).coerceIn(topY(), botY()); corners.hit = near(v); fab(); hatHere() }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    ui.removeCallbacks(show); v.isPressed = false; corners.visibility = View.GONE
+                    if (!on) { if (held) { held = false; ui.removeCallbacks(tipOff); ui.postDelayed(tipOff, 1200L) } else if (e.actionMasked == MotionEvent.ACTION_UP) v.performClick() }
+                    else {
+                        val k = near(v); val left = (k and 1) == 0; val bot = (k and 2) != 0
+                        sp.edit().putBoolean("fabL", left).putFloat("fabY", if (bot) 1f else 0f).apply()
+                        val toX = if (left) (cutL + dp(4)).toFloat() else (root.width - cutR - dp(4) - v.width).toFloat(); val toY = if (bot) botY() else topY()
+                        v.animate().scaleX(1f).scaleY(1f).x(toX).y(toY).setDuration(180).withEndAction { place(); if (view.pages.isNotEmpty()) setBar(barWant) }.start()
+                    }
+                    on = false
+                }
+            }
+            return true
+        }
+    }
+>>>>
+<<<<
+    private fun name(b: View, n: String) { b.contentDescription = n; b.tooltipText = n }   // กดค้างที่ปุ่มไหน ชื่อปุ่มนั้นขึ้น
+    private fun free(b: View, f: () -> Unit) { if (view.locked) tell(b, s("ล็อกอยู่ แตะแม่กุญแจเพื่อปลดล็อก", "Locked. Press the lock first")) else f() }
+
+    private val tipOff = Runnable { hideTip() }
+    private fun hideTip() { ui.removeCallbacks(tipOff); if (vbar.visibility == View.INVISIBLE) vbar.visibility = View.VISIBLE; tip.visibility = View.GONE; outBox.visibility = View.GONE; colorBox.visibility = View.GONE; volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE; awakePop.visibility = View.GONE }
+    private val popOpen get() = listOf(outBox, colorBox, volBox, rateBox, lightPop, awakePop).any { it.visibility == View.VISIBLE }
+    /** ทุกกล่องที่โผล่จากเมนูอยู่กลางเมนู (จอแนวตั้ง = กลางจอ) */
+    private fun mid(w: Int) = bar.x + (bar.layoutParams.width - w) / 2f
+    private fun beside(v: View, h: Int) { val over = bar.y - h - dp(HAT + 3); val under = bar.y + bar.layoutParams.height + dp(8); val fits = under + h <= root.height - dp(8)
+        v.y = (if (if (barBtn.y > root.height / 2f) over >= dp(8) || !fits else !fits && over >= dp(8)) over else under).coerceIn(0f, maxOf(0f, (root.height - h).toFloat())) }
+    /** ที่ว่างด้านข้างเมนูแถวตั้ง */
+    private fun sideRoom() = root.width - cutL - cutR - dp(4 + 52 + 6 + 8)
+    private fun sideX(w: Int) = if (fabLeft) barBtn.x + dp(52 + 6) else barBtn.x - dp(6) - w
+    private fun level(b: View, h: Int): Float { val v = if (b === infoBtn) infoBox else b; val (z0, z1) = zone(barBtn.y); return (bar.y + v.y + v.layoutParams.height / 2f - h / 2f).coerceIn(z0, maxOf(z0, z1 - h)) }
+    /** กล่องและคำอธิบายที่มาจากปุ่มในเมนู: แถวตั้ง = อยู่ข้างปุ่มที่กด · แถวนอน = กลางเมนู ใต้หรือเหนือแถว */
+    private fun by(b: View, v: View, w: Int, h: Int) {
+        if (tall) { v.x = sideX(w); v.y = level(b, h) } else { v.x = mid(w).coerceIn(dp(8).toFloat(), maxOf(dp(8), root.width - w - dp(8)).toFloat()); beside(v, h) } }
+    /** ข้อความสั้นข้างปุ่มที่กด แล้วหายไปเอง */
+    private fun tell(b: View, t: String) {
+        hideTip(); tip.text = t; tip.layoutParams.width = -2; tip.measure(View.MeasureSpec.makeMeasureSpec(if (tall) sideRoom() else root.width - dp(16), View.MeasureSpec.AT_MOST), 0)
+        tip.layoutParams = tip.layoutParams.apply { width = tip.measuredWidth }; by(b, tip, tip.measuredWidth, tip.measuredHeight); tip.visibility = View.VISIBLE
+        ui.postDelayed(tipOff, 1300L + t.length * 45)
+    }
+====
+    private val labels = HashMap<View, String>()
+    private val labeled = HashSet<View>()
+    /** กดค้างที่ปุ่มไหน ชื่อปุ่มนั้นขึ้นข้างปุ่ม (ไม่ใช้ tooltip ของระบบที่บังปุ่มอื่น) */
+    private fun name(b: View, n: String) {
+        b.contentDescription = n; b.tooltipText = null; labels[b] = n
+        if (b === sunBtn || b === volBtn || b === backStep || b === fwdStep || b === barBtn || b === resetBtn || !labeled.add(b)) return
+        var held = false
+        b.setOnLongClickListener { held = true; labels[b]?.let { label(b, it, true) }; true }
+        b.setOnTouchListener { _, e -> if (held && (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL)) { held = false; ui.removeCallbacks(tipOff); ui.postDelayed(tipOff, 1200L) }; false }
+    }
+    private fun label(b: View, t: String, stay: Boolean) {
+        ui.removeCallbacks(tipOff); tip.text = t; tip.layoutParams.width = -2
+        val inBar = b === barBtn || b.parent === bar || b === infoBtn
+        val maxW = if (inBar && tall) sideRoom() else root.width - dp(16)
+        tip.measure(View.MeasureSpec.makeMeasureSpec(maxW, View.MeasureSpec.AT_MOST), 0)
+        val w = tip.measuredWidth; val h = tip.measuredHeight; tip.layoutParams = tip.layoutParams.apply { width = w }
+        val l = IntArray(2); b.getLocationInWindow(l); val z = IntArray(2); root.getLocationInWindow(z)
+        val cx = l[0] - z[0] + b.width / 2f; val cy = l[1] - z[1] + b.height / 2f
+        val lim = (vbar.y - dp(8)).coerceAtMost((root.height - dp(8)).toFloat())
+        if (inBar && tall) { tip.x = sideX(w); tip.y = (cy - h / 2f).coerceIn(dp(4).toFloat(), maxOf(dp(4).toFloat(), lim - h)) }
+        else if (inBar) { tip.x = (cx - w / 2f).coerceIn(dp(8).toFloat(), maxOf(dp(8), root.width - w - dp(8)).toFloat()); beside(tip, h) }
+        else { tip.x = (cx - w / 2f).coerceIn(dp(8).toFloat(), maxOf(dp(8), root.width - w - dp(8)).toFloat()); tip.y = (if (b === muteBtn || b === lightPop.reset) l[1] - z[1] - h - dp(8) else vbar.y - h - dp(8)).coerceIn(dp(4).toFloat(), maxOf(dp(4).toFloat(), lim - h)) }
+        tip.visibility = View.VISIBLE; if (!stay) ui.postDelayed(tipOff, 1200L)
+    }
+    private fun free(b: View, f: () -> Unit) { if (view.locked) tell(b, s("ล็อกอยู่ แตะแม่กุญแจเพื่อปลดล็อก", "Locked. Press the lock first")) else f() }
+
+    private val tipOff = Runnable { tip.visibility = View.GONE }
+    private fun hideTip() { ui.removeCallbacks(tipOff); tip.visibility = View.GONE; outBox.visibility = View.GONE; colorBox.visibility = View.GONE; volBox.visibility = View.GONE; rateBox.visibility = View.GONE; lightPop.visibility = View.GONE; awakePop.visibility = View.GONE }
+    private val popOpen get() = listOf(outBox, colorBox, volBox, rateBox, lightPop, awakePop).any { it.visibility == View.VISIBLE }
+    /** ทุกกล่องที่โผล่จากเมนูอยู่กลางเมนู (จอแนวตั้ง = กลางจอ) */
+    private fun mid(w: Int) = bar.x + (bar.layoutParams.width - w) / 2f
+    private fun beside(v: View, h: Int) { val lim = if (vbar.visibility == View.VISIBLE) vbar.y - dp(8) else (root.height - dp(8)).toFloat(); val over = bar.y - h - dp(HAT + 3); val under = bar.y + bar.layoutParams.height + dp(8); val fits = under + h <= lim
+        v.y = (if (if (fabY >= .5f) over >= dp(8) || !fits else !fits && over >= dp(8)) over else under).coerceIn(dp(4).toFloat(), maxOf(dp(4).toFloat(), lim - h)) }
+    /** ที่ว่างด้านข้างเมนูแถวตั้ง */
+    private fun sideRoom() = root.width - cutL - cutR - dp(4 + 52 + 6 + 8)
+    private fun sideX(w: Int) = if (fabLeft) barBtn.x + dp(52 + 6) else barBtn.x - dp(6) - w
+    private fun level(b: View, h: Int): Float { val v = if (b === infoBtn) infoBox else b; val (z0, z1) = zone(); return (bar.y + v.y + v.layoutParams.height / 2f - h / 2f).coerceIn(z0, maxOf(z0, z1 - h)) }
+    /** กล่องและคำอธิบายที่มาจากปุ่มในเมนู: แถวตั้ง = อยู่ข้างปุ่มที่กด · แถวนอน = กลางเมนู ใต้หรือเหนือแถว */
+    private fun by(b: View, v: View, w: Int, h: Int) {
+        if (tall) { v.x = sideX(w); v.y = level(b, h) } else { v.x = mid(w).coerceIn(dp(8).toFloat(), maxOf(dp(8), root.width - w - dp(8)).toFloat()); beside(v, h) } }
+    /** ข้อความสั้นข้างปุ่มที่กด แล้วหายไปเอง */
+    private fun tell(b: View, t: String) {
+        hideTip(); tip.text = t; tip.layoutParams.width = -2; tip.measure(View.MeasureSpec.makeMeasureSpec(if (tall) sideRoom() else root.width - dp(16), View.MeasureSpec.AT_MOST), 0)
+        tip.layoutParams = tip.layoutParams.apply { width = tip.measuredWidth }; by(b, tip, tip.measuredWidth, tip.measuredHeight); tip.visibility = View.VISIBLE
+        ui.postDelayed(tipOff, 1300L + t.length * 45)
+    }
+>>>>
+<<<<
+        val room = (if (barBtn.y > root.height / 2f) bar.y - topY() else botY() + dp(60) - bar.y - dp(52)) - dp(8 + 52 + 8 + 8) - (if (barBtn.y > root.height / 2f) dp(HAT) else 0) - (if (vbar.visibility == View.VISIBLE) dp(V_H) else 0)   // จอเตี้ยก็ไม่ล้น
+        picker.layoutParams = (picker.layoutParams as LinearLayout.LayoutParams).apply { width = -1; height = minOf(dp(200), maxOf(dp(72), room.toInt())) }
+        val w = minOf(bar.layoutParams.width, dp(320)); colorBox.layoutParams = colorBox.layoutParams.apply { width = w }
+        colorBox.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), 0)
+        by(bgBtn, colorBox, w, colorBox.measuredHeight); colorBox.visibility = View.VISIBLE
+        // จอเตี้ย (มือถือแนวนอน) ที่ว่างไม่พอ: แผงเล่นหลบให้จนกว่าจะปิดกล่องสี
+        if (vbar.visibility != View.GONE) vbar.visibility = if (colorBox.y < vbar.y + dp(V_H) && colorBox.y + colorBox.measuredHeight > vbar.y) View.INVISIBLE else View.VISIBLE
+        swatches.forEach { it.invalidate() }; hideCount.run()
+====
+        val lim = if (vbar.visibility == View.VISIBLE) vbar.y - dp(8) else (root.height - dp(8)).toFloat()
+        val room = (if (fabY >= .5f) bar.y - dp(HAT + 3) - dp(8) else lim - bar.y - dp(52 + 8)) - dp(52 + 14)   // จอเตี้ยก็ไม่ล้น ไม่ทับแผงเล่น
+        picker.layoutParams = (picker.layoutParams as LinearLayout.LayoutParams).apply { width = -1; height = minOf(dp(200), maxOf(dp(64), room.toInt())) }
+        val w = minOf(bar.layoutParams.width, dp(320)); colorBox.layoutParams = colorBox.layoutParams.apply { width = w }
+        colorBox.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), 0)
+        by(bgBtn, colorBox, w, colorBox.measuredHeight); colorBox.visibility = View.VISIBLE
+        swatches.forEach { it.invalidate() }; hideCount.run()
+>>>>
+<<<<
+        fun words() { reset.contentDescription = s("ความสว่างเท่าเดิม", "Original brightness"); reset.tooltipText = reset.contentDescription; bar.contentDescription = s("ความสว่าง", "Brightness") }
+====
+        fun words() { name(reset, s("ความสว่างเท่าเดิม", "Original brightness")); bar.contentDescription = s("ความสว่าง", "Brightness") }
+>>>>
+<<<<
+    private fun seat(b: View) {
+        fun size(w: Int, h: Int) = b.layoutParams.let { q -> if (q.width != w || q.height != h) { q.width = w; q.height = h; b.layoutParams = q } }
+        if (b === lightPop) { lightPop.turn(tall); val (z0, z1) = zone(barBtn.y); val w = if (tall) maxOf(dp(56), kotlin.math.ceil(lightPop.text.paint.measureText("+100")).toInt() + dp(18)) else minOf(dp(304), bar.layoutParams.width); val h = if (tall) minOf(dp(264), (z1 - z0).toInt()) else dp(56); size(w, h); by(sunBtn, b, w, h); return }
+        val down = vbar.y + dp(V_H) / 2f > root.height / 2f; val vw = vbar.layoutParams.width; turnVol(tall); turnRates(tall)
+        if (tall) {   // เหนือปุ่มที่กดในแผงเล่น · ถ้าเมนูอยู่ฝั่งเดียวกัน ขยับเข้ามาข้างเมนู
+            val room = (if (down) vbar.y - dp(8) - topY() else root.height - dp(36) - vbar.y - dp(V_H + 8)).toInt(); val w = if (b === volBox) maxOf(dp(60), kotlin.math.ceil(volText.paint.measureText("200%")).toInt() + dp(18)) else dp(76); val h = minOf(if (b === volBox) dp(264) else dp(48 * RATES.size + 8), room); size(w, h)
+            var x = vbar.x + vw * (if (b === volBox) .9f else .1f) - w / 2f; if (fabLeft) { if (b !== volBox) x = maxOf(x, sideX(w)) } else if (b === volBox) x = minOf(x, sideX(w))
+            b.x = x.coerceIn((cutL + dp(4)).toFloat(), (root.width - cutR - dp(4) - w).toFloat()); b.y = if (down) vbar.y - dp(8) - h else vbar.y + dp(V_H + 8); return
+        }
+        val bw = minOf(dp(304), vw); size(bw, dp(56)); b.x = vbar.x + (vw - bw) / 2f; b.y = (if (down) vbar.y - dp(56 + 8) else vbar.y + dp(V_H + 8)).coerceIn(0f, maxOf(0f, (root.height - dp(56)).toFloat()))
+    }
+====
+    private fun seat(b: View) {
+        fun size(w: Int, h: Int) = b.layoutParams.let { q -> if (q.width != w || q.height != h) { q.width = w; q.height = h; b.layoutParams = q } }
+        if (b === lightPop) { lightPop.turn(tall); val (z0, z1) = zone(); val w = if (tall) maxOf(dp(56), kotlin.math.ceil(lightPop.text.paint.measureText("+100")).toInt() + dp(18)) else minOf(dp(304), bar.layoutParams.width); val h = if (tall) minOf(dp(264), (z1 - z0).toInt()) else dp(56); size(w, h); by(sunBtn, b, w, h); return }
+        val vw = vbar.layoutParams.width; turnVol(tall); turnRates(tall)
+        if (tall) {   // เหนือปุ่มที่กดในแผงเล่น · ถ้าเมนูอยู่ฝั่งเดียวกัน ขยับเข้ามาข้างเมนู
+            val room = (vbar.y - dp(8) - topY()).toInt(); val w = if (b === volBox) maxOf(dp(60), kotlin.math.ceil(volText.paint.measureText("200%")).toInt() + dp(18)) else dp(76); val h = minOf(if (b === volBox) dp(264) else dp(48 * RATES.size + 8), room); size(w, h)
+            var x = vbar.x + vw * (if (b === volBox) .9f else .1f) - w / 2f; if (fabLeft) { if (b !== volBox) x = maxOf(x, sideX(w)) } else if (b === volBox) x = minOf(x, sideX(w))
+            b.x = x.coerceIn((cutL + dp(4)).toFloat(), (root.width - cutR - dp(4) - w).toFloat()); b.y = vbar.y - dp(8) - h; return
+        }
+        val bw = minOf(dp(304), vw); size(bw, dp(56)); b.x = vbar.x + (vw - bw) / 2f; b.y = (vbar.y - dp(56 + 8)).coerceIn(0f, maxOf(0f, (root.height - dp(56)).toFloat()))
+    }
+>>>>
+<<<<
+        fun held(d: Int) = tool { jump(d) }.apply { val again = object : Runnable { override fun run() { if (isPressed && player?.playing == false) { val q = scrub; if (q != null && q.ok) { if (scrubAt < 0) grab(); scrubTo(q.beside(scrubAt.coerceAtLeast(0), d) ?: (scrubAt + (d * (player?.clip?.frame ?: 33f)).toLong())); ui.postDelayed(this, 45) } else { jump(d); ui.postDelayed(this, 110) } } else if (scrubAt >= 0) drop() } }
+            setOnLongClickListener { if (player?.playing == false) { ui.post(again); true } else false } }
+====
+        fun held(d: Int) = tool { jump(d) }.apply { var shown = false
+            val again = object : Runnable { override fun run() { if (isPressed && player?.playing == false) { val q = scrub; if (q != null && q.ok) { if (scrubAt < 0) grab(); scrubTo(q.beside(scrubAt.coerceAtLeast(0), d) ?: (scrubAt + (d * (player?.clip?.frame ?: 33f)).toLong())); ui.postDelayed(this, 45) } else { jump(d); ui.postDelayed(this, 110) } } else if (scrubAt >= 0) drop() } }
+            setOnLongClickListener { if (player?.playing == false) { ui.post(again); true } else { shown = true; labels[this]?.let { label(this, it, true) }; true } }
+            setOnTouchListener { _, e -> if (shown && (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL)) { shown = false; ui.removeCallbacks(tipOff); ui.postDelayed(tipOff, 1200L) }; false } }
+>>>>
+<<<<
+        barBtn = Fab().apply { scaleType = ImageView.ScaleType.CENTER; visibility = View.GONE; isClickable = true; isFocusable = true; setOnClickListener { flipBar() }; setOnTouchListener(drag) }
+        root.addView(barBtn, lp(dp(52), dp(52)))
+        hat = View(this).apply { visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; setOnTouchListener { _, e -> drag.onTouch(barBtn, e) } }; root.addView(hat, lp(dp(52), dp(HAT)))
+====
+        corners = Corners().apply { visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; root.addView(corners, lp(-1, -1))
+        barBtn = Fab().apply { scaleType = ImageView.ScaleType.CENTER; visibility = View.GONE; isClickable = true; isFocusable = true; setOnClickListener { flipBar() }; setOnTouchListener(drag) }
+        root.addView(barBtn, lp(dp(52), dp(52)))
+        hat = View(this).apply { visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; setOnTouchListener { _, e -> drag.onTouch(barBtn, e) } }; root.addView(hat, lp(dp(52), dp(HAT)))
+>>>>
+@@@ Video.kt
+<<<<
+    /** เรียกหลังเก็บภาพจากจอทันที: จำเวลาของภาพนั้นไว้ เฟรมที่ค้างท่อมาทีหลังไม่ทำให้เวลาเลื่อน */
+    fun freeze() { if (os != null && !playing) fixed = spot }
+    private var fixed = -1L
+====
+    /** เรียกหลังเก็บภาพจากจอทันที: จำเวลาของภาพนั้นไว้ เฟรมที่ค้างท่อมาทีหลังไม่ทำให้เวลาเลื่อน */
+    fun freeze() { if (os != null && !playing && fixed < 0) fixed = spot }
+    private var fixed = -1L; private var keptSeek = false
+>>>>
+<<<<
+                loud(); seek(clip.at); if (want) { if (clip.at > 0) { wait = true; tries = 0; ui.postDelayed(begun, 1500) } else play() }; changed(); ui.postDelayed({ if (os === p && early) reveal() }, 2500) }
+            p.setOnSeekCompleteListener { if (os === p) { seeking = false; if (next >= 0) { val n = next; next = -1; seek(n) } else { goal = -1; if (early && !ready) ui.postDelayed({ if (os === p) reveal() }, 50) }; changed() } }
+====
+                loud(); seek(clip.at, !want); if (want) { if (clip.at > 0) { wait = true; tries = 0; ui.postDelayed(begun, 1500) } else play() }; changed(); ui.postDelayed({ if (os === p && early) reveal() }, 2500) }
+            p.setOnSeekCompleteListener { if (os === p) { seeking = false; if (next >= 0) { val n = next; next = -1; seek(n) } else { val g = goal; goal = -1; if (!playing && !keptSeek) { val c = try { p.currentPosition.toLong() } catch (e: Exception) { g }; fixed = if (g <= 0L || c <= 0L) 0L else (c - clip.frame * .45f).roundToLong().coerceIn(0L, max(0L, dur - 1)) }; keptSeek = false; if (early && !ready) ui.postDelayed({ if (os === p) reveal() }, 50) }; changed() } }
+>>>>
+<<<<
+    /** ลากเร็วๆ: ไปทีละจุด จำเฉพาะจุดล่าสุดที่อยากไป */
+    fun seek(t0: Long) { val t = t0.coerceIn(0, max(0L, dur - 1)); if (!prepared) { clip.at = t; return }
+        if (ended && vlc != null) { clip.at = t; want = false; prepared = false; ended = false; goal = -1; try { begin() } catch (e: Throwable) { lost() }; return }
+        ended = false; goal = t; stopN = 0L; fixed = -1L; moved = SystemClock.uptimeMillis(); mark = frames
+====
+    /** ลากเร็วๆ: ไปทีละจุด จำเฉพาะจุดล่าสุดที่อยากไป */
+    fun seek(t0: Long, keep: Boolean = false) { val t = t0.coerceIn(0, max(0L, dur - 1)); if (!prepared) { clip.at = t; return }
+        if (ended && vlc != null) { clip.at = t; want = false; prepared = false; ended = false; goal = -1; try { begin() } catch (e: Throwable) { lost() }; return }
+        ended = false; goal = t; stopN = 0L; keptSeek = keep && os != null; fixed = if (keptSeek) t else -1L; moved = SystemClock.uptimeMillis(); mark = frames
+>>>>
+@@@ E2ETest.kt
+<<<<
+        val up = bs.filter { it.centerY() < f.centerY() }; val dn = bs.filter { it.centerY() > f.centerY() }; val g = listOf(up, dn).flatMap { q -> (1 until q.size).map { q[it].exactCenterY() - q[it - 1].exactCenterY() } } + (if (dn.isEmpty()) emptyList() else listOf(dn[0].exactCenterY() - f.exactCenterY())); assertTrue("ระยะ $g", g.max() - g.min() <= 3f)
+        assertEquals("ขีดในไอคอนต้องชี้ทางที่เมนูกาง", if (up.size > dn.size) R.drawable.ic_bar_up else R.drawable.ic_bar_down, a.barBtn.way)
+        if (up.isNotEmpty()) assertTrue("ทับวงกลมบนหัว ${up.last()} ${mark()}", up.last().bottom <= mark().top + 1)
+        assertTrue("ตกจอ $t", scr.contains(t)); assertTrue(t.contains(Rect(f).apply { inset(2, 2) })); if (f.centerY() < a.view.height / 2) assertTrue("ไม่เว้นที่แผงเล่น $t", t.bottom <= a.view.height - 160 * d) else assertTrue("ไม่เว้นที่แผงเล่น $t", t.top >= 148 * d)
+====
+        val up = bs.filter { it.centerY() < f.centerY() }; val dn = bs.filter { it.centerY() > f.centerY() }; assertTrue("เมนูต้องไม่แยกสองฝั่ง", up.isEmpty() || dn.isEmpty())
+        val g = (1 until bs.size).map { bs[it].exactCenterY() - bs[it - 1].exactCenterY() }; assertTrue("ระยะ $g", g.max() - g.min() <= 3f)
+        assertEquals("ขีดในไอคอนต้องชี้ทางที่เมนูกาง", if (up.isNotEmpty()) R.drawable.ic_bar_up else R.drawable.ic_bar_down, a.barBtn.way)
+        if (up.isNotEmpty()) assertTrue("ทับวงกลมบนหัว ${up.last()} ${mark()}", up.last().bottom <= mark().top + 1)
+        assertTrue("ตกจอ $t", scr.contains(t)); assertTrue(t.contains(Rect(f).apply { inset(2, 2) })); assertTrue("ไม่เว้นที่แผงเล่น $t", t.bottom <= a.view.height - 160 * d)
+>>>>
+<<<<
+    @Test fun g9m_vertical() {
+        for (g in listOf("th", "en")) for ((left, y) in listOf(false to 0f, true to 0f, false to .45f, true to .55f, false to 1f, true to 1f)) { end(); lang(g); wipe(); pref { putBoolean("fabL", left); putFloat("fabY", y); putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start(); val k = "${g}_${if (left) "L" else "R"}_${(y * 100).toInt()}"
+====
+    @Test fun g9m_vertical() {
+        for (g in listOf("th", "en")) for ((left, y) in listOf(false to 0f, true to 0f, false to 1f, true to 1f)) { end(); lang(g); wipe(); pref { putBoolean("fabL", left); putFloat("fabY", y); putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start(); val k = "${g}_${if (left) "L" else "R"}_${(y * 100).toInt()}"
+>>>>
+<<<<
+    /** ข้อที่เจอจากการตรวจโค้ดทั้งแอป v2.30 */
+    @Test fun g9j_review() {
+====
+    /** ไอคอนลอยอยู่ได้แค่ 4 มุม ลากกลางจอจบที่มุม เมนูแถวเดียว แผงเล่นอยู่ล่างเสมอ ไอคอนไม่ขยับตอนสลับรูปกับวิดีโอ */
+    @Test fun g9q_corners() {
+        lang("th"); wipe(); pref { putBoolean("fabL", false); putFloat("fabY", 0f); putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start()
+        loadAll(pic("c1.jpg", 1000, 1400), vid("clip.mp4")); val d = a.resources.displayMetrics.density; val corners = HashSet<Rect>()
+        for ((lx, ly) in listOf(W * .1f to H * .1f, W * .9f to H * .1f, W * .1f to H * .9f, W * .9f to H * .9f)) {
+            dragIcon(lx, ly); val f0 = box(a.barBtn); corners += f0; bar(true); column()
+            swipe(-W * .6f, H * .3f); until(15000) { a.player?.ready == true }; SystemClock.sleep(300)
+            assertEquals("ไอคอนขยับตอนสลับวิดีโอ", f0, box(a.barBtn)); assertTrue("แผงเล่นต้องอยู่ล่าง", box(a.vbar).bottom > H - 40 * d); column(); videoTidy()
+            swipe(W * .6f, H * .3f); assertEquals("ไอคอนขยับตอนสลับรูป", f0, box(a.barBtn)); bar(false)
+        }
+        assertEquals("ต้องได้ครบ 4 มุม", 4, corners.size)
+        dragIcon(W * .45f, H * .45f); assertTrue("ลากกลางจอต้องจบที่มุม", box(a.barBtn) in corners)
+        dragIcon(W * .55f, H * .55f); assertTrue("ลากกลางจอต้องจบที่มุม", box(a.barBtn) in corners)
+        pref { putBoolean("fabL", false); putFloat("fabY", 0f) }
+    }
+    /** กดค้างทุกปุ่มในเมนูทั้ง 4 มุม: ป้ายชื่ออยู่ข้างปุ่ม กลางตรงปุ่มใน 6dp ไม่ทับปุ่ม อยู่ในจอ และไม่ลั่นกดปุ่ม */
+    @Test fun g9r_labels() {
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start()
+        val d = a.resources.displayMetrics.density; val scr = Rect(0, 0, W, H)
+        for ((left, y) in listOf(false to 0f, true to 0f, false to 1f, true to 1f)) {
+            pref { putBoolean("fabL", left); putFloat("fabY", y) }; end(); start(); load(pic("lb.jpg", 1000, 1400)); bar(true)
+            val all = listOf<View>(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.sunBtn, a.lockBtn, a.bgBtn, a.bulbBtn, a.infoBtn, a.barBtn)
+            for (b in listOf<View>(a.openBtn, a.outBtn, a.fitBtn, a.flipBtn, a.lockBtn, a.bgBtn, a.bulbBtn, a.infoBtn)) {
+                val r = box(b); val t = SystemClock.uptimeMillis()
+                touch(MotionEvent.ACTION_DOWN, t, r.exactCenterX(), r.exactCenterY()); SystemClock.sleep(800)
+                assertTrue("ป้ายไม่ขึ้น ${nameOf(b)}", a.tip.isShown); val tr = box(a.tip); val br = box(a.bar)
+                assertTrue("ป้ายตกจอ $tr", scr.contains(tr))
+                assertTrue("ป้ายไม่อยู่ข้างเมนู $tr $br", if (left) tr.left >= br.right else tr.right <= br.left)
+                assertTrue("กลางป้ายไม่ตรงปุ่ม $tr $r", abs(tr.exactCenterY() - r.exactCenterY()) <= 6 * d)
+                for (o in all) assertFalse("ป้ายทับปุ่ม $tr ${box(o)}", Rect.intersects(tr, box(o)))
+                touch(MotionEvent.ACTION_UP, t, r.exactCenterX(), r.exactCenterY()); SystemClock.sleep(200)
+                assertFalse("กดค้างห้ามเปิดตั้งค่า", a.sheet.isShown); assertFalse("กดค้างห้ามล็อก", a.view.locked)
+            }
+        }
+        pref { putBoolean("fabL", false); putFloat("fabY", 0f) }
+    }
+    /** หยุดแล้วเลื่อนเวลาไป 5 จุดเศษๆ แล้วปัดไปรูปและกลับ 5 รอบต่อจุด ภาพต้องเป็นเฟรมเดิมทุกครั้ง */
+    @Test fun g9s_sameAfterSeek() {
+        lang("th"); wipe(); pref { putBoolean("hintVid", true); putBoolean("hintSet2", true) }; start()
+        for (n in listOf("clip.mp4", "phone.mp4")) {
+            loadAll(vid(n), pic("s.jpg", 1000, 1400)); until(15000) { a.player?.ready == true }; on { a.player!!.pause() }
+            for (ms in listOf(731L, 1237L, 1893L, 2519L, 3411L)) {
+                on { a.player!!.seek(ms) }; until(15000) { a.player!!.settled }; SystemClock.sleep(300)
+                lateinit var b0: Bitmap; ins.runOnMainSync { b0 = a.player!!.tv.getBitmap(320, 180)!! }
+                for (k in 1..5) {
+                    swipe(-W * .6f, H * .3f); assertNull(a.player); SystemClock.sleep(200)
+                    swipe(W * .6f, H * .3f); until(15000) { a.player?.let { it.ready && it.settled } == true }; SystemClock.sleep(300)
+                    lateinit var b1: Bitmap; ins.runOnMainSync { b1 = a.player!!.tv.getBitmap(320, 180)!! }
+                    assertTrue("$n ms=$ms รอบ $k คนละเฟรม", b0.sameAs(b1))
+                }
+            }
+        }
+    }
+    /** ข้อที่เจอจากการตรวจโค้ดทั้งแอป v2.30 */
+    @Test fun g9j_review() {
+>>>>
