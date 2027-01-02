@@ -399,9 +399,9 @@ class MainActivity : Activity() {
             val bw = if (w < dp(600)) w - cutL - cutR - dp(8) else (l.size + 1) * b
             bar.layoutParams.let { q -> if (q.width != bw || q.height != b) { q.width = bw; q.height = b; bar.layoutParams = q } }
             bar.x = if (fabLeft) (cutL + dp(4)).toFloat() else (w - cutR - dp(4) - bw).toFloat(); bar.y = y
-            spread(l, bw); bar.pivotX = if (fabLeft) 0f else bw.toFloat(); bar.pivotY = dp(26).toFloat()
+            spread(l, bw); barBtn.way = if (fabLeft) R.drawable.ic_bar_right else R.drawable.ic_bar; bar.pivotX = if (fabLeft) 0f else bw.toFloat(); bar.pivotY = dp(26).toFloat()
         }
-        if (was != on) hideTip()   // หมุนจอ: กล่องที่เปิดค้างวางคนละแบบ ปิดไปเลย
+        if (was != on || laidW != w || laidH != root.height) { laidW = w; laidH = root.height; hideTip() }   // หมุนจอหรือปรับขนาดหน้าต่าง: กล่องที่เปิดค้างวางคนละที่ ปิดไปเลย
         // ข้อความและตัวนับอยู่ครึ่งจอตรงข้ามไอคอน ไม่ทับปุ่ม
         val up = y > root.height / 2f && pickPage.visibility != View.VISIBLE; val f = floaters.layoutParams as FrameLayout.LayoutParams
         val g = (if (up) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL
@@ -420,7 +420,7 @@ class MainActivity : Activity() {
     private fun hatHere() { hat.x = barBtn.x; hat.y = barBtn.y - dp(HAT) }
     /** เมนูกางเป็นแถวตั้งอยู่ (ถือแนวตั้ง) · เท็จ = แถวนอน (ถือแนวนอน หรือหน้าต่างเตี้ยจนแถวตั้งไม่พอ) · แถบปรับและกล่องเล็กทุกอันหันตามนี้ */
     var tall = false; private set
-    private var cell = 0
+    private var cell = 0; private var laidW = 0; private var laidH = 0
     /** ช่วงบนล่างของเมนูแถวตั้งและกล่องข้างเมนู เว้นที่แผงเล่นวิดีโอไว้เสมอ ปัดสลับรูปกับวิดีโอแล้วปุ่มไม่ขยับ */
     private fun zone(y: Float) = if (y > root.height / 2f) roof() + dp(V_H + 8) to (root.height - dp(36)).toFloat() else topY() to (root.height - dp(20 + V_H + 8)).toFloat()
     /** แถวตั้งชิดขอบเดียวกับไอคอนลอย โดยไอคอนลอยไม่ขยับ: กางลงถ้าไอคอนอยู่ครึ่งบน กางขึ้นถ้าอยู่ครึ่งล่าง ที่ฝั่งนั้นไม่พอ ส่วนที่เหลือไปอยู่อีกฝั่ง · คืนค่าว่าวางได้ไหม */
@@ -434,7 +434,7 @@ class MainActivity : Activity() {
         val k = if (y > root.height / 2f) above() else n - below(); cell = b
         val top = if (k > 0) c - gap - step * k - step / 2 else y; val end = if (k < n) c + step * (n - k) + step / 2 else y + b
         bar.layoutParams.let { q -> val h = Math.round(end - top); if (q.width != b || q.height != h) { q.width = b; q.height = h; bar.layoutParams = q } }
-        bar.x = barBtn.x; bar.y = top; bar.pivotX = b / 2f; bar.pivotY = c - top; val h = step.toInt()
+        bar.x = barBtn.x; bar.y = top; bar.pivotX = b / 2f; bar.pivotY = c - top; barBtn.way = if (k * 2 > n) R.drawable.ic_bar_up else R.drawable.ic_bar_down; val h = step.toInt()
         l.forEachIndexed { i, v -> val q = v.layoutParams; if (q.width != b || q.height != h) { q.width = b; q.height = h; v.layoutParams = q }; v.x = 0f; v.y = (if (i < k) c - gap - step * (k - i) else c + step * (i - k + 1)) - h / 2f - top }
         return true
     }
@@ -506,7 +506,8 @@ class MainActivity : Activity() {
     private val popOpen get() = listOf(outBox, colorBox, volBox, rateBox, lightPop, awakePop).any { it.visibility == View.VISIBLE }
     /** ทุกกล่องที่โผล่จากเมนูอยู่กลางเมนู (จอแนวตั้ง = กลางจอ) */
     private fun mid(w: Int) = bar.x + (bar.layoutParams.width - w) / 2f
-    private fun beside(v: View, h: Int) { v.y = if (barBtn.y > root.height / 2f) bar.y - h - dp(HAT + 3) else bar.y + bar.layoutParams.height + dp(8) }
+    private fun beside(v: View, h: Int) { val over = bar.y - h - dp(HAT + 3); val under = bar.y + bar.layoutParams.height + dp(8); val fits = under + h <= root.height - dp(8)
+        v.y = if (if (barBtn.y > root.height / 2f) over >= dp(8) || !fits else !fits && over >= dp(8)) over else under }
     /** ที่ว่างด้านข้างเมนูแถวตั้ง */
     private fun sideRoom() = root.width - cutL - cutR - dp(4 + 52 + 6 + 8)
     private fun sideX(w: Int) = if (fabLeft) barBtn.x + dp(52 + 6) else barBtn.x - dp(6) - w
@@ -721,6 +722,7 @@ class MainActivity : Activity() {
         val p = view.page; val old = player
         if (old != null && old.clip === p?.clip) return
         view.cancelHold(); old?.let { it.clip.on = it.going || scrubAt >= 0 && resumeAfter; it.pause(true) }   // หยุดก่อนเก็บภาพ ภาพที่เก็บกับเวลาที่จดจึงเป็นเฟรมเดียวกัน
+        if (scrubAt >= 0 && seenAt >= 0) scrubAt = seenAt   // ปัดออกกลางการลากเวลา: จำเวลาของภาพที่เห็นจริง ไม่ใช่จุดที่นิ้วขอไป
         still(true); filmed = p; waiting = false; ui.removeCallbacks(oneTap); dropScrub(); old?.release(); player = null; vbox.removeAllViews(); ui.removeCallbacks(clock); stepIcons = ""
         val k = p?.clip; if (k == null) { vlook(); return }
         val i = p.file.name.toInt(); val dir = p.file.parentFile!!; val t = TextureView(this).apply { isClickable = false; pivotX = 0f; pivotY = 0f; alpha = 0f }
@@ -747,7 +749,7 @@ class MainActivity : Activity() {
         var me: Scrub? = null   // เฟรมของวิดีโอก่อนหน้าที่มาช้า ห้ามโชว์ทับวิดีโอใหม่
         return Scrub(applicationContext, p.clip, room shl 20, { ui.post { if (scrub === me && scrubAt >= 0) showFrame() } }, { us, b -> ui.post { if (scrub === me) painted(us, b) } }).also { me = it; scrub = it } }
     private fun dropScrub() { ui.removeCallbacks(rest); ui.removeCallbacks(settle); if (scrubAt >= 0) player?.seek(scrubAt); scrubAt = -1; seenAt = -1; wanted = -1; if (::strip.isInitialized) { strip.visibility = View.GONE; strip.setImageDrawable(null) }; scrub?.close(); scrub = null }
-    private fun grab() { val p = player ?: return; hidePops(); if (scrubAt < 0) { resumeAfter = p.playing; seenAt = p.pos; scrubAt = p.pos }; if (p.playing) p.pause(true); ready()?.aim(scrubAt) }
+    private fun grab() { val p = player ?: return; hidePops(); if (scrubAt < 0) { resumeAfter = p.going; seenAt = p.pos; scrubAt = p.pos }; if (p.going) p.pause(true); ready()?.aim(scrubAt) }
     private fun scrubTo(ms: Long) { val p = player ?: return; val t = ms.coerceIn(0, maxOf(0L, p.dur - 1)); if (scrubAt < 0) grab(); ui.removeCallbacks(settle); ui.removeCallbacks(rest); scrubAt = t
         val q = ready(); if (q != null && q.ok) { q.aim(t); showFrame(); ui.postDelayed(rest, 220) } else p.seek(t); times() }
     private fun showFrame() { val f = scrub?.best(scrubAt) ?: return; val ms = f.us / 1000; if (kotlin.math.abs(ms - scrubAt) >= kotlin.math.abs(seenAt - scrubAt) && strip.visibility == View.VISIBLE) return
@@ -1055,7 +1057,9 @@ class MainActivity : Activity() {
         /** แม่กุญแจที่มุมเลื่อนซ้ายขวาเท่านี้ (ตอนสั่น) */
         var nod = 0f; set(v) { field = v; invalidate() }
         private val hole = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
-        fun look(f: Boolean, locked: Boolean, a: Int) { film = f; on = locked; see = a; if (lock == null) { lock = edged(R.drawable.ic_lock_s, AMBER, .91f); setImageDrawable(edged(R.drawable.ic_bar, -1, .91f)) }; invalidate() }
+        fun look(f: Boolean, locked: Boolean, a: Int) { film = f; on = locked; see = a; if (lock == null) { lock = edged(R.drawable.ic_lock_s, AMBER, .91f); setImageDrawable(edged(way, -1, .91f)) }; invalidate() }
+        /** ขีดในกรอบอยู่ด้านที่เมนูกางไป: ลง ขึ้น ซ้าย หรือขวา */
+        var way = R.drawable.ic_bar; set(v) { if (field != v) { field = v; if (lock != null) setImageDrawable(edged(v, -1, .91f)) } }
         /** วาดทั้งชุดเต็มสีเป็นแผ่นเดียวก่อนแล้วค่อยจาง เส้นข้างใต้จึงไม่ทะลุขึ้นมา */
         override fun onDraw(c: Canvas) {
             val n = c.saveLayerAlpha(-dp(4).toFloat(), -dp(HAT + 4).toFloat(), width + dp(4).toFloat(), height + dp(4).toFloat(), see)
@@ -1162,7 +1166,7 @@ class MainActivity : Activity() {
             fun put(ic: Int, x: Float, z: Int) = edged(ic, if (ic == R.drawable.ic_bulb_on && Awake.mode(this@MainActivity) == 2) AMBER else -1, 0f).apply { setBounds((x - z / 2).toInt(), ((h - z) / 2).toInt(), (x + z / 2).toInt(), ((h + z) / 2).toInt()); draw(c) }
             val all = listOf(R.drawable.ic_folder, R.drawable.ic_out, R.drawable.ic_fit, R.drawable.ic_flip, R.drawable.ic_sun, R.drawable.ic_unlock, R.drawable.ic_bucket, bulb(), R.drawable.ic_set)   // จอแคบย่อตามช่อง ไม่ชนกัน
             for ((i, ic) in all.withIndex()) put(ic, l + s * (i + (if (fabLeft) 1.5f else .5f)), minOf(dp(28), (s - dp(4)).toInt()))
-            val ix = l + s * (if (fabLeft) .5f else 9.5f); put(R.drawable.ic_bar, ix, minOf(dp(30), (s - dp(2)).toInt())); head(c, ix, h / 2, view.page?.clip != null)
+            val ix = l + s * (if (fabLeft) .5f else 9.5f); put(if (fabLeft) R.drawable.ic_bar_right else R.drawable.ic_bar, ix, minOf(dp(30), (s - dp(2)).toInt())); head(c, ix, h / 2, view.page?.clip != null)
             c.restoreToCount(n)
             c.restore(); q.style = Paint.Style.STROKE; q.strokeWidth = dp(1).toFloat(); q.color = 0x33808080; c.drawPath(clip, q)   // ขอบบาง รูปขาวไม่กลืนกับการ์ดขาว
         }
@@ -1298,7 +1302,7 @@ class MainActivity : Activity() {
         prevBtn = arrow(R.drawable.ic_left, -1); nextBtn = arrow(R.drawable.ic_right, 1); countText = text(16f, bold).mid().apply { gravity = Gravity.CENTER; setTextColor(-1); minWidth = dp(48) }
         counter = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); visibility = View.GONE; addView(prevBtn, LinearLayout.LayoutParams(dp(48), dp(48))); addView(countText, LinearLayout.LayoutParams(-2, -2)); addView(nextBtn, LinearLayout.LayoutParams(dp(48), dp(48))) }
         undoText = text(16f).apply { setTextColor(-1); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; undoBtn = button(16f) { bringBack() }.apply { fixed(16f); gravity = Gravity.CENTER; setTextColor(AMBER); setPadding(dp(14), 0, dp(14), 0); background = round(0, 22, 0x55FFFFFF); maxLines = 1; compoundDrawablePadding = dp(8) }
-        undoBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); isClickable = true; visibility = View.GONE; setPadding(dp(18), dp(2), dp(4), dp(2)); addView(undoText, LinearLayout.LayoutParams(-2, -2)); addView(undoBtn, LinearLayout.LayoutParams(-2, dp(48)).apply { leftMargin = dp(6) }) }
+        undoBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(SMOKE, 24); isClickable = true; visibility = View.GONE; setPadding(dp(18), dp(2), dp(4), dp(2)); addView(undoText, LinearLayout.LayoutParams(-2, -2, 1f)); addView(undoBtn, LinearLayout.LayoutParams(-2, dp(48)).apply { leftMargin = dp(6) }) }
         floaters = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; elevation = dp(10).toFloat(); outlineProvider = null }
         offerText = text(16f).apply { setTextColor(-1); gravity = Gravity.CENTER; minLines = 2; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }; offerBar = ThinBar()
         offerLater = button(16f) { sp.edit().putString("laterV", Updater.newer).putLong("laterT", System.currentTimeMillis()).apply(); offerBox.visibility = View.GONE }; offerGo = button(16f) { startUpdate() }
@@ -1419,7 +1423,7 @@ class MainActivity : Activity() {
     /** วิธีใช้: ไอคอนจริงคู่กับคำอธิบาย จะได้รู้ว่าปุ่มไหนคืออะไร */
     private fun howText() {
         val ink = if (dark) 0xFFF1F3F5.toInt() else 0xFF212529.toInt(); val soft = if (dark) 0xFFADB5BD.toInt() else 0xFF495057.toInt()
-        val l = listOfNotNull(R.drawable.ic_bar to s("ไอคอนลอย กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบซ้ายหรือขวาก็ได้ สัญลักษณ์บนหัวบอกว่าไฟล์นี้เป็นรูปหรือวิดีโอ", "Floating icon. Press to show or hide the buttons, drag it to the left or right edge. The mark above it tells you if this file is a photo or a video"),
+        val l = listOfNotNull(R.drawable.ic_bar_down to s("ไอคอนลอย กดเพื่อเปิดหรือซ่อนปุ่ม ลากไปวางขอบซ้ายหรือขวาก็ได้ สัญลักษณ์บนหัวบอกว่าไฟล์นี้เป็นรูปหรือวิดีโอ", "Floating icon. Press to show or hide the buttons, drag it to the left or right edge. The mark above it tells you if this file is a photo or a video"),
             R.drawable.ic_folder to s("เปิดไฟล์ แตะรูปหรือวิดีโอเปิดเลย หรือกดค้างแล้วลากเพื่อเลือกหลายไฟล์ หรือแตะวงกลมทีละไฟล์ ปุ่มมุมขวาบนใช้ดูเฉพาะรูปหรือเฉพาะวิดีโอ กางหรือหุบสองนิ้วเพื่อเปลี่ยนขนาดรูป", "Open. Tap a photo or video to open it, or hold and drag to choose several. You can also tick circles one by one. The buttons at the top right show only photos or only videos. Pinch to change the size of the photos"),
             R.drawable.ic_out to s("ปิดไฟล์ เอาไฟล์นี้ออกจากจอหรือจากชุด ไฟล์จริงในมือถือไม่ถูกลบ ปิดผิดไฟล์ให้แตะเลิกทำ", "Close. Removes this file from the screen or the set. The real file on your phone is not deleted, and you can undo it"),
             R.drawable.ic_fit to s("ตั้งตรง ภาพกลับมาตรงและพอดีจอ", "Straight. The picture goes back upright and fits the screen"),

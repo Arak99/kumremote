@@ -143,7 +143,8 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
     private fun unhold() { hold = 0; if (stopNext) { stopNext = false; vlc?.pause() }; loud(); if (early && !playing) reveal() }
     private fun reveal() { if (!dead && prepared && !ready) { ready = true; tv.alpha = 1f; shown(); if (wait) ui.post(begun) } }
     /** เปิดมาเพื่อเล่นต่อ: ขึ้นเฟรมที่ค้างไว้ให้เห็นก่อน แล้วค่อยเดิน ภาพจึงต่อกันสนิท */
-    private var wait = false; private val begun = Runnable { if (!dead && wait) { wait = false; play() } }
+    private var wait = false; private var tries = 0
+    private val begun: Runnable = object : Runnable { override fun run() { if (dead || !wait) return; if (!ready && seeking && tries++ < 20) ui.postDelayed(this, 300) else { wait = false; play() } } }   // ไฟล์ใหญ่เลื่อนช้า: รอให้ถึงก่อน เสียงไม่นำภาพ
 
     private fun open() {
         val p = MediaPlayer(); os = p   // อ่านหัวไฟล์นอกเธรดหน้าจอ ไฟล์ที่อยู่บนคลาวด์อาจช้า
@@ -158,7 +159,7 @@ class Player(private val c: Context, val tv: TextureView, val clip: Clip, privat
                 if (p.videoWidth <= 0) { other("no picture"); return@setOnPreparedListener }
                 prepared = true; if (p.duration > 0) clip.dur = p.duration.toLong()
                 try { boost = LoudnessEnhancer(p.audioSessionId) } catch (e: Throwable) {}
-                loud(); if (clip.at >= clip.dur - 200) clip.at = 0; seek(clip.at); if (want) { if (clip.at > 0) { wait = true; ui.postDelayed(begun, 1500) } else play() }; changed(); ui.postDelayed({ if (os === p && early) reveal() }, 2500) }
+                loud(); if (clip.at >= clip.dur - 200) clip.at = 0; seek(clip.at); if (want) { if (clip.at > 0) { wait = true; tries = 0; ui.postDelayed(begun, 1500) } else play() }; changed(); ui.postDelayed({ if (os === p && early) reveal() }, 2500) }
             p.setOnSeekCompleteListener { if (os === p) { seeking = false; if (next >= 0) { val n = next; next = -1; seek(n) } else { goal = -1; if (early && !ready) ui.postDelayed({ if (os === p) reveal() }, 50) }; changed() } }
             p.setOnCompletionListener { if (os === p && !loop) { playing = false; ended = true; focus(false); changed() } }
             p.setOnInfoListener { _, w, _ -> if (os === p && (w == 804 || w == 805)) other("info $w"); false }

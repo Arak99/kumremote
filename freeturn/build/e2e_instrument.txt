@@ -3,37 +3,9 @@ com.arak.freeturn.E2ETest:s_glBindAttribLocation: bind attrib 0 name position
 s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
 .......
-Error in g95_takeOut(com.arak.freeturn.E2ETest):
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.g95_takeOut(E2ETest.kt:473)
-......
-Error in g9i_pull(com.arak.freeturn.E2ETest):
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.g9i_pull(E2ETest.kt:810)
-.....
 
-Time: 1,797.346
-There were 2 failures:
-1) g95_takeOut(com.arak.freeturn.E2ETest)
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.g95_takeOut(E2ETest.kt:473)
-2) g9i_pull(com.arak.freeturn.E2ETest)
-java.lang.AssertionError
-	at org.junit.Assert.fail(Assert.java:87)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at org.junit.Assert.assertTrue(Assert.java:53)
-	at com.arak.freeturn.E2ETest.g9i_pull(E2ETest.kt:810)
+Time: 316.809
 
-FAILURES!!!
-Tests run: 20,  Failures: 2
+OK (7 tests)
 
 
