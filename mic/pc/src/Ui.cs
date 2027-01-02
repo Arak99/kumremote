@@ -316,13 +316,13 @@ namespace SabaijaiMic
         }
     }
 
-    /// <summary>สวิตช์เปิด/ปิด</summary>
     /// <summary>เมนู: ลูกศรเมนูย่อยสีเดียวกับตัวหนังสือ (โหมดมืดเห็นชัด)</summary>
     public class MenuLook : ToolStripProfessionalRenderer
     {
         public MenuLook() : base(new MenuColors()) { RoundedEdges = false; }
         protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e) { e.ArrowColor = Theme.Ink; base.OnRenderArrow(e); }
     }
+    /// <summary>สวิตช์เปิด/ปิด</summary>
     public class Toggle : Control
     {
         bool on; public event EventHandler Changed;
